@@ -508,21 +508,6 @@ def _card(candidate, result, names, cities, official, options):
             st.caption(candidate["limitation"])
 
 
-def _featured_ids(result):
-    """Up to four documented highlights, preserving REC02 section ordering."""
-    sections=result["highlight_sections"]
-    valid={c["base_id"] for c in result["candidates"]}
-    seen=set()
-    featured=[]
-    for group in ("complete_reference_groups","conditional_all_must_identified",
-                  "conditional_must_pending"):
-        for base in sections.get(group,[]):
-            if base in valid and base not in seen:
-                seen.add(base)
-                featured.append(base)
-    return featured[:4]
-
-
 _CATALOG_MODES = ("Sugestões automáticas", "Todas as cidades")
 _EVIDENCE_GROUPS = {"Comparáveis":"comparable", "Condicionais":"conditional",
                     "Para investigar":"investigate"}

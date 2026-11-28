@@ -288,6 +288,24 @@
       "return_verified": false,
       "price_range_eur": null,
       "price_scope": null
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "obernai",
+      "mode": "rail",
+      "duration_min": 126,
+      "average_min": 180,
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/belfort-ville-a-obernai",
+      "origin_station": "Belfort-Ville",
+      "destination_station": "Obernai",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "Resumo ferroviário TGV/TER/SNCF, mínimo 126 e média 180 min; amostra de 15/09/2026 mostra 150 min com 2 conexões (09:06–11:36), não confundir com mínimo geral.",
+      "checked_at": "2026-11-28",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null
     }
   ],
   "housing": [

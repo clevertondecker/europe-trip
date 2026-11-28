@@ -275,7 +275,7 @@ def research_shortlists(result, official_ids, *, limit=4):
                            or ((c.get("village_connection") or {}).get("full_journey_review") or {})
                               .get("accepted_for_display") is True)}
         timed = set(candidate["known_destination_ids"])
-        missing_must = set(candidate["must_visit"]["missing"]) - multimodal
+        missing_must = (set(candidate["must_visit"]["missing"])\n                        | set(candidate["must_visit"].get("local", []))) - multimodal
         # Compare document presence on the same scope only; no mean across unequal sets.
         return (len(missing_must), -len(timed | multimodal), -len(timed),
                 -candidate["historical_count"], candidate["base_id"])
