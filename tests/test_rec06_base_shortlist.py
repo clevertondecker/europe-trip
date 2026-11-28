@@ -94,3 +94,32 @@ class Rec06Tests(unittest.TestCase):
         self.assertEqual(b["service_sample"]["duration_min"], 150)
         self.assertEqual(b["duration_kind"], "published_route_minimum")
 
+
+    def test_selected_reference_has_independent_provenance(self):
+        from unittest.mock import patch
+        from rail_reference_projection_model import decorate_comparison
+        key = ("belfort", "obernai")
+        extra = load_rec06()["by_pair"][key]
+        raw = {"rows":[{"base_id":key[0], "destination_id":key[1],
+                        "evidence_status":"unknown", "minimum_oneway_min":None,
+                        "source_url":"https://example.org/historical"}]}
+        stale = {"display_basis":"unknown", "display_min":None,
+                 "status":"unreproduced_snapshot", "arrival_station":"Wrong station",
+                 "rechecked_average_min":999, "original_snapshot_average_min":998,
+                 "average_provenance":"disagrees_with_current_page",
+                 "source_url":"https://example.org/stale"}
+        options = {name:{"by_pair":{}} for name in (
+            "gap_overlay","connectivity_overlay","priority_overlay","lille_overlay",
+            "data13_overlay","supplemental_overlay","candidate_overlay",
+            "data25_overlay","data26c_overlay")}
+        with patch("rail_reference_projection_model.planning_reference",return_value=stale):
+            cell = decorate_comparison(raw, references={}, rec06_overlay={"by_pair":{key:extra}},
+                                       **options)["cells"][key]
+        self.assertEqual(cell["display_min"],126)
+        self.assertEqual(cell["average_min"],180)
+        self.assertEqual(cell["source_url"],extra["source_url"])
+        self.assertEqual(cell["published_arrival_station"],extra["destination_station"])
+        self.assertNotIn("arrival_station",cell)
+        self.assertNotIn("rechecked_average_min",cell)
+        self.assertNotIn("average_provenance",cell)
+        self.assertFalse(cell["valid_for_2027"])
