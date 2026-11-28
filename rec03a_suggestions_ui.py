@@ -752,22 +752,26 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 st.caption("Não avalia preços de passagens, moradia, custo de vida, trabalho remoto, frequência ou retorno como pontuação. Todas as cidades podem ser comparadas, independentemente de integração ao roteiro.")
             if not sections["demonstrated"]:
                 st.info("Ainda não há vantagem demonstrada em um conjunto completo equivalente. Compare as evidências parciais.")
-            def gallery(ids,key):
+            groups = (("demonstrated","Vantagens logísticas demonstradas"),
+                      ("partial","Vantagens e empates parciais — apenas trajetos em comum"),
+                      ("investigate","Alternativas para investigar"))
+            ordered = [base for group,_ in groups for base in sections[group]]
+            st.caption(f'{len(sections["demonstrated"])} no grupo completo · '
+                       f'{len(sections["partial"])} com vantagem ou empate parcial · '
+                       f'{len(sections["investigate"])} para investigar. '
+                       'Ordem por categoria e ID, não por qualidade.')
+            visible = catalog_page(ordered) if ordered else []
+            for group,title in groups:
+                ids = [base for base in visible if base in sections[group]]
                 if ids:
-                    with st.container(key=key):
+                    st.markdown("##### "+title)
+                    with st.container(key="ux99_base_gallery_"+group):
                         columns=st.columns(min(2,len(ids)),gap="medium")
                         for index,base in enumerate(ids):
                             with columns[index%len(columns)]:
                                 _card(by_id[base],result,names,cities,plan["base_city"],options)
-            for group,title in (("demonstrated","Vantagens logísticas demonstradas"),
-                                ("partial","Vantagens e empates parciais — apenas trajetos em comum")):
-                if sections[group]:
-                    st.markdown("##### "+title)
-                    gallery(sections[group],"ux99_base_gallery_"+group)
-            if sections["investigate"]:
-                with st.expander("Alternativas para investigar · "+str(len(sections["investigate"])),expanded=not bool(sections["demonstrated"] or sections["partial"])):
-                    st.caption("Motivos documentais ou locais, sem vantagem ampla demonstrada.")
-                    gallery(sections["investigate"],"ux99_base_gallery_featured")
+            if not ordered:
+                st.info("Não há comparações ou alternativas documentadas neste escopo.")
             st.caption(str(len(sections["other"]))+" demais cidades disponíveis em Todas as cidades.")
     else:
         st.markdown(section_heading(

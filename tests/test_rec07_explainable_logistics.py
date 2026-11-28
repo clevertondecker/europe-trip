@@ -108,3 +108,59 @@ class ExplainableLogisticsTests(unittest.TestCase):
         r=evaluate_matrix(m)
         self.assertEqual(r["candidates"][0]["logistics"]["pairs"][0]["outcome"],"win")
         self.assertFalse(r["global_ranking"])
+
+    def test_measured_projection_cost_real_scope_and_catalog(self):
+        import json
+        from time import perf_counter
+        from unittest.mock import patch
+        from statistics import median
+        import base_recommendation_model as engine
+        from base_recommendation_evidence_model import build_recommendation_matrix
+        from rec06_base_research_model import current_projection_options
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests,set_interest
+        from comparison_destinations_model import active_ids
+        discovery=build_exploration_discovery()
+        scope=["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+               "obernai","paris","riquewihr","strasbourg","vianden"]
+        original=engine._explain_logistics
+        for label,ids in (("11_destinations",scope),
+                          ("full_catalog",[d["id"] for d in discovery["destinations"]])):
+            wishes=empty_interests()
+            for d in ids:
+                wishes=set_interest(wishes,d,"must_visit" if d in ("basel","paris") else "interested",discovery)
+            ids=active_ids(wishes,discovery)
+            matrix=build_recommendation_matrix(wishes,ids,discovery=discovery,
+                                              projection_options=current_projection_options())
+            measurements=[]
+            def measured(*args):
+                t=perf_counter()
+                out=original(*args)
+                measurements.append(perf_counter()-t)
+                return out
+            with patch.object(engine,"_explain_logistics",side_effect=measured):
+                for _ in range(3):
+                    result=engine.evaluate_matrix(matrix)
+            candidates=result["candidates"]
+            pairs=[p for c in candidates for p in c["logistics"]["pairs"]]
+            directions={(c["base_id"],p["peer_id"]):p for c in candidates for p in c["logistics"]["pairs"]}
+            self.assertEqual(len(directions),len(pairs))
+            for (a,b),p in directions.items():
+                reverse=directions[b,a]
+                self.assertEqual(p["wins"],reverse["losses"])
+                self.assertEqual(p["ties"],reverse["ties"])
+                self.assertNotIn("routes",p)
+            print("REC07_BENCH",json.dumps({"scope":label,"bases":len(candidates),
+                 "destinations":len(ids),"median_ms":round(median(measurements)*1000,3),
+                 "max_ms":round(max(measurements)*1000,3),
+                 "undirected_pairs":len(pairs)//2,"directed_summaries":len(pairs),
+                 "directed_summary_bytes":len(json.dumps(pairs).encode()),
+                 "duplicated_route_cells_avoided":sum(len(p["destination_ids"]) for p in pairs),
+                 "sections":{k:len(v) for k,v in result["logistics_sections"].items()}}),flush=True)
+            if label=="11_destinations":
+                c={row["base_id"]:row for row in candidates}
+                for a,b in (("mulhouse","belfort"),("mulhouse","strasbourg"),
+                            ("mulhouse","colmar"),("mulhouse","freiburg")):
+                    pair=directions.get((a,b))
+                    print("REC07_PRIORITY",a,b,pair,flush=True)
+                    self.assertIsNotNone(pair)

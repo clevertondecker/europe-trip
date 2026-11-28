@@ -233,7 +233,7 @@ def evaluate_matrix(matrix, *, weights=None):
                    else "conditional_must_pending" if c["must_visit"]["missing"]
                    else "conditional_all_must_identified")
         sections[section].append(b)
-    logistics_sections = _explain_logistics(candidates, by_id, groups, conditional, minimum_common)
+    logistics_sections = _explain_logistics(candidates, by_id, groups, conditional)
     return {"policy_version": POLICY_VERSION, "state": state,
             "logistics_sections": logistics_sections,
             "criteria": deepcopy(CRITERIA), "weights": weights, "destinations": deepcopy(destinations),
@@ -248,7 +248,7 @@ def evaluate_matrix(matrix, *, weights=None):
             "logistics_reliability_decidable": False}
 
 
-def _explain_logistics(candidates, destinations, complete, conditional, minimum_common):
+def _explain_logistics(candidates, destinations, complete, conditional):
     """Explain the existing REC02 comparisons, without a new ranking.
 
     Complete advantages retain REC02's strict equivalent groups.
@@ -292,16 +292,16 @@ def _explain_logistics(candidates, destinations, complete, conditional, minimum_
 
     for group in [*complete, *conditional]:
         for a,b in combinations(group["base_ids"],2):
-            for base,peer in ((a,b),(b,a)):
+            ids = group["destination_ids"]
+            a_wins = sum(candidates[a]["evidence"][d]["display_min"] < candidates[b]["evidence"][d]["display_min"] for d in ids)
+            a_losses = sum(candidates[a]["evidence"][d]["display_min"] > candidates[b]["evidence"][d]["display_min"] for d in ids)
+            must_count = sum(destinations[d]["priority"] == "must_visit" for d in ids)
+            for base,peer,wins,losses in ((a,b,a_wins,a_losses),(b,a,a_losses,a_wins)):
                 c, other = candidates[base], candidates[peer]
-                ids = group["destination_ids"]
                 mean, peer_mean = (group["weighted_minimum_oneway"][x] for x in (base,peer))
                 diff = Fraction(peer_mean["numerator"],peer_mean["denominator"]) - Fraction(mean["numerator"],mean["denominator"])
                 # Store only route IDs in the directed summary. The original
                 # candidate cells and REC02 groups are already authoritative.
-                wins = sum(c["evidence"][d]["display_min"] < other["evidence"][d]["display_min"] for d in ids)
-                losses = sum(c["evidence"][d]["display_min"] > other["evidence"][d]["display_min"] for d in ids)
-                must_count = sum(destinations[d]["priority"] == "must_visit" for d in ids)
                 same = (c["known_destination_ids"] == other["known_destination_ids"]
                         and c["local_destination_ids"] == other["local_destination_ids"])
                 pair = {"peer_id":peer, "kind":group["kind"], "equivalent":same,

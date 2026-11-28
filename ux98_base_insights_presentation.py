@@ -88,10 +88,16 @@ def logistics_card_facts(candidate, names, cities, *, candidates=None, prioritie
                "other":"Sem vantagem diferenciadora demonstrada"}[v["category"]]
     if v["complete_tied_peer_ids"]:
         heading = "Empate no menor mínimo ponderado do grupo completo"
+    elif v["category"] == "partial" and not any(
+            p["kind"] == "conditional" and p["outcome"] == "win" for p in v["pairs"]):
+        heading = "Empate parcial · sem vencedor geral"
     bands = v["bands"]
     lines = [f'{len(bands["up_to_60"])} até 1h · {len(bands["61_to_120"])} de 1–2h · '
              f'{len(bands["121_to_180"])} de 2–3h · {len(bands["over_180"])} acima de 3h '
              f'· {len(bands["local"])} locais ({v["scope_count"]} destinos; mínimos de ida).']
+    if v["complete_tied_peer_ids"]:
+        lines.append("Empata com "+", ".join(map(city,v["complete_tied_peer_ids"][:2]))
+                     + (f' e mais {len(v["complete_tied_peer_ids"])-2}' if len(v["complete_tied_peer_ids"])>2 else "")+".")
     if bands["local"]:
         lines.append("Na própria cidade: "+brief(bands["local"])+"; acesso urbano a verificar.")
     pairs = {p["peer_id"]:p for p in v["pairs"]}
