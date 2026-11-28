@@ -28,3 +28,7 @@ Testes puros: conjuntos iguais/diferentes, empates exatos, vitórias e perdas, a
 ## Fora de escopo
 
 Custo, moradia e trabalho remoto como decisão automática (REC08/09), nova pesquisa em massa, Lille como base oficial, múltiplos roteiros UX134, alteração de orçamento. Entregar contrato de explicação consumível por REC09 sem duplicar cálculo.
+
+## Decisão de implementação
+
+A promoção exige grupo completo equivalente ou grupo incompleto equivalente (mesmo conjunto ferroviário e locais), sem perder para qualquer par do próprio grupo. Empates permanecem. Vitórias em interseções diferentes são descritas, não promovidas a recomendação geral. Fronteira REC02 permanece intacta para diagnóstico; o novo campo logistics_sections é somente uma classificação explicável do resultado existente. A galeria de pesquisa é recolhível. Não há pontuação ou ordenação por volume de evidências.
