@@ -3,6 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from statistics import median
+from datetime import date
+from math import isfinite
+from urllib.parse import urlparse
+from copy import deepcopy
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "city_market_observations_2026.json"
 
@@ -40,9 +44,61 @@ def validate_market(data: dict) -> None:
     if data["common_costs"]["city_specific"] is not False:
         raise ValueError("Cesta histórica compartilhada não deve virar diferencial de cidade")
 
+def _validate_urban_references(records):
+    if not isinstance(records, list):
+        raise ValueError("Referências urbanas devem ser uma lista")
+    seen = set()
+    fields = {"base_id", "product", "fare_eur_month_person", "source_url",
+              "effective_from", "eligibility", "note", "conflict_source_url",
+              "checked_at", "currency", "unit", "validity_2027_confirmed",
+              "traveler_eligibility_confirmed"}
+    for row in records:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Contrato de referência urbana inválido")
+        base = row["base_id"]
+        if base not in {"lille", "metz", "nancy", "mulhouse", "strasbourg"} or base in seen:
+            raise ValueError("Base urbana desconhecida ou duplicada")
+        seen.add(base)
+        fare = row["fare_eur_month_person"]
+        if type(fare) not in (int, float) or not isfinite(fare) or fare <= 0:
+            raise ValueError("Preço urbano inválido")
+        if row["currency"] != "EUR" or row["unit"] != "adult_month":
+            raise ValueError("Unidade de referência urbana inválida")
+        if row["validity_2027_confirmed"] is not False or row["traveler_eligibility_confirmed"] is not False:
+            raise ValueError("Referência documental não confirma elegibilidade ou validade futura")
+        for key in ("product", "eligibility", "note"):
+            if not isinstance(row[key], str) or not row[key].strip():
+                raise ValueError("Descrição de referência urbana ausente")
+        for key in ("source_url", "conflict_source_url"):
+            url = row[key]
+            if key == "conflict_source_url" and url is None:
+                continue
+            if not isinstance(url, str):
+                raise ValueError("Fonte inválida")
+            parsed = urlparse(url)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("Fonte inválida")
+        checked = date.fromisoformat(row["checked_at"])
+        if checked.isoformat() != row["checked_at"]:
+            raise ValueError("Data de consulta inválida")
+        if row["effective_from"] is not None:
+            effective = date.fromisoformat(row["effective_from"])
+            if effective.isoformat() != row["effective_from"] or effective > checked:
+                raise ValueError("Vigência documental inválida")
+
+
+def urban_pass_references(data=None):
+    """Current documentary references, independent of the historical snapshot."""
+    data = load_market() if data is None else data
+    records = data.get("urban_pass_references", [])
+    _validate_urban_references(records)
+    return {row["base_id"]: deepcopy(row) for row in records}
+
+
 def load_market(path: Path = DATA_FILE) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     validate_market(data)
+    _validate_urban_references(data.get("urban_pass_references", []))
     return data
 
 def observed_rent_summary(city: dict) -> dict:

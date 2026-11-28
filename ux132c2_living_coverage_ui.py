@@ -74,6 +74,7 @@ def render_living_summary(*, research=None):
     current = documented_housing_counts(scope_rows(view))
     st.caption("Bases com cotações individuais documentadas: " +
                _ratio(current["with_documented_quotes"], n) + " · sem confirmação independente.")
+    st.caption("Referências urbanas contemporâneas: " + _ratio(sum(r.get("urban_pass_reference") is not None for r in scope_rows(view)), n) + " bases; não confirmam 2027.")
     st.markdown("**Referências históricas**")
     st.caption(f'Moradia: {_ratio(counts["with_historical_housing"], n)} · '
                f'Clima: {_ratio(counts["with_climate"], n)} · '
@@ -251,6 +252,18 @@ def _render_detail(row):
         _render_housing(row["housing"])
     with st.expander("Vida cotidiana e custos"):
         _render_daily(row["daily_life"])
+        p = row.get("urban_pass_reference")
+        st.markdown("**Passe urbano — referência documental contemporânea**")
+        if p:
+            st.write(p["product"] + ": " + _amount(p["fare_eur_month_person"], "EUR/adulto/mês"))
+            st.caption("Consulta: " + p["checked_at"] + " · Vigência publicada desde: " + (p["effective_from"] or UNKNOWN))
+            st.caption(p["eligibility"] + " " + p["note"])
+            st.caption("Não confirma tarifa ou elegibilidade do casal em 2027; não altera orçamento.")
+            _link("Fonte contemporânea", p["source_url"])
+            if p["conflict_source_url"]:
+                _link("Fonte anterior divergente", p["conflict_source_url"])
+        else:
+            st.caption("Nenhuma referência contemporânea integrada.")
     with st.expander("Clima — normais históricas"):
         _render_climate(row["daily_life"])
     with st.expander("Trabalho remoto — registros e fontes"):

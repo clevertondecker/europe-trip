@@ -3,6 +3,7 @@ from base_research_expanded_model import load_research
 from five_base_comparison_model import load_five_base_evidence
 from data24_d004_audit_model import build_living_evidence, living_counts
 from ux132_coverage_shared import search_key
+from city_market import urban_pass_references
 from data26a_housing_evidence_model import load_housing_observations, project_housing_observations
 
 INDICATORS = (
@@ -26,9 +27,11 @@ def build_living_view(*, research=None, five=None, housing_observations=None):
     view["base_names"] = {r["id"]: r["name"] for r in research["cities"]}
     observations = load_housing_observations(research=research) if housing_observations is None else housing_observations
     current = project_housing_observations(observations, research=research)["by_base"]
+    urban = urban_pass_references()
     # New documentary evidence is not a modification of the historical D-004 audit.
     for row in view["rows"]:
         row["housing_observations"] = current.get(row["id"])
+        row["urban_pass_reference"] = urban.get(row["id"])
     return view
 
 
