@@ -182,7 +182,8 @@ def main(argv=None):
     # Reproduce the committed DATA24 snapshot; current research is exported
     # separately, never by overwriting its historical artifacts.
     snapshot = {} if args.current else historical_audit_inputs()
-    audit = build_audit(projection_options=None if args.current else
+    from rec06_base_research_model import current_projection_options
+    audit = build_audit(projection_options=current_projection_options() if args.current else
                         {"data26c_overlay": {"by_pair": {}}}, **snapshot)
     legacy_path = args.output.with_name("data24_legacy_evidence.json")
     files = {args.output: render_report(audit),

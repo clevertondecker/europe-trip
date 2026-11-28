@@ -26,15 +26,16 @@ render_recommendation_activity(plan=st.session_state["advisor_plan"],
 
 
 class CardSelectionTests(unittest.TestCase):
-    def test_documentary_highlights_are_deduplicated_and_limited(self):
+    def test_documentary_highlights_are_deduplicated_without_truncating_rec02(self):
         result={"candidates":[{"base_id":str(x)} for x in range(10)],
+                "highlight_ids":[str(x) for x in range(7)],
                 "highlight_sections":{
                     "complete_reference_groups":["0","1","2"],
                     "conditional_all_must_identified":["2","3","4","5"],
                     "conditional_must_pending":["0","6"]}}
-        self.assertEqual(_featured_ids(result),["0","1","2","3"])
+        self.assertEqual(_featured_ids(result),["0","1","2","3","4","5","6"])
         self.assertEqual(_featured_ids({
-            "candidates":result["candidates"],"highlight_sections":{
+            "candidates":result["candidates"],"highlight_ids":[],"highlight_sections":{
                 "complete_reference_groups":[],
                 "conditional_all_must_identified":[],
                 "conditional_must_pending":[]}}),[])

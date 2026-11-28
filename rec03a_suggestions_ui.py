@@ -326,6 +326,8 @@ def _overview_cell(cell):
         label="Local · acesso pendente"
     else:
         label="Sem tempo pesquisado"
+        if cell.get("rec06_reference"):
+            label=cell.get("label",label)
     return label + (" · ver ressalvas" if _overview_caveats(cell) else "")
 
 
@@ -429,7 +431,11 @@ def _card(candidate, result, names, cities, official, options):
                     unsafe_allow_html=True)
         from ux105_base_city_context import render_base_context_summary
         render_base_context_summary(base)
+        from rec06_base_research_model import complete_nonrail_reference
         missing=candidate["must_visit"]["missing"]
+        nonrail = [d for d in candidate["missing_destination_ids"]
+                   if complete_nonrail_reference(candidate["evidence"].get(d, {}))]
+        pending = [d for d in missing if d not in nonrail]
         render_card_choice(base,options,show_selection_hint=False)
         # UX112: primary investigation handoffs must not be hidden behind research details.
         from rec03b_handoff_ui import render_card_actions
@@ -438,15 +444,21 @@ def _card(candidate, result, names, cities, official, options):
                        key="rec03a_details_"+base):
             from ux105_base_city_context import render_base_context_details
             render_base_context_details(base)
+            from ux105_base_city_context import render_rec06_living_details
+            render_rec06_living_details(base)
             reasons=candidate["reasons"]
             st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons
                      else "Alternativa para investigar com os dados disponíveis.")
-            if missing:
-                st.write("**O que falta pesquisar?** Tempos para os imperdíveis: "+
-                         _label_ids(missing,names)+".")
-            elif candidate["local_destination_ids"]:
+            if pending:
+                st.write("**O que falta pesquisar?** Referências de conexão para os imperdíveis: "+
+                         _label_ids(pending,names)+".")
+            if nonrail:
+                st.caption("Conexões integrais por outros modos (fora da métrica de trem): "+_label_ids(nonrail,names)+".")
+            if candidate["must_visit"]["local"]:
+                st.caption("Imperdíveis na própria cidade: "+_label_ids(candidate["must_visit"]["local"],names)+". Acesso urbano a verificar.")
+            elif not pending and candidate["local_destination_ids"]:
                 st.write("**O que falta pesquisar?** Acesso dentro da cidade e última milha.")
-            else:
+            elif not pending:
                 st.write("**O que falta pesquisar?** Retorno, acesso às atrações e horários de 2027.")
             st.caption("Referências de ida pesquisadas; não são duração total nem preços confirmados.")
             coverage=candidate["weighted_coverage"]
@@ -470,6 +482,10 @@ def _card(candidate, result, names, cities, official, options):
                 if cell.get("source_url"):
                     st.link_button("Fonte de "+names.get(destination,destination),
                                    cell["source_url"])
+                extra=cell.get("rec06_reference")
+                if extra:
+                    from ux105_base_city_context import render_rec06_route_detail
+                    render_rec06_route_detail(extra)
                 raw=candidate["raw_rail_evidence"].get(destination,{})
                 date=cell.get("gap_checked_at") or raw.get("source_date")
                 if date:
@@ -484,18 +500,12 @@ def _card(candidate, result, names, cities, official, options):
 
 
 def _featured_ids(result):
-    """Up to four documented highlights, preserving REC02 section ordering."""
-    sections=result["highlight_sections"]
-    valid={c["base_id"] for c in result["candidates"]}
-    seen=set()
-    featured=[]
-    for group in ("complete_reference_groups","conditional_all_must_identified",
-                  "conditional_must_pending"):
-        for base in sections.get(group,[]):
-            if base in valid and base not in seen:
-                seen.add(base)
-                featured.append(base)
-    return featured[:4]
+    """Project REC02 sections without another ranking or truncating tied highlights."""
+    valid = set(result["highlight_ids"])
+    return list(dict.fromkeys(
+        base for group in ("complete_reference_groups","conditional_all_must_identified",
+                           "conditional_must_pending")
+        for base in result["highlight_sections"].get(group,[]) if base in valid))
 
 
 _CATALOG_MODES = ("Sugestões automáticas", "Todas as cidades")
@@ -612,8 +622,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
             _render_scope(interests,discovery,active,names,checked)
             return
         research=research if research is not None else load_research(include_candidates=True)
+        from rec06_base_research_model import current_projection_options
         result=recommend_bases(interests,checked["scope"],
-                               discovery=discovery,research=research)
+                               discovery=discovery,research=research,
+                               projection_options=current_projection_options())
         cities={x["id"]:x for x in research["cities"]}
     except ImportError:
         _LOG.exception("REC03A incompatible module version")
@@ -679,12 +691,12 @@ def render_suggestions(*,plan,discovery=None,research=None):
             else:
                 st.info("Nenhuma cidade corresponde aos filtros.")
         else:
-            featured=_featured_ids(result)
+            featured = _featured_ids(result)
             st.markdown("#### Sugestões automáticas para seus destinos")
-            st.caption("Destaques de pesquisa: menor mínimo ponderado de ida em conjuntos comparáveis ou alternativas com cobertura documental relevante. Não constituem ranking de melhor logística completa ou menor preço.")
+            st.caption("Destaques de comparação nos mesmos trajetos e alternativas para pesquisa. Cobertura não é nota de qualidade; integração ao roteiro é uma condição técnica do app.")
             with st.expander("Como as sugestões são escolhidas?"):
-                st.write("O motor compara mínimos de ida para os mesmos destinos e considera suas prioridades. Também destaca conjuntos de conexões documentadas que acrescentam alternativas de pesquisa.")
-                st.caption("Não avalia preços de passagens, moradia, custo de vida, trabalho remoto, frequência ou retorno. Uma cidade pouco pesquisada pode ser uma boa alternativa; consulte Cobertura dos dados em Explorar.")
+                st.write("O REC02 mantém os menores mínimos ponderados para conjuntos equivalentes e destaca alternativas com outros conjuntos documentados. Destinos locais não são lacunas nem tempos de trem. Conexões integrais por outros modos são contexto separado.")
+                st.caption("Não avalia preços de passagens, moradia, custo de vida, trabalho remoto, frequência ou retorno como pontuação. Todas as cidades podem ser comparadas, independentemente de integração ao roteiro.")
             if featured:
                 with st.container(key="ux99_base_gallery_featured"):
                     columns=st.columns(min(2,len(featured)),gap="medium")
@@ -692,8 +704,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
                         with columns[index%len(columns)]:
                             _card(by_id[base],result,names,cities,plan["base_city"],options)
             else:
-                st.info("Não há destaques para este escopo. Selecione uma cidade acima "
-                        "ou abra todas as alternativas.")
+                st.info("Não há destaques para este escopo. Abra todas as alternativas.")
     else:
         st.markdown(section_heading(
             "MINHA COMPARAÇÃO", "Comparar minhas cidades",
@@ -732,7 +743,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Nenhuma das alternativas selecionadas pode substituir a base "
                     "oficial atual. Continue investigando ou adicione uma base elegível.")
         if unsupported:
-            st.caption("Somente pesquisa, sem aplicação oficial nesta versão: "+
+            st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
                        ", ".join(cities[base]["name"] for base in unsupported)+".")
         st.markdown("#### Continuar montando meu roteiro")
         render_planning_handoff(plan,interests=wishes,

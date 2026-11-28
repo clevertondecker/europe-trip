@@ -30,7 +30,9 @@ def _render_overview(discovery, research):
     with st.container(border=True):
         st.markdown("#### Transporte ferroviário")
         try:
-            coverage = rail_coverage(discovery=discovery, research=research)
+            from rec06_base_research_model import current_projection_options
+            coverage = rail_coverage(discovery=discovery, research=research,
+                                     projection_options=current_projection_options())
             priority = coverage_counts(
                 pair["cell"]["category"]
                 for (base, _), pair in coverage["pairs"].items()

@@ -31,9 +31,9 @@ def city_card_header(candidate: dict, city: dict, *, is_selected: bool = False,
            'Base oficial</span>' if is_official else "")
     )
     eligibility=(
-        '<span class="ux96-city-flag ux96-city-flag--eligible">Apta ao roteiro oficial</span>'
+        '<span class="ux96-city-flag ux96-city-flag--eligible">Apta ao roteiro oficial no app</span>'
         if official_supported is True else
-        '<span class="ux96-city-flag ux96-city-flag--research">Somente pesquisa</span>'
+        '<span class="ux96-city-flag ux96-city-flag--research">Somente pesquisa no app · sem integração</span>'
         if official_supported is False else ""
     )
     flags+=eligibility

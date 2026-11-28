@@ -299,15 +299,20 @@ class CoverageNavigationTests(unittest.TestCase):
         app = AppTest.from_string(APP, default_timeout=90).run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
         self.assertFalse(app.exception)
-        view = build_coverage_view()
+        from rec06_base_research_model import current_projection_options
+        live_options = current_projection_options()
+        view = build_coverage_view(projection_options=live_options)
         def label(counts):
             rate = counts["fraction"]
             return "N/A" if rate is None else f"{rate:.1%}".replace(".", ",")
         metrics = {metric.label: metric.value for metric in app.metric}
         self.assertEqual(metrics["Cobertura das cinco bases prioritárias"], label(view["priority"]))
         self.assertEqual(metrics["Cobertura ferroviária"], label(view["global"]))
-        self.assertEqual(view["global"], rail_coverage()["global"])
-        print("DATA26C_PRIORITY_BASELINE", {
+        self.assertEqual(view["global"], rail_coverage(projection_options=live_options)["global"])
+        historical = rail_coverage()["global"]
+        self.assertEqual(historical["eligible"], view["global"]["eligible"])
+        self.assertGreaterEqual(view["global"]["timed"], historical["timed"])
+        print("LIVE_PRIORITY_COVERAGE", {
             row["id"]: {"timed": row["timed"], "eligible": row["eligible"],
                         "missing": row["missing"], "missing_names": row["missing_names"]}
             for row in view["bases"] if row["id"] in view["priority_ids"]
