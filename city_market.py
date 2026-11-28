@@ -89,7 +89,22 @@ def urban_pass_references(data=None):
     else:
         records = data.get("urban_pass_references", [])
         _validate_urban_references(records)
+    return _project_urban_references(records)
+
+
+def _project_urban_references(records):
     return {row["base_id"]: deepcopy(row) for row in records}
+
+
+def project_market_evidence(data=None):
+    """One validated market input for the historical view and current references."""
+    if data is None:
+        data = load_market()
+    else:
+        validate_market(data)
+        _validate_urban_references(data.get("urban_pass_references", []))
+    return {"market": data,
+            "urban_references": _project_urban_references(data.get("urban_pass_references", []))}
 
 
 def load_market(path: Path = DATA_FILE) -> dict:

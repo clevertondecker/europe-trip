@@ -66,3 +66,18 @@ class AttractionReviewTests(unittest.TestCase):
             target[field] = target[field].replace("-", "")
             with self.assertRaises(ValueError):
                 validate_documentary_review(bad)
+
+    def test_attraction_price_rendering_without_internal_code(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+from ux132c1_attraction_coverage_model import build_attraction_view
+from ux132c1_attraction_coverage_ui import _render_source_detail
+view = build_attraction_view()
+row = next(r for d in view["destinations"] for r in d["rows"] if r["id"] == "nancy_ecole")
+_render_source_detail(row)
+""").run(timeout=30)
+        self.assertFalse(app.exception)
+        text = " ".join(str(x.value) for x in [*app.markdown, *app.caption])
+        self.assertIn("Revisão documental contemporânea", text)
+        self.assertIn("€ 7,50/adulto", text)
+        self.assertNotIn("DATA27", text)
