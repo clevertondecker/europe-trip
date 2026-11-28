@@ -252,6 +252,8 @@ def _render_detail(row):
     with st.expander("Moradia — registros e fontes"):
         _render_current_housing(row.get("housing_observations"))
         _render_housing(row["housing"])
+        from ux105_base_city_context import render_rec06_living_details
+        render_rec06_living_details(row["id"])
         st.markdown("**Candidatos de moradia — triagem documental**")
         candidates = row.get("housing_candidates", [])
         if not candidates:

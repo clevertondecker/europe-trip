@@ -91,3 +91,47 @@ def render_base_context_details(base_id: str) -> None:
         st.caption("• "+item)
     st.caption("Essas referências não são tempos novos na matriz comparativa, "
                "nem confirmam retorno, tarifa, horários ou disponibilidade em 2027.")
+
+
+def render_rec06_route_detail(row):
+    from rec06_base_research_model import rec06_duration_label
+    from rail_reference_projection_model import format_minutes
+    st.caption(format_minutes(row["duration_min"]) + " · " + rec06_duration_label(row)
+               + " · " + row["origin_station"] + " → " + row["destination_station"])
+    if row["average_min"] is not None:
+        st.caption("Média publicada no resumo: " + format_minutes(row["average_min"]))
+    if row.get("service_sample"):
+        sample = row["service_sample"]
+        st.caption("Serviço de exemplo: " + (sample["date"] or "data não informada") + " · "
+                   + sample["departure_local"] + "–" + sample["arrival_local"] + " · "
+                   + format_minutes(sample["duration_min"]))
+    st.caption(row["notes"] + " · Retorno e validade em 2027 não confirmados.")
+    st.markdown("[Fonte complementar REC06](" + row["source_url"] + ")")
+
+
+def render_rec06_living_details(base_id):
+    from rec06_base_research_model import living_for_base
+    living = living_for_base(base_id)
+    if not any(living.values()):
+        return
+    st.markdown("**Moradia e transporte urbano — referências adicionais de 2026**")
+    for listing in living["housing"]:
+        st.write(f'{listing["name"]} · {listing["size_m2"]} m² · €{listing["monthly_eur_incl_charges"]:g}/mês anunciados')
+        terms = [f'Mínimo: {listing["minimum_months"]} mês(es)']
+        if listing["short_stay_surcharge_eur_month"] is not None:
+            terms.append(f'Acréscimo €{listing["short_stay_surcharge_eur_month"]:g}/mês para menos de {listing["short_stay_threshold_months"]} meses')
+        for key,label in (("deposit_eur","Caução"),("cleaning_eur","Limpeza")):
+            terms.append(label + ": " + (f'€{listing[key]:g}' if listing[key] is not None else "não informada"))
+        st.caption(" · ".join(terms))
+        labels = {"water":"água","internet":"internet","electricity":"eletricidade",
+                  "heating":"aquecimento","individual_gas":"gás individual","parking":"estacionamento"}
+        st.caption("Incluídos anunciados: " + ", ".join(labels[x] for x in listing["utilities_included"])
+                   + " · Excluídos anunciados: " + (", ".join(labels[x] for x in listing["utilities_excluded"]) or "nenhum listado"))
+        st.caption(listing["remote_work_note"] + " Internet não medida; adequação e disponibilidade de 2027 não confirmadas.")
+        st.markdown("[Fonte do anúncio](" + listing["source_url"] + ")")
+    for urban in living["urban"]:
+        st.write(f'{urban["product"]} · €{urban["amount_eur"]:g}')
+        st.caption(urban["notes"] + " Elegibilidade e validade de 2027 pendentes.")
+        st.markdown("[Fonte da tarifa](" + urban["source_url"] + ")")
+        for url in urban.get("additional_source_urls", []):
+            st.markdown("[Condições adicionais](" + url + ")")

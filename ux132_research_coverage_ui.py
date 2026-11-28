@@ -35,7 +35,9 @@ def _table(rows):
 def render_rail_coverage(*, discovery=None, research=None):
     try:
         started = perf_counter()
-        view = build_coverage_view(discovery=discovery, research=research)
+        from rec06_base_research_model import current_projection_options
+        view = build_coverage_view(discovery=discovery, research=research,
+                                   projection_options=current_projection_options())
         _LOG.debug("UX132 coverage projection: %.3fs", perf_counter() - started)
     except Exception:
         _LOG.exception("UX132 coverage unavailable")
@@ -131,7 +133,7 @@ def render_rail_coverage(*, discovery=None, research=None):
                          column_config=config, key="ux132_gaps_" + section)
             timed = { (c["destination_id"] if axis == "bases" else c["base_id"]): c
                       for c in connections if c["category"] in ("historical", "reference_only")
-                      or c.get("quality_review") }
+                      or c.get("quality_review") or c.get("rec06_reference") }
             if timed:
                 with st.expander("Consultar fonte e ressalvas"):
                     key = "ux132_connection_" + axis
@@ -158,6 +160,9 @@ def render_rail_coverage(*, discovery=None, research=None):
                         st.caption(str(c["notes"]))
                     if c["variation"]:
                         st.caption("Há variação entre referências; não implica contradição confirmada.")
+                    if c.get("rec06_reference"):
+                        from ux105_base_city_context import render_rec06_route_detail
+                        render_rec06_route_detail(c["rec06_reference"])
                     review = c.get("quality_review")
                     original = c.get("reviewed_observation")
                     if review and original:

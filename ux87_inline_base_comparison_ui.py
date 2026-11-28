@@ -86,7 +86,7 @@ def project_inline_comparison(interests, scope, base_ids, *, discovery, research
                 if minutes is not None:
                     raise ValueError("Categoria sem tempo não pode ter minutos.")
                 label = ("Acesso local a verificar" if category == "local"
-                         else "Sem tempo pesquisado")
+                         else cell.get("label", "Sem tempo pesquisado"))
             row[names[base]] = label
         table.append(row)
     return {
@@ -235,8 +235,8 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
                 st.caption(cell["typical_label"])
                 extra = cell.get("rec06_reference")
                 if extra:
-                    st.caption(format_minutes(extra["duration_min"])+" · "+extra["origin_station"]+" → "+extra["destination_station"]+" · "+extra["notes"])
-                    st.link_button("Fonte complementar", extra["source_url"])
+                    from ux105_base_city_context import render_rec06_route_detail
+                    render_rec06_route_detail(extra)
                 village = cell.get("village_connection")
                 if village:
                     from destination_village_research_ui import render_connection_detail

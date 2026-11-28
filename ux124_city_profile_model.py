@@ -67,7 +67,7 @@ def profile_summary_facts(profile):
             break
     return facts
 
-def city_profile(base_id,*,research=None,discovery=None,interests=None):
+def city_profile(base_id,*,research=None,discovery=None,interests=None,projection_options=None):
     """The catalog-wide route projection is separate from the user's wishlist.
     
     Uses exactly the same pair evidence and precedence as UX87, with no write,
@@ -95,7 +95,7 @@ def city_profile(base_id,*,research=None,discovery=None,interests=None):
     basket=empty_interests()
     basket["items"]=[{"destination_id":k,"priority":"interested"} for k in names]
     raw=_wishlist_matrix_builder()(basket,[base_id],discovery=discovery,research=research)
-    projected=decorate_comparison(raw)
+    projected=decorate_comparison(raw, **(projection_options or {}))
     routes=[]
     for row in raw["rows"]:
         dest=row["destination_id"]
