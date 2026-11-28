@@ -75,6 +75,7 @@ def render_living_summary(*, research=None):
     st.caption("Bases com cotações individuais documentadas: " +
                _ratio(current["with_documented_quotes"], n) + " · sem confirmação independente.")
     st.caption("Referências urbanas contemporâneas: " + _ratio(sum(r.get("urban_pass_reference") is not None for r in scope_rows(view)), n) + " bases; não confirmam 2027.")
+    st.caption("Candidatos documentais de moradia: " + str(sum(len(r.get("housing_candidates", [])) for r in scope_rows(view))) + " · não são cotações nem amostra histórica adicional.")
     st.markdown("**Referências históricas**")
     st.caption(f'Moradia: {_ratio(counts["with_historical_housing"], n)} · '
                f'Clima: {_ratio(counts["with_climate"], n)} · '
@@ -250,6 +251,16 @@ def _render_detail(row):
     with st.expander("Moradia — registros e fontes"):
         _render_current_housing(row.get("housing_observations"))
         _render_housing(row["housing"])
+        st.markdown("**Candidatos de moradia — triagem documental**")
+        candidates = row.get("housing_candidates", [])
+        if not candidates:
+            st.caption("Nenhum candidato integrado neste recorte.")
+        for candidate in candidates:
+            st.write(candidate["name"] + (" · preliminar" if candidate["status"] == "preliminary" else " · referência documental"))
+            st.caption(candidate["amenities"] + " · " + candidate["advertised_internet"])
+            st.caption("Janela hipotética: " + candidate["checkin"] + " a " + candidate["checkout"] + " · dois adultos · consulta " + candidate["checked_at"])
+            st.caption(candidate["limitations"] + " Internet residencial não comprovada.")
+            _link("Página do estabelecimento", candidate["source_url"])
     with st.expander("Vida cotidiana e custos"):
         _render_daily(row["daily_life"])
         p = row.get("urban_pass_reference")

@@ -55,13 +55,14 @@ def _iso(value):
 
 
 def _validate_and_project(payload, research):
-    if not isinstance(payload, dict) or set(payload) != {"schema_version", "quotes"}:
+    if not isinstance(payload, dict) or set(payload) not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates"}):
         raise ValueError("Contrato de observações de moradia inválido")
     if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
         raise ValueError("Versão de observações de moradia desconhecida")
     if not isinstance(payload["quotes"], list):
         raise ValueError("Observações devem ser uma lista")
     cities = {r["id"]: r for r in research["cities"]}
+    _validate_candidates(payload.get("candidates", []), cities)
     ids, listings, urls = set(), set(), set()
     output = []
     for record in payload["quotes"]:
@@ -113,6 +114,48 @@ def _validate_and_project(payload, research):
             "independently_verified": False,
         })
     return output
+
+
+def _validate_candidates(records, cities):
+    if not isinstance(records, list):
+        raise ValueError("Candidatos devem ser uma lista")
+    fields = {"id", "base_id", "name", "source_url", "checked_at", "status",
+              "amenities", "advertised_internet", "checkin", "checkout", "travelers",
+              "availability", "verified_internet", "quote_total", "contract_terms",
+              "cancellation_terms", "deposit", "limitations"}
+    seen, urls = set(), set()
+    for row in records:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Contrato de candidato documental inválido")
+        if any(not _text(row[k]) for k in ("id", "base_id", "name", "amenities",
+                                         "advertised_internet", "limitations")):
+            raise ValueError("Descrição de candidato ausente")
+        if row["base_id"] not in cities or row["id"] in seen or row["source_url"] in urls:
+            raise ValueError("Candidato desconhecido ou duplicado")
+        if not _https(row["source_url"]) or row["status"] not in ("documentary", "preliminary"):
+            raise ValueError("Fonte ou classificação inválida")
+        start, end, checked = map(_iso, (row["checkin"], row["checkout"], row["checked_at"]))
+        if start.year != 2027 or end.year != 2027 or not 56 <= (end-start).days <= 60 or checked > start:
+            raise ValueError("Janela hipotética inválida")
+        if type(row["travelers"]) is not int or row["travelers"] != 2:
+            raise ValueError("Escopo de candidato inválido")
+        if any(row[k] is not None for k in ("availability", "verified_internet", "quote_total",
+                                           "contract_terms", "cancellation_terms", "deposit")):
+            raise ValueError("Candidato não é cotação nem confirmação de internet ou disponibilidade")
+        seen.add(row["id"])
+        urls.add(row["source_url"])
+
+
+def project_housing_candidates(payload, *, research=None):
+    """Separate candidates from individual quotes and historical offer counts."""
+    research = load_research(include_candidates=True) if research is None else research
+    records = payload.get("candidates", [])
+    _validate_candidates(records, {r["id"] for r in research["cities"]})
+    by_base = defaultdict(list)
+    for record in records:
+        by_base[record["base_id"]].append(deepcopy(record))
+    return {"by_base": dict(by_base), "documentary_candidates": len(records),
+            "complete_quotes_from_candidates": 0, "official_plan_modified": False}
 
 
 def validate_housing_observations(payload, *, research=None):
