@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import json
 from datetime import date
-from math import atan2, cos, radians, sin, sqrt
+from math import atan2, cos, radians, sin, sqrt, isfinite
+from urllib.parse import urlparse
 from pathlib import Path
 from collections import defaultdict
 
@@ -57,6 +58,8 @@ def validate_attractions(data: dict) -> None:
             raise ValueError("Atração sem origem oficial")
         if not 10 <= a["visit_minutes"] <= 600 or a["visit_minutes_status"] != "editorial_assumption":
             raise ValueError("Duração de visita sem método")
+        if "documentary_review" in a:
+            validate_documentary_review(a["documentary_review"])
         ticket = a["ticket"]
         if ticket["status"] not in VALID_TICKET_STATUS:
             raise ValueError("Ticket status inválido")
@@ -68,6 +71,65 @@ def validate_attractions(data: dict) -> None:
             raise ValueError("Preço ou moeda inválida")
     if any(counts[city] < 5 for city in VALID_BASES):
         raise ValueError("Menos de cinco atrações em uma cidade-base")
+
+
+def validate_documentary_review(row):
+    """Additional source observations, never a selected budget price or routed duration."""
+    if not isinstance(row, dict) or set(row) != {"checked_at", "ticket", "access", "valid_for_2027"}:
+        raise ValueError("Revisão documental de atração inválida")
+    if row["valid_for_2027"] is not False:
+        raise ValueError("Revisão documental não confirma visita em 2027")
+    checked = date.fromisoformat(row["checked_at"])
+    if checked.isoformat() != row["checked_at"]:
+        raise ValueError("Data de revisão inválida")
+    def source(value):
+        if not isinstance(value, str):
+            raise ValueError("Fonte inválida")
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("Fonte inválida")
+    def note(value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Ressalva documental ausente")
+    ticket = row["ticket"]
+    if not isinstance(ticket, dict) or set(ticket) != {"state", "amounts", "currency", "unit", "source_url", "note", "valid_until"}:
+        raise ValueError("Revisão de ingresso inválida")
+    state, amounts = ticket["state"], ticket["amounts"]
+    if state not in ("unknown", "free", "fixed", "variable", "expired") or not isinstance(amounts, list):
+        raise ValueError("Estado de ingresso inválido")
+    if any(type(v) not in (int, float) or not isfinite(v) or v < 0 for v in amounts):
+        raise ValueError("Valor de ingresso inválido")
+    if len(amounts) != len(set(amounts)) or ticket["currency"] != "EUR" or ticket["unit"] != "adult":
+        raise ValueError("Denominação de ingresso inválida")
+    if (state == "unknown" and amounts or state == "free" and amounts != [0] or
+            state == "fixed" and (len(amounts) != 1 or amounts[0] <= 0) or
+            state == "variable" and (len(amounts) < 2 or min(amounts) <= 0) or
+            state == "expired" and (not amounts or min(amounts) <= 0)):
+        raise ValueError("Estado e valores incompatíveis")
+    if state == "expired":
+        if ticket["valid_until"] is None or date.fromisoformat(ticket["valid_until"]) >= checked:
+            raise ValueError("Tarifa expirada precisa de validade anterior")
+    elif ticket["valid_until"] is not None:
+        raise ValueError("Validade não demonstrada")
+    source(ticket["source_url"])
+    note(ticket["note"])
+    if not isinstance(row["access"], list):
+        raise ValueError("Acessos documentais devem ser uma lista")
+    for access in row["access"]:
+        if not isinstance(access, dict) or set(access) != {"mode", "published_station", "note", "source_url",
+                                                         "published_duration_mentions", "duration_min", "distance_m"}:
+            raise ValueError("Acesso documental inválido")
+        if access["mode"] not in ("walk", "tram", "bus", "unknown"):
+            raise ValueError("Modo de acesso inválido")
+        if access["duration_min"] is not None or access["distance_m"] is not None:
+            raise ValueError("Menção documental não é rota medida")
+        if access["published_station"] is not None:
+            note(access["published_station"])
+        mentions = access["published_duration_mentions"]
+        if not isinstance(mentions, list) or any(type(v) is not int or v <= 0 for v in mentions):
+            raise ValueError("Menção de duração inválida")
+        source(access["source_url"])
+        note(access["note"])
 
 
 def validate_routes(data: dict) -> None:

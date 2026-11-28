@@ -129,6 +129,28 @@ def _render_source_detail(row):
             st.caption("Consulta do ingresso: " + str(ticket["checked_at"]))
     if row["ticket_status"] == "not_applicable":
         st.caption("Não aplicável não confirma gratuidade de todos os acessos.")
+    review = row.get("documentary_review")
+    if review:
+        st.markdown("**Revisão documental contemporânea — DATA27**")
+        ticket_review = review["ticket"]
+        labels = {"free": "Gratuidade geral", "fixed": "Tarifa publicada",
+                  "variable": "Tarifa variável", "expired": "Tarifa histórica expirada",
+                  "unknown": "Preço atual desconhecido"}
+        st.write(labels[ticket_review["state"]])
+        if ticket_review["amounts"]:
+            st.write(" / ".join(f"{v:g}" for v in ticket_review["amounts"]) + " EUR/adulto")
+        st.caption(ticket_review["note"] + " · Consulta: " + review["checked_at"])
+        if ticket_review["valid_until"]:
+            st.caption("Validade anterior: " + ticket_review["valid_until"])
+        _link("Fonte da revisão de ingresso", ticket_review["source_url"])
+        for access in review["access"]:
+            st.caption("Acesso documental: " + (access["published_station"] or "Estação não identificada") +
+                       " · " + access["note"])
+            if access["published_duration_mentions"]:
+                st.caption("Menção da fonte: " + ", ".join(str(v) for v in access["published_duration_mentions"]) +
+                           " min · não selecionada como duração de rota.")
+            _link("Fonte do acesso documental", access["source_url"])
+        st.caption("Não confirma visita em 2027, não altera orçamento ou indicadores históricos.")
     if row["photo_attributed"]:
         st.markdown("**Foto própria da atração**")
         _photo_detail(row["photo"])
