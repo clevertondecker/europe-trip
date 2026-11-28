@@ -424,7 +424,10 @@ def _card(candidate, result, names, cities, official, options):
         ),unsafe_allow_html=True)
         from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
         from ux99_base_cards_presentation import insight_panels
-        facts = logistics_card_facts(candidate, names, cities)
+        facts = logistics_card_facts(candidate, names, cities,
+            candidates={c["base_id"]:c for c in result.get("candidates",[])},
+            priorities={d["id"]:d["priority"] for d in result.get("destinations",[])},
+            selected=selected_card_bases(st.session_state,options))
         if facts is None:
             explanation = highlight_explanation(candidate)
             if explanation:
@@ -435,7 +438,8 @@ def _card(candidate, result, names, cities, official, options):
             for line in facts["lines"]:
                 st.caption(line)
         from ux105_base_city_context import render_base_context_summary
-        render_base_context_summary(base)
+        if facts is None:
+            render_base_context_summary(base)
         from rec06_base_research_model import complete_nonrail_reference
         missing=candidate["must_visit"]["missing"]
         nonrail = [d for d in candidate["missing_destination_ids"]
@@ -453,7 +457,7 @@ def _card(candidate, result, names, cities, official, options):
             render_rec06_living_details(base)
             reasons=candidate["reasons"]
             if facts is not None:
-                _render_logistics_details(candidate,names,cities)
+                _render_logistics_details(candidate,result,names,cities)
             else:
                 st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons
                          else "Alternativa para investigar com os dados disponíveis.")
@@ -508,7 +512,10 @@ def _card(candidate, result, names, cities, official, options):
             st.caption(candidate["limitation"])
 
 
-def _render_logistics_details(candidate,names,cities):
+def _render_logistics_details(candidate,result,names,cities):
+    from base_recommendation_model import comparison_routes
+    by_id={c["base_id"]:c for c in result["candidates"]}
+    priorities={d["id"]:d["priority"] for d in result["destinations"]}
     v = candidate["logistics"]
     st.markdown("**Distribuição dos tempos mínimos de ida**")
     labels = {"up_to_60":"Até 1h","61_to_120":"1–2h","121_to_180":"2–3h",
@@ -529,13 +536,14 @@ def _render_logistics_details(candidate,names,cities):
                        "Outra base (min)":round(p["peer_weighted_minimum"],1),
                        "Fora da comparação":_label_ids(p["omitted_destination_ids"],names),
                        "Imperdíveis fora":_label_ids(p["must_visit_omitted"],names),
+                       "Locais desta base":_label_ids(p["local_ids"],names),
                        "Locais da outra base":_label_ids(p["peer_local_ids"],names)}
                       for p in v["pairs"]],hide_index=True,width="stretch")
         for p in v["pairs"]:
             st.caption(cities[p["peer_id"]]["name"]+" · "+"; ".join(
                 names.get(x["destination_id"],x["destination_id"])+": "+
                 format_minutes(x["minutes"])+" / "+format_minutes(x["peer_minutes"])
-                for x in p["routes"]))
+                for x in comparison_routes(candidate,by_id[p["peer_id"]],p,priorities)))
     else:
         st.caption("Nenhum conjunto de trajetos comum suficiente para comparação.")
     if v["uncomparable_peer_ids"]:
@@ -738,9 +746,9 @@ def render_suggestions(*,plan,discovery=None,research=None):
         else:
             sections = result["logistics_sections"]
             st.markdown("#### Sugestões automáticas para seus destinos")
-            st.caption("Menores tempos ponderados em conjuntos equivalentes. Destinos locais e cobertura ajudam a investigar, mas não criam uma vantagem ferroviária.")
+            st.caption("Compare os mesmos trajetos; vantagens parciais e empates não determinam a melhor base geral. Destinos locais são conveniência, não tempo de trem.")
             with st.expander("Como as sugestões são escolhidas?"):
-                st.write("Vantagem demonstrada exige uma comparação equivalente no escopo completo. Vantagem parcial exige o mesmo subconjunto pesquisado e os mesmos destinos locais; não é vitória sobre toda a lista. As demais comparações aparecem nos detalhes, sem ranking geral.")
+                st.write("O grupo completo exige os mesmos trajetos e destinos locais. Nas comparações condicionais, o menor mínimo ponderado ou empate vale só para a interseção pesquisada, mesmo com locais e coberturas diferentes. Consulte destinos comparados, omitidos, perdas e imperdíveis nos detalhes. Não há ranking geral.")
                 st.caption("Não avalia preços de passagens, moradia, custo de vida, trabalho remoto, frequência ou retorno como pontuação. Todas as cidades podem ser comparadas, independentemente de integração ao roteiro.")
             if not sections["demonstrated"]:
                 st.info("Ainda não há vantagem demonstrada em um conjunto completo equivalente. Compare as evidências parciais.")
@@ -752,7 +760,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
                             with columns[index%len(columns)]:
                                 _card(by_id[base],result,names,cities,plan["base_city"],options)
             for group,title in (("demonstrated","Vantagens logísticas demonstradas"),
-                                ("partial","Vantagens parciais — mesmos trajetos pesquisados")):
+                                ("partial","Vantagens e empates parciais — apenas trajetos em comum")):
                 if sections[group]:
                     st.markdown("##### "+title)
                     gallery(sections[group],"ux99_base_gallery_"+group)

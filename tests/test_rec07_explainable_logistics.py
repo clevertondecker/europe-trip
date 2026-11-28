@@ -14,14 +14,16 @@ class ExplainableLogisticsTests(unittest.TestCase):
         self.assertEqual(a["pairs"][0]["wins"],1)
         self.assertEqual(a["pairs"][0]["ties"],1)
         self.assertEqual(a["pairs"][1]["outcome"],"tie")
+        self.assertEqual(a["complete_tied_peer_ids"],["c"])
+        self.assertIn("Empate",logistics_card_facts(result["candidates"][0],{}, {})["heading"])
 
-    def test_local_and_different_coverage_do_not_promote(self):
+    def test_local_and_different_coverage_do_not_create_full_winner(self):
         matrix=fixture({"a":{"x":20,"y":40,"z":25},"b":{"x":80,"y":100,"z":"local"},
                         "c":{"x":10,"y":None,"z":None}},{"z":"must_visit"})
         before=deepcopy(matrix)
         result=evaluate_matrix(matrix)
         self.assertEqual(result["logistics_sections"]["demonstrated"],[])
-        self.assertEqual(result["logistics_sections"]["partial"],[])
+        self.assertEqual(result["logistics_sections"]["partial"],["a"])
         b=result["candidates"][1]
         self.assertEqual(b["logistics"]["category"],"investigate")
         self.assertEqual(b["logistics"]["must_visit_local"],["z"])
@@ -75,3 +77,34 @@ class ExplainableLogisticsTests(unittest.TestCase):
         self.assertEqual(pair["wins"]+pair["ties"]+pair["losses"],len(pair["destination_ids"]))
         self.assertIn("belfort",pair["local_ids"])
         self.assertFalse(result["official_plan_modified"])
+        print("REC07_PAIR", "belfort", "mulhouse", pair)
+        for base in ("mulhouse","strasbourg","colmar","freiburg","belfort"):
+            for p in candidates[base]["logistics"]["pairs"]:
+                if p["peer_id"] in ("mulhouse","strasbourg","colmar","freiburg","belfort") and base < p["peer_id"]:
+                    print("REC07_ACTUAL",base,p["peer_id"],p["outcome"],p["wins"],p["ties"],p["losses"],
+                          p["destination_ids"],p["omitted_destination_ids"],p["local_ids"],p["peer_local_ids"])
+
+    def test_examples_follow_selection_and_priorities_without_changing_math(self):
+        from base_recommendation_model import comparison_examples, comparison_routes
+        result=evaluate_matrix(fixture({"a":{"x":10,"y":20},"b":{"x":40,"y":50},
+                                        "c":{"x":11,"y":22},"d":{"x":5,"y":10}},
+                                       {"x":"must_visit"}))
+        c={row["base_id"]:row for row in result["candidates"]}
+        v=c["a"]["logistics"]
+        before=deepcopy(result)
+        self.assertIn("c",comparison_examples(v["pairs"],["c"]))
+        self.assertIn("d",comparison_examples(v["pairs"],["c"]))
+        p=next(p for p in v["pairs"] if p["peer_id"]=="c")
+        self.assertNotIn("routes",p)
+        self.assertEqual(comparison_routes(c["a"],c["c"],p,{"x":"must_visit","y":"interested"})[0]["minutes"],10)
+        self.assertEqual(before,result)
+
+    def test_conditional_tie_and_priority_change(self):
+        m=fixture({"a":{"x":10,"y":50,"z":"local"},"b":{"x":50,"y":10,"z":None}})
+        a=evaluate_matrix(m)["candidates"][0]
+        self.assertEqual(a["logistics"]["pairs"][0]["outcome"],"tie")
+        self.assertEqual(a["logistics"]["category"],"partial")
+        m["comparison"]["destinations"][0]["priority"]="must_visit"
+        r=evaluate_matrix(m)
+        self.assertEqual(r["candidates"][0]["logistics"]["pairs"][0]["outcome"],"win")
+        self.assertFalse(r["global_ranking"])

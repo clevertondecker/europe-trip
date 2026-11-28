@@ -66,43 +66,58 @@ def project_base_insights(candidate: Mapping) -> dict:
 
 
 
-def logistics_card_facts(candidate, names, cities):
-    """Compact concrete explanation of REC07's existing comparison projection."""
+def logistics_card_facts(candidate, names, cities, *, candidates=None, priorities=None, selected=()):
+    """Compact, read-only examples; detailed pairs remain on demand."""
     v = candidate.get("logistics")
     if v is None:
         return None
     from rail_reference_projection_model import format_minutes
+    from base_recommendation_model import comparison_examples, comparison_routes
+    from comparison_destinations_model import ORDER
+    candidates = candidates or {}
+    priorities = priorities or {}
     def name(d):
         return names.get(d,d)
-    headings = {"demonstrated":"Vantagem logística demonstrada no grupo equivalente",
-                "partial":"Vantagem parcial · somente no subconjunto equivalente",
-                "investigate":"Alternativa para investigar · sem vantagem ampla demonstrada",
-                "other":"Sem vantagem diferenciadora demonstrada"}
+    def city(b):
+        return cities.get(b,{}).get("name",b)
+    def brief(ids):
+        return ", ".join(map(name,ids[:3])) + (f" e mais {len(ids)-3}" if len(ids)>3 else "")
+    heading = {"demonstrated":"Menor mínimo ponderado no grupo completo",
+               "partial":"Comparações parciais · sem vencedor geral",
+               "investigate":"Alternativa para investigar · sem vantagem ampla demonstrada",
+               "other":"Sem vantagem diferenciadora demonstrada"}[v["category"]]
+    if v["complete_tied_peer_ids"]:
+        heading = "Empate no menor mínimo ponderado do grupo completo"
     bands = v["bands"]
     lines = [f'{len(bands["up_to_60"])} até 1h · {len(bands["61_to_120"])} de 1–2h · '
              f'{len(bands["121_to_180"])} de 2–3h · {len(bands["over_180"])} acima de 3h '
-             f'(mínimos de ida; {v["scope_count"]} destinos no escopo).']
+             f'· {len(bands["local"])} locais ({v["scope_count"]} destinos; mínimos de ida).']
     if bands["local"]:
-        lines.append("Na própria cidade: "+", ".join(map(name,bands["local"]))+"; acesso urbano a verificar.")
+        lines.append("Na própria cidade: "+brief(bands["local"])+"; acesso urbano a verificar.")
     pairs = {p["peer_id"]:p for p in v["pairs"]}
-    for peer in v["comparison_examples"]:
+    examples = comparison_examples(v["pairs"], selected)
+    for peer in examples:
         p = pairs[peer]
-        peer_name = cities.get(peer,{}).get("name",peer)
-        # Keep the count of all compared routes, including losses and ties.
-        lines.append(f'{peer_name}: {p["wins"]} menores, {p["ties"]} iguais, {p["losses"]} maiores '
-                     f'em {len(p["destination_ids"])} trajetos de ida. '
-                     f'{len(p["omitted_destination_ids"])} destinos fora do recorte.')
-    if not v["pairs"]:
+        verb = {"win":"Menor mínimo ponderado", "tie":"Empate ponderado", "loss":"Maior mínimo ponderado"}[p["outcome"]]
+        line = (f'{verb} ante {city(peer)}: {p["wins"]} menores, {p["ties"]} iguais, '
+                f'{p["losses"]} maiores em {len(p["destination_ids"])} trajetos; '
+                f'{len(p["omitted_destination_ids"])} fora do recorte'
+                + (f' ({len(p["must_visit_omitted"])} imperdíveis)' if p["must_visit_omitted"] else "")+".")
+        if peer in candidates and all(d in priorities for d in p["destination_ids"]):
+            routes = comparison_routes(candidate,candidates[peer],p,priorities)
+            matching = [x for x in routes if
+                        ("win" if x["minutes"]<x["peer_minutes"] else
+                         "loss" if x["minutes"]>x["peer_minutes"] else "tie")==p["outcome"]]
+            if matching:
+                x = min(matching,key=lambda x:(ORDER.get(x["priority"],99),
+                        -abs(x["minutes"]-x["peer_minutes"]),x["destination_id"]))
+                line += f' Ex.: {name(x["destination_id"])} {format_minutes(x["minutes"])} vs {format_minutes(x["peer_minutes"])}.'
+        lines.append(line)
+    if not examples:
         lines.append("Sem trajetos em comum suficientes para comparação.")
-    elif v["comparison_examples"]:
-        p = pairs[v["comparison_examples"][0]]
-        examples = sorted(p["routes"],key=lambda x:(x["priority"]!="must_visit",x["destination_id"]))
-        x = examples[0]
-        lines.append(f'Exemplo: {name(x["destination_id"])} — {format_minutes(x["minutes"])} '
-                     f'contra {format_minutes(x["peer_minutes"])} a partir de '
-                     f'{cities.get(p["peer_id"],{}).get("name",p["peer_id"])}.')
     if v["must_visit_pending"]:
-        lines.append("Imperdíveis pendentes: "+", ".join(map(name,v["must_visit_pending"]))+".")
-    lines.append(f'{len(bands["nonrail"])} outros modos · {len(bands["inconclusive"])} inconclusivos · '
-                 f'{len(bands["unknown"])} sem referência integral. Retorno e 2027 não confirmados.')
-    return {"heading":headings[v["category"]],"lines":lines}
+        lines.append("Imperdíveis sem referência integral: "+brief(v["must_visit_pending"])+".")
+    gaps = len(bands["unknown"])+len(bands["inconclusive"])
+    lines.append(f'{len(bands["nonrail"])} outros modos · {gaps} sem referência integral comparável. '
+                 'Retorno e 2027 não confirmados.')
+    return {"heading":heading,"lines":lines}

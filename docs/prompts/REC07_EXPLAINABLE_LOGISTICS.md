@@ -32,3 +32,7 @@ Custo, moradia e trabalho remoto como decisão automática (REC08/09), nova pesq
 ## Decisão de implementação
 
 A promoção exige grupo completo equivalente ou grupo incompleto equivalente (mesmo conjunto ferroviário e locais), sem perder para qualquer par do próprio grupo. Empates permanecem. Vitórias em interseções diferentes são descritas, não promovidas a recomendação geral. Fronteira REC02 permanece intacta para diagnóstico; o novo campo logistics_sections é somente uma classificação explicável do resultado existente. A galeria de pesquisa é recolhível. Não há pontuação ou ordenação por volume de evidências.
+
+## Revisão do HEAD 7492073
+
+Preservada a promoção completa estrita do REC02. A categoria parcial agora aceita vitória ou empate em qualquer comparação condicional válida do REC02, inclusive com locais diferentes. Trata-se de uma explicação do par e recorte, não de promoção a vencedora geral; resultados de todas as direções continuam nos detalhes. Empates completos são rotulados explicitamente. A seleção dos exemplos é de apresentação, preferindo pares selecionados, imperdíveis comparados, amplitude do recorte e diferença absoluta, mantendo um exemplo por resultado. Não duplicamos as células por direção: detalhes resolvem IDs usando evidência já projetada. O contexto de contagem de atrações foi retirado do card quando há explicação REC07, mantendo detalhes e fontes. _featured_ids continua consumido pelos testes de contrato REC06 e UX85; mantido como projeção legada de compatibilidade.

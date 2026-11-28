@@ -251,15 +251,14 @@ def evaluate_matrix(matrix, *, weights=None):
 def _explain_logistics(candidates, destinations, complete, conditional, minimum_common):
     """Explain the existing REC02 comparisons, without a new ranking.
 
-    Only an equivalent full group or equivalent incomplete group can promote
-    a city. A different local set, more researched routes or a victory on
-    one overlapping pair alone cannot establish a recommendation.
+    Complete advantages retain REC02's strict equivalent groups.
+    Conditional wins and ties may be shown as such, even with different
+    local sets or coverage. They never establish an overall winner.
     """
     from rec06_base_research_model import complete_nonrail_reference
 
-    equivalent = defaultdict(list)
+    priorities = sorted({x["priority"] for x in destinations.values()})
     for base, c in candidates.items():
-        equivalent[(tuple(c["known_destination_ids"]), tuple(c["local_destination_ids"]))].append(base)
         bands = {key: [] for key in ("up_to_60", "61_to_120", "121_to_180", "over_180",
                                     "local", "nonrail", "inconclusive", "unknown")}
         for d, cell in c["evidence"].items():
@@ -281,9 +280,10 @@ def _explain_logistics(candidates, destinations, complete, conditional, minimum_
             "category": "other", "scope_count": len(destinations),
             "bands": bands,
             "priority_counts": {k: {p: sum(destinations[d]["priority"] == p for d in ids)
-                                    for p in sorted({x["priority"] for x in destinations.values()})}
+                                    for p in priorities}
                                 for k, ids in bands.items()},
             "pairs": [], "equivalent_peers": [], "comparison_examples": [],
+            "complete_tied_peer_ids": [],
             "must_visit_local": list(c["must_visit"]["local"]),
             "must_visit_timed": list(c["must_visit"]["known"]),
             "must_visit_nonrail": sorted(set(c["must_visit"]["missing"]) & set(bands["nonrail"])),
@@ -297,12 +297,11 @@ def _explain_logistics(candidates, destinations, complete, conditional, minimum_
                 ids = group["destination_ids"]
                 mean, peer_mean = (group["weighted_minimum_oneway"][x] for x in (base,peer))
                 diff = Fraction(peer_mean["numerator"],peer_mean["denominator"]) - Fraction(mean["numerator"],mean["denominator"])
-                routes = [{"destination_id":d, "priority":destinations[d]["priority"],
-                           "minutes":c["evidence"][d]["display_min"],
-                           "peer_minutes":other["evidence"][d]["display_min"],
-                           "category":c["evidence"][d]["category"],
-                           "peer_category":other["evidence"][d]["category"]}
-                          for d in ids]
+                # Store only route IDs in the directed summary. The original
+                # candidate cells and REC02 groups are already authoritative.
+                wins = sum(c["evidence"][d]["display_min"] < other["evidence"][d]["display_min"] for d in ids)
+                losses = sum(c["evidence"][d]["display_min"] > other["evidence"][d]["display_min"] for d in ids)
+                must_count = sum(destinations[d]["priority"] == "must_visit" for d in ids)
                 same = (c["known_destination_ids"] == other["known_destination_ids"]
                         and c["local_destination_ids"] == other["local_destination_ids"])
                 pair = {"peer_id":peer, "kind":group["kind"], "equivalent":same,
@@ -314,10 +313,8 @@ def _explain_logistics(candidates, destinations, complete, conditional, minimum_
                         "weighted_minimum":mean["value"], "peer_weighted_minimum":peer_mean["value"],
                         "difference_min":float(diff),
                         "outcome":"win" if diff > 0 else "loss" if diff < 0 else "tie",
-                        "wins":sum(x["minutes"] < x["peer_minutes"] for x in routes),
-                        "losses":sum(x["minutes"] > x["peer_minutes"] for x in routes),
-                        "ties":sum(x["minutes"] == x["peer_minutes"] for x in routes),
-                        "routes":routes}
+                        "wins":wins, "losses":losses, "ties":len(ids)-wins-losses,
+                        "must_compared_count":must_count}
                 c["logistics"]["pairs"].append(pair)
 
     sections = {"demonstrated":[], "partial":[], "investigate":[], "other":[]}
@@ -328,27 +325,49 @@ def _explain_logistics(candidates, destinations, complete, conditional, minimum_
         peers = [p for p in v["pairs"] if p["equivalent"]]
         v["equivalent_peers"] = [p["peer_id"] for p in peers]
         v["uncomparable_peer_ids"] = sorted(set(candidates)-{base}-{p["peer_id"] for p in v["pairs"]})
-        key = (tuple(c["known_destination_ids"]),tuple(c["local_destination_ids"]))
         if base in full_winners:
             category = "demonstrated"
-        elif (c["missing_destination_ids"] and len(key[0]) >= minimum_common
-              and len(equivalent[key]) >= 2 and len(peers) == len(equivalent[key])-1
-              and all(p["outcome"] != "loss" for p in peers)):
+            v["complete_tied_peer_ids"] = [p["peer_id"] for p in peers
+                                          if p["kind"] == "complete" and p["outcome"] == "tie"]
+        elif any(p["kind"] == "conditional" and p["outcome"] in ("win","tie")
+                 for p in v["pairs"]):
             category = "partial"
         elif c["highlight"] or c["local_destination_ids"] or v["bands"]["nonrail"]:
             category = "investigate"
         else:
             category = "other"
         v["category"] = category
-        # A deterministic example from each outcome; no cherry-picked wins.
-        for outcome in ("win","tie","loss"):
-            matching = [p for p in v["pairs"] if p["outcome"] == outcome]
-            if matching:
-                example = sorted(matching, key=lambda p:(not p["equivalent"],
-                                 -len(p["destination_ids"]),p["peer_id"]))[0]
-                v["comparison_examples"].append(example["peer_id"])
+        # Keep one representative of each outcome. The UI can prefer manually
+        # selected peers without changing any arithmetic or category.
+        v["comparison_examples"] = comparison_examples(v["pairs"])
         sections[category].append(base)
     return sections
+
+
+def comparison_examples(pairs, selected=()):
+    """Presentation only: preserve win/tie/loss; prefer selected peers, musts,
+    then the common scope and actual difference, with a deterministic tie-break.
+    """
+    preferred = set(selected)
+    result = []
+    for outcome in ("win", "tie", "loss"):
+        matching = [p for p in pairs if p["outcome"] == outcome]
+        if matching:
+            p = min(matching, key=lambda p:(p["peer_id"] not in preferred,
+                    -p["must_compared_count"], len(p["must_visit_omitted"]),
+                    -len(p["destination_ids"]), -abs(p["difference_min"]), p["peer_id"]))
+            result.append(p["peer_id"])
+    return result
+
+
+def comparison_routes(candidate, peer, pair, priorities):
+    """Resolve per-route values on demand; no second O(B²*D) cell store."""
+    return [{"destination_id":d, "priority":priorities[d],
+             "minutes":candidate["evidence"][d]["display_min"],
+             "peer_minutes":peer["evidence"][d]["display_min"],
+             "category":candidate["evidence"][d]["category"],
+             "peer_category":peer["evidence"][d]["category"]}
+            for d in pair["destination_ids"]]
 
 
 def recommend_bases(interests, scope=None, *, discovery=None, research=None, rail=None,
