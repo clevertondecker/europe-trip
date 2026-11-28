@@ -56,6 +56,10 @@ class QuickComparisonProjectionTests(unittest.TestCase):
         self.assertEqual(_overview_cell({"category":"no_time","display_min":None,
                                          "label":"Tempo não pesquisado"}),
                          "Sem tempo pesquisado")
+        self.assertEqual(_overview_cell({"category":"no_time","display_min":None,
+                                        "label":"Conexão integral publicada · não comparável como trem",
+                                        "rec06_reference":{"mode":"multimodal"}}),
+                         "Conexão integral publicada · não comparável como trem")
 
     def test_zero_one_two_four_visible_bases_and_scope_order(self):
         names={"a":"A","b":"B"}

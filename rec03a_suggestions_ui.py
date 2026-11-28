@@ -325,7 +325,9 @@ def _overview_cell(cell):
     elif category == "local":
         label="Local · acesso pendente"
     else:
-        label=cell.get("label","Sem tempo pesquisado")
+        label="Sem tempo pesquisado"
+        if cell.get("rec06_reference"):
+            label=cell.get("label",label)
     return label + (" · ver ressalvas" if _overview_caveats(cell) else "")
 
 
@@ -432,7 +434,7 @@ def _card(candidate, result, names, cities, official, options):
         from rec06_base_research_model import complete_nonrail_reference
         missing=candidate["must_visit"]["missing"]
         nonrail = [d for d in candidate["missing_destination_ids"]
-                   if complete_nonrail_reference(candidate["evidence"][d])]
+                   if complete_nonrail_reference(candidate["evidence"].get(d, {}))]
         pending = [d for d in missing if d not in nonrail]
         render_card_choice(base,options,show_selection_hint=False)
         # UX112: primary investigation handoffs must not be hidden behind research details.
@@ -741,7 +743,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Nenhuma das alternativas selecionadas pode substituir a base "
                     "oficial atual. Continue investigando ou adicione uma base elegível.")
         if unsupported:
-            st.caption("Sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
+            st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
                        ", ".join(cities[base]["name"] for base in unsupported)+".")
         st.markdown("#### Continuar montando meu roteiro")
         render_planning_handoff(plan,interests=wishes,
