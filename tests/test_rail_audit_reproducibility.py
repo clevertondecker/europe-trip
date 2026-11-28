@@ -17,14 +17,14 @@ import unittest
 import scripts.audit_rail_and_attraction_gaps as audit
 
 SOURCE_BLOBS = {
-    "data/attractions_2027.json": "6354e3c837bd0bf181e3fca7537b58509707bd43",
+    "docs/audits/2026-11-17-rail-attraction-gaps/inputs/attractions_2027.json": "6354e3c837bd0bf181e3fca7537b58509707bd43",
     "data/dq32_macro_tourism_2026_11.json": "6ed2fe387901374e608937d701140bd6442b1e01",
     "data/base_city_research_expanded_2026_11.json": "9c5a8bdf3343a64eeb3188c6ec4fbea8e1101ddf",
     "data/five_base_comparison_evidence_2026_11.json": "ad2cf963feb4efca67d356a7df6317d2336388f6",
     "data/dq30_mobility_pilot_2026_11.json": "33b36c7b6b6c98235ae00a30a24d0349f6cab01c",
     "data/exploration_bases_2027.json": "142a34e8482f7bff5684f161c8242785aa9d20da",
     "data/base_city_rail_evidence_expanded_2026_11.json": "8ef2743dee9c03a5aa9f80499568bee2e0f3f782",
-    "data/base_destination_routes_2027.json": "b72e6109224775920c335137f7c2b96e2de711d6",
+    "docs/audits/2026-11-17-rail-attraction-gaps/inputs/base_destination_routes_2027.json": "b72e6109224775920c335137f7c2b96e2de711d6",
 }
 GENERATED = (
     "README.md",

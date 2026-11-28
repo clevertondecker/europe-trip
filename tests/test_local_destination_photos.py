@@ -112,12 +112,12 @@ class LocalDestinationPhotosTests(unittest.TestCase):
         self.assertIn("role=\"img\"",markup)
         self.assertIn("LuxFoto09",fake.markdown.call_args_list[1].args[0])
 
-    def test_ten_editorial_destinations_keep_attribution_and_fallback(self):
+    def test_editorial_destinations_keep_attribution_and_fallback(self):
         from attractions_model import load_attractions
         from unittest.mock import MagicMock
         import ux501_destination_discovery_ui as ui
         editorial=[d for d in load_attractions()["destinations"] if d.get("photo")]
-        self.assertEqual(len(editorial),10)
+        self.assertEqual(len(editorial),14)
         for entry in editorial:
             with self.subTest(destination=entry["id"]):
                 fake=MagicMock()

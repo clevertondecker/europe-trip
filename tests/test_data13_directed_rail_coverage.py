@@ -6,6 +6,7 @@ from data13_directed_connectivity_model import load_data13, validate_data13
 from rail_reference_projection_model import decorate_comparison
 from dq32_macro_opportunities_model import opportunity_overview
 from tools.audit_data13_coverage import audit_coverage
+from tools.historical_catalog_snapshot import historical_audit_inputs
 
 
 class Data13DirectedRailCoverageTests(unittest.TestCase):
@@ -132,7 +133,7 @@ class Data13DirectedRailCoverageTests(unittest.TestCase):
                                  "data13_directed_connectivity_2026_11")
                 self.assertFalse(row["weekend_return_verified"])
                 self.assertFalse(row["reachable_confirmed"])
-        audit=audit_coverage()
+        audit=audit_coverage(**historical_audit_inputs())
         self.assertEqual(audit["historical_plus_indicative"] - audit["new_displayed_data25"]
                          - audit["new_displayed_data26c"],558)
         self.assertEqual(audit["unresearched"] + audit["new_displayed_data25"]
@@ -151,7 +152,7 @@ class Data13DirectedRailCoverageTests(unittest.TestCase):
                                  "data13_directed_connectivity_2026_11")
                 self.assertFalse(record["reachable_confirmed"])
                 self.assertFalse(record["weekend_return_verified"])
-        audit=audit_coverage()
+        audit=audit_coverage(**historical_audit_inputs())
         self.assertEqual(audit["historical_plus_indicative"] - audit["new_displayed_data25"]
                          - audit["new_displayed_data26c"],558)
         self.assertEqual(audit["unresearched"] + audit["new_displayed_data25"]
@@ -181,14 +182,14 @@ class Data13DirectedRailCoverageTests(unittest.TestCase):
                 self.assertTrue(row["indicative_source_url"].startswith("https://"))
                 self.assertFalse(row["weekend_return_verified"])
                 self.assertFalse(row["reachable_confirmed"])
-        audit=audit_coverage()
+        audit=audit_coverage(**historical_audit_inputs())
         self.assertEqual(audit["historical_plus_indicative"] - audit["new_displayed_data25"]
                          - audit["new_displayed_data26c"],558)
         self.assertEqual(audit["unresearched"] + audit["new_displayed_data25"]
                          + audit["new_displayed_data26c"],792)
 
     def test_exact_matrix_and_target_gap_are_audited(self):
-        out=audit_coverage()
+        out=audit_coverage(**historical_audit_inputs())
         self.assertEqual(out["eligible_pairs"],1350)
         self.assertEqual(out["previous_coverage"],227)
         self.assertGreater(out["new_displayed_data13"],0)

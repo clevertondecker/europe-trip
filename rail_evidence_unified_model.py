@@ -40,7 +40,7 @@ def _record(origin,destination,source,source_date,minimum=None,typical=None,
             "missing":list(missing),"return_2027_verified":False,
             "comparable":False}
 
-def load_rail_evidence()->dict:
+def load_rail_evidence(*, legacy=None)->dict:
     rows=[]
     five=_read("five_base_comparison_evidence_2026_11.json")
     for x in five["verified_time_routes"]:
@@ -66,7 +66,8 @@ def load_rail_evidence()->dict:
                             destination_station=x.get("destination"),
                             notes=x.get("notes",""),
                             missing=("return_weekend","last_mile","2027_schedule")))
-    legacy=_read("base_destination_routes_2027.json")
+    live_catalog = legacy is None
+    legacy=_read("base_destination_routes_2027.json") if live_catalog else legacy
     for x in legacy["routes"]:
         if x.get("mode")=="local":
             continue
@@ -105,13 +106,36 @@ def load_rail_evidence()->dict:
             fare_conditions=x["fare_kind"],url=x["source_url"],
             kind="operator_overview_not_date_specific",notes=x["notes"],
             missing=("dated_weekend_return","last_mile","2027_schedule")))
+    # Only full published rail routes belong in the rail-time projection.
+    # Mixed-mode and unsynchronised sums remain in destination detail.
+    from destination_village_research_model import load_village_research
+    existing_observations = {
+        (row["origin_id"], row["destination_id"], row["source_url"], row["minimum_oneway_min"])
+        for row in rows if row["minimum_oneway_min"] is not None
+    }
+    for x in (load_village_research()["connections"] if live_catalog else []):
+        if x["kind"] != "published_full_route":
+            continue
+        url = x["segments"][0]["source_url"]
+        identity = (canonical_place(x["base_id"]), canonical_place(x["destination_id"]),
+                    url, x["minimum_oneway_min"])
+        if identity in existing_observations:
+            continue
+        rows.append(_record(x["base_id"], x["destination_id"], "village_secondary_2026",
+                            x["source_checked_at"], minimum=x["minimum_oneway_min"],
+                            typical=x["typical_oneway_min"], url=url,
+                            origin_station=x["origin_station"],
+                            destination_station=x["destination_station"],
+                            kind="secondary_timetable_reference_2026",
+                            notes=x["route_note"], missing=("weekend_return","last_mile","2027_schedule")))
+        existing_observations.add(identity)
     # Only records containing a documented time count as a researched journey.
     by_pair=defaultdict(list)
     for row in rows:
         by_pair[(row["origin_id"],row["destination_id"])].append(row)
     return {"observations":rows,"by_pair":dict(by_pair),"sources":(
         "five_base_operator_2026","expanded_rail_sample_2026","four_base_routes_2026",
-        "dq30_dated_operator_2026","dq30_operator_overview_2026")}
+        "dq30_dated_operator_2026","dq30_operator_overview_2026","village_secondary_2026")}
 
 def route_evidence(data:dict,origin:str,destination:str)->dict:
     origin,destination=canonical_place(origin),canonical_place(destination)
@@ -133,7 +157,7 @@ def route_evidence(data:dict,origin:str,destination:str)->dict:
     # Stable source preference is for display ONLY, not taking the minimum
     # across dissimilar evidence. The complete provenance is returned.
     priority=("five_base_operator_2026","expanded_rail_sample_2026","four_base_routes_2026",
-              "dq30_dated_operator_2026","dq30_operator_overview_2026")
+              "dq30_dated_operator_2026","dq30_operator_overview_2026","village_secondary_2026")
     best=sorted(timed,key=lambda x:priority.index(x["source_dataset"]))[0]
     return {"status":"historical_time","minimum_oneway_min":best["minimum_oneway_min"],
             "typical_oneway_min":best["typical_oneway_min"],

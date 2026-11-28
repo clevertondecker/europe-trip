@@ -1,0 +1,1227 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-28",
+  "travelers": 2,
+  "methodology": "Tempos de rota inteira são referências secundárias; somas de segmentos não são itinerários, nem mínimos comprovados. Valores de 2026 não são cotações 2027. Custos locais separados da viagem, sem inferir ida e volta ferroviária. Revisão 28/11: full_journey_review é observação secundária independente da soma anterior, não mínimo ferroviário se multimodal. Faixas de preço são estimativas do agregador sem confirmação de unidade/tarifa para dois adultos, não utilizadas no orçamento. Endpoint inconclusivo nunca é promovido.",
+  "connections": [
+    {
+      "base_id": "mulhouse",
+      "destination_id": "wengen",
+      "mode": "rail",
+      "kind": "published_full_route",
+      "minimum_oneway_min": 202,
+      "typical_oneway_min": 249,
+      "segment_sum_min": null,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Wengen",
+          "minimum_min": 202,
+          "typical_min": 249,
+          "source_url": "https://www.thetrainline.com/en/train-times/mulhouse-to-wengen"
+        }
+      ],
+      "route_note": "Vila sem carros. Corredor sugerido via Interlaken Ost e Lauterbrunnen; itinerário completo e conexões a reconfirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "1–2 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "riquewihr",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 47,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Colmar",
+          "minimum_min": 19,
+          "typical_min": 24,
+          "source_url": "https://www.sncf-connect.com/train/trajet/mulhouse/colmar"
+        },
+        {
+          "from": "Colmar Gare SNCF",
+          "to": "Riquewihr Poste",
+          "minimum_min": 28,
+          "service_date": "2026-11-28",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
+      ],
+      "route_note": "Trem até Colmar, ônibus Fluo 816 até Poste; soma sem espera de conexão, não é duração total. Tarifa de ônibus pode ser dispensada com bilhete TER datado do dia conforme Fluo; verificar elegibilidade.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 126,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER Mulhouse Ville → Colmar + ônibus R016 (numeração anterior à 816); referência indexada antiga, confirmar linha atual.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 10,
+          "maximum": 17,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "wengen",
+      "mode": "rail",
+      "kind": "published_full_route",
+      "minimum_oneway_min": 260,
+      "typical_oneway_min": 318,
+      "segment_sum_min": null,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Wengen",
+          "minimum_min": 260,
+          "typical_min": 318,
+          "source_url": "https://www.thetrainline.com/en/train-times/strasbourg-to-wengen"
+        }
+      ],
+      "route_note": "Vila sem carros. Corredor sugerido via Interlaken Ost e Lauterbrunnen; itinerário completo e conexões a reconfirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "2–3 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "riquewihr",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 53,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Colmar",
+          "minimum_min": 25,
+          "typical_min": 32,
+          "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/colmar"
+        },
+        {
+          "from": "Colmar Gare SNCF",
+          "to": "Riquewihr Poste",
+          "minimum_min": 28,
+          "service_date": "2026-11-28",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
+      ],
+      "route_note": "Trem até Colmar, ônibus Fluo 816 até Poste; soma sem espera de conexão, não é duração total. Tarifa de ônibus pode ser dispensada com bilhete TER datado do dia conforme Fluo; verificar elegibilidade.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Gare-de-Strasbourg/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 118,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER Strasbourg → Colmar + ônibus 816 → Riquewihr Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 14,
+          "maximum": 25,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "wengen",
+      "mode": "rail",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 320,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Interlaken Ost",
+          "minimum_min": 283,
+          "typical_min": 353,
+          "source_url": "https://www.thetrainline.com/en/train-times/metz-to-interlaken-ost"
+        },
+        {
+          "from": "Interlaken Ost",
+          "to": "Wengen via Lauterbrunnen",
+          "minimum_min": 37,
+          "source_url": "https://wengen.swiss/en/destination/getting-here.html"
+        }
+      ],
+      "route_note": "Vila sem carros. Corredor sugerido via Interlaken Ost e Lauterbrunnen; itinerário completo e conexões a reconfirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "2–3 noites a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/metz-a-wengen",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 331,
+        "duration_kind": "minimum",
+        "average_min": 468,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Metz → Wengen (estações nomeadas), quatro correspondências; média 468 min.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": null
+      }
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "riquewihr",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 115,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Colmar",
+          "minimum_min": 87,
+          "typical_min": 129,
+          "source_url": "https://www.sncf-connect.com/train/trajet/metz/colmar"
+        },
+        {
+          "from": "Colmar Gare SNCF",
+          "to": "Riquewihr Poste",
+          "minimum_min": 28,
+          "service_date": "2026-11-28",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
+      ],
+      "route_note": "Trem até Colmar, ônibus Fluo 816 até Poste; soma sem espera de conexão, não é duração total. Tarifa de ônibus pode ser dispensada com bilhete TER datado do dia conforme Fluo; verificar elegibilidade.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro ou pernoite a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 175,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TGV Metz Ville → Colmar + 816 até Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 44,
+          "maximum": 66,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "wengen",
+      "mode": "rail",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 326,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Interlaken Ost",
+          "minimum_min": 289,
+          "typical_min": 388,
+          "source_url": "https://www.thetrainline.com/en/train-times/nancy-to-interlaken-ost"
+        },
+        {
+          "from": "Interlaken Ost",
+          "to": "Wengen via Lauterbrunnen",
+          "minimum_min": 37,
+          "source_url": "https://wengen.swiss/en/destination/getting-here.html"
+        }
+      ],
+      "route_note": "Vila sem carros. Corredor sugerido via Interlaken Ost e Lauterbrunnen; itinerário completo e conexões a reconfirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "2–3 noites a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/Train/Nancy/Wengen-Canton-of-Bern-Switzerland",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 330,
+        "duration_kind": "minimum",
+        "average_min": 515,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Resumo anuncia Wengen, mas FAQ informa chegada Interlaken Ost e descrição Lauterbrunnen. Não aceito como trajeto integral; 515 min de média também inconclusiva.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": null
+      }
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "riquewihr",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 125,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Colmar",
+          "minimum_min": 97,
+          "typical_min": 140,
+          "source_url": "https://www.sncf-connect.com/train/trajet/nancy/colmar"
+        },
+        {
+          "from": "Colmar Gare SNCF",
+          "to": "Riquewihr Poste",
+          "minimum_min": 28,
+          "service_date": "2026-11-28",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
+      ],
+      "route_note": "Trem até Colmar, ônibus Fluo 816 até Poste; soma sem espera de conexão, não é duração total. Tarifa de ônibus pode ser dispensada com bilhete TER datado do dia conforme Fluo; verificar elegibilidade.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro ou pernoite a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 185,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TGV Nancy → Colmar + 816 até Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 44,
+          "maximum": 64,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "wengen",
+      "mode": "rail",
+      "kind": "published_full_route",
+      "minimum_oneway_min": 462,
+      "typical_oneway_min": 739,
+      "segment_sum_min": null,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Wengen",
+          "minimum_min": 462,
+          "typical_min": 739,
+          "source_url": "https://www.thetrainline.com/en/train-times/lille-to-wengen"
+        }
+      ],
+      "route_note": "Vila sem carros. Corredor sugerido via Interlaken Ost e Lauterbrunnen; itinerário completo e conexões a reconfirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "3 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "riquewihr",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 252,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Colmar",
+          "minimum_min": 224,
+          "typical_min": 276,
+          "source_url": "https://www.sncf-connect.com/train/trajet/lille/colmar"
+        },
+        {
+          "from": "Colmar Gare SNCF",
+          "to": "Riquewihr Poste",
+          "minimum_min": 28,
+          "service_date": "2026-11-28",
+          "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        }
+      ],
+      "route_note": "Trem até Colmar, ônibus Fluo 816 até Poste; soma sem espera de conexão, não é duração total. Tarifa de ônibus pode ser dispensada com bilhete TER datado do dia conforme Fluo; verificar elegibilidade.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 307,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Lille Europe → Strasbourg → Colmar → Riquewihr Poste; descrição completa, snapshot indexado há quatro meses.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 154,
+          "maximum": 241,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 62,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 32,
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 126,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER → Sélestat + L500 até castelo.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 13,
+          "maximum": 25,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 48,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 18,
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Gare-de-Strasbourg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 112,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER → Sélestat + L500 até castelo; snapshot com ônibus explícito.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 10,
+          "maximum": 17,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 116,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 86,
+          "source_url": "https://www.sncf-connect.com/train/horaires/metz/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 207,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER via Strasbourg e Sélestat + L500.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 36,
+          "maximum": 69,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 133,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 103,
+          "source_url": "https://www.sncf-connect.com/train/horaires/nancy/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 207,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER via Strasbourg e Sélestat + L500.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 35,
+          "maximum": 67,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 251,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 221,
+          "source_url": "https://www.sncf-connect.com/train/horaires/lille/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 313,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Snapshot antigo 5h13 descrito como trem, ônibus e caminhada; consulta atual 3h52 termina em Sélestat, sem L500 comprovado. Não aceitar como integral.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 149,
+          "maximum": 231,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 209,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Luxembourg Gare",
+          "minimum_min": 157,
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 247,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Resumo indica trem e ônibus, mas FAQ termina em Ettelbruck. Último trecho não reconciliado; não aceitar como integral.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 56,
+          "maximum": 69,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 156,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Luxembourg Gare",
+          "minimum_min": 104,
+          "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Strasbourg/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 185,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Luxembourg e Ettelbruck, até Vianden Gemeng.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 35,
+          "maximum": 50,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 95,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Luxembourg Gare",
+          "minimum_min": 43,
+          "source_url": "https://www.sncf-connect.com/train/trajet/metz/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 136,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Trem via Luxembourg e Ettelbruck + ônibus até Vianden Gemeng; linha 181/K52 conforme opção.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 14,
+          "maximum": 29,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 145,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Luxembourg Gare",
+          "minimum_min": 93,
+          "source_url": "https://www.sncf-connect.com/train/trajet/nancy/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 212,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Metz, Luxembourg e Ettelbruck, até Vianden Gemeng.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 30,
+          "maximum": 45,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 303,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Luxembourg Gare",
+          "minimum_min": 251,
+          "source_url": "https://www.sncf-connect.com/train/horaires/lille/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 339,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Bruxelles-Midi, Liège-Guillemins e Ettelbruck até Vianden Gemeng; alternativa distinta do corredor via Luxembourg.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 68,
+          "maximum": 177,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
+    }
+  ],
+  "local_costs": {
+    "wengen": [
+      {
+        "label": "Teleférico Männlichen ida e volta (casal, sem desconto)",
+        "amount": 124,
+        "currency": "CHF",
+        "source_url": "https://www.maennlichen.ch/en/summer/information/fare-prices-from-wengen.html",
+        "conditions": "Verão 2026; opcional."
+      },
+      {
+        "label": "Royal Ride adicional ida e volta (casal)",
+        "amount": 20,
+        "currency": "CHF",
+        "source_url": "https://www.maennlichen.ch/en/summer/information/fare-prices-from-wengen.html",
+        "conditions": "Opcional, adicional ao teleférico."
+      }
+    ],
+    "riquewihr": [
+      {
+        "label": "Ônibus Fluo 816 ida e volta (casal, quatro bilhetes)",
+        "amount": 16,
+        "currency": "EUR",
+        "source_url": "https://www.fluo.grandest.fr/cars-fluo/",
+        "conditions": "Tarifa avulsa; pode ser dispensada com TER válido do dia. Não somar se integrado."
+      },
+      {
+        "label": "Bilhete combinado Dolder + Tour des Voleurs + Maison de Vigneron (casal)",
+        "amount": 14,
+        "currency": "EUR",
+        "source_url": "https://www.riquewihr.fr/fr/rb/738389/musees-2",
+        "conditions": "Alternativa aos ingressos individuais, não somar."
+      },
+      {
+        "label": "Kut’zig passe diário (casal)",
+        "amount": 64,
+        "currency": "EUR",
+        "source_url": "https://kutzig.fr/en/produit/ticket/",
+        "conditions": "Alternativa sazonal ao Fluo; operação 2027 a verificar."
+      }
+    ],
+    "haut_koenigsbourg": [
+      {
+        "label": "Ingresso normal (casal)",
+        "amount": 24,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+        "conditions": "Alternativa ao ingresso reduzido, não somar."
+      },
+      {
+        "label": "Navette L500 ida e volta (casal)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+        "conditions": "€3 por pessoa/trecho, em espécie."
+      },
+      {
+        "label": "Ingresso reduzido com bilhete da navette (casal)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+        "conditions": "Substitui ingresso normal. Navette + ingresso reduzido = €24 por casal; sem trem e refeições."
+      }
+    ],
+    "vianden": [
+      {
+        "label": "Castelo (casal)",
+        "amount": 26,
+        "currency": "EUR",
+        "source_url": "https://castle-vianden.lu/gb/besuch/",
+        "conditions": "Taxa municipal incluída; festival excluído."
+      },
+      {
+        "label": "Teleférico ida e volta (casal)",
+        "amount": 19,
+        "currency": "EUR",
+        "source_url": "https://www.visit-vianden.lu/en/attractions/vianden-cable-car/",
+        "conditions": "Sazonal; ida simples €13 por casal é alternativa."
+      },
+      {
+        "label": "Casa de Victor Hugo (2 adultos de 26 anos ou mais)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.visitluxembourg.com/place/victor-hugo-house-literary-museum",
+        "conditions": "Até 25 anos gratuito; LuxembourgPass alternativa."
+      },
+      {
+        "label": "Trem e ônibus domésticos de segunda classe",
+        "amount": 0,
+        "currency": "EUR",
+        "source_url": "https://www.mobiliteit.lu/en/tickets-page/cross-border-tickets/",
+        "conditions": "Apenas dentro de Luxemburgo; não cobre bilhete transfronteiriço nem primeira classe."
+      }
+    ]
+  },
+  "scenarios": {
+    "wengen": [
+      "Econômico: 1–2 noites em Lauterbrunnen/Interlaken, caminhada na vila; cotar trem, hotel e alimentação.",
+      "Equilibrado: 2 noites, Männlichen em dia de céu aberto; reservar margem de clima.",
+      "Experiência: 3 noites, avaliar Jungfraujoch separadamente; cotar ingresso e transporte sem duplicar passes."
+    ],
+    "riquewihr": [
+      "Econômico: bate-volta de trem + Fluo; centro gratuito.",
+      "Equilibrado: centro e museus, almoço; conferir ônibus de retorno.",
+      "Experiência: combinar vilarejos da rota dos vinhos com Kut’zig sazonal, ou uma noite em Colmar.",
+      "Combinação com Haut-Koenigsbourg: preferir dois dias sem carro; verificar conexões por Colmar/Sélestat ou cotar carro/táxi. Não há itinerário combinado confirmado."
+    ],
+    "haut_koenigsbourg": [
+      "Econômico: trem até Sélestat + L500 e ingresso reduzido; €24 por casal em custos locais, sem trem/refeições.",
+      "Equilibrado: castelo e Sélestat; margem para último ônibus; 2h de visita editorial.",
+      "Experiência: castelo e Riquewihr em dois dias sem carro, ou avaliar carro/táxi e horários. Não há conexão direta confirmada entre eles."
+    ],
+    "vianden": [
+      "Econômico: castelo e centro; €26 por casal em atrações, transporte interno gratuito.",
+      "Equilibrado: castelo, centro e teleférico, €45 por casal em atrações na temporada.",
+      "Experiência: acrescentar Casa de Victor Hugo, €57 por casal para dois adultos de 26+; considerar uma noite em Luxembourg ou Vianden; hospedagem e trem internacional sem cotação."
+    ]
+  },
+  "missing": [
+    "Tarifa internacional/ferroviária integral para dois adultos em ambas direções",
+    "Horários de retorno em fim de semana e conexões datadas para setembro–novembro 2027",
+    "Hospedagem, refeições, taxa turística e acesso a pé medido; não estimados como fatos"
+  ],
+  "seasonal_evidence": {
+    "wengen": {
+      "source_url": "https://www.maennlichen.ch/en/summer/information/timetable.html",
+      "checked_at": "2026-11-28",
+      "season_start": "2027-05-15",
+      "season_end": "2027-10-24",
+      "last_ascent": "16:50",
+      "last_descent": "17:10",
+      "hours_apply_from": "2027-09-13",
+      "hours_apply_to": "2027-10-24",
+      "frequency_min": 20,
+      "weather_dependent": true,
+      "note": "Calendário publicado para o teleférico de Wengen; não garante operação por clima. Não implica tarifa 2027."
+    },
+    "haut_koenigsbourg": {
+      "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+      "checked_at": "2026-11-28",
+      "service_dates": [
+        "2026-11-28",
+        "2026-11-29"
+      ],
+      "opening_hours": "09:30–12:00 e 13:00–17:00; última entrada uma hora antes do fechamento",
+      "walk_from_car_park_m": 300,
+      "walking_scope": "estacionamento até castelo, não medido desde ponto L500",
+      "free_entry_rule": "Primeiro domingo do mês de novembro a março, Journées européennes du patrimoine e Nuit des musées; confirmar calendário 2027.",
+      "visit_duration_min": 60,
+      "visit_duration_source_url": "https://www.haut-koenigsbourg.fr/en/faq/"
+    }
+  }
+}

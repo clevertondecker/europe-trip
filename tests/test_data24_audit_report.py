@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from data24_audit_model import build_audit, attributed_photo
+from tools.historical_catalog_snapshot import historical_audit_inputs
 from data24_coverage_model import rail_coverage
 from tools.data24_research_coverage import input_manifest, render_report, render_annex, render_legacy_annex, main
 
@@ -96,7 +97,7 @@ class AuditReportTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         report = root / "docs/audits/data24_research_coverage.md"
         self.assertEqual(report.read_text(encoding="utf-8"),
-                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}})))
+                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, **historical_audit_inputs())))
 
     def test_current_audit_matches_live_coverage(self):
         self.assertEqual(self.audit["rail_counts"], rail_coverage()["global"])

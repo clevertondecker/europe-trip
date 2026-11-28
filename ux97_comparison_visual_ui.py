@@ -41,6 +41,17 @@ def _cell_html(cell: dict) -> str:
         if value is not None:
             raise ValueError("Categoria sem tempo não pode exibir duração")
         amount=""
+    village = cell.get("village_connection")
+    review = village.get("full_journey_review") if village else None
+    status_label = LABELS[kind]
+    if village and kind == "no_time":
+        if review and review["accepted_for_display"]:
+            amount = ('<span>~' + _safe(format_minutes(review["duration_min"]))
+                      + ' · Referência integral secundária</span>')
+            status_label = "Não comparável"
+        else:
+            # Unsynchronised segment sums belong only in the detailed evidence panel.
+            status_label = "Conexão pendente"
     notes=(
         bool(cell.get("legacy_divergent_sources"))
         or bool(cell.get("station_caveat"))
@@ -69,7 +80,7 @@ def _cell_html(cell: dict) -> str:
     return (
         '<div class="ux97-cell" title="'+details+'">'
         +amount+f'<span class="ux97-status ux97-status--{kind}">'
-        +_safe(LABELS[kind])+'</span>'+note+'</div>'
+        +_safe(status_label)+'</span>'+note+'</div>'
     )
 
 
@@ -112,7 +123,9 @@ def selected_matrix_html(projection: dict) -> str:
         +''.join(body)+'</tbody></table></div>'
         '<p class="ux97-footnote">Histórico = registro anterior; Indicativo = '
         'referência não confirmada; acesso local e tempos ausentes são '
-        'pendências, não inviabilidade. ⓘ Indica ressalva consultável nas fontes.'
+        'pendências, não inviabilidade. Referências integrais secundárias não comparáveis '
+        'não entram nos tempos ferroviários. Somas de trechos ficam nos detalhes. '
+        'ⓘ Indica ressalva consultável nas fontes.'
         '</p></div>'
     )
 

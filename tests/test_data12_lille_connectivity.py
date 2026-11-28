@@ -62,7 +62,7 @@ class LilleCoverageTests(unittest.TestCase):
 
     def test_lille_screen_has_more_research_to_compare(self):
         view=opportunity_overview("lille")
-        self.assertEqual(view["registry_destinations"],46)
+        self.assertEqual(view["registry_destinations"],50)
         self.assertGreaterEqual(view["rail_reference_total_count"],28)
         cities={row["destination_id"]:row for row in view["destinations"]}
         for dest in ("strasbourg","reims","saverne","colmar",

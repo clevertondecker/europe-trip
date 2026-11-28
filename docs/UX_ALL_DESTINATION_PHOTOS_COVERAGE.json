@@ -1,6 +1,6 @@
 {
-  "catalog_destinations": 46,
-  "with_editorial_photo": 10,
+  "catalog_destinations": 50,
+  "with_editorial_photo": 14,
   "with_local_photo": 36,
   "still_missing": 0,
   "destinations": [
@@ -325,6 +325,34 @@
       "country": "Suíça",
       "status": "editorial",
       "source_page": "https://commons.wikimedia.org/wiki/File:0x-oeschinensee.jpg"
+    },
+    {
+      "destination_id": "wengen",
+      "name": "Wengen",
+      "country": "Suíça",
+      "status": "editorial",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Wengen.jpg"
+    },
+    {
+      "destination_id": "riquewihr",
+      "name": "Riquewihr",
+      "country": "França",
+      "status": "editorial",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Riquewihr_Rue_du_G%C3%A9n%C3%A9ral_de_Gaulle.jpg"
+    },
+    {
+      "destination_id": "haut_koenigsbourg",
+      "name": "Castelo de Haut-Koenigsbourg",
+      "country": "França",
+      "status": "editorial",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Haut%20Koenigsbourg%20Alsace.jpg"
+    },
+    {
+      "destination_id": "vianden",
+      "name": "Vianden",
+      "country": "Luxemburgo",
+      "status": "editorial",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Vianden%20Castle%20and%20town.jpg"
     }
   ]
 }

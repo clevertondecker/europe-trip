@@ -99,7 +99,7 @@ class SharedRailAppTests(unittest.TestCase):
                 timeout=120,check=True)
             summary=json.loads(result.stdout.strip())
             self.assertEqual(summary["base_count"],30)
-            self.assertEqual(summary["total_pairs"],1380)
+            self.assertEqual(summary["total_pairs"],1500)
             output=Path(temp)
             inventory=json.loads((output/"inventory.json").read_text(encoding="utf-8"))
             backlog=json.loads((output/"backlog.json").read_text(encoding="utf-8"))
@@ -107,9 +107,9 @@ class SharedRailAppTests(unittest.TestCase):
             components=json.loads((output/"component_backlog.json").read_text(encoding="utf-8"))
             component_summary=json.loads((output/"component_summary.json").read_text(encoding="utf-8"))
             self.assertEqual(len(components),summary["total_pairs"])
-            self.assertEqual(component_summary["missing_components"]["independent_return_service"],1350)
+            self.assertEqual(component_summary["missing_components"]["independent_return_service"],1470)
             self.assertEqual(len(inventory["per_base"]),30)
-            self.assertEqual(len(inventory["per_destination"]),46)
+            self.assertEqual(len(inventory["per_destination"]),50)
             self.assertIn("Lacunas ferroviárias",(output/"summary.md").read_text(encoding="utf-8"))
 
     def test_dq32_indicative_group_and_canonical_wishlist_intact(self):

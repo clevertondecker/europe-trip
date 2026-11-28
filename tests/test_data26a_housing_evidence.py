@@ -15,6 +15,7 @@ from ux132c2_living_coverage_model import (
     documented_housing_counts, ALL,
 )
 from data24_audit_model import build_audit
+from tools.historical_catalog_snapshot import historical_audit_inputs
 from tools.data24_research_coverage import REPORT, render_report
 
 
@@ -51,7 +52,7 @@ class HousingEvidenceTests(unittest.TestCase):
         self.assertEqual(self.project(payload())["documented"], 0)
         self.assertEqual(self.project(source)["documented"], len(source["quotes"]))
         self.assertEqual(self.project(source)["independently_verified"], 0)
-        self.assertEqual(REPORT.read_bytes(), render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}})).encode("utf-8"))
+        self.assertEqual(REPORT.read_bytes(), render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, **historical_audit_inputs())).encode("utf-8"))
 
     def test_validated_file_flows_to_coverage_without_promoting_confirmation(self):
         data = payload(record(1), record(2), record(3))
