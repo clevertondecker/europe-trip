@@ -4,7 +4,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
+from evidence_validation import is_https_url
 import json
 
 from base_research_expanded_model import load_research
@@ -42,8 +42,7 @@ def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
             base not in bases for base in row["relevant_registered_bases"]):
             raise ValueError("Proposta vinculada a base não cadastrada")
         date.fromisoformat(row["checked_at"])
-        link = urlparse(row.get("source_url") or "")
-        if link.scheme != "https" or not link.netloc:
+        if not is_https_url(row.get("source_url")):
             raise ValueError("Proposta sem fonte HTTPS")
         if (row.get("historical_train_time_min") is not None or
                 row.get("weekend_return_verified") is not False or
@@ -56,7 +55,7 @@ def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
         promotion = row.get("promotion", {})
         if (key not in current or key in seen
                 or canonical_place(promotion.get("canonical_destination_id", "")) != key
-                or not row.get("source_url", "").startswith("https://")):
+                or not is_https_url(row.get("source_url"))):
             raise ValueError("Promoção histórica não reconciliada: " + key)
         date.fromisoformat(promotion["reviewed_at"])
         seen.add(key)

@@ -17,3 +17,7 @@ Adição solicitada em 28/11/2026. A matriz cobre vinte pares dirigidos das cinc
 ## Correção de regressões da expansão
 
 Os snapshots históricos de DATA13 e DATA24 conservam o catálogo pré-expansão, com entradas originais versionadas na pasta `docs/audits/2026-11-17-rail-attraction-gaps/inputs`. A projeção atual mantém todos os novos destinos; relatórios históricos não são sobrescritos. Riquewihr migra de proposta ativa do piloto regional para histórico de promoção, sem duplicar identidade. Categorias de custos pendentes são explicitadas para os quatro destinos; a gratuidade doméstica de Vianden não se estende à viagem internacional. As referências integrais multimodais não entram na contagem de mínimos ferroviários.
+
+## Ajustes do review arquitetural
+
+Snapshots injetados nos modelos pelos chamadores de auditoria; hashes continuam os mesmos. A projeção ferroviária usa identidade da observação e estação informada no dado, sem exceção fixa para Lille. Validação HTTPS compartilhada e índice de conexões em cache com cópias defensivas. Somas não sincronizadas permanecem exclusivamente nos detalhes; referências integrais secundárias são marcadas como não comparáveis na matriz.

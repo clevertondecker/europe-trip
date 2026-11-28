@@ -36,6 +36,9 @@ class RegionalOpportunityTests(unittest.TestCase):
         insecure = copy.deepcopy(baseline)
         insecure["proposals"][0]["source_url"] = "http://example.com"
         mutations.append(insecure)
+        malformed_promotion = copy.deepcopy(baseline)
+        malformed_promotion["promoted_proposals"][0]["source_url"] = "https://"
+        mutations.append(malformed_promotion)
         false_promise = copy.deepcopy(baseline)
         false_promise["proposals"][0]["weekend_return_verified"] = True
         mutations.append(false_promise)

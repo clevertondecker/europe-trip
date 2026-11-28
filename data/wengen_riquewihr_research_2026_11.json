@@ -26,7 +26,9 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "1–2 noites a avaliar"
+      "scenario": "1–2 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
     },
     {
       "base_id": "mulhouse",
@@ -104,7 +106,9 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "2–3 noites a avaliar"
+      "scenario": "2–3 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
     },
     {
       "base_id": "strasbourg",
@@ -380,7 +384,9 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "3 noites a avaliar"
+      "scenario": "3 noites a avaliar",
+      "origin_station": null,
+      "destination_station": "Wengen"
     },
     {
       "base_id": "lille",

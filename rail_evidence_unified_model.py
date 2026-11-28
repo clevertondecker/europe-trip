@@ -109,14 +109,26 @@ def load_rail_evidence(*, legacy=None)->dict:
     # Only full published rail routes belong in the rail-time projection.
     # Mixed-mode and unsynchronised sums remain in destination detail.
     from destination_village_research_model import load_village_research
+    existing_observations = {
+        (row["origin_id"], row["destination_id"], row["source_url"], row["minimum_oneway_min"])
+        for row in rows if row["minimum_oneway_min"] is not None
+    }
     for x in (load_village_research()["connections"] if live_catalog else []):
-        if x["kind"] != "published_full_route" or x["base_id"] != "lille":
+        if x["kind"] != "published_full_route":
+            continue
+        url = x["segments"][0]["source_url"]
+        identity = (canonical_place(x["base_id"]), canonical_place(x["destination_id"]),
+                    url, x["minimum_oneway_min"])
+        if identity in existing_observations:
             continue
         rows.append(_record(x["base_id"], x["destination_id"], "village_secondary_2026",
                             x["source_checked_at"], minimum=x["minimum_oneway_min"],
-                            typical=x["typical_oneway_min"], url=x["segments"][0]["source_url"],
-                            destination_station="Wengen", kind="secondary_timetable_reference_2026",
+                            typical=x["typical_oneway_min"], url=url,
+                            origin_station=x["origin_station"],
+                            destination_station=x["destination_station"],
+                            kind="secondary_timetable_reference_2026",
                             notes=x["route_note"], missing=("weekend_return","last_mile","2027_schedule")))
+        existing_observations.add(identity)
     # Only records containing a documented time count as a researched journey.
     by_pair=defaultdict(list)
     for row in rows:
