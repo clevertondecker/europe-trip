@@ -8,6 +8,7 @@ from ux132c1_attraction_coverage_model import (
     attraction_gaps, gap_count, GAP_OPTIONS, SORT_OPTIONS,
 )
 from ux_widget_state import widget_state
+from formatting import eur
 
 _LOG = logging.getLogger(__name__)
 GAP_LABELS = {key: label for label, key in GAP_OPTIONS.items()}
@@ -131,14 +132,14 @@ def _render_source_detail(row):
         st.caption("Não aplicável não confirma gratuidade de todos os acessos.")
     review = row.get("documentary_review")
     if review:
-        st.markdown("**Revisão documental contemporânea — DATA27**")
+        st.markdown("**Revisão documental contemporânea**")
         ticket_review = review["ticket"]
         labels = {"free": "Gratuidade geral", "fixed": "Tarifa publicada",
                   "variable": "Tarifa variável", "expired": "Tarifa histórica expirada",
                   "unknown": "Preço atual desconhecido"}
         st.write(labels[ticket_review["state"]])
         if ticket_review["amounts"]:
-            st.write(" / ".join(f"{v:g}" for v in ticket_review["amounts"]) + " EUR/adulto")
+            st.write(" / ".join(eur(v, missing="Não documentado") for v in ticket_review["amounts"]) + "/adulto")
         st.caption(ticket_review["note"] + " · Consulta: " + review["checked_at"])
         if ticket_review["valid_until"]:
             st.caption("Validade anterior: " + ticket_review["valid_until"])

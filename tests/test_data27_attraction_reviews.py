@@ -57,3 +57,12 @@ class AttractionReviewTests(unittest.TestCase):
         altered["reviews"].append(deepcopy(altered["reviews"][0]))
         with self.assertRaises(ValueError):
             validate_documentary_reviews(altered, catalog=catalog)
+
+    def test_dates_must_be_canonical(self):
+        record = load_documentary_reviews()["mulhouse_fabric"]
+        for field in ("checked_at", "valid_until"):
+            bad = deepcopy(record)
+            target = bad if field == "checked_at" else bad["ticket"]
+            target[field] = target[field].replace("-", "")
+            with self.assertRaises(ValueError):
+                validate_documentary_review(bad)

@@ -5,9 +5,8 @@ Prices are published historic observations, never complete 2027 travel quotes.
 from __future__ import annotations
 
 import json
-from datetime import date
 from math import atan2, cos, radians, sin, sqrt, isfinite
-from evidence_validation import is_https_url
+from evidence_validation import is_https_url, parse_iso_date
 from copy import deepcopy
 from pathlib import Path
 from collections import defaultdict
@@ -106,9 +105,7 @@ def validate_documentary_review(row):
         raise ValueError("Revisão documental de atração inválida")
     if row["valid_for_2027"] is not False:
         raise ValueError("Revisão documental não confirma visita em 2027")
-    checked = date.fromisoformat(row["checked_at"])
-    if checked.isoformat() != row["checked_at"]:
-        raise ValueError("Data de revisão inválida")
+    checked = parse_iso_date(row["checked_at"])
     def source(value):
         if not is_https_url(value):
             raise ValueError("Fonte inválida")
@@ -131,7 +128,7 @@ def validate_documentary_review(row):
             state == "expired" and (not amounts or min(amounts) <= 0)):
         raise ValueError("Estado e valores incompatíveis")
     if state == "expired":
-        if ticket["valid_until"] is None or date.fromisoformat(ticket["valid_until"]) >= checked:
+        if ticket["valid_until"] is None or parse_iso_date(ticket["valid_until"]) >= checked:
             raise ValueError("Tarifa expirada precisa de validade anterior")
     elif ticket["valid_until"] is not None:
         raise ValueError("Validade não demonstrada")

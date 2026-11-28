@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from evidence_validation import is_https_url
+from evidence_validation import is_https_url, parse_iso_date
 
 ROOT = Path(__file__).resolve().parents[1]
 def _walk(value, location):
@@ -45,3 +45,12 @@ class EvidenceUrlTests(unittest.TestCase):
         for loader in (load_visit_evidence, load_cost_addons, load_housing_observations, build_coverage_view):
             with self.subTest(loader=loader.__name__):
                 loader()
+
+
+class EvidenceDateTests(unittest.TestCase):
+    def test_strict_calendar_date(self):
+        self.assertEqual(parse_iso_date("2027-09-29").isoformat(), "2027-09-29")
+        for value in (None, True, 20270929, "20270929", "2027-W39-3", "2027-02-29",
+                      "2027-9-29", " 2027-09-29", "2027-09-29T00:00:00"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                parse_iso_date(value)

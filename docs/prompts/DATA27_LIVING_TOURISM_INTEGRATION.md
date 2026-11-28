@@ -25,3 +25,8 @@ Não reabrir #278. Commits pequenos, reais, com evidência e testes. Não declar
 - O merge de teste com main (`23aea72`, ARCH15B) removeu `_https` em favor de `evidence_validation.is_https_url`. Candidatos e novas revisões usam o validador compartilhado.
 - Catálogo histórico `data/attractions_2027.json` restaurado ao blob `6354e3c837bd0bf181e3fca7537b58509707bd43`, sem alterar testes/artefatos de auditoria. Revisões contemporâneas em `data/attraction_documentary_reviews_2026_11.json`, com validação de identidade, mesma projeção e sem efeitos financeiros.
 - Suite anterior: 1534 testes, 2 falhas, 9 erros e 2 ignorados. Nova CI ainda necessária.
+
+### Ajustes do review de código
+- Escopo das cinco bases reutiliza RESEARCH_BASE_IDS (DATA25 e DATA26B1); janela de moradia compartilhada e estritamente de 59 noites; datas ISO pelo validador comum.
+- Projeção de moradia carrega/valida uma vez; referência urbana evita revalidação no caminho padrão, aceita fonte injetada e valida entradas externas. Mantidos contratos legados de cotações sem candidatos.
+- Interface sem código interno e com formatting.eur para novos valores. Testes de janela, injeção, validação única e datas acrescentados; CI pendente.

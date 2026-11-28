@@ -1,8 +1,10 @@
 import unittest
 from copy import deepcopy
+from unittest.mock import patch
+import data26a_housing_evidence_model as housing
 from data26a_housing_evidence_model import (
     load_housing_observations, project_housing_candidates, project_housing_observations,
-    validate_housing_observations,
+    validate_housing_observations, project_housing_evidence,
 )
 from ux132c2_living_coverage_model import build_living_view, scope_rows, documented_housing_counts
 
@@ -35,3 +37,35 @@ class HousingCandidateTests(unittest.TestCase):
         bad["candidates"].append(deepcopy(bad["candidates"][0]))
         with self.assertRaises(ValueError):
             validate_housing_observations(bad)
+
+    def test_exact_shared_window_and_no_repetition(self):
+        data = load_housing_observations()
+        window = data["hypothetical_window"]
+        self.assertEqual((window["checkin"], window["checkout"], window["travelers"]),
+                         ("2027-09-29", "2027-11-27", 2))
+        for candidate in data["candidates"]:
+            self.assertTrue(set(window).isdisjoint(candidate))
+        for field, value in (("checkin", "2027-09-28"), ("checkout", "2027-11-26"),
+                             ("travelers", True), ("travelers", 1), ("limitations", "")):
+            bad = deepcopy(data)
+            bad["hypothetical_window"][field] = value
+            with self.assertRaises(ValueError):
+                project_housing_evidence(bad)
+        bad = deepcopy(data)
+        del bad["hypothetical_window"]
+        with self.assertRaises(ValueError):
+            validate_housing_observations(bad)
+
+    def test_single_validation_in_runtime_projection_and_injected_input(self):
+        data = load_housing_observations()
+        original = deepcopy(data)
+        with patch.object(housing, "_validate_candidates", wraps=housing._validate_candidates) as validate:
+            result = project_housing_evidence()
+            self.assertEqual(validate.call_count, 1)
+        with patch.object(housing, "_validate_candidates", wraps=housing._validate_candidates) as validate:
+            view = build_living_view(housing_observations=data)
+            self.assertEqual(validate.call_count, 1)
+        self.assertEqual(data, original)
+        self.assertEqual(result["candidates"]["documentary_candidates"], 15)
+        self.assertTrue(all(r["housing_candidate_window"] == data["hypothetical_window"]
+                            for r in scope_rows(view)))

@@ -8,6 +8,7 @@ from ux132c2_living_coverage_model import (
     PRIORITY, ALL, scope_membership, complementary_coworking, documented_housing_counts,
 )
 from ux_widget_state import widget_state
+from formatting import eur
 
 _LOG = logging.getLogger(__name__)
 UNKNOWN = "Não documentado"
@@ -255,18 +256,21 @@ def _render_detail(row):
         candidates = row.get("housing_candidates", [])
         if not candidates:
             st.caption("Nenhum candidato integrado neste recorte.")
+        if candidates:
+            window = row["housing_candidate_window"]
+            st.caption("Janela hipotética: " + window["checkin"] + " a " + window["checkout"] + " · dois adultos · 59 noites")
+            st.caption(window["limitations"] + " Internet residencial não comprovada.")
         for candidate in candidates:
             st.write(candidate["name"] + (" · preliminar" if candidate["status"] == "preliminary" else " · referência documental"))
             st.caption(candidate["amenities"] + " · " + candidate["advertised_internet"])
-            st.caption("Janela hipotética: " + candidate["checkin"] + " a " + candidate["checkout"] + " · dois adultos · consulta " + candidate["checked_at"])
-            st.caption(candidate["limitations"] + " Internet residencial não comprovada.")
+            st.caption("Consulta: " + candidate["checked_at"])
             _link("Página do estabelecimento", candidate["source_url"])
     with st.expander("Vida cotidiana e custos"):
         _render_daily(row["daily_life"])
         p = row.get("urban_pass_reference")
         st.markdown("**Passe urbano — referência documental contemporânea**")
         if p:
-            st.write(p["product"] + ": " + _amount(p["fare_eur_month_person"], "EUR/adulto/mês"))
+            st.write(p["product"] + ": " + eur(p["fare_eur_month_person"], missing=UNKNOWN) + "/adulto/mês")
             st.caption("Consulta: " + p["checked_at"] + " · Vigência publicada desde: " + (p["effective_from"] or UNKNOWN))
             st.caption(p["eligibility"] + " " + p["note"])
             st.caption("Não confirma tarifa ou elegibilidade do casal em 2027; não altera orçamento.")

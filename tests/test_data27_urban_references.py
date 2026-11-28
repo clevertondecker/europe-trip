@@ -1,5 +1,7 @@
 import unittest
 from copy import deepcopy
+from unittest.mock import patch
+import city_market
 from city_market import load_market, urban_pass_references
 from ux132c2_living_coverage_model import build_living_view, city_detail, scope_rows
 from data24_audit_model import build_audit
@@ -34,3 +36,23 @@ class UrbanReferenceTests(unittest.TestCase):
         bad["urban_pass_references"].append(deepcopy(bad["urban_pass_references"][0]))
         with self.assertRaises(ValueError):
             urban_pass_references(bad)
+
+    def test_injection_and_single_validation(self):
+        with patch.object(city_market, "_validate_urban_references",
+                          wraps=city_market._validate_urban_references) as validate:
+            self.assertEqual(len(urban_pass_references()), 5)
+            self.assertEqual(validate.call_count, 1)
+        data = load_market()
+        data["urban_pass_references"][0]["fare_eur_month_person"] = 68
+        before = deepcopy(data)
+        with patch.object(city_market, "_validate_urban_references",
+                          wraps=city_market._validate_urban_references) as validate:
+            view = build_living_view(market=data)
+            self.assertEqual(sum(call.args[0] is data["urban_pass_references"]
+                                 for call in validate.call_args_list), 1)
+        self.assertEqual(city_detail(view, data["urban_pass_references"][0]["base_id"])["urban_pass_reference"]["fare_eur_month_person"], 68)
+        self.assertEqual(data, before)
+        bad = deepcopy(data)
+        bad["urban_pass_references"][0]["checked_at"] = "20261128"
+        with self.assertRaises(ValueError):
+            build_living_view(market=bad)

@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
   "quotes": [],
+  "hypothetical_window": {
+    "checkin": "2027-09-29",
+    "checkout": "2027-11-27",
+    "travelers": 2,
+    "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+  },
   "candidates": [
     {
       "id": "lille:appartcity-euralille",
@@ -11,16 +17,12 @@
       "status": "documentary",
       "amenities": "La Madeleine; estúdio equipado, espaço de trabalho e tram Romarin.",
       "advertised_internet": "Wi-Fi fibra anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "lille:appartcity-grand-palais",
@@ -31,16 +33,12 @@
       "status": "documentary",
       "amenities": "Estúdio equipado para dois, cozinha.",
       "advertised_internet": "Wi-Fi gratuito anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "lille:adagio-grand-place",
@@ -51,16 +49,12 @@
       "status": "documentary",
       "amenities": "Estúdio de 26 m² para dois, cozinha; estação Flandres a 10 min segundo operador.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "metz:residhome-lorraine",
@@ -71,16 +65,12 @@
       "status": "documentary",
       "amenities": "Cozinha, mesa, limpeza semanal; lavanderia extra.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "metz:student-factory-treves",
@@ -91,16 +81,12 @@
       "status": "documentary",
       "amenities": "Estúdio com cama dupla, kitchenette, mesa, coworking.",
       "advertised_internet": "Wi-Fi de alta velocidade anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "metz:le-colibri",
@@ -111,16 +97,12 @@
       "status": "documentary",
       "amenities": "Apartamento até quatro pessoas, cozinha e varanda.",
       "advertised_internet": "Wi-Fi fibra anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "nancy:adagio-access-centre",
@@ -131,16 +113,12 @@
       "status": "documentary",
       "amenities": "Estúdio para dois, cozinha, banheiro, acesso à lavanderia.",
       "advertised_internet": "Internet não confirmada nesta fonte específica",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "nancy:kosy-coeur-de-ville",
@@ -151,16 +129,12 @@
       "status": "documentary",
       "amenities": "Unidade mobiliada, kitchenette, mesa; confirmar unidade para casal.",
       "advertised_internet": "Tomadas de internet anunciadas; conexão não medida",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "nancy:nemea-home-suite",
@@ -171,16 +145,12 @@
       "status": "documentary",
       "amenities": "Estúdio para dois, kitchenette e lavanderia listada; confirmar custo de uso.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "mulhouse:appartcity-centre",
@@ -191,16 +161,12 @@
       "status": "documentary",
       "amenities": "Estúdio para dois, cozinha, mesa; lavanderia à parte, tram T2 Lefebvre.",
       "advertised_internet": "Wi-Fi ligado à fibra anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "mulhouse:residhotel-centre",
@@ -211,16 +177,12 @@
       "status": "documentary",
       "amenities": "Estúdios 18–29 m² para dois, cozinha e banheiro.",
       "advertised_internet": "Wi-Fi gratuito anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "mulhouse:zenitude-quality",
@@ -231,16 +193,12 @@
       "status": "preliminary",
       "amenities": "Cozinha, limpeza semanal em estadias longas; abertura e capacidade para dois não confirmadas.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "strasbourg:appartcity-centre",
@@ -251,16 +209,12 @@
       "status": "documentary",
       "amenities": "Estúdio para dois, mesa, cozinha, lavanderia opcional; estação a 700 m anunciados.",
       "advertised_internet": "Wi-Fi fibra anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "strasbourg:adagio-kleber",
@@ -271,16 +225,12 @@
       "status": "documentary",
       "amenities": "Estúdio de 25 m² para dois, cozinha; estação a 700 m / 10 min segundo operador.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     },
     {
       "id": "strasbourg:adagio-petite-france",
@@ -291,16 +241,12 @@
       "status": "documentary",
       "amenities": "Estúdio de 20 m² para dois, cozinha, lavanderia; página diverge entre 5 e 10 min até a estação.",
       "advertised_internet": "Wi-Fi anunciado",
-      "checkin": "2027-09-29",
-      "checkout": "2027-11-27",
-      "travelers": 2,
       "availability": null,
       "verified_internet": null,
       "quote_total": null,
       "contract_terms": null,
       "cancellation_terms": null,
-      "deposit": null,
-      "limitations": "Página do estabelecimento, não oferta datada. Não foi obtido total, taxas, caução ou disponibilidade para a janela hipotética; verificar diretamente."
+      "deposit": null
     }
   ]
 }

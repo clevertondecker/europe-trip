@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from statistics import median
-from datetime import date
 from math import isfinite
-from evidence_validation import is_https_url
+from evidence_validation import is_https_url, parse_iso_date
+from data25_priority_rail_model import RESEARCH_BASE_IDS
 from copy import deepcopy
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "city_market_observations_2026.json"
@@ -56,7 +56,7 @@ def _validate_urban_references(records):
         if not isinstance(row, dict) or set(row) != fields:
             raise ValueError("Contrato de referência urbana inválido")
         base = row["base_id"]
-        if base not in {"lille", "metz", "nancy", "mulhouse", "strasbourg"} or base in seen:
+        if base not in RESEARCH_BASE_IDS or base in seen:
             raise ValueError("Base urbana desconhecida ou duplicada")
         seen.add(base)
         fare = row["fare_eur_month_person"]
@@ -75,20 +75,20 @@ def _validate_urban_references(records):
                 continue
             if not is_https_url(url):
                 raise ValueError("Fonte inválida")
-        checked = date.fromisoformat(row["checked_at"])
-        if checked.isoformat() != row["checked_at"]:
-            raise ValueError("Data de consulta inválida")
+        checked = parse_iso_date(row["checked_at"])
         if row["effective_from"] is not None:
-            effective = date.fromisoformat(row["effective_from"])
-            if effective.isoformat() != row["effective_from"] or effective > checked:
+            effective = parse_iso_date(row["effective_from"])
+            if effective > checked:
                 raise ValueError("Vigência documental inválida")
 
 
 def urban_pass_references(data=None):
     """Current documentary references, independent of the historical snapshot."""
-    data = load_market() if data is None else data
-    records = data.get("urban_pass_references", [])
-    _validate_urban_references(records)
+    if data is None:
+        records = load_market().get("urban_pass_references", [])
+    else:
+        records = data.get("urban_pass_references", [])
+        _validate_urban_references(records)
     return {row["base_id"]: deepcopy(row) for row in records}
 
 

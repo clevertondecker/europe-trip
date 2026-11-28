@@ -4,7 +4,7 @@ from five_base_comparison_model import load_five_base_evidence
 from data24_d004_audit_model import build_living_evidence, living_counts
 from ux132_coverage_shared import search_key
 from city_market import urban_pass_references
-from data26a_housing_evidence_model import load_housing_observations, project_housing_observations, project_housing_candidates
+from data26a_housing_evidence_model import project_housing_evidence
 
 INDICATORS = (
     ("Moradia", "Amostra histórica", "with_historical_housing"),
@@ -20,19 +20,20 @@ PRIORITY = "priority"
 ALL = "all"
 
 
-def build_living_view(*, research=None, five=None, housing_observations=None):
+def build_living_view(*, research=None, five=None, housing_observations=None, market=None):
     research = load_research(include_candidates=True) if research is None else research
     five = load_five_base_evidence() if five is None else five
     view = build_living_evidence(research, five)
     view["base_names"] = {r["id"]: r["name"] for r in research["cities"]}
-    observations = load_housing_observations(research=research) if housing_observations is None else housing_observations
-    current = project_housing_observations(observations, research=research)["by_base"]
-    candidates = project_housing_candidates(observations, research=research)["by_base"]
-    urban = urban_pass_references()
+    housing = project_housing_evidence(housing_observations, research=research)
+    current = housing["quotes"]["by_base"]
+    candidates = housing["candidates"]
+    urban = urban_pass_references(market)
     # New documentary evidence is not a modification of the historical D-004 audit.
     for row in view["rows"]:
         row["housing_observations"] = current.get(row["id"])
-        row["housing_candidates"] = candidates.get(row["id"], [])
+        row["housing_candidates"] = candidates["by_base"].get(row["id"], [])
+        row["housing_candidate_window"] = candidates["hypothetical_window"] if row["housing_candidates"] else None
         row["urban_pass_reference"] = urban.get(row["id"])
     return view
 
