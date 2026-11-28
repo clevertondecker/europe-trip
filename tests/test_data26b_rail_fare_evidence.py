@@ -200,11 +200,17 @@ class RailFareTest(unittest.TestCase):
     def test_production_dated_service_samples_are_not_quotes(self):
         result = load_rail_fares()
         samples = result["schedule_samples"]
-        self.assertEqual(result["dated_roundtrip_samples"], 5)
+        self.assertEqual(result["dated_roundtrip_samples"], 8)
         self.assertEqual({s["outbound"]["origin_id"]: s["gross_destination_minutes"]
-                          for s in samples}, {
+                          for s in samples if s["outbound"]["destination_id"] == "paris"}, {
             "lille": 799, "metz": 682, "nancy": 684,
             "mulhouse": 580, "strasbourg": 720,
+        })
+        self.assertEqual({(s["outbound"]["origin_id"], s["outbound"]["destination_id"]):
+                          s["gross_destination_minutes"] for s in samples
+                          if s["outbound"]["destination_id"] != "paris"}, {
+            ("strasbourg", "colmar"): 825, ("mulhouse", "colmar"): 921,
+            ("metz", "luxembourg_city"): 735,
         })
         for sample in samples:
             self.assertEqual(sample["roundtrip_status"], "documented_legs_only")
@@ -259,7 +265,7 @@ render_fare_evidence({"bases": [{"id": "lille", "name": "Lille"}],
         self.assertFalse(app.warning)
         tables = [d.value for d in app.dataframe if "Janela bruta" in d.value.columns]
         self.assertEqual(len(tables), 1)
-        self.assertEqual(len(tables[0]), 5)
+        self.assertEqual(len(tables[0]), 8)
         self.assertIn("13h19", list(tables[0]["Janela bruta"]))
         rendered = " ".join(str(x.value) for x in [*app.markdown, *app.caption])
         self.assertIn("Não são cotações para dois adultos", rendered)

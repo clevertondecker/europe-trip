@@ -251,10 +251,11 @@ def research_gaps(row):
     return result
 
 
-def build_living_evidence(research, five):
+def build_living_evidence(research, five, *, market=None):
     return project_living_evidence(snapshot=load_data(), research=research, five=five,
                                    round2=load_round2(), packs=load_city_packs(),
-                                   market=load_market(), profiles=load_profiles(canonical=research))
+                                   market=load_market() if market is None else market,
+                                   profiles=load_profiles(canonical=research))
 
 
 def build_d004_audit(research, five, rail_by_base):

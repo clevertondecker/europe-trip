@@ -1,8 +1,9 @@
 """UX132C1 read-only presentation of the canonical DATA24 attraction inventory."""
 from collections import defaultdict
+from copy import deepcopy
 
 from data24_audit_model import attraction_inventory, attraction_counts
-from attractions_model import load_attractions
+from attractions_model import load_attractions, load_documentary_reviews
 from data23_france_candidates_model import load_data23
 from dq32_macro_opportunities_model import load_macro_tourism
 from dq30_walking_access_model import load_walking_access
@@ -36,8 +37,15 @@ SORT_OPTIONS = ("Nome", "Mais pendências no filtro")
 
 def build_attraction_inventory(*, discovery=None):
     discovery = build_exploration_discovery() if discovery is None else discovery
-    return attraction_inventory(discovery, load_attractions(), load_data23(),
-                                load_macro_tourism(), load_walking_access())
+    catalog = load_attractions()
+    inventory = attraction_inventory(discovery, catalog, load_data23(),
+                                     load_macro_tourism(), load_walking_access())
+    reviews = load_documentary_reviews(catalog=catalog)
+    for row in inventory["rows"]:
+        review = reviews.get(row["id"])
+        if review is not None:
+            row["documentary_review"] = deepcopy(review)
+    return inventory
 
 
 def build_attraction_view(*, discovery=None):

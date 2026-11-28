@@ -346,5 +346,82 @@
       ],
       "rental_quote_eligible_2027": 0
     }
+  ],
+  "urban_pass_references": [
+    {
+      "base_id": "lille",
+      "product": "ilévia mensal tout public 26–64",
+      "fare_eur_month_person": 67,
+      "source_url": "https://media.ilevia.fr/prod-cms/docs-utiles/guides%2Babo/abonnement-26-64-ans.pdf",
+      "effective_from": "2026-08-01",
+      "eligibility": "Mensal avulso, tarifa cheia 26–64; cartão pessoal Pass Pass; elegibilidade individual não confirmada.",
+      "note": "Edição de agosto de 2026, p. 2.",
+      "conflict_source_url": null,
+      "checked_at": "2026-11-28",
+      "currency": "EUR",
+      "unit": "adult_month",
+      "validity_2027_confirmed": false,
+      "traveler_eligibility_confirmed": false
+    },
+    {
+      "base_id": "metz",
+      "product": "LE MET’ Mensuel Liberté 27–64",
+      "fare_eur_month_person": 45.9,
+      "source_url": "https://www.lemet.fr/abonnements/",
+      "effective_from": "2025-07-01",
+      "eligibility": "Mensal avulso, tarifa cheia 27–64; cartão SimpliCités (€5 indicado separadamente).",
+      "note": "A página de 2024 indica €45,30; a tabela de 2025 é posterior.",
+      "conflict_source_url": "https://www.lemet.fr/abonnement-27-64-ans/",
+      "checked_at": "2026-11-28",
+      "currency": "EUR",
+      "unit": "adult_month",
+      "validity_2027_confirmed": false,
+      "traveler_eligibility_confirmed": false
+    },
+    {
+      "base_id": "nancy",
+      "product": "Stan mensal 26–64",
+      "fare_eur_month_person": 47,
+      "source_url": "https://www.reseau-stan.com/titres-tarifs/tous-les-titres",
+      "effective_from": "2026-08-01",
+      "eligibility": "Mês civil, cartão SimpliCités, rede Stan; fins de semana e feriados gratuitos.",
+      "note": "MixCités é outro produto.",
+      "conflict_source_url": null,
+      "checked_at": "2026-11-28",
+      "currency": "EUR",
+      "unit": "adult_month",
+      "validity_2027_confirmed": false,
+      "traveler_eligibility_confirmed": false
+    },
+    {
+      "base_id": "mulhouse",
+      "product": "Soléa mensal 26–64",
+      "fare_eur_month_person": 47,
+      "source_url": "https://e-boutique.solea.info/products/pass-mensuel-26-64",
+      "effective_from": null,
+      "eligibility": "Mês civil, cartão Pass válido, rede Soléa.",
+      "note": "Data de início da tabela não publicada na página.",
+      "conflict_source_url": null,
+      "checked_at": "2026-11-28",
+      "currency": "EUR",
+      "unit": "adult_month",
+      "validity_2027_confirmed": false,
+      "traveler_eligibility_confirmed": false
+    },
+    {
+      "base_id": "strasbourg",
+      "product": "CTS mensal tarifa cheia 26–64",
+      "fare_eur_month_person": 56,
+      "source_url": "https://www.cts-strasbourg.eu/fr/acheter/nos-titres/titres-reguliers/abonnement-tarif-plein/",
+      "effective_from": null,
+      "eligibility": "Mês civil, rede urbana CTS; TER urbano exige residência na EMS e contramarca.",
+      "note": "Data de início da tabela não publicada; não presumir elegibilidade TER.",
+      "conflict_source_url": null,
+      "checked_at": "2026-11-28",
+      "currency": "EUR",
+      "unit": "adult_month",
+      "validity_2027_confirmed": false,
+      "traveler_eligibility_confirmed": false
+    }
   ]
 }

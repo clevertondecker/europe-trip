@@ -221,6 +221,138 @@
         "origin_timezone": "Europe/Paris",
         "destination_timezone": "Europe/Paris"
       }
+    },
+    {
+      "id": "strasbourg-colmar-sunday-2026-11-29",
+      "checked_at": "2026-11-28",
+      "outbound": {
+        "origin_id": "strasbourg",
+        "destination_id": "colmar",
+        "origin_station_id": "sncf_published:strasbourg",
+        "destination_station_id": "sncf_published:colmar",
+        "origin_station_label": "Strasbourg",
+        "destination_station_label": "Colmar",
+        "departure_at": "2026-11-29T07:51:00+01:00",
+        "arrival_at": "2026-11-29T08:21:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+        "operator": "TER",
+        "service_id": "96209",
+        "origin_timezone": "Europe/Paris",
+        "destination_timezone": "Europe/Paris"
+      },
+      "inbound": {
+        "origin_id": "colmar",
+        "destination_id": "strasbourg",
+        "origin_station_id": "sncf_published:colmar",
+        "destination_station_id": "sncf_published:strasbourg",
+        "origin_station_label": "Colmar",
+        "destination_station_label": "Strasbourg",
+        "departure_at": "2026-11-29T22:06:00+01:00",
+        "arrival_at": "2026-11-29T22:39:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "operator": "TER",
+        "service_id": "96250",
+        "origin_timezone": "Europe/Paris",
+        "destination_timezone": "Europe/Paris"
+      }
+    },
+    {
+      "id": "mulhouse-colmar-sunday-2026-11-29",
+      "checked_at": "2026-11-28",
+      "outbound": {
+        "origin_id": "mulhouse",
+        "destination_id": "colmar",
+        "origin_station_id": "sncf_published:mulhouse",
+        "destination_station_id": "sncf_published:colmar",
+        "origin_station_label": "Mulhouse",
+        "destination_station_label": "Colmar",
+        "departure_at": "2026-11-29T07:45:00+01:00",
+        "arrival_at": "2026-11-29T08:04:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/colmar",
+        "operator": "TER",
+        "service_id": "96210",
+        "origin_timezone": "Europe/Paris",
+        "destination_timezone": "Europe/Paris"
+      },
+      "inbound": {
+        "origin_id": "colmar",
+        "destination_id": "mulhouse",
+        "origin_station_id": "sncf_published:colmar",
+        "destination_station_id": "sncf_published:mulhouse",
+        "origin_station_label": "Colmar",
+        "destination_station_label": "Mulhouse",
+        "departure_at": "2026-11-29T23:25:00+01:00",
+        "arrival_at": "2026-11-29T23:44:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/horaires/colmar/mulhouse",
+        "operator": "TER",
+        "service_id": "32325",
+        "origin_timezone": "Europe/Paris",
+        "destination_timezone": "Europe/Paris"
+      }
+    },
+    {
+      "id": "metz-luxembourg-sunday-2026-11-29",
+      "checked_at": "2026-11-28",
+      "outbound": {
+        "origin_id": "metz",
+        "destination_id": "luxembourg_city",
+        "origin_station_id": "sncf_published:metz",
+        "destination_station_id": "sncf_published:luxembourg",
+        "origin_station_label": "Metz",
+        "destination_station_label": "Luxembourg",
+        "departure_at": "2026-11-29T08:33:00+01:00",
+        "arrival_at": "2026-11-29T09:24:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/trajet/metz/luxembourg",
+        "operator": "TER",
+        "service_id": "88571",
+        "origin_timezone": "Europe/Paris",
+        "destination_timezone": "Europe/Luxembourg"
+      },
+      "inbound": {
+        "origin_id": "luxembourg_city",
+        "destination_id": "metz",
+        "origin_station_id": "sncf_published:luxembourg",
+        "destination_station_id": "sncf_published:metz",
+        "origin_station_label": "Luxembourg",
+        "destination_station_label": "Metz",
+        "departure_at": "2026-11-29T21:39:00+01:00",
+        "arrival_at": "2026-11-29T22:28:00+01:00",
+        "calendar_dates_verified": [
+          "2026-11-29"
+        ],
+        "transfer_count": 0,
+        "transfer_legs": [],
+        "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/metz",
+        "operator": "TER",
+        "service_id": "88616",
+        "origin_timezone": "Europe/Luxembourg",
+        "destination_timezone": "Europe/Paris"
+      }
     }
   ]
 }

@@ -5,12 +5,11 @@ evidence separately; no JSON field can grant independent verification.
 """
 from __future__ import annotations
 
-from evidence_validation import is_https_url
+from evidence_validation import is_https_url, parse_iso_date
 
 import json
 from collections import defaultdict
 from copy import deepcopy
-from datetime import date
 from pathlib import Path
 
 from base_research_expanded_model import load_research
@@ -36,23 +35,15 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip()) and value == value.strip()
 
 
-def _iso(value):
-    if not isinstance(value, str):
-        raise ValueError("Data de evidência inválida")
-    parsed = date.fromisoformat(value)
-    if parsed.isoformat() != value:
-        raise ValueError("Data deve usar AAAA-MM-DD")
-    return parsed
-
-
 def _validate_and_project(payload, research):
-    if not isinstance(payload, dict) or set(payload) != {"schema_version", "quotes"}:
+    if not isinstance(payload, dict) or set(payload) not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates", "hypothetical_window"}):
         raise ValueError("Contrato de observações de moradia inválido")
     if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
         raise ValueError("Versão de observações de moradia desconhecida")
     if not isinstance(payload["quotes"], list):
         raise ValueError("Observações devem ser uma lista")
     cities = {r["id"]: r for r in research["cities"]}
+    _validate_candidates(payload, cities)
     ids, listings, urls = set(), set(), set()
     output = []
     for record in payload["quotes"]:
@@ -69,7 +60,7 @@ def _validate_and_project(payload, research):
             raise ValueError("Fonte individual e evidência documental devem usar HTTPS")
         # An evidence link describes a captured observation; it is not proof
         # that a provider still offers the accommodation at the recorded price.
-        checkin, checkout, checked = map(_iso, (q["checkin"], q["checkout"], q["checked_at"]))
+        checkin, checkout, checked = map(parse_iso_date, (q["checkin"], q["checkout"], q["checked_at"]))
         if checkin.year != 2027 or checkout.year != 2027 or checked > checkin:
             raise ValueError("Cotação fora do período de 2027 ou consulta posterior ao início")
         for field in CHECKS:
@@ -106,6 +97,61 @@ def _validate_and_project(payload, research):
     return output
 
 
+def _validate_candidates(payload, cities):
+    records = payload.get("candidates", [])
+    if "candidates" in payload or "hypothetical_window" in payload:
+        window = payload.get("hypothetical_window")
+        if not isinstance(window, dict) or set(window) != {"checkin", "checkout", "travelers", "limitations"}:
+            raise ValueError("Janela hipotética ausente ou inválida")
+        start, end = map(parse_iso_date, (window["checkin"], window["checkout"]))
+        if (window["checkin"] != "2027-09-29" or window["checkout"] != "2027-11-27"
+                or (end-start).days != 59 or type(window["travelers"]) is not int
+                or window["travelers"] != 2 or not _text(window["limitations"])):
+            raise ValueError("Janela hipotética deve corresponder ao estudo de 59 noites para dois adultos")
+    else:
+        start = None
+    if not isinstance(records, list):
+        raise ValueError("Candidatos devem ser uma lista")
+    fields = {"id", "base_id", "name", "source_url", "checked_at", "status",
+              "amenities", "advertised_internet",
+              "availability", "verified_internet", "quote_total", "contract_terms",
+              "cancellation_terms", "deposit"}
+    seen, urls = set(), set()
+    for row in records:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Contrato de candidato documental inválido")
+        if any(not _text(row[k]) for k in ("id", "base_id", "name", "amenities", "advertised_internet")):
+            raise ValueError("Descrição de candidato ausente")
+        if not is_https_url(row["source_url"]) or row["status"] not in ("documentary", "preliminary"):
+            raise ValueError("Fonte ou classificação inválida")
+        if row["base_id"] not in cities or row["id"] in seen or row["source_url"] in urls:
+            raise ValueError("Candidato desconhecido ou duplicado")
+        if start is None or parse_iso_date(row["checked_at"]) > start:
+            raise ValueError("Consulta posterior à janela hipotética")
+        if any(row[k] is not None for k in ("availability", "verified_internet", "quote_total",
+                                           "contract_terms", "cancellation_terms", "deposit")):
+            raise ValueError("Candidato não é cotação nem confirmação de internet ou disponibilidade")
+        seen.add(row["id"])
+        urls.add(row["source_url"])
+
+
+def project_housing_candidates(payload, *, research=None):
+    """Separate candidates from individual quotes and historical offer counts."""
+    research = load_research(include_candidates=True) if research is None else research
+    _validate_candidates(payload, {r["id"] for r in research["cities"]})
+    return _project_candidates(payload)
+
+
+def _project_candidates(payload):
+    records = payload.get("candidates", [])
+    by_base = defaultdict(list)
+    for record in records:
+        by_base[record["base_id"]].append(deepcopy(record))
+    return {"by_base": dict(by_base), "documentary_candidates": len(records),
+            "hypothetical_window": deepcopy(payload.get("hypothetical_window")),
+            "complete_quotes_from_candidates": 0, "official_plan_modified": False}
+
+
 def validate_housing_observations(payload, *, research=None):
     research = load_research(include_candidates=True) if research is None else research
     _validate_and_project(payload, research)
@@ -117,9 +163,21 @@ def load_housing_observations(path=PATH, *, research=None):
                                          research=research)
 
 
+def project_housing_evidence(payload=None, *, research=None, path=PATH):
+    """Load or accept raw input, validate once, project quotes and candidates separately."""
+    research = load_research(include_candidates=True) if research is None else research
+    if payload is None:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    records = _validate_and_project(payload, research)
+    return {"quotes": _project_quotes(records), "candidates": _project_candidates(payload)}
+
+
 def project_housing_observations(payload, *, research=None):
     research = load_research(include_candidates=True) if research is None else research
-    records = _validate_and_project(payload, research)
+    return _project_quotes(_validate_and_project(payload, research))
+
+
+def _project_quotes(records):
     by_base = defaultdict(list)
     for record in records:
         by_base[record["quote"]["base_id"]].append(record)

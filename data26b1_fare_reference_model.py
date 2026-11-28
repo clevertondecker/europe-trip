@@ -7,7 +7,9 @@ from rail_evidence_unified_model import canonical_place, load_rail_evidence
 from data26b_rail_fare_evidence_model import load_rail_fares
 
 PATH = Path(__file__).resolve().parent / "data" / "data26b1_fare_references_2026_11.json"
-BASES = {"lille", "metz", "nancy", "mulhouse", "strasbourg"}
+from data25_priority_rail_model import RESEARCH_BASE_IDS
+
+BASES = set(RESEARCH_BASE_IDS)
 COUNTRIES = {"paris":"FR", "colmar":"FR", "reims":"FR", "dijon":"FR", "basel":"CH",
              "bern":"CH", "interlaken":"CH", "freiburg":"DE", "luxembourg_city":"LU",
              "brussels":"BE", "bruges_be":"BE", "amsterdam":"NL"}
