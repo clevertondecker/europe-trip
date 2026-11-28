@@ -9,3 +9,8 @@ def historical_catalog():
 
 def historical_routes():
     return load_base_routes(INPUTS / "base_destination_routes_2027.json")
+
+
+def historical_audit_inputs():
+    """Arguments for pure audit models; only tooling selects the frozen files."""
+    return {"catalog": historical_catalog(), "legacy": historical_routes()}

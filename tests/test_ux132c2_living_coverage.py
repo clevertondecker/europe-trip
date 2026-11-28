@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 from data24_audit_model import build_audit
+from tools.historical_catalog_snapshot import historical_audit_inputs
 from tools.data24_research_coverage import render_report, render_legacy_annex, REPORT
 from data24_d004_audit_model import living_counts, living_research_gaps, coworking_state
 from base_research_expanded_model import load_research
@@ -51,7 +52,7 @@ class LivingCoverageTests(unittest.TestCase):
         self.assertFalse(self.view["official_plan_modified"])
 
     def test_versioned_audit_artifacts_are_unchanged(self):
-        audit = build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, historical_snapshot=True)
+        audit = build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, **historical_audit_inputs())
         self.assertEqual(REPORT.read_bytes(), render_report(audit).encode("utf-8"))
         annex = REPORT.with_name("data24_legacy_evidence.json")
         self.assertEqual(annex.read_bytes(), render_legacy_annex(audit).encode("utf-8"))

@@ -11,20 +11,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dq32_macro_opportunities_model import opportunity_overview
 from base_scenario_model import base_options
+from rail_evidence_unified_model import load_rail_evidence
+from tools.historical_catalog_snapshot import historical_audit_inputs
 
 BASELINE_RESEARCHED = 227
 
 
-def audit_coverage():
+def audit_coverage(*, catalog, legacy):
+    """Audit explicitly supplied snapshot inputs, never select production data implicitly."""
     rows = []
     origins = base_options()
     if not origins:
         raise AssertionError('No canonical bases found')
     destination_count = None
-    from tools.historical_catalog_snapshot import historical_catalog, historical_routes
-    from rail_evidence_unified_model import load_rail_evidence
-    catalog = historical_catalog()
-    rail = load_rail_evidence(legacy=historical_routes())
+    rail = load_rail_evidence(legacy=legacy)
     for base in origins:
         v = opportunity_overview(base["id"], catalog=catalog, rail=rail)
         if destination_count is None:
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--json",action="store_true")
     args=parser.parse_args()
-    report=audit_coverage()
+    report=audit_coverage(**historical_audit_inputs())
     if args.json:
         print(json.dumps(report,ensure_ascii=False,indent=2))
     else:
