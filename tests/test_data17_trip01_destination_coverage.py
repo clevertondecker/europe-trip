@@ -32,7 +32,7 @@ class MissingGuideDestinationsTests(unittest.TestCase):
                          self.base["destination_count"] + 2)
         self.assertEqual(self.discovery["unique_attractions_count"],
                          self.base["unique_attractions_count"] + 6)
-        self.assertEqual(len(self.base["destinations"]), 46)
+        self.assertEqual(len(self.base["destinations"]), 50)
         self.assertEqual(len({d["id"] for d in self.discovery["destinations"]}),
                          self.discovery["destination_count"])
         self.assertEqual(self.base, build_destination_discovery())
@@ -42,8 +42,14 @@ class MissingGuideDestinationsTests(unittest.TestCase):
                                     for a in p["attractions"]))
 
     def test_frozen_catalog_routes_and_macro_are_unchanged(self):
-        self.assertEqual(len(load_attractions()["destinations"]), 14)
-        self.assertEqual(len(load_attractions()["attractions"]), 65)
+        from tools.historical_catalog_snapshot import historical_catalog, historical_routes
+        old = historical_catalog()
+        self.assertEqual(len(old["destinations"]), 14)
+        self.assertEqual(len(old["attractions"]), 65)
+        live = load_attractions()
+        self.assertEqual([d for d in live["destinations"] if d["id"] in {x["id"] for x in old["destinations"]}], old["destinations"])
+        self.assertEqual([a for a in live["attractions"] if a["id"] in {x["id"] for x in old["attractions"]}], old["attractions"])
+        self.assertEqual(len(historical_routes()["routes"]), 56)
         self.assertEqual(len(load_macro_tourism()["attractions"]), 30)
         self.assertFalse(any(d in ("obernai", "lucerne")
                              for d in load_base_routes()["destinations"]))

@@ -5,19 +5,20 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from regional_opportunity_research_model import (
+from tools.regional_opportunity_research_model import (
     load_regional_opportunities, opportunity_projection, DATA,
 )
 
 
 class RegionalOpportunityTests(unittest.TestCase):
-    def test_four_source_backed_candidates_and_separate_basket(self):
+    def test_three_active_candidates_and_one_promoted_historical_proposal(self):
         out = opportunity_projection()
         rows = out["regional_discovery_proposals"]
-        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(rows), 3)
         self.assertLessEqual(len({x["corridor"] for x in rows}), 2)
         self.assertEqual({x["proposed_destination_id"] for x in rows},
-                         {"maastricht", "leuven", "eguisheim", "riquewihr"})
+                         {"maastricht", "leuven", "eguisheim"})
+        self.assertEqual([x["proposed_destination_id"] for x in out["promoted_proposals"]], ["riquewihr"])
         self.assertFalse(out["wishlist_mutated"])
         self.assertFalse(out["comparison_basket_mutated"])
         self.assertEqual(out["viable_weekend_claims"], 0)

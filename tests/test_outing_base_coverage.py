@@ -35,8 +35,8 @@ class AlternateBaseOutingCoverageTests(unittest.TestCase):
                 actual={x["id"] for dest in view["destinations"]
                         for x in dest["attractions"]}
                 self.assertEqual(actual,canonical)
-                self.assertEqual(view["catalog_destinations"],14)
-                self.assertEqual(view["catalog_attractions"],65)
+                self.assertEqual(view["catalog_destinations"],len(self.catalog["destinations"]))
+                self.assertEqual(view["catalog_attractions"],len(self.catalog["attractions"]))
                 self.assertTrue(view["advisory_only"])
                 self.assertFalse(view["trip_plan_modified"])
 
@@ -65,8 +65,8 @@ class AlternateBaseOutingCoverageTests(unittest.TestCase):
 
     def test_catalog_is_not_automatically_viable_for_alternative_base(self):
         view=self.get("lille")
-        self.assertEqual(view["catalog_destinations"],14)
-        self.assertEqual(view["catalog_attractions"],65)
+        self.assertEqual(view["catalog_destinations"],len(self.catalog["destinations"]))
+        self.assertEqual(view["catalog_attractions"],len(self.catalog["attractions"]))
         self.assertEqual(view["timed_destination_count"],
                          len(view["known_destinations"]))
         self.assertEqual(view["unknown_destination_count"],

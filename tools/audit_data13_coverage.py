@@ -21,8 +21,10 @@ def audit_coverage():
     if not origins:
         raise AssertionError('No canonical bases found')
     destination_count = None
+    from tools.historical_catalog_snapshot import historical_catalog
+    catalog = historical_catalog()
     for base in origins:
-        v = opportunity_overview(base["id"])
+        v = opportunity_overview(base["id"], catalog=catalog)
         if destination_count is None:
             destination_count = v["registry_destinations"]
         assert v["registry_destinations"] == destination_count, "registry mismatch"
@@ -66,7 +68,7 @@ def audit_coverage():
     assert researched - new - data25 - data26c == BASELINE_RESEARCHED, (
         "Historical coverage changed unexpectedly; investigate precedence")
     return {
-        "scope": "directed_pairs_oneway_2026_no_2027_guarantee",
+        "scope": "historical_30_by_46_directed_pairs_oneway_2026_no_2027_guarantee",
         "base_count": len(rows),
         "destination_count": destination_count,
         "eligible_pairs": eligible_pairs,

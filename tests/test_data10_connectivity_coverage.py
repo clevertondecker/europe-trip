@@ -127,14 +127,14 @@ class Data10ConnectivityTests(unittest.TestCase):
 
     def test_all_thirty_bases_improve_evidence_only_coverage(self):
         snapshot=build_rail_coverage_inventory()
-        self.assertEqual((snapshot["base_count"],snapshot["destination_count"]),(30,46))
-        self.assertEqual(snapshot["total_pairs"],1380)
+        self.assertEqual((snapshot["base_count"],snapshot["destination_count"]),(30,50))
+        self.assertEqual(snapshot["total_pairs"],1500)
         self.assertEqual(snapshot["local_pairs"],30)
-        self.assertEqual(snapshot["historical_pairs"],54)
+        self.assertEqual(snapshot["historical_pairs"],57)
         self.assertGreater(snapshot["indicative_pairs"],34)
         self.assertLess(snapshot["missing_pairs"],1262)
         self.assertEqual(sum(snapshot[k] for k in
-            ("historical_pairs","indicative_pairs","local_pairs","missing_pairs")),1380)
+            ("historical_pairs","indicative_pairs","local_pairs","missing_pairs")),1500)
         self.assertFalse(snapshot["mutates_tripplan"])
         self.assertFalse(snapshot["fare_and_return_verified_2027"])
 
@@ -146,16 +146,16 @@ class Data10ConnectivityTests(unittest.TestCase):
                 "--output",tmp],cwd=root,capture_output=True,text=True,
                 check=True,timeout=120)
             summary=json.loads(proc.stdout.strip())
-            self.assertEqual(summary["total_pairs"],1380)
+            self.assertEqual(summary["total_pairs"],1500)
             self.assertEqual(summary["base_count"],30)
-            self.assertEqual(summary["destination_count"],46)
+            self.assertEqual(summary["destination_count"],50)
             self.assertEqual(summary["data10_sourced_records"],108)
             self.assertGreater(summary["data10_new_references_shown"],0)
             base=Path(tmp)
             data=json.loads((base/"coverage.json").read_text(encoding="utf-8"))
             self.assertEqual(len(data["per_base"]),30)
-            self.assertEqual(len(data["per_destination"]),46)
-            self.assertEqual(len(data["pairs"]),1380)
+            self.assertEqual(len(data["per_destination"]),50)
+            self.assertEqual(len(data["pairs"]),1500)
             self.assertIn("Conexões e tempos aproximados",
                           (base/"coverage.md").read_text(encoding="utf-8"))
             self.assertEqual(len((base/"unresearched_pairs.csv").read_text(

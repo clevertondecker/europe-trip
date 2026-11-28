@@ -1,11 +1,9 @@
 """Sourced destination detail without changing the plan or budget."""
 import streamlit as st
+from formatting import minutes
 from destination_village_research_model import DESTINATION_IDS, load_village_research
 
 NAMES = {"mulhouse":"Mulhouse","strasbourg":"Strasbourg","metz":"Metz","nancy":"Nancy","lille":"Lille"}
-
-def _duration(n):
-    return f"{n // 60}h{n % 60:02d}"
 
 def render_village_research(destination_id):
     if destination_id not in DESTINATION_IDS:
@@ -16,13 +14,13 @@ def render_village_research(destination_id):
         if row["destination_id"] != destination_id:
             continue
         if row["minimum_oneway_min"] is not None:
-            duration = _duration(row["minimum_oneway_min"]) + " mínimo publicado; média " + _duration(row["typical_oneway_min"])
+            duration = minutes(row["minimum_oneway_min"], always_hours=True) + " mínimo publicado; média " + minutes(row["typical_oneway_min"], always_hours=True)
         else:
-            duration = _duration(row["segment_sum_min"]) + " soma indicativa sem espera; não é itinerário"
+            duration = minutes(row["segment_sum_min"], always_hours=True) + " soma indicativa sem espera; não é itinerário"
         st.markdown(f"**{NAMES[row['base_id']]}** · {duration} · {row['scenario']}")
         _render_review(row)
         for segment in row["segments"]:
-            st.markdown(f"- [{segment['from']} → {segment['to']}]({segment['source_url']}) · {_duration(segment['minimum_min'])}")
+            st.markdown(f"- [{segment['from']} → {segment['to']}]({segment['source_url']}) · {minutes(segment['minimum_min'], always_hours=True)}")
     st.caption(next(r["route_note"] for r in data["connections"] if r["destination_id"] == destination_id))
     seasonal = data.get("seasonal_evidence", {}).get(destination_id)
     if seasonal:
@@ -42,9 +40,9 @@ def render_village_research(destination_id):
 def render_connection_detail(row):
     """Show each separately sourced leg without promoting sums to rail totals."""
     if row["segment_sum_min"] is not None:
-        st.caption("Soma indicativa sem espera: " + _duration(row["segment_sum_min"]) + " · conexão não confirmada")
+        st.caption("Soma indicativa sem espera: " + minutes(row["segment_sum_min"], always_hours=True) + " · conexão não confirmada")
     for segment in row["segments"]:
-        st.markdown(f"- [{segment['from']} → {segment['to']}]({segment['source_url']}) · {_duration(segment['minimum_min'])}")
+        st.markdown(f"- [{segment['from']} → {segment['to']}]({segment['source_url']}) · {minutes(segment['minimum_min'], always_hours=True)}")
     _render_review(row)
     st.caption(row["route_note"])
     st.caption("Custo integral do casal e retorno de fim de semana ainda não confirmados.")
@@ -59,9 +57,9 @@ def _render_review(row):
         st.markdown("[Consultar fonte secundária](" + review["source_url"] + ")")
         return
     qualifier = "mínimo publicado" if review["duration_kind"] == "minimum" else "duração da opção publicada"
-    st.markdown("[Referência secundária integral](" + review["source_url"] + ") · " + _duration(review["duration_min"]) + " · " + qualifier + ".")
+    st.markdown("[Referência secundária integral](" + review["source_url"] + ") · " + minutes(review["duration_min"], always_hours=True) + " · " + qualifier + ".")
     if review.get("average_min") is not None:
-        st.caption("Média publicada: " + _duration(review["average_min"]))
+        st.caption("Média publicada: " + minutes(review["average_min"], always_hours=True))
     st.caption(review["notes"] + " Sem serviço datado ou retorno confirmado.")
     price = review.get("estimated_price_range")
     if price:

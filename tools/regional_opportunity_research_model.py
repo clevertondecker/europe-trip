@@ -11,7 +11,7 @@ from base_research_expanded_model import load_research
 from ux501_destination_discovery_model import build_destination_discovery
 from rail_evidence_unified_model import canonical_place
 
-DATA = Path(__file__).resolve().parent / "data/regional_opportunities_pilot_2026_11.json"
+DATA = Path(__file__).resolve().parents[1] / "data/regional_opportunities_pilot_2026_11.json"
 
 
 def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
@@ -51,6 +51,15 @@ def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
                 row.get("rail_service_researched") is not False or
                 row.get("seasonality_2027_verified") is not False):
             raise ValueError("Descoberta não comprova transporte ou validade 2027")
+    for row in doc.get("promoted_proposals", []):
+        key = canonical_place(row["proposed_destination_id"])
+        promotion = row.get("promotion", {})
+        if (key not in current or key in seen
+                or canonical_place(promotion.get("canonical_destination_id", "")) != key
+                or not row.get("source_url", "").startswith("https://")):
+            raise ValueError("Promoção histórica não reconciliada: " + key)
+        date.fromisoformat(promotion["reviewed_at"])
+        seen.add(key)
     return deepcopy(doc)
 
 
@@ -60,6 +69,7 @@ def opportunity_projection(*, discovery=None, research=None) -> dict:
     return {
         "schema_version": 1,
         "regional_discovery_proposals": data["proposals"],
+        "promoted_proposals": data.get("promoted_proposals", []),
         "fixed_wishlist_reference": "external_read_only_not_accessed",
         "wishlist_mutated": False,
         "trip_plan_mutated": False,

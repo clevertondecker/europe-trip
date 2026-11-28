@@ -66,7 +66,9 @@
       "last_mile_verified": false,
       "seasonality_2027_verified": false,
       "proposal_status": "discovered_no_route_claim"
-    },
+    }
+  ],
+  "promoted_proposals": [
     {
       "proposed_destination_id": "riquewihr",
       "name": "Riquewihr",
@@ -86,7 +88,12 @@
       "weekend_return_verified": false,
       "last_mile_verified": false,
       "seasonality_2027_verified": false,
-      "proposal_status": "discovered_no_route_claim"
+      "proposal_status": "discovered_no_route_claim",
+      "promotion": {
+        "canonical_destination_id": "riquewihr",
+        "reviewed_at": "2026-11-28",
+        "catalog_source": "data/attractions_2027.json"
+      }
     }
   ]
 }
