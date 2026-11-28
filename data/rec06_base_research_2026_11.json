@@ -20,7 +20,15 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_day_minimum",
+      "service_sample": {
+        "date": "2026-11-16",
+        "departure_local": "18:36",
+        "arrival_local": "20:26",
+        "duration_min": 110,
+        "transfers": 1
+      }
     },
     {
       "base_id": "belfort",
@@ -38,7 +46,15 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_day_minimum",
+      "service_sample": {
+        "date": "2026-11-01",
+        "departure_local": "07:36",
+        "arrival_local": "09:29",
+        "duration_min": 113,
+        "transfers": 1
+      }
     },
     {
       "base_id": "freiburg",
@@ -48,15 +64,23 @@
       "average_min": 162,
       "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/belfort",
       "origin_station": "Freiburg (Breisgau) Hbf",
-      "destination_station": "Belfort",
+      "destination_station": "Belfort-Ville",
       "service_date": "2026-11-01",
       "kind": "official_dated_rail",
-      "notes": "Amostra dominical de 10 serviços. Estação de Belfort a reconciliar na emissão.",
+      "notes": "SNCF 01/11/2026: 10 serviços, mínimo 133 min, média 162 min; serviço 16:18–18:31 em Belfort-Ville. Não comprova comparabilidade com estação TGV.",
       "checked_at": "2026-11-28",
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_day_minimum",
+      "service_sample": {
+        "date": "2026-11-01",
+        "departure_local": "16:18",
+        "arrival_local": "18:31",
+        "duration_min": 133,
+        "transfers": 2
+      }
     },
     {
       "base_id": "colmar",
@@ -74,7 +98,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": null
     },
     {
       "base_id": "freiburg",
@@ -92,7 +118,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": null
     },
     {
       "base_id": "belfort",
@@ -110,7 +138,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "inconclusive_summary",
+      "service_sample": null
     },
     {
       "base_id": "freiburg",
@@ -128,7 +158,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "inconclusive_summary",
+      "service_sample": null
     },
     {
       "base_id": "colmar",
@@ -146,7 +178,15 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": null,
+        "departure_local": "06:50",
+        "arrival_local": "07:18",
+        "duration_min": 28,
+        "transfers": 0
+      }
     },
     {
       "base_id": "colmar",
@@ -167,7 +207,9 @@
         7,
         10
       ],
-      "price_scope": "outbound_estimate_unit_unverified"
+      "price_scope": "outbound_estimate_unit_unverified",
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "colmar",
@@ -185,7 +227,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "belfort",
@@ -206,7 +250,9 @@
         17,
         33
       ],
-      "price_scope": "outbound_estimate_unit_unverified"
+      "price_scope": "outbound_estimate_unit_unverified",
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "belfort",
@@ -227,7 +273,9 @@
         24,
         30
       ],
-      "price_scope": "outbound_estimate_unit_unverified"
+      "price_scope": "outbound_estimate_unit_unverified",
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "freiburg",
@@ -248,7 +296,9 @@
         10,
         23
       ],
-      "price_scope": "outbound_estimate_unit_unverified"
+      "price_scope": "outbound_estimate_unit_unverified",
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "freiburg",
@@ -269,7 +319,9 @@
         9,
         13
       ],
-      "price_scope": "outbound_estimate_unit_unverified"
+      "price_scope": "outbound_estimate_unit_unverified",
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "freiburg",
@@ -287,7 +339,9 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_option_duration",
+      "service_sample": null
     },
     {
       "base_id": "belfort",
@@ -305,7 +359,15 @@
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
-      "price_scope": null
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-09-15",
+        "departure_local": "09:06",
+        "arrival_local": "11:36",
+        "duration_min": 150,
+        "transfers": 2
+      }
     }
   ],
   "housing": [
@@ -318,17 +380,32 @@
       "deposit_eur": 1900,
       "cleaning_eur": 150,
       "source_url": "https://www.morningcroissant.com/apts/alsace-chic-colmar-45779",
-      "minimum_months": null,
+      "minimum_months": 1,
       "checked_at": "2026-11-28",
       "availability_2027_confirmed": false,
       "internet_verified": false,
       "quote_total_eur": null,
-      "all_fees_verified": false
+      "all_fees_verified": false,
+      "bedrooms": 1,
+      "utilities_included": [
+        "water",
+        "internet"
+      ],
+      "utilities_excluded": [
+        "electricity",
+        "heating"
+      ],
+      "short_stay_surcharge_eur_month": 100,
+      "short_stay_threshold_months": 6,
+      "advertised_internet": "included",
+      "remote_work_note": "54 m² e um quarto separado; confirmar mesa, cadeira, ruído, velocidade e estabilidade da conexão.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     },
     {
       "base_id": "colmar",
       "name": "Flat 2 rooms Colmar gare",
-      "size_m2": 25,
+      "size_m2": 30,
       "advertised_capacity": 2,
       "monthly_eur_incl_charges": 800,
       "deposit_eur": null,
@@ -339,7 +416,23 @@
       "availability_2027_confirmed": false,
       "internet_verified": false,
       "quote_total_eur": null,
-      "all_fees_verified": false
+      "all_fees_verified": false,
+      "bedrooms": 1,
+      "previous_size_m2": 25,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "individual_gas",
+        "heating",
+        "internet"
+      ],
+      "utilities_excluded": [],
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "remote_work_note": "Ficha reconsultada informa 30 m²; registro anterior 25 m². Um quarto e sala/cozinha; confirmar área, ergonomia e conexão.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     },
     {
       "base_id": "colmar",
@@ -355,7 +448,23 @@
       "availability_2027_confirmed": false,
       "internet_verified": false,
       "quote_total_eur": null,
-      "all_fees_verified": false
+      "all_fees_verified": false,
+      "bedrooms": 2,
+      "utilities_included": [
+        "water",
+        "parking"
+      ],
+      "utilities_excluded": [
+        "electricity",
+        "heating",
+        "internet"
+      ],
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "excluded",
+      "remote_work_note": "Dois quartos; internet não incluída, verificar instalação, prazo, custo e velocidade.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     },
     {
       "base_id": "belfort",
@@ -371,7 +480,22 @@
       "availability_2027_confirmed": false,
       "internet_verified": false,
       "quote_total_eur": null,
-      "all_fees_verified": false
+      "all_fees_verified": false,
+      "bedrooms": 2,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "individual_gas",
+        "heating",
+        "internet"
+      ],
+      "utilities_excluded": [],
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "remote_work_note": "47 m² e dois quartos; não há prova de estação de trabalho, velocidade ou estabilidade da rede.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     }
   ],
   "urban": [
@@ -381,10 +505,14 @@
       "amount_eur": 34,
       "kind": "monthly_pass",
       "source_url": "https://www.trace-colmar.fr/acheter/titres-de-transport/billets-et-abonnements/",
-      "notes": "Mês civil; conferir cadastro e compra por visitante.",
+      "notes": "€34/mês civil, 26–65 anos; cartão Simplicités. FAQ: documento de identidade e foto para cartão; RIB exigido para débito automático Illico, não presumir necessário para recarga avulsa. Confirmar cadastro e compra por visitantes.",
       "checked_at": "2026-11-28",
       "valid_for_2027": false,
-      "eligibility_confirmed": false
+      "eligibility_confirmed": false,
+      "additional_source_urls": [
+        "https://www.trace-colmar.fr/aide-et-contact/foire-aux-questions-faq/",
+        "https://www.trace-colmar.fr/acheter/titres-de-transport/illico-abonnement-sans-engagement/"
+      ]
     },
     {
       "base_id": "belfort",
@@ -392,7 +520,7 @@
       "amount_eur": 36,
       "kind": "monthly_bus_cap",
       "source_url": "https://www.optymo.fr/pass-tickets/pass-optymo/tarifs/",
-      "notes": "€1 por viagem com teto de €36/mês, não assinatura fixa; conferir obtenção do Pass.",
+      "notes": "Tarifa normal de ônibus €1 por viagem, limitada a €36/mês no Pass Optymo; não é assinatura fixa. Outros modos não entram no teto. Confirmar cadastro e elegibilidade.",
       "checked_at": "2026-11-28",
       "valid_for_2027": false,
       "eligibility_confirmed": false
@@ -403,7 +531,7 @@
       "amount_eur": 85.1,
       "kind": "monthly_pass",
       "source_url": "https://www.rvf.de/fahrkarten-tarife/monatskarten-abos/regiokarten-erwachsene",
-      "notes": "Um mês a partir da data escolhida; ônibus e trem na rede RVF. Não equivale a D-Ticket nem inclui todos trajetos internacionais.",
+      "notes": "Regiokarte Übertragbar €85,10; ônibus e trem RVF, transferível; um mês desde o dia escolhido. Aos domingos e feriados permite um adulto acompanhante e até quatro crianças (ou todos os filhos próprios), conforme regras atuais. Validade futura e extensão internacional não confirmadas.",
       "checked_at": "2026-11-28",
       "valid_for_2027": false,
       "eligibility_confirmed": false

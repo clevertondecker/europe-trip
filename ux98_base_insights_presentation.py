@@ -20,9 +20,9 @@ ADVANTAGES = {
     ),
 }
 CAUTIONS = {
-    "imperdiveis_com_evidencia_pendente": "Faltam referências para alguns destinos imperdíveis.",
+    "imperdiveis_com_evidencia_pendente": "Faltam mínimos ferroviários para alguns imperdíveis; outros modos podem ter referências.",
     "acesso_local_a_verificar": "O acesso local e a última milha ainda precisam ser verificados.",
-    "destinos_com_tempo_pendente": "Existem destinos sem tempo de deslocamento pesquisado.",
+    "destinos_com_tempo_pendente": "Existem destinos sem mínimo ferroviário pesquisado.",
     "sem_tempo_ou_identificacao_local": "Ainda não há tempos ou acessos locais pesquisados.",
     "alternativa_individual_sem_grupo_completo": "Não há grupo equivalente para uma comparação completa.",
 }
@@ -44,6 +44,9 @@ def project_base_insights(candidate: Mapping) -> dict:
         {"code": code, "text": label}
         for code, label in ADVANTAGES.items() if code in reasons
     ]
+    if must_visit.get("local"):
+        advantages.append({"code":"imperdivel_local",
+                           "text":"Destino imperdível na própria cidade; dispensa viagem entre cidades, acesso local a verificar."})
     cautions = [
         {"code": code, "text": label}
         for code, label in CAUTIONS.items() if code in reasons

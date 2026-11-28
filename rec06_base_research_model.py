@@ -2,6 +2,7 @@
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
+from datetime import time
 import json
 from evidence_validation import is_https_url, parse_iso_date
 
@@ -35,6 +36,24 @@ def validate_research(data):
                 or not all(isinstance(row.get(k), str) and row[k].strip()
                            for k in ("origin_station", "destination_station", "notes"))):
             raise ValueError("Invalid REC06 route")
+        expected_kind = {"official_dated_rail":"published_day_minimum",
+                         "secondary_rail_summary":"published_route_minimum",
+                         "official_bus_timetable":"service_duration",
+                         "secondary_complete_option":"published_option_duration",
+                         "secondary_route_summary":"inconclusive_summary"}[row["kind"]]
+        if row["duration_kind"] != expected_kind:
+            raise ValueError("Invalid REC06 duration provenance")
+        sample = row.get("service_sample")
+        if sample is not None:
+            if sample["date"] is not None:
+                parse_iso_date(sample["date"])
+            start, end = (time.fromisoformat(sample[k]) for k in ("departure_local","arrival_local"))
+            elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
+            if (type(sample["duration_min"]) is not int or sample["duration_min"] != elapsed
+                    or type(sample["transfers"]) is not int or sample["transfers"] < 0
+                    or (row["service_date"] is not None and sample["date"] != row["service_date"])
+                    or (row["mode"] == "rail" and sample["duration_min"] < row["duration_min"])):
+                raise ValueError("Invalid REC06 service sample")
         avg = row["average_min"]
         if avg is not None and (type(avg) is not int or avg < row["duration_min"]):
             raise ValueError("Invalid average")
@@ -58,11 +77,22 @@ def validate_research(data):
                 or row["internet_verified"] is not False or row["all_fees_verified"] is not False
                 or row["quote_total_eur"] is not None):
             raise ValueError("Invalid REC06 housing observation")
+        if (row["advertised_internet"] not in ("included","excluded","unknown")
+                or row["internet_speed_mbps"] is not None
+                or row["remote_work_suitability"] != "unverified"
+                or set(row["utilities_included"]) & set(row["utilities_excluded"])
+                or not row["remote_work_note"] or type(row["minimum_months"]) is not int
+                or row["minimum_months"] < 1
+                or (row["short_stay_surcharge_eur_month"] is not None
+                    and (row["short_stay_surcharge_eur_month"] <= 0
+                         or row["short_stay_threshold_months"] <= row["minimum_months"]))):
+            raise ValueError("Invalid REC06 housing conditions")
         seen.add(key)
     for row in data["urban"]:
         source(row)
         if (row["kind"] not in ("monthly_pass", "monthly_bus_cap") or not 0 < row["amount_eur"] < 1000
-                or row["valid_for_2027"] is not False or row["eligibility_confirmed"] is not False):
+                or row["valid_for_2027"] is not False or row["eligibility_confirmed"] is not False
+                or not all(is_https_url(url) for url in row.get("additional_source_urls", []))):
             raise ValueError("Invalid REC06 urban reference")
     return {"by_pair": pairs, "housing": deepcopy(data["housing"]), "urban": deepcopy(data["urban"])}
 
@@ -77,3 +107,25 @@ def living_for_base(base_id):
     data = _cached()
     return {k: [deepcopy(r) for r in data[k] if r["base_id"] == base_id]
             for k in ("housing", "urban")}
+
+
+def current_projection_options():
+    """Explicit live-only overlay: historical audit callers retain their frozen inputs."""
+    return {"rec06_overlay": load_rec06()}
+
+
+def complete_nonrail_reference(cell):
+    """Only a complete published nonrail option, never a sum or ambiguous mode."""
+    if cell.get("category") != "no_time":
+        return False
+    extra = cell.get("rec06_reference") or {}
+    village = (cell.get("village_connection") or {}).get("full_journey_review") or {}
+    return extra.get("mode") == "multimodal" or village.get("accepted_for_display") is True
+
+
+def rec06_duration_label(row):
+    return {"published_day_minimum":"mínimo publicado no dia da amostra",
+            "published_route_minimum":"mínimo publicado na página",
+            "service_duration":"duração de um serviço",
+            "published_option_duration":"duração de uma opção integral",
+            "inconclusive_summary":"resumo não comparável"}[row["duration_kind"]]

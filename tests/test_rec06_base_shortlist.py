@@ -1,6 +1,8 @@
 import unittest
 from copy import deepcopy
-from base_recommendation_model import research_shortlists
+from base_recommendation_model import evaluate_matrix
+from rec03a_suggestions_ui import _featured_ids
+from test_rec02_recommendation import fixture
 from rec06_base_research_model import load_rec06
 from ux97_comparison_visual_ui import _cell_html
 
@@ -16,22 +18,18 @@ class Rec06Tests(unittest.TestCase):
         data["by_pair"].clear()
         self.assertEqual(len(load_rec06()["by_pair"]), 16)
 
-    def test_shortlist_keeps_official_candidates_separate_and_does_not_count_local(self):
-        def candidate(base, timed, local, must_missing, multi=()):
-            cells = {d: {"category": "historical"} for d in timed}
-            cells.update({d: {"category": "local"} for d in local})
-            cells.update({d: {"category": "no_time", "rec06_reference": {"mode": "multimodal"}} for d in multi})
-            return {"base_id": base, "known_destination_ids": timed, "historical_count": len(timed),
-                    "must_visit": {"missing": must_missing}, "evidence": cells}
-        rows = [candidate("a", ["x","y"], [], ["z"]),
-                candidate("b", ["x"], [], ["z"], ["z"]),
-                candidate("c", ["x"], ["y"], ["z"]),
-                candidate("d", [], ["x"], ["z"])]
-        result = {"candidates": rows}
-        before = deepcopy(result)
-        self.assertEqual(research_shortlists(result, {"a","b"}),
-                         {"official":["b","a"],"exploratory":["c"]})
-        self.assertEqual(result, before)
+    def test_rec02_time_and_local_highlights_are_preserved(self):
+        result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
+        self.assertEqual(_featured_ids(result), ["fast"])
+        local = evaluate_matrix(fixture({"a":{"x":"local"}, "b":{"x":None}}, {"x":"must_visit"}))
+        self.assertEqual(_featured_ids(local), ["a"])
+        self.assertEqual(local["candidates"][0]["must_visit"]["local"], ["x"])
+        self.assertEqual(local["candidates"][0]["must_visit"]["missing"], [])
+        self.assertIsNone(local["candidates"][0]["weighted_minimum_oneway"]["value"])
+        from ux98_base_insights_presentation import project_base_insights
+        self.assertIn("imperdivel_local", [x["code"] for x in project_base_insights(local["candidates"][0])["advantages"]])
+        tied = evaluate_matrix(fixture({str(i):{"x":20,"y":30} for i in range(6)}))
+        self.assertEqual(_featured_ids(tied), [str(i) for i in range(6)])
 
     def test_multimodal_does_not_appear_as_rail_time(self):
         ref = load_rec06()["by_pair"][("colmar","riquewihr")]
@@ -71,4 +69,28 @@ class Rec06Tests(unittest.TestCase):
         self.assertEqual(cell["category"], "no_time")
         self.assertIsNone(cell["display_min"])
         self.assertEqual(cell["rec06_reference"]["duration_min"], 28)
-        self.assertIn("strasbourg", research_shortlists(result, BASES)["official"])
+        self.assertEqual(set(_featured_ids(result)), set(result["highlight_ids"]))
+        from ux132_research_coverage_model import build_coverage_view
+        coverage = build_coverage_view(discovery=discovery,research=research,
+                                       projection_options={"rec06_overlay":extra})
+        for base in selected:
+            for destination in destinations:
+                self.assertEqual(coverage["pairs"][(base,destination)]["cell"],
+                                 projection["cells"][(base,destination)])
+        from rec06_base_research_model import complete_nonrail_reference
+        self.assertTrue(complete_nonrail_reference(cell))
+        self.assertFalse(complete_nonrail_reference({"category":"local"}))
+        self.assertFalse(complete_nonrail_reference({"category":"no_time","rec06_reference":{"mode":"noncomparable"}}))
+
+    def test_housing_conditions_and_route_provenance(self):
+        data = load_rec06()
+        alsace = next(x for x in data["housing"] if x["name"] == "Alsace Chic")
+        self.assertEqual(alsace["short_stay_surcharge_eur_month"], 100)
+        self.assertIn("heating", alsace["utilities_excluded"])
+        self.assertIsNone(alsace["internet_speed_mbps"])
+        self.assertEqual(alsace["remote_work_suitability"], "unverified")
+        b = data["by_pair"][("belfort","obernai")]
+        self.assertEqual(b["duration_min"], 126)
+        self.assertEqual(b["service_sample"]["duration_min"], 150)
+        self.assertEqual(b["duration_kind"], "published_route_minimum")
+

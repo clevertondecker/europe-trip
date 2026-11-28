@@ -323,15 +323,25 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
         if (extra and extra["mode"] == "rail" and evidence.get("display_min") is None
                 and row["evidence_status"] != "local"
                 and evidence.get("status") != "modality_inconclusive"):
-            evidence = {**evidence, "display_basis": "rec06_rail_reference",
-                        "display_min": extra["duration_min"], "average_min": extra["average_min"],
-                        "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
-                        "gap_checked_at": extra["checked_at"], "source_kind": extra["kind"],
-                        "confidence": "medium" if extra["kind"] == "official_dated_rail" else "low",
-                        "station_comparability": "city_level_ambiguous",
-                        "comparability": "indicative_only_not_station_comparable",
-                        "weekend_return_known": False, "valid_for_2027": False,
-                        "evidence_notes": extra["notes"]}
+            # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
+            evidence = {
+                "status": "published_reference",
+                "display_basis": "rec06_rail_reference",
+                "display_min": extra["duration_min"], "fastest_min": extra["duration_min"],
+                "average_min": extra["average_min"], "legacy_min": None,
+                "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
+                "checked_at": extra["checked_at"], "gap_checked_at": extra["checked_at"],
+                "service_date": extra["service_date"], "source_kind": extra["kind"],
+                "confidence": "medium" if extra["kind"] == "official_dated_rail" else "low",
+                "published_origin_station": extra["origin_station"],
+                "published_arrival_station": extra["destination_station"],
+                "station_comparability": "station_named_in_route_page",
+                "comparability": "indicative_only_not_station_comparable",
+                "reference_display_allowed": True, "reference_differs_from_legacy": False,
+                "conflict_with_legacy": False, "typical_time_known": False,
+                "weekend_return_known": False, "valid_for_2027": False,
+                "evidence_notes": extra["notes"],
+            }
         if extra:
             evidence = {**evidence, "rec06_reference": deepcopy(extra)}
         basis = evidence["display_basis"]
@@ -386,7 +396,8 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             label = f'~{format_minutes(evidence["display_min"])} · {qualifier}'
         elif basis == "rec06_rail_reference":
             category = "reference_only"
-            label = f'~{format_minutes(evidence["display_min"])} · referência ferroviária REC06'
+            from rec06_base_research_model import rec06_duration_label
+            label = f'~{format_minutes(evidence["display_min"])} · {rec06_duration_label(extra)}'
         elif basis == "data23_candidate_reference":
             category = "reference_only"
             label = f'~{format_minutes(evidence["display_min"])} · mínimo publicado · operadora'
@@ -415,8 +426,11 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             evidence = {**evidence, "village_connection": village}
             if category == "no_time" and village["segment_sum_min"] is not None:
                 label = "Trechos pesquisados; conexão integral pendente"
-        if extra and category == "no_time" and extra["mode"] == "multimodal":
-            label = "Conexão integral publicada · não comparável como trem"
+        if extra and category == "no_time":
+            if extra["mode"] == "multimodal":
+                label = "Conexão integral publicada · não comparável como trem"
+            elif extra["mode"] == "noncomparable":
+                label = "Referência inconclusiva · não comparável como trem"
         categories[category] += 1
 
         if evidence.get("average_min") is not None:
@@ -447,8 +461,9 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             "station_caveat": (
                 ("Estação publicada: " + " → ".join(name for name in (
                     evidence.get("published_origin_station"), evidence.get("published_arrival_station")
-                ) if name) + "; não reconciliada, sem serviço datado.")
-                if basis == "data26c_priority_reference" and (evidence.get("published_origin_station")
+                ) if name) + ("; não reconciliada com as demais fontes." if basis == "rec06_rail_reference"
+                               else "; não reconciliada, sem serviço datado."))
+                if basis in ("data26c_priority_reference", "rec06_rail_reference") and (evidence.get("published_origin_station")
                     or evidence.get("published_arrival_station"))
                 else "Fonte refere-se à chegada na estação " + evidence["arrival_station"]
                 + "; não confirma acesso a atrações fora da estação."
