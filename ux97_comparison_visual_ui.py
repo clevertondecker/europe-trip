@@ -52,6 +52,10 @@ def _cell_html(cell: dict) -> str:
         else:
             # Unsynchronised segment sums belong only in the detailed evidence panel.
             status_label = "Conexão pendente"
+    extra = cell.get("rec06_reference")
+    if kind == "no_time" and extra and extra["mode"] == "multimodal":
+        amount = '<span>~' + _safe(format_minutes(extra["duration_min"])) + ' · Conexão integral publicada</span>'
+        status_label = "Não comparável"
     notes=(
         bool(cell.get("legacy_divergent_sources"))
         or bool(cell.get("station_caveat"))

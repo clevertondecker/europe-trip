@@ -72,7 +72,8 @@ def _cached_data26c():
 def decorate_comparison(result, *, references=None, gap_overlay=None,
                         connectivity_overlay=None, priority_overlay=None,
                         lille_overlay=None, data13_overlay=None, supplemental_overlay=None,
-                        candidate_overlay=None, data25_overlay=None, data26c_overlay=None):
+                        candidate_overlay=None, data25_overlay=None, data26c_overlay=None,
+                        rec06_overlay=None):
     """All matrix categories are mutually exclusive, including custom baskets."""
     refs = references if references is not None else load_route_references()
     gaps = gap_overlay if gap_overlay is not None else _cached_route_gaps()
@@ -87,6 +88,7 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
     candidate = candidate_overlay if candidate_overlay is not None else _cached_data23()
     data25 = data25_overlay if data25_overlay is not None else _cached_data25()
     data26c = data26c_overlay if data26c_overlay is not None else _cached_data26c()
+    rec06 = {} if rec06_overlay is None else rec06_overlay["by_pair"]
     cells = {}
     categories = {
         "historical": 0, "reference_only": 0, "local": 0, "no_time": 0,
@@ -317,6 +319,21 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                     "published_arrival_station": published_arrival,
                 },
             }
+        extra = rec06.get(key) or rec06.get(source_key)
+        if (extra and extra["mode"] == "rail" and evidence.get("display_min") is None
+                and row["evidence_status"] != "local"
+                and evidence.get("status") != "modality_inconclusive"):
+            evidence = {**evidence, "display_basis": "rec06_rail_reference",
+                        "display_min": extra["duration_min"], "average_min": extra["average_min"],
+                        "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
+                        "gap_checked_at": extra["checked_at"], "source_kind": extra["kind"],
+                        "confidence": "medium" if extra["kind"] == "official_dated_rail" else "low",
+                        "station_comparability": "city_level_ambiguous",
+                        "comparability": "indicative_only_not_station_comparable",
+                        "weekend_return_known": False, "valid_for_2027": False,
+                        "evidence_notes": extra["notes"]}
+        if extra:
+            evidence = {**evidence, "rec06_reference": deepcopy(extra)}
         basis = evidence["display_basis"]
         if basis == "local_not_rail":
             category = "local"
@@ -367,6 +384,9 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                          if evidence.get("source_kind") == "secondary_sample"
                          else "mínimo publicado · operadora")
             label = f'~{format_minutes(evidence["display_min"])} · {qualifier}'
+        elif basis == "rec06_rail_reference":
+            category = "reference_only"
+            label = f'~{format_minutes(evidence["display_min"])} · referência ferroviária REC06'
         elif basis == "data23_candidate_reference":
             category = "reference_only"
             label = f'~{format_minutes(evidence["display_min"])} · mínimo publicado · operadora'
@@ -395,6 +415,8 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             evidence = {**evidence, "village_connection": village}
             if category == "no_time" and village["segment_sum_min"] is not None:
                 label = "Trechos pesquisados; conexão integral pendente"
+        if extra and category == "no_time" and extra["mode"] == "multimodal":
+            label = "Conexão integral publicada · não comparável como trem"
         categories[category] += 1
 
         if evidence.get("average_min") is not None:

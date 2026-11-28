@@ -264,3 +264,26 @@ def recommend_bases(interests, scope=None, *, discovery=None, research=None, rai
                                          discovery=discovery, research=research, rail=rail,
                                          exploration=exploration, projection_options=projection_options)
     return {**evaluate_matrix(matrix, weights=weights), "scope": checked["scope"], "pending_ids": []}
+
+def research_shortlists(result, official_ids, *, limit=4):
+    """Display priorities, not a city-quality ranking. Local IDs do not count as rail."""
+    official = set(official_ids)
+    def facts(candidate):
+        cells = candidate["evidence"]
+        multimodal = {d for d,c in cells.items() if c["category"] == "no_time"
+                      and ((c.get("rec06_reference") or {}).get("mode") == "multimodal"
+                           or ((c.get("village_connection") or {}).get("full_journey_review") or {})
+                              .get("accepted_for_display") is True)}
+        timed = set(candidate["known_destination_ids"])
+        missing_must = set(candidate["must_visit"]["missing"]) - multimodal
+        # Compare document presence on the same scope only; no mean across unequal sets.
+        return (len(missing_must), -len(timed | multimodal), -len(timed),
+                -candidate["historical_count"], candidate["base_id"])
+    candidates = [c for c in result["candidates"] if c["known_destination_ids"]
+                  or any((x.get("rec06_reference") or {}).get("mode") == "multimodal"
+                         or ((x.get("village_connection") or {}).get("full_journey_review") or {})
+                             .get("accepted_for_display") is True for x in c["evidence"].values())]
+    return {"official": [c["base_id"] for c in sorted(
+                (c for c in candidates if c["base_id"] in official), key=facts)][:limit],
+            "exploratory": [c["base_id"] for c in sorted(
+                (c for c in candidates if c["base_id"] not in official), key=facts)][:limit]}

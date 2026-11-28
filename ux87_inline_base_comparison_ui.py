@@ -26,7 +26,7 @@ LABELS = {
 
 def project_inline_comparison(interests, scope, base_ids, *, discovery, research,
                               rail=None, exploration=None, references=None,
-                              gap_overlay=None):
+                              gap_overlay=None, rec06_overlay=None):
     """Project selected bases against exactly the confirmed, current scope.
 
     The optional evidence arguments are injection seams for deterministic tests;
@@ -48,7 +48,7 @@ def project_inline_comparison(interests, scope, base_ids, *, discovery, research
         params["references"] = references
     if gap_overlay is not None:
         params["gap_overlay"] = gap_overlay
-    display = decorate_comparison(raw, **params)
+    display = decorate_comparison(raw, rec06_overlay=rec06_overlay, **params)
     cells = display["cells"]
     names = {s["base_id"]: s["base_name"] for s in raw["summaries"]}
     destinations = raw["destinations"]
@@ -130,8 +130,9 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
     if not 2 <= len(selected) <= 5:
         return
     try:
+        from rec06_base_research_model import load_rec06
         projection = project_inline_comparison(
-            interests, scope, selected, discovery=discovery, research=research)
+            interests, scope, selected, discovery=discovery, research=research, rec06_overlay=load_rec06())
     except (ValueError, KeyError, TypeError, ImportError, OSError):
         st.warning("Não foi possível comparar essas cidades com os dados atuais. "
                    "Revise o escopo ou tente novamente.")
@@ -232,6 +233,10 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
                 st.markdown("**"+projection["names"][base]+"**")
                 st.caption(cell["label"])
                 st.caption(cell["typical_label"])
+                extra = cell.get("rec06_reference")
+                if extra:
+                    st.caption(format_minutes(extra["duration_min"])+" · "+extra["origin_station"]+" → "+extra["destination_station"]+" · "+extra["notes"])
+                    st.link_button("Fonte complementar", extra["source_url"])
                 village = cell.get("village_connection")
                 if village:
                     from destination_village_research_ui import render_connection_detail
