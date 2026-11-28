@@ -2272,11 +2272,12 @@
       },
       "source_urls": [
         "https://www.maennlichen.ch/en/summer/information/fare-prices-from-wengen.html",
-        "https://wengen.swiss/en/map/detail/mannlichen-03097adf-7871-48a1-a13b-ad7132922767.html"
+        "https://wengen.swiss/en/map/detail/mannlichen-03097adf-7871-48a1-a13b-ad7132922767.html",
+        "https://www.maennlichen.ch/en/summer/information/timetable.html"
       ],
       "checked_at": "2026-11-28",
-      "opening_hours": null,
-      "seasonality": "Verão 2026; operação e clima a reconfirmar em 2027",
+      "opening_hours": "13/09–24/10/2027: subida 08:30–16:50, descida 08:30–17:10, a cada 20 min.",
+      "seasonality": "Calendário oficial 2027: 15/05–24/10; sujeito ao clima; tarifa registrada de 2026.",
       "coordinates": null,
       "coordinate_precision": "unknown",
       "photo": null,
@@ -2419,17 +2420,18 @@
       },
       "source_urls": [
         "https://www.haut-koenigsbourg.fr/en/practical-informations/",
-        "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/"
+        "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+        "https://www.haut-koenigsbourg.fr/en/faq/"
       ],
       "checked_at": "2026-11-28",
-      "opening_hours": null,
+      "opening_hours": "Amostra oficial 28–29/11/2026: 09:30–12:00 e 13:00–17:00; última entrada 1h antes do fechamento. Calendário 2027 a verificar.",
       "seasonality": "Castelo aberto ao longo do ano com exceções; navette sazonal",
       "coordinates": null,
       "coordinate_precision": "unknown",
       "photo": null,
       "confidence": "operator_destination_guide",
       "reservation_required": null,
-      "notes": "Tarifa adulta integral; €6 mediante bilhete L500, alternativa não cumulativa. Mesmo monumento da pesquisa DATA16 data16_selestat_haut_koenigsbourg."
+      "notes": "Tarifa adulta integral; €6 mediante bilhete L500, alternativa não cumulativa. Mesmo monumento da pesquisa DATA16 data16_selestat_haut_koenigsbourg. FAQ informa visita de aproximadamente 1h; bloco editorial de 2h inclui margem. Acesso do estacionamento ao castelo: 300m em leve subida, não é distância desde a parada. Gratuidade no primeiro domingo de novembro a março conforme regra atual."
     },
     {
       "id": "vianden_castle",

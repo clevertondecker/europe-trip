@@ -20,3 +20,12 @@ class VillageResearchTest(unittest.TestCase):
                 self.assertIsNone(route_evidence(rail, base, dest)["minimum_oneway_min"])
         for base in ("metz", "nancy"):
             self.assertIsNone(route_evidence(rail, base, "wengen")["minimum_oneway_min"])
+
+    def test_secondary_full_journey_review_is_separate_from_rail_and_budget(self):
+        data = load_village_research()
+        reviews = [r["full_journey_review"] for r in data["connections"] if "full_journey_review" in r]
+        self.assertEqual(len(reviews), 17)
+        self.assertEqual(sum(r["accepted_for_display"] for r in reviews), 14)
+        self.assertTrue(all(r["valid_for_2027"] is False and r["return_verified"] is False for r in reviews))
+        self.assertEqual(data["seasonal_evidence"]["wengen"]["season_end"], "2027-10-24")
+        self.assertTrue(all(r["full_route_fare_couple"] is None for r in data["connections"]))

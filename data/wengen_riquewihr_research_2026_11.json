@@ -2,7 +2,7 @@
   "schema_version": 1,
   "checked_at": "2026-11-28",
   "travelers": 2,
-  "methodology": "Tempos de rota inteira são referências secundárias; somas de segmentos não são itinerários, nem mínimos comprovados. Valores de 2026 não são cotações 2027. Custos locais separados da viagem, sem inferir ida e volta ferroviária.",
+  "methodology": "Tempos de rota inteira são referências secundárias; somas de segmentos não são itinerários, nem mínimos comprovados. Valores de 2026 não são cotações 2027. Custos locais separados da viagem, sem inferir ida e volta ferroviária. Revisão 28/11: full_journey_review é observação secundária independente da soma anterior, não mínimo ferroviário se multimodal. Faixas de preço são estimativas do agregador sem confirmação de unidade/tarifa para dois adultos, não utilizadas no orçamento. Endpoint inconclusivo nunca é promovido.",
   "connections": [
     {
       "base_id": "mulhouse",
@@ -57,7 +57,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Bate-volta candidato"
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 126,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER Mulhouse Ville → Colmar + ônibus R016 (numeração anterior à 816); referência indexada antiga, confirmar linha atual.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 10,
+          "maximum": 17,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "strasbourg",
@@ -112,7 +135,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Bate-volta candidato"
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Gare-de-Strasbourg/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 118,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER Strasbourg → Colmar + ônibus 816 → Riquewihr Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 14,
+          "maximum": 25,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "metz",
@@ -142,7 +188,22 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "2–3 noites a avaliar"
+      "scenario": "2–3 noites a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/metz-a-wengen",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 331,
+        "duration_kind": "minimum",
+        "average_min": 468,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Metz → Wengen (estações nomeadas), quatro correspondências; média 468 min.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": null
+      }
     },
     {
       "base_id": "metz",
@@ -173,7 +234,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Dia inteiro ou pernoite a avaliar"
+      "scenario": "Dia inteiro ou pernoite a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 175,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TGV Metz Ville → Colmar + 816 até Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 44,
+          "maximum": 66,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "nancy",
@@ -203,7 +287,22 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "2–3 noites a avaliar"
+      "scenario": "2–3 noites a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/Train/Nancy/Wengen-Canton-of-Bern-Switzerland",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 330,
+        "duration_kind": "minimum",
+        "average_min": 515,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Resumo anuncia Wengen, mas FAQ informa chegada Interlaken Ost e descrição Lauterbrunnen. Não aceito como trajeto integral; 515 min de média também inconclusiva.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": null
+      }
     },
     {
       "base_id": "nancy",
@@ -234,7 +333,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Dia inteiro ou pernoite a avaliar"
+      "scenario": "Dia inteiro ou pernoite a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 185,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TGV Nancy → Colmar + 816 até Poste.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 44,
+          "maximum": 64,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "lille",
@@ -289,7 +411,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Fim de semana a avaliar"
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Riquewihr",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 307,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Lille Europe → Strasbourg → Colmar → Riquewihr Poste; descrição completa, snapshot indexado há quatro meses.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 154,
+          "maximum": 241,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "mulhouse",
@@ -323,7 +468,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Bate-volta candidato"
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 126,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER → Sélestat + L500 até castelo.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 13,
+          "maximum": 25,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "strasbourg",
@@ -357,7 +525,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Bate-volta candidato"
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Gare-de-Strasbourg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 112,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER → Sélestat + L500 até castelo; snapshot com ônibus explícito.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 10,
+          "maximum": 17,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "metz",
@@ -391,7 +582,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Dia inteiro a avaliar"
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 207,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER via Strasbourg e Sélestat + L500.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 36,
+          "maximum": 69,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "nancy",
@@ -425,7 +639,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Dia inteiro a avaliar"
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 207,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "TER via Strasbourg e Sélestat + L500.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 35,
+          "maximum": 67,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "lille",
@@ -459,7 +696,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Fim de semana a avaliar"
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 313,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Snapshot antigo 5h13 descrito como trem, ônibus e caminhada; consulta atual 3h52 termina em Sélestat, sem L500 comprovado. Não aceitar como integral.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 149,
+          "maximum": 231,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "mulhouse",
@@ -505,7 +765,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Fim de semana a avaliar"
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 247,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "inconclusive",
+        "accepted_for_display": false,
+        "notes": "Resumo indica trem e ônibus, mas FAQ termina em Ettelbruck. Último trecho não reconciliado; não aceitar como integral.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 56,
+          "maximum": 69,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "strasbourg",
@@ -551,7 +834,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Fim de semana a avaliar"
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Strasbourg/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 185,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Luxembourg e Ettelbruck, até Vianden Gemeng.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 35,
+          "maximum": 50,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "metz",
@@ -597,7 +903,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Bate-volta candidato"
+      "scenario": "Bate-volta candidato",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Metz/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 136,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Trem via Luxembourg e Ettelbruck + ônibus até Vianden Gemeng; linha 181/K52 conforme opção.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 14,
+          "maximum": 29,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "nancy",
@@ -643,7 +972,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Dia inteiro a avaliar"
+      "scenario": "Dia inteiro a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Nancy/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 212,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Metz, Luxembourg e Ettelbruck, até Vianden Gemeng.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 30,
+          "maximum": 45,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     },
     {
       "base_id": "lille",
@@ -689,7 +1041,30 @@
       "full_route_fare_couple": null,
       "weekend_return_verified": false,
       "valid_for_2027": false,
-      "scenario": "Fim de semana a avaliar"
+      "scenario": "Fim de semana a avaliar",
+      "full_journey_review": {
+        "source_url": "https://www.rome2rio.com/s/Lille/Vianden",
+        "checked_at": "2026-11-28",
+        "source_kind": "secondary_route_page",
+        "duration_min": 339,
+        "duration_kind": "option_duration",
+        "average_min": null,
+        "endpoint_status": "destination_explicit_in_option",
+        "accepted_for_display": true,
+        "notes": "Via Bruxelles-Midi, Liège-Guillemins e Ettelbruck até Vianden Gemeng; alternativa distinta do corredor via Luxembourg.",
+        "valid_for_2027": false,
+        "service_date": null,
+        "return_verified": false,
+        "estimated_price_range": {
+          "minimum": 68,
+          "maximum": 177,
+          "currency": "EUR",
+          "unit": "source_estimate_not_verified_for_two_adults",
+          "direction": "outbound",
+          "bookable": false,
+          "includes_local_transport": "not_verified"
+        }
+      }
     }
   ],
   "local_costs": {
@@ -813,5 +1188,34 @@
     "Tarifa internacional/ferroviária integral para dois adultos em ambas direções",
     "Horários de retorno em fim de semana e conexões datadas para setembro–novembro 2027",
     "Hospedagem, refeições, taxa turística e acesso a pé medido; não estimados como fatos"
-  ]
+  ],
+  "seasonal_evidence": {
+    "wengen": {
+      "source_url": "https://www.maennlichen.ch/en/summer/information/timetable.html",
+      "checked_at": "2026-11-28",
+      "season_start": "2027-05-15",
+      "season_end": "2027-10-24",
+      "last_ascent": "16:50",
+      "last_descent": "17:10",
+      "hours_apply_from": "2027-09-13",
+      "hours_apply_to": "2027-10-24",
+      "frequency_min": 20,
+      "weather_dependent": true,
+      "note": "Calendário publicado para o teleférico de Wengen; não garante operação por clima. Não implica tarifa 2027."
+    },
+    "haut_koenigsbourg": {
+      "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+      "checked_at": "2026-11-28",
+      "service_dates": [
+        "2026-11-28",
+        "2026-11-29"
+      ],
+      "opening_hours": "09:30–12:00 e 13:00–17:00; última entrada uma hora antes do fechamento",
+      "walk_from_car_park_m": 300,
+      "walking_scope": "estacionamento até castelo, não medido desde ponto L500",
+      "free_entry_rule": "Primeiro domingo do mês de novembro a março, Journées européennes du patrimoine e Nuit des musées; confirmar calendário 2027.",
+      "visit_duration_min": 60,
+      "visit_duration_source_url": "https://www.haut-koenigsbourg.fr/en/faq/"
+    }
+  }
 }

@@ -42,7 +42,11 @@ def _cell_html(cell: dict) -> str:
             raise ValueError("Categoria sem tempo não pode exibir duração")
         amount=""
     village = cell.get("village_connection")
-    if village and kind == "no_time" and village.get("segment_sum_min") is not None:
+    review = village.get("full_journey_review") if village else None
+    if review and review["accepted_for_display"] and kind == "no_time":
+        amount = ('<strong class="ux97-cell-time">~' + _safe(format_minutes(review["duration_min"]))
+                  + '</strong><span> Referência integral secundária</span>')
+    elif village and kind == "no_time" and village.get("segment_sum_min") is not None:
         amount = ('<strong class="ux97-cell-time">~' + _safe(format_minutes(village["segment_sum_min"]))
                   + '</strong><span> Soma de trechos; sem espera</span>')
     notes=(

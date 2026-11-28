@@ -20,6 +20,16 @@ def load_village_research(path=DATA):
                 raise ValueError("Segment sum is not an end-to-end timetable")
         elif r["kind"] != "published_full_route" or r["mode"] != "rail" or r["segment_sum_min"] is not None or not r["minimum_oneway_min"]:
             raise ValueError("Invalid full journey reference")
+        review = r.get("full_journey_review")
+        if review is not None:
+            if (review["source_kind"] != "secondary_route_page" or type(review["duration_min"]) is not int
+                    or review["duration_min"] <= 0 or review["valid_for_2027"] is not False
+                    or review["return_verified"] is not False or not review["source_url"].startswith("https://")
+                    or review["accepted_for_display"] != (review["endpoint_status"] == "destination_explicit_in_option")):
+                raise ValueError("Invalid secondary full journey review")
+            price = review.get("estimated_price_range")
+            if price and (price["bookable"] is not False or price["minimum"] < 0 or price["maximum"] < price["minimum"]):
+                raise ValueError("Invalid indicative price range")
         if not all(s["source_url"].startswith("https://") for s in r["segments"]):
             raise ValueError("Missing source")
     return data
