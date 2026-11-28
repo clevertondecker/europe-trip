@@ -1,5 +1,7 @@
 """Discover real destinations and compare actionable profile itineraries in Streamlit."""
 from __future__ import annotations
+
+from formatting import brl, REQUIRED
 from copy import deepcopy
 import streamlit as st
 from destination_recommender import recommend_destinations
@@ -16,7 +18,8 @@ from outing_guide_model import build_outing_guide
 from outing_guide_ui import render_outing_guide
 
 def money(value):
-    return "R$ "+f"{value:,.0f}".replace(",",".")
+    return brl(value, decimals=0, missing=REQUIRED)
+
 
 def _financial_snapshot(plan,catalog,routes,trip_data,live,eurfx,chffx,use_city_rent):
     """Use the exact same projection settings as the workspace's budget tab."""
@@ -44,7 +47,7 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
         with header:
             photo=rec.get("photo")
             if photo and photo.get("url"):
-                st.image(photo["url"],use_container_width=True)
+                st.image(photo["url"],width="stretch")
                 st.caption("Imagem: "+photo.get("author","")+" · "+photo.get("license",""))
         with detail:
             st.markdown("#### "+place_label(rec["name"],rec["country"],show_country=True))
@@ -90,13 +93,13 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
             with a:
                 if st.button("Revisar inclusão no roteiro",
                              key="advisor_discover_add_"+rec["destination_id"],
-                             use_container_width=True):
+                             width="stretch"):
                     st.session_state["ux45_discovery_review"]=rec["destination_id"]
                     st.session_state["ux45_discovery_revision"]=plan["revision"]
                     st.rerun()
             with b:
                 if st.button("Descartar",key="advisor_discover_dismiss_"+rec["destination_id"],
-                             use_container_width=True):
+                             width="stretch"):
                     updated=reject_destination(plan,rec["destination_id"],approved=True)
                     accept_approved_plan(updated)
                     st.rerun()

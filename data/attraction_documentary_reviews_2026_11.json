@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "attraction_id": "mulhouse_historical",
+      "destination_id": "mulhouse",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "free",
+          "amounts": [
+            0
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.mulhouse.fr/culture/les-structures-culturelles-municipales/les-musees-2/",
+          "note": "Entrada geral gratuita; fechado terças e feriados.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "mulhouse_auto",
+      "destination_id": "mulhouse",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "fixed",
+          "amounts": [
+            19
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.musee-automobile.fr/informations-pratiques/",
+          "note": "Tarifa integral; operador estima aproximadamente duas horas para a coleção.",
+          "valid_until": null
+        },
+        "access": [
+          {
+            "mode": "tram",
+            "published_station": "Gare Centrale (Mulhouse)",
+            "note": "Linha 1 direção Châtaignier; parada Musée de l’Auto; entrada 17 rue de la Mertzau.",
+            "source_url": "https://www.musee-automobile.fr/contact/",
+            "published_duration_mentions": [],
+            "duration_min": null,
+            "distance_m": null
+          }
+        ],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "mulhouse_fabric",
+      "destination_id": "mulhouse",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "expired",
+          "amounts": [
+            10
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.musee-impression.com/contact/",
+          "note": "Valor histórico; fonte limita a validade a 31/08/2026. Preço atual desconhecido.",
+          "valid_until": "2026-08-31"
+        },
+        "access": [
+          {
+            "mode": "tram",
+            "published_station": "Gare Centrale (Mulhouse)",
+            "note": "Tram/tram-train Gare Centrale; entrada 14 rue Jean-Jacques Henner.",
+            "source_url": "https://www.musee-impression.com/contact/",
+            "published_duration_mentions": [],
+            "duration_min": null,
+            "distance_m": null
+          }
+        ],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "mulhouse_finearts",
+      "destination_id": "mulhouse",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "free",
+          "amounts": [
+            0
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.mulhouse.fr/culture/les-structures-culturelles-municipales/les-musees-2/",
+          "note": "Entrada geral gratuita; fechado terças e feriados.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "strasbourg_vauban",
+      "destination_id": "strasbourg",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "unknown",
+          "amounts": [],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.visitstrasbourg.fr/a-voir-a-faire-strasbourg/culture/sites-a-visiter/sites-et-monuments-historiques/f223005692_terrasse-panoramique-du-barrage-vauban-strasbourg/",
+          "note": "Terraço: horários sazonais publicados; preço não confirmado.",
+          "valid_until": null
+        },
+        "access": [
+          {
+            "mode": "tram",
+            "published_station": null,
+            "note": "Tram B/F, parada Faubourg National; sem itinerário a partir da estação ferroviária.",
+            "source_url": "https://www.visitstrasbourg.fr/a-voir-a-faire-strasbourg/culture/sites-a-visiter/sites-et-monuments-historiques/f223005692_terrasse-panoramique-du-barrage-vauban-strasbourg/",
+            "published_duration_mentions": [],
+            "duration_min": null,
+            "distance_m": null
+          }
+        ],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "metz_pompidou",
+      "destination_id": "metz",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "variable",
+          "amounts": [
+            7,
+            10,
+            14
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.centrepompidou-metz.fr/fr/preparer-ma-visite/tarifs-offres",
+          "note": "Tarifa integral variável, bilhete com horário; oferta TER de fim de semana sujeita a condições.",
+          "valid_until": null
+        },
+        "access": [
+          {
+            "mode": "unknown",
+            "published_station": "Metz-Ville",
+            "note": "Operador confirma estação; endereço 1 parvis des Droits de l’Homme, Mettis A/B, linha 5 e navette N83; sem tempo de caminhada.",
+            "source_url": "https://www.centrepompidou-metz.fr/fr/preparer-ma-visite/horaires-acces",
+            "published_duration_mentions": [],
+            "duration_min": null,
+            "distance_m": null
+          }
+        ],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "metz_cour",
+      "destination_id": "metz",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "free",
+          "amounts": [
+            0
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://musee.eurometropolemetz.eu/fr/informations-pratiques.html",
+          "note": "Entrada geral gratuita; fechado às terças.",
+          "valid_until": null
+        },
+        "access": [
+          {
+            "mode": "walk",
+            "published_station": "Gare de Metz",
+            "note": "Mesmo itinerário via Saint-Louis, Fournirue e Armes: fontes do operador divergem. Duração não selecionada.",
+            "source_url": "https://musee.eurometropolemetz.eu/fr/informations-pratiques.html",
+            "published_duration_mentions": [
+              20
+            ],
+            "duration_min": null,
+            "distance_m": null
+          },
+          {
+            "mode": "walk",
+            "published_station": "Gare de Metz",
+            "note": "FAQ descreve o mesmo itinerário com outro tempo; conflito não resolvido.",
+            "source_url": "https://musee.eurometropolemetz.eu/fr/faq.html",
+            "published_duration_mentions": [
+              10
+            ],
+            "duration_min": null,
+            "distance_m": null
+          },
+          {
+            "mode": "bus",
+            "published_station": "Gare de Metz",
+            "note": "Linhas 3 e 83 indicadas, sem duração.",
+            "source_url": "https://musee.eurometropolemetz.eu/fr/informations-pratiques.html",
+            "published_duration_mentions": [],
+            "duration_min": null,
+            "distance_m": null
+          }
+        ],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "nancy_majorelle",
+      "destination_id": "nancy",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "unknown",
+          "amounts": [],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://musee-ecole-de-nancy.nancy.fr/la-villa-majorelle",
+          "note": "Obras previstas até fim de 2028; desde 28/10/2026 apenas térreo acessível, reserva obrigatória; tarifa reduzida sem valor isolado confirmado.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "nancy_ecole",
+      "destination_id": "nancy",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "fixed",
+          "amounts": [
+            7.5
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://musee-ecole-de-nancy.nancy.fr/visiter/tarifs",
+          "note": "Tarifa normal; primeiro domingo gratuito; verificar bilhete combinado durante obras.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "nancy_beaux",
+      "destination_id": "nancy",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "variable",
+          "amounts": [
+            7.5,
+            10
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://musee-des-beaux-arts.nancy.fr/visiter/tarifs",
+          "note": "Tarifas conforme exposições; primeiro domingo gratuito.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    },
+    {
+      "attraction_id": "nancy_aquarium",
+      "destination_id": "nancy",
+      "review": {
+        "checked_at": "2026-11-28",
+        "ticket": {
+          "state": "fixed",
+          "amounts": [
+            7.1
+          ],
+          "currency": "EUR",
+          "unit": "adult",
+          "source_url": "https://www.museumaquariumdenancy.eu/votre-visite/horaires-tarifs",
+          "note": "Tarifa integral; primeiro domingo gratuito.",
+          "valid_until": null
+        },
+        "access": [],
+        "valid_for_2027": false
+      }
+    }
+  ]
+}

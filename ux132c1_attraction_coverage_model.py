@@ -3,7 +3,7 @@ from collections import defaultdict
 from copy import deepcopy
 
 from data24_audit_model import attraction_inventory, attraction_counts
-from attractions_model import load_attractions
+from attractions_model import load_attractions, load_documentary_reviews
 from data23_france_candidates_model import load_data23
 from dq32_macro_opportunities_model import load_macro_tourism
 from dq30_walking_access_model import load_walking_access
@@ -40,8 +40,7 @@ def build_attraction_inventory(*, discovery=None):
     catalog = load_attractions()
     inventory = attraction_inventory(discovery, catalog, load_data23(),
                                      load_macro_tourism(), load_walking_access())
-    reviews = {r["id"]: r["documentary_review"] for r in catalog["attractions"]
-               if "documentary_review" in r}
+    reviews = load_documentary_reviews(catalog=catalog)
     for row in inventory["rows"]:
         review = reviews.get(row["id"])
         if review is not None:

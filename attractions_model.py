@@ -7,12 +7,14 @@ from __future__ import annotations
 import json
 from datetime import date
 from math import atan2, cos, radians, sin, sqrt, isfinite
-from urllib.parse import urlparse
+from evidence_validation import is_https_url
+from copy import deepcopy
 from pathlib import Path
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parent
 ATTRACTIONS = ROOT / "data" / "attractions_2027.json"
+DOCUMENTARY_REVIEWS = ROOT / "data" / "attraction_documentary_reviews_2026_11.json"
 ROUTES = ROOT / "data" / "base_destination_routes_2027.json"
 VALID_TICKET_STATUS = {"operator_published", "unknown", "not_applicable"}
 VALID_CURRENCIES = {"EUR", "CHF"}
@@ -58,8 +60,6 @@ def validate_attractions(data: dict) -> None:
             raise ValueError("Atração sem origem oficial")
         if not 10 <= a["visit_minutes"] <= 600 or a["visit_minutes_status"] != "editorial_assumption":
             raise ValueError("Duração de visita sem método")
-        if "documentary_review" in a:
-            validate_documentary_review(a["documentary_review"])
         ticket = a["ticket"]
         if ticket["status"] not in VALID_TICKET_STATUS:
             raise ValueError("Ticket status inválido")
@@ -73,6 +73,33 @@ def validate_attractions(data: dict) -> None:
         raise ValueError("Menos de cinco atrações em uma cidade-base")
 
 
+def validate_documentary_reviews(payload, *, catalog):
+    """Versioned complementary observations keyed by existing catalog identity."""
+    if (not isinstance(payload, dict) or set(payload) != {"schema_version", "reviews"}
+            or type(payload["schema_version"]) is not int or payload["schema_version"] != 1
+            or not isinstance(payload["reviews"], list)):
+        raise ValueError("Contrato de revisões documentais inválido")
+    identities = {a["id"]: a["destination_id"] for a in catalog["attractions"]}
+    result = {}
+    for record in payload["reviews"]:
+        if not isinstance(record, dict) or set(record) != {"attraction_id", "destination_id", "review"}:
+            raise ValueError("Identidade de revisão inválida")
+        ident, dest = record["attraction_id"], record["destination_id"]
+        if (not isinstance(ident, str) or not isinstance(dest, str) or
+                ident not in identities or identities[ident] != dest or ident in result):
+            raise ValueError("Atração não reconciliada ou revisão duplicada")
+        validate_documentary_review(record["review"])
+        result[ident] = deepcopy(record["review"])
+    return result
+
+
+def load_documentary_reviews(path: Path = DOCUMENTARY_REVIEWS, *, catalog=None):
+    """Load review evidence without changing the historical catalog or budget."""
+    catalog = load_attractions() if catalog is None else catalog
+    return validate_documentary_reviews(json.loads(Path(path).read_text(encoding="utf-8")),
+                                        catalog=catalog)
+
+
 def validate_documentary_review(row):
     """Additional source observations, never a selected budget price or routed duration."""
     if not isinstance(row, dict) or set(row) != {"checked_at", "ticket", "access", "valid_for_2027"}:
@@ -83,10 +110,7 @@ def validate_documentary_review(row):
     if checked.isoformat() != row["checked_at"]:
         raise ValueError("Data de revisão inválida")
     def source(value):
-        if not isinstance(value, str):
-            raise ValueError("Fonte inválida")
-        parsed = urlparse(value)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        if not is_https_url(value):
             raise ValueError("Fonte inválida")
     def note(value):
         if not isinstance(value, str) or not value.strip():

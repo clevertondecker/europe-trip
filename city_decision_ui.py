@@ -6,6 +6,8 @@ official base requires separate review and confirmation.
 """
 from __future__ import annotations
 
+from formatting import brl
+
 import streamlit as st
 
 from base_change_model import (destination_catalog,_canonical_destination,
@@ -21,8 +23,7 @@ from planning_session import active_plan,update_fields
 
 
 def _currency(value:float|None)->str:
-    return "Não calculável" if value is None else (
-        "R$ "+f"{value:,.0f}".replace(",","."))
+    return brl(value, decimals=0, missing="Não calculável")
 
 
 def _names()->dict:
@@ -283,12 +284,12 @@ def _review_official_change(plan:dict,comparison:dict,
     if contextual_base is not None:
         keep,proceed=st.columns(2)
         if keep.button("Manter "+comparison["official_name"],
-                       key="ux115_keep_base",use_container_width=True):
+                       key="ux115_keep_base",width="stretch"):
             from rec03a_suggestions_ui import close_base_review
             close_base_review()
             st.rerun()
         open_review=proceed.button(action_label,key="ux34_open_review",
-                                   type="primary",use_container_width=True)
+                                   type="primary",width="stretch")
     else:
         open_review=st.button(action_label,key="ux34_open_review")
     if open_review:

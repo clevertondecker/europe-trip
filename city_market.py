@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import median
 from datetime import date
 from math import isfinite
-from urllib.parse import urlparse
+from evidence_validation import is_https_url
 from copy import deepcopy
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "city_market_observations_2026.json"
@@ -73,10 +73,7 @@ def _validate_urban_references(records):
             url = row[key]
             if key == "conflict_source_url" and url is None:
                 continue
-            if not isinstance(url, str):
-                raise ValueError("Fonte inválida")
-            parsed = urlparse(url)
-            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            if not is_https_url(url):
                 raise ValueError("Fonte inválida")
         checked = date.fromisoformat(row["checked_at"])
         if checked.isoformat() != row["checked_at"]:
