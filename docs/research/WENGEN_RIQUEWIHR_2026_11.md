@@ -5,3 +5,7 @@ Cinco bases prioritárias: Mulhouse, Strasbourg, Metz, Nancy, Lille. Identidades
 ## Próxima validação
 
 Revisar pipeline completa, cobertura de elegibilidade, projeção de comparação, custos de passeios e a janela real de setembro–novembro 2027. Nenhum custo desconhecido deve virar zero ou ser adicionado ao orçamento oficial automaticamente.
+
+## Haut-Koenigsbourg e Vianden
+
+Adição solicitada em 28/11/2026. A matriz cobre vinte pares dirigidos das cinco bases. Castelo alsaciano: L500 desde Sélestat, 30 min, €3 por trecho e ingresso reduzido de €6 mediante bilhete. Vianden: via Luxembourg Gare, Ettelbruck e linha 181, transporte doméstico gratuito em segunda classe; €13 entrada adulta do castelo, €9,50 teleférico ida e volta e €6 Casa de Victor Hugo para 26+. A fonte do castelo fornece coordenadas do pino, usadas como referência da cidade. O registro DATA16 do castelo alsaciano fica preservado como proveniência histórica, não uma segunda atração física. Tempos de segmentos são somas indicativas sem conexão ou retorno sincronizado. Custos de hotéis, refeições e bilhetes internacionais permanecem desconhecidos. A foto de Vianden é de EEJCC (CC BY-SA 4.0); a do castelo alsaciano, de Daniel R Duhamel (CC BY-SA 3.0). A combinação com Riquewihr fica como cenário condicional, sem percurso confirmado.

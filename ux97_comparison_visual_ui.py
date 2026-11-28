@@ -41,6 +41,10 @@ def _cell_html(cell: dict) -> str:
         if value is not None:
             raise ValueError("Categoria sem tempo não pode exibir duração")
         amount=""
+    village = cell.get("village_connection")
+    if village and kind == "no_time" and village.get("segment_sum_min") is not None:
+        amount = ('<strong class="ux97-cell-time">~' + _safe(format_minutes(village["segment_sum_min"]))
+                  + '</strong><span> Soma de trechos; sem espera</span>')
     notes=(
         bool(cell.get("legacy_divergent_sources"))
         or bool(cell.get("station_caveat"))
@@ -69,7 +73,7 @@ def _cell_html(cell: dict) -> str:
     return (
         '<div class="ux97-cell" title="'+details+'">'
         +amount+f'<span class="ux97-status ux97-status--{kind}">'
-        +_safe(LABELS[kind])+'</span>'+note+'</div>'
+        +_safe("Conexão pendente" if village and kind == "no_time" else LABELS[kind])+'</span>'+note+'</div>'
     )
 
 

@@ -4,7 +4,7 @@ import json
 
 DATA = Path(__file__).resolve().parent / "data" / "wengen_riquewihr_research_2026_11.json"
 BASE_IDS = ("mulhouse", "strasbourg", "metz", "nancy", "lille")
-DESTINATION_IDS = ("wengen", "riquewihr")
+DESTINATION_IDS = ("wengen", "riquewihr", "haut_koenigsbourg", "vianden")
 
 def load_village_research(path=DATA):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -23,3 +23,9 @@ def load_village_research(path=DATA):
         if not all(s["source_url"].startswith("https://") for s in r["segments"]):
             raise ValueError("Missing source")
     return data
+
+
+def connection_for(base_id, destination_id):
+    if base_id not in BASE_IDS or destination_id not in DESTINATION_IDS:
+        return None
+    return next((r for r in load_village_research()["connections"] if r["base_id"] == base_id and r["destination_id"] == destination_id), None)

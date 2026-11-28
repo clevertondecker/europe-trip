@@ -388,6 +388,13 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 label = "Tempo ferroviário não comprovado · modalidade inconclusiva"
             elif evidence["status"] == "unreproduced_snapshot":
                 label += " · fonte original não reproduzida"
+        from destination_village_research_model import connection_for
+        village = connection_for(key[0], key[1])
+        if village is not None:
+            # Mixed-mode or separate segment sums are explanatory only, not rail minima.
+            evidence = {**evidence, "village_connection": village}
+            if category == "no_time" and village["segment_sum_min"] is not None:
+                label = "Trechos pesquisados; conexão integral pendente"
         categories[category] += 1
 
         if evidence.get("average_min") is not None:

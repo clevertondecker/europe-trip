@@ -18,7 +18,7 @@ class ResearchContractTests(unittest.TestCase):
     def test_current_snapshot(self):
         result=validate_research_contracts(*deepcopy(self.payload))
         self.assertEqual(result["bases"],30)
-        self.assertEqual(result["canonical_attractions"],65)
+        self.assertEqual(result["canonical_attractions"],77)
         self.assertEqual(result["dq32_source_records"],30)
         self.assertEqual(result["dq32_cities"],23)
     def test_duplicate_identity_is_rejected(self):
@@ -45,10 +45,10 @@ class ResearchContractTests(unittest.TestCase):
             "id":"new_future_attraction","destination_id":"new_future_city",
             "name":"Test attraction","source_urls":["https://example.org/documented"]})
         observed=validate_research_contracts(*data)
-        self.assertEqual(observed["canonical_destinations"],15)
-        self.assertEqual(observed["canonical_attractions"],66)
+        self.assertEqual(observed["canonical_destinations"],19)
+        self.assertEqual(observed["canonical_attractions"],78)
         baseline={"expected_counts":{
-            "bases":30,"canonical_destinations":14,"canonical_attractions":65,
+            "bases":30,"canonical_destinations":18,"canonical_attractions":77,
             "dq32_source_records":30,"dq32_cities":23,
             "historical_exploration_routes":34}}
         with self.assertRaises(ValueError):

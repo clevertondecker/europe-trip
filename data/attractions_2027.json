@@ -269,6 +269,45 @@
       "coordinates_precision": "city_area",
       "coordinate_source_url": "https://digital.library.unt.edu/explore/locations/p14933/",
       "checked_at": "2026-11-28"
+    },
+    {
+      "id": "haut_koenigsbourg",
+      "name": "Castelo de Haut-Koenigsbourg",
+      "country": "França",
+      "lat": 48.249383,
+      "lon": 7.343524,
+      "kind": "excursion",
+      "photo": {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Haut%20Koenigsbourg%20Alsace.jpg",
+        "author": "Daniel R Duhamel",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Haut%20Koenigsbourg%20Alsace.jpg"
+      },
+      "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+      "coordinates_precision": "site",
+      "coordinate_source_url": "https://www.haut-koenigsbourg.fr/html2pdf/en/practical-information/getting-here/",
+      "checked_at": "2026-11-28"
+    },
+    {
+      "id": "vianden",
+      "name": "Vianden",
+      "country": "Luxemburgo",
+      "lat": 49.935035,
+      "lon": 6.202722,
+      "kind": "excursion",
+      "photo": {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Vianden%20Castle%20and%20town.jpg",
+        "author": "EEJCC",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Vianden%20Castle%20and%20town.jpg"
+      },
+      "source_url": "https://www.visit-eislek.lu/place/vianden",
+      "coordinates_precision": "site",
+      "coordinate_source_url": "https://castle-vianden.lu/gb/besuch/",
+      "coordinate_note": "Pino oficial do castelo como referência do destino, não centro geométrico da cidade.",
+      "checked_at": "2026-11-28"
     }
   ],
   "attractions": [
@@ -2361,6 +2400,152 @@
       "confidence": "operator_destination_guide",
       "reservation_required": null,
       "notes": ""
+    },
+    {
+      "id": "haut_koenigsbourg_castle_visit",
+      "destination_id": "haut_koenigsbourg",
+      "name": "Château du Haut-Koenigsbourg — visita ao castelo",
+      "category": "arquitetura",
+      "summary": "Fortaleza restaurada com salas, muralhas e vistas da planície alsaciana.",
+      "visit_minutes": 120,
+      "visit_minutes_status": "editorial_assumption",
+      "ticket": {
+        "amount": 12,
+        "currency": "EUR",
+        "per": "person",
+        "status": "operator_published",
+        "validity": "Referência consultada em 2026; não reserva para 2027",
+        "notes": "Tarifa adulta integral; €6 mediante bilhete L500, alternativa não cumulativa. Mesmo monumento da pesquisa DATA16 data16_selestat_haut_koenigsbourg."
+      },
+      "source_urls": [
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+        "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/"
+      ],
+      "checked_at": "2026-11-28",
+      "opening_hours": null,
+      "seasonality": "Castelo aberto ao longo do ano com exceções; navette sazonal",
+      "coordinates": null,
+      "coordinate_precision": "unknown",
+      "photo": null,
+      "confidence": "operator_destination_guide",
+      "reservation_required": null,
+      "notes": "Tarifa adulta integral; €6 mediante bilhete L500, alternativa não cumulativa. Mesmo monumento da pesquisa DATA16 data16_selestat_haut_koenigsbourg."
+    },
+    {
+      "id": "vianden_castle",
+      "destination_id": "vianden",
+      "name": "Castelo de Vianden",
+      "category": "arquitetura",
+      "summary": "Castelo medieval restaurado acima do vale do Our.",
+      "visit_minutes": 120,
+      "visit_minutes_status": "editorial_assumption",
+      "ticket": {
+        "amount": 13,
+        "currency": "EUR",
+        "per": "person",
+        "status": "operator_published",
+        "validity": "Referência consultada em 2026; não reserva para 2027",
+        "notes": "Taxa municipal de €1 incluída. Audioguia opcional €2 por aparelho. Não exige reserva individual antecipada segundo operador."
+      },
+      "source_urls": [
+        "https://castle-vianden.lu/gb/besuch/"
+      ],
+      "checked_at": "2026-11-28",
+      "opening_hours": "Setembro 10h–18h; outubro 10h–17h; novembro 10h–16h; última entrada 30 min antes do fechamento.",
+      "seasonality": "Aberto o ano todo, exceto 1º janeiro e 25 dezembro; confirmar festival e horários 2027",
+      "coordinates": null,
+      "coordinate_precision": "unknown",
+      "photo": null,
+      "confidence": "operator_destination_guide",
+      "reservation_required": null,
+      "notes": "Taxa municipal de €1 incluída. Audioguia opcional €2 por aparelho. Não exige reserva individual antecipada segundo operador."
+    },
+    {
+      "id": "vianden_old_town",
+      "destination_id": "vianden",
+      "name": "Centro medieval e margens do Our",
+      "category": "arquitetura",
+      "summary": "Ruelas históricas, ponte, muralhas e vista do castelo.",
+      "visit_minutes": 90,
+      "visit_minutes_status": "editorial_assumption",
+      "ticket": {
+        "amount": null,
+        "currency": null,
+        "per": "none",
+        "status": "not_applicable",
+        "validity": null,
+        "notes": "Passeio externo; subida ao castelo íngreme, acesso final a medir."
+      },
+      "source_urls": [
+        "https://www.visit-eislek.lu/reise-tipps/local-travel-guide/discover-vianden"
+      ],
+      "checked_at": "2026-11-28",
+      "opening_hours": null,
+      "seasonality": null,
+      "coordinates": null,
+      "coordinate_precision": "unknown",
+      "photo": null,
+      "confidence": "operator_destination_guide",
+      "reservation_required": null,
+      "notes": "Passeio externo; subida ao castelo íngreme, acesso final a medir."
+    },
+    {
+      "id": "vianden_chairlift",
+      "destination_id": "vianden",
+      "name": "Teleférico panorâmico de Vianden (ida e volta)",
+      "category": "natureza",
+      "summary": "Telesilla até mirante do castelo e vale.",
+      "visit_minutes": 60,
+      "visit_minutes_status": "editorial_assumption",
+      "ticket": {
+        "amount": 9.5,
+        "currency": "EUR",
+        "per": "person",
+        "status": "operator_published",
+        "validity": "Referência consultada em 2026; não reserva para 2027",
+        "notes": "Ida simples €6,50 por adulto, alternativa à ida e volta; última subida 30 min antes do fechamento."
+      },
+      "source_urls": [
+        "https://www.visit-vianden.lu/en/attractions/vianden-cable-car/"
+      ],
+      "checked_at": "2026-11-28",
+      "opening_hours": null,
+      "seasonality": "Calendário publicado 27/03–25/10; sazonal, reconfirmar 2027.",
+      "coordinates": null,
+      "coordinate_precision": "unknown",
+      "photo": null,
+      "confidence": "operator_destination_guide",
+      "reservation_required": null,
+      "notes": "Ida simples €6,50 por adulto, alternativa à ida e volta; última subida 30 min antes do fechamento."
+    },
+    {
+      "id": "vianden_victor_hugo",
+      "destination_id": "vianden",
+      "name": "Casa de Victor Hugo",
+      "category": "historia",
+      "summary": "Museu literário no antigo alojamento do escritor.",
+      "visit_minutes": 60,
+      "visit_minutes_status": "editorial_assumption",
+      "ticket": {
+        "amount": 6,
+        "currency": "EUR",
+        "per": "person",
+        "status": "operator_published",
+        "validity": "Referência consultada em 2026; não reserva para 2027",
+        "notes": "Tarifa padrão a partir de 26 anos; até 25 gratuito. LuxembourgPass alternativa; não somar."
+      },
+      "source_urls": [
+        "https://www.visitluxembourg.com/place/victor-hugo-house-literary-museum"
+      ],
+      "checked_at": "2026-11-28",
+      "opening_hours": "Referência de novembro de 2026: terça–domingo 11h–17h; segunda fechado.",
+      "seasonality": "Horários a reconfirmar",
+      "coordinates": null,
+      "coordinate_precision": "unknown",
+      "photo": null,
+      "confidence": "operator_destination_guide",
+      "reservation_required": null,
+      "notes": "Tarifa padrão a partir de 26 anos; até 25 gratuito. LuxembourgPass alternativa; não somar."
     }
   ]
 }

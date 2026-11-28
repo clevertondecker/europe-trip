@@ -156,8 +156,8 @@ class MacroOpportunityTests(unittest.TestCase):
         result["destinations"][0]["name"]="changed"
         self.assertEqual(self.catalog,original)
         self.assertEqual(self.macro,full)
-        self.assertEqual(len(self.catalog["attractions"]),65)
-        self.assertEqual(len(self.catalog["destinations"]),14)
+        self.assertEqual(len(self.catalog["attractions"]),77)
+        self.assertEqual(len(self.catalog["destinations"]),18)
 
     def test_duplicate_and_fabricated_fields_rejected(self):
         for mutation in ("duplicate","price","walk","invalid_url"):

@@ -29,7 +29,7 @@ class BaseFreeDiscoveryTests(unittest.TestCase):
         self.assertTrue({"mulhouse","strasbourg","lille","colmar",
                          "brussels","luxembourg_city","bruges_be"}<=ids)
         self.assertEqual(len(ids),model["destination_count"])
-        self.assertEqual(model["canonical_attractions_count"],65)
+        self.assertEqual(model["canonical_attractions_count"],77)
         self.assertEqual(model["dq32_source_records_count"],30)
 
     def test_identity_dedup_preserves_canonical_bock_source(self):

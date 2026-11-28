@@ -232,6 +232,10 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
                 st.markdown("**"+projection["names"][base]+"**")
                 st.caption(cell["label"])
                 st.caption(cell["typical_label"])
+                village = cell.get("village_connection")
+                if village:
+                    from destination_village_research_ui import render_connection_detail
+                    render_connection_detail(village)
                 for field,prefix in (("station_caveat","Estações"),("evidence_notes","Observação"),
                                      ("confidence","Confiança"),("gap_checked_at","Fonte consultada em")):
                     if cell.get(field):

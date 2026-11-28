@@ -30,3 +30,13 @@ def render_village_research(destination_id):
     for scenario in data["scenarios"][destination_id]:
         st.markdown("- " + scenario)
     st.caption("Ainda sem cotação integral: " + "; ".join(data["missing"]) + ".")
+
+
+def render_connection_detail(row):
+    """Show each separately sourced leg without promoting sums to rail totals."""
+    if row["segment_sum_min"] is not None:
+        st.caption("Soma indicativa sem espera: " + _duration(row["segment_sum_min"]) + " · conexão não confirmada")
+    for segment in row["segments"]:
+        st.markdown(f"- [{segment['from']} → {segment['to']}]({segment['source_url']}) · {_duration(segment['minimum_min'])}")
+    st.caption(row["route_note"])
+    st.caption("Custo integral do casal e retorno de fim de semana ainda não confirmados.")

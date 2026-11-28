@@ -290,6 +290,406 @@
       "weekend_return_verified": false,
       "valid_for_2027": false,
       "scenario": "Fim de semana a avaliar"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 62,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 32,
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 48,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 18,
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 116,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 86,
+          "source_url": "https://www.sncf-connect.com/train/horaires/metz/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 133,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 103,
+          "source_url": "https://www.sncf-connect.com/train/horaires/nancy/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 251,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Sélestat Gare SNCF",
+          "minimum_min": 221,
+          "source_url": "https://www.sncf-connect.com/train/horaires/lille/selestat",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Sélestat Gare SNCF",
+          "to": "Château du Haut-Koenigsbourg",
+          "minimum_min": 30,
+          "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+          "service_date": "2026-11-28",
+          "sample_departure": "09:25",
+          "sample_arrival": "09:55",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Sélestat + Fluo L500. Em 2026, navette 30 min; fins de semana/feriados no outono. Último retorno 17:35 até 01/11 e 15:35 de 07/11 a 03/01 nos dias de operação. Calendário 2027 a confirmar.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 209,
+      "segments": [
+        {
+          "from": "Mulhouse",
+          "to": "Luxembourg Gare",
+          "minimum_min": 157,
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 156,
+      "segments": [
+        {
+          "from": "Strasbourg",
+          "to": "Luxembourg Gare",
+          "minimum_min": 104,
+          "source_url": "https://www.sncf-connect.com/train/trajet/strasbourg/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 95,
+      "segments": [
+        {
+          "from": "Metz",
+          "to": "Luxembourg Gare",
+          "minimum_min": 43,
+          "source_url": "https://www.sncf-connect.com/train/trajet/metz/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Bate-volta candidato"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 145,
+      "segments": [
+        {
+          "from": "Nancy",
+          "to": "Luxembourg Gare",
+          "minimum_min": 93,
+          "source_url": "https://www.sncf-connect.com/train/trajet/nancy/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Dia inteiro a avaliar"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "vianden",
+      "mode": "rail_bus",
+      "kind": "separate_segments_not_timetable",
+      "minimum_oneway_min": null,
+      "typical_oneway_min": null,
+      "segment_sum_min": 303,
+      "segments": [
+        {
+          "from": "Lille",
+          "to": "Luxembourg Gare",
+          "minimum_min": 251,
+          "source_url": "https://www.sncf-connect.com/train/horaires/lille/luxembourg",
+          "source_kind": "operator_route_summary"
+        },
+        {
+          "from": "Luxembourg Gare",
+          "to": "Ettelbruck Gare",
+          "minimum_min": 27,
+          "typical_min": 34,
+          "source_url": "https://www.rome2rio.com/Train/Luxembourg-Station/Ettelbruck",
+          "source_kind": "secondary_reference",
+          "sample_date": "2026-09-23",
+          "sample_departure": "05:16",
+          "sample_arrival": "05:43",
+          "mode": "rail"
+        },
+        {
+          "from": "Ettelbruck Gare routière Quai D",
+          "to": "Vianden, Gare",
+          "minimum_min": 25,
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+          "source_kind": "operator_weekend_timetable",
+          "sample_departure": "08:53",
+          "sample_arrival": "09:18",
+          "mode": "bus"
+        }
+      ],
+      "route_note": "Trem até Luxembourg Gare, trem interno até Ettelbruck, ônibus RGTR 181 a Vianden, Gare. Transporte doméstico em segunda classe gratuito; travessia internacional tarifada. Linha 180 também atende Vianden; verificar itinerário e obras na data. Caminhada até o castelo não incluída.",
+      "source_checked_at": "2026-11-28",
+      "full_route_fare_couple": null,
+      "weekend_return_verified": false,
+      "valid_for_2027": false,
+      "scenario": "Fim de semana a avaliar"
     }
   ],
   "local_costs": {
@@ -331,6 +731,59 @@
         "source_url": "https://kutzig.fr/en/produit/ticket/",
         "conditions": "Alternativa sazonal ao Fluo; operação 2027 a verificar."
       }
+    ],
+    "haut_koenigsbourg": [
+      {
+        "label": "Ingresso normal (casal)",
+        "amount": 24,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/",
+        "conditions": "Alternativa ao ingresso reduzido, não somar."
+      },
+      {
+        "label": "Navette L500 ida e volta (casal)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+        "conditions": "€3 por pessoa/trecho, em espécie."
+      },
+      {
+        "label": "Ingresso reduzido com bilhete da navette (casal)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+        "conditions": "Substitui ingresso normal. Navette + ingresso reduzido = €24 por casal; sem trem e refeições."
+      }
+    ],
+    "vianden": [
+      {
+        "label": "Castelo (casal)",
+        "amount": 26,
+        "currency": "EUR",
+        "source_url": "https://castle-vianden.lu/gb/besuch/",
+        "conditions": "Taxa municipal incluída; festival excluído."
+      },
+      {
+        "label": "Teleférico ida e volta (casal)",
+        "amount": 19,
+        "currency": "EUR",
+        "source_url": "https://www.visit-vianden.lu/en/attractions/vianden-cable-car/",
+        "conditions": "Sazonal; ida simples €13 por casal é alternativa."
+      },
+      {
+        "label": "Casa de Victor Hugo (2 adultos de 26 anos ou mais)",
+        "amount": 12,
+        "currency": "EUR",
+        "source_url": "https://www.visitluxembourg.com/place/victor-hugo-house-literary-museum",
+        "conditions": "Até 25 anos gratuito; LuxembourgPass alternativa."
+      },
+      {
+        "label": "Trem e ônibus domésticos de segunda classe",
+        "amount": 0,
+        "currency": "EUR",
+        "source_url": "https://www.mobiliteit.lu/en/tickets-page/cross-border-tickets/",
+        "conditions": "Apenas dentro de Luxemburgo; não cobre bilhete transfronteiriço nem primeira classe."
+      }
     ]
   },
   "scenarios": {
@@ -342,7 +795,18 @@
     "riquewihr": [
       "Econômico: bate-volta de trem + Fluo; centro gratuito.",
       "Equilibrado: centro e museus, almoço; conferir ônibus de retorno.",
-      "Experiência: combinar vilarejos da rota dos vinhos com Kut’zig sazonal, ou uma noite em Colmar."
+      "Experiência: combinar vilarejos da rota dos vinhos com Kut’zig sazonal, ou uma noite em Colmar.",
+      "Combinação com Haut-Koenigsbourg: preferir dois dias sem carro; verificar conexões por Colmar/Sélestat ou cotar carro/táxi. Não há itinerário combinado confirmado."
+    ],
+    "haut_koenigsbourg": [
+      "Econômico: trem até Sélestat + L500 e ingresso reduzido; €24 por casal em custos locais, sem trem/refeições.",
+      "Equilibrado: castelo e Sélestat; margem para último ônibus; 2h de visita editorial.",
+      "Experiência: castelo e Riquewihr em dois dias sem carro, ou avaliar carro/táxi e horários. Não há conexão direta confirmada entre eles."
+    ],
+    "vianden": [
+      "Econômico: castelo e centro; €26 por casal em atrações, transporte interno gratuito.",
+      "Equilibrado: castelo, centro e teleférico, €45 por casal em atrações na temporada.",
+      "Experiência: acrescentar Casa de Victor Hugo, €57 por casal para dois adultos de 26+; considerar uma noite em Luxembourg ou Vianden; hospedagem e trem internacional sem cotação."
     ]
   },
   "missing": [
