@@ -31,13 +31,14 @@ def write_csv(filename,records):
 
 def main():
     research=load_research()
-    discovery=build_destination_discovery()
+    from tools.historical_catalog_snapshot import historical_catalog, historical_routes
+    canonical=historical_catalog()
+    discovery=build_destination_discovery(catalog=canonical)
     pilot=load_mobility_pilot()
-    rail=load_rail_evidence()
+    rail=load_rail_evidence(legacy=historical_routes())
     explorer=load_exploration()
     bases=research["cities"]
     destinations=discovery["destinations"]
-    canonical=json.loads((ROOT/"data"/"attractions_2027.json").read_text(encoding="utf-8"))
     original={x["id"]:x for x in canonical["attractions"]}
     urban={x["attraction_id"]:x for x in pilot["attraction_access"]}
     OUT.mkdir(parents=True,exist_ok=True)

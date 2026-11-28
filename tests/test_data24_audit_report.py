@@ -96,7 +96,7 @@ class AuditReportTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         report = root / "docs/audits/data24_research_coverage.md"
         self.assertEqual(report.read_text(encoding="utf-8"),
-                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}})))
+                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, historical_snapshot=True)))
 
     def test_current_audit_matches_live_coverage(self):
         self.assertEqual(self.audit["rail_counts"], rail_coverage()["global"])

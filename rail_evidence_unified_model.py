@@ -40,7 +40,7 @@ def _record(origin,destination,source,source_date,minimum=None,typical=None,
             "missing":list(missing),"return_2027_verified":False,
             "comparable":False}
 
-def load_rail_evidence()->dict:
+def load_rail_evidence(*, legacy=None)->dict:
     rows=[]
     five=_read("five_base_comparison_evidence_2026_11.json")
     for x in five["verified_time_routes"]:
@@ -66,7 +66,8 @@ def load_rail_evidence()->dict:
                             destination_station=x.get("destination"),
                             notes=x.get("notes",""),
                             missing=("return_weekend","last_mile","2027_schedule")))
-    legacy=_read("base_destination_routes_2027.json")
+    live_catalog = legacy is None
+    legacy=_read("base_destination_routes_2027.json") if live_catalog else legacy
     for x in legacy["routes"]:
         if x.get("mode")=="local":
             continue
@@ -108,7 +109,7 @@ def load_rail_evidence()->dict:
     # Only full published rail routes belong in the rail-time projection.
     # Mixed-mode and unsynchronised sums remain in destination detail.
     from destination_village_research_model import load_village_research
-    for x in load_village_research()["connections"]:
+    for x in (load_village_research()["connections"] if live_catalog else []):
         if x["kind"] != "published_full_route" or x["base_id"] != "lille":
             continue
         rows.append(_record(x["base_id"], x["destination_id"], "village_secondary_2026",

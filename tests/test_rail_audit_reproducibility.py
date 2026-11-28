@@ -51,7 +51,7 @@ class AuditReproducibilityTests(unittest.TestCase):
         for name, expected in SOURCE_BLOBS.items():
             with self.subTest(source=name):
                 self.assertEqual(
-                    git_blob_sha((audit.ROOT / name).read_bytes()), expected,
+                    git_blob_sha((audit.ROOT / (("docs/audits/2026-11-17-rail-attraction-gaps/inputs/" + Path(name).name) if name in ("data/attractions_2027.json", "data/base_destination_routes_2027.json") else name)).read_bytes()), expected,
                     "Historical audit inputs changed: refresh audit in a new versioned snapshot",
                 )
 

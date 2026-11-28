@@ -289,8 +289,8 @@ class PriorityRailResearchTests(unittest.TestCase):
                     self.assertEqual(cell["category"], "reference_only")
                     self.assertEqual(cell["display_min"], row["oneway_min"])
                     self.assertEqual(cell["average_min"], row["published_average_min"])
-        self.assertEqual(view["priority"]["eligible"], 270)
-        self.assertEqual(view["priority"]["timed"], 247)
+        self.assertEqual(view["priority"]["eligible"], 290)
+        self.assertEqual(view["priority"]["timed"], 250)
 
     def test_documentary_coverage_before_after(self):
         dataset = load_data26c_rail()

@@ -176,15 +176,21 @@ def pair_components(pair):
     }
 
 
-def build_audit(*, projection_options=None):
+def build_audit(*, projection_options=None, historical_snapshot=False):
     """Build once per CLI execution. Retain historic study separately from catalog scope."""
-    discovery = build_exploration_discovery()
+    legacy_routes = None
+    if historical_snapshot:
+        from tools.historical_catalog_snapshot import historical_catalog, historical_routes
+        catalog = historical_catalog()
+        legacy_routes = historical_routes()
+    else:
+        catalog = load_attractions()
+    discovery = build_exploration_discovery(catalog=catalog)
     research = load_research(include_candidates=True)
-    catalog = load_attractions()
     macro = load_macro_tourism()
     data23 = load_data23()
     geography = load_walking_access()
-    rail = load_rail_evidence()
+    rail = load_rail_evidence(legacy=legacy_routes)
     exploration = load_exploration()
     coverage = rail_coverage(research=research, discovery=discovery,
                              rail=rail, exploration=exploration,

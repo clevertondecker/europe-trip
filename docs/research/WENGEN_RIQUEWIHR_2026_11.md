@@ -13,3 +13,7 @@ Adição solicitada em 28/11/2026. A matriz cobre vinte pares dirigidos das cinc
 ## Revisão de trajetos integrais — 28/11/2026
 
 17 consultas secundárias adicionais, 14 opções aceitas como referência documental integral, 3 inconclusivas (Nancy–Wengen, Lille–Haut-Koenigsbourg, Mulhouse–Vianden). Mantidas as somas anteriores como observações independentes. Faixas de preços do Rome2Rio são indicativas, sem unidade/condições verificadas para o casal, não usadas em orçamento nem declaradas tarifas de 2027. Wengen–Männlichen: calendário oficial de 15/05 a 24/10/2027; 13/09 a 24/10 última subida 16:50, última descida 17:10. Castelo alsaciano: horário de amostra 28–29/11/2026, 300m desde estacionamento, FAQ de duração aproximada 1h e regra de gratuidade. Não são horários de ida/retorno confirmados para a viagem.
+
+## Correção de regressões da expansão
+
+Os snapshots históricos de DATA13 e DATA24 conservam o catálogo pré-expansão, com entradas originais versionadas na pasta `docs/audits/2026-11-17-rail-attraction-gaps/inputs`. A projeção atual mantém todos os novos destinos; relatórios históricos não são sobrescritos. Riquewihr migra de proposta ativa do piloto regional para histórico de promoção, sem duplicar identidade. Categorias de custos pendentes são explicitadas para os quatro destinos; a gratuidade doméstica de Vianden não se estende à viagem internacional. As referências integrais multimodais não entram na contagem de mínimos ferroviários.

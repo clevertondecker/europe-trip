@@ -181,7 +181,7 @@ def main(argv=None):
     # Reproduce the committed DATA24 snapshot; current research is exported
     # separately, never by overwriting its historical artifacts.
     audit = build_audit(projection_options=None if args.current else
-                        {"data26c_overlay": {"by_pair": {}}})
+                        {"data26c_overlay": {"by_pair": {}}}, historical_snapshot=not args.current)
     legacy_path = args.output.with_name("data24_legacy_evidence.json")
     files = {args.output: render_report(audit),
              legacy_path: render_legacy_annex(audit)}

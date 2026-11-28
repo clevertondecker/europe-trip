@@ -21,10 +21,12 @@ def audit_coverage():
     if not origins:
         raise AssertionError('No canonical bases found')
     destination_count = None
-    from tools.historical_catalog_snapshot import historical_catalog
+    from tools.historical_catalog_snapshot import historical_catalog, historical_routes
+    from rail_evidence_unified_model import load_rail_evidence
     catalog = historical_catalog()
+    rail = load_rail_evidence(legacy=historical_routes())
     for base in origins:
-        v = opportunity_overview(base["id"], catalog=catalog)
+        v = opportunity_overview(base["id"], catalog=catalog, rail=rail)
         if destination_count is None:
             destination_count = v["registry_destinations"]
         assert v["registry_destinations"] == destination_count, "registry mismatch"

@@ -70,7 +70,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
     return output
 
 
-def build_exploration_discovery() -> dict:
+def build_exploration_discovery(*, catalog=None) -> dict:
     """Shared read-only catalog for both destination browsing and comparison.
 
     The historical core inventory remains unchanged; supplemental entries
@@ -79,7 +79,7 @@ def build_exploration_discovery() -> dict:
     from ux501_destination_discovery_model import build_destination_discovery
     from data23_discovery_overlay_model import append_data23_destinations
     from destination_identity import canonical_destination_id
-    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery()))
+    output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog)))
     for row in output["destinations"]:
         row["id"] = canonical_destination_id(row["id"])
     return output
