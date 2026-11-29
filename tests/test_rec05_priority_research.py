@@ -64,6 +64,24 @@ class PriorityResearchTests(unittest.TestCase):
         again=prioritize_research(reversed_result,base_ids=["alpha","beta"])
         self.assertEqual(full,again)
 
+    def test_planned_only_and_multimodal(self):
+        result=sample()
+        result["destinations"][0]["priority"]="planned_only"
+        cell=result["candidates"][0]["evidence"]["paris"]
+        cell["rec06_reference"]={"mode":"multimodal"}
+        before=deepcopy(result)
+        q=prioritize_research(result,base_ids=["alpha"])
+        tasks=[x for x in q["tasks"] if x["destination_id"]=="paris"]
+        self.assertTrue(tasks)
+        self.assertTrue(all(x["priority"]=="planned_only" for x in tasks))
+        self.assertNotIn("outbound_minimum",[x["evidence_type"] for x in tasks])
+        self.assertIn("weekend_return",[x["evidence_type"] for x in tasks])
+        self.assertEqual(result,before)
+        cell["rec06_reference"]={"mode":"noncomparable"}
+        q=prioritize_research(result,base_ids=["alpha"])
+        self.assertIn("modality_review",[x["evidence_type"] for x in q["tasks"]
+                                        if x["destination_id"]=="paris"])
+
     def test_partial_export_is_manual_undisclosed_and_unverified(self):
         queue=prioritize_research(sample(),base_ids=["alpha"],limit=4)
         self.assertEqual(len(queue["tasks"]),4)
