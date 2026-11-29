@@ -1555,17 +1555,17 @@ elif page == "Orçamento":
                                         value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None
             charged_months = None
-            if custom and use_city_rent and adopted_housing is None:
+            if custom and use_city_rent:
                 input_rent=st.number_input(
                     "Aluguel hipotético (€ por mês, sem taxas)",
                     min_value=0.,max_value=6000.,
                     value=selected_rent if selected_rent is not None else 0.,
-                    step=50.,key="unified_rent_month_"+selected_base_id)
+                    step=50.,key="unified_rent_month_"+selected_base_id,disabled=adopted_housing is not None)
                 if input_rent>0:
                     quoted_rent=float(input_rent)
-                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id+"_"+str(stay)):
+                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id+"_"+str(stay),disabled=adopted_housing is not None):
                         charged_months=st.number_input("Meses cobrados",min_value=1,max_value=12,
-                            value=max(1,(window["nights"]+29)//30),step=1,key="fin01_months_"+selected_base_id+"_"+str(stay))
+                            value=max(1,(window["nights"]+29)//30),step=1,key="fin01_months_"+selected_base_id+"_"+str(stay),disabled=adopted_housing is not None)
                     else:
                         st.caption("Hipótese proporcional de 30 dias, não condição contratual.")
                     st.caption("Provisão inserida manualmente. Não é uma cotação "
@@ -1592,8 +1592,7 @@ elif page == "Orçamento":
                         st.session_state[key]=0
                         st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
                 if adopted_housing is not None:
-                    st.session_state["unified_rent_extra"]=0
-                    st.caption("Moradia selecionada substitui a provisão. Ajustes manuais de aluguel e taxas desativados para evitar duplicação.")
+                    st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
@@ -1610,9 +1609,11 @@ elif page == "Orçamento":
                     rent_delta=st.number_input("Variação em taxas/moradia (R$)",
                                                min_value=-int(minimum_rent),max_value=10000,
                                                value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
-            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom or adopted_housing is not None,
+            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,suspended=adopted_housing is not None,
                 tax_provision_brl=french["reference_tax_provision_brl"])
             if adopted_housing is not None:
+                quoted_rent=charged_months=None
+                rent_delta=0
                 housing_terms={"applied_fee_brl":adopted_housing["fees_brl"],
                     "included_fee_brl":adopted_housing["included_fee_brl"],
                     "refundable_deposit_brl":adopted_housing["deposit_brl"]}
