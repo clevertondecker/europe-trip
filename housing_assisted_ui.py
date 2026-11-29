@@ -24,6 +24,8 @@ def reset_context(state,plan):
     plan_id=(plan or {}).get("plan_id")
     context=(ident,plan_id)
     if state.get(PREFIX+"context")!=context:
+        if PREFIX+"context" in state:
+            _invalidate_adopted(state)
         for k in list(state):
             if isinstance(k,str) and k.startswith(PREFIX):
                 state.pop(k,None)
@@ -60,8 +62,17 @@ def _store(context):
 
 def _set_archive(state,records,selected):
     selected=normalize_window(selected)
-    if records!=state.get(PREFIX+"records",[]) or selected!=state.get(PREFIX+"window"):
-        _invalidate_adopted(state)
+    previous=state.get(PREFIX+"records",[])
+    previous_window=state.get(PREFIX+"window")
+    if records!=previous or selected!=previous_window:
+        if selected!=previous_window:
+            _invalidate_adopted(state)
+        else:
+            before={stable_id(r):r for r in previous}
+            after={stable_id(r):r for r in records}
+            changed={ident for ident,row in before.items() if after.get(ident)!=row}
+            if changed:
+                _invalidate_adopted(state,changed)
         state[PREFIX+"records"]=records
         state[PREFIX+"window"]=selected
         state[PREFIX+"dirty"]=True
@@ -88,9 +99,9 @@ def _restore_once(context,base_ids):
         state[PREFIX+"notice"]="Recuperação privada indisponível; tente carregar na seção Moradia."
 
 
-def _invalidate_adopted(state):
+def _invalidate_adopted(state,observation_ids=None):
     from rec08_economic_comparison_ui import clear_market_adoptions
-    if clear_market_adoptions(state):
+    if clear_market_adoptions(state,observation_ids=observation_ids):
         state[PREFIX+"notice"]="Referências alteradas; confirme novamente no comparador."
 
 
