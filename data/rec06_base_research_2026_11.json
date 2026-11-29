@@ -2374,7 +2374,7 @@
       "destination_station": "Belfort-Ville",
       "service_date": null,
       "kind": "secondary_rail_summary",
-      "notes": "Resumo de trem TGV/SNCF/TER, mínimo 132 e média 174 min, duas conexões. Rome2Rio publica opção de 230 min via Sélestat e Mulhouse; é outra opção, não confirmação numérica do mínimo. Sem confirmação de serviço, retorno ou 2027.",
+      "notes": "Resumo de trem TGV/SNCF/TER, mínimo 132 e média 174 min, duas conexões. Rome2Rio publica opção de 230 min via Sélestat e Mulhouse; é outra opção, não confirmação numérica do mínimo. Sem confirmação de serviço, retorno ou 2027. Reabertura da página Rome2Rio https://www.rome2rio.com/s/Saverne/Belfort em 29/11 mostrou opção de 187 min; continua não equivalente ao mínimo Trainline.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -2434,7 +2434,7 @@
       "destination_id": "basel",
       "mode": "rail",
       "duration_min": 209,
-      "average_min": 264,
+      "average_min": 265,
       "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-basel-sbb",
       "origin_station": "Saarbrücken Hbf",
       "destination_station": "Basel SBB",
@@ -2447,7 +2447,27 @@
       "price_range_eur": null,
       "price_scope": null,
       "duration_kind": "published_route_minimum",
-      "service_sample": null
+      "service_sample": null,
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-basel-sbb",
+        "status": "revised",
+        "original": {
+          "duration_min": 209,
+          "average_min": 264,
+          "mode": "rail",
+          "kind": "secondary_rail_summary",
+          "duration_kind": "published_route_minimum",
+          "notes": "Trainline: resumo ferroviário, mínimo 209 min corroborado por DB (https://www.bahn.de/reisen/view/verbindung/saarbruecken/basel.shtml); datas e médias não necessariamente equivalentes. Sem confirmação de retorno ou 2027.",
+          "checked_at": "2026-11-29"
+        },
+        "rechecked": {
+          "duration_min": 209,
+          "average_min": 265,
+          "mode": "rail"
+        },
+        "notes": "Mínimo de 209 min confirmado pela DB e Trainline; média de 264 no índice, 265 no texto integral reaberto."
+      }
     },
     {
       "base_id": "saarbrucken",
