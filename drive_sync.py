@@ -142,6 +142,7 @@ def model_budget(assumptions: dict[str, Any], budget: dict[str, Any]) -> dict[st
             "emergency_reserve_brl": n(28), "days": int(n(8)),
             "effective_eur_brl": fx, "reference_eur_brl": n(5),
             "fx_margin_fraction": n(30),
+            "reference_base_days": int(n(9)), "reference_italy_days": int(n(10)),
             "components": [{"name": label, "amount": val} for label, val in zip(CATEGORIES, components)],
             "evidence_status": "estimativa da planilha — não cotação real",
         })
