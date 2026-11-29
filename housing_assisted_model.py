@@ -63,7 +63,7 @@ def _text(v,maxlen=500,required=False):
     return v.strip()
 
 
-def _money(v):
+def _parse_optional_amount(v):
     if v is None or v=="": return None
     if isinstance(v,bool): raise ValueError("Valor inválido.")
     d=amount(v)
@@ -94,8 +94,8 @@ def normalize(record,base_ids):
     out={"platform":"airbnb","listing_id":ident,"source_url":url,"base_id":record["base_id"],
          "name":_text(record.get("name"),150,True),"checkin":checkin,"checkout":checkout,
          "checked_at":checked.isoformat(),"travelers":2,"nights":nights,
-         "currency":record.get("currency","EUR"),"total":_money(record.get("total")),
-         "refundable_deposit":_money(record.get("refundable_deposit")),
+         "currency":record.get("currency","EUR"),"total":_parse_optional_amount(record.get("total")),
+         "refundable_deposit":_parse_optional_amount(record.get("refundable_deposit")),
          "notes":_text(record.get("notes"),500),"provenance":"user_supplied"}
     if out["currency"] not in ("EUR","CHF","BRL","GBP","USD"):
         raise ValueError("Moeda inválida.")
@@ -111,7 +111,7 @@ def normalize(record,base_ids):
         raise ValueError("Origem da evidência inválida.")
     out["evidence_basis"]=evidence
     for k in ("size_m2","bedrooms","rating","review_count","internet_speed_mbps"):
-        v=_money(record.get(k))
+        v=_parse_optional_amount(record.get(k))
         if v is not None and k in ("bedrooms","review_count") and int(v)!=v:
             raise ValueError("Contagem deve ser inteira.")
         if k=="rating" and v is not None and v>5:
