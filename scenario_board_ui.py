@@ -194,7 +194,7 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
     c.metric("Custos conhecidos",_currency(
         details["total"]["known_by_currency"]["EUR"],
         details["total"]["known_by_currency"]["CHF"]))
-    d.metric("Margem até o teto",f"R$ {totals['margin']:,.0f}")
+    d.metric("Diferença para a referência histórica",f"R$ {totals['margin']:,.0f}")
     allowance=sim["finance"]["budget_excursions_allowance_brl"]
     exceeded=sim["finance"]["known_excursions_overage_brl"]
     render_financial_breakdown(sim,eurfx,chffx)
