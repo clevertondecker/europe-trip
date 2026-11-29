@@ -95,7 +95,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.write("Cancelamento: "+row["cancellation_terms"])
         if row["components"]:
             st.write("Componentes originais ("+row["currency"]+")")
-            st.dataframe([{"Componente":COMPONENTS[k],"Valor":v if v is not None else "Desconhecido"}
+            st.dataframe([{"Componente":COMPONENTS[k],"Valor":f"{v:,.2f}" if v is not None else "Desconhecido"}
                           for k,v in row["components"].items()],hide_index=True,width="stretch")
         months=None
         if row["unit"]=="month":
