@@ -47,6 +47,8 @@ def render_optional_housing_commitments(fx,city_id,*,disabled=False,tax_provisio
         st.caption("Informe somente valores conhecidos ou hipóteses explícitas para "
                    "o casal. O desconhecido permanece não informado; nenhuma "
                    "caução é considerada despesa.")
+        if disabled:
+            st.session_state["rec04_housing_terms_"+city_id]=False
         checked=st.checkbox("Simular caução e taxas desta cidade",
                             key="rec04_housing_terms_"+city_id,disabled=disabled)
         fee=deposit=None
@@ -66,8 +68,12 @@ def render_optional_housing_commitments(fx,city_id,*,disabled=False,tax_provisio
                 if tax_provision_brl is None or tax_provision_brl<=0:
                     st.warning("Provisão de taxas não identificada; confirme antes de substituir.")
                 else:
+                    covered_key="fin01_fee_covered_"+city_id
+                    if st.session_state.get(covered_key,0)>tax_provision_brl:
+                        st.session_state[covered_key]=0.
+                        st.warning("A provisão mudou; confirme novamente a parcela substituída.")
                     covered=st.number_input("Parcela já contemplada nas taxas diversas (R$)",min_value=0.,
-                        max_value=float(tax_provision_brl),value=0.,step=50.,key="fin01_fee_covered_"+city_id)
+                        max_value=float(tax_provision_brl),value=0.,step=50.,key=covered_key)
                     if covered>0:
                         applied=round(fee*fx,2)
                     else:
