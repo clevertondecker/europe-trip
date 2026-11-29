@@ -97,7 +97,8 @@ def validate_research(data):
             review = row.get("capture_review")
             if (row["kind"] != "official_dated_rail" or not service
                     or capture not in ("live", "cache")
-                    or row.get("weekday_sample") != date.fromisoformat(service).strftime("%A").lower()
+                    or row.get("weekday_sample") != ("monday", "tuesday", "wednesday", "thursday",
+                                                     "friday", "saturday", "sunday")[date.fromisoformat(service).weekday()]
                     or review not in (("not_reproduced", "cache_reread") if capture == "cache"
                                       else ("current_table",))):
                 raise ValueError("Invalid REC06 dated capture provenance")
@@ -160,9 +161,11 @@ def complete_nonrail_reference(cell):
 
 
 def rec06_duration_label(row):
+    weekday = row.get("weekday_sample") in ("monday","tuesday","wednesday","thursday","friday")
     if row.get("capture_origin") == "cache":
-        return "captura histórica em cache · sem reprodução ao vivo"
-    if row.get("weekday_sample") in ("monday","tuesday","wednesday","thursday","friday"):
+        return ("captura histórica em cache · sem reprodução ao vivo"
+                + (" · dia útil, fim de semana não confirmado" if weekday else ""))
+    if weekday:
         return "mínimo publicado · dia útil, fim de semana não confirmado"
     return {"published_day_minimum":"mínimo publicado no dia da amostra",
             "published_route_minimum":"mínimo publicado na página",
