@@ -2,7 +2,7 @@
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
-from datetime import time
+from datetime import date, time
 import json
 from evidence_validation import is_https_url, parse_iso_date
 
@@ -91,6 +91,16 @@ def validate_research(data):
                                   or not 0 <= price[0] <= price[1]
                                   or row["price_scope"] != "outbound_estimate_unit_unverified"):
             raise ValueError("Invalid indicative price")
+        if "capture_origin" in row or "weekday_sample" in row:
+            service = row.get("service_date")
+            capture = row.get("capture_origin")
+            review = row.get("capture_review")
+            if (row["kind"] != "official_dated_rail" or not service
+                    or capture not in ("live", "cache")
+                    or row.get("weekday_sample") != date.fromisoformat(service).strftime("%A").lower()
+                    or review not in (("not_reproduced", "cache_reread") if capture == "cache"
+                                      else ("current_table",))):
+                raise ValueError("Invalid REC06 dated capture provenance")
         _validate_quality_review(row)
         pairs[key] = deepcopy(row)
     seen = set()
@@ -150,6 +160,10 @@ def complete_nonrail_reference(cell):
 
 
 def rec06_duration_label(row):
+    if row.get("capture_origin") == "cache":
+        return "captura histórica em cache · sem reprodução ao vivo"
+    if row.get("weekday_sample") in ("monday","tuesday","wednesday","thursday","friday"):
+        return "mínimo publicado · dia útil, fim de semana não confirmado"
     return {"published_day_minimum":"mínimo publicado no dia da amostra",
             "published_route_minimum":"mínimo publicado na página",
             "service_duration":"duração de um serviço",
