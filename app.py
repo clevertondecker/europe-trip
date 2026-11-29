@@ -1464,6 +1464,11 @@ elif page == "Orçamento":
             if custom and compare_target:
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
                                        value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
+            planned_days=active_plan()["total_days"]-active_plan()["italy_days"]
+            st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
+            if custom and 40<=planned_days<=80:
+                st.button("Usar duração do roteiro atual",key="fin01_use_plan_duration",
+                          on_click=lambda: st.session_state.update(ux_days_value=planned_days,ux_days=planned_days))
             # Restore the durable duration rather than the scenario default on re-entry.
             st.session_state["unified_stay"] = max(40,min(80,int(
                 st.session_state.get("ux_days_value",french["french_days"]))))
@@ -1574,6 +1579,15 @@ elif page == "Orçamento":
                 factor=fx/reference_fx if reference_fx is not None and fx_override else 1
                 minimum_rent=(quoted_rent*(charged_months if charged_months is not None else window["nights"]/30)*fx if quoted_rent is not None
                               else french["amounts"]["rent"]*ratio*factor)
+                # A previous negative adjustment may exceed a revised base amount.
+                # Clear invalid adjustments instead of rendering an impossible cost.
+                for key,minimum in (("unified_flight_extra",-int(flight_budget)),
+                    ("unified_tour_extra",-int(french["amounts"]["excursions"]*ratio)),
+                    ("unified_transit_extra",-int(french["amounts"]["transport"]*ratio*factor)),
+                    ("unified_rent_extra",-int(minimum_rent))):
+                    if st.session_state.get(key,0)<minimum:
+                        st.session_state[key]=0
+                        st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
