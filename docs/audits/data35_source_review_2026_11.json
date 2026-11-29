@@ -6,63 +6,78 @@
     "added": 33,
     "official": 23,
     "with_cross_source": 8,
-    "revised": 8,
+    "revised": 9,
+    "reproduced": 13,
+    "cache_not_reproduced": 7,
+    "cache_reread": 3,
     "inconclusive": 1,
-    "eligible_new_gaps": 31,
+    "weekday_samples": 19,
+    "weekend_samples": 4,
+    "eligible_new_gaps": 21,
+    "documentary_new_gaps": 31,
     "already_documented": 1
   },
-  "scope_note": "Revisão parcial do catálogo. Todas as 374 células têm baseline; apenas as 33 adições abaixo foram verificadas nesta rodada. Fonte oficial com amostra datada é uma reprodução detalhada, não confirmação independente. Segunda fonte não implica concordância numérica ou independência. A avaliação de cobertura real é executada pela REC10 na CI.",
+  "scope_note": "Revisão parcial do catálogo. Capturas em cache não são reprodução ao vivo: sete não reproduzidas e três relidas em cache; todas preservadas documentalmente e excluídas da cobertura utilizável. Tabelas publicadas para 29–30/11 não confirmam fim de semana nem 2027. Segunda fonte não implica independência nem concordância numérica. Priorizar utilidade decisória, não percentual agregado.",
   "rows": [
     {
       "base_id": "angers",
       "destination_id": "paris",
       "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/angers/paris",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 84,
       "selected_average_min": 109,
       "service_date": "2026-11-17",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "tuesday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "angers",
       "destination_id": "strasbourg",
       "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/angers/strasbourg",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 250,
       "selected_average_min": 285,
       "service_date": "2026-09-09",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "wednesday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "angers",
       "destination_id": "colmar",
       "source_url": "https://www.sncf-connect.com/train/horaires/angers/colmar",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 303,
       "selected_average_min": 333,
       "service_date": "2026-11-13",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "friday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "rennes",
@@ -70,16 +85,19 @@
       "source_url": "https://www.sncf-connect.com/train/horaires/Rennes/Paris",
       "checked_at": "2026-11-29",
       "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "status": "cache_reread",
       "mode": "rail",
       "selected_duration_min": 89,
       "selected_average_min": 118,
       "service_date": "2026-11-24",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "tuesday",
+      "capture_review": "cache_reread"
     },
     {
       "base_id": "rennes",
@@ -96,24 +114,30 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de fim de semana apenas de ida. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "sunday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "rennes",
       "destination_id": "colmar",
       "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/rennes/colmar",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 313,
       "selected_average_min": 358,
       "service_date": "2026-11-14",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de fim de semana apenas de ida. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "saturday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "annecy",
@@ -121,50 +145,59 @@
       "source_url": "https://www.sncf-connect.com/fr-be/train/horaires/annecy/paris",
       "checked_at": "2026-11-29",
       "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "status": "cache_reread",
       "mode": "rail",
       "selected_duration_min": 225,
       "selected_average_min": 283,
       "service_date": "2026-11-28",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de fim de semana apenas de ida. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "saturday",
+      "capture_review": "cache_reread"
     },
     {
       "base_id": "annecy",
       "destination_id": "strasbourg",
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 382,
       "selected_average_min": 449,
       "service_date": "2026-11-01",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de fim de semana apenas de ida. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "sunday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "annecy",
       "destination_id": "basel",
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bale",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 282,
       "selected_average_min": 289,
       "service_date": "2026-10-27",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "tuesday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "le_mans",
@@ -172,33 +205,39 @@
       "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/strasbourg",
       "checked_at": "2026-11-29",
       "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "status": "cache_reread",
       "mode": "rail",
       "selected_duration_min": 222,
       "selected_average_min": 265,
       "service_date": "2026-11-24",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "tuesday",
+      "capture_review": "cache_reread"
     },
     {
       "base_id": "le_mans",
       "destination_id": "colmar",
       "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
       "checked_at": "2026-11-29",
-      "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "reopened_after_inclusion": false,
+      "status": "cache_not_reproduced",
       "mode": "rail",
       "selected_duration_min": 273,
       "selected_average_min": 315,
       "service_date": "2026-11-16",
-      "validation_method": "official_dated_timetable_and_elapsed_time",
+      "validation_method": "historical_cached_timetable_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
-      "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "eligible_for_coverage_evaluation": false,
+      "limitations": "Captura histórica; não comprova reprodução ao vivo e não conta como utilizável. Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "cache",
+      "weekday_sample": "monday",
+      "capture_review": "not_reproduced"
     },
     {
       "base_id": "annecy",
@@ -215,7 +254,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "rennes",
@@ -232,7 +274,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "angers",
@@ -249,7 +294,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "rennes",
@@ -266,7 +314,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "reims",
@@ -283,7 +334,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "angers",
@@ -300,7 +354,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "le_mans",
@@ -317,7 +374,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "reims",
@@ -334,7 +394,10 @@
       "additional_sources": [],
       "baseline_gap": false,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "dijon",
@@ -351,7 +414,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "besancon",
@@ -368,7 +434,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "besancon",
@@ -385,7 +454,10 @@
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "offenburg",
@@ -481,16 +553,16 @@
       "selected_duration_min": 132,
       "selected_average_min": 174,
       "service_date": null,
-      "validation_method": "secondary_reopened_with_cross_source",
+      "validation_method": "secondary_station_specific_summary_reopened_with_cross_source",
       "additional_sources": [
         {
           "url": "https://www.rome2rio.com/s/Saverne/Belfort",
-          "notes": "Itinerário ferroviário publicado (187 min na reabertura; 230 em consulta anterior); não confirma o mínimo de 132 min."
+          "notes": "Opção TER de 230 min via Sélestat e Mulhouse; não é o mesmo mínimo, nem confirmação de média."
         }
       ],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Trainline confirma estações Saverne e Belfort-Ville, 132/174 min e 2 trocas; amostra 01/12 10:15–12:56 = 161 min. SNCF inacessível na reconsulta; não há confirmação independente do mínimo, nem de retorno."
     },
     {
       "base_id": "saint_louis",
@@ -515,16 +587,19 @@
       "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/bale",
       "checked_at": "2026-11-29",
       "reopened_after_inclusion": true,
-      "status": "reproduced",
+      "status": "revised",
       "mode": "rail",
       "selected_duration_min": 193,
-      "selected_average_min": 241,
-      "service_date": "2026-11-27",
+      "selected_average_min": 240,
+      "service_date": "2026-11-30",
       "validation_method": "official_dated_timetable_and_elapsed_time",
       "additional_sources": [],
       "baseline_gap": true,
       "eligible_for_coverage_evaluation": true,
-      "limitations": "Horário publicado ou referência indicativa de ida; não confirma retorno, frequência em 2027 ou preço."
+      "limitations": "Tabela publicada; Amostra de dia útil; não extrapolar para fim de semana. Retorno e 2027 não confirmados.",
+      "capture_origin": "live",
+      "weekday_sample": "monday",
+      "capture_review": "current_table"
     },
     {
       "base_id": "saarbrucken",
