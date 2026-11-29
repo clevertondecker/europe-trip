@@ -29,7 +29,7 @@ def _matches(row, window):
 def housing_finance_options(window, research, evidence, rec06, market_records=(), simple_quotes=(), plan_id=None):
     """Adapters consume validated source projections, never mutate storage or infer availability."""
     start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
-    if (end-start).days!=window["nights"] or window["nights"]<=0:
+    if (end-start).days!=window["nights"] or not 1<=window["nights"]<=100 or window.get("travelers",2)!=2:
         raise ValueError("Janela de hospedagem inconsistente")
     cities={c["id"]:c for c in research["cities"]}
     rows=[]
@@ -136,6 +136,10 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None):
     """One alternative only. Return replacement rent, separately reconciled fees and deposit."""
     if not row["applicable"] or row["amount"] is None:
         raise ValueError("Referência não aplicável à janela selecionada")
+    if (date.fromisoformat(window["checkout"])-date.fromisoformat(window["checkin"])).days!=window["nights"] or not 1<=window["nights"]<=100:
+        raise ValueError("Janela de hospedagem inconsistente")
+    if charged_months is not None and row["unit"]!="month":
+        raise ValueError("Mensalidades só se aplicam a referências mensais")
     if row["kind"] in ("structured","assisted","simple") and not _matches(row,window):
         raise ValueError("Datas não equivalentes; não extrapolar cotação")
     if row["unit"]=="month":
