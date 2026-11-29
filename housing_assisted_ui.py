@@ -202,42 +202,62 @@ def render_city_housing(city):
     _persistence(context,base_ids)
     if state.get(PREFIX+"notice"):
         st.info(state.pop(PREFIX+"notice"))
-    options=[None,*range(len(current))]
-    if state.get(PREFIX+"edit_"+base) not in options:
-        state.pop(PREFIX+"edit_"+base,None)
+    by_id={stable_id(r):r for r in current}
+    options=[None,*sorted(by_id)]
+    selection=ns+"edit_"+base
+    if state.get(selection) not in options:
+        state.pop(selection,None)
     edit=st.selectbox("Registrar ou editar anúncio",options,
-                      format_func=lambda i:"Novo anúncio" if i is None else current[i]["name"]+" · "+current[i]["checkin"],
-                      key=PREFIX+"edit_"+base)
-    prior=current[edit] if edit is not None else {}
-    with st.form(PREFIX+"form_"+base+"_"+str(edit)):
-        url=st.text_input("Link individual do anúncio",prior.get("source_url",""))
-        name=st.text_input("Nome do imóvel",prior.get("name",""),max_chars=150)
-        st.caption("O preço deve corresponder à janela registrada, e não a diária ou mensalidade.")
+                      format_func=lambda i:"Novo anúncio" if i is None else by_id[i]["name"]+" · "+by_id[i]["checkin"],
+                      key=selection)
+    prior=by_id.get(edit,{})
+    prefix=ns+base+"_"+str(edit)+"_"+rev+"_"
+    if edit is None:
+        with st.expander("Importar link de texto copiado (opcional)"):
+            pasted=st.text_area("Cole um trecho contendo o link do anúncio",key=prefix+"paste",max_chars=10000)
+            if st.button("Extrair link para revisão",key=prefix+"extract"):
+                try: state[prefix+"url"]=pasted_listing(pasted)
+                except ValueError as exc: st.error(str(exc))
+    with st.form(prefix+"form"):
+        url=st.text_input("Link individual do anúncio",prior.get("source_url",""),key=prefix+"url")
+        name=st.text_input("Nome do imóvel",prior.get("name",""),max_chars=150,key=prefix+"name")
         c,d=st.columns(2)
-        cin=c.date_input("Entrada observada",date.fromisoformat(prior.get("checkin",checkin)))
-        cout=d.date_input("Saída observada",date.fromisoformat(prior.get("checkout",checkout)))
-        checked=st.date_input("Data da consulta",date.fromisoformat(prior["checked_at"]) if prior else date.today())
+        cin=c.date_input("Entrada observada",date.fromisoformat(prior.get("checkin",checkin)),key=prefix+"cin")
+        cout=d.date_input("Saída observada",date.fromisoformat(prior.get("checkout",checkout)),key=prefix+"cout")
         currencies=["EUR","CHF","BRL","GBP","USD"]
-        currency=st.selectbox("Moeda original",currencies,index=currencies.index(prior.get("currency","EUR")))
-        total=st.text_input("Total da estadia (vazio se desconhecido)",str(prior["total"]) if prior.get("total") is not None else "")
-        deposit=st.text_input("Caução reembolsável, separada (opcional)",str(prior["refundable_deposit"]) if prior.get("refundable_deposit") is not None else "")
+        currency=st.selectbox("Moeda original",currencies,index=currencies.index(prior.get("currency","EUR")),key=prefix+"currency")
+        def value_text(k,label):
+            return st.text_input(label,str(prior[k]) if prior.get(k) is not None else "",key=prefix+k)
+        total=value_text("total","Total da estadia (não diária ou mensalidade)")
         values={}
-        for field,label in {**LABELS,"mandatory_fees_included":"Total inclui todas as taxas e impostos obrigatórios",**OPTION_LABELS}.items():
-            values[field]=st.selectbox(label,list(TRI),index=list(TRI).index(prior.get(field)),format_func=TRI.__getitem__)
-        notes=st.text_area("Notas e evidência das condições (sem dados pessoais)",prior.get("notes") or "",max_chars=500)
+        def tri(field,label):
+            values[field]=st.selectbox(label,list(TRI),index=list(TRI).index(prior.get(field)),
+                                        format_func=TRI.__getitem__,key=prefix+field)
+        for field,label in {**LABELS,"mandatory_fees_included":"Total inclui todas as taxas e impostos obrigatórios"}.items():
+            tri(field,label)
+        bases={"unknown":"Não documentado","advertised":"Anunciado","host_confirmed":"Confirmado pelo anfitrião","user_observed":"Observado pelo usuário (não verificação independente)"}
+        evidence=st.selectbox("Origem das características",list(bases),index=list(bases).index(prior.get("evidence_basis","unknown")),format_func=bases.__getitem__,key=prefix+"evidence")
+        with st.expander("Detalhes opcionais e condições comerciais"):
+            checked=st.date_input("Data da consulta",date.fromisoformat(prior["checked_at"]) if prior else date.today(),key=prefix+"checked")
+            deposit=value_text("refundable_deposit","Caução reembolsável, separada")
+            for field,label in OPTION_LABELS.items(): tri(field,label)
+            details={k:value_text(k,label) for k,label in (("size_m2","Área (m²)"),("bedrooms","Quartos"),
+                     ("rating","Avaliação (0–5)"),("review_count","Quantidade de avaliações"),("internet_speed_mbps","Velocidade anunciada/medida (Mbps)"),
+                     ("cancellation_terms","Condições de cancelamento"),("payment_terms","Pagamento"),("commercial_terms","Outras condições comerciais"))}
+            notes=st.text_area("Notas de evidência (sem dados pessoais)",prior.get("notes") or "",max_chars=500,key=prefix+"notes")
         submit=st.form_submit_button("Salvar anúncio nesta sessão")
     if submit:
         try:
             r={"source_url":url,"name":name,"base_id":base,"checkin":cin.isoformat(),
                "checkout":cout.isoformat(),"checked_at":checked.isoformat(),"travelers":2,
-               "currency":currency,"total":total,"refundable_deposit":deposit,"notes":notes,**values}
-            # Editing a key may move to another window; never replace another record.
+               "currency":currency,"total":total,"refundable_deposit":deposit,"notes":notes,
+               "evidence_basis":evidence,**details,**values}
             others=[x for x in records if not prior or record_key(x)!=record_key(prior)]
             _set_records(upsert(others,r,base_ids))
             st.rerun()
         except (ValueError,TypeError,KeyError,AttributeError) as exc:
             st.error(str(exc))
-    if prior and st.button("Excluir anúncio selecionado",key=PREFIX+"delete_"+base):
+    if prior and st.button("Excluir anúncio selecionado",key=prefix+"delete"):
         _set_records([x for x in records if record_key(x)!=record_key(prior)])
         st.rerun()
     result=market_projection(records,base_ids,(checkin,checkout))[base]
@@ -251,4 +271,6 @@ def render_city_housing(city):
         st.markdown("[Fonte do anúncio]("+r["source_url"]+")")
     if result["range_brl"]:
         lo,hi=result["range_brl"]
+        stats=result["total_stats_brl"]
+        st.caption("Mediana da amostra: R$ "+format(stats["median"],",.2f")+" · seleção manual, não representativa do mercado.")
         st.caption(f'Faixa de mercado: R$ {lo:,.2f}–{hi:,.2f} · {len(result["priced"])} amostra(s) comparáveis. Não é custo oficial.')
