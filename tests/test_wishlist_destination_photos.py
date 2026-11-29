@@ -7,6 +7,7 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 import ux501_destination_discovery_ui as media
 from trip01_supplemental_discovery import build_exploration_discovery
+from destination_photo_assets import local_destination_photo
 from ux502_destination_interests_model import empty_interests, set_interest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,12 +45,19 @@ class WishlistMediaTests(unittest.TestCase):
             original = deepcopy(app.session_state["advisor_plan"])
             app.button(key="ux64_sidebar_nav_0").click().run()
             app.session_state["ux502_interests"] = wishes
-            app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+            # AppTest does not expose all media protobufs as typed elements.
+            # Spy on the native renderer only during the wishlist rerun,
+            # forwarding the real call so a rendering error still fails.
+            expected = local_destination_photo("aachen")
+            self.assertIsNotNone(expected)
+            with patch.object(media.st, "image", wraps=media.st.image) as image:
+                app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+                image.assert_any_call(expected["local_path"], caption=None, width="stretch")
             self.assertFalse(app.exception, [x.message for x in app.exception])
             markup = " ".join(x.value for x in app.markdown)
             self.assertIn("Vitold Muratov", markup)
             self.assertIn("Foto a pesquisar", markup)
-            self.assertTrue(app.get("imgs"))
+            self.assertIn("recortada para 16:9", markup)
             keys = [x.key for x in app.selectbox if x.key and x.key.startswith("ux502_priority_")]
             self.assertEqual(len(keys), 2)
             self.assertEqual(len(set(keys)), 2)

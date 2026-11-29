@@ -8,7 +8,7 @@ from ux502_destination_interests_model import (
     import_interests, selected_destinations_for_comparison,
 )
 from private_continuity_store import StorageConflict, StorageUnavailable
-from ux_shared_ui_presentation import page_header
+from ux_shared_ui_presentation import page_header, next_action
 from base_research_expanded_model import COUNTRY_FLAGS
 
 
@@ -167,8 +167,7 @@ def render_wishlist(discovery) -> bool:
         else:
             headline="Continue descobrindo destinos"
             detail="Os desejos atuais ainda estão disponíveis somente para pesquisa."
-        st.markdown("**" + headline + "**")
-        st.caption(detail)
+        st.markdown(next_action(headline, detail, variant="compact"), unsafe_allow_html=True)
         primary, secondary = st.columns([2, 1])
         if planning["eligible_count"]:
             primary.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type="primary",
