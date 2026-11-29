@@ -421,6 +421,7 @@ def _card(candidate, result, names, cities, official, options):
             is_selected=base in selected_card_bases(st.session_state,options),
             is_official=base==official,
             official_supported=base in BASES,
+            compact=candidate.get("logistics") is not None,
         ),unsafe_allow_html=True)
         from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
         from ux99_base_cards_presentation import insight_panels
@@ -435,8 +436,23 @@ def _card(candidate, result, names, cities, official, options):
             st.markdown(insight_panels(project_base_insights(candidate)),unsafe_allow_html=True)
         else:
             st.markdown("**"+facts["heading"]+"**")
-            for line in facts["lines"]:
-                st.caption(line)
+            st.caption(facts["summary"])
+            from ux99_base_cards_presentation import logistics_distribution
+            st.markdown("**Proximidade dos seus destinos**")
+            st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
+            st.caption("Referências mínimas de ida por trem; locais e outros modos separados.")
+            if facts["advantage"]:
+                st.markdown("**Vantagem:** "+facts["advantage"])
+            if facts["limitation"]:
+                st.markdown("**Atenção:** "+facts["limitation"])
+            coverage = (f'{facts["rail_count"]} de {facts["scope_count"]} com tempo ferroviário')
+            if facts["local_count"]:
+                coverage += f' · {facts["local_count"]} locais'
+            if facts["nonrail_count"]:
+                coverage += f' · {facts["nonrail_count"]} outros modos'
+            if facts["gap_count"]:
+                coverage += f' · {facts["gap_count"]} pendentes'
+            st.caption(coverage+". Retorno e 2027 não confirmados.")
         from ux105_base_city_context import render_base_context_summary
         if facts is None:
             render_base_context_summary(base)
@@ -457,6 +473,10 @@ def _card(candidate, result, names, cities, official, options):
             render_rec06_living_details(base)
             reasons=candidate["reasons"]
             if facts is not None:
+                st.caption(f'{candidate["historical_count"]} históricos · '
+                           f'{candidate["indicative_count"]} indicativos · '
+                           f'{len(candidate["local_destination_ids"])} locais · '
+                           f'{len(candidate["missing_destination_ids"])} sem tempo ferroviário.')
                 _render_logistics_details(candidate,result,names,cities)
             else:
                 st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons

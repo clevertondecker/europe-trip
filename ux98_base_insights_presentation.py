@@ -66,64 +66,131 @@ def project_base_insights(candidate: Mapping) -> dict:
 
 
 
+# Labels and counts are a display of REC07's exclusive buckets, not a score.
+LOGISTICS_BANDS = (
+    ("up_to_60", "Até 1h"),
+    ("61_to_120", "Mais de 1h até 2h"),
+    ("121_to_180", "Mais de 2h até 3h"),
+    ("over_180", "Mais de 3h"),
+    ("local", "Na própria cidade"),
+    ("nonrail", "Outros modos"),
+    ("inconclusive", "Modalidade a confirmar"),
+    ("unknown", "Sem referência"),
+)
+
+
 def logistics_card_facts(candidate, names, cities, *, candidates=None, priorities=None, selected=()):
-    """Compact, read-only examples; detailed pairs remain on demand."""
+    """UX135: practical, bounded observations from REC07; no city classification.
+
+    The selected peer set is an editorial filter only. Without a selected peer,
+    show facts about this city's destinations, never arbitrary comparisons.
+    """
     v = candidate.get("logistics")
     if v is None:
         return None
-    from rail_reference_projection_model import format_minutes
     from base_recommendation_model import comparison_examples, comparison_routes
     from comparison_destinations_model import ORDER
+    from rail_reference_projection_model import format_minutes
+
     candidates = candidates or {}
     priorities = priorities or {}
-    def name(d):
-        return names.get(d,d)
-    def city(b):
-        return cities.get(b,{}).get("name",b)
-    def brief(ids):
-        return ", ".join(map(name,ids[:3])) + (f" e mais {len(ids)-3}" if len(ids)>3 else "")
-    heading = {"demonstrated":"Menor mínimo ponderado no grupo completo",
-               "partial":"Comparações parciais · sem vencedor geral",
-               "investigate":"Alternativa para investigar · sem vantagem ampla demonstrada",
-               "other":"Sem vantagem diferenciadora demonstrada"}[v["category"]]
-    if v["complete_tied_peer_ids"]:
-        heading = "Empate no menor mínimo ponderado do grupo completo"
-    elif v["category"] == "partial" and not any(
-            p["kind"] == "conditional" and p["outcome"] == "win" for p in v["pairs"]):
-        heading = "Empate parcial · sem vencedor geral"
     bands = v["bands"]
-    lines = [f'{len(bands["up_to_60"])} até 1h · {len(bands["61_to_120"])} de 1–2h · '
-             f'{len(bands["121_to_180"])} de 2–3h · {len(bands["over_180"])} acima de 3h '
-             f'· {len(bands["local"])} locais ({v["scope_count"]} destinos; mínimos de ida).']
-    if v["complete_tied_peer_ids"]:
-        lines.append("Empata com "+", ".join(map(city,v["complete_tied_peer_ids"][:2]))
-                     + (f' e mais {len(v["complete_tied_peer_ids"])-2}' if len(v["complete_tied_peer_ids"])>2 else "")+".")
-    if bands["local"]:
-        lines.append("Na própria cidade: "+brief(bands["local"])+"; acesso urbano a verificar.")
-    pairs = {p["peer_id"]:p for p in v["pairs"]}
-    examples = comparison_examples(v["pairs"], selected)
-    for peer in examples:
-        p = pairs[peer]
-        verb = {"win":"Menor mínimo ponderado", "tie":"Empate ponderado", "loss":"Maior mínimo ponderado"}[p["outcome"]]
-        line = (f'{verb} ante {city(peer)}: {p["wins"]} menores, {p["ties"]} iguais, '
-                f'{p["losses"]} maiores em {len(p["destination_ids"])} trajetos; '
-                f'{len(p["omitted_destination_ids"])} fora do recorte'
-                + (f' ({len(p["must_visit_omitted"])} imperdíveis)' if p["must_visit_omitted"] else "")+".")
-        if peer in candidates and all(d in priorities for d in p["destination_ids"]):
-            routes = comparison_routes(candidate,candidates[peer],p,priorities)
+    scope = v["scope_count"]
+    counts = {key: len(bands[key]) for key, _ in LOGISTICS_BANDS}
+    rail = sum(counts[k] for k, _ in LOGISTICS_BANDS[:4])
+    near = counts["up_to_60"]
+    long = counts["121_to_180"] + counts["over_180"]
+    gaps = counts["unknown"] + counts["inconclusive"]
+
+    def name(d):
+        return names.get(d, d)
+
+    def ordered(ids):
+        return sorted(ids, key=lambda d: (ORDER.get(priorities.get(d), 99), name(d), d))
+
+    def examples(ids):
+        return ", ".join(name(d) for d in ordered(ids)[:2])
+
+    if scope and gaps == scope:
+        heading = "Ainda faltam referências de transporte"
+    elif rail and long * 2 > rail:
+        heading = "Deslocamentos longos nos trajetos pesquisados"
+    elif rail and near * 2 > rail:
+        heading = "Trajetos de ida frequentemente curtos na pesquisa"
+    elif counts["local"] and not rail:
+        heading = "Destino local identificado"
+    elif not rail:
+        heading = "Conexões ainda a investigar"
+    else:
+        heading = "Tempos de ida variados"
+    # Never extrapolate a sparse sample to the entire wishlist.
+    if gaps:
+        summary = f"{gaps} de {scope} destinos ainda precisam de evidências de transporte."
+    elif scope:
+        summary = "Há referências iniciais para todos os destinos; a viabilidade ainda não foi confirmada."
+    else:
+        summary = "Nenhum destino neste escopo."
+
+    # Only actual selected peers; no fallback to an unrelated city. Choose
+    # representative pairs with REC07's existing editorial helper.
+    peers = set(selected) - {candidate["base_id"]}
+    pairs = {p["peer_id"]: p for p in v["pairs"] if p["peer_id"] in peers}
+    selected_examples = comparison_examples(list(pairs.values()), selected)
+
+    def comparison_fact(outcome):
+        for peer in selected_examples:
+            p = pairs[peer]
+            if p["outcome"] != outcome or peer not in candidates:
+                continue
+            size = len(p["destination_ids"])
+            wins, losses, ties = p["wins"], p["losses"], p["ties"]
+            other = cities.get(peer, {}).get("name", peer)
+            if size and outcome == "win" and wins == size:
+                return f"Idas mais curtas que {other} nos {size} trajetos em comum."
+            if size and outcome == "loss" and losses == size:
+                return f"{other} tem idas mais curtas nos {size} trajetos em comum."
+            if size and outcome == "tie" and ties == size:
+                return f"Mesmos tempos de ida que {other} nos {size} trajetos em comum."
+            if not all(d in priorities for d in p["destination_ids"]):
+                continue
+            routes = comparison_routes(candidate, candidates[peer], p, priorities)
             matching = [x for x in routes if
-                        ("win" if x["minutes"]<x["peer_minutes"] else
-                         "loss" if x["minutes"]>x["peer_minutes"] else "tie")==p["outcome"]]
-            if matching:
-                x = min(matching,key=lambda x:(ORDER.get(x["priority"],99),
-                        -abs(x["minutes"]-x["peer_minutes"]),x["destination_id"]))
-                line += f' Ex.: {name(x["destination_id"])} {format_minutes(x["minutes"])} vs {format_minutes(x["peer_minutes"])}.'
-        lines.append(line)
-    if not examples:
-        lines.append("Sem trajetos em comum suficientes para comparação.")
+                        ("win" if x["minutes"] < x["peer_minutes"] else
+                         "loss" if x["minutes"] > x["peer_minutes"] else "tie") == outcome]
+            if not matching:
+                continue
+            x = min(matching, key=lambda x: (
+                ORDER.get(x["priority"], 99),
+                -abs(x["minutes"] - x["peer_minutes"]), x["destination_id"]))
+            # A mixed pair is a concrete example, never a general victory.
+            return (f'{name(x["destination_id"])}: {format_minutes(x["minutes"])} '
+                    f'de ida, contra {format_minutes(x["peer_minutes"])} desde {other}.')
+        return None
+
+    if bands["local"]:
+        advantage = "Na própria cidade: " + examples(bands["local"]) + ". Acesso urbano a verificar."
+    else:
+        advantage = comparison_fact("win") or comparison_fact("tie")
+        if not advantage and near:
+            advantage = "Idas de até 1h para " + examples(bands["up_to_60"]) + "."
+        if not advantage and bands["nonrail"]:
+            advantage = "Outras conexões identificadas para " + examples(bands["nonrail"]) + "."
+
     if v["must_visit_pending"]:
-        lines.append("Imperdíveis sem referência integral: "+brief(v["must_visit_pending"])+".")
-    gaps = len(bands["unknown"])+len(bands["inconclusive"])
-    lines.append(f'{len(bands["nonrail"])} outros modos · {gaps} sem referência integral comparável. '
-                 'Retorno e 2027 não confirmados.')
-    return {"heading":heading,"lines":lines}
+        limitation = "Imperdíveis com transporte a investigar: " + examples(v["must_visit_pending"]) + "."
+    else:
+        limitation = comparison_fact("loss")
+        if not limitation and (bands["over_180"] or bands["121_to_180"]):
+            far = ordered(bands["over_180"] + bands["121_to_180"])[0]
+            minutes = candidate["evidence"].get(far, {}).get("display_min")
+            if minutes is not None:
+                limitation = f"{name(far)}: {format_minutes(minutes)} de ida; retorno não confirmado."
+        if not limitation and gaps:
+            limitation = "Faltam referências para " + examples(bands["unknown"] + bands["inconclusive"]) + "."
+
+    return {"heading": heading, "summary": summary, "scope_count": scope,
+            "bands": [{"key": key, "label": label, "count": counts[key]}
+                      for key, label in LOGISTICS_BANDS],
+            "rail_count": rail, "local_count": counts["local"],
+            "nonrail_count": counts["nonrail"], "gap_count": gaps,
+            "advantage": advantage, "limitation": limitation}

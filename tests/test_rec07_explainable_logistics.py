@@ -15,7 +15,7 @@ class ExplainableLogisticsTests(unittest.TestCase):
         self.assertEqual(a["pairs"][0]["ties"],1)
         self.assertEqual(a["pairs"][1]["outcome"],"tie")
         self.assertEqual(a["complete_tied_peer_ids"],["c"])
-        self.assertIn("Empate",logistics_card_facts(result["candidates"][0],{}, {})["heading"])
+        self.assertEqual(logistics_card_facts(result["candidates"][0],{}, {})["rail_count"],2)
 
     def test_local_and_different_coverage_do_not_create_full_winner(self):
         matrix=fixture({"a":{"x":20,"y":40,"z":25},"b":{"x":80,"y":100,"z":"local"},
@@ -30,8 +30,8 @@ class ExplainableLogisticsTests(unittest.TestCase):
         self.assertEqual(b["logistics"]["pairs"][0]["losses"],2)
         self.assertEqual(matrix,before)
         facts=logistics_card_facts(b,{"z":"Local desejado"},{"a":{"name":"Outra base"}})
-        self.assertTrue(any("Local desejado" in x for x in facts["lines"]))
-        self.assertIn("sem vantagem ampla",facts["heading"])
+        self.assertIn("Local desejado",facts["advantage"])
+        self.assertEqual(facts["local_count"],1)
 
     def test_partial_same_subset_only(self):
         result=evaluate_matrix(fixture({"a":{"x":20,"y":40,"z":None},"b":{"x":60,"y":80,"z":None}},
@@ -50,6 +50,46 @@ class ExplainableLogisticsTests(unittest.TestCase):
             "121_to_180":["d","e"],"over_180":["f"],"local":["g"],"nonrail":["h"],
             "inconclusive":["i"],"unknown":["j"]})
         self.assertEqual(sum(map(len,v["bands"].values())),v["scope_count"])
+
+    def test_ux135_card_partition_selection_and_no_mutation(self):
+        from ux99_base_cards_presentation import logistics_distribution
+        matrix=fixture({"a":{"x":20,"y":200,"z":"local","w":None},
+                        "b":{"x":50,"y":220,"z":30,"w":None},
+                        "c":{"x":10,"y":100,"z":30,"w":None}})
+        result=evaluate_matrix(matrix)
+        before=deepcopy(result)
+        candidates={c["base_id"]:c for c in result["candidates"]}
+        names={"x":"Basel","y":"Paris","z":"Local","w":"Vianden"}
+        cities={"a":{"name":"Base A"},"b":{"name":"Base B"},"c":{"name":"Base C"}}
+        priorities={d:"interested" for d in names}
+        for selected in ((),("a",),("a","b"),("a","c"),("a","b","c")):
+            for base in candidates:
+                facts=logistics_card_facts(candidates[base],names,cities,
+                    candidates=candidates,priorities=priorities,selected=selected)
+                self.assertEqual(sum(b["count"] for b in facts["bands"]),4)
+                self.assertEqual(facts["rail_count"]+facts["local_count"]+
+                                 facts["nonrail_count"]+facts["gap_count"],4)
+                text=" ".join(x or "" for x in (facts["heading"],facts["summary"],
+                                                facts["advantage"],facts["limitation"]))
+                self.assertNotIn("ponderado",text)
+                for peer in set(candidates)-set(selected)-{base}:
+                    self.assertNotIn(cities[peer]["name"],text)
+                html=logistics_distribution(facts)
+                self.assertIn("Distribuição dos destinos",html)
+                self.assertIn("25.0000%",html)
+        self.assertEqual(result,before)
+
+    def test_ux135_sparse_modes_and_zero_scope(self):
+        matrix=fixture({"a":{"x":None,"y":None,"z":None},"b":{"x":None,"y":None,"z":None}})
+        matrix["evidence"]["cells"]["a","x"]["rec06_reference"]={"mode":"multimodal"}
+        matrix["evidence"]["cells"]["a","y"]["rec06_reference"]={"mode":"noncomparable"}
+        result=evaluate_matrix(matrix)
+        a,b=result["candidates"]
+        facts=logistics_card_facts(a,{}, {})
+        self.assertEqual((facts["rail_count"],facts["nonrail_count"],facts["gap_count"]),(0,1,2))
+        self.assertEqual(logistics_card_facts(b,{}, {})["heading"],
+                         "Ainda faltam referências de transporte")
+        self.assertIsNone(logistics_card_facts(b,{}, {})["advantage"])
 
     def test_actual_scope_and_belfort_comparison(self):
         from base_recommendation_model import recommend_bases
@@ -72,6 +112,11 @@ class ExplainableLogisticsTests(unittest.TestCase):
             v=c["logistics"]
             self.assertEqual(sum(map(len,v["bands"].values())),len(ids))
             print("REC07_SCOPE",base,v["category"],v["bands"])
+        for base in ("mulhouse","belfort","colmar","strasbourg","freiburg","aachen","arlon"):
+            facts=logistics_card_facts(candidates[base],{d["id"]:d.get("name",d["id"]) for d in result["destinations"]},{},
+                candidates=candidates,priorities={d["id"]:d["priority"] for d in result["destinations"]},
+                selected=("mulhouse","belfort","colmar","freiburg"))
+            self.assertEqual(sum(x["count"] for x in facts["bands"]),11)
         pair=next(p for p in candidates["belfort"]["logistics"]["pairs"] if p["peer_id"]=="mulhouse")
         self.assertFalse(pair["equivalent"])
         self.assertEqual(pair["wins"]+pair["ties"]+pair["losses"],len(pair["destination_ids"]))
