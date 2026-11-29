@@ -7,7 +7,6 @@ from data26a_housing_evidence_model import project_housing_evidence
 from rec06_base_research_model import load_rec06
 from housing_finance_model import housing_finance_options, housing_finance_hypothesis, evidence_token, missing_supplement_fields, listing_key
 from data_model import money_brl
-from private_continuity_store import StorageConflict, StorageUnavailable
 
 LABELS={"candidate":"Candidato sem preço","historical_rec06":"Anúncio histórico REC06",
         "historical_expanded":"Anúncio histórico","structured":"Observação estruturada DATA26A",
@@ -39,28 +38,10 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             market=market_inputs(plan)["market_observations"]
         simple=[]
         if st.checkbox("Consultar minhas cotações privadas (UX38)",key=ns+"simple"):
-            from quote_research_ui import _store
-            from quote_research_model import cloud_load
-            store=_store()
-            if store is None:
-                st.session_state.pop("fin02_private_quotes_cache",None)
-                st.info("Entre como proprietário para consultar as cotações privadas.")
-            else:
-                try:
-                    # Cache only within the authenticated session/plan; use explicit refresh.
-                    cache_key="fin02_private_quotes_cache"
-                    identity=(context[:2],store.key)
-                    cached=st.session_state.get(cache_key)
-                    if (not cached or cached["identity"]!=identity or
-                            st.button("Atualizar cotações privadas",key=ns+"refresh_quotes")):
-                        st.session_state.pop(cache_key,None)
-                        collection,generation=cloud_load(store)
-                        cached={"identity":identity,"collection":collection,"generation":generation}
-                        st.session_state[cache_key]=cached
-                    simple=cached["collection"]["quotes"]
-                except (StorageConflict,StorageUnavailable,ValueError,KeyError,TypeError):
-                    st.session_state.pop("fin02_private_quotes_cache",None)
-                    st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
+            from quote_research_ui import private_quote_collection
+            _,collection=private_quote_collection(key=ns+"refresh_quotes",auto_load=True)
+            if collection is not None:
+                simple=collection["quotes"]
         try:
             rows=housing_finance_options(window,research,project_housing_evidence(research=research),
                                         load_rec06(),market,simple,plan["plan_id"])
