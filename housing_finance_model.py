@@ -108,7 +108,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
             rows.append(_row("historical_expanded",base+":"+str(x["listing_ref"]),base,x["observed_title_or_address"],
                              "EUR",direct or x.get("catalogue_url"),x.get("checked_at"),
                              amount=x["monthly_eur"],unit="month",
-                              applicable=x.get("two_adults_confirmed") is not False and x.get("short_stay_56_to_60_nights_confirmed") is not False,
+                              applicable=x.get("two_adults_confirmed") is not False,
                               requires_confirmation=True,
                              limitations=["Preço anunciado histórico; estadia mínima, encargos, elegibilidade e disponibilidade não comprovados."]))
     for base,group in evidence["quotes"]["by_base"].items():
