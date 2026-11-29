@@ -313,8 +313,8 @@ def render_living_coverage(*, research=None):
         observed=market_projection(private["market_observations"],_catalog(),private["market_window"])
         st.markdown("**Pesquisa privada de mercado — não integra a cobertura pública**")
         st.caption("Janela de pesquisa: "+" a ".join(private["market_window"])+" · dois adultos. Não confirma preços nas datas oficiais.")
-        st.dataframe([{"Base":r["name"],"Compatíveis":observed[r["id"]]["counts"]["compatible"],
-                       "Pendentes":observed[r["id"]]["counts"]["pending"],
+        st.dataframe([{"Base":r["name"],"Pesquisados":observed[r["id"]]["researched"],"Compatíveis":observed[r["id"]]["counts"]["compatible"],
+                       "Pendentes":observed[r["id"]]["counts"]["pending"],"Incompatíveis":observed[r["id"]]["counts"]["incompatible"],
                        "Com preço integral comparável":len(observed[r["id"]]["priced"])}
                       for r in rows if r["id"] in observed],hide_index=True,width="stretch")
     current = documented_housing_counts(rows)
