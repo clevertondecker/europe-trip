@@ -5,7 +5,7 @@ import streamlit as st
 
 from housing_assisted_model import (
     REQUIRED, LABELS, compatibility, search_url, window, upsert, record_key,
-    encode, decode, market_projection,
+    encode, decode_archive, market_projection, stable_id, pasted_listing, normalize_window,
 )
 from rec08_economic_comparison_model import housing_window
 from base_research_expanded_model import load_research
@@ -14,8 +14,6 @@ from private_continuity_store import StorageConflict, StorageUnavailable
 PREFIX="housing01_"
 OPTION_LABELS={"kitchen":"Cozinha","heating":"Aquecimento","laundry":"Lavanderia",
                "separate_workspace":"Espaço separado (opcional)",
-               "internet_verified":"Internet verificada independentemente",
-               "workspace_verified":"Espaço verificado independentemente",
                "available_on_dates":"Disponibilidade anunciada nas datas"}
 TRI={None:"Desconhecido",True:"Sim",False:"Não"}
 STATUS={"compatible":"Compatível declarado","pending":"Pendente","incompatible":"Incompatível"}
@@ -35,7 +33,8 @@ def reset_context(state,plan):
 
 def market_inputs(plan):
     state=st.session_state
-    reset_context(state,plan)
+    context=reset_context(state,plan)
+    _restore_once(context,_catalog())
     return {"market_observations":state.get(PREFIX+"records",[]),
             "market_window":state.get(PREFIX+"window")}
 
@@ -59,32 +58,45 @@ def _store(context):
     return store
 
 
+def _set_archive(state,records,selected):
+    selected=normalize_window(selected)
+    if records!=state.get(PREFIX+"records",[]) or selected!=state.get(PREFIX+"window"):
+        _invalidate_adopted(state)
+        state[PREFIX+"records"]=records
+        state[PREFIX+"window"]=selected
+        state[PREFIX+"dirty"]=True
+        state[PREFIX+"revision"]=state.get(PREFIX+"revision",0)+1
+
+
+def _restore_once(context,base_ids):
+    state=st.session_state
+    if state.get(PREFIX+"restore_attempted") or state.get(PREFIX+"dirty"):
+        return
+    state[PREFIX+"restore_attempted"]=True
+    try:
+        store=_store(context)
+        if store is None: return
+        loaded=store.load()
+        records,selected=decode_archive(loaded[0],base_ids) if loaded else ([],None)
+        _set_archive(state,records,selected)
+        state[PREFIX+"generation"]=loaded[1] if loaded else None
+        state[PREFIX+"loaded"]=True
+        state[PREFIX+"dirty"]=False
+        if records and selected is None:
+            state[PREFIX+"notice"]="Selecione uma janela para os registros recuperados."
+    except (StorageConflict,StorageUnavailable,ValueError,KeyError,TypeError):
+        state[PREFIX+"notice"]="Recuperação privada indisponível; tente carregar na seção Moradia."
+
+
 def _invalidate_adopted(state):
-    # References are explicit snapshots. Require reconfirmation after a source change.
-    saved=dict(state.get("rec08_hypotheses",{}))
-    changed=False
-    for base,row in list(saved.items()):
-        row=dict(row)
-        for field in ("housing","fees","utilities_internet"):
-            v=row.get(field)
-            if isinstance(v,dict) and str(v.get("assumption","")).startswith("Airbnb:"):
-                row.pop(field,None)
-                context=state.get("rec08_hypotheses_context")
-                if context:
-                    state.pop("rec08_"+context+"_"+base+"_"+field,None)
-                changed=True
-        saved[base]=row
-    if changed:
-        state["rec08_hypotheses"]=saved
-        state[PREFIX+"notice"]="Referências Airbnb adotadas anteriormente foram removidas; confirme novamente no comparador."
+    from rec08_economic_comparison_ui import clear_market_adoptions
+    if clear_market_adoptions(state):
+        state[PREFIX+"notice"]="Referências alteradas; confirme novamente no comparador."
 
 
 def _set_records(records):
     state=st.session_state
-    if records!=state.get(PREFIX+"records",[]):
-        _invalidate_adopted(state)
-        state[PREFIX+"records"]=records
-        state[PREFIX+"dirty"]=True
+    _set_archive(state,records,state.get(PREFIX+"window"))
 
 
 def _persistence(context,base_ids):
@@ -99,8 +111,9 @@ def _persistence(context,base_ids):
                          disabled=bool(state.get(PREFIX+"dirty"))):
                 try:
                     loaded=store.load()
-                    records,generation=(decode(loaded[0],base_ids),loaded[1]) if loaded else ([],None)
-                    _set_records(records)
+                    records,selected=decode_archive(loaded[0],base_ids) if loaded else ([],None)
+                    generation=loaded[1] if loaded else None
+                    _set_archive(state,records,selected)
                     state[PREFIX+"generation"]=generation
                     state[PREFIX+"loaded"]=True
                     state[PREFIX+"dirty"]=False
@@ -112,7 +125,7 @@ def _persistence(context,base_ids):
             if st.button("Salvar pesquisa na nuvem privada",key=PREFIX+"save",
                          disabled=not state.get(PREFIX+"loaded",False)):
                 try:
-                    generation=store.save(encode(state.get(PREFIX+"records",[]),base_ids),
+                    generation=store.save(encode(state.get(PREFIX+"records",[]),base_ids,state.get(PREFIX+"window")),
                                           state.get(PREFIX+"generation"))
                     state[PREFIX+"generation"]=generation
                     state[PREFIX+"dirty"]=False
@@ -120,17 +133,18 @@ def _persistence(context,base_ids):
                 except (StorageConflict,StorageUnavailable,ValueError):
                     st.error("Gravação não confirmada. Exporte a sessão e reconcilie a versão remota antes de tentar novamente.")
         records=state.get(PREFIX+"records",[])
-        st.download_button("Baixar pesquisa privada (JSON)",encode(records,base_ids),
+        st.download_button("Baixar pesquisa privada (JSON)",encode(records,base_ids,state.get(PREFIX+"window")),
                            file_name="housing-research.json",mime="application/json",key=PREFIX+"export")
         upload=st.file_uploader("Importar pesquisa privada (substituição explícita)",type=["json"],key=PREFIX+"upload")
         if upload is not None and st.button("Confirmar substituição pela cópia",key=PREFIX+"import"):
             try:
-                _set_records(decode(upload.getvalue(),base_ids))
+                records,selected=decode_archive(upload.getvalue(),base_ids)
+                _set_archive(state,records,selected)
                 st.rerun()
             except (ValueError,KeyError,TypeError,AttributeError):
                 st.error("Arquivo inválido. Pesquisa atual preservada.")
         if st.button("Descartar pesquisa da sessão",key=PREFIX+"discard"):
-            _set_records([])
+            _set_archive(state,[],None)
             state[PREFIX+"dirty"]=False
             state[PREFIX+"loaded"]=False
             state.pop(PREFIX+"generation",None)
@@ -143,6 +157,9 @@ def render_city_housing(city):
     context=reset_context(state,plan)
     base=city["id"]
     base_ids=_catalog()
+    _restore_once(context,base_ids)
+    ns=PREFIX+sha256(repr(context).encode()).hexdigest()[:16]+"_"
+    rev=str(state.get(PREFIX+"revision",0))
     st.markdown("#### Pesquisa assistida de hospedagem")
     st.caption("Referências privadas de mercado para dois adultos. Não são reservas nem cotações confirmadas da viagem.")
     try:
@@ -150,11 +167,11 @@ def render_city_housing(city):
     except (ValueError,KeyError,TypeError):
         trip=housing_window()
     st.caption(f'Janela da viagem: {trip["checkin"]} a {trip["checkout"]} · {trip["nights"]} noites.')
-    old=state.get(PREFIX+"window",(trip["checkin"],trip["checkout"]))
-    with st.form(PREFIX+"window_form"):
+    old=state.get(PREFIX+"window") or (trip["checkin"],trip["checkout"])
+    with st.form(ns+"window_form_"+rev):
         a,b=st.columns(2)
         start=a.date_input("Entrada da pesquisa (todas as bases)",date.fromisoformat(old[0]),
-                           min_value=date(2026,1,1),max_value=date(2028,12,31))
+                           min_value=date(2026,1,1),max_value=date(2028,12,31),key=ns+"start_"+rev)
         end=b.date_input("Saída da pesquisa",date.fromisoformat(old[1]),
                          min_value=date(2026,1,1),max_value=date(2028,12,31))
         apply=st.form_submit_button("Usar janela de pesquisa")
@@ -162,12 +179,11 @@ def render_city_housing(city):
         try:
             window(start.isoformat(),end.isoformat())
             new=(start.isoformat(),end.isoformat())
-            if new!=old:
-                _invalidate_adopted(state)
-            state[PREFIX+"window"]=new
+            _set_archive(state,state.get(PREFIX+"records",[]),new)
+            st.rerun()
         except ValueError as exc:
             st.error(str(exc))
-    if PREFIX+"window" not in state:
+    if not state.get(PREFIX+"window"):
         state[PREFIX+"window"]=old
     checkin,checkout=state[PREFIX+"window"]
     try:
