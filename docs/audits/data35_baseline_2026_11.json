@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "base_sha": "f9d509405e51510e9806b298258d6042a2fa65a6",
+  "source": "https://github.com/clevertondecker/europe-trip/actions/runs/46302346859/job/141469871283",
+  "source_head": "2d59924d8f70882744f03a1c86cbc6eae1e1f9fc",
+  "scope": [
+    "basel",
+    "belfort",
+    "colmar",
+    "freiburg",
+    "haut_koenigsbourg",
+    "interlaken",
+    "obernai",
+    "paris",
+    "riquewihr",
+    "strasbourg",
+    "vianden"
+  ],
+  "priority": "interested",
+  "denominator": 374,
+  "rows": [
+    {
+      "base_id": "aachen",
+      "qualification": "insufficient",
+      "assessed": 8,
+      "near": 0,
+      "gaps": [
+        "haut_koenigsbourg",
+        "obernai",
+        "riquewihr"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "obernai"
+      ],
+      "documented": 8
+    },
+    {
+      "base_id": "angers",
+      "qualification": "insufficient",
+      "assessed": 0,
+      "near": 0,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "paris",
+        "riquewihr",
+        "strasbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 0
+    },
+    {
+      "base_id": "annecy",
+      "qualification": "insufficient",
+      "assessed": 0,
+      "near": 0,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "paris",
+        "riquewihr",
+        "strasbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 0
+    },
+    {
+      "base_id": "arlon",
+      "qualification": "insufficient",
+      "assessed": 7,
+      "near": 1,
+      "gaps": [
+        "belfort",
+        "haut_koenigsbourg",
+        "interlaken",
+        "riquewihr"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "belfort",
+        "interlaken"
+      ],
+      "documented": 7
+    },
+    {
+      "base_id": "arras",
+      "qualification": "insufficient",
+      "assessed": 7,
+      "near": 1,
+      "gaps": [
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "freiburg",
+        "interlaken"
+      ],
+      "documented": 7
+    },
+    {
+      "base_id": "baden_baden",
+      "qualification": "promising",
+      "assessed": 6,
+      "near": 4,
+      "gaps": [
+        "belfort",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "haut_koenigsbourg"
+      ],
+      "documented": 6
+    },
+    {
+      "base_id": "belfort",
+      "qualification": "promising",
+      "assessed": 9,
+      "near": 5,
+      "gaps": [
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "interlaken"
+      ],
+      "documented": 9
+    },
+    {
+      "base_id": "besancon",
+      "qualification": "insufficient",
+      "assessed": 4,
+      "near": 0,
+      "gaps": [
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "obernai",
+        "riquewihr",
+        "strasbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 4
+    },
+    {
+      "base_id": "colmar",
+      "qualification": "recommended",
+      "assessed": 11,
+      "near": 8,
+      "gaps": [],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 11
+    },
+    {
+      "base_id": "dijon",
+      "qualification": "insufficient",
+      "assessed": 5,
+      "near": 4,
+      "gaps": [
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 5
+    },
+    {
+      "base_id": "esch",
+      "qualification": "insufficient",
+      "assessed": 2,
+      "near": 1,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 2
+    },
+    {
+      "base_id": "freiburg",
+      "qualification": "mixed",
+      "assessed": 10,
+      "near": 4,
+      "gaps": [
+        "obernai"
+      ],
+      "disputed": [],
+      "inconclusive": [
+        "obernai"
+      ],
+      "documented": 10
+    },
+    {
+      "base_id": "haguenau",
+      "qualification": "promising",
+      "assessed": 8,
+      "near": 4,
+      "gaps": [
+        "freiburg",
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 8
+    },
+    {
+      "base_id": "karlsruhe",
+      "qualification": "promising",
+      "assessed": 8,
+      "near": 5,
+      "gaps": [
+        "belfort",
+        "haut_koenigsbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 8
+    },
+    {
+      "base_id": "kehl",
+      "qualification": "promising",
+      "assessed": 7,
+      "near": 4,
+      "gaps": [
+        "belfort",
+        "freiburg",
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 7
+    },
+    {
+      "base_id": "le_mans",
+      "qualification": "insufficient",
+      "assessed": 1,
+      "near": 1,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "strasbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 1
+    },
+    {
+      "base_id": "liege",
+      "qualification": "insufficient",
+      "assessed": 5,
+      "near": 0,
+      "gaps": [
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 5
+    },
+    {
+      "base_id": "lille",
+      "qualification": "low",
+      "assessed": 10,
+      "near": 1,
+      "gaps": [
+        "haut_koenigsbourg"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 10
+    },
+    {
+      "base_id": "lorrach",
+      "qualification": "promising",
+      "assessed": 6,
+      "near": 3,
+      "gaps": [
+        "belfort",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 6
+    },
+    {
+      "base_id": "luxembourg_city",
+      "qualification": "insufficient",
+      "assessed": 3,
+      "near": 1,
+      "gaps": [
+        "basel",
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 3
+    },
+    {
+      "base_id": "metz",
+      "qualification": "mixed",
+      "assessed": 11,
+      "near": 4,
+      "gaps": [],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 11
+    },
+    {
+      "base_id": "mulhouse",
+      "qualification": "promising",
+      "assessed": 8,
+      "near": 4,
+      "gaps": [
+        "vianden"
+      ],
+      "disputed": [
+        "basel",
+        "strasbourg"
+      ],
+      "inconclusive": [],
+      "documented": 10
+    },
+    {
+      "base_id": "namur",
+      "qualification": "insufficient",
+      "assessed": 4,
+      "near": 0,
+      "gaps": [
+        "basel",
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 4
+    },
+    {
+      "base_id": "nancy",
+      "qualification": "mixed",
+      "assessed": 10,
+      "near": 3,
+      "gaps": [],
+      "disputed": [
+        "interlaken"
+      ],
+      "inconclusive": [],
+      "documented": 11
+    },
+    {
+      "base_id": "offenburg",
+      "qualification": "insufficient",
+      "assessed": 5,
+      "near": 2,
+      "gaps": [
+        "belfort",
+        "colmar",
+        "haut_koenigsbourg",
+        "obernai",
+        "vianden"
+      ],
+      "disputed": [
+        "strasbourg"
+      ],
+      "inconclusive": [
+        "haut_koenigsbourg"
+      ],
+      "documented": 6
+    },
+    {
+      "base_id": "reims",
+      "qualification": "insufficient",
+      "assessed": 3,
+      "near": 2,
+      "gaps": [
+        "basel",
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 3
+    },
+    {
+      "base_id": "rennes",
+      "qualification": "insufficient",
+      "assessed": 0,
+      "near": 0,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "paris",
+        "riquewihr",
+        "strasbourg",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 0
+    },
+    {
+      "base_id": "saarbrucken",
+      "qualification": "insufficient",
+      "assessed": 2,
+      "near": 2,
+      "gaps": [
+        "basel",
+        "belfort",
+        "colmar",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 2
+    },
+    {
+      "base_id": "saint_louis",
+      "qualification": "promising",
+      "assessed": 6,
+      "near": 4,
+      "gaps": [
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 6
+    },
+    {
+      "base_id": "saverne",
+      "qualification": "promising",
+      "assessed": 7,
+      "near": 5,
+      "gaps": [
+        "belfort",
+        "haut_koenigsbourg",
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 7
+    },
+    {
+      "base_id": "selestat",
+      "qualification": "recommended",
+      "assessed": 9,
+      "near": 8,
+      "gaps": [
+        "interlaken",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 9
+    },
+    {
+      "base_id": "strasbourg",
+      "qualification": "recommended",
+      "assessed": 10,
+      "near": 8,
+      "gaps": [],
+      "disputed": [
+        "colmar"
+      ],
+      "inconclusive": [],
+      "documented": 11
+    },
+    {
+      "base_id": "thionville",
+      "qualification": "insufficient",
+      "assessed": 4,
+      "near": 2,
+      "gaps": [
+        "belfort",
+        "freiburg",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai",
+        "riquewihr",
+        "vianden"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 4
+    },
+    {
+      "base_id": "trier",
+      "qualification": "insufficient",
+      "assessed": 6,
+      "near": 1,
+      "gaps": [
+        "belfort",
+        "colmar",
+        "haut_koenigsbourg",
+        "interlaken",
+        "obernai"
+      ],
+      "disputed": [],
+      "inconclusive": [],
+      "documented": 6
+    }
+  ],
+  "total": {
+    "assessed": 202,
+    "documented": 207
+  },
+  "limitation": "Baseline from actual DATA34 CI logs; DATA35 regression must reproduce on main snapshot before comparing."
+}

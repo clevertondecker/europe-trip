@@ -325,14 +325,16 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 and evidence.get("status") != "modality_inconclusive"):
             # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
             evidence = {
-                "status": "published_reference",
+                "status": ("unreproduced_snapshot" if extra.get("capture_origin") == "cache"
+                           else "published_reference"),
                 "display_basis": "rec06_rail_reference",
                 "display_min": extra["duration_min"], "fastest_min": extra["duration_min"],
                 "average_min": extra["average_min"], "legacy_min": None,
                 "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
                 "checked_at": extra["checked_at"], "gap_checked_at": extra["checked_at"],
                 "service_date": extra["service_date"], "source_kind": extra["kind"],
-                "confidence": "medium" if extra["kind"] == "official_dated_rail" else "low",
+                "confidence": "medium" if (extra["kind"] == "official_dated_rail"
+                                             and extra.get("capture_origin") != "cache") else "low",
                 "published_origin_station": extra["origin_station"],
                 "published_arrival_station": extra["destination_station"],
                 "station_comparability": "station_named_in_route_page",
