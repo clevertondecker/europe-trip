@@ -5,12 +5,50 @@ from decimal import Decimal
 from math import isfinite
 import json
 
-from housing_assisted_model import validate_collection, compatibility, stable_id
-from quote_research_model import validate_quote
-from rec08_economic_comparison_model import _add_months
+from housing_assisted_model import validate_collection, eligible_market_price, stable_id
+from quote_research_model import validate_quote, housing_quote_amount
+from urllib.parse import urlsplit
+import re
 from money_units import known_brl
 
-PRICES=("rent_total","cleaning_fee","service_fee","mandatory_taxes","utilities_total")
+from data26a_housing_evidence_model import PRICES as DOCUMENTED_PRICES
+
+PRICES=tuple(k for k in DOCUMENTED_PRICES if k!="refundable_deposit")
+FEE_FIELDS=("cleaning_fee","service_fee","mandatory_taxes")
+SUPPLEMENT_FIELDS=(*FEE_FIELDS,"utilities_total","refundable_deposit")
+
+def listing_key(url):
+    """Canonicalize known platform listing aliases, not unrelated catalogues."""
+    if not url:
+        return None
+    p=urlsplit(url)
+    host=(p.hostname or "").removeprefix("www.")
+    if host in ("morningcroissant.fr","morningcroissant.com"):
+        match=re.search(r"-(\d+)/?$",p.path)
+        if match:
+            return "morningcroissant:"+match.group(1)
+    if host.startswith("airbnb.") and re.fullmatch(r"/rooms/\d+/?",p.path):
+        return "airbnb:"+p.path.rstrip("/").split("/")[-1]
+    return host+p.path.rstrip("/") + ("?"+p.query if p.query else "")
+
+def rec06_monthly_terms(row,window):
+    """One policy for minimum stay and documented short-stay surcharge."""
+    from rec08_economic_comparison_model import _add_months
+    start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
+    minimum=end>=_add_months(start,row["minimum_months"])
+    surcharge=row.get("short_stay_surcharge_eur_month")
+    threshold=row.get("short_stay_threshold_months")
+    applies=surcharge is not None and threshold is not None and end<_add_months(start,threshold)
+    return {"applicable":minimum and (surcharge is None or threshold is not None),
+            "minimum_met":minimum,"surcharge_applies":applies,
+            "monthly":round(row["monthly_eur_incl_charges"]+(surcharge if applies else 0),2)}
+
+def structured_price_eligible(record):
+    q,e=record["quote"],record["evaluation"]
+    return (e["expense_total"] is not None and q["mandatory_fees_verified"] is True
+            and q["travelers"]==2 and all(q[k] is True for k in
+              ("private_entire_unit","furnished","short_stay_allowed","available_on_dates")))
+
 
 
 def _row(kind, ident, base, name, currency, source, checked, **fields):
@@ -19,7 +57,8 @@ def _row(kind, ident, base, name, currency, source, checked, **fields):
             "independently_verified":False,"amount":None,"unit":None,
             "components":{},"deposit":None,"complete_expense":False,
             "applicable":False,"limitations":[],"checkin":None,"checkout":None,
-            "contract_terms":None,"cancellation_terms":None,**fields}
+            "contract_terms":None,"cancellation_terms":None,"requires_confirmation":False,
+            "quantity":1,"quote":None,"utilities_included":[], "utilities_excluded":[],**fields}
 
 
 def _matches(row, window):
@@ -38,18 +77,16 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         base=x["base_id"]
         if base not in cities:
             continue
-        minimum=end>=_add_months(start,x["minimum_months"])
+        terms=rec06_monthly_terms(x,window)
+        minimum=terms["minimum_met"]
         surcharge=x.get("short_stay_surcharge_eur_month")
-        threshold=x.get("short_stay_threshold_months")
-        known_surcharge=surcharge is None or threshold is not None
-        monthly=x["monthly_eur_incl_charges"]
-        if surcharge is not None and threshold is not None and end<_add_months(start,threshold):
-            monthly+=surcharge
+        known_surcharge=surcharge is None or x.get("short_stay_threshold_months") is not None
+        monthly=terms["monthly"]
         notes=["Anúncio histórico; disponibilidade, condições de cobrança, contas e taxas a confirmar.",
                "Utilidades anunciadas incluídas: "+(", ".join(x["utilities_included"]) or "não discriminadas"),
                "Utilidades anunciadas excluídas: "+(", ".join(x["utilities_excluded"]) or "não discriminadas"),
                x["remote_work_note"]]
-        if surcharge is not None and threshold is not None and end<_add_months(start,threshold):
+        if terms["surcharge_applies"]:
             notes.append(f"Sobretaxa mensal anunciada de €{surcharge} já incluída na referência.")
         if not minimum:
             notes.append("Janela inferior à estadia mínima anunciada.")
@@ -57,19 +94,22 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
             notes.append("Aplicabilidade da sobretaxa desconhecida.")
         if x.get("cleaning_eur") is not None:
             notes.append("Limpeza anunciada separadamente; verificar inclusão e conciliar com taxas.")
-        seen_direct.add(x["source_url"])
-        rows.append(_row("historical_rec06",i,base,x["name"],"EUR",x["source_url"],x["checked_at"],
+        seen_direct.add(listing_key(x["source_url"]))
+        rows.append(_row("historical_rec06",listing_key(x["source_url"]),base,x["name"],"EUR",x["source_url"],x["checked_at"],
                          amount=monthly,unit="month",components={"cleaning_fee":x.get("cleaning_eur")},
-                         deposit=x.get("deposit_eur"),applicable=minimum and known_surcharge,
+                         deposit=x.get("deposit_eur"),applicable=terms["applicable"],
+                          utilities_included=x["utilities_included"],utilities_excluded=x["utilities_excluded"],
                          limitations=notes,contract_terms=f'Estadia mínima anunciada: {x["minimum_months"]} mês(es).'))
     for base,city in cities.items():
         for i,x in enumerate(city["housing_offers"]):
             direct=x.get("listing_url")
-            if direct and direct in seen_direct:
+            if direct and listing_key(direct) in seen_direct:
                 continue
-            rows.append(_row("historical_expanded",base+":"+str(i),base,x["observed_title_or_address"],
+            rows.append(_row("historical_expanded",base+":"+str(x["listing_ref"]),base,x["observed_title_or_address"],
                              "EUR",direct or x.get("catalogue_url"),x.get("checked_at"),
-                             amount=x["monthly_eur"],unit="month",applicable=True,
+                             amount=x["monthly_eur"],unit="month",
+                              applicable=x.get("two_adults_confirmed") is not False and x.get("short_stay_56_to_60_nights_confirmed") is not False,
+                              requires_confirmation=True,
                              limitations=["Preço anunciado histórico; estadia mínima, encargos, elegibilidade e disponibilidade não comprovados."]))
     for base,group in evidence["quotes"]["by_base"].items():
         for g in group["groups"]:
@@ -77,8 +117,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                 q,e=record["quote"],record["evaluation"]
                 scope={"checkin":q["checkin"],"checkout":q["checkout"]}
                 complete=(e["expense_total"] is not None and q["mandatory_fees_verified"] is True)
-                eligible=(complete and q["travelers"]==2 and all(q[k] is True for k in
-                          ("private_entire_unit","furnished","short_stay_allowed","available_on_dates")))
+                eligible=structured_price_eligible(record)
                 rows.append(_row("structured",record["id"],base,record["listing_id"],q["currency"],
                     q["source_url"],q["checked_at"],amount=e["expense_total"],unit="stay",
                     components={k:q.get(k) for k in PRICES},deposit=q.get("refundable_deposit"),
@@ -92,15 +131,14 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
     for x in validate_collection(list(market_records),list(cities)):
         scope={"checkin":x["checkin"],"checkout":x["checkout"]}
         complete=x["mandatory_fees_included"] is True and x["total"] is not None
-        eligible=(complete and compatibility(x)["state"]=="compatible" and
-                  x["available_on_dates"] is not False and x["currency"] in ("EUR","CHF","BRL"))
+        eligible=eligible_market_price(x)
         rows.append(_row("assisted",stable_id(x),x["base_id"],x["name"],x["currency"],x["source_url"],
                     x["checked_at"],amount=x["total"],unit="stay",deposit=x["refundable_deposit"],
                     complete_expense=complete,applicable=eligible and _matches(scope,window),
                     limitations=["Total inclusivo declarado pelo usuário; componentes não discriminados.",
                                  "Disponibilidade e internet não confirmadas independentemente."],
                     contract_terms=x["commercial_terms"] or x["payment_terms"],
-                    cancellation_terms=x["cancellation_terms"],**scope))
+                    cancellation_terms=x["cancellation_terms"],requires_confirmation=x["available_on_dates"] is not True,**scope))
     for raw in simple_quotes:
         q=validate_quote(raw)
         if (q["plan_id"]!=plan_id or q["category"]!="housing" or
@@ -109,12 +147,14 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         scope={"checkin":q["start_date"],"checkout":q["end_date"]}
         unit=q["unit"]
         qty=q["quantity"]
-        valid=((unit=="stay" and qty==1) or
-               (unit=="night" and qty in (1,window["nights"])) or
-               (unit=="month" and qty==1))
+        try:
+            housing_quote_amount(q)
+            valid=True
+        except ValueError:
+            valid=False
         rows.append(_row("simple",q["id"],q["city_id"],q["name"],q["currency"],q["source_url"],
                          q["researched_at"],amount=float(Decimal(q["amount"])),unit=unit,
-                         applicable=valid and _matches(scope,window),
+                         applicable=valid and _matches(scope,window),quantity=qty,quote=q,requires_confirmation=True,
                          limitations=["Cotação simples; taxas, contas, caução e condições não discriminadas. "
                                       "Utilizar somente como hipótese de aluguel, não como total inclusivo."],**scope))
     return rows
@@ -137,7 +177,7 @@ def _brl(value,currency,eur_fx,chf_fx):
     return known_brl({currency:value},eur_fx,chf_fx)
 
 
-def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None):
+def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None,supplements=None):
     """One alternative only. Return replacement rent, separately reconciled fees and deposit."""
     if not row["applicable"] or row["amount"] is None:
         raise ValueError("Referência não aplicável à janela selecionada")
@@ -147,7 +187,9 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None):
         raise ValueError("Mensalidades só se aplicam a referências mensais")
     if row["kind"] in ("structured","assisted","simple") and not _matches(row,window):
         raise ValueError("Datas não equivalentes; não extrapolar cotação")
-    if row["unit"]=="month":
+    if row["kind"]=="simple":
+        amount=float(housing_quote_amount(row["quote"],charged_months=charged_months))
+    elif row["unit"]=="month":
         if charged_months is not None and (type(charged_months) is not int or not 1<=charged_months<=12):
             raise ValueError("Quantidade de meses cobrados inválida")
         amount=row["amount"]*(charged_months if charged_months is not None else window["nights"]/30)
@@ -157,18 +199,41 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None):
         amount=row["amount"]
     else:
         raise ValueError("Unidade sem interpretação financeira")
-    fee=0.
+    values={k:row["components"].get(k) for k in PRICES[1:]}
+    values["refundable_deposit"]=row["deposit"]
     if row["kind"]=="structured":
         amount=row["components"]["rent_total"]
-        fee=sum(row["components"][k] for k in PRICES[1:])
-    elif row["kind"]=="historical_rec06":
-        # A known separate cleaning price is included in the hypothesis once.
-        fee=row["components"].get("cleaning_fee") or 0.
+    supplements=supplements or {}
+    allowed=missing_supplement_fields(row)
+    if set(supplements)-set(allowed):
+        raise ValueError("Componente já incluído ou conhecido; não duplicar")
+    for k,v in supplements.items():
+        if v is not None:
+            _brl(v,row["currency"],eur_fx,chf_fx)
+            values[k]=v
+    fee=sum(values[k] or 0 for k in FEE_FIELDS)
+    utilities=values["utilities_total"] or 0
     rent=_brl(amount,row["currency"],eur_fx,chf_fx)
-    fees=_brl(fee,row["currency"],eur_fx,chf_fx)
-    deposit=_brl(row["deposit"],row["currency"],eur_fx,chf_fx)
+    fee_brl=_brl(fee,row["currency"],eur_fx,chf_fx)
+    utilities_brl=_brl(utilities,row["currency"],eur_fx,chf_fx)
+    fees=round(fee_brl+utilities_brl,2)
+    deposit=_brl(values["refundable_deposit"],row["currency"],eur_fx,chf_fx)
     expense=round(rent+fees,2)
-    return {"rent_brl":rent,"fees_brl":fees,"deposit_brl":deposit,
+    return {"rent_brl":rent,"fees_brl":fees,"reconcilable_fee_brl":fee_brl,
+            "utilities_brl":utilities_brl,"deposit_brl":deposit,
             "known_expense_brl":expense,"complete_expense":row["complete_expense"],
             "housing_resources_brl":round(expense+deposit,2) if deposit is not None else None,
             "independently_verified":False}
+
+def missing_supplement_fields(row):
+    """Inclusive totals forbid fee additions; known zero is not unknown."""
+    allowed=[]
+    if not row["complete_expense"]:
+        allowed.extend(k for k in FEE_FIELDS if row["components"].get(k) is None)
+    # Assisted inclusive mandatory fees do not imply all utilities or internet.
+    # Structured prices explicitly account for utility totals.
+    if row["kind"]!="structured" and row["components"].get("utilities_total") is None:
+        allowed.append("utilities_total")
+    if row["deposit"] is None:
+        allowed.append("refundable_deposit")
+    return allowed
