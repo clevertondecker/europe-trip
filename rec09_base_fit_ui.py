@@ -44,10 +44,17 @@ def render_base_fit(decision,destinations):
                 economy=sample+" · anúncios heterogêneos; total pendente"
             else:
                 economy="Custo integral não documentado"
-        if stay["declared_work_ready_listing_ids"]:
+        market=stay.get("assisted_market")
+        if market and market["window"]:
+            bounds=market["range_brl"]
+            sample=(f'R$ {bounds[0]:,.2f}–{bounds[1]:,.2f}' if bounds else "preço não comparável")
+            economy+=f' · Airbnb: {sample}, {len(market["priced"])} amostra(s), '+ " a ".join(market["window"])+"; não cotação da viagem"
+        if market and market["counts"]["compatible"]:
+            living=f'{market["counts"]["compatible"]} imóvel(is) declarado(s) compatível(is); internet e disponibilidade a confirmar'
+        elif stay["declared_work_ready_listing_ids"]:
             living="Condições declaradas em imóvel; confirmar acesso e conexão"
         elif stay["listing_references"] or stay["documentary_candidates"]:
-            living="Imóveis pesquisados; internet/duas estações de trabalho pendentes"
+            living="Imóveis pesquisados; internet/espaço adequado para duas pessoas pendentes"
         elif stay["coworking"]:
             living="Coworking pesquisado; imóvel e turno a confirmar"
         else:
