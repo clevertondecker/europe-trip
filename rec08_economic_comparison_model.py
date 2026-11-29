@@ -410,7 +410,8 @@ def planning_references(row,basket):
     """Offer-level hypotheses, never auto-selected minimum or booked expense."""
     nights=basket["nights"]
     options=[]
-    from housing_finance_model import listing_key
+    from housing_finance_model import listing_key, monthly_stay_amount
+    window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
         terms=x.get("housing_monthly_terms")
@@ -423,7 +424,8 @@ def planning_references(row,basket):
             monthly=x["monthly_eur_incl_charges"]
         seen.add(listing_key(x["source_url"]))
         options.append({"name":x["name"],"monthly_eur":monthly,
-                        "amount_eur":round(monthly*nights/30,2),"source_url":x["source_url"],
+                        "amount_eur":round(monthly_stay_amount(monthly,nights),2),"source_url":x["source_url"],
+                        "finance_id":"historical_rec06:"+str(listing_key(x["source_url"])),"finance_window":window,
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
                         "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
                         "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
@@ -433,7 +435,9 @@ def planning_references(row,basket):
                 or x.get("two_adults_confirmed") is False or x.get("short_stay_56_to_60_nights_confirmed") is False):
             continue
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
-                        "amount_eur":round(x["monthly_eur"]*nights/30,2),"source_url":source,
+                        "amount_eur":round(monthly_stay_amount(x["monthly_eur"],nights),2),"source_url":source,
+                        "finance_id":"historical_expanded:"+str(x.get("base_id") or row.get("base_id") or row.get("id") or "")+":"+str(x["listing_ref"]),
+                        "finance_window":window, "requires_confirmation":True,
                         "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
                         "cleaning_eur":None,"deposit_eur":None,
                         "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
@@ -446,6 +450,7 @@ def planning_references(row,basket):
                         "deposit_eur":round(market_amount_brl(x["refundable_deposit"],x["currency"])/REFERENCE_EUR_BRL,2) if x["refundable_deposit"] is not None else None,
                         "market_observation":True,"observation_id":stable_id(x),
                         "market_window":[x["checkin"],x["checkout"]],
+                        "finance_id":"assisted:"+stable_id(x),"finance_window":window,
                         "limitations":f'Airbnb: {x["checkin"]} a {x["checkout"]}, consulta {x["checked_at"]}; '
                         'total com taxas já incluídas; proporção por noite, sazonalidade e descontos podem variar. Não é cotação da viagem.'})
     return options
