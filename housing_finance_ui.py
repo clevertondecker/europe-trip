@@ -56,7 +56,8 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.warning("Evidências de hospedagem indisponíveis; mantenha a provisão ou informe hipótese manual.")
             return None
         compare=st.multiselect("Outras cidades para comparar",list(names),default=[],
-                               format_func=lambda x:names[x],key=ns+"compare")
+                               format_func=lambda x:names[x],key=ns+"compare",
+                               placeholder="Selecione as cidades para comparar")
         scope=set(compare)|{base_id}
         visible=[x for x in rows if x["base_id"] in scope]
         if not visible:
