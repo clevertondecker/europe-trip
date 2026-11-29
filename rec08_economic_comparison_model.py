@@ -306,7 +306,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
         illustrative=compare_city_costs({base:{"groceries":{"amount":grocery,"basis":"historical_reference",
             "source_url":common["source_url"]}}},nights=basket["nights"],travelers=2,
             eur_fx=REFERENCE_EUR_BRL)["cities"][base]
-        rows[base]={"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
+        rows[base]={"base_id":base,"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
                     "dining_reference":deepcopy(dining.get(base)),
                     "groceries_hypothesis":{"amount_eur":grocery,"amount_brl":illustrative["known_subtotal_brl"],
                         "weekly_eur_couple":common["groceries_eur_week_couple"],"source_url":common["source_url"],
@@ -432,11 +432,11 @@ def planning_references(row,basket):
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
         if (not source or (x.get("listing_url") and listing_key(source) in seen)
-                or x.get("two_adults_confirmed") is False or x.get("short_stay_56_to_60_nights_confirmed") is False):
+                or x.get("two_adults_confirmed") is False):
             continue
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
                         "amount_eur":round(monthly_stay_amount(x["monthly_eur"],nights),2),"source_url":source,
-                        "finance_id":"historical_expanded:"+str(x.get("base_id") or row.get("base_id") or row.get("id") or "")+":"+str(x["listing_ref"]),
+                        "finance_id":"historical_expanded:"+str(row.get("base_id") or "")+":"+str(x["listing_ref"]),
                         "finance_window":window, "requires_confirmation":True,
                         "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
                         "cleaning_eur":None,"deposit_eur":None,
