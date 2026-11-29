@@ -45,7 +45,12 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         monthly=x["monthly_eur_incl_charges"]
         if surcharge is not None and threshold is not None and end<_add_months(start,threshold):
             monthly+=surcharge
-        notes=["Anúncio histórico; disponibilidade, condições de cobrança, contas e taxas a confirmar."]
+        notes=["Anúncio histórico; disponibilidade, condições de cobrança, contas e taxas a confirmar.",
+               "Utilidades anunciadas incluídas: "+(", ".join(x["utilities_included"]) or "não discriminadas"),
+               "Utilidades anunciadas excluídas: "+(", ".join(x["utilities_excluded"]) or "não discriminadas"),
+               x["remote_work_note"]]
+        if surcharge is not None and threshold is not None and end<_add_months(start,threshold):
+            notes.append(f"Sobretaxa mensal anunciada de €{surcharge} já incluída na referência.")
         if not minimum:
             notes.append("Janela inferior à estadia mínima anunciada.")
         if not known_surcharge:
