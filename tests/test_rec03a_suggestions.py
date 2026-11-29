@@ -170,6 +170,9 @@ class RecommendationAppTests(unittest.TestCase):
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
         self.run_ok(a)
         self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
+        self.assertTrue(any("O que pesa na decisão" in m.value for m in a.markdown))
+        self.assertFalse(any("Síntese da decisão indisponível" in x.value for x in a.info))
+        self.assertTrue(any("Dados insuficientes para recomendar uma base definitiva" in x.value for x in a.info))
         for k,value in before.items():
             self.assertEqual(a.session_state[k],value)
 

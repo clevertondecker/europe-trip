@@ -784,7 +784,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
         if 2<=len(selected)<=5:
             from ux87_inline_base_comparison_ui import render_inline_comparison
             render_inline_comparison(interests,checked["scope"],selected,
-                                     discovery=discovery,research=research)
+                                     discovery=discovery,research=research,recommendation=result)
         elif len(selected)>5:
             st.warning("Seleção anterior acima do limite de cinco cidades. "
                        "Remova as excedentes sem perder suas escolhas restantes.")

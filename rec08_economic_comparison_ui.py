@@ -141,11 +141,15 @@ def render_economic_comparison(result,names=None):
                 for k,v in p["component_differences_brl"].items():
                     st.caption(labels[k]+f': R$ {v[0]:,.2f} a {v[1]:,.2f}')
 
-def render_from_comparison(projection,research,plan):
+def project_comparison_economics(projection,research,plan):
     from rec08_economic_comparison_model import project_economics
     ids=[d["id"] for d in projection["destinations"]]
     local={b:[d for d in ids if projection["cells"][b,d]["category"]=="local"] for b in projection["base_ids"]}
-    result=project_economics(projection["base_ids"],ids,research=research,plan=plan,local_by_base=local)
+    return project_economics(projection["base_ids"],ids,research=research,plan=plan,local_by_base=local)
+
+
+def render_from_comparison(projection,research,plan,*,result=None):
+    result=project_comparison_economics(projection,research,plan) if result is None else result
     render_economic_comparison(result,{d["id"]:d["name"] for d in projection["destinations"]})
     render_manual_basket(result)
 

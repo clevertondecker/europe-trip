@@ -125,7 +125,7 @@ def _render_choice_context(projection:dict)->None:
                "Compare apenas trajetos equivalentes e verifique as fontes.")
 
 
-def render_inline_comparison(interests, scope, selected, *, discovery, research):
+def render_inline_comparison(interests, scope, selected, *, discovery, research,recommendation=None):
     """Compact interpretation followed by an optional matrix, never another form."""
     if not 2 <= len(selected) <= 5:
         return
@@ -153,7 +153,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
 
     # UX113: the existing selected cities also drive logistics and cost evidence.
     from ux113_comparison_panorama_ui import render_comparison_panorama
-    render_comparison_panorama(projection,research)
+    render_comparison_panorama(projection,research,recommendation=recommendation)
 
     # Keep historical explanatory information, without making the main
     # decision screen a long chain of paragraphs and counters.
