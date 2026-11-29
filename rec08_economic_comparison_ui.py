@@ -292,6 +292,15 @@ def _adopt_market(base,opt,key):
     state[key+"_"+base+"_deposit"]=str(row["deposit"]) if row.get("deposit") is not None else ""
 
 
+def _replace_housing(base,key):
+    state=st.session_state
+    saved=dict(state.get("rec08_hypotheses",{}))
+    row=dict(saved.get(base,{}))
+    _reset_housing(row,state,base,key)
+    saved[base]=row
+    state["rec08_hypotheses"]=saved
+
+
 def _adjust_same_housing(base,key,amount_key):
     state=st.session_state
     saved=dict(state.get("rec08_hypotheses",{}))
@@ -386,17 +395,21 @@ def render_manual_basket(projection, *, read_only=False):
         row=projection["cities"][base]
         options=planning_references(row,projection["basket"])
         if options:
-            pick=st.selectbox("Referência de imóvel (não é cotação)",[None,*range(len(options))],
+            from hashlib import sha256
+            by_id={o.get("observation_id") or sha256((o["source_url"]+"|"+o["name"]).encode()).hexdigest():o for o in options}
+            listing_key=key+"_"+base+"_listing"
+            if state.get(listing_key) not in by_id:
+                state.pop(listing_key,None)
+            pick=st.selectbox("Referência de imóvel (não é cotação)",[None,*by_id],
                 format_func=lambda n:"Escolha uma amostra, sem seleção automática" if n is None else
-                f'{options[n]["name"]} · €{options[n]["monthly_eur"]:g}/mês · '
-                f'{options[n]["size_m2"] or "?"} m² · {options[n]["bedrooms"] or "?"} quartos',
-                key=key+"_"+base+"_listing")
+                f'{by_id[n]["name"]} · €{by_id[n]["monthly_eur"]:g}/30 noites',
+                key=listing_key)
             if pick is not None:
-                opt=options[pick]
+                opt=by_id[pick]
                 st.caption(f'€{opt["amount_eur"]:,.2f} para o período como aluguel pró-rata. '+opt["limitations"])
                 st.markdown("[Fonte da amostra]("+opt["source_url"]+")")
                 if opt.get("market_observation"):
-                    st.caption("Ao adotar, taxas obrigatórias ficam incluídas na moradia (zero adicional); contas/internet ficam desconhecidas até confirmação.")
+                    st.caption("Ao adotar, taxas obrigatórias ficam incluídas na moradia (zero adicional); contas/internet ficam desconhecidas até confirmação. Informe apenas despesas adicionais não incluídas. A caução observada é referência separada, não uma condição confirmada da viagem.")
                     st.button("Adotar referência Airbnb",key=key+"_"+base+"_adopt_housing",
                               on_click=_adopt_market,args=(base,opt,key))
                 else:
@@ -434,6 +447,9 @@ def render_manual_basket(projection, *, read_only=False):
             all_rows[base]={k:v for k,v in saved.items() if k!="groceries"}
             state["rec08_hypotheses"]=all_rows
             saved=all_rows[base]
+        if any(saved.get(k) is not None for k in HOUSING_FIELDS):
+            st.button("Substituir imóvel — limpar moradia, taxas, contas e caução",key=key+"_"+base+"_replace_housing",
+                      on_click=_replace_housing,args=(base,key))
         if (saved.get("housing") or {}).get("basis")=="planning_estimate":
             adjust_key=key+"_"+base+"_adjust_same"
             st.caption("Editar o campo Moradia substitui a oferta e limpa taxas, contas e caução. Para ajustar apenas o valor da mesma referência, use abaixo.")
