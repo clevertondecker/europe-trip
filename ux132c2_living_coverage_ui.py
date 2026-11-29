@@ -305,6 +305,18 @@ def render_living_coverage(*, research=None):
         st.info("Nenhuma base auditada neste recorte.")
         return
     _render_indicators(scope_counts(view, scope))
+    # Private market research is contextual and never changes public denominators.
+    from housing_assisted_ui import market_inputs, _catalog
+    from housing_assisted_model import market_projection
+    private=market_inputs(st.session_state.get("advisor_plan"))
+    if private["market_window"]:
+        observed=market_projection(private["market_observations"],_catalog(),private["market_window"])
+        st.markdown("**Pesquisa privada de mercado — não integra a cobertura pública**")
+        st.caption("Janela de pesquisa: "+" a ".join(private["market_window"])+" · dois adultos. Não confirma preços nas datas oficiais.")
+        st.dataframe([{"Base":r["name"],"Compatíveis":observed[r["id"]]["counts"]["compatible"],
+                       "Pendentes":observed[r["id"]]["counts"]["pending"],
+                       "Com preço integral comparável":len(observed[r["id"]]["priced"])}
+                      for r in rows if r["id"] in observed],hide_index=True,width="stretch")
     current = documented_housing_counts(rows)
     st.caption("Cotações individuais documentadas: " + _ratio(current["with_documented_quotes"], len(rows)) +
                " bases · três com documentação completa para mesmas datas/moeda: " +
