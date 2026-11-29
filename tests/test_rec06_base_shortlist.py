@@ -222,3 +222,43 @@ class Rec06Tests(unittest.TestCase):
         castle=current["selestat"]["evidence"]["haut_koenigsbourg"]
         self.assertIsNone(castle["display_min"])
         self.assertEqual(castle["rec06_reference"]["duration_min"],30)
+
+    def test_data34_quality_rechecks_preserve_original_and_fail_closed(self):
+        from rec06_base_research_model import complete_nonrail_reference, _validate_quality_review
+        from rec10_recommendation_policy import _integral_option
+        rows=load_rec06()["by_pair"]
+        expected={
+            ("saverne","obernai"):(67,112,"rail",67,113),
+            ("saverne","freiburg"):(105,151,"rail",104,146),
+            ("karlsruhe","obernai"):(102,153,"rail",99,153),
+            ("haguenau","haut_koenigsbourg"):(181,None,"multimodal",156,None),
+            ("offenburg","haut_koenigsbourg"):(148,None,"noncomparable",148,None),
+            ("baden_baden","haut_koenigsbourg"):(198,None,"noncomparable",198,None),
+        }
+        for key,(minutes,average,mode,old_minutes,old_average) in expected.items():
+            with self.subTest(key=key):
+                row=rows[key]
+                review=row["quality_review"]
+                self.assertEqual((row["duration_min"],row["average_min"],row["mode"]),
+                                 (minutes,average,mode))
+                self.assertEqual((review["original"]["duration_min"],review["original"]["average_min"]),
+                                 (old_minutes,old_average))
+                self.assertEqual(review["source_url"],row["source_url"])
+                self.assertFalse(row["valid_for_2027"])
+                self.assertFalse(row["return_verified"])
+                _validate_quality_review(row)
+                if mode=="noncomparable":
+                    cell={"category":"no_time","display_min":None,"rec06_reference":row}
+                    self.assertFalse(complete_nonrail_reference(cell))
+                    self.assertIsNone(_integral_option(cell))
+                    promoted=deepcopy(row)
+                    promoted.update(mode="multimodal",kind="secondary_complete_option",
+                                    duration_kind="published_option_duration")
+                    with self.assertRaises(ValueError):
+                        _validate_quality_review(promoted)
+                else:
+                    self.assertEqual(review["status"],"revised")
+                    corrupted=deepcopy(row)
+                    corrupted["duration_min"]+=1
+                    with self.assertRaises(ValueError):
+                        _validate_quality_review(corrupted)
