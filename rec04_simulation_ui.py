@@ -89,8 +89,8 @@ def render_optional_housing_commitments(fx,city_id,*,disabled=False,tax_provisio
 def render_housing_cashflow_note(result, terms):
     from rec04_housing_costs import housing_cashflow
     if terms["refundable_deposit_brl"] is None:
-        st.caption("Caução reembolsável e taxas não informadas: o total não "
-                   "representa o caixa necessário ao entrar na moradia.")
+        st.caption("Caução reembolsável não informada; exposição de caixa permanece incompleta. "
+                   "Ajuste líquido de taxas aplicado: R$ "+f'{terms["applied_fee_brl"]-terms["included_fee_brl"]:,.2f}' + ".")
         return
     gross=round(result["total"]+terms["refundable_deposit_brl"],2)
     st.caption("Ajuste líquido de taxas: R$ "+
