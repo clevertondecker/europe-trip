@@ -447,7 +447,7 @@ def _card(candidate, result, names, cities, official, options):
             from ux99_base_cards_presentation import logistics_distribution
             st.markdown("**Proximidade dos seus destinos**")
             st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
-            st.caption("Referências mínimas de ida por trem; locais e outros modos separados.")
+            st.caption("Tempos de ida ferroviários utilizáveis; conexões integrais por outros modos e ressalvas separadas." if qualification else "Referências mínimas de ida por trem; locais e outros modos separados.")
             if facts["advantage"]:
                 st.markdown("**Ponto observado:** "+facts["advantage"])
             if facts["limitation"]:
@@ -459,7 +459,11 @@ def _card(candidate, result, names, cities, official, options):
                 coverage += f' · {facts["nonrail_count"]} outros modos'
             if facts["gap_count"]:
                 coverage += f' · {facts["gap_count"]} pendentes'
-            st.caption(coverage+". Retorno e 2027 não confirmados.")
+            if qualification:
+                doc, usable = qualification["documented"], qualification["assessed"]
+                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} · Utilizável: {usable["numerator"]}/{usable["denominator"]}. Retorno e 2027 não confirmados.')
+            else:
+                st.caption(coverage+". Retorno e 2027 não confirmados.")
         from ux105_base_city_context import render_base_context_summary
         if facts is None:
             render_base_context_summary(base)
@@ -467,7 +471,8 @@ def _card(candidate, result, names, cities, official, options):
         missing=candidate["must_visit"]["missing"]
         nonrail = [d for d in candidate["missing_destination_ids"]
                    if complete_nonrail_reference(candidate["evidence"].get(d, {}))]
-        pending = [d for d in missing if d not in nonrail]
+        pending = (candidate["qualification"]["must_pending_ids"] if candidate.get("qualification")
+                   else [d for d in missing if d not in nonrail])
         render_card_choice(base,options,show_selection_hint=False)
         # UX112: primary investigation handoffs must not be hidden behind research details.
         from rec03b_handoff_ui import render_card_actions
@@ -485,9 +490,14 @@ def _card(candidate, result, names, cities, official, options):
                 st.caption(f'Referências utilizáveis para avaliar proximidade: {assessed["numerator"]}/{assessed["denominator"]}.')
                 for field,label in (("gap_ids","Sem referência"),("disputed_ids","Referências com ressalvas críticas"),
                                     ("nonrail_pending_assessment_ids","Outros modos a avaliar"),
+                                    ("partial_ids","Trechos sem conexão integral"),
+                                    ("inconclusive_ids","Modalidade ou referência inconclusiva"),
+                                    ("must_long_ids","Imperdíveis distantes: pernoite a avaliar"),
                                     ("must_pending_ids","Imperdíveis a verificar")):
                     if q[field]:
                         st.write("**"+label+":** "+_label_ids(q[field],names))
+                for d, minutes in q["integral_other_minutes"].items():
+                    st.caption(names.get(d,d)+": "+format_minutes(minutes)+" · opção integral publicada; condições e retorno a verificar.")
                 st.caption("Moradia, custos e trabalho remoto são avaliados separadamente na ficha e em Minha comparação.")
             if facts is not None:
                 st.caption(f'{candidate["historical_count"]} históricos · '
@@ -786,18 +796,14 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.caption("Qualificação logística por cobertura, prioridades e proximidade absoluta; não é uma confirmação de viagem.")
             with st.expander("Como as sugestões são escolhidas?"):
                 st.write("O grupo completo exige os mesmos trajetos e destinos locais. O mínimo ponderado em comum é apenas evidência complementar; vitórias e empates parciais não qualificam uma cidade isoladamente.")
-                st.write("Recomendadas: pelo menos 80% de cobertura utilizável simples e ponderada, imperdíveis avaliados e proximidade favorável. Promissoras: pelo menos 50% e sinais favoráveis. Referências disputadas não qualificam proximidade; locais não são tempo zero.")
+                st.write("Recomendadas: pelo menos 80% de cobertura utilizável simples e ponderada, imperdíveis avaliados e proximidade favorável. Promissoras: pelo menos 50% e sinais favoráveis. Um imperdível distante não veta uma base; pernoite e retorno precisam de avaliação. Referências disputadas não qualificam proximidade; locais não são tempo zero.")
                 st.caption("Não avalia preços de passagens, moradia, custo de vida ou trabalho remoto como pontuação. Consulte a ficha e Minha comparação; retorno, frequência e 2027 não estão confirmados.")
             if not sections["recommended"]:
                 st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança.")
             groups = (("recommended","Cidades recomendadas para investigação logística"),
-                      ("promising","Cidades promissoras"),
-                      ("insufficient","Cidades que precisam de pesquisa"),
-                      ("mixed","Compatibilidade ainda não demonstrada"),
-                      ("low","Baixa compatibilidade logística"))
-            st.caption(" · ".join(f"{len(sections[group])} {title.lower()}" for group,title in groups))
-            # Keep catalog and selection intact. Positive categories precede
-            # investigation/negative categories in the shared pagination.
+                      ("promising","Cidades promissoras"))
+            remaining = sum(len(sections[k]) for k in ("insufficient","mixed","low"))
+            st.caption(f'{len(sections["recommended"])} recomendadas · {len(sections["promising"])} promissoras · {remaining} outras alternativas no catálogo.')
             ordered = [base for group,_ in groups for base in sections[group]]
             visible = catalog_page(ordered) if ordered else []
             for group,title in groups:
@@ -809,8 +815,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
                         for index,base in enumerate(ids):
                             with columns[index%len(columns)]:
                                 _card(by_id[base],result,names,cities,plan["base_city"],options)
-            if not ordered:
-                st.info("Não há cidades para este escopo.")
+            if remaining:
+                st.caption("Pesquisa insuficiente, compatibilidade não demonstrada ou baixa compatibilidade: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         st.markdown(section_heading(
             "MINHA COMPARAÇÃO", "Comparar minhas cidades",

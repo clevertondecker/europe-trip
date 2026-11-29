@@ -51,7 +51,8 @@ class QualificationTests(unittest.TestCase):
                     "b":{"x":30,"y":240,"z":30}},{"y":"must_visit"})
         self.assertEqual(q["a"]["category"],"insufficient")
         self.assertEqual(q["a"]["must_pending_ids"],["y"])
-        self.assertNotIn(q["b"]["category"],("recommended","promising"))
+        self.assertEqual(q["b"]["category"],"recommended")
+        self.assertEqual(q["b"]["must_long_ids"],["y"])
 
     def test_local_nonrail_dispute_and_mutation(self):
         m = fixture({"a":{"x":"local","y":30,"z":None,"w":None}})
@@ -85,6 +86,74 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(a["category"],"promising")
         self.assertEqual(cities(rows,{"z":"must_visit"})["a"]["category"],"insufficient")
         self.assertEqual(result(rows),result(dict(reversed(list(rows.items())))))
+
+    def test_complete_bus_and_partial_village(self):
+        m = fixture({"a":{"x":None,"y":None,"z":30}}, {"x":"must_visit"})
+        cell=m["evidence"]["cells"]["a","x"]
+        cell["rec06_reference"]={"mode":"multimodal","kind":"official_bus_timetable",
+            "duration_kind":"service_duration","duration_min":28,"source_url":"https://example.com",
+            "origin_station":"Origin","destination_station":"Destination","notes":"Published bus"}
+        m["evidence"]["cells"]["a","y"]["village_connection"]={
+            "segments":[{"minimum_min":10}],"segment_sum_min":10}
+        q=evaluate_matrix(m)["candidates"][0]["qualification"]
+        self.assertEqual(q["integral_other_minutes"],{"x":28})
+        self.assertEqual(q["partial_ids"],["y"])
+        self.assertEqual(q["must_pending_ids"],[])
+        self.assertEqual(q["rail_ids"],["z"])
+        self.assertEqual(q["category"],"promising")
+        self.assertEqual(sum(map(len,q["practical_bands"].values())),3)
+
+    def test_integral_village_review_not_segment_sum(self):
+        m=fixture({"a":{"x":None}})
+        m["evidence"]["cells"]["a","x"]["village_connection"]={
+            "segments":[{"minimum_min":10}],"segment_sum_min":10,
+            "full_journey_review":{"accepted_for_display":True,"endpoint_status":"destination_explicit_in_option",
+                "duration_kind":"option_duration","duration_min":126,"source_url":"https://example.com","notes":"Full option"}}
+        q=evaluate_matrix(m)["candidates"][0]["qualification"]
+        self.assertEqual(q["integral_other_minutes"],{"x":126})
+        self.assertEqual(q["short_ids"],[])
+        self.assertEqual(q["partial_ids"],[])
+
+    def test_card_disputed_both_sides_and_original_comparison(self):
+        from ux98_base_insights_presentation import logistics_card_facts
+        m=fixture({"a":{"x":10,"y":25},"b":{"x":20,"y":50}})
+        m["evidence"]["cells"]["a","x"]["legacy_divergent_sources"]=True
+        m["evidence"]["cells"]["b","y"]["legacy_divergent_sources"]=True
+        r=evaluate_matrix(m)
+        cs={c["base_id"]:c for c in r["candidates"]}
+        self.assertEqual(cs["a"]["logistics"]["pairs"][0]["outcome"],"win")
+        self.assertNotIn("relevant_relative_peer_ids",cs["a"]["qualification"])
+        facts=logistics_card_facts(cs["a"],{"x":"Rejected","y":"Valid"}, {"b":{"name":"Peer"}},
+                                  candidates=cs,priorities={"x":"interested","y":"interested"},selected=("a","b"))
+        self.assertEqual(facts["rail_count"],1)
+        self.assertEqual(next(b["count"] for b in facts["bands"] if b["key"]=="disputed"),1)
+        self.assertNotIn("Rejected",facts["advantage"] or "")
+        self.assertNotIn("Peer",facts["advantage"] or "")
+
+    def test_real_scope_diagnostic(self):
+        import json
+        from base_recommendation_model import recommend_bases
+        from rec06_base_research_model import current_projection_options
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests,set_interest
+        from recommendation_scope_model import confirm_scope
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+             "obernai","paris","riquewihr","strasbourg","vianden"]
+        bases=("mulhouse","strasbourg","colmar","freiburg","belfort","metz","nancy","aachen","arlon","arras","baden_baden")
+        discovery=build_exploration_discovery()
+        for mandatory in (False,True):
+            wishes=empty_interests()
+            for d in ids:
+                wishes=set_interest(wishes,d,"must_visit" if mandatory and d=="paris" else "interested",discovery)
+            scope=confirm_scope(wishes,ids,discovery)
+            r=recommend_bases(wishes,scope,discovery=discovery,projection_options=current_projection_options())
+            self.assertFalse(r["official_plan_modified"])
+            self.assertEqual(len(sum(r["qualification_sections"].values(),[])),len(r["candidates"]))
+            for c in r["candidates"]:
+                q=c["qualification"]
+                self.assertEqual(sum(map(len,q["practical_bands"].values())),len(ids))
+                if c["base_id"].replace("-","_") in bases:
+                    print("REC10_REAL",json.dumps({"paris_mandatory":mandatory,"base":c["base_id"],**q},ensure_ascii=False),flush=True)
 
     def test_local_only_is_not_rail_zero(self):
         r=result({"a":{"x":"local"}})

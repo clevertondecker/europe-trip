@@ -12,7 +12,6 @@ LONG_MIN_EXCLUSIVE = 180
 VERY_LONG_MIN_EXCLUSIVE = 240
 FAVORABLE_SHARE = Fraction(1, 2)
 LONG_SHARE = Fraction(1, 2)
-MIN_RELEVANT_ADVANTAGE_MIN = 15
 LABELS = {
     "recommended": "Recomendada para investigação logística",
     "promising": "Cidade promissora",
@@ -46,6 +45,33 @@ def _usable_time(cell):
     )
 
 
+def _positive_minutes(value):
+    return type(value) is int and value > 0
+
+
+def _integral_option(cell):
+    """Use only canonical REC06 / village contracts, never segment sums."""
+    from rec06_base_research_model import complete_nonrail_reference
+    if not complete_nonrail_reference(cell):
+        return None
+    extra = cell.get("rec06_reference") or {}
+    if (extra.get("mode") == "multimodal"
+            and extra.get("kind") in ("official_bus_timetable", "secondary_complete_option")
+            and extra.get("duration_kind") in ("service_duration", "published_option_duration")
+            and _positive_minutes(extra.get("duration_min"))
+            and all(extra.get(k) for k in ("source_url", "origin_station", "destination_station", "notes"))):
+        return extra["duration_min"]
+    village = cell.get("village_connection") or {}
+    review = village.get("full_journey_review") or {}
+    if (review.get("accepted_for_display") is True
+            and review.get("endpoint_status") == "destination_explicit_in_option"
+            and review.get("duration_kind") in ("option_duration", "minimum")
+            and _positive_minutes(review.get("duration_min"))
+            and review.get("source_url") and review.get("notes")):
+        return review["duration_min"]
+    return None
+
+
 def qualify(candidate, destinations, weights):
     v = candidate["logistics"]
     bands = v["bands"]
@@ -56,17 +82,30 @@ def qualify(candidate, destinations, weights):
         return sum(weights[destinations[d]["priority"]] for d in items)
 
     local = set(bands["local"])
-    nonrail = set(bands["nonrail"])
     timed = set().union(*(bands[k] for k in ("up_to_60", "61_to_120", "121_to_180", "over_180")))
-    usable = {d for d in timed if _usable_time(candidate["evidence"][d])}
-    disputed = timed - usable
-    documented = timed | local | nonrail
-    # Other modes are documented but not evaluated against rail thresholds.
-    # A local ID is a geographic convenience, not a zero-minute trip.
-    assessed = usable | local
-    short = {d for d in usable if candidate["evidence"][d]["display_min"] <= SHORT_MAX_MIN}
-    long = {d for d in usable if candidate["evidence"][d]["display_min"] > LONG_MIN_EXCLUSIVE}
-    very_long = {d for d in usable if candidate["evidence"][d]["display_min"] > VERY_LONG_MIN_EXCLUSIVE}
+    rail = {d for d in timed if _usable_time(candidate["evidence"][d])}
+    disputed = timed - rail
+    other = {}
+    partial, inconclusive = set(), set()
+    for d in ids - timed - local:
+        cell = candidate["evidence"][d]
+        minutes = _integral_option(cell)
+        if minutes is not None:
+            other[d] = minutes
+        elif (cell.get("status") in ("modality_inconclusive", "unreproduced_snapshot")
+              or (cell.get("rec06_reference") or {}).get("mode") == "noncomparable"):
+            inconclusive.add(d)
+        elif (cell.get("village_connection") or {}).get("segments"):
+            partial.add(d)
+    nonrail_pending = set(bands["nonrail"]) - set(other)
+    documented = timed | local | set(bands["nonrail"]) | set(other)
+    # Complete documentary presence excludes partial/inconclusive connections.
+    assessed = rail | local | set(other)
+    durations = {d: candidate["evidence"][d]["display_min"] for d in rail}
+    durations.update(other)
+    short = {d for d, m in durations.items() if m <= SHORT_MAX_MIN}
+    long = {d for d, m in durations.items() if m > LONG_MIN_EXCLUSIVE}
+    very_long = {d for d, m in durations.items() if m > VERY_LONG_MIN_EXCLUSIVE}
     near = short | local
     gaps = ids - documented
     must_pending = must - assessed
@@ -74,29 +113,38 @@ def qualify(candidate, destinations, weights):
     total = weight(ids)
     assessed_weight = weight(assessed)
     coverage = min(_share(len(assessed), len(ids)), _share(assessed_weight, total))
-    favorable = bool(assessed) and _share(weight(near), assessed_weight) >= FAVORABLE_SHARE
-    unfavorable = bool(assessed) and _share(weight(long), assessed_weight) > LONG_SHARE
-    # A strong negative requires the same substantial coverage as a strong positive.
-    # With incomplete evidence, expose an observed signal, not a verdict.
+    # Tourist priority governs evidence coverage, not a demand for proximity.
+    # Count destinations for convenience so Paris does not outweigh nearby
+    # weekend visits merely because it is marked mandatory.
+    favorable = bool(assessed) and _share(len(near), len(assessed)) >= FAVORABLE_SHARE
+    unfavorable = bool(assessed) and _share(len(long), len(assessed)) > LONG_SHARE
     if coverage >= RECOMMENDED_COVERAGE and not must_pending and unfavorable:
         category, reason = "low", "Deslocamentos superiores a 3h predominam nas referências utilizáveis."
     elif coverage < PROMISING_COVERAGE or must_pending:
         category, reason = "insufficient", "Faltam referências utilizáveis para avaliar o escopo ou seus imperdíveis."
-    elif (coverage >= RECOMMENDED_COVERAGE and favorable and not must_long
-          and _share(weight(near), total) >= FAVORABLE_SHARE and not unfavorable):
+    elif (coverage >= RECOMMENDED_COVERAGE and favorable
+          and _share(len(near), len(ids)) >= FAVORABLE_SHARE and not unfavorable):
         category, reason = "recommended", "Boa proximidade absoluta e cobertura suficiente dos destinos, inclusive imperdíveis."
-    elif favorable and not must_long and not unfavorable:
+    elif favorable and not unfavorable:
         category, reason = "promising", "Boa proximidade nos trajetos avaliados; ainda não há base para uma recomendação forte."
     elif coverage < RECOMMENDED_COVERAGE:
         category, reason = "insufficient", "A cobertura ainda não sustenta conclusão sobre a compatibilidade logística."
     else:
         category, reason = "mixed", "As referências disponíveis não demonstram proximidade suficientemente favorável."
 
-    relevant_pairs = [p["peer_id"] for p in v["pairs"]
-                      if p["outcome"] == "win" and p["difference_min"] >= MIN_RELEVANT_ADVANTAGE_MIN
-                      and not (must - set(p["destination_ids"]) - local)
-                      and _share(weight(p["destination_ids"]), total) >= RECOMMENDED_COVERAGE
-                      and set(p["destination_ids"]) <= usable]
+    # Exclusive presentation partition; the original REC07 bands remain intact.
+    practical_bands = {k: [] for k in ("up_to_60", "61_to_120", "121_to_180", "over_180",
+                                      "local", "nonrail", "disputed", "partial", "inconclusive", "unknown")}
+    for d in sorted(rail):
+        m = durations[d]
+        key = ("up_to_60" if m <= 60 else "61_to_120" if m <= SHORT_MAX_MIN
+               else "121_to_180" if m <= LONG_MIN_EXCLUSIVE else "over_180")
+        practical_bands[key].append(d)
+    for key, items in (("local", local), ("nonrail", set(other)), ("disputed", disputed),
+                       ("partial", partial), ("inconclusive", inconclusive | (nonrail_pending - partial - inconclusive))):
+        practical_bands[key] = sorted(items)
+    assigned = set().union(*practical_bands.values())
+    practical_bands["unknown"] = sorted(ids - assigned)
     return {
         "category": category, "label": LABELS[category], "reason": reason,
         "documented": _view(len(documented), len(ids)),
@@ -108,14 +156,17 @@ def qualify(candidate, destinations, weights):
         "must_pending_ids": sorted(must_pending),
         "must_long_ids": sorted(must_long),
         "gap_ids": sorted(gaps), "disputed_ids": sorted(disputed),
-        "nonrail_pending_assessment_ids": sorted(nonrail),
+        "nonrail_pending_assessment_ids": sorted(nonrail_pending),
+        "partial_ids": sorted(partial), "inconclusive_ids": sorted(inconclusive),
+        "rail_ids": sorted(rail), "integral_other_minutes": dict(sorted(other.items())),
+        "practical_bands": practical_bands,
         "short_ids": sorted(short), "local_ids": sorted(local),
         "long_ids": sorted(long), "very_long_ids": sorted(very_long),
+        "near_scope": _view(len(near), len(ids)),
         "weighted_near_assessed": _view(weight(near), assessed_weight),
         "weighted_near_scope": _view(weight(near), total),
         "weighted_long_assessed": _view(weight(long), assessed_weight),
         "unfavorable_signal": unfavorable, "favorable_signal": favorable,
-        "relevant_relative_peer_ids": sorted(relevant_pairs),
         "operationally_confirmed": False,
         "economics_included_in_qualification": False,
     }
@@ -136,7 +187,7 @@ def qualify_candidates(candidates, destinations, weights):
         # the same confirmed scope; unknowns never become travel times.
         return (
             -(_share(must["numerator"], must["denominator"]) if must["denominator"] else 1),
-            -_share(q["weighted_near_scope"]["numerator"], q["weighted_near_scope"]["denominator"]),
+            -_share(q["near_scope"]["numerator"], q["near_scope"]["denominator"]),
             -_share(q["assessed_weighted"]["numerator"], q["assessed_weighted"]["denominator"]),
             candidates[base]["base_name"].casefold(), base,
         )

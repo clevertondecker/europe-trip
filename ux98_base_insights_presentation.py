@@ -94,13 +94,21 @@ def logistics_card_facts(candidate, names, cities, *, candidates=None, prioritie
 
     candidates = candidates or {}
     priorities = priorities or {}
-    bands = v["bands"]
+    q = candidate.get("qualification")
+    # REC10 main cards display only usable rail times and segregate other
+    # modes/critical caveats. REC07's original bands remain for details.
+    bands = q["practical_bands"] if q else v["bands"]
+    labels = LOGISTICS_BANDS
+    if q:
+        labels = tuple((k, "Outros modos integrais" if k == "nonrail" else label)
+                       for k,label in LOGISTICS_BANDS)
+        labels += (("disputed", "Referências disputadas"), ("partial", "Conexão parcial"))
     scope = v["scope_count"]
-    counts = {key: len(bands[key]) for key, _ in LOGISTICS_BANDS}
+    counts = {key: len(bands[key]) for key, _ in labels}
     rail = sum(counts[k] for k, _ in LOGISTICS_BANDS[:4])
     near = counts["up_to_60"]
     long = counts["121_to_180"] + counts["over_180"]
-    gaps = counts["unknown"] + counts["inconclusive"]
+    gaps = counts["unknown"] + counts["inconclusive"] + counts.get("disputed",0) + counts.get("partial",0)
 
     def name(d):
         return names.get(d, d)
@@ -134,7 +142,15 @@ def logistics_card_facts(candidate, names, cities, *, candidates=None, prioritie
     # Only actual selected peers; no fallback to an unrelated city. Choose
     # representative pairs with REC07's existing editorial helper.
     peers = set(selected) - {candidate["base_id"]}
-    pairs = {p["peer_id"]: p for p in v["pairs"] if p["peer_id"] in peers}
+    def usable_pair(p):
+        if not q:
+            return True
+        other_q = candidates.get(p["peer_id"], {}).get("qualification")
+        route_ids = set(p["destination_ids"])
+        return (other_q is not None and route_ids <= set(q["rail_ids"])
+                and route_ids <= set(other_q["rail_ids"]))
+
+    pairs = {p["peer_id"]: p for p in v["pairs"] if p["peer_id"] in peers and usable_pair(p)}
     selected_examples = comparison_examples(list(pairs.values()), selected)
 
     def comparison_fact(outcome):
@@ -173,11 +189,20 @@ def logistics_card_facts(candidate, names, cities, *, candidates=None, prioritie
         advantage = comparison_fact("win") or comparison_fact("tie")
         if not advantage and near:
             advantage = "Idas de até 1h para " + examples(bands["up_to_60"]) + "."
-        if not advantage and bands["nonrail"]:
+        if not advantage and q:
+            other_near = set(q["short_ids"]) & set(q["integral_other_minutes"])
+            if other_near:
+                advantage = "Opções integrais por outros modos de até 2h para " + examples(other_near) + ". Condições a verificar."
+        elif not advantage and bands["nonrail"]:
             advantage = "Outras conexões identificadas para " + examples(bands["nonrail"]) + "."
 
-    if v["must_visit_pending"]:
-        limitation = "Imperdíveis com transporte a investigar: " + examples(v["must_visit_pending"]) + "."
+    pending = q["must_pending_ids"] if q else v["must_visit_pending"]
+    if pending:
+        limitation = "Imperdíveis com transporte a investigar: " + examples(pending) + "."
+    elif q and q["must_long_ids"]:
+        limitation = "Imperdíveis distantes: " + examples(q["must_long_ids"]) + ". Pernoite a avaliar; retorno não confirmado."
+    elif q and q["long_ids"]:
+        limitation = "Deslocamentos acima de 3h: " + examples(q["long_ids"]) + ". Pernoite a avaliar; retorno não confirmado."
     else:
         limitation = comparison_fact("loss")
         if not limitation and (bands["over_180"] or bands["121_to_180"]):
@@ -186,11 +211,12 @@ def logistics_card_facts(candidate, names, cities, *, candidates=None, prioritie
             if minutes is not None:
                 limitation = f"{name(far)}: {format_minutes(minutes)} de ida; retorno não confirmado."
         if not limitation and gaps:
-            limitation = "Faltam referências para " + examples(bands["unknown"] + bands["inconclusive"]) + "."
+            missing = bands["unknown"] + bands["inconclusive"] + bands.get("disputed",[]) + bands.get("partial",[])
+            limitation = "Faltam referências utilizáveis para " + examples(missing) + "."
 
     return {"heading": heading, "summary": summary, "scope_count": scope,
             "bands": [{"key": key, "label": label, "count": counts[key]}
-                      for key, label in LOGISTICS_BANDS],
+                      for key, label in labels],
             "rail_count": rail, "local_count": counts["local"],
             "nonrail_count": counts["nonrail"], "gap_count": gaps,
             "advantage": advantage, "limitation": limitation}
