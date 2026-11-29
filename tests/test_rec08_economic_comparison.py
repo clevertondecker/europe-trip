@@ -242,7 +242,7 @@ else:
         next(x for x in app.button if x.label=="Adotar referência comum de supermercado").click().run()
         self.assertFalse(app.exception,str(app.exception))
         ref=next(x for x in app.selectbox if x.label=="Referência de imóvel (não é cotação)")
-        ref.select(0).run()
+        ref.select_index(1).run()
         self.assertFalse(app.exception,str(app.exception))
         next(x for x in app.button if x.label=="Adotar esta estimativa de moradia").click().run()
         self.assertFalse(app.exception,str(app.exception))
