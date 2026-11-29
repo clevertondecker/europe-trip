@@ -33,7 +33,8 @@ def advisor_projection(data:dict,source_live:bool,plan:dict,
                                   eur_fx,chf_fx,allocation)
     result=scenario_total(scenario,french,french_days=french_days,
         outings_weekly=2,outing_couple_eur=60,fx_brl_per_eur=eur_fx,
-        rent_override_eur_month=rent,excursions_delta_brl=overage)
+        rent_override_eur_month=rent,excursions_delta_brl=overage,
+        use_budget_dining=True,reprice_euro_components=True)
     known_brl=(Decimal(str(costs["known_by_currency"]["EUR"]))*Decimal(str(eur_fx))
                +Decimal(str(costs["known_by_currency"]["CHF"]))*Decimal(str(chf_fx)))
     return {"result":result,"scenario":scenario,"rent_eur_month":rent,

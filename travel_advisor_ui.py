@@ -194,7 +194,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                 key="advisor_profile",format_func=lambda x:{
                   "balanced":"Equilibrado","economy":"Econômico","experience":"Aproveitar ao máximo"}[x])
         with c:
-            ceiling=st.selectbox("Teto total do casal",["60k","70k"],
+            ceiling=st.selectbox("Referência histórica de despesas",["60k","70k"],
                 index=["60k","70k"].index(p["budget_scenario"]),key="advisor_ceiling",
                 format_func=lambda x:"R$ "+x[:-1]+" mil")
         # Changing the official base is an explicit planning action, never
@@ -224,7 +224,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     st.caption(f"**{saved_label}** · {saved_hint}")
     profile_name={"economy":"Econômico","balanced":"Equilibrado",
                   "experience":"Aproveitar ao máximo"}[p["profile"]]
-    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
+    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · Referência histórica R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
     if st.session_state.get("advisor_last_saved_at"):
         st.caption("Último salvamento: "+
                    friendly_timestamp(st.session_state["advisor_last_saved_at"]))
@@ -240,7 +240,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         fxcol1,fxcol2=st.columns(2)
         with fxcol1: eurfx=st.number_input("R$/€ hipotético",4.,10.,6.3,.05,key="advisor_eurfx")
         with fxcol2: chffx=st.number_input("R$/CHF hipotético",4.,12.,7.1,.05,key="advisor_chffx")
-        st.caption("Ao alterar cidade-base, teto ou câmbio, a projeção abaixo é recalculada "
+        st.caption("Ao alterar cidade-base, referência de despesas ou câmbio, a projeção abaixo é recalculada "
                    "na hora. Os valores de aluguel são referências históricas de 2026.")
         use_city_rent=st.checkbox(
             "Usar aluguel de referência da cidade escolhida (2026)",
@@ -275,18 +275,14 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         metrics=[("Bilhetes conhecidos",f"R$ {known_brl:,.0f}","Subtotal incompleto; duas pessoas"),
                  ("Custos faltantes",str(len(cost["missing"])),"Sem preço ou tarifa normal"),
                  ("Projeção do cenário",f"R$ {result['total']:,.0f}","Orçamento integrado"),
-                 ("Margem até o teto",f"R$ {result['margin']:,.0f}","Reserva de emergência já incluída")]
+                 ("Reserva de emergência",f"R$ {result['reserve_already_in_total']:,.0f}","Já incluída na projeção")]
         for col,(title,val,detail) in zip(st.columns(4),metrics):
             with col:
                 st.metric(title,val,help=detail)
         if cost["missing"]:
             st.warning("Há gastos desconhecidos: não se pode afirmar que o roteiro está dentro do orçamento.")
-        if result["margin"]<0:
-            st.error(f"A projeção ultrapassa o teto em R$ {abs(result['margin']):,.0f}. "
-                     "Isso considera o orçamento atual e não significa que os passeios "
-                     "ainda não cotados estejam incluídos.")
-    context={"margin":Decimal(str(result["margin"])),"cap":Decimal(str(scenario["cap_brl"]))}
-    risks=assess_plan(p,catalog,routes,context)
+        st.caption("Sem meta financeira definida. A referência histórica não determina se a viagem é viável.")
+    risks=assess_plan(p,catalog,routes)
     advice=recommendations(p,catalog,routes,risks)
     advice_cards=present_risks(risks,{k:v["name"] for k,v in bydest.items()})
     if workspace_area == "Calendário":
