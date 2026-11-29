@@ -136,7 +136,7 @@ def _persistence(context,base_ids):
         records=state.get(PREFIX+"records",[])
         st.download_button("Baixar pesquisa privada (JSON)",encode(records,base_ids,state.get(PREFIX+"window")),
                            file_name="housing-research.json",mime="application/json",key=ns+"export")
-        upload=st.file_uploader("Importar pesquisa privada (substituição explícita)",type=["json"],key=ns+"upload")
+        upload=st.file_uploader("Importar pesquisa privada (substituição explícita)",type=["json"],max_upload_size=1,help="Arquivo .json exportado por este app (até 300 KB).",key=ns+"upload")
         if upload is not None and st.button("Confirmar substituição pela cópia",key=ns+"import"):
             try:
                 records,selected=decode_archive(upload.getvalue(),base_ids)
