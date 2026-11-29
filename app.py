@@ -1388,7 +1388,7 @@ elif page == "Orçamento":
         else:
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
-        st.markdown("#### Oficial")
+        st.markdown("#### Referência histórica do planejamento")
         if not official["outings_available"]:
             st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
         st.caption("Projeção parcial da viagem · mesma referência de Planejar e Visão financeira")
@@ -1404,7 +1404,7 @@ elif page == "Orçamento":
             for column,markup in zip(st.columns(3,gap="small"),official_cards):
                 column.markdown(markup,unsafe_allow_html=True)
         if official["margin"]<0:
-            st.warning("A projeção parcial oficial excede o teto.")
+            st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
         if official["has_unknown_costs"]:
             st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
         if official["planned_days"]!=official["reference_days"]:
@@ -1433,6 +1433,7 @@ elif page == "Orçamento":
                 "unified_style":"Equilibrado",
                 "unified_outings":2,"unified_outing_cost":60,
                 "unified_fx":official["french"]["reference_fx_eur"] or REFERENCE_EUR_BRL,
+                "fin01_chf_fx":REFERENCE_CHF_BRL,"fin01_fx_override":False,
                 "fin01_compare_target":False,"fin01_grocery_override":False,
                 "fin01_reserve_override":False,
                 "unified_override_rent":False,"unified_flight_extra":0,
@@ -1482,6 +1483,12 @@ elif page == "Orçamento":
             selected_city=hypothetical_city_name(selected_base_id,exploratory_options)
             st.caption("Esta escolha é apenas para a simulação. "
                        "O plano oficial continua em "+active_plan()["base_city"].capitalize()+".")
+            from rec08_economic_comparison_model import housing_window
+            window_plan={**active_plan(),"total_days":active_plan()["italy_days"]+stay}
+            window=housing_window(window_plan)
+            st.caption(f"Dias de consumo: {stay} · noites de hospedagem: {window['nights']} · "
+                       f"entrada {window['checkin']} / saída {window['checkout']}. "
+                       "A referência de partida mantém a duração histórica; ajuste para o roteiro desejado.")
             st.caption("Aluguel não pesquisado, retornos e bilhetes de 2027 "
                        "não devem ser interpretados como custo zero.")
         with advanced:
@@ -1499,10 +1506,15 @@ elif page == "Orçamento":
             spend = st.slider("Gasto por saída (€ para o casal)",15,150,value=60,step=5,
                               key="unified_outing_cost",disabled=not custom or use_budget_dining)
             reference_fx=french["reference_fx_eur"]
-            fx = st.number_input("Câmbio efetivo simulado (R$/€)",0.1,20.0,reference_fx or REFERENCE_EUR_BRL,0.05,
-                                 key="unified_fx",disabled=not custom,format="%.5f")
-            chf_fx=st.number_input("Câmbio simulado (R$/CHF)",0.1,20.0,REFERENCE_CHF_BRL,0.05,
-                                   key="fin01_chf_fx",disabled=not custom)
+            fx_override=st.checkbox("Aplicar hipótese cambial aos custos",key="fin01_fx_override",disabled=not custom)
+            input_fx = st.number_input("Câmbio efetivo simulado (R$/€)",0.1,20.0,reference_fx or REFERENCE_EUR_BRL,0.05,
+                                 key="unified_fx",disabled=not custom or not fx_override,format="%.5f")
+            input_chf=st.number_input("Câmbio simulado (R$/CHF)",0.1,20.0,REFERENCE_CHF_BRL,0.05,
+                                   key="fin01_chf_fx",disabled=not custom or not fx_override)
+            fx=input_fx if custom and fx_override else (reference_fx or REFERENCE_EUR_BRL)
+            chf_fx=input_chf if custom and fx_override else REFERENCE_CHF_BRL
+            if not fx_override:
+                st.caption("Sem hipótese cambial: despesas herdadas conservam os valores originais e passeios mantêm R$ 6,30/€ e R$ 7,10/CHF.")
             if reference_fx is not None:
                 st.caption(f"Câmbio efetivo de origem R$ {reference_fx:.5f}/€; inclui a margem histórica da fonte. "
                            "A hipótese substitui essa taxa, sem acrescentar automaticamente outra margem.")
@@ -1543,9 +1555,9 @@ elif page == "Orçamento":
                     step=50.,key="unified_rent_month_"+selected_base_id)
                 if input_rent>0:
                     quoted_rent=float(input_rent)
-                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id):
+                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id+"_"+str(stay)):
                         charged_months=st.number_input("Meses cobrados",min_value=1,max_value=12,
-                            value=max(1,(stay+29)//30),step=1,key="fin01_months_"+selected_base_id)
+                            value=max(1,(window["nights"]+29)//30),step=1,key="fin01_months_"+selected_base_id+"_"+str(stay))
                     else:
                         st.caption("Hipótese proporcional de 30 dias, não condição contratual.")
                     st.caption("Provisão inserida manualmente. Não é uma cotação "
@@ -1559,8 +1571,8 @@ elif page == "Orçamento":
                 flight_budget=next((row["amount"] for row in scenario["components"]
                                     if row["name"].startswith("Passagens e deslocamentos aéreos")),0)
                 ratio=stay/french["french_days"]
-                factor=fx/reference_fx if reference_fx is not None else 1
-                minimum_rent=(quoted_rent*(charged_months if charged_months is not None else stay/30)*fx if quoted_rent is not None
+                factor=fx/reference_fx if reference_fx is not None and fx_override else 1
+                minimum_rent=(quoted_rent*(charged_months if charged_months is not None else window["nights"]/30)*fx if quoted_rent is not None
                               else french["amounts"]["rent"]*ratio*factor)
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
@@ -1578,7 +1590,8 @@ elif page == "Orçamento":
                     rent_delta=st.number_input("Variação em taxas/moradia (R$)",
                                                min_value=-int(minimum_rent),max_value=10000,
                                                value=0,step=250,key="unified_rent_extra",disabled=not custom)
-            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom)
+            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,
+                tax_provision_brl=french["reference_tax_provision_brl"])
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1589,7 +1602,7 @@ elif page == "Orçamento":
             attraction_ref={
                 "eur":official["known_by_currency"]["EUR"],
                 "chf":official["known_by_currency"]["CHF"],
-                "fx_eur":fx if custom else REFERENCE_EUR_BRL,
+                "fx_eur":fx if custom and fx_override else REFERENCE_EUR_BRL,
                 "fx_chf":chf_fx if custom else REFERENCE_CHF_BRL,
                 "base":current_plan["base_city"],
                 "incomplete":official["has_unknown_costs"],
@@ -1625,10 +1638,12 @@ elif page == "Orçamento":
             outing_couple_eur=spend,fx_brl_per_eur=fx,
             rent_override_eur_month=quoted_rent,flight_delta_brl=flight_delta,
             excursions_delta_brl=excursions_delta+catalog_extra,local_transport_delta_brl=transit_delta,
-            rent_delta_brl=rent_delta+(housing_terms["one_time_fee_expense_brl"] or 0.),
-            use_budget_dining=use_budget_dining,reprice_euro_components=True,
+            rent_delta_brl=rent_delta,
+            housing_fee_brl=housing_terms["applied_fee_brl"],included_housing_fee_brl=housing_terms["included_fee_brl"],
+            lodging_nights=window["nights"],
+            use_budget_dining=use_budget_dining,reprice_euro_components=fx_override,
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
-            reserve_override_brl=reserve_override,comparison_cap_brl=target) if custom else official_simulation_result(official)
+            reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False) if custom else official_simulation_result(official)
         if custom:
             st.markdown("#### Quanto reservar para esta viagem?")
             st.caption("Despesas estimadas sem reserva: "+money_brl(result["expense_excluding_reserve_brl"])+
@@ -1641,10 +1656,10 @@ elif page == "Orçamento":
         st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
         stats=[
             ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
-            ("Margem simulada",money_brl(result["margin"]),"Reserva de emergência já incluída"),
+            ("Margem simulada",money_brl(result["margin"]) if result["margin"] is not None else "Sem meta","Reserva de emergência já incluída"),
             ("Reserva protegida",money_brl(result["reserve_already_in_total"]),
              "Não utilizar para lazer"),
-            ("Uso da meta" if custom else "Uso do teto",f"{result['budget_fraction']*100:.1f}%","Sem preços contratados")
+            ("Uso da meta" if custom else "Uso do teto",(f"{result['budget_fraction']*100:.1f}%" if result["budget_fraction"] is not None else "Sem meta"),"Sem preços contratados")
         ]
         if custom and target is None:
             stats=[stats[0],stats[2]]
@@ -1670,8 +1685,15 @@ elif page == "Orçamento":
                "Simulado (R$)":money_brl(result["new_components"][k]),
                "Variação (R$)":money_brl(result["deltas"][k])} for k in
               ("rent","groceries","dining","transport","excursions")]
+        if custom:
+            extra_rows=[("Passagens e deslocamentos",flight_budget,flight_budget+result["flight_delta"],result["flight_delta"]),
+                        ("Reserva de emergência",scenario["emergency_reserve_brl"],result["reserve_already_in_total"],result["reserve_delta_brl"])]
+            if result["housing_fee_brl"] or result["included_housing_fee_brl"]:
+                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],result["housing_fee_brl"],result["housing_fee_delta_brl"]))
+            rows.extend({"Categoria":label,"Verba original (R$)":money_brl(old),"Simulado (R$)":money_brl(new),"Variação (R$)":money_brl(delta)} for label,old,new,delta in extra_rows)
+            st.caption("Demais rubricas de referência (incluindo Itália e instalação) permanecem inalteradas. A tabela explica as variações em relação à referência selecionada, não à referência oficial de outro cenário.")
         st.dataframe(pd.DataFrame(rows),width="stretch",hide_index=True)
-        st.caption("Moradia, compras e transporte ajustados proporcionalmente aos dias; "
+        st.caption("Moradia herdada é uma provisão proporcional; aluguel manual usa noites ou meses cobrados. Compras e transporte são ajustados pelos dias; "
                    "passeios ajustados proporcionalmente apenas como hipótese; "
                     "bares/restaurantes usam a verba da planilha, salvo hipótese explícita de saídas. "
                    "Despesas não incluídas ou de preço desconhecido continuam fora da simulação. "
