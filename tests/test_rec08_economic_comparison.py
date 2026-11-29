@@ -81,3 +81,24 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
         self.assertFalse(app.exception,str(app.exception))
         self.assertTrue(any("Custo da estadia" in x.value for x in app.markdown))
         self.assertTrue(any("Não calculável" in str(x.value) for x in app.dataframe))
+
+
+
+    def test_explicit_hypotheses_complete_and_partial(self):
+        from rec08_economic_comparison_model import compare_explicit_hypotheses
+        from ux44_finance_comparison_model import CATEGORIES
+        p=self.project(["colmar","belfort"])
+        entries={b:{k:{"amount":100,"basis":"manual_hypothesis"} for k in CATEGORIES}
+                 for b in p["base_ids"]}
+        entries["colmar"]["deposit"]=200
+        result=compare_explicit_hypotheses(p,entries)
+        self.assertTrue(result["all_baskets_complete"])
+        self.assertEqual(result["lowest_hypothetical_bases"],["colmar","belfort"])
+        self.assertEqual(result["cities"]["colmar"]["hypothetical_full_basket_eur"],700)
+        self.assertEqual(result["cities"]["colmar"]["hypothetical_cash_brl"],5670)
+        del entries["belfort"]["outings"]
+        partial=compare_explicit_hypotheses(p,entries)
+        self.assertFalse(partial["all_baskets_complete"])
+        self.assertEqual(partial["lowest_hypothetical_bases"],[])
+        self.assertIsNone(partial["cities"]["belfort"]["hypothetical_full_basket_eur"])
+        self.assertIsNone(partial["budget_margin_brl"])

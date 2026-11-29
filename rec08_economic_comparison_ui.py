@@ -23,6 +23,19 @@ def render_economic_comparison(result,names=None):
                   for row in result["cities"].values()],hide_index=True,width="stretch")
     st.caption("Subtotais com componentes diferentes não são comparáveis. Margem do orçamento não calculável. "
                "Câmbio de referência UX127: R$6,30/€ e R$7,10/CHF, não cotação atual.")
+    # Historical monthly prices are a reference, not a common-window quote.
+    def monthly(row):
+        h=row["housing"]; values=[x["monthly_eur"] for x in h["historical_offers"]]
+        values += [x["short_stay_monthly_reference_eur"] if x["short_stay_monthly_reference_eur"] is not None
+                   else x["monthly_eur_incl_charges"] for x in h["rec06_listings"]]
+        return (f'€{min(values):g}–€{max(values):g}' if len(values)>1 else
+                f'€{values[0]:g}' if values else "Sem anúncio")
+    st.dataframe([{"Base":row["name"],"Anúncios mensais históricos":monthly(row),
+                   "Urbano adulto/mês (ou teto)":row["urban"]["amount_eur"] if row["urban"] else None,
+                   "Jantar para dois (€), referência":row["dining_reference"]["amount_eur_two"] if row["dining_reference"] else None,
+                   "Destinos sem custo interurbano completo":len(row["intercity"]["missing_destination_ids"])}
+                  for row in result["cities"].values()],hide_index=True,width="stretch")
+    st.caption("Referências unitárias de 2026 com condições heterogêneas; não são totais comparáveis.")
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
             st.markdown("**"+row["name"]+"**")
@@ -44,8 +57,13 @@ def render_economic_comparison(result,names=None):
                 st.caption(u.get("notes") or u.get("note") or "")
                 if u["hypothetical_couple_eur"] is not None:
                     st.caption(f'Exemplo condicional: €{_amount(u["hypothetical_couple_eur"])} '
-                               f'por {u["hypothetical_periods"]} meses civis para dois adultos; elegibilidade e validade pendentes.')
+                               f'por {u["hypothetical_periods"]} períodos mensais para dois adultos; '
+                               'elegibilidade, benefício de acompanhante e validade pendentes.')
                 st.markdown("[Tarifa urbana de referência]("+u["source_url"]+")")
+            if row["dining_reference"]:
+                d=row["dining_reference"]
+                st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
+                st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
                        'não preço local nem valor adicional ao orçamento.')
@@ -61,9 +79,19 @@ def render_economic_comparison(result,names=None):
                         st.caption(f'{direction}: {x["currency"]} {x["amount_minor"]/100:g} '
                                    f'por {x["passengers"]} pessoa(s), {x["travel_date"]} · {x["kind"]}; sem confirmação de 2027.')
                         st.markdown("[Fonte tarifária]("+x["source_url"]+")")
+                for direction,k in (("Ida histórica","legacy_outbound"),("Volta histórica","legacy_inbound")):
+                    for x in v[k]:
+                        st.caption(f'{direction}: €{x["fare_from_eur_person_oneway"]:g} por pessoa, '
+                                   f'{x["evidence_date"]} · {x["fare_conditions"]}; não somado.')
+                        st.markdown("[Fonte histórica]("+x["source_url"]+")")
                 for x in v["roundtrip_observations"]:
                     st.caption(f'Oferta documental do casal: {x["currency"]} {x["total_minor"]/100:g}; condições e elegibilidade pendentes.')
                     st.markdown("[Fonte da oferta]("+x["source_url"]+")")
+        if result["regional_products"]:
+            st.markdown("**Produtos regionais pesquisados (sem aplicação automática)**")
+            for x in result["regional_products"]:
+                st.caption(x["name"]+" · "+x["validity"]+" · "+x["geography"]+".")
+                st.markdown("[Condições]("+x["source_url"]+")")
         for p in result["pairs"]:
             if p["shared_components"]:
                 a,c=p["base_ids"]
@@ -78,6 +106,7 @@ def render_from_comparison(projection,research,plan):
     local={b:[d for d in ids if projection["cells"][b,d]["category"]=="local"] for b in projection["base_ids"]}
     result=project_economics(projection["base_ids"],ids,research=research,plan=plan,local_by_base=local)
     render_economic_comparison(result,{d["id"]:d["name"] for d in projection["destinations"]})
+    render_manual_basket(result)
 
 def render_from_simulation(plan,scope,base):
     from base_research_expanded_model import load_research
@@ -98,3 +127,55 @@ def render_from_simulation(plan,scope,base):
     local={base:[d for d in scope["destination_ids"] if cells[base,d]["category"]=="local"]}
     result=project_economics([base],scope["destination_ids"],research=research,plan=plan,local_by_base=local)
     render_economic_comparison(result,{d["id"]:d["name"] for d in discovery["destinations"]})
+
+
+
+def render_manual_basket(projection):
+    """Optional use of the existing UX44 input vocabulary, no second authority."""
+    from hashlib import sha256
+    import json
+    from ux44_finance_comparison_model import CATEGORIES,LABELS
+    from rec08_economic_comparison_model import compare_explicit_hypotheses
+    # Bind inputs to the actual date/basket and plan identity, not a city alone.
+    scope={"basket":projection["basket"],"bases":sorted(projection["base_ids"]),
+           "plan_id":st.session_state.get("advisor_plan",{}).get("plan_id"),
+           "identity":st.session_state.get("rec03a_identity")}
+    key="rec08_"+sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()[:16]
+    with st.expander("Simular valores próprios para a mesma estadia (opcional)",expanded=False):
+        enabled=st.checkbox("Usar hipóteses próprias de custos do casal",key=key+"_enabled")
+        if not enabled:
+            return
+        st.caption("Informe o valor total de cada rubrica para o mesmo período e conjunto de visitas, "
+                   "incluindo todas as despesas de passeios e última milha, sem duplicar transporte urbano. "
+                   "Vazio é desconhecido. Zero é uma hipótese explícita. Não são cotações.")
+        entries={}
+        for base in projection["base_ids"]:
+            st.markdown("**"+projection["cities"][base]["name"]+"**")
+            entries[base]={}
+            for k in CATEGORIES:
+                value=st.text_input(LABELS[k]+" (€ total do casal)",key=key+"_"+base+"_"+k,
+                                    placeholder="Desconhecido")
+                if value.strip():
+                    entries[base][k]={"amount":value.strip(),"basis":"manual_hypothesis"}
+            deposit=st.text_input("Caução (€; fora do custo)",key=key+"_"+base+"_deposit",placeholder="Desconhecido")
+            if deposit.strip():
+                entries[base]["deposit"]=deposit.strip()
+        try:
+            out=compare_explicit_hypotheses(projection,entries)
+        except (ValueError,TypeError,AttributeError):
+            st.warning("Revise os valores monetários; use números não negativos.")
+            return
+        st.dataframe([{"Base":projection["cities"][base]["name"],
+                       "Subtotal hipotético (€)":row["known_subtotal_eur"],
+                       "Cesta integral hipotética (€)":row["hypothetical_full_basket_eur"],
+                       "Desembolso com caução (R$)":row["hypothetical_cash_brl"],
+                       "Rubricas pendentes":len(row["missing_categories"])}
+                      for base,row in out["cities"].items()],hide_index=True,width="stretch")
+        if out["lowest_hypothetical_bases"]:
+            st.caption("Menor custo nesta cesta hipotética completa: "+", ".join(
+                projection["cities"][b]["name"] for b in out["lowest_hypothetical_bases"])+
+                ". Não é cotação, recomendação geral ou margem oficial.")
+        elif out["shared_categories"]:
+            st.caption("Compare apenas as rubricas preenchidas em todas as cidades; não há vencedor global.")
+        st.caption("A cesta não inclui voos, Itália ou reserva; não se soma ao orçamento oficial. "
+                   "A simulação oficial continua no fluxo REC04.")
