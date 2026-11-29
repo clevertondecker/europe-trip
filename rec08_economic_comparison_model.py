@@ -397,9 +397,9 @@ def planning_entries(projection, choices, common_grocery=None):
                   **deepcopy(choices.get(base,{}))} for base in projection["base_ids"]}
 
 
-def economic_context(projection, plan_id, identity):
+def economic_context(projection, plan_id, identity, scope=None):
     """Same research context across comparison and simulation, not selection."""
     from hashlib import sha256
     import json
     return sha256(json.dumps({"basket":projection["basket"],"plan_id":plan_id,
-                             "identity":identity},sort_keys=True).encode()).hexdigest()[:20]
+                             "identity":identity,"scope":scope},sort_keys=True).encode()).hexdigest()[:20]

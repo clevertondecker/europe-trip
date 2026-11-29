@@ -187,3 +187,74 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
         self.assertEqual(out["cities"]["belfort"]["known_subtotal_eur"],1155)
         self.assertEqual(out["cities"]["belfort"]["input_provenance"]["groceries"]["basis"],"planning_estimate")
         self.assertEqual(out["shared_subtotals_eur"],{"colmar":0,"belfort":1155})
+
+
+    def test_actual_comparison_and_simulation_render_parity_and_context(self):
+        from streamlit.testing.v1 import AppTest
+        script="""
+import streamlit as st
+from trip_plan_model import new_plan
+from trip01_supplemental_discovery import build_exploration_discovery
+from base_research_expanded_model import load_research
+from ux502_destination_interests_model import empty_interests,set_interest
+from comparison_destinations_model import from_state
+from recommendation_scope_model import confirm_scope
+from rec03a_session import reconcile_session_scope
+from rec06_base_research_model import load_rec06
+from ux87_inline_base_comparison_ui import project_inline_comparison
+from rec08_economic_comparison_ui import render_from_comparison,render_from_simulation
+discovery=build_exploration_discovery()
+research=load_research(include_candidates=True)
+s=st.session_state
+if "advisor_plan" not in s:
+    s["advisor_plan"]=new_plan()
+    s["rec03a_identity"]="test"
+    s["ux502_interests"]=empty_interests()
+    for d in ("paris","colmar","basel"):
+        s["ux502_interests"]=set_interest(s["ux502_interests"],d,"interested",discovery)
+    s["rec03a_scope"]=confirm_scope(from_state(s,discovery),["paris","colmar","basel"],discovery)
+    s["rec03a_handoff_base_selection"]=["colmar","mulhouse"]
+    s["rec03a_draft"]=["paris","colmar","basel"]
+    s["ux36_cloud_dirty"]=False
+view=st.radio("Teste de navegação",["Comparação","Simulações"],key="test_view")
+scope=s["rec03a_scope"]
+if view=="Comparação":
+    projection=project_inline_comparison(from_state(s,discovery),scope,
+          ["colmar","mulhouse"],discovery=discovery,research=research,rec06_overlay=load_rec06())
+    render_from_comparison(projection,research,s["advisor_plan"])
+else:
+    render_from_simulation(s["advisor_plan"],scope,"colmar")
+"""
+        app=AppTest.from_string(script,default_timeout=90).run()
+        self.assertFalse(app.exception,str(app.exception))
+        keys=("advisor_plan","ux502_interests","rec03a_scope","rec03a_handoff_base_selection",
+              "rec03a_draft","ux36_cloud_dirty")
+        before={k:deepcopy(app.session_state[k]) for k in keys}
+        def table(a,column):
+            return next(x.value for x in a.dataframe if column in x.value.columns)
+        original=table(app,"Custo completo")
+        enable=next(x for x in app.checkbox if x.label=="Comparar estimativas próprias")
+        enable.check().run()
+        self.assertFalse(app.exception,str(app.exception))
+        next(x for x in app.button if x.label=="Adotar referência comum de supermercado").click().run()
+        self.assertFalse(app.exception,str(app.exception))
+        ref=next(x for x in app.selectbox if x.label=="Referência de imóvel (não é cotação)")
+        ref.select(0).run()
+        self.assertFalse(app.exception,str(app.exception))
+        next(x for x in app.button if x.label=="Adotar esta estimativa de moradia").click().run()
+        self.assertFalse(app.exception,str(app.exception))
+        subtotal=table(app,"Subtotal de hipóteses (€)")
+        expected=subtotal.loc[subtotal["Base"]=="Colmar","Subtotal de hipóteses (€)"].iloc[0]
+        self.assertGreater(expected,0)
+        app.radio(key="test_view").set_value("Simulações").run()
+        self.assertFalse(app.exception,str(app.exception))
+        simulated=table(app,"Custo completo")
+        self.assertEqual(simulated.iloc[0].to_dict(),original.loc[original["Base"]=="Colmar"].iloc[0].to_dict())
+        self.assertEqual(table(app,"Subtotal de hipóteses (€)").iloc[0]["Subtotal de hipóteses (€)"],expected)
+        for k,v in before.items():
+            self.assertEqual(app.session_state[k],v)
+        # Returning to an edited research scope must invalidate the old
+        # hypotheses even if a later scope includes the same city.
+        from rec03a_session import sync_identity
+        sync_identity(app.session_state,"other")
+        self.assertNotIn("rec08_hypotheses",app.session_state)

@@ -169,7 +169,7 @@ def render_from_simulation(plan,scope,base):
 def _context(projection):
     from rec08_economic_comparison_model import economic_context
     key=economic_context(projection,st.session_state.get("advisor_plan",{}).get("plan_id"),
-                         st.session_state.get("rec03a_identity"))
+                         st.session_state.get("rec03a_identity"),st.session_state.get("rec03a_scope"))
     state=st.session_state
     # One ephemeral context; changing scope, dates, account or plan invalidates
     # earlier assumptions. No persistent document, no TripPlan write.
@@ -227,13 +227,20 @@ def _render_hypothesis_summary(projection):
     if out["shared_categories"]:
         st.caption("Diferenças apenas nas mesmas rubricas: "+", ".join(
             LABELS[x["category"]] for x in out["shared_categories"])+".")
-        st.dataframe([{"Base":projection["cities"][b]["name"],"Subtotal equivalente (€)":v}
+        reference=projection["base_ids"][0]
+        reference_total=out["shared_subtotals_eur"][reference]
+        st.dataframe([{"Base":projection["cities"][b]["name"],"Subtotal equivalente (€)":v,
+                       "Diferença vs "+projection["cities"][reference]["name"]+" (€)":round(v-reference_total,2)}
                       for b,v in out["shared_subtotals_eur"].items()],hide_index=True,width="stretch")
     if out["lowest_hypothetical_bases"]:
         st.caption("Menor custo nesta cesta hipotética completa: "+", ".join(
             projection["cities"][b]["name"] for b in out["lowest_hypothetical_bases"])+
             ". Não é cotação, recomendação geral ou margem oficial.")
     st.caption("A cesta não inclui voos, Itália ou reserva; não se soma ao orçamento oficial.")
+    for base,row in out["cities"].items():
+        estimated=[LABELS[k] for k,v in row["input_provenance"].items() if v["basis"]=="planning_estimate"]
+        if estimated:
+            st.caption(projection["cities"][base]["name"]+": estimativas adotadas — "+", ".join(estimated)+".")
 
 
 def render_manual_basket(projection, *, read_only=False):
@@ -301,9 +308,17 @@ def render_manual_basket(projection, *, read_only=False):
                 args=(base,"urban_transport",urban["hypothetical_couple_eur"],urban["source_url"],
                       "Dois passes por período, elegibilidade e 2027 não confirmados.",key))
         if row["dining_reference"]:
-            st.caption(f'Restaurante: €{row["dining_reference"]["amount_eur_two"]:g} por jantar do casal; '
-                       'informe seu consumo total, sem frequência presumida.')
+            dining=row["dining_reference"]
+            st.caption(f'Restaurante: €{dining["amount_eur_two"]:g} por jantar do casal.')
+            count=st.number_input("Jantares do casal no período (hipótese comum)",min_value=0,max_value=300,
+                                  step=1,key=key+"_dining_count")
+            st.button("Adotar hipótese de restaurantes",key=key+"_"+base+"_adopt_dining",on_click=_adopt,
+                      args=(base,"dining",round(count*dining["amount_eur_two"],2),dining["source_url"],
+                            f"{count} jantares de referência para dois, sem preço de 2027.",key))
         st.caption(f'{len(row["intercity"]["missing_destination_ids"])} destinos ainda sem custo interurbano integral.')
+        if row["intercity"]["documented_subtotal_range_brl"] is not None:
+            st.caption("Subtotal interurbano documental parcial: "+_range(row["intercity"]["documented_subtotal_range_brl"])+
+                       "; não inclui última milha ou pernoites.")
         saved=state.get("rec08_hypotheses",{}).get(base,{})
         # Grocery is common unless this city's explicit override is requested.
         override=st.checkbox("Supermercado diferente nesta cidade",key=key+"_"+base+"_override",

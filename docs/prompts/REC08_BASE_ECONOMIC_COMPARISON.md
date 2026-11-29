@@ -47,3 +47,7 @@ Cotações DATA26B compatíveis com datas explícitas, casal, ida/volta, estaç�
 ### UX e contexto
 
 A interface usa uma única cidade em edição, supermercado comum opcional, referências específicas de imóveis sem mínimo automático e adoção explícita do pró-rata de 30 noites ou de passes. Proveniência permanece junto da hipótese, que passa pela calculadora UX44. Mesma chave de contexto para Minha comparação e leitura nas Simulações (identidade/plano/janela/escopo, não seleção de bases), sem alterar TripPlan. Comparações de moradia documental só incluem imóveis com internet, espaço de trabalho e cozinha declarados verificados; demais amostras não são equivalentes. A ausência de preços documentais integrais continua explícita.
+
+### Paridade e isolamento
+
+AppTest usa as projeções UX87/REC06 reais e os dois renderizadores REC08, adota supermercado e imóvel, verifica a mesma linha documental e subtotal de hipóteses na simulação, preserva CHOICE/SCOPE/DRAFT/plano/wishlist/dirty flag e testa limpeza por identidade. A jornada real REC04 também exige o painel econômico sem fallback. Chaves REC08 são limpas pelo lifecycle de escopo e identidade existente, e o hash inclui a confirmação do escopo. A comparação mostra diferença monetária contra a primeira base selecionada somente no subconjunto de rubricas compartilhado (não ranking).
