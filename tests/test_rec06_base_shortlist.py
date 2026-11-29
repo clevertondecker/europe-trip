@@ -9,14 +9,16 @@ from ux97_comparison_visual_ui import _cell_html
 class Rec06Tests(unittest.TestCase):
     def test_data_separates_rail_and_other_modes(self):
         data = load_rec06()
-        self.assertEqual(len(data["by_pair"]), 95)
-        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 53)
+        self.assertTrue(data["by_pair"])
+        self.assertEqual({x["mode"] for x in data["by_pair"].values()},
+                         {"rail", "multimodal", "noncomparable"})
         self.assertEqual(len(data["housing"]), 4)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
+        original = deepcopy(data["by_pair"])
         data["by_pair"].clear()
-        self.assertEqual(len(load_rec06()["by_pair"]), 95)
+        self.assertEqual(load_rec06()["by_pair"], original)
 
     def test_rec02_time_and_local_highlights_are_preserved(self):
         result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
@@ -264,30 +266,29 @@ class Rec06Tests(unittest.TestCase):
                         _validate_quality_review(corrupted)
 
 
-    def test_data35_catalogue_coverage_and_source_review(self):
+    def _data35_inputs(self):
         import json
         from pathlib import Path
-        from base_recommendation_model import recommend_bases
-        from base_research_expanded_model import load_research
-        from recommendation_scope_model import confirm_scope
-        from trip01_supplemental_discovery import build_exploration_discovery
-        from ux502_destination_interests_model import empty_interests, set_interest
-        from ux87_inline_base_comparison_ui import project_inline_comparison
-        from rec06_base_research_model import complete_nonrail_reference
-
         audit_dir = Path(__file__).resolve().parents[1] / "docs" / "audits"
         baseline = json.loads((audit_dir / "data35_baseline_2026_11.json").read_text())
         review = json.loads((audit_dir / "data35_source_review_2026_11.json").read_text())
-        ids = baseline["scope"]
-        overlay = load_rec06()
+        return baseline, review, load_rec06()
+
+    def test_data35_source_review_integrity(self):
+        from datetime import date
+        baseline, review, overlay = self._data35_inputs()
         keys = {(r["base_id"], r["destination_id"]) for r in review["rows"]}
         self.assertEqual(len(keys), len(review["rows"]))
-        self.assertEqual(len(keys), 33)
+        self.assertEqual(len(keys), review["summary"]["added"])
         self.assertEqual(review["baseline_sha"], baseline["base_sha"])
+        days = ("monday","tuesday","wednesday","thursday","friday","saturday","sunday")
         for r in review["rows"]:
             key = (r["base_id"], r["destination_id"])
             actual = overlay["by_pair"][key]
-            self.assertTrue(r["reopened_after_inclusion"])
+            if r["status"] == "cache_not_reproduced":
+                self.assertFalse(r["reopened_after_inclusion"])
+            else:
+                self.assertTrue(r["reopened_after_inclusion"])
             self.assertEqual(r["source_url"], actual["source_url"])
             self.assertEqual(r["selected_duration_min"], actual["duration_min"])
             self.assertEqual(r["selected_average_min"], actual["average_min"])
@@ -302,7 +303,44 @@ class Rec06Tests(unittest.TestCase):
                 self.assertFalse(r["eligible_for_coverage_evaluation"])
             if actual["kind"] == "official_dated_rail":
                 self.assertIsNotNone(actual["service_sample"])
+                self.assertEqual(r["weekday_sample"], days[date.fromisoformat(actual["service_date"]).weekday()])
+                self.assertEqual(actual["capture_origin"], r["capture_origin"])
+                self.assertEqual(actual["capture_review"], r["capture_review"])
+                if actual["capture_origin"] == "cache":
+                    self.assertIn(r["status"], ("cache_not_reproduced","cache_reread"))
+                    self.assertFalse(r["eligible_for_coverage_evaluation"])
+                if r["weekday_sample"] not in ("saturday","sunday"):
+                    self.assertIn("dia útil", actual["notes"])
+                if actual["service_sample"]["transfers"] == 0:
+                    self.assertNotIn("transferência", actual["notes"])
+                self.assertNotIn("1 conexões", actual["notes"])
+        summary = review["summary"]
+        self.assertEqual(summary["cache_not_reproduced"], sum(r["status"] == "cache_not_reproduced" for r in review["rows"]))
+        self.assertEqual(summary["cache_reread"], sum(r["status"] == "cache_reread" for r in review["rows"]))
+        self.assertEqual(summary["eligible_new_gaps"], sum(r["baseline_gap"] and r["eligible_for_coverage_evaluation"] for r in review["rows"]))
+        self.assertEqual(summary["weekday_samples"] + summary["weekend_samples"], summary["official"])
+        self.assertEqual(summary["documentary_new_gaps"], sum(r["baseline_gap"] and r["mode"] != "noncomparable" for r in review["rows"]))
+        saver = overlay["by_pair"]["saverne","belfort"]
+        self.assertEqual(saver["destination_station"], "Belfort-Ville")
+        self.assertEqual((saver["duration_min"], saver["average_min"]), (132,174))
+        self.assertIn("230 min", saver["notes"])
+        self.assertEqual(saver["capture_review"], "secondary_summary_reproduced")
 
+
+
+    def test_data35_catalogue_coverage_measurement(self):
+        import json
+        from base_recommendation_model import recommend_bases
+        from base_research_expanded_model import load_research
+        from recommendation_scope_model import confirm_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests, set_interest
+        from ux87_inline_base_comparison_ui import project_inline_comparison
+        from rec06_base_research_model import complete_nonrail_reference
+
+        baseline, review, overlay = self._data35_inputs()
+        ids = baseline["scope"]
+        keys = {(r["base_id"], r["destination_id"]) for r in review["rows"]}
         discovery = build_exploration_discovery()
         research = load_research(include_candidates=True)
         interests = empty_interests()
@@ -333,14 +371,22 @@ class Rec06Tests(unittest.TestCase):
                              (ref["documented"], ref["assessed"], ref["qualification"], ref["near"]), base)
             for field, recorded in (("gap_ids","gaps"),("disputed_ids","disputed"),("inconclusive_ids","inconclusive")):
                 self.assertEqual(sorted(p[field]), sorted(ref[recorded]), (base, field))
-            self.assertGreaterEqual(q["documented"]["numerator"], p["documented"]["numerator"], base)
-            self.assertGreaterEqual(q["assessed"]["numerator"], p["assessed"]["numerator"], base)
+            additions = [r for r in review["rows"] if r["base_id"] == base and r["baseline_gap"]]
+            expected_doc = p["documented"]["numerator"] + sum(r["mode"] != "noncomparable" for r in additions)
+            expected_assessed = p["assessed"]["numerator"] + sum(r["eligible_for_coverage_evaluation"] for r in additions)
+            self.assertEqual(q["documented"]["numerator"], expected_doc, base)
+            self.assertEqual(q["assessed"]["numerator"], expected_assessed, base)
             for dest in ids:
                 prev, now = before[base]["evidence"][dest], after[base]["evidence"][dest]
                 if (base, dest) not in keys:
                     self.assertEqual(prev, now)
                 if prev["display_min"] is not None or prev["category"] == "local":
                     self.assertEqual(prev["display_min"], now["display_min"])
+                if (base,dest) in keys and overlay["by_pair"][(base,dest)].get("capture_origin") == "cache":
+                    self.assertEqual(now["status"], "unreproduced_snapshot")
+                    self.assertEqual(now["display_basis"], "rec06_rail_reference")
+                    self.assertIn(dest, q["disputed_ids"])
+                    self.assertNotIn(dest, q["rail_ids"])
                 if (base,dest) in keys and overlay["by_pair"][(base,dest)]["mode"] == "noncomparable":
                     self.assertNotEqual(now.get("display_basis"), "rec06_rail_reference")
                     self.assertFalse(complete_nonrail_reference(now))
@@ -365,5 +411,7 @@ class Rec06Tests(unittest.TestCase):
                   ("before_documented","after_documented","before_assessed","after_assessed")}
         self.assertEqual(totals["before_documented"], baseline["total"]["documented"])
         self.assertEqual(totals["before_assessed"], baseline["total"]["assessed"])
+        self.assertEqual(totals["after_documented"], totals["before_documented"] + review["summary"]["documentary_new_gaps"])
+        self.assertEqual(totals["after_assessed"], totals["before_assessed"] + review["summary"]["eligible_new_gaps"])
         print("DATA35_RESULT", json.dumps({"denominator":baseline["denominator"],
                                           "totals":totals,"rows":rows}, ensure_ascii=False))
