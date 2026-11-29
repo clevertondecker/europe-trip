@@ -9,8 +9,7 @@ from __future__ import annotations
 import streamlit as st
 from html import escape
 from ux501_destination_photo_service import lookup_destination_photos, curated_destination_photo
-from destination_photo_assets import (local_destination_photo, preferred_destination_photo,
-                                      display_photo_url)
+from destination_photo_assets import preferred_destination_photo, display_photo_url
 
 from ux501_destination_discovery_model import (
     build_destination_discovery, filter_destinations,
@@ -45,6 +44,26 @@ def _cached_visible_photos(identity: tuple[tuple[str, str], ...]) -> dict:
             _visible_photo_cache[i, n] = (result, float("inf") if result else monotonic() + NEGATIVE_TTL)
     return {i: _visible_photo_cache[i, n][0] for i, n in identity
             if _visible_photo_cache[i, n][0] is not None}
+
+
+def resolve_destination_photos(destinations: list[dict]) -> dict:
+    """Reuse the same local, editorial and cached online media on both views."""
+    photos = {}
+    missing = []
+    for item in destinations:
+        destination_id = item["id"]
+        # The preferred resolver already checks local bytes before editorial
+        # and curated sources. Do not query Wikimedia for covered destinations.
+        photo = preferred_destination_photo(
+            item, curated_destination_photo(destination_id))
+        if photo:
+            photos[destination_id] = photo
+        elif item.get("research_status") != "supplemental_attractions_documented":
+            missing.append((destination_id, item["name"]))
+    # A wishlist can exceed the API's per-request title limit.
+    for offset in range(0, len(missing), 25):
+        photos.update(_cached_visible_photos(tuple(missing[offset:offset + 25])))
+    return photos
 
 
 def _render_destination_media(destination: dict, photo: dict | None) -> None:
@@ -268,24 +287,14 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
         _render_pagination(page, pages)
         subset = matches[(page-1)*page_size:page*page_size]
     plan = active_plan()
-    # Bundled images require no HTTP request. Query Wikimedia only when
-    # neither editorial nor local files cover a destination on this page.
-    local_photos = {item["id"]: local_destination_photo(item["id"])
-                    for item in subset if not item.get("photo")}
-    missing_on_page = tuple((item["id"],item["name"]) for item in subset
-                            if not item.get("photo") and
-                            not local_photos.get(item["id"]) and
-                            not curated_destination_photo(item["id"]) and
-                            item.get("research_status") != "supplemental_attractions_documented")
-    fallback_photos = (_cached_visible_photos(missing_on_page)
-                       if missing_on_page else {})
+    photos = resolve_destination_photos(subset)
     for row_index, row_items in enumerate(_destination_rows(subset)):
         with st.container(key=f"ux53_row_destinations_{row_index * 3}"):
             # Avoid empty bordered cards for searches returning 1 or 2 places.
             columns = st.columns(len(row_items), border=True)
             for column, item in zip(columns, row_items):
                 with column:
-                    photo = preferred_destination_photo(item, curated_destination_photo(item["id"]) or fallback_photos.get(item["id"]))
+                    photo = photos.get(item["id"])
                     _render_destination_media(item,photo)
                     st.markdown("**"+item["name"]+"** · "+item["country"])
                     # A short, sourced reason to explore: only catalogued
