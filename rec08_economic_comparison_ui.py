@@ -218,12 +218,17 @@ def _reset_housing(row,state,base,key):
         state[key+"_"+base+"_"+k]=""
 
 
-def clear_market_adoptions(state):
+def clear_market_adoptions(state,*,observation_ids=None):
+    """Invalidate all on recut/context, or only changed/removed observations."""
     saved=dict(state.get("rec08_hypotheses",{}))
     context=state.get("rec08_hypotheses_context")
     changed=False
     for base,old in saved.items():
         if _market_origin(old):
+            origin=(old.get("housing") or {}).get("housing_origin") or {}
+            ident=origin.get("observation_id")
+            if observation_ids is not None and ident and ident not in observation_ids:
+                continue
             row=dict(old)
             for field in HOUSING_FIELDS:
                 row.pop(field,None)
