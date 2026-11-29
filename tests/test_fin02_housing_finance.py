@@ -99,7 +99,12 @@ class Fin02Tests(unittest.TestCase):
         self.assertEqual(h["rent_brl"],5800)
         self.assertFalse(h["complete_expense"])
         self.assertIsNone(h["housing_resources_brl"])
-        self.assertFalse(next(x for x in rows if x["unit"]=="month")["applicable"])
+        monthly=next(x for x in rows if x["unit"]=="month")
+        self.assertTrue(monthly["applicable"])
+        self.assertEqual(monthly["quantity"],2)
+        self.assertEqual(housing_finance_hypothesis(monthly,WINDOW,eur_fx=6,chf_fx=7)["rent_brl"],200)
+        with self.assertRaises(ValueError):
+            housing_finance_hypothesis(monthly,WINDOW,eur_fx=6,chf_fx=7,charged_months=1)
 
     def test_historical_month_requires_hypothesis_and_respects_minimum(self):
         rows=[x for x in self.rows() if x["kind"]=="historical_rec06"]
@@ -110,6 +115,82 @@ class Fin02Tests(unittest.TestCase):
         self.assertFalse(h["complete_expense"])
         short={"checkin":"2027-09-25","checkout":"2027-10-02","nights":7,"travelers":2}
         self.assertTrue(all(not x["applicable"] for x in self.rows(window=short) if x["kind"]=="historical_rec06"))
+
+    def test_supplement_unknown_costs_and_cap_fee_reconciliation(self):
+        from housing_finance_model import missing_supplement_fields,housing_reconciliation_limit
+        rows=self.rows()
+        row=next(x for x in rows if x["kind"]=="historical_rec06" and x["name"]=="Alsace Chic")
+        self.assertNotIn("cleaning_fee",missing_supplement_fields(row))
+        self.assertNotIn("refundable_deposit",missing_supplement_fields(row))
+        self.assertIn("utilities_total",missing_supplement_fields(row))
+        h=housing_finance_hypothesis(row,WINDOW,eur_fx=6,chf_fx=7,charged_months=2,
+                                     supplements={"utilities_total":100,"service_fee":30})
+        self.assertEqual(h["rent_brl"],14160)
+        self.assertEqual(h["fees_brl"],1680)
+        self.assertEqual(h["utilities_brl"],600)
+        self.assertEqual(housing_reconciliation_limit(h,2000),1080)
+        self.assertEqual(h["deposit_brl"],11400)
+        with self.assertRaises(ValueError):
+            housing_finance_hypothesis(row,WINDOW,eur_fx=6,chf_fx=7,supplements={"cleaning_fee":50})
+
+    def test_rec08_and_fin02_use_same_monthly_rate_and_listing_identity(self):
+        from rec08_economic_comparison_model import project_economics,planning_references,housing_window
+        from housing_finance_model import listing_key
+        from trip_plan_model import new_plan
+        plan=new_plan()
+        window=housing_window(plan)
+        result=project_economics(["colmar"],["paris"],research=self.research,plan=plan)
+        refs=planning_references(result["cities"]["colmar"],result["basket"])
+        rec08=next(x for x in refs if x["name"]=="Alsace Chic")
+        fin02=next(x for x in self.rows(window=window) if x["id"]==rec08["finance_id"])
+        h=housing_finance_hypothesis(fin02,window,eur_fx=1,chf_fx=1)
+        self.assertEqual(h["rent_brl"],rec08["amount_eur"])
+        self.assertEqual(listing_key("https://www.morningcroissant.fr/appartement/alsace-chic-45779"),
+                         listing_key("https://www.morningcroissant.com/apts/alsace-chic-colmar-45779?tracking=x"))
+        self.assertTrue(any(x["requires_confirmation"] for x in self.rows() if x["kind"]=="historical_expanded"))
+
+    def test_comparison_handoff_requires_current_context(self):
+        from housing_finance_model import comparison_housing_reference
+        origin={"finance_context":[PID,"owner:test"],"finance_scope":{"scope":"a"},
+                "finance_window":[WINDOW["checkin"],WINDOW["checkout"]],
+                "finance_id":"historical_rec06:example","source_url":"https://example.org/1",
+                "reference_amount_eur":2000,"kind":"historical"}
+        saved={"housing":{"amount":2000,"housing_origin":origin}}
+        args=dict(plan_id=PID,identity="owner:test",scope={"scope":"a"})
+        self.assertEqual(comparison_housing_reference(saved,WINDOW,**args)["id"],origin["finance_id"])
+        self.assertIsNone(comparison_housing_reference(saved,WINDOW,**{**args,"identity":"owner:other"}))
+        self.assertIsNone(comparison_housing_reference(saved,WINDOW,**{**args,"scope":None}))
+        self.assertIsNone(comparison_housing_reference(saved,{**WINDOW,"checkout":"2027-11-23"},**args))
+        origin.update(kind="market",window=["2026-09-25","2026-11-22"])
+        self.assertIsNone(comparison_housing_reference(saved,WINDOW,**args))
+
+    def test_ui_adopt_historical_and_add_only_unknown_components(self):
+        from streamlit.testing.v1 import AppTest
+        script="""from housing_finance_ui import render_housing_evidence
+import streamlit as st
+plan={"plan_id":"trip-fixture-fin02"}
+window={"checkin":"2027-09-25","checkout":"2027-11-22","nights":58,"travelers":2}
+result=render_housing_evidence(plan,"nancy",window,6.0,7.0,1000.)
+st.session_state["fin02_test_result"]=result
+"""
+        app=AppTest.from_string(script,default_timeout=60).run()
+        def widget(items,label):
+            return next(x for x in items if x.label.startswith(label))
+        widget(app.checkbox,"Consultar evidências").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        selector=widget(app.selectbox,"Referência para a cidade")
+        selector.set_value("historical_rec06:morningcroissant:41263").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        widget(app.checkbox,"Informar utilidades").check().run()
+        widget(app.number_input,"Utilidades (contas e internet) adicional").set_value(100.).run()
+        widget(app.checkbox,"Usar esta hipótese").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        result=app.session_state["fin02_test_result"]
+        self.assertEqual(result["utilities_brl"],600)
+        self.assertEqual(result["deposit_brl"],8310)
+        self.assertFalse(result["complete_expense"])
+        widget(app.selectbox,"Referência para a cidade").set_value(None).run()
+        self.assertIsNone(app.session_state["fin02_test_result"])
 
 if __name__=="__main__":
     unittest.main()
