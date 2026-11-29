@@ -176,12 +176,19 @@ def comparable_quotes(a:dict,b:dict)->bool:
     if not all(a[k]==b[k] for k in keys):
         return False
     if a["category"]=="housing":
-        return bool(a["city_id"] and b["city_id"] and a["start_date"] and a["end_date"])
+        try:
+            housing_quote_amount(a)
+            housing_quote_amount(b)
+        except ValueError:
+            return False
+        return True
     return a["city_id"]==b["city_id"]
 
 
 def quote_difference(a:dict,b:dict)->Decimal|None:
     if not comparable_quotes(a,b):return None
+    if a["category"]=="housing":
+        return (housing_quote_amount(b)-housing_quote_amount(a)).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
     return (_money(b["amount"])-_money(a["amount"]))*a["quantity"]
 
 
