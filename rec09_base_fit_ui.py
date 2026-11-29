@@ -11,7 +11,7 @@ def _pair_text(pair,names,destinations):
         return "Sem trajetos em comum suficientes para "+names[a]+" e "+names[b]+"."
     relation={"win":"menor","loss":"maior","tie":"igual"}[p["outcome"]]
     return (f'{names[a]}: mínimo ponderado {relation} que {names[b]} em '
-            f'{len(p["destination_ids"])} trajetos de ida; '
+            f'{len(p["destination_ids"])} trajetos de ida; diferença de {abs(p["difference_min"]):.1f} min na média ponderada; '
             f'{p["wins"]} menores, {p["ties"]} iguais, {p["losses"]} maiores. '
             + ("Grupo completo equivalente." if p["kind"]=="complete" else "Somente recorte parcial."))
 
@@ -29,7 +29,7 @@ def render_base_fit(decision,destinations):
         logistics=f"{close} até 1h · {local} local(is)"
         if v["examples"]:
             p=v["examples"][0]
-            logistics+=f' · {p["wins"]} menores/{p["ties"]} iguais/{p["losses"]} maiores vs {names[p["peer_id"]]}'
+            logistics+=" · "+_pair_text({"base_ids":[b,p["peer_id"]],"logistics":p},names,destinations)
         if e["hypothetical_full_basket_eur"] is not None:
             economy=eur(e["hypothetical_full_basket_eur"], missing="Não calculável")+" · cesta hipotética"
         elif e["hypothetical_subtotal_eur"] is not None:
@@ -57,15 +57,28 @@ def render_base_fit(decision,destinations):
             "Custo integral e trabalho remoto pendentes" if e["missing_components"] else "Retorno e trabalho remoto pendentes")
         rows.append({"Base":row["name"],"Logística":logistics,"Economia":economy,
                      "Estadia":living,"Limitação":limit})
-    st.dataframe(rows,hide_index=True,width="stretch")
+    for base,item in zip(decision["cities"],rows):
+        st.markdown("**"+item["Base"]+"**")
+        st.write("Logística: "+item["Logística"])
+        st.write("Economia: "+item["Economia"])
+        st.write("Estadia: "+item["Estadia"])
+        context=decision["cities"][base]["stay"].get("local_context",{})
+        if context.get("attractions"):
+            st.caption("Vida local: "+", ".join(x["name"] for x in context["attractions"][:3]))
+        if context.get("mobility"):
+            m=context["mobility"][0]
+            st.caption(m["label"]+" — "+m["detail"])
+        st.caption("Confirmar: "+item["Limitação"])
+    if decision.get("partial_conclusion_available"):
+        st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
     for pair in decision["pairs"]:
         if pair["tradeoff"]:
             a,b=pair["base_ids"]
             faster=a if pair["logistics"]["outcome"]=="win" else b
             cheaper=b if faster==a else a
             basis="cesta hipotética completa" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
-            st.caption(f'{names[faster]} tem menor mínimo ponderado no recorte; '
-                       f'{names[cheaper]} tem menor custo na {basis}. Não é vantagem global.')
+            st.caption(f'{names[faster]} tem mínimo ponderado {abs(pair["logistics"]["difference_min"]):.1f} min menor em {len(pair["logistics"]["destination_ids"])} trajetos de ida; '
+                       f'{names[cheaper]} tem menor custo na {basis}. ' + (eur(abs(pair["hypothetical_difference_eur"]), missing="Não calculável")+" de diferença. " if pair["hypothetical_difference_eur"] is not None else "")+"Não é vantagem global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "
             "Compare as diferenças e confirme as condições do imóvel e das viagens.")
     with st.expander("Detalhes da decisão e próximas pesquisas",expanded=False):
