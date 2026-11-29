@@ -435,13 +435,13 @@ def planning_references(row,basket):
                         "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
                         "cleaning_eur":None,"deposit_eur":None,
                         "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
-    from housing_assisted_model import stable_id
+    from housing_assisted_model import stable_id, market_amount_brl
     for x in row["housing"].get("assisted_market",{}).get("priced",[]):
         options.append({"name":x["name"]+" · Airbnb","monthly_eur":x["monthly_eur"],
                         "amount_eur":round(x["total_eur"]*nights/x["nights"],2),
                         "source_url":x["source_url"],"basis":"planning_estimate",
                         "size_m2":x.get("size_m2"),"bedrooms":x.get("bedrooms"),"cleaning_eur":None,
-                        "deposit_eur":round(_brl(x["refundable_deposit"],x["currency"])/REFERENCE_EUR_BRL,2) if x["refundable_deposit"] is not None else None,
+                        "deposit_eur":round(market_amount_brl(x["refundable_deposit"],x["currency"])/REFERENCE_EUR_BRL,2) if x["refundable_deposit"] is not None else None,
                         "market_observation":True,"observation_id":stable_id(x),
                         "market_window":[x["checkin"],x["checkout"]],
                         "limitations":f'Airbnb: {x["checkin"]} a {x["checkout"]}, consulta {x["checked_at"]}; '
