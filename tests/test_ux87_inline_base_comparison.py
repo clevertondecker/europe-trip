@@ -116,3 +116,29 @@ class InlineProjectionContractTests(TestCase):
     def test_all_four_categories_are_documented(self):
         self.assertEqual(set(CATEGORIES),
                          {"historical","reference_only","local","no_time"})
+
+    def test_real_four_bases_eleven_destinations(self):
+        from base_research_expanded_model import load_research
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests, set_interest
+        from recommendation_scope_model import confirm_scope
+        from rec06_base_research_model import load_rec06
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+             "obernai","paris","riquewihr","strasbourg","vianden"]
+        bases=["mulhouse","belfort","colmar","freiburg"]
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        wishes=empty_interests()
+        for d in ids:
+            wishes=set_interest(wishes,d,"interested",discovery)
+        scope=confirm_scope(wishes,ids,discovery)
+        before=deepcopy((wishes,scope,bases))
+        with patch("routes7_comparison_projection.decorate_comparison",
+                   side_effect=AssertionError("Retained facade must not be used")):
+            result=project_inline_comparison(wishes,scope,bases,discovery=discovery,
+                                              research=research,rec06_overlay=load_rec06())
+        self.assertEqual(len(result["cells"]),44)
+        self.assertEqual(len(result["table"]),11)
+        self.assertEqual(result["base_ids"],bases)
+        self.assertFalse(result["official_plan_modified"])
+        self.assertEqual((wishes,scope,bases),before)
