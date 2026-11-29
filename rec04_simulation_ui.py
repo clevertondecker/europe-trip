@@ -25,6 +25,12 @@ def render_simulation_context(plan):
             st.info("Matriz de passeios disponível, mas moradia e transporte em 2027 "
                     "ainda não estão confirmados.")
         st.caption("Pendências: "+"; ".join(cap["missing"]))
+        if ctx.get("scope"):
+            from rec08_economic_comparison_ui import render_from_simulation
+            try:
+                render_from_simulation(plan,ctx["scope"],ctx["city_id"])
+            except (KeyError,ValueError,TypeError,OSError):
+                st.info("Evidências econômicas indisponíveis para este escopo.")
         left,right=st.columns(2)
         left.button("Voltar à pesquisa anterior",key="rec04_return_to_source",
                     on_click=return_to_source,args=(state,))

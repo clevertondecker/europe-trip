@@ -172,6 +172,11 @@ def render_comparison_panorama(projection: dict, research: dict) -> None:
     st.caption("Referências pesquisadas em 2026, não cotações de hospedagem ou custos confirmados de 2027.")
     housing_tab, routine_tab = st.tabs(["Moradia e alimentação", "Trabalho e rotina"])
     with housing_tab:
+        from rec08_economic_comparison_ui import render_from_comparison
+        try:
+            render_from_comparison(projection,research,st.session_state.get("advisor_plan"))
+        except (KeyError,ValueError,TypeError,OSError):
+            st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
         st.dataframe(panorama["living"], hide_index=True, width="stretch")
         st.caption(f'{panorama["covered_living_count"]} de {len(panorama["base_ids"])} '
                    "cidades têm indicadores locais de alimentação e aluguel residencial. "
