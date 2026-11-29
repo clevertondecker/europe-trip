@@ -153,6 +153,8 @@ def _overview(v):
     _overview_details(v)
 
 def _housing(v):
+    from housing_assisted_ui import render_city_housing
+    render_city_housing(v["city"])
     st.markdown("#### Moradia e bairros")
     h=v["housing"]
     if h["count"]:
