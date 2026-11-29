@@ -83,3 +83,20 @@ MVP obrigatório: link de busca contextualizado com fallback, datas temporárias
 - Rodar suite integral e pipeline Validate Streamlit app no HEAD final, validar contratos de dados/arquitetura; publicar resultados reais e pendências. Não realizar merge sem autorização.
 
 Princípio: facilitar a descoberta de imóveis privativos e adequados ao trabalho remoto e usar seus custos reais/documentados para escolha de uma cidade-base, sem aumentar desnecessariamente a complexidade.
+
+
+## Revisão incremental do HEAD 9d0d2c9 (29/11/2026)
+
+- P1 persistência: arquivo privado schema 2 contém observations e market_window; leitura schema 1 preservada (uma janela inequívoca é recuperada, múltiplas exigem escolha); mesma serialização no GCS/CAS e export/import. Recuperação automática uma vez por identidade/plan_id, fallback sessão, erro/conflito preserva pesquisa local. Sem novo backend. Testes simulados não comprovam configuração/IAM de produção.
+- P1 finanças: origem estruturada por tipo, URL e ID/janela do anúncio. Substituir referência limpa moradia, taxas, contas e caução; ajuste explícito de valor mantém a mesma referência. Taxas incluídas não são adicionadas, caução reembolsável separada e não prorateada. Alteração da coleção ou janela exige reconfirmar hipóteses Airbnb; orçamento oficial intacto.
+- Amostras: mínimo, mediana, máximo, valores por noite e 30 noites, pesquisados/compatíveis/pendentes/incompatíveis, preços comparáveis e período; referência de amostra manual, não representatividade estatística. DATA26A v1 e cobertura pública permanecem intactos.
+- UX124: campos essenciais e expander de detalhes; ID estável para seleção/edição, widgets privados com contexto e revisão. Colagem extrai apenas URL pública inequívoca para revisão, não deduz preços/condições nem grava texto bruto. A origem informada diferencia anúncio, anfitrião, observação do usuário e desconhecido; campos de verificação independente não podem ser promovidos por inputs manuais.
+- REC08/REC09/UX132C2: resumo privado, não subtotal documental. Ação direta para Moradia na comparação foi avaliada; preservar o caminho Conhecer cidade → Moradia para evitar outro handoff/fluxo enquanto não houver benefício demonstrado. REC05 permanece extensão futura: não mesclar fila/cobertura públicas com amostras privadas.
+
+### Pesquisa piloto e QA externo
+
+Janela de teste sintética comum: 25/08/2027–29/10/2027 (65 noites, dois adultos). É uma janela de pesquisa, não data oficial. Consultas públicas às URLs candidatas de Strasbourg, Mulhouse e Colmar não retornaram páginas de resultados no ambiente de consulta, portanto não foi possível confirmar parâmetros, filtros ou anúncios. Não houve scraping, bypass, login, coleta privada nem preços inventados. A documentação Airbnb Help Center 479, 3511 e 2584 confirma busca por destino/datas/hóspedes, tipo de acomodação, filtros de Wi-Fi e espaço de trabalho na interface; não confirma nomes/parâmetros URL estáveis, tampouco banheiro privativo individual. Preservar checklist e link manual, conferir total com impostos e taxas (filtro de preço pode excluir impostos). Pilotos seguem sem amostra validada; pesquisa manual disponível em cada cidade.
+
+### Validação
+
+Testes publicados: migração v1/v2 e janela, estatísticas, ID estável, extração de link, ausência de verificação independente manual, troca/ajuste de hipóteses, recuperação mockada, conflito e AppTest de cadastro/edição/salvamento/recuperação/comparação/adoção. A CI anterior ao review (9d0d2c9) falhou em duas regras: helper monetário confundido com formatação e ausência de limite/ajuda do upload JSON; corrigidos com parser que delega a money_units.amount e limite/ajuda conforme contrato. CI do HEAD revisado e QA visual desktop/mobile ainda precisam de confirmação. Não declarar concluído nem mergear antes dos gates.
