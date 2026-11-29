@@ -234,8 +234,11 @@ def evaluate_matrix(matrix, *, weights=None):
                    else "conditional_all_must_identified")
         sections[section].append(b)
     logistics_sections = _explain_logistics(candidates, by_id, groups, conditional)
+    from rec10_recommendation_policy import qualify_candidates
+    qualification_sections = qualify_candidates(candidates, by_id, weights)
     return {"policy_version": POLICY_VERSION, "state": state,
             "logistics_sections": logistics_sections,
+            "qualification_sections": qualification_sections,
             "criteria": deepcopy(CRITERIA), "weights": weights, "destinations": deepcopy(destinations),
             "candidates": list(candidates.values()), "complete_groups": groups,
             "conditional_comparisons": conditional,

@@ -138,7 +138,7 @@ class RecommendationAppTests(unittest.TestCase):
         self.click(a,"rec03a_confirm_subset")
         before={k:deepcopy(a.session_state[k]) for k in
                 (SCOPE,"advisor_plan","ux502_interests","ux41_favorites","ux36_cloud_dirty")}
-        self.assertTrue(any("Vantagens e empates parciais" in m.value for m in a.markdown))
+        self.assertTrue(any("Sugestões automáticas para seus destinos" in m.value for m in a.markdown))
         self.assertTrue(any("Proximidade dos seus destinos" in m.value for m in a.markdown))
         self.assertTrue(any("Distribuição dos destinos por tempo de ida" in m.value for m in a.markdown))
         self.assertTrue(any("de 11 com tempo ferroviário" in c.value for c in a.caption))
