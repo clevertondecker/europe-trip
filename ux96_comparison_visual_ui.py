@@ -10,7 +10,8 @@ from formatting import html_safe as _safe
 
 
 def city_card_header(candidate: dict, city: dict, *, is_selected: bool = False,
-                     is_official: bool = False, official_supported: bool | None = None) -> str:
+                     is_official: bool = False, official_supported: bool | None = None,
+                     compact: bool = False) -> str:
     """A compact visual header; interactive controls remain native Streamlit."""
     name=_safe(city["name"])
     country=_safe(city["country"])
@@ -25,6 +26,8 @@ def city_card_header(candidate: dict, city: dict, *, is_selected: bool = False,
         f'{int(number)} {_safe(label)}</span>'
         for kind,number,label in counts
     )
+    if compact:
+        badges = ""
     flags=(
         ('<span class="ux96-city-flag ux96-city-flag--selected">Selecionada</span>' if is_selected else "")
         + ('<span class="ux96-city-flag ux96-city-flag--official">'
@@ -36,17 +39,24 @@ def city_card_header(candidate: dict, city: dict, *, is_selected: bool = False,
         '<span class="ux96-city-flag ux96-city-flag--research">Somente pesquisa no app · sem integração</span>'
         if official_supported is False else ""
     )
+    if compact and official_supported is not None:
+        eligibility = ('<span>Disponível para o roteiro oficial no app</span>' if official_supported
+                       else '<span>Disponível para pesquisa · não integrado ao roteiro</span>')
     flags+=eligibility
+    flags_by_country = {"França":"🇫🇷", "Alemanha":"🇩🇪", "Suíça":"🇨🇭",
+                        "Bélgica":"🇧🇪", "Luxemburgo":"🇱🇺", "Países Baixos":"🇳🇱",
+                        "Itália":"🇮🇹", "Áustria":"🇦🇹", "Reino Unido":"🇬🇧"}
+    marker = flags_by_country.get(city["country"], "▦") if compact else "▦"
     return (
         '<div class="ux96-city-header" role="group" aria-label="Resumo da cidade-base">'
         '<div class="ux96-city-heading">'
-        '<span class="ux96-city-icon" aria-hidden="true">▦</span>'
+        f'<span class="ux96-city-icon" aria-hidden="true">{marker}</span>'
         '<div class="ux96-city-heading-copy">'
         f'<strong>{name}</strong><span>{country}</span>'
         '</div></div>'
         f'<div class="ux96-city-flags">{flags}</div>'
-        f'<div class="ux96-badges" aria-label="Cobertura documental, não avaliação da cidade">{badges}</div>'
-        '</div>'
+        + (f'<div class="ux96-badges" aria-label="Cobertura documental, não avaliação da cidade">{badges}</div>' if not compact else '')
+        + '</div>'
     )
 
 
