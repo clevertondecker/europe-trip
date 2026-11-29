@@ -184,9 +184,12 @@ def render_city_housing(city):
             st.rerun()
         except ValueError as exc:
             st.error(str(exc))
-    if not state.get(PREFIX+"window"):
+    if not state.get(PREFIX+"window") and not state.get(PREFIX+"records"):
         state[PREFIX+"window"]=old
-    checkin,checkout=state[PREFIX+"window"]
+    selected_window=state.get(PREFIX+"window")
+    checkin,checkout=selected_window or old
+    if selected_window is None:
+        st.warning("Escolha explicitamente uma janela para comparar os anúncios recuperados.")
     try:
         nights=window(checkin,checkout)
     except ValueError:
@@ -261,11 +264,12 @@ def render_city_housing(city):
     if prior and st.button("Excluir anúncio selecionado",key=prefix+"delete"):
         _set_records([x for x in records if record_key(x)!=record_key(prior)])
         st.rerun()
-    result=market_projection(records,base_ids,(checkin,checkout))[base]
+    result=market_projection(records,base_ids,selected_window)[base]
     st.caption(f'{result["counts"]["compatible"]} compatíveis · {result["counts"]["pending"]} pendentes · {result["counts"]["incompatible"]} incompatíveis · {result["other_window_count"]} em outras datas.')
     for r in current:
         c=compatibility(r)
         st.write(r["name"]+" · "+STATUS[c["state"]])
+        st.caption("Origem: "+{"unknown":"Não documentada","advertised":"Anúncio","host_confirmed":"Confirmação do anfitrião","user_observed":"Observação do usuário (não independente)"}[r.get("evidence_basis","unknown")])
         st.caption(f'{r["checkin"]} a {r["checkout"]} · {r["currency"]} {r["total"] if r["total"] is not None else "desconhecido"} · consulta {r["checked_at"]}')
         if c["missing"] or c["negative"]:
             st.caption("A confirmar: "+", ".join(LABELS[k] for k in c["missing"])+" · Não atende: "+", ".join(LABELS[k] for k in c["negative"]))
