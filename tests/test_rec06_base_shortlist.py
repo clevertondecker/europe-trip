@@ -9,14 +9,14 @@ from ux97_comparison_visual_ui import _cell_html
 class Rec06Tests(unittest.TestCase):
     def test_data_separates_rail_and_other_modes(self):
         data = load_rec06()
-        self.assertEqual(len(data["by_pair"]), 44)
-        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 15)
+        self.assertEqual(len(data["by_pair"]), 62)
+        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 23)
         self.assertEqual(len(data["housing"]), 4)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
         data["by_pair"].clear()
-        self.assertEqual(len(load_rec06()["by_pair"]), 44)
+        self.assertEqual(len(load_rec06()["by_pair"]), 62)
 
     def test_rec02_time_and_local_highlights_are_preserved(self):
         result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
@@ -184,7 +184,7 @@ class Rec06Tests(unittest.TestCase):
         from ux502_destination_interests_model import empty_interests, set_interest
         ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg",
              "interlaken","obernai","paris","riquewihr","strasbourg","vianden"]
-        added={"selestat","saint_louis","kehl","offenburg"}
+        added={"selestat","saint_louis","kehl","offenburg","saverne","haguenau","lorrach","baden_baden","karlsruhe"}
         discovery=build_exploration_discovery()
         research=load_research(include_candidates=True)
         interests=empty_interests()
