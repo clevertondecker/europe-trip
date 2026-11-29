@@ -13,6 +13,31 @@ KINDS = {
     "noncomparable": {"secondary_route_summary"},
 }
 
+def _validate_quality_review(row):
+    """Optional audit of an updated reference; keep provenance and fail closed."""
+    review = row.get("quality_review")
+    if review is None:
+        return
+    if not isinstance(review, dict) or review.get("status") not in ("revised", "inconclusive"):
+        raise ValueError("Invalid REC06 quality review")
+    parse_iso_date(review["checked_at"])
+    if review["source_url"] != row["source_url"] or not review.get("notes"):
+        raise ValueError("Invalid REC06 quality review source")
+    original, rechecked = review["original"], review["rechecked"]
+    if (type(original["duration_min"]) is not int or original["duration_min"] <= 0
+            or original["kind"] not in KINDS.get(original["mode"], set())
+            or not original.get("notes")):
+        raise ValueError("Invalid REC06 original observation")
+    parse_iso_date(original["checked_at"])
+    if review["status"] == "revised":
+        if (row["mode"] not in ("rail", "multimodal")
+                or any(row[k] != rechecked[k] for k in ("duration_min", "average_min", "mode"))):
+            raise ValueError("REC06 revised observation must match recheck")
+    elif (row["mode"] != "noncomparable" or row["duration_min"] != original["duration_min"]
+          or rechecked["duration_min"] is not None or rechecked["average_min"] is not None):
+        raise ValueError("REC06 inconclusive review cannot be used as journey duration")
+
+
 def validate_research(data):
     if data.get("schema_version") != 1 or data.get("scope") != "rec06_directional_base_research":
         raise ValueError("Invalid REC06 research schema")
@@ -66,6 +91,7 @@ def validate_research(data):
                                   or not 0 <= price[0] <= price[1]
                                   or row["price_scope"] != "outbound_estimate_unit_unverified"):
             raise ValueError("Invalid indicative price")
+        _validate_quality_review(row)
         pairs[key] = deepcopy(row)
     seen = set()
     for row in data["housing"]:
