@@ -101,13 +101,14 @@ def _set_records(records):
 
 def _persistence(context,base_ids):
     state=st.session_state
+    ns=PREFIX+sha256(repr(context).encode()).hexdigest()[:16]+"_"
     with st.expander("Salvar ou recuperar pesquisa privada"):
         st.caption("Registros ficam nesta sessão até salvar na nuvem privada ou baixar o arquivo. Não são publicados no GitHub.")
         store=_store(context)
         if store is None:
             st.info("Armazenamento privado indisponível para esta conta/plano. Baixe uma cópia antes de sair.")
         else:
-            if st.button("Carregar da nuvem privada",key=PREFIX+"load",
+            if st.button("Carregar da nuvem privada",key=ns+"load",
                          disabled=bool(state.get(PREFIX+"dirty"))):
                 try:
                     loaded=store.load()
@@ -122,7 +123,7 @@ def _persistence(context,base_ids):
                     st.error("Não foi possível carregar a pesquisa privada. A sessão foi preservada.")
             if not state.get(PREFIX+"loaded"):
                 st.caption("Carregue primeiro para obter a versão atual antes de salvar. Se já editou, exporte e descarte a sessão para reconciliar.")
-            if st.button("Salvar pesquisa na nuvem privada",key=PREFIX+"save",
+            if st.button("Salvar pesquisa na nuvem privada",key=ns+"save",
                          disabled=not state.get(PREFIX+"loaded",False)):
                 try:
                     generation=store.save(encode(state.get(PREFIX+"records",[]),base_ids,state.get(PREFIX+"window")),
@@ -134,16 +135,16 @@ def _persistence(context,base_ids):
                     st.error("Gravação não confirmada. Exporte a sessão e reconcilie a versão remota antes de tentar novamente.")
         records=state.get(PREFIX+"records",[])
         st.download_button("Baixar pesquisa privada (JSON)",encode(records,base_ids,state.get(PREFIX+"window")),
-                           file_name="housing-research.json",mime="application/json",key=PREFIX+"export")
-        upload=st.file_uploader("Importar pesquisa privada (substituição explícita)",type=["json"],key=PREFIX+"upload")
-        if upload is not None and st.button("Confirmar substituição pela cópia",key=PREFIX+"import"):
+                           file_name="housing-research.json",mime="application/json",key=ns+"export")
+        upload=st.file_uploader("Importar pesquisa privada (substituição explícita)",type=["json"],key=ns+"upload")
+        if upload is not None and st.button("Confirmar substituição pela cópia",key=ns+"import"):
             try:
                 records,selected=decode_archive(upload.getvalue(),base_ids)
                 _set_archive(state,records,selected)
                 st.rerun()
             except (ValueError,KeyError,TypeError,AttributeError):
                 st.error("Arquivo inválido. Pesquisa atual preservada.")
-        if st.button("Descartar pesquisa da sessão",key=PREFIX+"discard"):
+        if st.button("Descartar pesquisa da sessão",key=ns+"discard"):
             _set_archive(state,[],None)
             state[PREFIX+"dirty"]=False
             state[PREFIX+"loaded"]=False
@@ -173,7 +174,7 @@ def render_city_housing(city):
         start=a.date_input("Entrada da pesquisa (todas as bases)",date.fromisoformat(old[0]),
                            min_value=date(2026,1,1),max_value=date(2028,12,31),key=ns+"start_"+rev)
         end=b.date_input("Saída da pesquisa",date.fromisoformat(old[1]),
-                         min_value=date(2026,1,1),max_value=date(2028,12,31))
+                         min_value=date(2026,1,1),max_value=date(2028,12,31),key=ns+"end_"+rev)
         apply=st.form_submit_button("Usar janela de pesquisa")
     if apply:
         try:
@@ -273,4 +274,7 @@ def render_city_housing(city):
         lo,hi=result["range_brl"]
         stats=result["total_stats_brl"]
         st.caption("Mediana da amostra: R$ "+format(stats["median"],",.2f")+" · seleção manual, não representativa do mercado.")
+        for label,k in (("€/noite","nightly_stats_eur"),("€/30 noites","monthly_stats_eur")):
+            v=result[k]
+            st.caption(f'{label}: {v["min"]:,.2f} / {v["median"]:,.2f} / {v["max"]:,.2f} (mínimo / mediana / máximo)')
         st.caption(f'Faixa de mercado: R$ {lo:,.2f}–{hi:,.2f} · {len(result["priced"])} amostra(s) comparáveis. Não é custo oficial.')
