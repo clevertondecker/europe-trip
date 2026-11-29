@@ -1,6 +1,6 @@
 """Compact decision synthesis in the existing comparison screen."""
 import streamlit as st
-from ux113_comparison_panorama_ui import coworking_night_status
+from ux44_finance_comparison_model import LABELS
 
 
 def _money(value,currency="€"):
@@ -38,7 +38,15 @@ def render_base_fit(decision,destinations):
         elif e["hypothetical_subtotal_eur"] is not None:
             economy=_money(e["hypothetical_subtotal_eur"])+" · subtotal hipotético"
         else:
-            economy="Custo integral não documentado" if e["documented_total_brl"] is None else "Cesta documental disponível nos detalhes"
+            if e["documented_total_brl"] is not None:
+                economy="Cesta documental disponível nos detalhes"
+            elif e["housing_references"]:
+                prices=[x["monthly_eur"] for x in e["housing_references"]]
+                sample=(f'€{min(prices):g}–{max(prices):g}/mês' if min(prices)!=max(prices)
+                        else f'€{prices[0]:g}/mês')
+                economy=sample+" · anúncios heterogêneos; total pendente"
+            else:
+                economy="Custo integral não documentado"
         if stay["declared_work_ready_listing_ids"]:
             living="Condições declaradas em imóvel; confirmar acesso e conexão"
         elif stay["listing_references"] or stay["documentary_candidates"]:
@@ -80,9 +88,20 @@ def render_base_fit(decision,destinations):
             if pair["hypothetical_difference_eur"] is not None:
                 st.caption(f'Diferença de cesta hipotética ({names[a]} menos {names[b]}): '
                            +_money(pair["hypothetical_difference_eur"])+".")
+            if pair["hypothetical_shared_categories"] and pair["hypothetical_difference_eur"] is None:
+                st.caption("Hipóteses parciais nas mesmas rubricas (não custo total):")
+                st.dataframe([{"Rubrica":LABELS[x["category"]],names[a]+" (€)":x["a_eur"],
+                               names[b]+" (€)":x["b_eur"]}
+                              for x in pair["hypothetical_shared_categories"]],hide_index=True,width="stretch")
             if pair["economic"] and pair["economic"]["shared_components"]:
-                st.caption("Rubricas documentais equivalentes: "+", ".join(pair["economic"]["shared_components"])+
-                           ". Valores na aba Moradia e alimentação.")
+                ep=pair["economic"]
+                st.caption("Rubricas documentais equivalentes: "+", ".join(ep["shared_components"])+
+                           ". Valores e condições na aba Moradia e alimentação.")
+                # REC08 pair differences keep their original directed order.
+                st.caption("Diferenças documentais (R$, "+names[ep["base_ids"][0]]+" menos "+
+                           names[ep["base_ids"][1]]+"): "+ "; ".join(
+                               k+": "+f'{v[0]:,.2f} a {v[1]:,.2f}'
+                               for k,v in ep["component_differences_brl"].items())+".")
         for b,row in decision["cities"].items():
             stay=row["stay"]
             st.markdown("**"+row["name"]+" · trabalho remoto**")
@@ -96,6 +115,7 @@ def render_base_fit(decision,destinations):
                            "; candidato, não cotação.")
                 st.markdown("[Fonte do candidato]("+item["source_url"]+")")
             if stay["coworking"]:
+                from ux113_comparison_panorama_ui import coworking_night_status
                 item=stay["coworking"]
                 st.caption(item["name"]+" · "+coworking_night_status(item)+" · "+item["note"])
                 st.markdown("[Fonte do coworking]("+item["source_url"]+")")

@@ -24,6 +24,20 @@ class BaseFitTest(unittest.TestCase):
         self.assertEqual(out["decision_state"],"inconclusive")
         self.assertIsNone(out["recommended_base"])
         self.assertEqual((r,e,h),before)
+
+    def test_partial_hypotheses_do_not_become_total_or_tradeoff(self):
+        r=evaluate_matrix(fixture({"a":{"x":20,"y":40},"b":{"x":40,"y":80}}))
+        e=economic_fixture(["a","b"],["x","y"])
+        h={"cities":{b:{"hypothetical_full_basket_eur":None,"known_subtotal_eur":v,
+                        "missing_categories":["outings"]} for b,v in (("a",3000),("b",2000))},
+           "shared_categories":[{"category":"housing","amounts_eur":{"a":3000,"b":2000}}]}
+        out=compose_base_decision(r,e,{"cities":[]},hypotheses=h)
+        pair=out["pairs"][0]
+        self.assertFalse(pair["tradeoff"])
+        self.assertEqual(pair["hypothetical_relation"],"unknown")
+        self.assertIsNone(pair["hypothetical_difference_eur"])
+        self.assertEqual(pair["hypothetical_shared_categories"][0]["a_eur"],3000)
+        self.assertIsNone(out["recommended_base"])
     def test_unknown_not_zero_and_local(self):
         r=evaluate_matrix(fixture({"a":{"x":20,"y":40,"z":"local"},
                                    "b":{"x":20,"y":40,"z":None}},{"z":"must_visit"}))

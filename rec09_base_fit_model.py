@@ -5,6 +5,7 @@ from itertools import combinations
 from base_recommendation_model import comparison_examples
 from destination_identity import outing_destination_id
 from rec05_priority_research_model import prioritize_research
+from rec08_economic_comparison_model import planning_references
 
 
 def _interval_relation(a,b):
@@ -60,6 +61,9 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
         examples=comparison_examples(peers,bases)
         stay=_stay(e,costs.get(base,{}).get("coworking"))
         hyp=hypotheses["cities"][base] if hypotheses else None
+        # Display the existing individual housing references, not a market
+        # interval or a recommendation to adopt the lowest historical price.
+        references=planning_references(e,economics["basket"]) if "historical_offers" in e["housing"] else []
         rows[base]={"name":e["name"],"logistics":{"bands":deepcopy(v["bands"]),
                 "must_visit_pending":deepcopy(v["must_visit_pending"]),
                 "must_visit_local":deepcopy(v["must_visit_local"]),
@@ -73,6 +77,8 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
                              "hypothetical_subtotal_eur":hyp["known_subtotal_eur"] if hyp else None,
                              "hypothetical_missing_categories":list(hyp["missing_categories"]) if hyp else [],
                              "hypotheses_active":hyp is not None,
+                             "housing_references":[{"name":x["name"],"monthly_eur":x["monthly_eur"],
+                                "size_m2":x["size_m2"],"source_url":x["source_url"]} for x in references],
                              "budget_margin_brl":None},
                 "stay":stay}
     economic_pairs={frozenset(p["base_ids"]):p for p in economics["pairs"]}
@@ -97,7 +103,14 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
         relation=hypothetical_relation if hypothetical_relation!="unknown" else documented_relation
         opposing=bool(p and ((p["outcome"]=="win" and relation=="higher") or
                              (p["outcome"]=="loss" and relation=="lower")))
+        # REC08 has already calculated the equivalent-category subtotals.
+        # Preserve that denominator; partial values are never full costs.
+        shared=hypotheses.get("shared_categories",[]) if hypotheses else []
+        partial_differences=[{"category":x["category"],"a_eur":x["amounts_eur"][a],
+                              "b_eur":x["amounts_eur"][b]}
+                             for x in shared]
         pairs.append({"base_ids":[a,b],"logistics":deepcopy(p),"economic":deepcopy(economic),
+                      "hypothetical_shared_categories":partial_differences,
                       "documented_relation":documented_relation,"hypothetical_relation":hypothetical_relation,
                       "hypothetical_difference_eur":round(ha-hb,2) if ha is not None and hb is not None else None,
                       "tradeoff":opposing,"tradeoff_basis":"hypothetical" if hypothetical_relation!="unknown" else "documentary",
