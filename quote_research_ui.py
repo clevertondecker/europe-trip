@@ -31,33 +31,59 @@ def _store():
     return store
 
 
+def _quote_context(store):
+    state=st.session_state
+    identity=(state.get("rec03a_identity"),store.key)
+    if state.get("ux38_context")!=identity:
+        for key in ("ux38_quotes","ux38_generation"):
+            state.pop(key,None)
+        state["ux38_context"]=identity
+
+
 def _reload(store):
+    _quote_context(store)
     collection,generation=cloud_load(store)
     st.session_state["ux38_quotes"]=collection
     st.session_state["ux38_generation"]=generation
 
 
 def _persist(store,proposed):
+    _quote_context(store)
     state=st.session_state
     generation=cloud_save(store,proposed,state.get("ux38_generation"))
     state["ux38_quotes"]=proposed
     state["ux38_generation"]=generation
 
 
-def _availability():
+def private_quote_collection(*,key,auto_load=False):
+    """One authenticated session collection, shared by details and FIN02."""
     store=_store()
+    state=st.session_state
     if store is None:
+        for field in ("ux38_quotes","ux38_generation","ux38_context"):
+            state.pop(field,None)
         st.info("Entre com a conta Google do proprietário para guardar cotações na nuvem privada. "
                 "Nenhum valor será publicado no GitHub.")
         return None,None
-    state=st.session_state
-    if st.button("Carregar / atualizar minhas cotações",key="ux38_load"):
+    _quote_context(store)
+    refresh=st.button("Carregar / atualizar minhas cotações",key=key)
+    if refresh or (auto_load and state.get("ux38_quotes") is None):
         try:
             _reload(store)
-            st.success("Cotações privadas carregadas.")
+            if refresh:
+                st.success("Cotações privadas carregadas.")
         except (ValueError,KeyError,TypeError,StorageConflict,StorageUnavailable):
+            if auto_load:
+                state.pop("ux38_quotes",None)
+                state.pop("ux38_generation",None)
+                st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
+                return store,None
             st.error("Não foi possível carregar. Seus dados desta sessão foram preservados.")
     return store,state.get("ux38_quotes")
+
+
+def _availability():
+    return private_quote_collection(key="ux38_load")
 
 
 def _location_choices(existing=None):

@@ -90,11 +90,19 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertEqual(nights,59)
         for unit,amount,qty,expected in (
             ("night","100",1,"5900.00"),("night","100",59,"5900.00"),
-            ("month","1500",1,"2950.00")):
+            ("month","1500",1,"2950.00"),("month","1500",2,"3000.00")):
             with self.subTest(unit=unit,qty=qty):
                 r=housing_budget_whatif(self.quote(unit=unit,amount=amount,quantity=qty,currency="BRL"),self.plan,20000)
                 self.assertEqual(r["estimated_cost_brl"],expected)
                 self.assertIsNotNone(r["delta_brl"])
+
+    def test_monthly_comparison_uses_the_same_full_stay_normalization(self):
+        a=self.quote(unit="month",amount="1000",quantity=1)
+        b=self.quote(unit="month",amount="1100",quantity=1,city_id="metz")
+        self.assertEqual(quote_difference(a,b),Decimal("196.67"))
+        a=self.quote(unit="month",amount="1000",quantity=2)
+        b=self.quote(unit="month",amount="1100",quantity=2,city_id="metz")
+        self.assertEqual(quote_difference(a,b),Decimal("200.00"))
 
     def test_localized_form_amount(self):
         for value in ("2.850,00","2850,00","2850.00"):

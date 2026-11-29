@@ -83,12 +83,10 @@ def _housing(base,city,basket,sources):
         if x["base_id"]!=base:
             continue
         row=deepcopy(x)
-        surcharge=x["short_stay_surcharge_eur_month"]
-        threshold=x["short_stay_threshold_months"]
-        row["short_stay_monthly_reference_eur"]=(round(x["monthly_eur_incl_charges"]+surcharge,2)
-            if surcharge is not None
-            and date.fromisoformat(basket["checkout"]) < _add_months(date.fromisoformat(basket["checkin"]),threshold)
-            and date.fromisoformat(basket["checkout"]) >= _add_months(date.fromisoformat(basket["checkin"]),x["minimum_months"]) else None)
+        from housing_finance_model import rec06_monthly_terms
+        terms=rec06_monthly_terms(x,basket)
+        row["short_stay_monthly_reference_eur"]=(terms["monthly"] if terms["applicable"] and terms["surcharge_applies"] else None)
+        row["housing_monthly_terms"]=terms
         listings.append(row)
     matched=[]
     for group in sources["housing"]["by_base"].get(base,{}).get("groups",[]):
@@ -96,9 +94,8 @@ def _housing(base,city,basket,sources):
             continue
         for record in group["records"]:
             q=record["quote"]; e=record["evaluation"]
-            if (q["travelers"]!=2 or q["available_on_dates"] is not True
-                    or q["mandatory_fees_verified"] is not True or e["expense_total"] is None
-                    or any(q[k] is not True for k in ("private_entire_unit","furnished","short_stay_allowed"))):
+            from housing_finance_model import structured_price_eligible
+            if not structured_price_eligible(record):
                 continue
             value=_brl(e["expense_total"],q["currency"])
             if value is None:
@@ -309,7 +306,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
         illustrative=compare_city_costs({base:{"groceries":{"amount":grocery,"basis":"historical_reference",
             "source_url":common["source_url"]}}},nights=basket["nights"],travelers=2,
             eur_fx=REFERENCE_EUR_BRL)["cities"][base]
-        rows[base]={"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
+        rows[base]={"base_id":base,"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
                     "dining_reference":deepcopy(dining.get(base)),
                     "groceries_hypothesis":{"amount_eur":grocery,"amount_brl":illustrative["known_subtotal_brl"],
                         "weekly_eur_couple":common["groceries_eur_week_couple"],"source_url":common["source_url"],
@@ -413,25 +410,34 @@ def planning_references(row,basket):
     """Offer-level hypotheses, never auto-selected minimum or booked expense."""
     nights=basket["nights"]
     options=[]
+    from housing_finance_model import listing_key, monthly_stay_amount
+    window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
-        monthly=x["short_stay_monthly_reference_eur"]
+        terms=x.get("housing_monthly_terms")
+        if terms is not None and not terms["applicable"]:
+            continue
+        monthly=terms["monthly"] if terms is not None else x["short_stay_monthly_reference_eur"]
         if monthly is None:
             if x["short_stay_surcharge_eur_month"] is not None:
                 continue  # unresolved short-stay applicability
             monthly=x["monthly_eur_incl_charges"]
-        seen.add(x["source_url"])
+        seen.add(listing_key(x["source_url"]))
         options.append({"name":x["name"],"monthly_eur":monthly,
-                        "amount_eur":round(monthly*nights/30,2),"source_url":x["source_url"],
+                        "amount_eur":round(monthly_stay_amount(monthly,nights),2),"source_url":x["source_url"],
+                        "finance_id":"historical_rec06:"+str(listing_key(x["source_url"])),"finance_window":window,
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
                         "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
                         "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
-        if not source or (x.get("listing_url") and source in seen):
+        if (not source or (x.get("listing_url") and listing_key(source) in seen)
+                or x.get("two_adults_confirmed") is False):
             continue
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
-                        "amount_eur":round(x["monthly_eur"]*nights/30,2),"source_url":source,
+                        "amount_eur":round(monthly_stay_amount(x["monthly_eur"],nights),2),"source_url":source,
+                        "finance_id":"historical_expanded:"+str(row.get("base_id") or "")+":"+str(x["listing_ref"]),
+                        "finance_window":window, "requires_confirmation":True,
                         "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
                         "cleaning_eur":None,"deposit_eur":None,
                         "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
@@ -444,6 +450,7 @@ def planning_references(row,basket):
                         "deposit_eur":round(market_amount_brl(x["refundable_deposit"],x["currency"])/REFERENCE_EUR_BRL,2) if x["refundable_deposit"] is not None else None,
                         "market_observation":True,"observation_id":stable_id(x),
                         "market_window":[x["checkin"],x["checkout"]],
+                        "finance_id":"assisted:"+stable_id(x),"finance_window":window,
                         "limitations":f'Airbnb: {x["checkin"]} a {x["checkout"]}, consulta {x["checked_at"]}; '
                         'total com taxas já incluídas; proporção por noite, sazonalidade e descontos podem variar. Não é cotação da viagem.'})
     return options

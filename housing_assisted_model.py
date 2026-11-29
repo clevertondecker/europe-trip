@@ -213,6 +213,15 @@ def market_amount_brl(value,currency):
     return None
 
 
+def eligible_market_price(record):
+    """Shared gate for a declared, inclusive price; not booking verification."""
+    return (compatibility(record)["state"]=="compatible"
+            and record["mandatory_fees_included"] is True
+            and record["total"] is not None
+            and record["currency"] in ("EUR","CHF","BRL")
+            and record["available_on_dates"] is not False)
+
+
 def market_projection(records,base_ids,research_window=None):
     """Only equal research dates, adults, requirements and known inclusive total.
     Separate from the REC08 documented subtotal, even for matching official dates.
@@ -227,9 +236,7 @@ def market_projection(records,base_ids,research_window=None):
                 for k in ("compatible","pending","incompatible")}
         priced=[]
         for r in current:
-            if (compatibility(r)["state"]!="compatible" or r["mandatory_fees_included"] is not True
-                    or r["total"] is None or r["currency"] not in ("EUR","CHF","BRL")
-                    or r["available_on_dates"] is False):
+            if not eligible_market_price(r):
                 continue
             brl=market_amount_brl(r["total"],r["currency"])
             eur=round(brl/REFERENCE_EUR_BRL,2)

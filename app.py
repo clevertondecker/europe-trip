@@ -1545,11 +1545,13 @@ elif page == "Orçamento":
                                   city_data_budget["cities"] if c["name"] == selected_city
                                   and c.get("reference_rent_eur") is not None),None)
             if selected_rent is None:
-                st.info("Aluguel mobiliado desta cidade: não cotado. "
-                        "O orçamento abaixo mantém a provisão oficial de hospedagem "
-                        "e não a apresenta como preço desta cidade.")
+                st.caption("Sem referência editorial de aluguel mensal para esta cidade. "
+                           "Consulte as evidências abaixo ou mantenha a provisão histórica.")
+            from housing_finance_ui import render_housing_evidence
+            adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
+                french["reference_tax_provision_brl"],disabled=not custom)
             use_city_rent = st.checkbox("Informar aluguel mensal hipotético para esta cidade",
-                                        value=False,key="unified_override_rent",disabled=not custom)
+                                        value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None
             charged_months = None
             if custom and use_city_rent:
@@ -1557,12 +1559,12 @@ elif page == "Orçamento":
                     "Aluguel hipotético (€ por mês, sem taxas)",
                     min_value=0.,max_value=6000.,
                     value=selected_rent if selected_rent is not None else 0.,
-                    step=50.,key="unified_rent_month_"+selected_base_id)
+                    step=50.,key="unified_rent_month_"+selected_base_id,disabled=adopted_housing is not None)
                 if input_rent>0:
                     quoted_rent=float(input_rent)
-                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id+"_"+str(stay)):
+                    if st.checkbox("Informar meses inteiros cobrados",key="fin01_months_enabled_"+selected_base_id+"_"+str(stay),disabled=adopted_housing is not None):
                         charged_months=st.number_input("Meses cobrados",min_value=1,max_value=12,
-                            value=max(1,(window["nights"]+29)//30),step=1,key="fin01_months_"+selected_base_id+"_"+str(stay))
+                            value=max(1,(window["nights"]+29)//30),step=1,key="fin01_months_"+selected_base_id+"_"+str(stay),disabled=adopted_housing is not None)
                     else:
                         st.caption("Hipótese proporcional de 30 dias, não condição contratual.")
                     st.caption("Provisão inserida manualmente. Não é uma cotação "
@@ -1588,6 +1590,8 @@ elif page == "Orçamento":
                     if st.session_state.get(key,0)<minimum:
                         st.session_state[key]=0
                         st.warning("Ajuste incompatível com as novas premissas removido; revise os valores.")
+                if adopted_housing is not None:
+                    st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
@@ -1603,9 +1607,15 @@ elif page == "Orçamento":
                 with extra4:
                     rent_delta=st.number_input("Variação em taxas/moradia (R$)",
                                                min_value=-int(minimum_rent),max_value=10000,
-                                               value=0,step=250,key="unified_rent_extra",disabled=not custom)
-            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,
+                                               value=0,step=250,key="unified_rent_extra",disabled=not custom or adopted_housing is not None)
+            housing_terms=render_optional_housing_commitments(fx,selected_base_id,disabled=not custom,suspended=adopted_housing is not None,
                 tax_provision_brl=french["reference_tax_provision_brl"])
+            if adopted_housing is not None:
+                quoted_rent=charged_months=None
+                rent_delta=0
+                housing_terms={"applied_fee_brl":adopted_housing["fees_brl"],
+                    "included_fee_brl":adopted_housing["included_fee_brl"],
+                    "refundable_deposit_brl":adopted_housing["deposit_brl"]}
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1651,6 +1661,7 @@ elif page == "Orçamento":
             scenario,french,french_days=stay,outings_weekly=outings,
             outing_couple_eur=spend,fx_brl_per_eur=fx,
             rent_override_eur_month=quoted_rent,flight_delta_brl=flight_delta,
+            rent_override_total_brl=adopted_housing["rent_brl"] if adopted_housing is not None else None,
             excursions_delta_brl=excursions_delta+catalog_extra,local_transport_delta_brl=transit_delta,
             rent_delta_brl=rent_delta,
             housing_fee_brl=housing_terms["applied_fee_brl"],included_housing_fee_brl=housing_terms["included_fee_brl"],
@@ -1663,6 +1674,9 @@ elif page == "Orçamento":
             st.caption("Despesas estimadas sem reserva: "+money_brl(result["expense_excluding_reserve_brl"])+
                        ". Custos desconhecidos, contas e taxas não reconciliadas podem aumentar esse valor. "
                        "O orçamento não é limitado pela referência histórica.")
+            if adopted_housing is not None:
+                st.caption("Hipótese de moradia utilizada: "+adopted_housing["name"]+" · "+
+                    ("total declarado/documental, não confirmado ao vivo" if adopted_housing["complete_expense"] else "despesa parcial, demais custos pendentes"))
             render_housing_cashflow_note(result,housing_terms)
         st.markdown("#### Simulação")
         delta=round(result["total"]-official["total"],2)
@@ -1702,8 +1716,12 @@ elif page == "Orçamento":
         if custom:
             extra_rows=[("Passagens e deslocamentos",flight_budget,flight_budget+result["flight_delta"],result["flight_delta"]),
                         ("Reserva de emergência",scenario["emergency_reserve_brl"],result["reserve_already_in_total"],result["reserve_delta_brl"])]
-            if result["housing_fee_brl"] or result["included_housing_fee_brl"]:
-                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],result["housing_fee_brl"],result["housing_fee_delta_brl"]))
+            utilities=adopted_housing["utilities_brl"] if adopted_housing is not None else 0.
+            identified_fees=result["housing_fee_brl"]-utilities
+            if identified_fees or result["included_housing_fee_brl"]:
+                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],identified_fees,round(identified_fees-result["included_housing_fee_brl"],2)))
+            if utilities:
+                extra_rows.append(("Contas e utilidades adicionais",0.,utilities,utilities))
             rows.extend({"Categoria":label,"Verba original (R$)":money_brl(old),"Simulado (R$)":money_brl(new),"Variação (R$)":money_brl(delta)} for label,old,new,delta in extra_rows)
             st.caption("Demais rubricas de referência (incluindo Itália e instalação) permanecem inalteradas. A tabela explica as variações em relação à referência selecionada, não à referência oficial de outro cenário.")
         st.dataframe(pd.DataFrame(rows),width="stretch",hide_index=True)

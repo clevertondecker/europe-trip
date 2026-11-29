@@ -67,16 +67,19 @@ def scenario_total(scenario: dict, budget: dict, *,
                    compare_historical_cap: bool = True,
                    lodging_nights: int | None = None,
                    housing_fee_brl: float = 0,
-                   included_housing_fee_brl: float = 0) -> dict:
+                   included_housing_fee_brl: float = 0,
+                   rent_override_total_brl: float | None = None) -> dict:
     """Replace already budgeted subcategories, then add only other true deltas."""
     if not 30 <= french_days <= 100:
         raise ValueError("Estadia na França fora do intervalo de simulação")
     if lodging_nights is not None and (type(lodging_nights) is not int or not 1<=lodging_nights<=french_days):
         raise ValueError("Noites de hospedagem inválidas")
     required_nonnegative=[outings_weekly,outing_couple_eur,fx_brl_per_eur,housing_fee_brl,included_housing_fee_brl]
-    for optional in (rent_override_eur_month,groceries_override_eur_day,reserve_override_brl):
+    for optional in (rent_override_eur_month,groceries_override_eur_day,reserve_override_brl,rent_override_total_brl):
         if optional is not None:
             required_nonnegative.append(optional)
+    if rent_override_total_brl is not None and (rent_override_eur_month is not None or rent_override_charge_months is not None or rent_delta_brl != 0):
+        raise ValueError("Use uma única hipótese de aluguel, sem ajuste duplicado")
     if rent_override_charge_months is not None and (
         type(rent_override_charge_months) is not int or not 1<=rent_override_charge_months<=12
         or rent_override_eur_month is None):
@@ -114,6 +117,8 @@ def scenario_total(scenario: dict, budget: dict, *,
         "rent": (original["rent"] * ratio * fx_factor if rent_override_eur_month is None else
                  rent_override_eur_month * charged_months * fx_brl_per_eur),
     }
+    if rent_override_total_brl is not None:
+        new_items["rent"] = rent_override_total_brl
     new_items["rent"] += rent_delta_brl
     # A negative delta is valid only if the *resulting* expense remains valid.
     if any(not isfinite(float(v)) or float(v)<0 for v in new_items.values()):

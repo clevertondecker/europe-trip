@@ -12,7 +12,17 @@ class Rec06Tests(unittest.TestCase):
         self.assertTrue(data["by_pair"])
         self.assertEqual({x["mode"] for x in data["by_pair"].values()},
                          {"rail", "multimodal", "noncomparable"})
-        self.assertEqual(len(data["housing"]), 4)
+        refs={x["source_url"] for x in data["housing"]}
+        self.assertTrue({
+            "https://www.morningcroissant.com/apts/alsace-chic-colmar-45779",
+            "https://www.morningcroissant.com/apts/flat-2-rooms-colmar-gare-45245",
+            "https://www.morningcroissant.com/apts/city-centre-apartment-with-parking-35576",
+            "https://www.morningcroissant.com/apts/le-clair-obscur-45150",
+            "https://www.morningcroissant.fr/appartement/electricite-et-internet-inclus-45041",
+            "https://www.morningcroissant.fr/appartement/proche-gare-t2-45m2-parking-38959",
+            "https://www.morningcroissant.com/apts/a-new-and-comfortable-flat-41263",
+            "https://www.morningcroissant.fr/appartement/appartement-strasbourg-34361",
+        } <= refs)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))

@@ -278,6 +278,21 @@ def _adopt(base,field,value,source,assumption,key):
     state[key+"_"+base+"_"+field]=str(value)
 
 
+def _handoff_origin(opt,state):
+    plan=state.get("advisor_plan") or {}
+    return {"finance_id":opt.get("finance_id"),"finance_window":opt.get("finance_window"),
+            "finance_context":[plan.get("plan_id"),state.get("rec03a_identity")],
+            "finance_scope":state.get("rec03a_scope"),
+            "reference_amount_eur":opt["amount_eur"]}
+
+
+def _adopt_housing_reference(base,opt,key):
+    _adopt(base,"housing",opt["amount_eur"],opt["source_url"],opt["limitations"],key)
+    state=st.session_state
+    row=state["rec08_hypotheses"][base]
+    row["housing"]["housing_origin"].update(_handoff_origin(opt,state))
+
+
 def _adopt_market(base,opt,key):
     from rec08_economic_comparison_model import accepted_estimate
     state=st.session_state
@@ -285,7 +300,7 @@ def _adopt_market(base,opt,key):
     row=dict(saved.get(base,{}))
     _reset_housing(row,state,base,key)
     origin={"kind":"market","observation_id":opt["observation_id"],
-            "source_url":opt["source_url"],"window":opt["market_window"]}
+            "source_url":opt["source_url"],"window":opt["market_window"],**_handoff_origin(opt,state)}
     row["housing"]={**accepted_estimate(opt["amount_eur"],opt["source_url"],opt["limitations"]),"housing_origin":origin}
     row["fees"]={**accepted_estimate(0,opt["source_url"],"Taxas obrigatórias incluídas na referência."),"housing_origin":origin}
     if opt.get("deposit_eur") is not None:
@@ -418,8 +433,10 @@ def render_manual_basket(projection, *, read_only=False):
                     st.button("Adotar referência Airbnb",key=key+"_"+base+"_adopt_housing",
                               on_click=_adopt_market,args=(base,opt,key))
                 else:
+                    if opt.get("requires_confirmation"):
+                        st.caption("Capacidade e estadia ainda não confirmadas. Adote apenas como hipótese se considerar adequada ao casal.")
                     st.button("Adotar esta estimativa de moradia",key=key+"_"+base+"_adopt_housing",
-                              on_click=_adopt,args=(base,"housing",opt["amount_eur"],opt["source_url"],opt["limitations"],key))
+                              on_click=_adopt_housing_reference,args=(base,opt,key))
                 if opt["cleaning_eur"] is not None:
                     st.caption(f'Limpeza anunciada: €{opt["cleaning_eur"]:g}; demais taxas continuam pendentes.')
                 if opt["deposit_eur"] is not None:
