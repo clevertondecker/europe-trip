@@ -1545,9 +1545,8 @@ elif page == "Orçamento":
                                   city_data_budget["cities"] if c["name"] == selected_city
                                   and c.get("reference_rent_eur") is not None),None)
             if selected_rent is None:
-                st.info("Aluguel mobiliado desta cidade: não cotado. "
-                        "O orçamento abaixo mantém a provisão oficial de hospedagem "
-                        "e não a apresenta como preço desta cidade.")
+                st.caption("Sem referência editorial de aluguel mensal para esta cidade. "
+                           "Consulte as evidências abaixo ou mantenha a provisão histórica.")
             from housing_finance_ui import render_housing_evidence
             adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
                 french["reference_tax_provision_brl"],disabled=not custom)
@@ -1717,8 +1716,12 @@ elif page == "Orçamento":
         if custom:
             extra_rows=[("Passagens e deslocamentos",flight_budget,flight_budget+result["flight_delta"],result["flight_delta"]),
                         ("Reserva de emergência",scenario["emergency_reserve_brl"],result["reserve_already_in_total"],result["reserve_delta_brl"])]
-            if result["housing_fee_brl"] or result["included_housing_fee_brl"]:
-                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],result["housing_fee_brl"],result["housing_fee_delta_brl"]))
+            utilities=adopted_housing["utilities_brl"] if adopted_housing is not None else 0.
+            identified_fees=result["housing_fee_brl"]-utilities
+            if identified_fees or result["included_housing_fee_brl"]:
+                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],identified_fees,round(identified_fees-result["included_housing_fee_brl"],2)))
+            if utilities:
+                extra_rows.append(("Contas e utilidades adicionais",0.,utilities,utilities))
             rows.extend({"Categoria":label,"Verba original (R$)":money_brl(old),"Simulado (R$)":money_brl(new),"Variação (R$)":money_brl(delta)} for label,old,new,delta in extra_rows)
             st.caption("Demais rubricas de referência (incluindo Itália e instalação) permanecem inalteradas. A tabela explica as variações em relação à referência selecionada, não à referência oficial de outro cenário.")
         st.dataframe(pd.DataFrame(rows),width="stretch",hide_index=True)
