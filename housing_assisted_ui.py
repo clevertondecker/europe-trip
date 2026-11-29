@@ -187,6 +187,8 @@ def render_city_housing(city):
     if state.get(PREFIX+"notice"):
         st.info(state.pop(PREFIX+"notice"))
     options=[None,*range(len(current))]
+    if state.get(PREFIX+"edit_"+base) not in options:
+        state.pop(PREFIX+"edit_"+base,None)
     edit=st.selectbox("Registrar ou editar anúncio",options,
                       format_func=lambda i:"Novo anúncio" if i is None else current[i]["name"]+" · "+current[i]["checkin"],
                       key=PREFIX+"edit_"+base)
@@ -230,7 +232,7 @@ def render_city_housing(city):
         st.caption(f'{r["checkin"]} a {r["checkout"]} · {r["currency"]} {r["total"] if r["total"] is not None else "desconhecido"} · consulta {r["checked_at"]}')
         if c["missing"] or c["negative"]:
             st.caption("A confirmar: "+", ".join(LABELS[k] for k in c["missing"])+" · Não atende: "+", ".join(LABELS[k] for k in c["negative"]))
-        st.link_button("Fonte do anúncio",r["source_url"])
+        st.markdown("[Fonte do anúncio]("+r["source_url"]+")")
     if result["range_brl"]:
         lo,hi=result["range_brl"]
         st.caption(f'Faixa de mercado: R$ {lo:,.2f}–{hi:,.2f} · {len(result["priced"])} amostra(s) comparáveis. Não é custo oficial.')
