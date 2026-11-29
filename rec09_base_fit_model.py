@@ -36,6 +36,7 @@ def _stay(row, coworking):
                  "checked_at":x["checked_at"]} for x in h["documentary_candidates"]]
     return {"declared_work_ready_listing_ids":declared,"listing_references":listings,
             "documentary_candidates":candidates,"coworking":deepcopy(coworking),
+            "assisted_market":deepcopy(h.get("assisted_market")),
             # No provider-verified exact-window accommodation or measured
             # two-person working setup is supplied by REC08's current contract.
             "two_person_remote_work_verified":False,"stay_comparable":False}
@@ -79,7 +80,7 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None,read
                              "hypothetical_missing_categories":list(hyp["missing_categories"]) if hyp else [],
                              "hypotheses_active":hyp is not None,
                              "housing_references":[{"name":x["name"],"monthly_eur":x["monthly_eur"],
-                                "size_m2":x["size_m2"],"source_url":x["source_url"]} for x in references],
+                                "size_m2":x["size_m2"],"source_url":x["source_url"]} for x in references if not x.get("market_observation")],
                              "budget_margin_brl":None},
                 "stay":stay}
     economic_pairs={frozenset(p["base_ids"]):p for p in economics["pairs"]}
