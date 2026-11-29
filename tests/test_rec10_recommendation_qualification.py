@@ -53,6 +53,8 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(q["a"]["must_pending_ids"],["y"])
         self.assertEqual(q["b"]["category"],"recommended")
         self.assertEqual(q["b"]["must_long_ids"],["y"])
+        q = cities({"a":{"x":30,"y":240,"z":None,"w":30}},{"y":"must_visit"})
+        self.assertEqual(q["a"]["category"],"promising")
 
     def test_local_nonrail_dispute_and_mutation(self):
         m = fixture({"a":{"x":"local","y":30,"z":None,"w":None}})
@@ -149,6 +151,7 @@ class QualificationTests(unittest.TestCase):
             r=recommend_bases(wishes,scope,discovery=discovery,projection_options=current_projection_options())
             self.assertFalse(r["official_plan_modified"])
             self.assertEqual(len(sum(r["qualification_sections"].values(),[])),len(r["candidates"]))
+            self.assertTrue(set(bases) <= {c["base_id"].replace("-","_") for c in r["candidates"]})
             for c in r["candidates"]:
                 q=c["qualification"]
                 self.assertEqual(sum(map(len,q["practical_bands"].values())),len(ids))

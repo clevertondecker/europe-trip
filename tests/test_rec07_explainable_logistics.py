@@ -81,7 +81,9 @@ class ExplainableLogisticsTests(unittest.TestCase):
 
     def test_ux135_sparse_modes_and_zero_scope(self):
         matrix=fixture({"a":{"x":None,"y":None,"z":None},"b":{"x":None,"y":None,"z":None}})
-        matrix["evidence"]["cells"]["a","x"]["rec06_reference"]={"mode":"multimodal"}
+        matrix["evidence"]["cells"]["a","x"]["rec06_reference"]={"mode":"multimodal",
+            "kind":"official_bus_timetable","duration_kind":"service_duration","duration_min":45,
+            "origin_station":"A","destination_station":"X","source_url":"https://example.com","notes":"Published service"}
         matrix["evidence"]["cells"]["a","y"]["rec06_reference"]={"mode":"noncomparable"}
         result=evaluate_matrix(matrix)
         a,b=result["candidates"]

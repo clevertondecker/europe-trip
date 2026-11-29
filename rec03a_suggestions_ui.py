@@ -461,7 +461,7 @@ def _card(candidate, result, names, cities, official, options):
                 coverage += f' · {facts["gap_count"]} pendentes'
             if qualification:
                 doc, usable = qualification["documented"], qualification["assessed"]
-                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} · Utilizável: {usable["numerator"]}/{usable["denominator"]}. Retorno e 2027 não confirmados.')
+                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} ({doc["value"]:.0%}) · Utilizável: {usable["numerator"]}/{usable["denominator"]} ({usable["value"]:.0%}). Retorno e 2027 não confirmados.')
             else:
                 st.caption(coverage+". Retorno e 2027 não confirmados.")
         from ux105_base_city_context import render_base_context_summary

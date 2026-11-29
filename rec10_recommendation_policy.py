@@ -98,6 +98,7 @@ def qualify(candidate, destinations, weights):
         elif (cell.get("village_connection") or {}).get("segments"):
             partial.add(d)
     nonrail_pending = set(bands["nonrail"]) - set(other)
+    inconclusive.update(nonrail_pending - partial)
     documented = timed | local | set(bands["nonrail"]) | set(other)
     # Complete documentary presence excludes partial/inconclusive connections.
     assessed = rail | local | set(other)
@@ -141,7 +142,7 @@ def qualify(candidate, destinations, weights):
                else "121_to_180" if m <= LONG_MIN_EXCLUSIVE else "over_180")
         practical_bands[key].append(d)
     for key, items in (("local", local), ("nonrail", set(other)), ("disputed", disputed),
-                       ("partial", partial), ("inconclusive", inconclusive | (nonrail_pending - partial - inconclusive))):
+                       ("partial", partial), ("inconclusive", inconclusive)):
         practical_bands[key] = sorted(items)
     assigned = set().union(*practical_bands.values())
     practical_bands["unknown"] = sorted(ids - assigned)
