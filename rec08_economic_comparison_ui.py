@@ -31,10 +31,13 @@ def render_economic_comparison(result,names=None):
     market=[(row["name"],row["housing"].get("assisted_market")) for row in result["cities"].values()]
     if any(x and x["window"] for _,x in market):
         st.markdown("**Pesquisa privada de mercado — moradia**")
-        st.caption("Somente imóveis compatíveis declarados, mesma janela de pesquisa e taxas incluídas. Não integra o subtotal documental.")
+        st.caption("Somente imóveis compatíveis declarados, mesma janela de pesquisa e taxas incluídas. Amostra selecionada manualmente, não representativa; não integra o subtotal documental.")
         st.dataframe([{"Base":name,"Janela":(" a ".join(x["window"]) if x["window"] else "—"),
-                       "Compatíveis":x["counts"]["compatible"],"Pendentes":x["counts"]["pending"],
+                       "Pesquisados":x["researched"],"Compatíveis":x["counts"]["compatible"],"Pendentes":x["counts"]["pending"],"Incompatíveis":x["counts"]["incompatible"],
                        "Amostras com preço":len(x["priced"]),"Faixa total do casal":_range(x["range_brl"]),
+                       "Mediana total (R$)":(x["total_stats_brl"] or {}).get("median"),
+                       "€/noite (mediana)":(x["nightly_stats_eur"] or {}).get("median"),
+                       "€/30 noites (mediana)":(x["monthly_stats_eur"] or {}).get("median"),
                        "Outras datas":x["other_window_count"]} for name,x in market if x],hide_index=True,width="stretch")
     # Historical monthly prices are a reference, not a common-window quote.
     def monthly(row):
@@ -200,10 +203,49 @@ def _context(projection):
     return key
 
 
+HOUSING_FIELDS=("housing","fees","utilities_internet","deposit")
+
+
+def _market_origin(row):
+    v=row.get("housing") or {}
+    return v.get("housing_origin",{}).get("kind")=="market" or (
+        v.get("basis")=="planning_estimate" and str(v.get("assumption","")).startswith("Airbnb:"))
+
+
+def _reset_housing(row,state,base,key):
+    for k in HOUSING_FIELDS:
+        row.pop(k,None)
+        state[key+"_"+base+"_"+k]=""
+
+
+def clear_market_adoptions(state):
+    saved=dict(state.get("rec08_hypotheses",{}))
+    context=state.get("rec08_hypotheses_context")
+    changed=False
+    for base,old in saved.items():
+        if _market_origin(old):
+            row=dict(old)
+            for field in HOUSING_FIELDS:
+                row.pop(field,None)
+                if context:
+                    state.pop("rec08_"+context+"_"+base+"_"+field,None)
+            saved[base]=row
+            changed=True
+    if changed: state["rec08_hypotheses"]=saved
+    return changed
+
+
 def _save_city(base, fields, deposit, key):
     state=st.session_state
     saved=dict(state.get("rec08_hypotheses",{}))
     row=dict(saved.get(base,{}))
+    value=state.get(key+"_"+base+"_housing","").strip()
+    old=row.get("housing") or {}
+    if value!=str(old.get("amount","")) and old.get("basis")=="planning_estimate":
+        # Manual replacement has unknown fees, utilities and deposit. A separate
+        # explicit adjustment action retains the reference when desired.
+        _reset_housing(row,state,base,key)
+        state[key+"_"+base+"_housing"]=value
     for k in fields:
         value=state.get(key+"_"+base+"_"+k,"").strip()
         old=row.get(k)
@@ -211,37 +253,59 @@ def _save_city(base, fields, deposit, key):
             row[k]=None
         elif old is None or str(old.get("amount"))!=value:
             row[k]={"amount":value,"basis":"manual_hypothesis"}
-    value=state.get(deposit,"").strip()
-    row["deposit"]=value or None
+    row["deposit"]=state.get(deposit,"").strip() or None
     saved[base]=row
     state["rec08_hypotheses"]=saved
 
 
 def _adopt(base,field,value,source,assumption,key):
     from rec08_economic_comparison_model import accepted_estimate
-    saved=dict(st.session_state.get("rec08_hypotheses",{}))
+    state=st.session_state
+    saved=dict(state.get("rec08_hypotheses",{}))
     row=dict(saved.get(base,{}))
-    if field=="housing" and not assumption.startswith("Airbnb:"):
-        fee=row.get("fees")
-        if isinstance(fee,dict) and str(fee.get("assumption","")).startswith("Airbnb:"):
-            row.pop("fees",None)
-            st.session_state.pop(key+"_"+base+"_fees",None)
+    if field=="housing":
+        _reset_housing(row,state,base,key)
     row[field]=accepted_estimate(value,source,assumption)
+    if field=="housing":
+        row[field]["housing_origin"]={"kind":"historical","source_url":source}
     saved[base]=row
-    st.session_state["rec08_hypotheses"]=saved
-    st.session_state[key+"_"+base+"_"+field]=str(value)
+    state["rec08_hypotheses"]=saved
+    state[key+"_"+base+"_"+field]=str(value)
 
 
 def _adopt_market(base,opt,key):
-    # The market total already includes mandatory fees. Do not count them again.
-    _adopt(base,"housing",opt["amount_eur"],opt["source_url"],opt["limitations"],key)
-    _adopt(base,"fees",0,opt["source_url"],"Airbnb: taxas obrigatórias já incluídas no total.",key)
-    saved=dict(st.session_state.get("rec08_hypotheses",{}))
+    from rec08_economic_comparison_model import accepted_estimate
+    state=st.session_state
+    saved=dict(state.get("rec08_hypotheses",{}))
     row=dict(saved.get(base,{}))
-    row.pop("utilities_internet",None)
+    _reset_housing(row,state,base,key)
+    origin={"kind":"market","observation_id":opt["observation_id"],
+            "source_url":opt["source_url"],"window":opt["market_window"]}
+    row["housing"]={**accepted_estimate(opt["amount_eur"],opt["source_url"],opt["limitations"]),"housing_origin":origin}
+    row["fees"]={**accepted_estimate(0,opt["source_url"],"Taxas obrigatórias incluídas na referência."),"housing_origin":origin}
+    if opt.get("deposit_eur") is not None:
+        row["deposit"]=opt["deposit_eur"]
     saved[base]=row
-    st.session_state["rec08_hypotheses"]=saved
-    st.session_state[key+"_"+base+"_utilities_internet"]=""
+    state["rec08_hypotheses"]=saved
+    for field in ("housing","fees"):
+        state[key+"_"+base+"_"+field]=str(row[field]["amount"])
+    state[key+"_"+base+"_deposit"]=str(row["deposit"]) if row.get("deposit") is not None else ""
+
+
+def _adjust_same_housing(base,key,amount_key):
+    state=st.session_state
+    saved=dict(state.get("rec08_hypotheses",{}))
+    row=dict(saved.get(base,{}))
+    old=row.get("housing")
+    value=state.get(amount_key,"").strip()
+    if not old or not value: return
+    from money_units import amount
+    try: amount(value)
+    except ValueError: return
+    row["housing"]={**old,"amount":value}
+    saved[base]=row
+    state["rec08_hypotheses"]=saved
+    state[key+"_"+base+"_housing"]=value
 
 
 def _render_hypothesis_summary(projection):
@@ -370,6 +434,12 @@ def render_manual_basket(projection, *, read_only=False):
             all_rows[base]={k:v for k,v in saved.items() if k!="groceries"}
             state["rec08_hypotheses"]=all_rows
             saved=all_rows[base]
+        if (saved.get("housing") or {}).get("basis")=="planning_estimate":
+            adjust_key=key+"_"+base+"_adjust_same"
+            st.caption("Editar o campo Moradia substitui a oferta e limpa taxas, contas e caução. Para ajustar apenas o valor da mesma referência, use abaixo.")
+            st.text_input("Ajustar valor da mesma referência (€)",key=adjust_key)
+            st.button("Manter referência e ajustar valor",key=adjust_key+"_apply",
+                      on_click=_adjust_same_housing,args=(base,key,adjust_key))
         fields=[k for k in CATEGORIES if k!="groceries" or override]
         deposit=key+"_"+base+"_deposit"
         for k in fields:
