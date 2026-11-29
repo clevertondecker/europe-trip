@@ -319,7 +319,7 @@ else:
         self.assertEqual(state["rec08_hypotheses"],before)
         _set_archive(state,list(reversed(updated)),WINDOW)
         self.assertEqual(state["rec08_hypotheses"],before)
-        updated=upsert(updated,{**a,"total":1600},BASES)
+        updated=upsert(updated,{**a,"total":1600},BASES,replace=True)
         _set_archive(state,updated,WINDOW)
         self.assertEqual(state["rec08_hypotheses"]["strasbourg"],before["strasbourg"])
         self.assertEqual(state["rec08_hypotheses"]["mulhouse"],{"groceries":{"amount":200}})
