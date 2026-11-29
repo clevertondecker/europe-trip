@@ -241,3 +241,27 @@ def missing_supplement_fields(row):
     if row["deposit"] is None:
         allowed.append("refundable_deposit")
     return allowed
+
+
+def comparison_housing_reference(saved, window, *, plan_id, identity, scope):
+    """Read the existing REC08 adoption only if its original context still matches."""
+    housing=(saved or {}).get("housing") or {}
+    origin=housing.get("housing_origin") or {}
+    if (origin.get("finance_context")!=[plan_id,identity] or
+            origin.get("finance_scope")!=scope or
+            origin.get("finance_window")!=[window["checkin"],window["checkout"]]):
+        return None
+    if origin.get("kind")=="market" and origin.get("window")!=origin["finance_window"]:
+        return None  # A cross-window REC08 estimate is not a FIN02 stay quote.
+    if not origin.get("finance_id"):
+        return None
+    return {"id":origin["finance_id"],"source_url":origin.get("source_url"),
+            "reference_amount_eur":origin.get("reference_amount_eur"),
+            "previous_amount_eur":housing.get("amount")}
+
+
+def housing_reconciliation_limit(hypothesis, tax_provision_brl):
+    """Only identified non-utility fees may replace the historical provision."""
+    if tax_provision_brl is None:
+        return 0.
+    return max(0.,min(float(tax_provision_brl),hypothesis["reconcilable_fee_brl"]))
