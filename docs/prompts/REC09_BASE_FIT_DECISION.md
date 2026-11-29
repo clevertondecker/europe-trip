@@ -37,3 +37,7 @@ REC09 é um adapter read-only: recebe a recomendação REC07 já calculada na jo
 ### Integração pós-merge REC08
 
 A branch foi sincronizada com main 2b111c8 (REC08 aprovado e mergeado), mantendo o diff REC09 isolado. O resumo mostra faixa de amostras mensais heterogêneas quando ainda não há custo integral, sem sugerir adotar menor anúncio. Diferenças econômicas parciais permanecem limitadas às rubricas equivalentes já calculadas pelo REC08; trade-off de custo completo só com cesta completa. AppTest da jornada real de 11 destinos agora exige a síntese REC09 sem fallback e confirma preservação do estado. Nenhum novo filtro, nova página ou escolha automática da base.
+
+## Revisão incremental de df389e2
+
+Vantagens direcionadas por dimensão e diferença de tempo REC07 explicitam conclusões parciais, sem dominância. Decisão definitiva, recommended_base e balanced_advantage continuam indisponíveis sem evidências equivalentes de retorno, estadia e trabalho remoto. REC05 admite planned_only apenas na ordenação editorial de pesquisa e não altera a wishlist. Modalidade integral não ferroviária evita pesquisa de mínimo ferroviário; modalidade inconclusiva pede revisão do modo. REC09 lê as hipóteses após o editor REC08, em container reservado na posição original. Contexto local UX105 reutilizado por ID. CI e QA visual deste incremento precisam de validação própria.
