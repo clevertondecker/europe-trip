@@ -106,4 +106,48 @@ class UnifiedBudgetTests(unittest.TestCase):
             with self.subTest(invalid=invalid),self.assertRaises(ValueError):
                 scenario_total(self.base,b,**args,**invalid)
 
+    def test_no_target_is_not_a_historical_cap(self):
+        b=resolve_french_budget(self.base,False)
+        args=dict(french_days=60,outings_weekly=2,outing_couple_eur=60,
+                  fx_brl_per_eur=6.3,use_budget_dining=True,
+                  rent_override_eur_month=4000,compare_historical_cap=False)
+        a=scenario_total(self.base,b,**args)
+        c=scenario_total(self.base,b,comparison_cap_brl=90000,**args)
+        self.assertGreater(a["total"],70000)
+        self.assertEqual(a["total"],c["total"])
+        self.assertEqual(a["status"],"sem_meta")
+        for key in ("comparison_cap_brl","margin","budget_fraction"):
+            self.assertIsNone(a[key])
+        self.assertEqual(c["margin"],round(90000-c["total"],2))
+
+    def test_reconciled_fees_and_reserve_explain_full_delta(self):
+        b=resolve_french_budget(self.base,False)
+        args=dict(french_days=60,outings_weekly=2,outing_couple_eur=60,
+                  fx_brl_per_eur=6.3,use_budget_dining=True,compare_historical_cap=False)
+        a=scenario_total(self.base,b,**args)
+        c=scenario_total(self.base,b,**args,housing_fee_brl=945,
+                         included_housing_fee_brl=700,reserve_override_brl=6000,
+                         flight_delta_brl=300)
+        self.assertEqual(c["housing_fee_delta_brl"],245)
+        self.assertEqual(c["reserve_delta_brl"],1000)
+        self.assertEqual(c["total"]-a["total"],1545)
+        self.assertEqual(c["expense_excluding_reserve_brl"]-a["expense_excluding_reserve_brl"],545)
+        for budget,covered in ((b,1001),(resolve_french_budget(self.base,True),1)):
+            with self.assertRaises(ValueError):
+                scenario_total(self.base,budget,**args,housing_fee_brl=945,included_housing_fee_brl=covered)
+
+    def test_reference_days_and_housing_nights_are_separate(self):
+        live={**self.base,"reference_base_days":57,"effective_eur_brl":6.5}
+        b=resolve_french_budget(live,True)
+        self.assertEqual(b["french_days"],57)
+        args=dict(french_days=60,outings_weekly=2,outing_couple_eur=60,
+                  fx_brl_per_eur=6,use_budget_dining=True,rent_override_eur_month=900)
+        r=scenario_total(live,b,**args,lodging_nights=59)
+        self.assertEqual(r["new_components"]["rent"],10620)
+        self.assertEqual(r["lodging_nights"],59)
+        whole=scenario_total(live,b,**args,lodging_nights=59,rent_override_charge_months=2)
+        self.assertEqual(whole["new_components"]["rent"],10800)
+        with self.assertRaises(ValueError):
+            scenario_total(live,b,**args,lodging_nights=61)
+
 if __name__=="__main__":unittest.main()
