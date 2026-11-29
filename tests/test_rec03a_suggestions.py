@@ -139,7 +139,12 @@ class RecommendationAppTests(unittest.TestCase):
         before={k:deepcopy(a.session_state[k]) for k in
                 (SCOPE,"advisor_plan","ux502_interests","ux41_favorites","ux36_cloud_dirty")}
         self.assertTrue(any("Vantagens e empates parciais" in m.value for m in a.markdown))
-        self.assertTrue(any("trajetos" in c.value and "fora do recorte" in c.value for c in a.caption))
+        self.assertTrue(any("Proximidade dos seus destinos" in m.value for m in a.markdown))
+        self.assertTrue(any("Distribuição dos destinos por tempo de ida" in m.value for m in a.markdown))
+        self.assertTrue(any("de 11 com tempo ferroviário" in c.value for c in a.caption))
+        self.assertFalse(any("fora do recorte" in c.value for c in a.caption))
+        self.assertFalse(any("mínimo ponderado" in m.value.lower() for m in a.markdown))
+        self.assertFalse(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
         picks=[x.key for x in a.checkbox if x.key and x.key.startswith("rec03a_pick_")]
         self.assertTrue(2<=len(picks)<=4)
         a.checkbox(key=picks[0]).check()
@@ -148,7 +153,9 @@ class RecommendationAppTests(unittest.TestCase):
         a.checkbox(key="rec03a_details_"+base).check()
         self.run_ok(a)
         self.assertTrue(any("Comparações de mínimos nos mesmos trajetos" in m.value for m in a.markdown))
-        self.assertTrue(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
+        self.assertTrue(any({"Fora da comparação","Média ponderada (min)","Menor / igual / maior"}.issubset(x.value.columns)
+                            for x in a.dataframe))
+        self.assertTrue(any("históricos" in c.value and "indicativos" in c.value for c in a.caption))
         a.checkbox(key="rec03a_details_"+base).uncheck()
         self.run_ok(a)
         if a.number_input(key="rec03a_page").max > 1:
