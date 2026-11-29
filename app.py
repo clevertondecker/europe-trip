@@ -1631,7 +1631,6 @@ elif page == "Orçamento":
             reserve_override_brl=reserve_override,comparison_cap_brl=target) if custom else official_simulation_result(official)
         if custom:
             st.markdown("#### Quanto reservar para esta viagem?")
-            st.metric("Valor necessário estimado (inclui reserva)",money_brl(result["total"]))
             st.caption("Despesas estimadas sem reserva: "+money_brl(result["expense_excluding_reserve_brl"])+
                        ". Custos desconhecidos, contas e taxas não reconciliadas podem aumentar esse valor. "
                        "O orçamento não é limitado pela referência histórica.")
@@ -1641,11 +1640,11 @@ elif page == "Orçamento":
         delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
         st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
         stats=[
-            ("Total simulado",money_brl(result["total"]),"Viagem completa · estimativa"),
+            ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
             ("Margem simulada",money_brl(result["margin"]),"Reserva de emergência já incluída"),
             ("Reserva protegida",money_brl(result["reserve_already_in_total"]),
              "Não utilizar para lazer"),
-            ("Uso do teto",f"{result['budget_fraction']*100:.1f}%","Sem preços contratados")
+            ("Uso da meta" if custom else "Uso do teto",f"{result['budget_fraction']*100:.1f}%","Sem preços contratados")
         ]
         if custom and target is None:
             stats=[stats[0],stats[2]]
