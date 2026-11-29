@@ -177,6 +177,12 @@ def _brl(value,currency,eur_fx,chf_fx):
     return known_brl({currency:value},eur_fx,chf_fx)
 
 
+def monthly_stay_amount(monthly, nights, charged_months=None):
+    if charged_months is not None and (type(charged_months) is not int or not 1<=charged_months<=12):
+        raise ValueError("Quantidade de meses cobrados inválida")
+    return monthly*(charged_months if charged_months is not None else nights/30)
+
+
 def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None,supplements=None):
     """One alternative only. Return replacement rent, separately reconciled fees and deposit."""
     if not row["applicable"] or row["amount"] is None:
@@ -190,9 +196,7 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None,su
     if row["kind"]=="simple":
         amount=float(housing_quote_amount(row["quote"],charged_months=charged_months))
     elif row["unit"]=="month":
-        if charged_months is not None and (type(charged_months) is not int or not 1<=charged_months<=12):
-            raise ValueError("Quantidade de meses cobrados inválida")
-        amount=row["amount"]*(charged_months if charged_months is not None else window["nights"]/30)
+        amount=monthly_stay_amount(row["amount"],window["nights"],charged_months)
     elif row["unit"]=="night":
         amount=row["amount"]*window["nights"]
     elif row["unit"]=="stay":
