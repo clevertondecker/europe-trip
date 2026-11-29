@@ -44,6 +44,9 @@ def render_economic_comparison(result,names=None):
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
             st.markdown("**"+row["name"]+"**")
+            for k,x in row["additional_documented_components"].items():
+                st.caption(labels[k]+f': {x["currency"]} {_amount(x["amount"])} · {x["checked_at"]} · total documental do casal.')
+                st.markdown("[Fonte do componente]("+x["source_url"]+")")
             h=row["housing"]
             for x in h["same_window_observations"]:
                 st.write(f'{x["listing_id"]}: {x["currency"]} {_amount(x["expense"])} · caução {_amount(x["deposit"])} · caixa {_amount(x["cash_brl"])} BRL')
@@ -98,6 +101,9 @@ def render_economic_comparison(result,names=None):
                                   "ida e volta do casal sem cotação integral."))
                 if v["visit"]["kind"]=="grouping_unresolved":
                     st.caption("Agrupamento ou trechos compartilhados não resolvidos; nenhum valor somado.")
+                elif v["visit"]["kind"]=="dated_span":
+                    st.caption("Hipótese de uma viagem no intervalo de datas consecutivas; "
+                               "pernoite e agrupamento não confirmados.")
                 for direction,k in (("Ida","outbound_references"),("Volta","inbound_references")):
                     for x in v[k]:
                         st.caption(f'{direction}: {x["currency"]} {x["amount_minor"]/100:g} '

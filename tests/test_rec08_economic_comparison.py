@@ -199,7 +199,7 @@ from base_research_expanded_model import load_research
 from ux502_destination_interests_model import empty_interests,set_interest
 from comparison_destinations_model import from_state
 from recommendation_scope_model import confirm_scope
-from rec03a_session import reconcile_session_scope
+from rec03a_session import sync_identity
 from rec06_base_research_model import load_rec06
 from ux87_inline_base_comparison_ui import project_inline_comparison
 from rec08_economic_comparison_ui import render_from_comparison,render_from_simulation
@@ -216,6 +216,9 @@ if "advisor_plan" not in s:
     s["rec03a_handoff_base_selection"]=["colmar","mulhouse"]
     s["rec03a_draft"]=["paris","colmar","basel"]
     s["ux36_cloud_dirty"]=False
+if st.button("Trocar identidade",key="test_identity_change"):
+    sync_identity(s,"other")
+    st.stop()
 view=st.radio("Teste de navegação",["Comparação","Simulações"],key="test_view")
 scope=s["rec03a_scope"]
 if view=="Comparação":
@@ -255,6 +258,43 @@ else:
             self.assertEqual(app.session_state[k],v)
         # Returning to an edited research scope must invalidate the old
         # hypotheses even if a later scope includes the same city.
-        from rec03a_session import sync_identity
-        sync_identity(app.session_state,"other")
+        app.button(key="test_identity_change").click().run()
+        self.assertFalse(app.exception,str(app.exception))
         self.assertNotIn("rec08_hypotheses",app.session_state)
+
+
+    def test_end_to_end_full_documented_basket_not_official_margin(self):
+        from rec08_economic_comparison_model import COMPONENTS,comparison_basket
+        from test_data26b_rail_fare_evidence import fixture
+        from data26b_rail_fare_evidence_model import project_rail_fares
+        p=new_plan(); p["assignments"]={"2027-10-02":"colmar"}
+        basket=comparison_basket(["colmar"],p)
+        s=deepcopy(self.sources); s["rail_quotes"]=project_rail_fares(fixture())
+        q={"travelers":2,"available_on_dates":True,"mandatory_fees_verified":True,
+           "private_entire_unit":True,"furnished":True,"short_stay_allowed":True,
+           "currency":"EUR","refundable_deposit":200,"source_url":"https://example.org/listing",
+           "checked_at":"2026-11-28","internet_verified":True,"work_space_verified":True,
+           "kitchen_verified":True}
+        record={"listing_id":"synthetic","quote":q,"evaluation":{"expense_total":1000,"upfront_cash_exposure":1200},
+                "contract_terms":None,"cancellation_terms":None,"missing_requirements":[]}
+        s["housing"]["by_base"]["mulhouse"]={"groups":[{"checkin":basket["checkin"],
+            "checkout":basket["checkout"],"records":[record]}]}
+        s["full_window_components"]=[{"base_id":"mulhouse","basket":basket,"component":k,
+            "basis":"documented_full_component","unit":"couple_full_basket",
+            "all_mandatory_costs_included":True,"nonoverlapping_scope":True,
+            "amount":100,"currency":"EUR","source_url":"https://example.org/"+k,
+            "checked_at":"2026-11-28"}
+            for k in COMPONENTS if k not in ("housing","intercity","extra_hotel")]
+        row=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]
+        self.assertEqual(row["complete_cost_range_brl"],[9702,9702])
+        self.assertEqual(row["missing_components"],[])
+        self.assertIsNone(row["budget_margin_brl"])
+        self.assertEqual(row["housing"]["same_window_observations"][0]["cash_brl"],7560)
+        s["full_window_components"].pop()
+        row=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]
+        self.assertIsNone(row["complete_cost_range_brl"])
+        self.assertEqual(len(row["missing_components"]),1)
+        duplicate=deepcopy(s["full_window_components"][0])
+        s["full_window_components"].append(duplicate)
+        with self.assertRaises(ValueError):
+            self.project(["mulhouse"],["colmar"],plan=p,sources=s)

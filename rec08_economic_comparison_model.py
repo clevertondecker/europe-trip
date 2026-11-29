@@ -225,6 +225,44 @@ def load_economic_sources(research):
             "housing":housing["quotes"],"housing_candidates":housing["candidates"],
             "rail_quotes":load_rail_fares(),"fares":load_fare_references(),"rec06":load_rec06()}
 
+def _full_window_evidence(base,basket,sources):
+    """Optional upstream documentary totals, NOT estimates or UI inputs.
+
+    No production source currently supplies complete stay-wide records for
+    these categories. Keep this narrow seam for a future validated provider;
+    each record is one full, nonoverlapping category for the exact basket.
+    Housing and intercity retain DATA26A/B's dedicated contracts.
+    """
+    from evidence_validation import is_https_url
+    from money_units import amount
+    result={}
+    allowed=set(COMPONENTS)-{"housing","intercity"}
+    for record in sources.get("full_window_components",[]):
+        if record.get("base_id")!=base or record.get("basket")!=basket:
+            continue
+        category=record.get("component")
+        if (category not in allowed or record.get("basis")!="documented_full_component"
+                or record.get("unit")!="couple_full_basket"
+                or record.get("all_mandatory_costs_included") is not True
+                or record.get("nonoverlapping_scope") is not True
+                or not is_https_url(record.get("source_url"))):
+            raise ValueError("Componente documental incompleto ou sobreposto")
+        if category in result:
+            raise ValueError("Mais de um total documental para a mesma rubrica")
+        checked=date.fromisoformat(record["checked_at"])
+        if checked > date.fromisoformat(basket["checkout"]):
+            raise ValueError("Data documental incompatível")
+        value=record.get("amount")
+        if type(value) not in (int,float):
+            raise ValueError("Preço documental desconhecido")
+        amount(value)
+        brl=_brl(value,record.get("currency"))
+        if brl is None:
+            raise ValueError("Moeda documental não suportada")
+        result[category]={**deepcopy(record),"range_brl":[brl,brl]}
+    return result
+
+
 def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None):
     if not 1<=len(base_ids)<=5 or len(set(base_ids))!=len(base_ids):
         raise ValueError("Selecione uma a cinco bases distintas")
@@ -250,6 +288,11 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
         # is zero only when all selected nonlocal outings have single dates.
         if all(x["local"] or x["visit"]["kind"]=="dated_day" for x in rail["visits"]):
             ranges["extra_hotel"]=[0,0]
+        additional=_full_window_evidence(base,basket,sources)
+        for category,record in additional.items():
+            if ranges[category] is not None and ranges[category]!=record["range_brl"]:
+                raise ValueError("Componente documental contradiz despesa não aplicável")
+            ranges[category]=record["range_brl"]
         totals=summarize_documented_ranges(ranges)
         illustrative=compare_city_costs({base:{"groceries":{"amount":grocery,"basis":"historical_reference",
             "source_url":common["source_url"]}}},nights=basket["nights"],travelers=2,
@@ -261,6 +304,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
                         "checked_at":sources["market"]["market"]["checked_at"],
                         "city_specific":False,"basis":"historical_common_basket_prorated_per_night"},
                     "documented_ranges_brl":ranges,"documented_subtotal_range_brl":totals["subtotal"],
+                    "additional_documented_components":additional,
                     "missing_components":totals["missing"],
                     "complete_cost_range_brl":totals["complete"],"budget_margin_brl":None}
     pairs=[]

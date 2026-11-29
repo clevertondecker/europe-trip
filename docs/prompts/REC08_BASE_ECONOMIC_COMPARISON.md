@@ -51,3 +51,7 @@ A interface usa uma única cidade em edição, supermercado comum opcional, refe
 ### Paridade e isolamento
 
 AppTest usa as projeções UX87/REC06 reais e os dois renderizadores REC08, adota supermercado e imóvel, verifica a mesma linha documental e subtotal de hipóteses na simulação, preserva CHOICE/SCOPE/DRAFT/plano/wishlist/dirty flag e testa limpeza por identidade. A jornada real REC04 também exige o painel econômico sem fallback. Chaves REC08 são limpas pelo lifecycle de escopo e identidade existente, e o hash inclui a confirmação do escopo. A comparação mostra diferença monetária contra a primeira base selecionada somente no subconjunto de rubricas compartilhado (não ranking).
+
+### Cesta documental integral
+
+O agregador usa as rubricas completas disponíveis, com uma pequena entrada opcional para totais documentais completos vindos de um fornecedor futuro (sem dados novos, armazenamento ou inputs de usuário): escopo idêntico, moeda, unidade casal/período, fonte/data, inclusão integral de custos e não sobreposição. Moradia e interurbano continuam exclusivamente com os contratos DATA26. Dados de produção ainda não preenchem essa entrada. Teste end-to-end sintético confirma que um total realmente completo é calculado, e que ausência ou duplicidade bloqueia a conclusão. Não confundir com margem oficial ou reserva.
