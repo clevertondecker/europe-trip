@@ -177,9 +177,10 @@ class HandoffAppTests(unittest.TestCase):
         def choose_city(base):
             key="rec03a_pick_"+base
             if not any(x.key==key for x in app.checkbox):
-                if not app.checkbox(key="rec03a_show_all").value:
-                    app.checkbox(key="rec03a_show_all").check().run()
-                app.text_input(key="rec03a_search").set_value(base).run()
+                mode=app.segmented_control(key="rec03a_catalog_mode")
+                if mode.value!="Todas as cidades":
+                    mode.set_value("Todas as cidades").run()
+                app.selectbox(key="rec03a_city").select(base).run()
             self.assertFalse(app.exception,str(app.exception))
             app.checkbox(key=key).check().run()
             self.assertFalse(app.exception,str(app.exception))
