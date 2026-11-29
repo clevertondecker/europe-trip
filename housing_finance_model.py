@@ -73,7 +73,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
     cities={c["id"]:c for c in research["cities"]}
     rows=[]
     seen_direct=set()
-    for i,x in enumerate(rec06["housing"]):
+    for x in rec06["housing"]:
         base=x["base_id"]
         if base not in cities:
             continue
@@ -101,7 +101,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                           utilities_included=x["utilities_included"],utilities_excluded=x["utilities_excluded"],
                          limitations=notes,contract_terms=f'Estadia mínima anunciada: {x["minimum_months"]} mês(es).'))
     for base,city in cities.items():
-        for i,x in enumerate(city["housing_offers"]):
+        for x in city["housing_offers"]:
             direct=x.get("listing_url")
             if direct and listing_key(direct) in seen_direct:
                 continue
@@ -122,6 +122,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                     q["source_url"],q["checked_at"],amount=e["expense_total"],unit="stay",
                     components={k:q.get(k) for k in PRICES},deposit=q.get("refundable_deposit"),
                     complete_expense=complete,applicable=eligible and _matches(scope,window),
+                    requires_confirmation=not all(q[k] is True for k in ("internet_verified","work_space_verified","kitchen_verified","laundry_verified","station_access_verified")),
                     limitations=["Observação documental, não verificada ao vivo.",*record["missing_requirements"]],
                     contract_terms=record["contract_terms"],cancellation_terms=record["cancellation_terms"],**scope))
     for base,items in evidence["candidates"]["by_base"].items():
@@ -157,6 +158,8 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                          applicable=valid and _matches(scope,window),quantity=qty,quote=q,requires_confirmation=True,
                          limitations=["Cotação simples; taxas, contas, caução e condições não discriminadas. "
                                       "Utilizar somente como hipótese de aluguel, não como total inclusivo."],**scope))
+    for row in rows:
+        row["planning_window"]=[window["checkin"],window["checkout"]]
     return rows
 
 
@@ -189,6 +192,8 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None,su
         raise ValueError("Referência não aplicável à janela selecionada")
     if (date.fromisoformat(window["checkout"])-date.fromisoformat(window["checkin"])).days!=window["nights"] or not 1<=window["nights"]<=100:
         raise ValueError("Janela de hospedagem inconsistente")
+    if row.get("planning_window")!=[window["checkin"],window["checkout"]] or window.get("travelers",2)!=2:
+        raise ValueError("Reavalie a referência na janela e composição atuais")
     if charged_months is not None and row["unit"]!="month":
         raise ValueError("Mensalidades só se aplicam a referências mensais")
     if row["kind"] in ("structured","assisted","simple") and not _matches(row,window):
