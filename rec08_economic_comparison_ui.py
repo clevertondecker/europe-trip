@@ -11,16 +11,21 @@ def _range(value):
 
 def render_economic_comparison(result,names=None):
     from rec08_economic_comparison_model import COMPONENTS
-    labels=dict(zip(COMPONENTS,("Moradia","Interurbano","Urbano","Supermercado","Restaurantes","Última milha")))
+    labels=dict(zip(COMPONENTS,("Moradia","Interurbano","Urbano","Supermercado","Restaurantes","Última milha","Pernoites externos","Atrações")))
     names=names or {}; b=result["basket"]
     st.markdown("**Custo da estadia e deslocamentos · casal**")
     st.caption(f'{b["checkin"]} a {b["checkout"]} · {b["nights"]} noites · 2 adultos. '
                'Checkout assumido no último dia. Uma visita hipotética por destino sem data; '
-               'agrupamentos e retornos a confirmar. Não altera o orçamento oficial.')
+               'agrupamentos e retornos a confirmar. A moradia principal permanece durante pernoites. '
+               'Não altera o orçamento oficial.')
+    if not 56<=b["nights"]<=60:
+        st.caption("Janela fora do recorte histórico DATA26A de 56–60 noites; não extrapolar cotações.")
     st.dataframe([{"Base":row["name"],"Subtotal documentado (mesmo período)":_range(row["documented_subtotal_range_brl"]),
                    "Custo completo":_range(row["complete_cost_range_brl"]),
                    "Componentes pendentes":", ".join(labels[k] for k in row["missing_components"])}
                   for row in result["cities"].values()],hide_index=True,width="stretch")
+    if any(row["complete_cost_range_brl"] is None for row in result["cities"].values()):
+        st.caption("Custo completo: Não calculável onde faltam componentes documentados.")
     st.caption("Subtotais com componentes diferentes não são comparáveis. Margem do orçamento não calculável. "
                "Câmbio de referência UX127: R$6,30/€ e R$7,10/CHF, não cotação atual.")
     # Historical monthly prices are a reference, not a common-window quote.
@@ -42,13 +47,27 @@ def render_economic_comparison(result,names=None):
             h=row["housing"]
             for x in h["same_window_observations"]:
                 st.write(f'{x["listing_id"]}: {x["currency"]} {_amount(x["expense"])} · caução {_amount(x["deposit"])} · caixa {_amount(x["cash_brl"])} BRL')
+                st.caption("Infraestrutura: "+str(x["amenities"])+" · pendências: "+", ".join(x["missing_requirements"]))
                 st.markdown("[Cotação documental — não verificada ao vivo]("+x["source_url"]+")")
+            for x in h["documentary_candidates"]:
+                st.write(x["name"]+" · candidato DATA26A, não cotação.")
+                st.caption(x["amenities"]+" · "+x["advertised_internet"]+"; internet e disponibilidade não verificadas.")
+                st.markdown("[Fonte do candidato]("+x["source_url"]+")")
+            for x in h["historical_offers"]:
+                st.caption(f'{x["observed_title_or_address"]}: €{x["monthly_eur"]:g}/mês · '
+                           f'{x.get("size_m2") or "área desconhecida"} m² · {x.get("utilities","contas desconhecidas")}.')
+                source=x.get("listing_url") or x.get("catalogue_url")
+                if source:
+                    st.markdown("[Amostra histórica]("+source+")")
             for x in h["rec06_listings"]:
                 adjusted=x["short_stay_monthly_reference_eur"]
                 st.write(f'{x["name"]}: €{_amount(x["monthly_eur_incl_charges"])}/mês anunciado'
                          + (f' · €{_amount(adjusted)}/mês com acréscimo de curta estadia' if adjusted is not None else "")
                          + f' · caução €{_amount(x["deposit_eur"])} · limpeza €{_amount(x["cleaning_eur"])}')
-                st.caption("Contas excluídas: "+(", ".join(x["utilities_excluded"]) or "nenhuma listada")
+                st.caption(f'{x["size_m2"]} m² · {x["bedrooms"]} quarto(s) · internet {x["advertised_internet"]}; '
+                           'velocidade não verificada. '+x["remote_work_note"])
+                st.caption("Contas incluídas: "+(", ".join(x["utilities_included"]) or "não listadas")+
+                           " · excluídas: "+(", ".join(x["utilities_excluded"]) or "nenhuma listada")
                            +"; demais taxas e 2027 não confirmados.")
                 st.markdown("[Anúncio histórico]("+x["source_url"]+")")
             if row["urban"]:
@@ -73,7 +92,12 @@ def render_economic_comparison(result,names=None):
                 if v["local"]:
                     st.caption(d+": sem trecho interurbano; acesso urbano ainda pendente.")
                     continue
-                st.write(d+": ida e volta do casal não confirmadas.")
+                st.write(d+": "+("cotação documental aproveitável no recorte "+_range(v["expense_range_brl"])
+                                  if v["status"]=="documented_usable" else
+                                  "cotação encontrada, mas não utilizável" if v["roundtrip_observations"] else
+                                  "ida e volta do casal sem cotação integral."))
+                if v["visit"]["kind"]=="grouping_unresolved":
+                    st.caption("Agrupamento ou trechos compartilhados não resolvidos; nenhum valor somado.")
                 for direction,k in (("Ida","outbound_references"),("Volta","inbound_references")):
                     for x in v[k]:
                         st.caption(f'{direction}: {x["currency"]} {x["amount_minor"]/100:g} '
@@ -85,12 +109,23 @@ def render_economic_comparison(result,names=None):
                                    f'{x["evidence_date"]} · {x["fare_conditions"]}; não somado.')
                         st.markdown("[Fonte histórica]("+x["source_url"]+")")
                 for x in v["roundtrip_observations"]:
-                    st.caption(f'Oferta documental do casal: {x["currency"]} {x["total_minor"]/100:g}; condições e elegibilidade pendentes.')
+                    price=f'{x["total_minor"]/100:g}' if x["total_minor"] is not None else "desconhecido"
+                    st.caption(f'Oferta documental do casal: {x["currency"]} {price}; '
+                               + ("compatível com datas e condições, não reserva confirmada."
+                                  if x["usable_for_documentary_scenario"] else ", ".join(x["exclusion_reasons"])))
                     st.markdown("[Fonte da oferta]("+x["source_url"]+")")
         if result["regional_products"]:
             st.markdown("**Produtos regionais pesquisados (sem aplicação automática)**")
             for x in result["regional_products"]:
-                st.caption(x["name"]+" · "+x["validity"]+" · "+x["geography"]+".")
+                if not x["potentially_relevant"]:
+                    continue
+                price=(f'{x["currency"]} {x["amount_minor"]/100:g} ({x["price_kind"]}; {x["price_unit"]})'
+                       if x["amount_minor"] is not None else "preço não publicado")
+                st.write(x["name"]+" · "+price)
+                st.caption(f'Grupo {x["group_min"]}–{x["group_max"]} · {x["couple_use"]} · '
+                           +", ".join(x["modes"])+" · "+x["validity"]+" · "+x["geography"]+
+                           " · "+(x["reservations"] or "Reserva não especificada")+" · "+x["conditions"]+
+                           " · 2027 não confirmado.")
                 st.markdown("[Condições]("+x["source_url"]+")")
         for p in result["pairs"]:
             if p["shared_components"]:

@@ -10,7 +10,7 @@ from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from ux44_finance_comparison_model import compare_city_costs
 from rec04_housing_costs import housing_cashflow
 
-COMPONENTS = ("housing", "intercity", "urban_transport", "groceries", "dining", "last_mile")
+COMPONENTS = ("housing", "intercity", "urban_transport", "groceries", "dining", "last_mile", "extra_hotel", "attractions")
 
 def _add_months(day, months):
     index=day.year*12+day.month-1+months
@@ -34,18 +34,28 @@ def comparison_basket(destination_ids, plan=None):
     if not 1 <= nights <= 100:
         raise ValueError("Janela de estadia inválida")
     visits = []
+    assignments = (plan or {}).get("assignments", {})
+    # Adjacent assignments to different cities may share a journey. The
+    # current TripPlan has no explicit multi-city ticket or group identity.
+    by_day = {date.fromisoformat(day):outing_destination_id(stored)
+              for day,stored in assignments.items() if start <= date.fromisoformat(day) < end}
     for d in ids:
         dates = sorted(day for day, stored in (plan or {}).get("assignments", {}).items()
                        if outing_destination_id(stored) == d and start <= date.fromisoformat(day) < end)
-        visits.append({"destination_id":d, "dates":dates,
-                       "kind":"dated_day" if len(dates)==1 else
-                              "grouping_unresolved" if dates else "hypothetical_one_visit"})
+        days=[date.fromisoformat(day) for day in dates]
+        contiguous=bool(days) and (days[-1]-days[0]).days+1==len(days)
+        shared=any(by_day.get(day+timedelta(days=delta)) not in (None,d)
+                   for day in days for delta in (-1,1))
+        kind=("grouping_unresolved" if shared or (days and not contiguous) else
+              "dated_day" if len(days)==1 else "dated_span" if days else "hypothetical_one_visit")
+        visits.append({"destination_id":d, "dates":dates,"kind":kind,
+                       "shared_journey_possible":shared})
     rolling=1
     while _add_months(start,rolling) < end:
         rolling+=1
     return {"checkin":start.isoformat(),"checkout":end.isoformat(),"nights":nights,
             "travelers":2,"window_basis":basis,"visits":visits,"destination_ids":ids,
-            "calendar_months":(end.year-start.year)*12+end.month-start.month+1,
+            "calendar_months":(end.year-start.year)*12+end.month-start.month+1-int(end.day==1),
             "rolling_month_periods":rolling,
             "grouping_confirmed":False,"official_plan_modified":False}
 
@@ -92,9 +102,12 @@ def _housing(base,city,basket,sources):
                             "expense":e["expense_total"],"expense_brl":value,"deposit":deposit,
                             "cash_brl":cash,"source_url":q["source_url"],"checked_at":q["checked_at"],
                             "contract_terms":record["contract_terms"],"cancellation_terms":record["cancellation_terms"],
-                            "missing_requirements":record["missing_requirements"],"independently_verified":False})
+                            "missing_requirements":record["missing_requirements"],"independently_verified":False,
+                            "amenities":{k:q.get(k) for k in ("internet_verified","work_space_verified",
+                                        "kitchen_verified","laundry_verified","station_access_verified")}})
     return {"historical_summary":observed_housing(city),"historical_offers":deepcopy(city["housing_offers"]),
             "rec06_listings":listings,"same_window_observations":matched,
+            "documentary_candidates":deepcopy(sources.get("housing_candidates",{}).get("by_base",{}).get(base,[])),
             "documented_expense_range_brl":_range([x["expense_brl"] for x in matched]),
             "status":"documented_observations" if matched else "unknown","booking_confirmed":False}
 
@@ -116,32 +129,65 @@ def _rail(base,basket,local_ids,sources):
     quotes=defaultdict(list)
     for record in sources["rail_quotes"]["records"]:
         q=record["quote"]; out=record["outbound"]; back=record["inbound"]
-        if (record["scope"]!="roundtrip" or not record["complete_documentation"] or not back
-                or not record["return_calendar_documented"] or not record["same_destination_station"]
-                or not record["same_base_station"] or q["travelers"]!=2 or q["total_minor"] is None):
-            continue
-        day=out["departure_at"][:10]
-        if back["departure_at"][:10]!=day:
-            continue
-        key=(outing_destination_id(out["origin_id"]),outing_destination_id(out["destination_id"]),day)
-        quotes[key].append(deepcopy(q))
+        key=(outing_destination_id(out["origin_id"]),outing_destination_id(out["destination_id"]))
+        quotes[key].append(record)
     rows=[]
     for visit in basket["visits"]:
         d=visit["destination_id"]; local=d in local_ids
-        matched=quotes.get((base,d,visit["dates"][0]),[]) if visit["kind"]=="dated_day" and not local else []
+        found=[]; usable=[]
+        for record in quotes.get((base,d),[]) if not local else []:
+            q=record["quote"]; out=record["outbound"]; back=record["inbound"]
+            reasons=[]
+            if visit["kind"] not in ("dated_day","dated_span"):
+                reasons.append("datas_ou_agrupamento_pendentes")
+            elif (not back or out["departure_at"][:10]!=visit["dates"][0]
+                  or back["departure_at"][:10]!=visit["dates"][-1]
+                  or back["arrival_at"][:10]>=basket["checkout"]):
+                reasons.append("datas_incompativeis")
+            if not (record["scope"]=="roundtrip" and record["complete_documentation"] and back
+                    and record["return_calendar_documented"] and record["same_destination_station"]
+                    and record["same_base_station"] and q["travelers"]==2 and q["total_minor"] is not None):
+                reasons.append("ida_volta_ou_condicoes_incompletas")
+            # DATA26B's field is free text; only the documented 'none'
+            # eligibility token means no special discount required.
+            if q.get("discount_eligibility")!="none":
+                reasons.append("elegibilidade_nao_demonstrada")
+            value=_brl(q["total_minor"]/100,q["currency"]) if q["total_minor"] is not None else None
+            if value is None:
+                reasons.append("moeda_ou_valor_nao_comparavel")
+            observation={**deepcopy(q),"expense_brl":value,"exclusion_reasons":reasons,
+                         "usable_for_documentary_scenario":not reasons}
+            found.append(observation)
+            if not reasons:
+                usable.append(observation)
+        # Alternatives for one roundtrip are never summed. Comparable
+        # commercial conditions yield a sample range, not a cheapest offer.
+        signatures={tuple(q[k] for k in ("fare_class","fare_conditions","ticket_structure",
+                          "refundability","changeability")) for q in usable}
+        comparable=bool(usable) and len(signatures)==1
+        price=[0,0] if local else _range([q["expense_brl"] for q in usable]) if comparable else None
+        status=("not_applicable_intercity" if local else "documented_usable" if comparable else
+                "offers_not_equivalent" if usable else "documented_not_usable" if found else "unknown")
         rows.append({"destination_id":d,"local":local,"visit":deepcopy(visit),
              "outbound_references":deepcopy(refs.get((base,d),[])),
              "inbound_references":deepcopy(refs.get((d,base),[])),
              "legacy_outbound":deepcopy(legacy.get((base,d),[])),
              "legacy_inbound":deepcopy(legacy.get((d,base),[])),
-             "roundtrip_observations":deepcopy(matched),
-             "expense_range_brl":[0,0] if local else None,
-             "status":"not_applicable_intercity" if local else "unknown"})
-    # A complete calendar offer alone does not confirm eligibility, grouping
-    # or a booked return. Never double a one-way fare or add unrelated offers.
-    return {"visits":rows,"missing_destination_ids":[x["destination_id"] for x in rows if not x["local"]],
-            "documented_expense_range_brl":[0,0] if all(x["local"] for x in rows) else None,
+             "roundtrip_observations":found,"usable_quote_ids":[q["id"] for q in usable] if comparable else [],
+             "expense_range_brl":price,"status":status})
+    totals=summarize_documented_ranges({x["destination_id"]:x["expense_range_brl"] for x in rows})
+    return {"visits":rows,"missing_destination_ids":totals["missing"],
+            "documented_expense_range_brl":totals["complete"],"documented_subtotal_range_brl":totals["subtotal"],
             "return_verified":False}
+
+
+def summarize_documented_ranges(ranges):
+    """Sum only nonoverlapping expense components with common scope."""
+    known=[v for v in ranges.values() if v is not None]
+    missing=[k for k,v in ranges.items() if v is None]
+    subtotal=[round(sum(v[i] for v in known),2) for i in (0,1)] if known else None
+    return {"subtotal":subtotal,"missing":missing,"complete":subtotal if not missing else None}
+
 
 def _urban(base,basket,sources):
     current=next((x for x in sources["rec06"]["urban"] if x["base_id"]==base),None)
@@ -168,7 +214,9 @@ def load_economic_sources(research):
     from rec06_base_research_model import load_rec06
     from rail_evidence_unified_model import load_rail_evidence
     from city_research_round2 import load_round2
-    return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(),"round2":load_round2(),"housing":project_housing_evidence(research=research)["quotes"],
+    housing=project_housing_evidence(research=research)
+    return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(),"round2":load_round2(),
+            "housing":housing["quotes"],"housing_candidates":housing["candidates"],
             "rail_quotes":load_rail_fares(),"fares":load_fare_references(),"rec06":load_rec06()}
 
 def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None):
@@ -192,8 +240,11 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
         ranges={k:None for k in COMPONENTS}
         ranges["housing"]=housing["documented_expense_range_brl"]
         ranges["intercity"]=rail["documented_expense_range_brl"]
-        known=[v for v in ranges.values() if v is not None]
-        subtotal=[round(sum(x[i] for x in known),2) for i in (0,1)] if known else None
+        # Principal lodging is retained during external nights. Extra hotel
+        # is zero only when all selected nonlocal outings have single dates.
+        if all(x["local"] or x["visit"]["kind"]=="dated_day" for x in rail["visits"]):
+            ranges["extra_hotel"]=[0,0]
+        totals=summarize_documented_ranges(ranges)
         illustrative=compare_city_costs({base:{"groceries":{"amount":grocery,"basis":"historical_reference",
             "source_url":common["source_url"]}}},nights=basket["nights"],travelers=2,
             eur_fx=REFERENCE_EUR_BRL)["cities"][base]
@@ -203,9 +254,9 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
                         "weekly_eur_couple":common["groceries_eur_week_couple"],"source_url":common["source_url"],
                         "checked_at":sources["market"]["market"]["checked_at"],
                         "city_specific":False,"basis":"historical_common_basket_prorated_per_night"},
-                    "documented_ranges_brl":ranges,"documented_subtotal_range_brl":subtotal,
-                    "missing_components":[k for k in COMPONENTS if ranges[k] is None],
-                    "complete_cost_range_brl":None,"budget_margin_brl":None}
+                    "documented_ranges_brl":ranges,"documented_subtotal_range_brl":totals["subtotal"],
+                    "missing_components":totals["missing"],
+                    "complete_cost_range_brl":totals["complete"],"budget_margin_brl":None}
     pairs=[]
     for i,a in enumerate(base_ids):
         for b in base_ids[i+1:]:
@@ -218,7 +269,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
                               for k in shared},"overall_winner":None})
     return {"basket":basket,"base_ids":list(base_ids),"cities":rows,"pairs":pairs,
             "fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL,"basis":"UX127 historical reference, not live FX"},
-            "regional_products":deepcopy(sources["fares"].get("regional_products",[])),
+            "regional_products":relevant_products(sources["fares"].get("regional_products",[]),base_ids,basket["destination_ids"]),
             "official_plan_modified":False,"applied_to_official_budget":False,"global_ranking":False}
 
 
@@ -236,12 +287,22 @@ def compare_explicit_hypotheses(projection, entries):
     result={}
     for base in projection["base_ids"]:
         supplied=deepcopy(entries[base])
-        if any(v.get("basis")!="manual_hypothesis" for k,v in supplied.items()
-               if k!="deposit" and v is not None):
-            raise ValueError("A simulação aceita somente hipóteses explícitas")
+        provenance={}
+        for k,v in supplied.items():
+            if k=="deposit" or v is None:
+                continue
+            if v.get("basis") not in ("manual_hypothesis","planning_estimate"):
+                raise ValueError("A simulação aceita somente hipóteses explícitas")
+            if v["basis"]=="planning_estimate" and not v.get("source_url"):
+                raise ValueError("Estimativa exige fonte")
+            provenance[k]=deepcopy(v)
+            # UX44 performs the same arithmetic; REC08 preserves adoption
+            # provenance separately, not as a confirmed historical total.
+            v["basis"]="manual_hypothesis"
         city=compare_city_costs({base:supplied},nights=b["nights"],travelers=b["travelers"],
                                 eur_fx=REFERENCE_EUR_BRL)["cities"][base]
         total=city["known_subtotal_eur"] if not city["missing_categories"] else None
+        city["input_provenance"]=provenance
         city["hypothetical_full_basket_eur"]=total
         city["hypothetical_full_basket_brl"]=city["known_subtotal_brl"] if total is not None else None
         city["hypothetical_cash_brl"]=housing_cashflow(fx_brl_per_eur=REFERENCE_EUR_BRL,
@@ -250,8 +311,60 @@ def compare_explicit_hypotheses(projection, entries):
         result[base]=city
     shared=differences({"cities":result})
     complete=all(x["hypothetical_full_basket_eur"] is not None for x in result.values())
-    return {"cities":result,"shared_categories":shared,"all_baskets_complete":complete,
+    common_subtotals={base:round(sum(x["amounts_eur"][base] for x in shared),2)
+                      for base in result} if shared else {}
+    return {"cities":result,"shared_categories":shared,"shared_subtotals_eur":common_subtotals,
+            "all_baskets_complete":complete,
             "lowest_hypothetical_bases":([b for b in result if result[b]["hypothetical_full_basket_eur"]==
                 min(x["hypothetical_full_basket_eur"] for x in result.values())] if complete and len(result)>1 else []),
             "official_plan_modified":False,"applied_to_official_budget":False,
             "budget_margin_brl":None}
+
+
+def relevant_products(products, bases, destinations):
+    """Curated geographic relevance only; not a coverage or fare calculator."""
+    bases=set(bases); destinations=set(destinations)
+    alsace={"mulhouse","colmar","strasbourg","obernai","riquewihr","haut_koenigsbourg","basel","kehl"}
+    grand_est=alsace|{"metz","nancy","reims","luxembourg","paris"}
+    swiss={"basel","interlaken","bern","lucerne","zurich","wengen","lauterbrunnen"}
+    def relevant(p):
+        k=p["id"]
+        if k=="fluo_group_weekend": return bool(bases&grand_est and destinations&grand_est)
+        if k.startswith("alsa_"): return bool(bases&alsace and destinations&alsace)
+        if k.startswith("dual_"): return bool(("mulhouse" in bases and "freiburg" in destinations) or
+                                             ("freiburg" in bases and "mulhouse" in destinations))
+        if k=="sbb_saver_day_no_card": return bool((bases|destinations)&swiss)
+        if k in ("lorraine_luxembourg","saar_lor_lux","db_luxemburg_spezial","db_rheinland_pfalz_two","sncb_luxembourg_weekend"):
+            return bool((bases|destinations)&{"luxembourg","metz","nancy","trier","saarbrucken","arlon"})
+        return False
+    return [{**deepcopy(p),"potentially_relevant":relevant(p)}
+            for p in sorted(products,key=lambda p:(not relevant(p),p["id"]))]
+
+
+def planning_references(row,basket):
+    """Offer-level hypotheses, never auto-selected minimum or booked expense."""
+    nights=basket["nights"]
+    options=[]
+    seen=set()
+    for x in row["housing"]["rec06_listings"]:
+        monthly=x["short_stay_monthly_reference_eur"]
+        if monthly is None:
+            if x["short_stay_surcharge_eur_month"] is not None:
+                continue  # unresolved short-stay applicability
+            monthly=x["monthly_eur_incl_charges"]
+        seen.add(x["source_url"])
+        options.append({"name":x["name"],"monthly_eur":monthly,
+                        "amount_eur":round(monthly*nights/30,2),"source_url":x["source_url"],
+                        "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
+                        "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
+                        "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
+    for x in row["housing"]["historical_offers"]:
+        source=x.get("listing_url") or x.get("catalogue_url")
+        if source in seen or not source:
+            continue
+        options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
+                        "amount_eur":round(x["monthly_eur"]*nights/30,2),"source_url":source,
+                        "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
+                        "cleaning_eur":None,"deposit_eur":None,
+                        "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
+    return options

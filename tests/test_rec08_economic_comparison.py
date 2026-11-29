@@ -80,7 +80,8 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
 """,default_timeout=90).run()
         self.assertFalse(app.exception,str(app.exception))
         self.assertTrue(any("Custo da estadia" in x.value for x in app.markdown))
-        self.assertTrue(any("Não calculável" in str(x.value) for x in app.dataframe))
+        self.assertTrue(any("Custo completo" in x.value.columns and
+                            (x.value["Custo completo"]=="Não calculável").all() for x in app.dataframe))
 
 
 
@@ -102,3 +103,70 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
         self.assertEqual(partial["lowest_hypothetical_bases"],[])
         self.assertIsNone(partial["cities"]["belfort"]["hypothetical_full_basket_eur"])
         self.assertIsNone(partial["budget_margin_brl"])
+
+
+    def test_documented_roundtrip_and_alternatives(self):
+        from test_data26b_rail_fare_evidence import fixture
+        from data26b_rail_fare_evidence_model import project_rail_fares
+        p=new_plan(); p["assignments"]={"2027-10-02":"colmar"}
+        s=deepcopy(self.sources); payload=fixture()
+        q=deepcopy(payload["quotes"][0]); q["id"]="alternative"
+        q["outbound"]["service_id"]="other"
+        q["total_minor"]=5000; payload["quotes"].append(q)
+        s["rail_quotes"]=project_rail_fares(payload)
+        rail=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]["intercity"]
+        self.assertEqual(rail["documented_expense_range_brl"],[252,315])
+        self.assertEqual(len(rail["visits"][0]["usable_quote_ids"]),2)
+        self.assertFalse(rail["return_verified"])
+        payload["quotes"][0]["discount_eligibility"]="card"
+        s["rail_quotes"]=project_rail_fares(payload)
+        rail=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]["intercity"]
+        self.assertEqual(rail["documented_expense_range_brl"],[315,315])
+        self.assertEqual(len(rail["visits"][0]["roundtrip_observations"]),2)
+        payload["quotes"][1]["inbound"]=None
+        s["rail_quotes"]=project_rail_fares(payload)
+        rail=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]["intercity"]
+        self.assertIsNone(rail["documented_expense_range_brl"])
+
+    def test_overnight_and_shared_journey(self):
+        from test_data26b_rail_fare_evidence import fixture
+        from data26b_rail_fare_evidence_model import project_rail_fares
+        p=new_plan(); p["assignments"]={"2027-10-02":"colmar","2027-10-03":"colmar"}
+        s=deepcopy(self.sources); payload=fixture()
+        back=payload["quotes"][0]["inbound"]
+        for k in ("departure_at","arrival_at"):
+            back[k]=back[k].replace("10-02","10-03")
+        back["calendar_dates_verified"]=["2027-10-03"]
+        s["rail_quotes"]=project_rail_fares(payload)
+        row=self.project(["mulhouse"],["colmar"],plan=p,sources=s)["cities"]["mulhouse"]
+        self.assertEqual(row["intercity"]["documented_expense_range_brl"],[252,252])
+        self.assertIsNone(row["documented_ranges_brl"]["extra_hotel"])
+        p["assignments"]["2027-10-03"]="basel"
+        row=self.project(["mulhouse"],["colmar","basel"],plan=p,sources=s)["cities"]["mulhouse"]
+        self.assertIsNone(row["intercity"]["documented_expense_range_brl"])
+        self.assertTrue(all(v["visit"]["kind"]=="grouping_unresolved" for v in row["intercity"]["visits"]))
+
+    def test_checkout_first_and_complete_ranges(self):
+        from rec08_economic_comparison_model import summarize_documented_ranges, COMPONENTS
+        p=new_plan(departure="2027-09-12"); p["total_days"]=81
+        # Check-out 1 December: no December civil monthly pass is needed.
+        self.assertEqual(comparison_basket(IDS,p)["checkout"],"2027-12-01")
+        self.assertEqual(comparison_basket(IDS,p)["calendar_months"],3)
+        ranges={k:[10,20] for k in COMPONENTS}
+        self.assertEqual(summarize_documented_ranges(ranges)["complete"],[80,160])
+        ranges["extra_hotel"]=None
+        self.assertIsNone(summarize_documented_ranges(ranges)["complete"])
+
+    def test_planning_reference_and_tariff_relevance(self):
+        from rec08_economic_comparison_model import planning_references
+        p=self.project(["mulhouse","strasbourg","colmar","freiburg","belfort"])
+        for base,row in p["cities"].items():
+            refs=planning_references(row,p["basket"])
+            print("REC08_REVIEW",base,{"housing_options":[(x["name"],x["monthly_eur"],x["amount_eur"]) for x in refs],
+                  "candidates":len(row["housing"]["documentary_candidates"]),
+                  "urban":row["urban"]["hypothetical_couple_eur"] if row["urban"] else None,
+                  "grocery":row["groceries_hypothesis"]["amount_eur"],
+                  "fare_destinations":sum(bool(v["outbound_references"] or v["legacy_outbound"]) for v in row["intercity"]["visits"]),
+                  "complete":row["complete_cost_range_brl"],"missing":row["missing_components"]})
+        self.assertTrue(any(x["id"]=="dual_1" and x["potentially_relevant"] for x in p["regional_products"]))
+        self.assertTrue(any(x["id"]=="dual_2_family" and x["couple_use"]=="requires_children" for x in p["regional_products"]))
