@@ -1,10 +1,7 @@
 """Compact decision synthesis in the existing comparison screen."""
 import streamlit as st
 from ux44_finance_comparison_model import LABELS
-
-
-def _money(value,currency="€"):
-    return "Não calculável" if value is None else f"{currency} {value:,.2f}"
+from formatting import eur
 
 
 def _pair_text(pair,names,destinations):
@@ -34,9 +31,9 @@ def render_base_fit(decision,destinations):
             p=v["examples"][0]
             logistics+=f' · {p["wins"]} menores/{p["ties"]} iguais/{p["losses"]} maiores vs {names[p["peer_id"]]}'
         if e["hypothetical_full_basket_eur"] is not None:
-            economy=_money(e["hypothetical_full_basket_eur"])+" · cesta hipotética"
+            economy=eur(e["hypothetical_full_basket_eur"], missing="Não calculável")+" · cesta hipotética"
         elif e["hypothetical_subtotal_eur"] is not None:
-            economy=_money(e["hypothetical_subtotal_eur"])+" · subtotal hipotético"
+            economy=eur(e["hypothetical_subtotal_eur"], missing="Não calculável")+" · subtotal hipotético"
         else:
             if e["documented_total_brl"] is not None:
                 economy="Cesta documental disponível nos detalhes"
@@ -87,7 +84,7 @@ def render_base_fit(decision,destinations):
                            " · Locais "+names[b]+": "+names_for(p["peer_local_ids"]))
             if pair["hypothetical_difference_eur"] is not None:
                 st.caption(f'Diferença de cesta hipotética ({names[a]} menos {names[b]}): '
-                           +_money(pair["hypothetical_difference_eur"])+".")
+                           +eur(pair["hypothetical_difference_eur"], missing="Não calculável")+".")
             if pair["hypothetical_shared_categories"] and pair["hypothetical_difference_eur"] is None:
                 st.caption("Hipóteses parciais nas mesmas rubricas (não custo total):")
                 st.dataframe([{"Rubrica":LABELS[x["category"]],names[a]+" (€)":x["a_eur"],
