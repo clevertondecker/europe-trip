@@ -1735,14 +1735,14 @@
       "base_id": "annecy",
       "destination_id": "colmar",
       "mode": "rail",
-      "duration_min": 366,
-      "average_min": 449,
+      "duration_min": 350,
+      "average_min": 432,
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/colmar",
       "origin_station": "Annecy",
       "destination_station": "Colmar",
-      "service_date": "2026-11-14",
+      "service_date": "2026-11-30",
       "kind": "official_dated_rail",
-      "notes": "SNCF Connect: tabela datada 2026-11-14, 8 serviços publicados, amostra 05:43–11:49 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+      "notes": "SNCF Connect: reconsulta apresenta tabela de outro dia (2026-11-30), 8 serviços publicados; amostra 05:59–11:49, 1 conexões. Selecionada a tabela mais recente efetivamente reproduzida, não o menor valor entre dias. Observação original preservada. Sem retorno ou 2027 confirmado.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -1750,11 +1750,49 @@
       "price_scope": null,
       "duration_kind": "published_day_minimum",
       "service_sample": {
-        "date": "2026-11-14",
-        "departure_local": "05:43",
+        "date": "2026-11-30",
+        "departure_local": "05:59",
         "arrival_local": "11:49",
-        "duration_min": 366,
-        "transfers": 2
+        "duration_min": 350,
+        "transfers": 1
+      },
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/colmar",
+        "status": "revised",
+        "original": {
+          "duration_min": 366,
+          "average_min": 449,
+          "mode": "rail",
+          "kind": "official_dated_rail",
+          "duration_kind": "published_day_minimum",
+          "notes": "SNCF Connect: tabela datada 2026-11-14, 8 serviços publicados, amostra 05:43–11:49 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+          "checked_at": "2026-11-29",
+          "service_date": "2026-11-14",
+          "service_sample": {
+            "date": "2026-11-14",
+            "departure_local": "05:43",
+            "arrival_local": "11:49",
+            "duration_min": 366,
+            "transfers": 2
+          },
+          "origin_station": "Annecy",
+          "destination_station": "Colmar"
+        },
+        "rechecked": {
+          "duration_min": 350,
+          "average_min": 432,
+          "mode": "rail",
+          "service_date": "2026-11-30",
+          "service_sample": {
+            "date": "2026-11-30",
+            "departure_local": "05:59",
+            "arrival_local": "11:49",
+            "duration_min": 350,
+            "transfers": 1
+          }
+        },
+        "notes": "Mudança de data da tabela oficial; resumo e serviço detalhado conferidos na segunda consulta."
       }
     },
     {
@@ -1762,13 +1800,13 @@
       "destination_id": "basel",
       "mode": "rail",
       "duration_min": 348,
-      "average_min": 369,
+      "average_min": 376,
       "source_url": "https://www.sncf-connect.com/train/horaires/rennes/bale",
       "origin_station": "Rennes",
       "destination_station": "Basel SBB",
-      "service_date": "2026-11-03",
+      "service_date": "2026-11-30",
       "kind": "official_dated_rail",
-      "notes": "SNCF Connect: tabela datada 2026-11-03, 10 serviços publicados, amostra 07:35–13:23 (1 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+      "notes": "SNCF Connect: reconsulta apresenta tabela de outro dia (2026-11-30), 13 serviços publicados; amostra 07:35–13:23, 1 conexões. Selecionada a tabela mais recente efetivamente reproduzida, não o menor valor entre dias. Observação original preservada. Sem retorno ou 2027 confirmado. Intervalo publicado inclui mudança de estação em Paris; modalidade urbana não confirmada.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -1776,25 +1814,63 @@
       "price_scope": null,
       "duration_kind": "published_day_minimum",
       "service_sample": {
-        "date": "2026-11-03",
+        "date": "2026-11-30",
         "departure_local": "07:35",
         "arrival_local": "13:23",
         "duration_min": 348,
         "transfers": 1
+      },
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/bale",
+        "status": "revised",
+        "original": {
+          "duration_min": 348,
+          "average_min": 369,
+          "mode": "rail",
+          "kind": "official_dated_rail",
+          "duration_kind": "published_day_minimum",
+          "notes": "SNCF Connect: tabela datada 2026-11-03, 10 serviços publicados, amostra 07:35–13:23 (1 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+          "checked_at": "2026-11-29",
+          "service_date": "2026-11-03",
+          "service_sample": {
+            "date": "2026-11-03",
+            "departure_local": "07:35",
+            "arrival_local": "13:23",
+            "duration_min": 348,
+            "transfers": 1
+          },
+          "origin_station": "Rennes",
+          "destination_station": "Basel SBB"
+        },
+        "rechecked": {
+          "duration_min": 348,
+          "average_min": 376,
+          "mode": "rail",
+          "service_date": "2026-11-30",
+          "service_sample": {
+            "date": "2026-11-30",
+            "departure_local": "07:35",
+            "arrival_local": "13:23",
+            "duration_min": 348,
+            "transfers": 1
+          }
+        },
+        "notes": "Mudança de data da tabela oficial; resumo e serviço detalhado conferidos na segunda consulta."
       }
     },
     {
       "base_id": "angers",
       "destination_id": "obernai",
       "mode": "rail",
-      "duration_min": 311,
-      "average_min": 348,
+      "duration_min": 309,
+      "average_min": 364,
       "source_url": "https://www.sncf-connect.com/train/horaires/angers/obernai",
       "origin_station": "Angers Saint-Laud",
       "destination_station": "Obernai",
-      "service_date": "2026-09-19",
+      "service_date": "2026-11-30",
       "kind": "official_dated_rail",
-      "notes": "SNCF Connect: tabela datada 2026-09-19, 8 serviços publicados, amostra 08:48–13:59 (1 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+      "notes": "SNCF Connect: reconsulta apresenta tabela de outro dia (2026-11-30), 9 serviços publicados; amostra 07:44–12:53, 2 conexões. Selecionada a tabela mais recente efetivamente reproduzida, não o menor valor entre dias. Observação original preservada. Sem retorno ou 2027 confirmado. Intervalo publicado inclui mudança de estação em Paris; modalidade urbana não confirmada.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -1802,25 +1878,63 @@
       "price_scope": null,
       "duration_kind": "published_day_minimum",
       "service_sample": {
-        "date": "2026-09-19",
-        "departure_local": "08:48",
-        "arrival_local": "13:59",
-        "duration_min": 311,
-        "transfers": 1
+        "date": "2026-11-30",
+        "departure_local": "07:44",
+        "arrival_local": "12:53",
+        "duration_min": 309,
+        "transfers": 2
+      },
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/obernai",
+        "status": "revised",
+        "original": {
+          "duration_min": 311,
+          "average_min": 348,
+          "mode": "rail",
+          "kind": "official_dated_rail",
+          "duration_kind": "published_day_minimum",
+          "notes": "SNCF Connect: tabela datada 2026-09-19, 8 serviços publicados, amostra 08:48–13:59 (1 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+          "checked_at": "2026-11-29",
+          "service_date": "2026-09-19",
+          "service_sample": {
+            "date": "2026-09-19",
+            "departure_local": "08:48",
+            "arrival_local": "13:59",
+            "duration_min": 311,
+            "transfers": 1
+          },
+          "origin_station": "Angers Saint-Laud",
+          "destination_station": "Obernai"
+        },
+        "rechecked": {
+          "duration_min": 309,
+          "average_min": 364,
+          "mode": "rail",
+          "service_date": "2026-11-30",
+          "service_sample": {
+            "date": "2026-11-30",
+            "departure_local": "07:44",
+            "arrival_local": "12:53",
+            "duration_min": 309,
+            "transfers": 2
+          }
+        },
+        "notes": "Mudança de data da tabela oficial; resumo e serviço detalhado conferidos na segunda consulta."
       }
     },
     {
       "base_id": "rennes",
       "destination_id": "freiburg",
       "mode": "rail",
-      "duration_min": 386,
-      "average_min": 448,
+      "duration_min": 364,
+      "average_min": 425,
       "source_url": "https://www.sncf-connect.com/train/horaires/rennes/fribourg-en-brisgau",
       "origin_station": "Rennes",
       "destination_station": "Freiburg (Breisgau) Hbf",
-      "service_date": "2026-10-21",
+      "service_date": "2026-11-30",
       "kind": "official_dated_rail",
-      "notes": "SNCF Connect: tabela datada 2026-10-21, 8 serviços publicados, amostra 08:35–15:01 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+      "notes": "SNCF Connect: reconsulta apresenta tabela de outro dia (2026-11-30), 6 serviços publicados; amostra 08:27–14:31, 2 conexões. Selecionada a tabela mais recente efetivamente reproduzida, não o menor valor entre dias. Observação original preservada. Sem retorno ou 2027 confirmado.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -1828,25 +1942,63 @@
       "price_scope": null,
       "duration_kind": "published_day_minimum",
       "service_sample": {
-        "date": "2026-10-21",
-        "departure_local": "08:35",
-        "arrival_local": "15:01",
-        "duration_min": 386,
+        "date": "2026-11-30",
+        "departure_local": "08:27",
+        "arrival_local": "14:31",
+        "duration_min": 364,
         "transfers": 2
+      },
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/fribourg-en-brisgau",
+        "status": "revised",
+        "original": {
+          "duration_min": 386,
+          "average_min": 448,
+          "mode": "rail",
+          "kind": "official_dated_rail",
+          "duration_kind": "published_day_minimum",
+          "notes": "SNCF Connect: tabela datada 2026-10-21, 8 serviços publicados, amostra 08:35–15:01 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+          "checked_at": "2026-11-29",
+          "service_date": "2026-10-21",
+          "service_sample": {
+            "date": "2026-10-21",
+            "departure_local": "08:35",
+            "arrival_local": "15:01",
+            "duration_min": 386,
+            "transfers": 2
+          },
+          "origin_station": "Rennes",
+          "destination_station": "Freiburg (Breisgau) Hbf"
+        },
+        "rechecked": {
+          "duration_min": 364,
+          "average_min": 425,
+          "mode": "rail",
+          "service_date": "2026-11-30",
+          "service_sample": {
+            "date": "2026-11-30",
+            "departure_local": "08:27",
+            "arrival_local": "14:31",
+            "duration_min": 364,
+            "transfers": 2
+          }
+        },
+        "notes": "Mudança de data da tabela oficial; resumo e serviço detalhado conferidos na segunda consulta."
       }
     },
     {
       "base_id": "reims",
       "destination_id": "basel",
       "mode": "rail",
-      "duration_min": 182,
-      "average_min": 239,
+      "duration_min": 212,
+      "average_min": 246,
       "source_url": "https://www.sncf-connect.com/train/horaires/reims/bale",
       "origin_station": "Reims",
       "destination_station": "Basel SBB",
-      "service_date": "2026-09-09",
+      "service_date": "2026-11-30",
       "kind": "official_dated_rail",
-      "notes": "SNCF Connect: tabela datada 2026-09-09, 9 serviços publicados, amostra 13:06–16:08 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+      "notes": "SNCF Connect: reconsulta apresenta tabela de outro dia (2026-11-30), 11 serviços publicados; amostra 12:36–16:08, 2 conexões. Selecionada a tabela mais recente efetivamente reproduzida, não o menor valor entre dias. Observação original preservada. Sem retorno ou 2027 confirmado.",
       "checked_at": "2026-11-29",
       "valid_for_2027": false,
       "return_verified": false,
@@ -1854,11 +2006,49 @@
       "price_scope": null,
       "duration_kind": "published_day_minimum",
       "service_sample": {
-        "date": "2026-09-09",
-        "departure_local": "13:06",
+        "date": "2026-11-30",
+        "departure_local": "12:36",
         "arrival_local": "16:08",
-        "duration_min": 182,
+        "duration_min": 212,
         "transfers": 2
+      },
+      "quality_review": {
+        "checked_at": "2026-11-29",
+        "source_url": "https://www.sncf-connect.com/train/horaires/reims/bale",
+        "status": "revised",
+        "original": {
+          "duration_min": 182,
+          "average_min": 239,
+          "mode": "rail",
+          "kind": "official_dated_rail",
+          "duration_kind": "published_day_minimum",
+          "notes": "SNCF Connect: tabela datada 2026-09-09, 9 serviços publicados, amostra 13:06–16:08 (2 conexões). Resumo de ida; eventual transferência entre estações de Paris incluída no intervalo publicado, modo urbano não confirmado. Sem garantia de retorno, frequência habitual ou 2027.",
+          "checked_at": "2026-11-29",
+          "service_date": "2026-09-09",
+          "service_sample": {
+            "date": "2026-09-09",
+            "departure_local": "13:06",
+            "arrival_local": "16:08",
+            "duration_min": 182,
+            "transfers": 2
+          },
+          "origin_station": "Reims",
+          "destination_station": "Basel SBB"
+        },
+        "rechecked": {
+          "duration_min": 212,
+          "average_min": 246,
+          "mode": "rail",
+          "service_date": "2026-11-30",
+          "service_sample": {
+            "date": "2026-11-30",
+            "departure_local": "12:36",
+            "arrival_local": "16:08",
+            "duration_min": 212,
+            "transfers": 2
+          }
+        },
+        "notes": "Mudança de data da tabela oficial; resumo e serviço detalhado conferidos na segunda consulta."
       }
     }
   ],
