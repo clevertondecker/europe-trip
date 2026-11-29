@@ -1,4 +1,4 @@
-"""Characterization of the existing advisor contract, before UX127 changes."""
+"""Characterization of the existing advisor contract, with explicit FIN01 dining assumptions."""
 import inspect
 import unittest
 from copy import deepcopy
@@ -25,8 +25,8 @@ class AdvisorContractTests(unittest.TestCase):
         cities = {"cities": [{"name": "Metz", "reference_rent_eur": 700}]}
         before = deepcopy((data, plan, costs, cities))
         for use_city_rent, rent, total, margin, rent_delta in [
-            (False, 6000, 26671.43, 3328.57, 0),
-            (True, 8400, 29071.43, 928.57, 2400),
+            (False, 6000, 21500., 8500., 0),
+            (True, 8400, 23900., 6100., 2400),
         ]:
             with self.subTest(use_city_rent=use_city_rent):
                 snapshot = advisor_projection(data, True, plan, costs, 6., 7.,
@@ -36,13 +36,17 @@ class AdvisorContractTests(unittest.TestCase):
                                "status": "margem_condicional" if margin >= 1500 else "apertado",
                                "reserve_already_in_total": 1000,
                                "new_components": {"groceries": 2000., "transport": 500.,
-                                                  "excursions": 2500., "dining": 6171.43,
+                                                  "excursions": 2500., "dining": 1000.,
                                                   "rent": rent},
                                "deltas": {"rent": rent_delta, "groceries": 0.,
-                                          "dining": 5171.43, "transport": 0.,
+                                          "dining": 0., "transport": 0.,
                                           "excursions": 1500.},
                                "flight_delta": 0, "source": "drive",
-                               "budget_fraction": round(total / 30000, 4), "days": 60},
+                               "budget_fraction": round(total / 30000, 4), "days": 60,
+                               "comparison_cap_brl": 30000, "expense_excluding_reserve_brl": total-1000,
+                               "reserve_delta_brl": 0., "housing_fee_delta_brl": 0.,
+                               "housing_fee_brl": 0., "included_housing_fee_brl": 0.,
+                               "lodging_nights": None, "fx_repriced": False, "reference_fx_eur": None},
                     "scenario": scenario,
                     "rent_eur_month": 700. if use_city_rent else None,
                     "city_rent_mode": "reference_2026" if use_city_rent else "budget_baseline",
