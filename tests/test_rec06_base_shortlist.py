@@ -9,14 +9,14 @@ from ux97_comparison_visual_ui import _cell_html
 class Rec06Tests(unittest.TestCase):
     def test_data_separates_rail_and_other_modes(self):
         data = load_rec06()
-        self.assertEqual(len(data["by_pair"]), 35)
-        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 11)
+        self.assertEqual(len(data["by_pair"]), 44)
+        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 15)
         self.assertEqual(len(data["housing"]), 4)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
         data["by_pair"].clear()
-        self.assertEqual(len(load_rec06()["by_pair"]), 35)
+        self.assertEqual(len(load_rec06()["by_pair"]), 44)
 
     def test_rec02_time_and_local_highlights_are_preserved(self):
         result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
@@ -175,3 +175,50 @@ class Rec06Tests(unittest.TestCase):
                   sum(baseline["cells"][base,d]["display_min"] is not None for d in ids),
                   sum(current["cells"][base,d]["display_min"] is not None for d in ids),
                   sum(complete_nonrail_reference(current["cells"][base,d]) for d in ids))
+
+    def test_data34_candidate_qualification_audit(self):
+        from base_recommendation_model import recommend_bases
+        from base_research_expanded_model import load_research
+        from recommendation_scope_model import confirm_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests, set_interest
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg",
+             "interlaken","obernai","paris","riquewihr","strasbourg","vianden"]
+        added={"selestat","saint_louis","kehl","offenburg"}
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        interests=empty_interests()
+        for ident in ids:
+            interests=set_interest(interests,ident,"interested",discovery)
+        scope=confirm_scope(interests,ids,discovery)
+        overlay=load_rec06()
+        old=deepcopy(overlay)
+        old["by_pair"]={k:v for k,v in old["by_pair"].items() if k[0] not in added}
+        before=deepcopy((interests,scope))
+        def calculate(evidence):
+            result=recommend_bases(interests,scope,discovery=discovery,research=research,
+                                    projection_options={"rec06_overlay":evidence})
+            return {c["base_id"]:c for c in result["candidates"]}
+        baseline=calculate(old)
+        current=calculate(overlay)
+        self.assertEqual(set(baseline),set(current))
+        for base,c in current.items():
+            previous=baseline[base]
+            q=c["qualification"]
+            p=previous["qualification"]
+            if base not in added:
+                self.assertEqual(q,p)
+            else:
+                self.assertGreaterEqual(q["assessed"]["numerator"],p["assessed"]["numerator"])
+                for dest in ids:
+                    cell=previous["evidence"][dest]
+                    if cell["display_min"] is not None or cell["category"]=="local":
+                        self.assertEqual(c["evidence"][dest]["display_min"],cell["display_min"])
+            print("DATA34_QUALIFICATION",base,p["category"],q["category"],
+                  p["assessed"]["numerator"],q["assessed"]["numerator"],
+                  q["near_scope"]["numerator"],"pending",q["gap_ids"],
+                  "disputed",q["disputed_ids"],"inconclusive",q["inconclusive_ids"])
+        self.assertEqual((interests,scope),before)
+        castle=current["selestat"]["evidence"]["haut_koenigsbourg"]
+        self.assertIsNone(castle["display_min"])
+        self.assertEqual(castle["rec06_reference"]["duration_min"],30)
