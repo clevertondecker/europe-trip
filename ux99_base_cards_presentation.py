@@ -45,10 +45,10 @@ def logistics_distribution(facts: Mapping) -> str:
     for band in facts["bands"]:
         count = band["count"]
         key = band["key"]
-        if not count and key in ("local", "nonrail", "inconclusive", "unknown"):
+        if not count and key in ("local", "nonrail", "inconclusive", "unknown", "disputed", "partial"):
             continue
         width = 100 * count / total if total else 0
-        color = "#7893a3" if key in ("inconclusive", "unknown") else "#32887e"
+        color = "#7893a3" if key in ("inconclusive", "unknown", "disputed", "partial") else "#32887e"
         rows.append(
             '<div style="display:grid;grid-template-columns:minmax(0,1.4fr) '
             'minmax(0,1fr) 2ch;gap:.5rem;align-items:center;margin:.28rem 0;'

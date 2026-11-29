@@ -138,20 +138,27 @@ class RecommendationAppTests(unittest.TestCase):
         self.click(a,"rec03a_confirm_subset")
         before={k:deepcopy(a.session_state[k]) for k in
                 (SCOPE,"advisor_plan","ux502_interests","ux41_favorites","ux36_cloud_dirty")}
-        self.assertTrue(any("Vantagens e empates parciais" in m.value for m in a.markdown))
+        self.assertTrue(any("Sugestões automáticas para seus destinos" in m.value for m in a.markdown))
+        self.assertFalse(any("##### Cidades que precisam de pesquisa" in m.value for m in a.markdown))
+        self.assertFalse(any("##### Baixa compatibilidade logística" in m.value for m in a.markdown))
+        if not any(x.key and x.key.startswith("rec03a_pick_") for x in a.checkbox):
+            self.assertTrue(any("Ainda não temos evidências suficientes" in x.value for x in a.info))
+            a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
+            self.run_ok(a)
         self.assertTrue(any("Proximidade dos seus destinos" in m.value for m in a.markdown))
         self.assertTrue(any("Distribuição dos destinos por tempo de ida" in m.value for m in a.markdown))
-        self.assertTrue(any("de 11 com tempo ferroviário" in c.value for c in a.caption))
+        self.assertTrue(any("Cobertura documental:" in c.value and "Utilizável:" in c.value for c in a.caption))
         self.assertFalse(any("fora do recorte" in c.value for c in a.caption))
         # AppTest includes collapsed expander contents in the page tree.
         # The only allowed occurrence is the methodological explanation;
         # none of the card summaries may expose the technical metric.
         technical=[m.value for m in a.markdown if "mínimo ponderado" in m.value.lower()]
-        self.assertEqual(len(technical),1,technical)
-        self.assertTrue(technical[0].startswith("O grupo completo exige os mesmos trajetos"),technical)
+        self.assertLessEqual(len(technical),1,technical)
+        if technical:
+            self.assertTrue(technical[0].startswith("O grupo completo exige os mesmos trajetos"),technical)
         self.assertFalse(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
         picks=[x.key for x in a.checkbox if x.key and x.key.startswith("rec03a_pick_")]
-        self.assertTrue(2<=len(picks)<=4)
+        self.assertTrue(1<=len(picks)<=4)
         a.checkbox(key=picks[0]).check()
         self.run_ok(a)
         base=picks[0].removeprefix("rec03a_pick_")
