@@ -192,7 +192,7 @@ def pasted_listing(text):
     """Extract only a single unambiguous public URL; review remains mandatory."""
     if not isinstance(text,str) or len(text)>10000: raise ValueError("Texto inválido ou muito longo.")
     links=set()
-    for candidate in re.findall(r"https://[^\\s<>\\\"']+",text):
+    for candidate in re.findall(r"""https://[^\s<>"']+""",text):
         try: links.add(listing_identity(candidate.rstrip(".,;)"))[1])
         except ValueError: continue
     if len(links)!=1: raise ValueError("Cole texto contendo exatamente um anúncio Airbnb identificável.")
@@ -202,6 +202,15 @@ def pasted_listing(text):
 def sample_stats(values):
     if not values: return None
     return {"min":round(min(values),2),"median":round(median(values),2),"max":round(max(values),2)}
+
+
+def market_amount_brl(value,currency):
+    """Original BRL needs no conversion; foreign amounts use UX127 references."""
+    if currency=="BRL":
+        return float(amount(value))
+    if currency in ("EUR","CHF"):
+        return known_brl({currency:value},REFERENCE_EUR_BRL,REFERENCE_CHF_BRL)
+    return None
 
 
 def market_projection(records,base_ids,research_window=None):
@@ -219,10 +228,10 @@ def market_projection(records,base_ids,research_window=None):
         priced=[]
         for r in current:
             if (compatibility(r)["state"]!="compatible" or r["mandatory_fees_included"] is not True
-                    or r["total"] is None or r["currency"] not in ("EUR","CHF")
+                    or r["total"] is None or r["currency"] not in ("EUR","CHF","BRL")
                     or r["available_on_dates"] is False):
                 continue
-            brl=known_brl({r["currency"]:r["total"]},REFERENCE_EUR_BRL,REFERENCE_CHF_BRL)
+            brl=market_amount_brl(r["total"],r["currency"])
             eur=round(brl/REFERENCE_EUR_BRL,2)
             priced.append({**deepcopy(r),"total_brl":brl,"total_eur":eur,
                            "nightly_eur":round(eur/r["nights"],2),"monthly_eur":round(eur*30/r["nights"],2)})
