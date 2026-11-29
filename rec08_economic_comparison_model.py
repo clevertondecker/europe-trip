@@ -18,10 +18,8 @@ def _add_months(day, months):
     return date(year,month0+1,min(day.day,monthrange(year,month0+1)[1]))
 
 
-def comparison_basket(destination_ids, plan=None):
-    ids = sorted(set(outing_destination_id(d) for d in destination_ids))
-    if not ids:
-        raise ValueError("Escopo econômico vazio")
+def housing_window(plan=None):
+    """Same stage window used by REC08 and private accommodation research."""
     if plan is None:
         start, end = date(2027,9,29), date(2027,11,27)
         basis = "reference_59_nights"
@@ -33,6 +31,17 @@ def comparison_basket(destination_ids, plan=None):
     nights = (end-start).days
     if not 1 <= nights <= 100:
         raise ValueError("Janela de estadia inválida")
+    return {"checkin":start.isoformat(),"checkout":end.isoformat(),"nights":nights,
+            "window_basis":basis,"travelers":2}
+
+
+def comparison_basket(destination_ids, plan=None):
+    ids = sorted(set(outing_destination_id(d) for d in destination_ids))
+    if not ids:
+        raise ValueError("Escopo econômico vazio")
+    stay=housing_window(plan)
+    start,end=map(date.fromisoformat,(stay["checkin"],stay["checkout"]))
+    nights,basis=stay["nights"],stay["window_basis"]
     visits = []
     assignments = (plan or {}).get("assignments", {})
     # Adjacent assignments to different cities may share a journey. The
@@ -263,12 +272,14 @@ def _full_window_evidence(base,basket,sources):
     return result
 
 
-def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None):
+def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_base=None,sources=None,market_observations=None,market_window=None):
     if not 1<=len(base_ids)<=5 or len(set(base_ids))!=len(base_ids):
         raise ValueError("Selecione uma a cinco bases distintas")
     basket=comparison_basket(destination_ids,plan)
     cities={x["id"]:x for x in research["cities"]}
     sources=load_economic_sources(research) if sources is None else sources
+    from housing_assisted_model import market_projection
+    market=market_projection(market_observations or [],list(cities),market_window)
     common=sources["market"]["market"]["common_costs"]
     grocery=round(float(Decimal(str(common["groceries_eur_week_couple"]))*basket["nights"]/7),2)
     round2=sources.get("round2",{})
@@ -280,6 +291,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
         local={outing_destination_id(x) for x in (local_by_base or {}).get(base,[])}
         local|={d for d in basket["destination_ids"] if d==outing_destination_id(base)}
         housing=_housing(base,cities[base],basket,sources)
+        housing["assisted_market"]=market[base]
         rail=_rail(base,basket,local,sources)
         ranges={k:None for k in COMPONENTS}
         ranges["housing"]=housing["documented_expense_range_brl"]
@@ -423,6 +435,14 @@ def planning_references(row,basket):
                         "basis":"planning_estimate","size_m2":x.get("size_m2"),"bedrooms":None,
                         "cleaning_eur":None,"deposit_eur":None,
                         "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
+    for x in row["housing"].get("assisted_market",{}).get("priced",[]):
+        options.append({"name":x["name"]+" · Airbnb","monthly_eur":x["monthly_eur"],
+                        "amount_eur":round(x["total_eur"]*nights/x["nights"],2),
+                        "source_url":x["source_url"],"basis":"planning_estimate",
+                        "size_m2":None,"bedrooms":None,"cleaning_eur":None,"deposit_eur":None,
+                        "market_observation":True,
+                        "limitations":f'Airbnb: {x["checkin"]} a {x["checkout"]}, consulta {x["checked_at"]}; '
+                        'total com taxas já incluídas; proporção por noite, sazonalidade e descontos podem variar. Não é cotação da viagem.'})
     return options
 
 
