@@ -148,6 +148,11 @@ def market_projection(records,base_ids,research_window=None):
     Separate from the REC08 documented subtotal, even for matching official dates.
     """
     rows=validate_collection(records,base_ids)
+    if research_window is not None:
+        if not isinstance(research_window,(tuple,list)) or len(research_window)!=2:
+            raise ValueError("Janela de mercado inválida.")
+        research_window=tuple(research_window)
+        window(*research_window)
     result={}
     for base in base_ids:
         all_rows=[r for r in rows if r["base_id"]==base]
