@@ -162,3 +162,97 @@ class HousingAssistedTests(unittest.TestCase):
             _restore_once(ctx,BASES)
             self.assertNotIn("housing01_loaded",state)
             self.assertIn("housing01_notice",state)
+
+    def test_apptest_research_register_edit_recover_compare(self):
+        from streamlit.testing.v1 import AppTest
+        from unittest.mock import patch
+        from housing_assisted_model import decode_archive,stable_id
+        from private_continuity_store import StorageConflict
+        from datetime import date
+        class Store:
+            def __init__(self):
+                self.data=None
+                self.generation=None
+            def load(self):
+                return (self.data,self.generation) if self.data else None
+            def save(self,raw,expected_generation):
+                if expected_generation!=self.generation:
+                    raise StorageConflict("conflict")
+                self.generation=(self.generation or 0)+1
+                self.data=raw
+                return self.generation
+        store=Store()
+        script="""
+import streamlit as st
+from housing_assisted_ui import render_city_housing, market_inputs
+from rec08_economic_comparison_model import project_economics
+from rec08_economic_comparison_ui import render_manual_basket
+from base_research_expanded_model import load_research
+from trip_plan_model import new_plan
+if "advisor_plan" not in st.session_state:
+    st.session_state["advisor_plan"]=new_plan()
+st.session_state["rec03a_identity"]="owner:test"
+view=st.radio("Test view",["Pesquisa","Comparação"])
+if view=="Pesquisa":
+    render_city_housing({"id":"mulhouse","name":"Mulhouse","country":"France"})
+else:
+    plan=st.session_state["advisor_plan"]
+    result=project_economics(["mulhouse"],["colmar"],research=load_research(include_candidates=True),
+                             plan=plan,**market_inputs(plan))
+    render_manual_basket(result)
+"""
+        def widget(app,kind,label):
+            return next(x for x in getattr(app,kind) if x.label==label)
+        def check(app):
+            self.assertFalse(app.exception,str(app.exception))
+        with patch("housing_assisted_ui._store",return_value=store):
+            app=AppTest.from_string(script,default_timeout=90).run()
+            check(app)
+            widget(app,"date_input","Entrada da pesquisa (todas as bases)").set_value(date(2028,4,1))
+            widget(app,"date_input","Saída da pesquisa").set_value(date(2028,6,5))
+            widget(app,"button","Usar janela de pesquisa").click().run()
+            check(app)
+            widget(app,"text_input","Link individual do anúncio").set_value("https://www.airbnb.com/rooms/123")
+            widget(app,"text_input","Nome do imóvel").set_value("Synthetic test accommodation")
+            widget(app,"text_input","Total da estadia (não diária ou mensalidade)").set_value("1500")
+            widget(app,"date_input","Data da consulta").set_value(date(2027,1,1))
+            for label in ["Imóvel inteiro","Banheiro privativo","Wi-Fi",
+                          "Espaço adequado para duas pessoas (pode ser compartilhado)","Capacidade para dois adultos",
+                          "Total inclui todas as taxas e impostos obrigatórios"]:
+                widget(app,"selectbox",label).select(True)
+            widget(app,"button","Salvar anúncio nesta sessão").click().run()
+            check(app)
+            self.assertEqual(len(app.session_state["housing01_records"]),1)
+            widget(app,"selectbox","Registrar ou editar anúncio").select_index(1).run()
+            check(app)
+            widget(app,"text_input","Total da estadia (não diária ou mensalidade)").set_value("1600")
+            widget(app,"button","Salvar anúncio nesta sessão").click().run()
+            check(app)
+            self.assertEqual(app.session_state["housing01_records"][0]["total"],1600)
+            widget(app,"button","Salvar pesquisa na nuvem privada").click().run()
+            check(app)
+            rows,selected=decode_archive(store.data,BASES)
+            self.assertEqual(selected,("2028-04-01","2028-06-05"))
+            self.assertEqual(rows[0]["total"],1600)
+            # Reopen a session using the same plan identity.
+            recovered=AppTest.from_string(script,default_timeout=90)
+            recovered.session_state["advisor_plan"]=deepcopy(app.session_state["advisor_plan"])
+            recovered.run()
+            check(recovered)
+            self.assertEqual(recovered.session_state["housing01_window"],selected)
+            self.assertEqual(recovered.session_state["housing01_records"],rows)
+            widget(recovered,"radio","Test view").set_value("Comparação").run()
+            check(recovered)
+            widget(recovered,"checkbox","Comparar estimativas próprias").check().run()
+            check(recovered)
+            ref=widget(recovered,"selectbox","Referência de imóvel (não é cotação)")
+            ref.select(stable_id(rows[0])).run()
+            check(recovered)
+            widget(recovered,"button","Adotar referência Airbnb").click().run()
+            check(recovered)
+            hypothesis=recovered.session_state["rec08_hypotheses"]["mulhouse"]
+            self.assertEqual(hypothesis["housing"]["housing_origin"]["observation_id"],stable_id(rows[0]))
+            self.assertEqual(hypothesis["fees"]["amount"],0)
+            self.assertNotIn("deposit",hypothesis)
+            with self.assertRaises(StorageConflict):
+                store.save(store.data,0)
