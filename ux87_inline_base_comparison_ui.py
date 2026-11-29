@@ -6,11 +6,20 @@ comparison selection. No timetable, fare, score or official-plan mutations.
 from __future__ import annotations
 
 from collections import Counter
+import logging
 
 import streamlit as st
 
 from recommendation_scope_model import reconcile_scope
-from routes7_comparison_projection import decorate_comparison, format_minutes
+from routes7_comparison_projection import format_minutes
+
+_LOG = logging.getLogger(__name__)
+
+
+def decorate_comparison(raw, **options):
+    # Resolve the canonical callable at use time, not a retained facade alias.
+    from rail_reference_projection_model import decorate_comparison as project
+    return project(raw, **options)
 from ux503_destination_base_comparison_model import compare_wishlist_bases
 from ux_shared_ui_presentation import section_heading
 
@@ -134,6 +143,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research)
         projection = project_inline_comparison(
             interests, scope, selected, discovery=discovery, research=research, rec06_overlay=load_rec06())
     except (ValueError, KeyError, TypeError, ImportError, OSError):
+        _LOG.exception("UX87 comparison projection failed")
         st.warning("Não foi possível comparar essas cidades com os dados atuais. "
                    "Revise o escopo ou tente novamente.")
         return
