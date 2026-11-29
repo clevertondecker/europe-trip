@@ -2,6 +2,8 @@
 from __future__ import annotations
 from collections import Counter
 from copy import deepcopy
+from importlib import import_module
+from inspect import signature
 from base_research_expanded_model import load_research,observed_housing
 from city_profiles_model import load_profiles,profile_by_id
 from city_research_packs_model import load_city_packs,pack_for_city
@@ -12,7 +14,6 @@ from city_research import load_audit
 from trip01_supplemental_discovery import build_exploration_discovery
 from ux502_destination_interests_model import empty_interests,ordered_interests,PRIORITIES
 from base_recommendation_evidence_model import _wishlist_matrix_builder
-from routes7_comparison_projection import decorate_comparison
 from base_scenario_model import expanded_rail_routes
 from rail_evidence_unified_model import canonical_place
 from data23_france_candidates_model import base_attractions
@@ -67,6 +68,25 @@ def profile_summary_facts(profile):
             break
     return facts
 
+def _project_profile_routes(raw, options):
+    """Resolve the canonical projection rather than a retained facade alias.
+
+    During a Streamlit source update an old function may not accept the new
+    overlay keyword. Detect that mismatch before invoking it; do not suppress
+    TypeErrors raised inside the actual projection or silently omit evidence.
+    """
+    project = getattr(import_module("rail_reference_projection_model"),
+                      "decorate_comparison", None)
+    if not callable(project):
+        raise ImportError("Projeção ferroviária incompatível com o perfil atual.")
+    try:
+        signature(project).bind(raw, **options)
+    except TypeError as exc:
+        raise ImportError("Versões incompatíveis da projeção ferroviária. "
+                          "Reinicie o aplicativo para carregar o deploy atual.") from exc
+    return project(raw, **options)
+
+
 def city_profile(base_id,*,research=None,discovery=None,interests=None,projection_options=None):
     """The catalog-wide route projection is separate from the user's wishlist.
     
@@ -95,7 +115,7 @@ def city_profile(base_id,*,research=None,discovery=None,interests=None,projectio
     basket=empty_interests()
     basket["items"]=[{"destination_id":k,"priority":"interested"} for k in names]
     raw=_wishlist_matrix_builder()(basket,[base_id],discovery=discovery,research=research)
-    projected=decorate_comparison(raw, **(projection_options or {}))
+    projected=_project_profile_routes(raw, projection_options or {})
     routes=[]
     for row in raw["rows"]:
         dest=row["destination_id"]
