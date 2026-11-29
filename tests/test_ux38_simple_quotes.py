@@ -8,19 +8,19 @@ from unittest.mock import Mock
 from quote_research_model import (
     new_quote,empty_collection,upsert_quote,remove_quote,
     encode_collection,decode_collection,comparable_quotes,quote_difference,
-    housing_budget_whatif,cloud_load,cloud_save
+    housing_budget_whatif,cloud_load,cloud_save,normalize_input_amount
 )
 from private_continuity_store import StorageConflict
 from trip_plan_model import new_plan
+from rec08_economic_comparison_model import housing_window
 
 
 class QuoteResearchTests(unittest.TestCase):
     def setUp(self):
         self.plan=new_plan()
         self.before=deepcopy(self.plan)
-        start=date.fromisoformat(self.plan["departure_date"])+timedelta(days=self.plan["italy_days"])
-        end=date.fromisoformat(self.plan["departure_date"])+timedelta(days=self.plan["total_days"])
-        self.start,self.end=start.isoformat(),end.isoformat()
+        window=housing_window(self.plan)
+        self.start,self.end=window["checkin"],window["checkout"]
 
     def quote(self,**changes):
         kw=dict(plan_id=self.plan["plan_id"],name="Apartamento mobiliado",category="housing",
@@ -54,7 +54,9 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertIsNone(quote_difference(a,self.quote(currency="CHF")))
         self.assertIsNone(quote_difference(a,self.quote(unit="month")))
         self.assertIsNone(quote_difference(a,self.quote(start_date="2027-10-01")))
-        self.assertIsNone(quote_difference(a,self.quote(city_id="strasbourg")))
+        self.assertEqual(quote_difference(a,self.quote(city_id="strasbourg",amount="3100")),Decimal("250"))
+        self.assertIsNone(quote_difference(a,self.quote(city_id=None)))
+        self.assertIsNone(quote_difference(self.quote(category="ticket"),self.quote(category="ticket",city_id="strasbourg")))
 
     def test_housing_replaces_not_adds_allowance(self):
         quote=self.quote(amount="2850.00")
@@ -64,14 +66,42 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertIn("Substituição",result["reason"])
         self.assertEqual(self.plan,self.before)
 
-    def test_housing_requires_exact_france_period_and_official_base(self):
-        for change in (dict(city_id="strasbourg"),dict(end_date="2027-12-01"),
-                       dict(unit="month"),dict(travelers=1),
-                       dict(quantity=2),dict(category="flight")):
+    def test_housing_rejects_ambiguous_scope(self):
+        for change in (dict(city_id=None),dict(travelers=1),
+                       dict(quantity=2),dict(category="flight"),
+                       dict(unit="night",quantity=2)):
             with self.subTest(change=change):
                 r=housing_budget_whatif(self.quote(**change),self.plan,20000,
                                         fx_brl_per_unit="6.30")
                 self.assertIsNone(r["delta_brl"])
+
+    def test_alternative_base_and_nonidentical_window(self):
+        r=housing_budget_whatif(self.quote(city_id="metz"),self.plan,20000,fx_brl_per_unit="6.30")
+        self.assertTrue(r["alternative_base"])
+        self.assertEqual(r["delta_brl"],"-2045.00")
+        r=housing_budget_whatif(self.quote(start_date="2027-09-29",end_date="2027-11-27"),self.plan,20000,fx_brl_per_unit="6.30")
+        self.assertFalse(r["same_plan_window"])
+        self.assertEqual(r["estimated_cost_brl"],"17955.00")
+        self.assertIsNone(r["delta_brl"])
+        self.assertEqual(self.plan,self.before)
+
+    def test_dated_nightly_and_monthly_estimates(self):
+        nights=housing_window(self.plan)["nights"]
+        self.assertEqual(nights,59)
+        for unit,amount,qty,expected in (
+            ("night","100",1,"5900.00"),("night","100",59,"5900.00"),
+            ("month","1500",1,"2950.00")):
+            with self.subTest(unit=unit,qty=qty):
+                r=housing_budget_whatif(self.quote(unit=unit,amount=amount,quantity=qty,currency="BRL"),self.plan,20000)
+                self.assertEqual(r["estimated_cost_brl"],expected)
+                self.assertIsNotNone(r["delta_brl"])
+
+    def test_localized_form_amount(self):
+        for value in ("2.850,00","2850,00","2850.00"):
+            self.assertEqual(normalize_input_amount(value),"2850.00")
+        for value in ("2,850.00","2.85,00","NaN","-1","0","1e2"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):normalize_input_amount(value)
 
     def test_unknown_fx_never_becomes_zero(self):
         self.assertIsNone(housing_budget_whatif(
