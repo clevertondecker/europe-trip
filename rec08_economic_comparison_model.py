@@ -83,12 +83,10 @@ def _housing(base,city,basket,sources):
         if x["base_id"]!=base:
             continue
         row=deepcopy(x)
-        surcharge=x["short_stay_surcharge_eur_month"]
-        threshold=x["short_stay_threshold_months"]
-        row["short_stay_monthly_reference_eur"]=(round(x["monthly_eur_incl_charges"]+surcharge,2)
-            if surcharge is not None
-            and date.fromisoformat(basket["checkout"]) < _add_months(date.fromisoformat(basket["checkin"]),threshold)
-            and date.fromisoformat(basket["checkout"]) >= _add_months(date.fromisoformat(basket["checkin"]),x["minimum_months"]) else None)
+        from housing_finance_model import rec06_monthly_terms
+        terms=rec06_monthly_terms(x,basket)
+        row["short_stay_monthly_reference_eur"]=(terms["monthly"] if terms["applicable"] and terms["surcharge_applies"] else None)
+        row["housing_monthly_terms"]=terms
         listings.append(row)
     matched=[]
     for group in sources["housing"]["by_base"].get(base,{}).get("groups",[]):
@@ -96,9 +94,8 @@ def _housing(base,city,basket,sources):
             continue
         for record in group["records"]:
             q=record["quote"]; e=record["evaluation"]
-            if (q["travelers"]!=2 or q["available_on_dates"] is not True
-                    or q["mandatory_fees_verified"] is not True or e["expense_total"] is None
-                    or any(q[k] is not True for k in ("private_entire_unit","furnished","short_stay_allowed"))):
+            from housing_finance_model import structured_price_eligible
+            if not structured_price_eligible(record):
                 continue
             value=_brl(e["expense_total"],q["currency"])
             if value is None:
@@ -413,14 +410,18 @@ def planning_references(row,basket):
     """Offer-level hypotheses, never auto-selected minimum or booked expense."""
     nights=basket["nights"]
     options=[]
+    from housing_finance_model import listing_key
     seen=set()
     for x in row["housing"]["rec06_listings"]:
-        monthly=x["short_stay_monthly_reference_eur"]
+        terms=x.get("housing_monthly_terms")
+        if terms is not None and not terms["applicable"]:
+            continue
+        monthly=terms["monthly"] if terms is not None else x["short_stay_monthly_reference_eur"]
         if monthly is None:
             if x["short_stay_surcharge_eur_month"] is not None:
                 continue  # unresolved short-stay applicability
             monthly=x["monthly_eur_incl_charges"]
-        seen.add(x["source_url"])
+        seen.add(listing_key(x["source_url"]))
         options.append({"name":x["name"],"monthly_eur":monthly,
                         "amount_eur":round(monthly*nights/30,2),"source_url":x["source_url"],
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
@@ -428,7 +429,8 @@ def planning_references(row,basket):
                         "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
-        if not source or (x.get("listing_url") and source in seen):
+        if (not source or (x.get("listing_url") and listing_key(source) in seen)
+                or x.get("two_adults_confirmed") is False or x.get("short_stay_56_to_60_nights_confirmed") is False):
             continue
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
                         "amount_eur":round(x["monthly_eur"]*nights/30,2),"source_url":source,
