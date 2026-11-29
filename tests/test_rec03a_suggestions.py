@@ -130,6 +130,49 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertTrue(a.checkbox(key=key).value)
         self.assertEqual(a.session_state["advisor_plan"],before)
 
+    def test_rec07_conditional_gallery_details_pagination_and_selection(self):
+        from rec03b_handoffs import CHOICE
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+             "obernai","paris","riquewihr","strasbourg","vianden"]
+        a=self.make_app([(d,"interested") for d in ids],"compare")
+        self.click(a,"rec03a_confirm_subset")
+        before={k:deepcopy(a.session_state[k]) for k in
+                (SCOPE,"advisor_plan","ux502_interests","ux41_favorites","ux36_cloud_dirty")}
+        self.assertTrue(any("Vantagens e empates parciais" in m.value for m in a.markdown))
+        self.assertTrue(any("trajetos" in c.value and "fora do recorte" in c.value for c in a.caption))
+        picks=[x.key for x in a.checkbox if x.key and x.key.startswith("rec03a_pick_")]
+        self.assertTrue(2<=len(picks)<=4)
+        a.checkbox(key=picks[0]).check()
+        self.run_ok(a)
+        base=picks[0].removeprefix("rec03a_pick_")
+        a.checkbox(key="rec03a_details_"+base).check()
+        self.run_ok(a)
+        self.assertTrue(any("Comparações de mínimos nos mesmos trajetos" in m.value for m in a.markdown))
+        self.assertTrue(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
+        a.checkbox(key="rec03a_details_"+base).uncheck()
+        self.run_ok(a)
+        if a.number_input(key="rec03a_page").max > 1:
+            a.number_input(key="rec03a_page").set_value(2)
+            self.run_ok(a)
+            self.assertIn(base,a.session_state[CHOICE])
+        a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
+        self.run_ok(a)
+        a.selectbox(key="rec03a_city").select("mulhouse")
+        self.run_ok(a)
+        self.assertIn("rec03a_pick_mulhouse",{x.key for x in a.checkbox})
+        if base!="mulhouse":
+            a.checkbox(key="rec03a_pick_mulhouse").check()
+        else:
+            a.selectbox(key="rec03a_city").select("strasbourg")
+            self.run_ok(a)
+            a.checkbox(key="rec03a_pick_strasbourg").check()
+        self.run_ok(a)
+        a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
+        for k,value in before.items():
+            self.assertEqual(a.session_state[k],value)
+
     def test_modes_only_available_after_scope_confirmation_and_preserve_selection(self):
         from rec03b_handoffs import CHOICE
         items=[("paris","must_visit"),("basel","interested")]

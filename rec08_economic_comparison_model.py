@@ -19,7 +19,7 @@ def _add_months(day, months):
 
 
 def comparison_basket(destination_ids, plan=None):
-    ids = list(dict.fromkeys(outing_destination_id(d) for d in destination_ids))
+    ids = sorted(set(outing_destination_id(d) for d in destination_ids))
     if not ids:
         raise ValueError("Escopo econômico vazio")
     if plan is None:
@@ -49,7 +49,9 @@ def comparison_basket(destination_ids, plan=None):
         kind=("grouping_unresolved" if shared or (days and not contiguous) else
               "dated_day" if len(days)==1 else "dated_span" if days else "hypothetical_one_visit")
         visits.append({"destination_id":d, "dates":dates,"kind":kind,
-                       "shared_journey_possible":shared})
+                       "shared_journey_possible":shared,
+                       "candidate_external_nights":len(days)-1 if kind=="dated_span" else
+                                                  0 if kind=="dated_day" else None})
     rolling=1
     while _add_months(start,rolling) < end:
         rolling+=1
@@ -109,6 +111,8 @@ def _housing(base,city,basket,sources):
             "rec06_listings":listings,"same_window_observations":matched,
             "documentary_candidates":deepcopy(sources.get("housing_candidates",{}).get("by_base",{}).get(base,[])),
             "documented_expense_range_brl":_range([x["expense_brl"] for x in matched]),
+            "work_ready_expense_range_brl":_range([x["expense_brl"] for x in matched
+                if all(x["amenities"].get(k) is True for k in ("internet_verified","work_space_verified","kitchen_verified"))]),
             "status":"documented_observations" if matched else "unknown","booking_confirmed":False}
 
 def _rail(base,basket,local_ids,sources):
@@ -174,7 +178,9 @@ def _rail(base,basket,local_ids,sources):
              "legacy_outbound":deepcopy(legacy.get((base,d),[])),
              "legacy_inbound":deepcopy(legacy.get((d,base),[])),
              "roundtrip_observations":found,"usable_quote_ids":[q["id"] for q in usable] if comparable else [],
-             "expense_range_brl":price,"status":status})
+             "expense_range_brl":price,"status":status,
+             "scenario_basis":"candidate_overnight_span" if visit["kind"]=="dated_span" else
+                              "explicit_dated_day" if visit["kind"]=="dated_day" else "unresolved"})
     totals=summarize_documented_ranges({x["destination_id"]:x["expense_range_brl"] for x in rows})
     return {"visits":rows,"missing_destination_ids":totals["missing"],
             "documented_expense_range_brl":totals["complete"],"documented_subtotal_range_brl":totals["subtotal"],
@@ -261,11 +267,17 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
     for i,a in enumerate(base_ids):
         for b in base_ids[i+1:]:
             shared=[k for k in COMPONENTS if rows[a]["documented_ranges_brl"][k] is not None
-                    and rows[b]["documented_ranges_brl"][k] is not None]
+                    and rows[b]["documented_ranges_brl"][k] is not None and k!="housing"]
+            # A shared window alone does not make accommodations equivalent.
+            ra,rb=rows[a]["housing"]["work_ready_expense_range_brl"],rows[b]["housing"]["work_ready_expense_range_brl"]
+            if ra is not None and rb is not None:
+                shared.insert(0,"housing")
+            def bounds(city,k):
+                return rows[city]["housing"]["work_ready_expense_range_brl"] if k=="housing" else rows[city]["documented_ranges_brl"][k]
             pairs.append({"base_ids":[a,b],"shared_components":shared,
                           "component_differences_brl":{k:[
-                              round(rows[a]["documented_ranges_brl"][k][0]-rows[b]["documented_ranges_brl"][k][1],2),
-                              round(rows[a]["documented_ranges_brl"][k][1]-rows[b]["documented_ranges_brl"][k][0],2)]
+                              round(bounds(a,k)[0]-bounds(b,k)[1],2),
+                              round(bounds(a,k)[1]-bounds(b,k)[0],2)]
                               for k in shared},"overall_winner":None})
     return {"basket":basket,"base_ids":list(base_ids),"cities":rows,"pairs":pairs,
             "fx":{"EUR_BRL":REFERENCE_EUR_BRL,"CHF_BRL":REFERENCE_CHF_BRL,"basis":"UX127 historical reference, not live FX"},
@@ -360,7 +372,7 @@ def planning_references(row,basket):
                         "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
-        if source in seen or not source:
+        if not source or (x.get("listing_url") and source in seen):
             continue
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
                         "amount_eur":round(x["monthly_eur"]*nights/30,2),"source_url":source,
@@ -368,3 +380,26 @@ def planning_references(row,basket):
                         "cleaning_eur":None,"deposit_eur":None,
                         "limitations":"Amostra histórica; pró-rata de 30 noites, taxas e contas pendentes."})
     return options
+
+
+def accepted_estimate(amount, source_url, assumption):
+    """Source and explicit assumption accompany a user-adopted estimate."""
+    return {"amount":amount,"basis":"planning_estimate","source_url":source_url,"assumption":assumption}
+
+
+def planning_entries(projection, choices, common_grocery=None):
+    """Compose the existing UX44 inputs, preserving unknowns and provenance.
+
+    Common grocery is only adopted by an explicit user choice. Per-city
+    entries override it, including explicit zero or intentional unknown.
+    """
+    return {base:{**({"groceries":deepcopy(common_grocery)} if common_grocery is not None else {}),
+                  **deepcopy(choices.get(base,{}))} for base in projection["base_ids"]}
+
+
+def economic_context(projection, plan_id, identity):
+    """Same research context across comparison and simulation, not selection."""
+    from hashlib import sha256
+    import json
+    return sha256(json.dumps({"basket":projection["basket"],"plan_id":plan_id,
+                             "identity":identity},sort_keys=True).encode()).hexdigest()[:20]

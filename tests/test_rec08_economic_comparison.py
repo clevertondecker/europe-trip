@@ -148,7 +148,7 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
 
     def test_checkout_first_and_complete_ranges(self):
         from rec08_economic_comparison_model import summarize_documented_ranges, COMPONENTS
-        p=new_plan(departure="2027-09-12"); p["total_days"]=81
+        p=new_plan(departure="2027-09-18"); p["total_days"]=75
         # Check-out 1 December: no December civil monthly pass is needed.
         self.assertEqual(comparison_basket(IDS,p)["checkout"],"2027-12-01")
         self.assertEqual(comparison_basket(IDS,p)["calendar_months"],3)
@@ -170,3 +170,20 @@ render_economic_comparison(project_economics(["colmar","belfort"],["paris","colm
                   "complete":row["complete_cost_range_brl"],"missing":row["missing_components"]})
         self.assertTrue(any(x["id"]=="dual_1" and x["potentially_relevant"] for x in p["regional_products"]))
         self.assertTrue(any(x["id"]=="dual_2_family" and x["couple_use"]=="requires_children" for x in p["regional_products"]))
+
+
+    def test_adopted_estimates_context_and_zero(self):
+        from rec08_economic_comparison_model import (planning_entries,accepted_estimate,
+            compare_explicit_hypotheses,economic_context)
+        p=new_plan()
+        a=self.project(["colmar","belfort"],plan=p)
+        b=self.project(["colmar"],plan=p)
+        self.assertEqual(economic_context(a,p["plan_id"],"one"),economic_context(b,p["plan_id"],"one"))
+        self.assertNotEqual(economic_context(a,p["plan_id"],"one"),economic_context(a,p["plan_id"],"two"))
+        common=accepted_estimate(1155,"https://example.org/cesta","accepted common")
+        entries=planning_entries(a,{"colmar":{"groceries":{"amount":0,"basis":"manual_hypothesis"}}},common)
+        out=compare_explicit_hypotheses(a,entries)
+        self.assertEqual(out["cities"]["colmar"]["known_subtotal_eur"],0)
+        self.assertEqual(out["cities"]["belfort"]["known_subtotal_eur"],1155)
+        self.assertEqual(out["cities"]["belfort"]["input_provenance"]["groceries"]["basis"],"planning_estimate")
+        self.assertEqual(out["shared_subtotals_eur"],{"colmar":0,"belfort":1155})
