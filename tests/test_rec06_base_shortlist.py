@@ -9,14 +9,14 @@ from ux97_comparison_visual_ui import _cell_html
 class Rec06Tests(unittest.TestCase):
     def test_data_separates_rail_and_other_modes(self):
         data = load_rec06()
-        self.assertEqual(len(data["by_pair"]), 62)
-        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 23)
+        self.assertEqual(len(data["by_pair"]), 95)
+        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 53)
         self.assertEqual(len(data["housing"]), 4)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
         data["by_pair"].clear()
-        self.assertEqual(len(load_rec06()["by_pair"]), 62)
+        self.assertEqual(len(load_rec06()["by_pair"]), 95)
 
     def test_rec02_time_and_local_highlights_are_preserved(self):
         result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
@@ -262,3 +262,108 @@ class Rec06Tests(unittest.TestCase):
                     corrupted["duration_min"]+=1
                     with self.assertRaises(ValueError):
                         _validate_quality_review(corrupted)
+
+
+    def test_data35_catalogue_coverage_and_source_review(self):
+        import json
+        from pathlib import Path
+        from base_recommendation_model import recommend_bases
+        from base_research_expanded_model import load_research
+        from recommendation_scope_model import confirm_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests, set_interest
+        from ux87_inline_base_comparison_ui import project_inline_comparison
+        from rec06_base_research_model import complete_nonrail_reference
+
+        audit_dir = Path(__file__).resolve().parents[1] / "docs" / "audits"
+        baseline = json.loads((audit_dir / "data35_baseline_2026_11.json").read_text())
+        review = json.loads((audit_dir / "data35_source_review_2026_11.json").read_text())
+        ids = baseline["scope"]
+        overlay = load_rec06()
+        keys = {(r["base_id"], r["destination_id"]) for r in review["rows"]}
+        self.assertEqual(len(keys), len(review["rows"]))
+        self.assertEqual(len(keys), 33)
+        self.assertEqual(review["baseline_sha"], baseline["base_sha"])
+        for r in review["rows"]:
+            key = (r["base_id"], r["destination_id"])
+            actual = overlay["by_pair"][key]
+            self.assertTrue(r["reopened_after_inclusion"])
+            self.assertEqual(r["source_url"], actual["source_url"])
+            self.assertEqual(r["selected_duration_min"], actual["duration_min"])
+            self.assertEqual(r["selected_average_min"], actual["average_min"])
+            self.assertEqual(r["service_date"], actual["service_date"])
+            self.assertEqual(r["mode"], actual["mode"])
+            self.assertFalse(actual["return_verified"])
+            self.assertFalse(actual["valid_for_2027"])
+            if r["status"] == "revised":
+                self.assertEqual(actual["quality_review"]["status"], "revised")
+            if r["status"] == "inconclusive":
+                self.assertEqual(actual["mode"], "noncomparable")
+                self.assertFalse(r["eligible_for_coverage_evaluation"])
+            if actual["kind"] == "official_dated_rail":
+                self.assertIsNotNone(actual["service_sample"])
+
+        discovery = build_exploration_discovery()
+        research = load_research(include_candidates=True)
+        interests = empty_interests()
+        for dest in ids:
+            interests = set_interest(interests, dest, baseline["priority"], discovery)
+        scope = confirm_scope(interests, ids, discovery)
+        original = deepcopy((interests, scope, overlay))
+        old = deepcopy(overlay)
+        old["by_pair"] = {k:v for k,v in old["by_pair"].items() if k not in keys}
+
+        def calculate(extra):
+            result = recommend_bases(interests, scope, discovery=discovery, research=research,
+                                     projection_options={"rec06_overlay":extra})
+            return {c["base_id"]:c for c in result["candidates"]}
+
+        before, after = calculate(old), calculate(overlay)
+        self.assertEqual(set(before), set(after))
+        self.assertEqual(len(after), 34)
+        self.assertEqual(len(after)*len(ids), baseline["denominator"])
+        expected = {r["base_id"]:r for r in baseline["rows"]}
+        self.assertEqual(set(expected), set(before))
+        rows = []
+        for base in sorted(after):
+            p, q = before[base]["qualification"], after[base]["qualification"]
+            ref = expected[base]
+            self.assertEqual((p["documented"]["numerator"], p["assessed"]["numerator"],
+                              p["category"], p["near_scope"]["numerator"]),
+                             (ref["documented"], ref["assessed"], ref["qualification"], ref["near"]), base)
+            for field, recorded in (("gap_ids","gaps"),("disputed_ids","disputed"),("inconclusive_ids","inconclusive")):
+                self.assertEqual(sorted(p[field]), sorted(ref[recorded]), (base, field))
+            self.assertGreaterEqual(q["documented"]["numerator"], p["documented"]["numerator"], base)
+            self.assertGreaterEqual(q["assessed"]["numerator"], p["assessed"]["numerator"], base)
+            for dest in ids:
+                prev, now = before[base]["evidence"][dest], after[base]["evidence"][dest]
+                if (base, dest) not in keys:
+                    self.assertEqual(prev, now)
+                if prev["display_min"] is not None or prev["category"] == "local":
+                    self.assertEqual(prev["display_min"], now["display_min"])
+                if (base,dest) in keys and overlay["by_pair"][(base,dest)]["mode"] == "noncomparable":
+                    self.assertNotEqual(now.get("display_basis"), "rec06_rail_reference")
+                    self.assertFalse(complete_nonrail_reference(now))
+            rows.append({"base_id":base, "before_documented":p["documented"]["numerator"],
+                         "after_documented":q["documented"]["numerator"],
+                         "before_assessed":p["assessed"]["numerator"],
+                         "after_assessed":q["assessed"]["numerator"],
+                         "before_qualification":p["category"], "after_qualification":q["category"],
+                         "after_gaps":q["gap_ids"],"after_disputed":q["disputed_ids"],
+                         "after_inconclusive":q["inconclusive_ids"],
+                         "after_near":q["near_scope"]["numerator"]})
+        for base in ("angers","annecy","rennes"):
+            self.assertGreater(after[base]["qualification"]["assessed"]["numerator"], 0, base)
+        for group in [sorted(after)[i:i+4] for i in range(0,len(after),4)]:
+            projection = project_inline_comparison(interests,scope,group,discovery=discovery,
+                                                   research=research,rec06_overlay=overlay)
+            for base in group:
+                for dest in ids:
+                    self.assertEqual(projection["cells"][(base,dest)], after[base]["evidence"][dest])
+        self.assertEqual((interests,scope,overlay), original)
+        totals = {field:sum(r[field] for r in rows) for field in
+                  ("before_documented","after_documented","before_assessed","after_assessed")}
+        self.assertEqual(totals["before_documented"], baseline["total"]["documented"])
+        self.assertEqual(totals["before_assessed"], baseline["total"]["assessed"])
+        print("DATA35_RESULT", json.dumps({"denominator":baseline["denominator"],
+                                          "totals":totals,"rows":rows}, ensure_ascii=False))
