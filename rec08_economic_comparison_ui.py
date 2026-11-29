@@ -221,6 +221,11 @@ def _adopt(base,field,value,source,assumption,key):
     from rec08_economic_comparison_model import accepted_estimate
     saved=dict(st.session_state.get("rec08_hypotheses",{}))
     row=dict(saved.get(base,{}))
+    if field=="housing" and not assumption.startswith("Airbnb:"):
+        fee=row.get("fees")
+        if isinstance(fee,dict) and str(fee.get("assumption","")).startswith("Airbnb:"):
+            row.pop("fees",None)
+            st.session_state.pop(key+"_"+base+"_fees",None)
     row[field]=accepted_estimate(value,source,assumption)
     saved[base]=row
     st.session_state["rec08_hypotheses"]=saved
