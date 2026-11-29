@@ -9,14 +9,14 @@ from ux97_comparison_visual_ui import _cell_html
 class Rec06Tests(unittest.TestCase):
     def test_data_separates_rail_and_other_modes(self):
         data = load_rec06()
-        self.assertEqual(len(data["by_pair"]), 16)
-        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 6)
+        self.assertEqual(len(data["by_pair"]), 35)
+        self.assertEqual(sum(x["mode"] == "rail" for x in data["by_pair"].values()), 11)
         self.assertEqual(len(data["housing"]), 4)
         self.assertEqual(len(data["urban"]), 3)
         self.assertTrue(all(not x["valid_for_2027"] and not x["return_verified"] for x in data["by_pair"].values()))
         self.assertTrue(all(x["quote_total_eur"] is None for x in data["housing"]))
         data["by_pair"].clear()
-        self.assertEqual(len(load_rec06()["by_pair"]), 16)
+        self.assertEqual(len(load_rec06()["by_pair"]), 35)
 
     def test_rec02_time_and_local_highlights_are_preserved(self):
         result = evaluate_matrix(fixture({"slow":{"x":100,"y":100}, "fast":{"x":10,"y":20}}))
@@ -123,3 +123,55 @@ class Rec06Tests(unittest.TestCase):
         self.assertNotIn("rechecked_average_min",cell)
         self.assertNotIn("average_provenance",cell)
         self.assertFalse(cell["valid_for_2027"])
+
+    def test_data33_directional_evidence_and_live_projection(self):
+        from base_recommendation_model import recommend_bases
+        from base_research_expanded_model import load_research
+        from recommendation_scope_model import confirm_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from ux502_destination_interests_model import empty_interests, set_interest
+        from ux87_inline_base_comparison_ui import project_inline_comparison
+        from rec06_base_research_model import complete_nonrail_reference
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg",
+             "interlaken","obernai","paris","riquewihr","strasbourg","vianden","lucerne"]
+        bases=["aachen","arlon","arras","trier","liege"]
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        interests=empty_interests()
+        for ident in ids:
+            interests=set_interest(interests,ident,"interested",discovery)
+        scope=confirm_scope(interests,ids,discovery)
+        overlay=load_rec06()
+        before=deepcopy((interests,scope,overlay))
+        old=deepcopy(overlay)
+        old["by_pair"]={k:v for k,v in old["by_pair"].items() if v["checked_at"]!="2026-11-29"}
+        baseline=project_inline_comparison(interests,scope,bases,discovery=discovery,
+                                           research=research,rec06_overlay=old)
+        current=project_inline_comparison(interests,scope,bases,discovery=discovery,
+                                          research=research,rec06_overlay=overlay)
+        rec=recommend_bases(interests,scope,discovery=discovery,research=research,
+                            projection_options={"rec06_overlay":overlay})
+        rec_by_base={c["base_id"]:c for c in rec["candidates"]}
+        for key,cell in current["cells"].items():
+            self.assertEqual(cell,rec_by_base[key[0]]["evidence"][key[1]])
+            original=baseline["cells"][key]
+            if original["display_min"] is not None or original["category"]=="local":
+                self.assertEqual(cell["display_min"],original["display_min"])
+                self.assertEqual(cell["category"],original["category"])
+        for key in (("aachen","belfort"),("arras","belfort"),("arras","obernai"),("arras","strasbourg")):
+            self.assertEqual(current["cells"][key]["display_min"],overlay["by_pair"][key]["duration_min"])
+            self.assertEqual(current["cells"][key]["category"],"reference_only")
+        for key in (("aachen","vianden"),("arlon","vianden"),("arras","riquewihr"),("trier","vianden")):
+            cell=current["cells"][key]
+            self.assertIsNone(cell["display_min"])
+            self.assertTrue(complete_nonrail_reference(cell))
+        for key in (("arlon","belfort"),("arras","interlaken")):
+            cell=current["cells"][key]
+            self.assertIsNone(cell["display_min"])
+            self.assertFalse(complete_nonrail_reference(cell))
+        self.assertEqual((interests,scope,overlay),before)
+        for base in bases:
+            print("DATA33_COVERAGE",base,
+                  sum(baseline["cells"][base,d]["display_min"] is not None for d in ids),
+                  sum(current["cells"][base,d]["display_min"] is not None for d in ids),
+                  sum(complete_nonrail_reference(current["cells"][base,d]) for d in ids))
