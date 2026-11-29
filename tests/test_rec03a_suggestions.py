@@ -143,7 +143,12 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertTrue(any("Distribuição dos destinos por tempo de ida" in m.value for m in a.markdown))
         self.assertTrue(any("de 11 com tempo ferroviário" in c.value for c in a.caption))
         self.assertFalse(any("fora do recorte" in c.value for c in a.caption))
-        self.assertFalse(any("mínimo ponderado" in m.value.lower() for m in a.markdown))
+        # AppTest includes collapsed expander contents in the page tree.
+        # The only allowed occurrence is the methodological explanation;
+        # none of the card summaries may expose the technical metric.
+        technical=[m.value for m in a.markdown if "mínimo ponderado" in m.value.lower()]
+        self.assertEqual(len(technical),1,technical)
+        self.assertTrue(technical[0].startswith("O grupo completo exige os mesmos trajetos"),technical)
         self.assertFalse(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
         picks=[x.key for x in a.checkbox if x.key and x.key.startswith("rec03a_pick_")]
         self.assertTrue(2<=len(picks)<=4)
