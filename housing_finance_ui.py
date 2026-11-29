@@ -5,7 +5,7 @@ import streamlit as st
 from base_research_expanded_model import load_research
 from data26a_housing_evidence_model import project_housing_evidence
 from rec06_base_research_model import load_rec06
-from housing_finance_model import housing_finance_options, housing_finance_hypothesis, evidence_token, missing_supplement_fields, listing_key
+from housing_finance_model import housing_finance_options, housing_finance_hypothesis, evidence_token, missing_supplement_fields, comparison_housing_reference, housing_reconciliation_limit
 from data_model import money_brl
 
 LABELS={"candidate":"Candidato sem preço","historical_rec06":"Anúncio histórico REC06",
@@ -22,6 +22,8 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         return None
     context=(plan["plan_id"],st.session_state.get("rec03a_identity"),base_id)
     ns="fin02_"+sha256(repr((context,window)).encode()).hexdigest()[:20]+"_"
+    handoff=comparison_housing_reference(st.session_state.get("rec08_hypotheses",{}).get(base_id),
+        window,plan_id=context[0],identity=context[1],scope=st.session_state.get("rec03a_scope"))
     with st.expander("Pesquisar e utilizar referências de hospedagem"):
         if not st.checkbox("Consultar evidências de moradia",key=ns+"open"):
             return None
@@ -33,7 +35,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         st.caption(f'{window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
                    'Anúncios históricos não comprovam preço de 2027; alternativas não são somadas.')
         market=[]
-        if st.checkbox("Incluir minhas pesquisas assistidas",key=ns+"market"):
+        if st.checkbox("Incluir minhas pesquisas assistidas",value=bool(handoff and handoff["id"].startswith("assisted:")),key=ns+"market"):
             from housing_assisted_ui import market_inputs
             market=market_inputs(plan)["market_observations"]
         simple=[]
@@ -74,6 +76,13 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         applicable={x["id"]:x for x in rows if x["base_id"]==base_id and x["applicable"]}
         if st.session_state.get(ns+"selected") not in applicable:
             st.session_state.pop(ns+"selected",None)
+        if handoff and handoff["id"] in applicable:
+            candidate=applicable[handoff["id"]]
+            if candidate["source_url"]==handoff["source_url"]:
+                st.caption("Referência adotada anteriormente no comparador: "+candidate["name"]+
+                    ". Hipótese anterior de moradia em euros: "+str(handoff["previous_amount_eur"])+
+                    ". Revise os valores atuais e confirme a aplicação; ajustes manuais do comparador não são importados automaticamente.")
+                st.button("Reutilizar imóvel do comparador",key=ns+"handoff",on_click=lambda: st.session_state.update({ns+"selected":handoff["id"]}))
         selected=st.selectbox("Referência para a cidade simulada",[None,*applicable],
                               format_func=lambda x:"Manter provisão / informar manualmente" if x is None else
                               applicable[x]["name"]+" · "+LABELS[applicable[x]["kind"]],key=ns+"selected")
@@ -132,7 +141,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             if h["reconcilable_fee_brl"]<=0:
                 st.warning("Esta referência não identifica taxas incluídas; não há dedução segura.")
                 return None
-            max_covered=min(float(tax_provision),h["reconcilable_fee_brl"])
+            max_covered=housing_reconciliation_limit(h,tax_provision)
             covered_key=key+"covered"
             if st.session_state.get(covered_key,0)>max_covered:
                 st.session_state[covered_key]=0.
