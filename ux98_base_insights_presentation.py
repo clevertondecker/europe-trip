@@ -63,3 +63,67 @@ def project_base_insights(candidate: Mapping) -> dict:
              if not advantages and not documented else [])
     return {"base_id": candidate["base_id"], "advantages": advantages,
             "documented": documented, "neutral": neutral, "cautions": cautions}
+
+
+
+def logistics_card_facts(candidate, names, cities, *, candidates=None, priorities=None, selected=()):
+    """Compact, read-only examples; detailed pairs remain on demand."""
+    v = candidate.get("logistics")
+    if v is None:
+        return None
+    from rail_reference_projection_model import format_minutes
+    from base_recommendation_model import comparison_examples, comparison_routes
+    from comparison_destinations_model import ORDER
+    candidates = candidates or {}
+    priorities = priorities or {}
+    def name(d):
+        return names.get(d,d)
+    def city(b):
+        return cities.get(b,{}).get("name",b)
+    def brief(ids):
+        return ", ".join(map(name,ids[:3])) + (f" e mais {len(ids)-3}" if len(ids)>3 else "")
+    heading = {"demonstrated":"Menor mínimo ponderado no grupo completo",
+               "partial":"Comparações parciais · sem vencedor geral",
+               "investigate":"Alternativa para investigar · sem vantagem ampla demonstrada",
+               "other":"Sem vantagem diferenciadora demonstrada"}[v["category"]]
+    if v["complete_tied_peer_ids"]:
+        heading = "Empate no menor mínimo ponderado do grupo completo"
+    elif v["category"] == "partial" and not any(
+            p["kind"] == "conditional" and p["outcome"] == "win" for p in v["pairs"]):
+        heading = "Empate parcial · sem vencedor geral"
+    bands = v["bands"]
+    lines = [f'{len(bands["up_to_60"])} até 1h · {len(bands["61_to_120"])} de 1–2h · '
+             f'{len(bands["121_to_180"])} de 2–3h · {len(bands["over_180"])} acima de 3h '
+             f'· {len(bands["local"])} locais ({v["scope_count"]} destinos; mínimos de ida).']
+    if v["complete_tied_peer_ids"]:
+        lines.append("Empata com "+", ".join(map(city,v["complete_tied_peer_ids"][:2]))
+                     + (f' e mais {len(v["complete_tied_peer_ids"])-2}' if len(v["complete_tied_peer_ids"])>2 else "")+".")
+    if bands["local"]:
+        lines.append("Na própria cidade: "+brief(bands["local"])+"; acesso urbano a verificar.")
+    pairs = {p["peer_id"]:p for p in v["pairs"]}
+    examples = comparison_examples(v["pairs"], selected)
+    for peer in examples:
+        p = pairs[peer]
+        verb = {"win":"Menor mínimo ponderado", "tie":"Empate ponderado", "loss":"Maior mínimo ponderado"}[p["outcome"]]
+        line = (f'{verb} ante {city(peer)}: {p["wins"]} menores, {p["ties"]} iguais, '
+                f'{p["losses"]} maiores em {len(p["destination_ids"])} trajetos; '
+                f'{len(p["omitted_destination_ids"])} fora do recorte'
+                + (f' ({len(p["must_visit_omitted"])} imperdíveis)' if p["must_visit_omitted"] else "")+".")
+        if peer in candidates and all(d in priorities for d in p["destination_ids"]):
+            routes = comparison_routes(candidate,candidates[peer],p,priorities)
+            matching = [x for x in routes if
+                        ("win" if x["minutes"]<x["peer_minutes"] else
+                         "loss" if x["minutes"]>x["peer_minutes"] else "tie")==p["outcome"]]
+            if matching:
+                x = min(matching,key=lambda x:(ORDER.get(x["priority"],99),
+                        -abs(x["minutes"]-x["peer_minutes"]),x["destination_id"]))
+                line += f' Ex.: {name(x["destination_id"])} {format_minutes(x["minutes"])} vs {format_minutes(x["peer_minutes"])}.'
+        lines.append(line)
+    if not examples:
+        lines.append("Sem trajetos em comum suficientes para comparação.")
+    if v["must_visit_pending"]:
+        lines.append("Imperdíveis sem referência integral: "+brief(v["must_visit_pending"])+".")
+    gaps = len(bands["unknown"])+len(bands["inconclusive"])
+    lines.append(f'{len(bands["nonrail"])} outros modos · {gaps} sem referência integral comparável. '
+                 'Retorno e 2027 não confirmados.')
+    return {"heading":heading,"lines":lines}
