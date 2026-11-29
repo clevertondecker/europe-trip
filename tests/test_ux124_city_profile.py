@@ -54,6 +54,51 @@ class UnifiedProfileTests(unittest.TestCase):
         self.assertTrue(all(r["priority"] is None for r in b["routes"]))
         self.assertTrue(all(r["cell"]["category"] in ("historical","reference_only")
                             and r["attraction_count"]>0 for r in b["excursions"]))
+    def test_live_projection_matches_current_rec06_for_selected_bases(self):
+        from rec06_base_research_model import current_projection_options
+        from ux124_city_profile_ui import _public_profile
+        options=current_projection_options()
+        for base in ("belfort","colmar","freiburg","mulhouse"):
+            with self.subTest(base=base):
+                v=_public_profile(base,self.research)
+                basket=empty_interests()
+                basket["items"]=[{"destination_id":d["id"],"priority":"interested"}
+                                 for d in self.discovery["destinations"]]
+                raw=build_wishlist_matrix(basket,[base],discovery=self.discovery,research=self.research)
+                expected=decorate_comparison(raw,**options)["cells"]
+                for row in v["routes"]:
+                    self.assertEqual(row["cell"],expected[(base,row["destination_id"])])
+                self.assertFalse(v["official_plan_modified"])
+
+    def test_stale_projection_keyword_fails_closed_not_internal_typeerror(self):
+        from ux124_city_profile_model import _project_profile_routes
+        from rec06_base_research_model import current_projection_options
+        def stale(raw):
+            self.fail("Incompatible projection must not be called")
+        with patch("rail_reference_projection_model.decorate_comparison",stale):
+            with self.assertRaisesRegex(ImportError,"Versões incompatíveis"):
+                _project_profile_routes({},current_projection_options())
+        def broken(raw,**options):
+            raise TypeError("internal calculation defect")
+        with patch("rail_reference_projection_model.decorate_comparison",broken):
+            with self.assertRaisesRegex(TypeError,"internal calculation defect"):
+                _project_profile_routes({},current_projection_options())
+
+    def test_stale_projection_renders_recovery_message(self):
+        from ux124_city_profile_ui import _public_profile
+        def stale(raw):
+            raise AssertionError("Stale projection must not run")
+        _public_profile.clear()
+        try:
+            with patch("rail_reference_projection_model.decorate_comparison",stale):
+                app=AppTest.from_string(
+                    "from ux124_city_profile_ui import render_city_profile\n"
+                    "render_city_profile('belfort')",default_timeout=120).run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                self.assertTrue(any("Não foi possível carregar" in x.value for x in app.error))
+        finally:
+            _public_profile.clear()
+
     def test_scope_priority_and_counts(self):
         v=city_profile("mulhouse")
         priorities={"paris":"maybe","strasbourg":"interested","basel":"must_visit",
@@ -127,7 +172,7 @@ class UnifiedProfileTests(unittest.TestCase):
         self.assertNotIn("ux124_route_detail_mulhouse_3",{w.key for w in app.selectbox})
 
     def test_all_subjects_in_full_and_sparse_profiles(self):
-        for city in ("mulhouse","metz","strasbourg","annecy","colmar"):
+        for city in ("mulhouse","metz","strasbourg","annecy","colmar","belfort","freiburg"):
             app=AppTest.from_string(
                 "from ux124_city_profile_ui import render_city_profile\n"
                 f"render_city_profile({city!r})",default_timeout=120).run()
