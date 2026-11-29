@@ -41,7 +41,7 @@ def _stay(row, coworking):
             "two_person_remote_work_verified":False,"stay_comparable":False}
 
 
-def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
+def compose_base_decision(recommendation,economics,round2,*,hypotheses=None,readiness=None,capabilities=None,local_context=None):
     bases=economics["base_ids"]
     ids=set(economics["basket"]["destination_ids"])
     dest={outing_destination_id(d["id"]):d for d in recommendation["destinations"]}
@@ -60,6 +60,7 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
         peers=[p for p in v["pairs"] if p["peer_id"] in bases]
         examples=comparison_examples(peers,bases)
         stay=_stay(e,costs.get(base,{}).get("coworking"))
+        stay["local_context"]=deepcopy((local_context or {}).get(base,{}))
         hyp=hypotheses["cities"][base] if hypotheses else None
         # Display the existing individual housing references, not a market
         # interval or a recommendation to adopt the lowest historical price.
@@ -118,17 +119,36 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None):
     # Reuse REC05's ordering and take one relevant item per dimension/base,
     # rather than presenting a long queue dominated by one city.
     queue={"state":"unavailable","tasks":[],"total_count":0}
-    if all(d["priority"] in ("must_visit","interested","maybe") for d in dest.values()):
-        queue=prioritize_research(recommendation,base_ids=list(bases))
+    queue=prioritize_research(recommendation,base_ids=list(bases),readiness=readiness,capabilities=capabilities)
     tasks=[]
     for base in bases:
         candidates_tasks=[t for t in queue["tasks"] if t["base_id"]==base]
         route=next((t for t in candidates_tasks if t["evidence_type"] in
-                    ("outbound_minimum","weekend_return","urban_access","last_mile")),None)
+                    ("outbound_minimum","modality_review","weekend_return","urban_access","last_mile","fare_2027")),None)
         house=next((t for t in candidates_tasks if t["evidence_type"]=="housing_quote"),None)
         remote=next((t for t in candidates_tasks if t["evidence_type"]=="housing_internet"),None)
         tasks.extend(t for t in (route,house,remote) if t is not None)
-    return {"base_ids":list(bases),"destination_ids":list(economics["basket"]["destination_ids"]),
+    # Directed, scoped advantages are not dominance or a global recommendation.
+    for base,row in rows.items():
+        advantages=[]
+        for pair in pairs:
+            a,b=pair["base_ids"]
+            if base not in (a,b):
+                continue
+            peer=b if base==a else a
+            route=pair["logistics"]
+            if route and route["outcome"]==("win" if base==a else "loss"):
+                advantages.append({"dimension":"logistics","peer_id":peer,
+                    "difference_min":abs(route["difference_min"]),
+                    "destination_ids":list(route["destination_ids"]),
+                    "must_visit_omitted":list(route["must_visit_omitted"])})
+            for dimension in ("documented","hypothetical"):
+                if pair[dimension+"_relation"]==("lower" if base==a else "higher"):
+                    advantages.append({"dimension":dimension,"peer_id":peer})
+        row["dimension_advantages"]=advantages
+        row["alternative_with_pending_evidence"]=bool(advantages)
+    return {"partial_conclusion_available":any(r["dimension_advantages"] for r in rows.values()),
+            "base_ids":list(bases),"destination_ids":list(economics["basket"]["destination_ids"]),
             "basket":deepcopy(economics["basket"]),"cities":rows,"pairs":pairs,
             "research_tasks":deepcopy(tasks),"research_task_count":queue["total_count"],
             "decision_state":"inconclusive","recommended_base":None,"global_ranking":False,
