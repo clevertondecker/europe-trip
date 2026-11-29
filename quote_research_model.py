@@ -166,6 +166,32 @@ def quote_difference(a:dict,b:dict)->Decimal|None:
     return (_money(b["amount"])-_money(a["amount"]))*a["quantity"]
 
 
+def housing_quote_amount(quote, *, charged_months=None):
+    """Normalize a validated housing quote for its own dated window.
+
+    Quantity 1 for monthly means a unit rate; >1 is explicitly billed
+    monthly units. No extrapolation to a different window.
+    """
+    q=validate_quote(quote)
+    if q["category"]!="housing" or q["travelers"]!=2 or not q["city_id"] or not q["start_date"]:
+        raise ValueError("Informe cidade, datas e dois viajantes")
+    nights=(date.fromisoformat(q["end_date"])-date.fromisoformat(q["start_date"])).days
+    qty=q["quantity"]
+    if q["unit"]=="stay" and qty==1 and charged_months is None:
+        multiplier=Decimal(1)
+    elif q["unit"]=="night" and qty in (1,nights) and charged_months is None:
+        multiplier=Decimal(nights)
+    elif q["unit"]=="month" and 1<=qty<=12:
+        if charged_months is not None and (type(charged_months) is not int or not 1<=charged_months<=12):
+            raise ValueError("Quantidade de mensalidades inválida")
+        if qty>1 and charged_months not in (None,qty):
+            raise ValueError("Preserve as mensalidades informadas na cotação")
+        multiplier=Decimal(qty if qty>1 else charged_months) if qty>1 or charged_months is not None else Decimal(nights)/30
+    else:
+        raise ValueError("Unidade ou quantidade incompatível com a hospedagem")
+    return _money(q["amount"])*multiplier
+
+
 def housing_budget_whatif(quote:dict,plan:dict,allowance_brl,*,fx_brl_per_unit:str|None=None)->dict:
     """ONLY complete France stay, in the official base, for two people.
 
