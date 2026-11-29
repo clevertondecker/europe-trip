@@ -194,7 +194,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                 key="advisor_profile",format_func=lambda x:{
                   "balanced":"Equilibrado","economy":"Econômico","experience":"Aproveitar ao máximo"}[x])
         with c:
-            ceiling=st.selectbox("Teto total do casal",["60k","70k"],
+            ceiling=st.selectbox("Referência histórica de despesas",["60k","70k"],
                 index=["60k","70k"].index(p["budget_scenario"]),key="advisor_ceiling",
                 format_func=lambda x:"R$ "+x[:-1]+" mil")
         # Changing the official base is an explicit planning action, never
@@ -224,7 +224,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     st.caption(f"**{saved_label}** · {saved_hint}")
     profile_name={"economy":"Econômico","balanced":"Equilibrado",
                   "experience":"Aproveitar ao máximo"}[p["profile"]]
-    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
+    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · Referência histórica R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
     if st.session_state.get("advisor_last_saved_at"):
         st.caption("Último salvamento: "+
                    friendly_timestamp(st.session_state["advisor_last_saved_at"]))
