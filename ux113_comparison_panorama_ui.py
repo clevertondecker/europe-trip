@@ -161,17 +161,53 @@ def _pilot_context(projection: dict, research: dict, pilot: list[str]) -> None:
                        "cidades favoritas; não são passeios confirmados de 2027.")
 
 
-def render_comparison_panorama(projection: dict, research: dict) -> None:
+def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None) -> None:
     """Add decision-relevant dimensions below, never duplicate UX97's counts."""
     try:
-        panorama = project_comparison_panorama(projection, research, load_round2())
+        round2=load_round2()
+        panorama = project_comparison_panorama(projection, research, round2)
     except (KeyError, ValueError, TypeError, OSError):
         st.info("Moradia e rotina indisponíveis nesta pesquisa. A matriz ferroviária permanece válida.")
         return
+    plan=st.session_state.get("advisor_plan")
+    economic=None
+    try:
+        from rec08_economic_comparison_ui import project_comparison_economics
+        economic=project_comparison_economics(projection,research,plan)
+    except (KeyError,ValueError,TypeError,OSError):
+        pass
+    if recommendation is not None and economic is not None:
+        try:
+            from rec08_economic_comparison_model import economic_context,planning_entries,compare_explicit_hypotheses
+            from rec09_base_fit_model import compose_base_decision
+            from rec09_base_fit_ui import render_base_fit
+            state=st.session_state
+            context=economic_context(economic,(plan or {}).get("plan_id"),
+                                     state.get("rec03a_identity"),state.get("rec03a_scope"))
+            hypotheses=None
+            if (state.get("rec08_hypotheses_context")==context and
+                    (state.get("rec08_hypotheses") or state.get("rec08_common_grocery"))):
+                try:
+                    hypotheses=compare_explicit_hypotheses(economic,planning_entries(
+                        economic,state.get("rec08_hypotheses",{}),state.get("rec08_common_grocery")))
+                except (KeyError,ValueError,TypeError):
+                    pass
+            decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses)
+            render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]})
+        except (KeyError,ValueError,TypeError,OSError):
+            st.info("Síntese da decisão indisponível; comparações individuais preservadas.")
     st.markdown("#### Moradia, alimentação e trabalho remoto")
     st.caption("Referências pesquisadas em 2026, não cotações de hospedagem ou custos confirmados de 2027.")
     housing_tab, routine_tab = st.tabs(["Moradia e alimentação", "Trabalho e rotina"])
     with housing_tab:
+        from rec08_economic_comparison_ui import render_from_comparison
+        try:
+            if economic is None:
+                st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
+            else:
+                render_from_comparison(projection,research,plan,result=economic)
+        except (KeyError,ValueError,TypeError,OSError):
+            st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
         st.dataframe(panorama["living"], hide_index=True, width="stretch")
         st.caption(f'{panorama["covered_living_count"]} de {len(panorama["base_ids"])} '
                    "cidades têm indicadores locais de alimentação e aluguel residencial. "

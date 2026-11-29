@@ -233,7 +233,9 @@ def evaluate_matrix(matrix, *, weights=None):
                    else "conditional_must_pending" if c["must_visit"]["missing"]
                    else "conditional_all_must_identified")
         sections[section].append(b)
+    logistics_sections = _explain_logistics(candidates, by_id, groups, conditional)
     return {"policy_version": POLICY_VERSION, "state": state,
+            "logistics_sections": logistics_sections,
             "criteria": deepcopy(CRITERIA), "weights": weights, "destinations": deepcopy(destinations),
             "candidates": list(candidates.values()), "complete_groups": groups,
             "conditional_comparisons": conditional,
@@ -244,6 +246,128 @@ def evaluate_matrix(matrix, *, weights=None):
             "official_plan_modified": False, "limitation": LIMITATION,
             "coverage_limitation": COVERAGE_LIMITATION,
             "logistics_reliability_decidable": False}
+
+
+def _explain_logistics(candidates, destinations, complete, conditional):
+    """Explain the existing REC02 comparisons, without a new ranking.
+
+    Complete advantages retain REC02's strict equivalent groups.
+    Conditional wins and ties may be shown as such, even with different
+    local sets or coverage. They never establish an overall winner.
+    """
+    from rec06_base_research_model import complete_nonrail_reference
+
+    priorities = sorted({x["priority"] for x in destinations.values()})
+    for base, c in candidates.items():
+        bands = {key: [] for key in ("up_to_60", "61_to_120", "121_to_180", "over_180",
+                                    "local", "nonrail", "inconclusive", "unknown")}
+        for d, cell in c["evidence"].items():
+            if cell["category"] in TIMED:
+                m = cell["display_min"]
+                key = ("up_to_60" if m <= 60 else "61_to_120" if m <= 120
+                       else "121_to_180" if m <= 180 else "over_180")
+            elif cell["category"] == "local":
+                key = "local"
+            elif complete_nonrail_reference(cell):
+                key = "nonrail"
+            elif (cell.get("status") == "modality_inconclusive"
+                  or (cell.get("rec06_reference") or {}).get("mode") == "noncomparable"):
+                key = "inconclusive"
+            else:
+                key = "unknown"
+            bands[key].append(d)
+        c["logistics"] = {
+            "category": "other", "scope_count": len(destinations),
+            "bands": bands,
+            "priority_counts": {k: {p: sum(destinations[d]["priority"] == p for d in ids)
+                                    for p in priorities}
+                                for k, ids in bands.items()},
+            "pairs": [], "equivalent_peers": [], "comparison_examples": [],
+            "complete_tied_peer_ids": [],
+            "must_visit_local": list(c["must_visit"]["local"]),
+            "must_visit_timed": list(c["must_visit"]["known"]),
+            "must_visit_nonrail": sorted(set(c["must_visit"]["missing"]) & set(bands["nonrail"])),
+            "must_visit_pending": sorted(set(c["must_visit"]["missing"]) - set(bands["nonrail"])),
+        }
+
+    for group in [*complete, *conditional]:
+        for a,b in combinations(group["base_ids"],2):
+            ids = group["destination_ids"]
+            a_wins = sum(candidates[a]["evidence"][d]["display_min"] < candidates[b]["evidence"][d]["display_min"] for d in ids)
+            a_losses = sum(candidates[a]["evidence"][d]["display_min"] > candidates[b]["evidence"][d]["display_min"] for d in ids)
+            must_count = sum(destinations[d]["priority"] == "must_visit" for d in ids)
+            for base,peer,wins,losses in ((a,b,a_wins,a_losses),(b,a,a_losses,a_wins)):
+                c, other = candidates[base], candidates[peer]
+                mean, peer_mean = (group["weighted_minimum_oneway"][x] for x in (base,peer))
+                diff = Fraction(peer_mean["numerator"],peer_mean["denominator"]) - Fraction(mean["numerator"],mean["denominator"])
+                # Store only route IDs in the directed summary. The original
+                # candidate cells and REC02 groups are already authoritative.
+                same = (c["known_destination_ids"] == other["known_destination_ids"]
+                        and c["local_destination_ids"] == other["local_destination_ids"])
+                pair = {"peer_id":peer, "kind":group["kind"], "equivalent":same,
+                        "destination_ids":list(ids),
+                        "omitted_destination_ids":list(group["omitted_destination_ids"]),
+                        "must_visit_omitted":list(group["must_visit_omitted"]),
+                        "local_ids":list(c["local_destination_ids"]),
+                        "peer_local_ids":list(other["local_destination_ids"]),
+                        "weighted_minimum":mean["value"], "peer_weighted_minimum":peer_mean["value"],
+                        "difference_min":float(diff),
+                        "outcome":"win" if diff > 0 else "loss" if diff < 0 else "tie",
+                        "wins":wins, "losses":losses, "ties":len(ids)-wins-losses,
+                        "must_compared_count":must_count}
+                c["logistics"]["pairs"].append(pair)
+
+    sections = {"demonstrated":[], "partial":[], "investigate":[], "other":[]}
+    full_winners = {b for g in complete for b in g["lowest_on_this_set"]}
+    for base,c in candidates.items():
+        v = c["logistics"]
+        v["pairs"].sort(key=lambda p: p["peer_id"])
+        peers = [p for p in v["pairs"] if p["equivalent"]]
+        v["equivalent_peers"] = [p["peer_id"] for p in peers]
+        v["uncomparable_peer_ids"] = sorted(set(candidates)-{base}-{p["peer_id"] for p in v["pairs"]})
+        if base in full_winners:
+            category = "demonstrated"
+            v["complete_tied_peer_ids"] = [p["peer_id"] for p in peers
+                                          if p["kind"] == "complete" and p["outcome"] == "tie"]
+        elif any(p["kind"] == "conditional" and p["outcome"] in ("win","tie")
+                 for p in v["pairs"]):
+            category = "partial"
+        elif c["highlight"] or c["local_destination_ids"] or v["bands"]["nonrail"]:
+            category = "investigate"
+        else:
+            category = "other"
+        v["category"] = category
+        # Keep one representative of each outcome. The UI can prefer manually
+        # selected peers without changing any arithmetic or category.
+        v["comparison_examples"] = comparison_examples(v["pairs"])
+        sections[category].append(base)
+    return sections
+
+
+def comparison_examples(pairs, selected=()):
+    """Presentation only: preserve win/tie/loss; prefer selected peers, musts,
+    then the common scope and actual difference, with a deterministic tie-break.
+    """
+    preferred = set(selected)
+    result = []
+    for outcome in ("win", "tie", "loss"):
+        matching = [p for p in pairs if p["outcome"] == outcome]
+        if matching:
+            p = min(matching, key=lambda p:(p["peer_id"] not in preferred,
+                    -p["must_compared_count"], len(p["must_visit_omitted"]),
+                    -len(p["destination_ids"]), -abs(p["difference_min"]), p["peer_id"]))
+            result.append(p["peer_id"])
+    return result
+
+
+def comparison_routes(candidate, peer, pair, priorities):
+    """Resolve per-route values on demand; no second O(B²*D) cell store."""
+    return [{"destination_id":d, "priority":priorities[d],
+             "minutes":candidate["evidence"][d]["display_min"],
+             "peer_minutes":peer["evidence"][d]["display_min"],
+             "category":candidate["evidence"][d]["category"],
+             "peer_category":peer["evidence"][d]["category"]}
+            for d in pair["destination_ids"]]
 
 
 def recommend_bases(interests, scope=None, *, discovery=None, research=None, rail=None,

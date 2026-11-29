@@ -1,0 +1,355 @@
+"""Shared REC08 view within comparison and the existing REC04 handoff."""
+import streamlit as st
+
+def _amount(value):
+    return "Não documentado" if value is None else f"{value:,.2f}"
+
+def _range(value):
+    if value is None:
+        return "Não calculável"
+    return "R$ "+_amount(value[0])+("–"+_amount(value[1]) if value[0]!=value[1] else "")
+
+def render_economic_comparison(result,names=None):
+    from rec08_economic_comparison_model import COMPONENTS
+    labels=dict(zip(COMPONENTS,("Moradia","Interurbano","Urbano","Supermercado","Restaurantes","Última milha","Pernoites externos","Atrações")))
+    names=names or {}; b=result["basket"]
+    st.markdown("**Custo da estadia e deslocamentos · casal**")
+    st.caption(f'{b["checkin"]} a {b["checkout"]} · {b["nights"]} noites · 2 adultos. '
+               'Checkout assumido no último dia. Uma visita hipotética por destino sem data; '
+               'agrupamentos e retornos a confirmar. A moradia principal permanece durante pernoites. '
+               'Não altera o orçamento oficial.')
+    if not 56<=b["nights"]<=60:
+        st.caption("Janela fora do recorte histórico DATA26A de 56–60 noites; não extrapolar cotações.")
+    st.dataframe([{"Base":row["name"],"Subtotal documentado (mesmo período)":_range(row["documented_subtotal_range_brl"]),
+                   "Custo completo":_range(row["complete_cost_range_brl"]),
+                   "Componentes pendentes":", ".join(labels[k] for k in row["missing_components"])}
+                  for row in result["cities"].values()],hide_index=True,width="stretch")
+    if any(row["complete_cost_range_brl"] is None for row in result["cities"].values()):
+        st.caption("Custo completo: Não calculável onde faltam componentes documentados.")
+    st.caption("Subtotais com componentes diferentes não são comparáveis. Margem do orçamento não calculável. "
+               "Câmbio de referência UX127: R$6,30/€ e R$7,10/CHF, não cotação atual.")
+    # Historical monthly prices are a reference, not a common-window quote.
+    def monthly(row):
+        h=row["housing"]; values=[x["monthly_eur"] for x in h["historical_offers"]]
+        values += [x["short_stay_monthly_reference_eur"] if x["short_stay_monthly_reference_eur"] is not None
+                   else x["monthly_eur_incl_charges"] for x in h["rec06_listings"]]
+        return (f'€{min(values):g}–€{max(values):g}' if len(values)>1 else
+                f'€{values[0]:g}' if values else "Sem anúncio")
+    st.dataframe([{"Base":row["name"],"Anúncios mensais históricos":monthly(row),
+                   "Urbano adulto/mês (ou teto)":row["urban"]["amount_eur"] if row["urban"] else None,
+                   "Jantar para dois (€), referência":row["dining_reference"]["amount_eur_two"] if row["dining_reference"] else None,
+                   "Destinos sem custo interurbano completo":len(row["intercity"]["missing_destination_ids"])}
+                  for row in result["cities"].values()],hide_index=True,width="stretch")
+    st.caption("Referências unitárias de 2026 com condições heterogêneas; não são totais comparáveis.")
+    with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
+        for base,row in result["cities"].items():
+            st.markdown("**"+row["name"]+"**")
+            for k,x in row["additional_documented_components"].items():
+                st.caption(labels[k]+f': {x["currency"]} {_amount(x["amount"])} · {x["checked_at"]} · total documental do casal.')
+                st.markdown("[Fonte do componente]("+x["source_url"]+")")
+            h=row["housing"]
+            for x in h["same_window_observations"]:
+                st.write(f'{x["listing_id"]}: {x["currency"]} {_amount(x["expense"])} · caução {_amount(x["deposit"])} · caixa {_amount(x["cash_brl"])} BRL')
+                st.caption("Infraestrutura: "+str(x["amenities"])+" · pendências: "+", ".join(x["missing_requirements"]))
+                st.markdown("[Cotação documental — não verificada ao vivo]("+x["source_url"]+")")
+            for x in h["documentary_candidates"]:
+                st.write(x["name"]+" · candidato DATA26A, não cotação.")
+                st.caption(x["amenities"]+" · "+x["advertised_internet"]+"; internet e disponibilidade não verificadas.")
+                st.markdown("[Fonte do candidato]("+x["source_url"]+")")
+            for x in h["historical_offers"]:
+                st.caption(f'{x["observed_title_or_address"]}: €{x["monthly_eur"]:g}/mês · '
+                           f'{x.get("size_m2") or "área desconhecida"} m² · {x.get("utilities","contas desconhecidas")}.')
+                source=x.get("listing_url") or x.get("catalogue_url")
+                if source:
+                    st.markdown("[Amostra histórica]("+source+")")
+            for x in h["rec06_listings"]:
+                adjusted=x["short_stay_monthly_reference_eur"]
+                st.write(f'{x["name"]}: €{_amount(x["monthly_eur_incl_charges"])}/mês anunciado'
+                         + (f' · €{_amount(adjusted)}/mês com acréscimo de curta estadia' if adjusted is not None else "")
+                         + f' · caução €{_amount(x["deposit_eur"])} · limpeza €{_amount(x["cleaning_eur"])}')
+                st.caption(f'{x["size_m2"]} m² · {x["bedrooms"]} quarto(s) · internet {x["advertised_internet"]}; '
+                           'velocidade não verificada. '+x["remote_work_note"])
+                st.caption("Contas incluídas: "+(", ".join(x["utilities_included"]) or "não listadas")+
+                           " · excluídas: "+(", ".join(x["utilities_excluded"]) or "nenhuma listada")
+                           +"; demais taxas e 2027 não confirmados.")
+                st.markdown("[Anúncio histórico]("+x["source_url"]+")")
+            if row["urban"]:
+                u=row["urban"]
+                st.write(f'{u["product"]}: €{_amount(u["amount_eur"])} por adulto/mês ou teto de uso, conforme produto.')
+                st.caption(u.get("notes") or u.get("note") or "")
+                if u["hypothetical_couple_eur"] is not None:
+                    st.caption(f'Exemplo condicional: €{_amount(u["hypothetical_couple_eur"])} '
+                               f'por {u["hypothetical_periods"]} períodos mensais para dois adultos; '
+                               'elegibilidade, benefício de acompanhante e validade pendentes.')
+                st.markdown("[Tarifa urbana de referência]("+u["source_url"]+")")
+            if row["dining_reference"]:
+                d=row["dining_reference"]
+                st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
+                st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
+            g=row["groceries_hypothesis"]
+            st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
+                       'não preço local nem valor adicional ao orçamento.')
+            st.markdown("[Fonte da cesta comum]("+g["source_url"]+")")
+            for v in row["intercity"]["visits"]:
+                d=names.get(v["destination_id"],v["destination_id"])
+                if v["local"]:
+                    st.caption(d+": sem trecho interurbano; acesso urbano ainda pendente.")
+                    continue
+                st.write(d+": "+("cotação documental aproveitável no recorte "+_range(v["expense_range_brl"])
+                                  if v["status"]=="documented_usable" else
+                                  "cotação encontrada, mas não utilizável" if v["roundtrip_observations"] else
+                                  "ida e volta do casal sem cotação integral."))
+                if v["visit"]["kind"]=="grouping_unresolved":
+                    st.caption("Agrupamento ou trechos compartilhados não resolvidos; nenhum valor somado.")
+                elif v["visit"]["kind"]=="dated_span":
+                    st.caption("Hipótese de uma viagem no intervalo de datas consecutivas; "
+                               "pernoite e agrupamento não confirmados.")
+                for direction,k in (("Ida","outbound_references"),("Volta","inbound_references")):
+                    for x in v[k]:
+                        st.caption(f'{direction}: {x["currency"]} {x["amount_minor"]/100:g} '
+                                   f'por {x["passengers"]} pessoa(s), {x["travel_date"]} · {x["kind"]}; sem confirmação de 2027.')
+                        st.markdown("[Fonte tarifária]("+x["source_url"]+")")
+                for direction,k in (("Ida histórica","legacy_outbound"),("Volta histórica","legacy_inbound")):
+                    for x in v[k]:
+                        st.caption(f'{direction}: €{x["fare_from_eur_person_oneway"]:g} por pessoa, '
+                                   f'{x["evidence_date"]} · {x["fare_conditions"]}; não somado.')
+                        st.markdown("[Fonte histórica]("+x["source_url"]+")")
+                for x in v["roundtrip_observations"]:
+                    price=f'{x["total_minor"]/100:g}' if x["total_minor"] is not None else "desconhecido"
+                    st.caption(f'Oferta documental do casal: {x["currency"]} {price}; '
+                               + ("compatível com datas e condições, não reserva confirmada."
+                                  if x["usable_for_documentary_scenario"] else ", ".join(x["exclusion_reasons"])))
+                    st.markdown("[Fonte da oferta]("+x["source_url"]+")")
+        if result["regional_products"]:
+            st.markdown("**Produtos regionais pesquisados (sem aplicação automática)**")
+            for x in result["regional_products"]:
+                if not x["potentially_relevant"]:
+                    continue
+                price=(f'{x["currency"]} {x["amount_minor"]/100:g} ({x["price_kind"]}; {x["price_unit"]})'
+                       if x["amount_minor"] is not None else "preço não publicado")
+                st.write(x["name"]+" · "+price)
+                st.caption(f'Grupo {x["group_min"]}–{x["group_max"]} · {x["couple_use"]} · '
+                           +", ".join(x["modes"])+" · "+x["validity"]+" · "+x["geography"]+
+                           " · "+(x["reservations"] or "Reserva não especificada")+" · "+x["conditions"]+
+                           " · 2027 não confirmado.")
+                st.markdown("[Condições]("+x["source_url"]+")")
+        for p in result["pairs"]:
+            if p["shared_components"]:
+                a,c=p["base_ids"]
+                st.caption(result["cities"][a]["name"]+" vs "+result["cities"][c]["name"]+
+                           ": diferenças parciais apenas nos componentes equivalentes; não indicam vencedor geral.")
+                for k,v in p["component_differences_brl"].items():
+                    st.caption(labels[k]+f': R$ {v[0]:,.2f} a {v[1]:,.2f}')
+
+def project_comparison_economics(projection,research,plan):
+    from rec08_economic_comparison_model import project_economics
+    ids=[d["id"] for d in projection["destinations"]]
+    local={b:[d for d in ids if projection["cells"][b,d]["category"]=="local"] for b in projection["base_ids"]}
+    return project_economics(projection["base_ids"],ids,research=research,plan=plan,local_by_base=local)
+
+
+def render_from_comparison(projection,research,plan,*,result=None):
+    result=project_comparison_economics(projection,research,plan) if result is None else result
+    render_economic_comparison(result,{d["id"]:d["name"] for d in projection["destinations"]})
+    render_manual_basket(result)
+
+def render_from_simulation(plan,scope,base):
+    from base_research_expanded_model import load_research
+    from rec08_economic_comparison_model import project_economics
+    from trip01_supplemental_discovery import build_exploration_discovery
+    from comparison_destinations_model import from_state
+    from recommendation_scope_model import reconcile_scope
+    discovery=build_exploration_discovery()
+    checked=reconcile_scope(from_state(st.session_state,discovery),scope,discovery)
+    if checked["state"]!="ready" or checked["scope"]!=scope:
+        return
+    research=load_research(include_candidates=True)
+    from base_recommendation_evidence_model import build_recommendation_matrix
+    from rec06_base_research_model import current_projection_options
+    matrix=build_recommendation_matrix(from_state(st.session_state,discovery),scope["destination_ids"],
+        discovery=discovery,research=research,projection_options=current_projection_options())
+    cells=matrix["evidence"]["cells"]
+    local={base:[d for d in scope["destination_ids"] if cells[base,d]["category"]=="local"]}
+    result=project_economics([base],scope["destination_ids"],research=research,plan=plan,local_by_base=local)
+    render_economic_comparison(result,{d["id"]:d["name"] for d in discovery["destinations"]})
+    render_manual_basket(result,read_only=True)
+
+
+
+def _context(projection):
+    from rec08_economic_comparison_model import economic_context
+    key=economic_context(projection,st.session_state.get("advisor_plan",{}).get("plan_id"),
+                         st.session_state.get("rec03a_identity"),st.session_state.get("rec03a_scope"))
+    state=st.session_state
+    # One ephemeral context; changing scope, dates, account or plan invalidates
+    # earlier assumptions. No persistent document, no TripPlan write.
+    if state.get("rec08_hypotheses_context")!=key:
+        state["rec08_hypotheses_context"]=key
+        state["rec08_hypotheses"]={}
+        state["rec08_common_grocery"]=None
+    return key
+
+
+def _save_city(base, fields, deposit, key):
+    state=st.session_state
+    saved=dict(state.get("rec08_hypotheses",{}))
+    row=dict(saved.get(base,{}))
+    for k in fields:
+        value=state.get(key+"_"+base+"_"+k,"").strip()
+        old=row.get(k)
+        if not value:
+            row[k]=None
+        elif old is None or str(old.get("amount"))!=value:
+            row[k]={"amount":value,"basis":"manual_hypothesis"}
+    value=state.get(deposit,"").strip()
+    row["deposit"]=value or None
+    saved[base]=row
+    state["rec08_hypotheses"]=saved
+
+
+def _adopt(base,field,value,source,assumption,key):
+    from rec08_economic_comparison_model import accepted_estimate
+    saved=dict(st.session_state.get("rec08_hypotheses",{}))
+    row=dict(saved.get(base,{}))
+    row[field]=accepted_estimate(value,source,assumption)
+    saved[base]=row
+    st.session_state["rec08_hypotheses"]=saved
+    st.session_state[key+"_"+base+"_"+field]=str(value)
+
+
+def _render_hypothesis_summary(projection):
+    from rec08_economic_comparison_model import compare_explicit_hypotheses,planning_entries
+    from ux44_finance_comparison_model import LABELS
+    state=st.session_state
+    entries=planning_entries(projection,state.get("rec08_hypotheses",{}),
+                             state.get("rec08_common_grocery"))
+    try:
+        out=compare_explicit_hypotheses(projection,entries)
+    except (ValueError,TypeError,AttributeError):
+        st.warning("Revise os valores monetários; use números não negativos.")
+        return
+    st.dataframe([{"Base":projection["cities"][base]["name"],
+                   "Subtotal de hipóteses (€)":row["known_subtotal_eur"],
+                   "Cesta integral hipotética (€)":row["hypothetical_full_basket_eur"],
+                   "Custo + caução (R$)":row["hypothetical_cash_brl"],
+                   "Rubricas pendentes":len(row["missing_categories"])}
+                  for base,row in out["cities"].items()],hide_index=True,width="stretch")
+    if out["shared_categories"]:
+        st.caption("Diferenças apenas nas mesmas rubricas: "+", ".join(
+            LABELS[x["category"]] for x in out["shared_categories"])+".")
+        reference=projection["base_ids"][0]
+        reference_total=out["shared_subtotals_eur"][reference]
+        st.dataframe([{"Base":projection["cities"][b]["name"],"Subtotal equivalente (€)":v,
+                       "Diferença vs "+projection["cities"][reference]["name"]+" (€)":round(v-reference_total,2)}
+                      for b,v in out["shared_subtotals_eur"].items()],hide_index=True,width="stretch")
+    if out["lowest_hypothetical_bases"]:
+        st.caption("Menor custo nesta cesta hipotética completa: "+", ".join(
+            projection["cities"][b]["name"] for b in out["lowest_hypothetical_bases"])+
+            ". Não é cotação, recomendação geral ou margem oficial.")
+    st.caption("A cesta não inclui voos, Itália ou reserva; não se soma ao orçamento oficial.")
+    for base,row in out["cities"].items():
+        estimated=[LABELS[k] for k,v in row["input_provenance"].items() if v["basis"]=="planning_estimate"]
+        if estimated:
+            st.caption(projection["cities"][base]["name"]+": estimativas adotadas — "+", ".join(estimated)+".")
+
+
+def render_manual_basket(projection, *, read_only=False):
+    """One editor for selected city; common inputs once, details on demand."""
+    from ux44_finance_comparison_model import CATEGORIES,LABELS
+    from rec08_economic_comparison_model import planning_references,accepted_estimate
+    key="rec08_"+_context(projection)
+    state=st.session_state
+    with st.expander("Estimativas e hipóteses para a estadia (opcional)",expanded=False):
+        if read_only:
+            st.caption("Hipóteses da mesma pesquisa, somente leitura. A simulação oficial permanece separada.")
+            if state.get("rec08_hypotheses") or state.get("rec08_common_grocery"):
+                _render_hypothesis_summary(projection)
+            else:
+                st.caption("Nenhuma hipótese adotada para este escopo.")
+            return
+        enabled=st.checkbox("Comparar estimativas próprias",key=key+"_enabled")
+        if not enabled:
+            return
+        st.caption("Valores em euros para o casal e período inteiro. Vazio é desconhecido. "
+                   "Zero é explícito. Passeios incluem transporte turístico, atrações, última milha "
+                   "e pernoites externos, sem descontar a moradia principal.")
+        g=next(iter(projection["cities"].values()))["groceries_hypothesis"]
+        common_key=key+"_common"
+        common=state.get("rec08_common_grocery")
+        if common_key not in state:
+            state[common_key]=str(common["amount"]) if common else ""
+        def save_common():
+            value=state.get(common_key,"").strip()
+            old=state.get("rec08_common_grocery")
+            if old is None or str(old["amount"])!=value:
+                state["rec08_common_grocery"]={"amount":value,"basis":"manual_hypothesis"} if value else None
+        def adopt_common():
+            state["rec08_common_grocery"]=accepted_estimate(g["amount_eur"],g["source_url"],
+                "Cesta histórica comum proporcional às noites; não preço local.")
+            state[common_key]=str(g["amount_eur"])
+        st.caption(f'Cesta comum de supermercado: €{g["amount_eur"]:,.2f} para o período, se adotada.')
+        st.button("Adotar referência comum de supermercado",key=key+"_adopt_common",on_click=adopt_common)
+        st.text_input("Supermercado comum (€ total)",key=common_key,on_change=save_common)
+        base=st.selectbox("Cidade a editar",projection["base_ids"],
+                          format_func=lambda b:projection["cities"][b]["name"],key=key+"_editor")
+        row=projection["cities"][base]
+        options=planning_references(row,projection["basket"])
+        if options:
+            pick=st.selectbox("Referência de imóvel (não é cotação)",[None,*range(len(options))],
+                format_func=lambda n:"Escolha uma amostra, sem seleção automática" if n is None else
+                f'{options[n]["name"]} · €{options[n]["monthly_eur"]:g}/mês · '
+                f'{options[n]["size_m2"] or "?"} m² · {options[n]["bedrooms"] or "?"} quartos',
+                key=key+"_"+base+"_listing")
+            if pick is not None:
+                opt=options[pick]
+                st.caption(f'€{opt["amount_eur"]:,.2f} para o período como aluguel pró-rata. '+opt["limitations"])
+                st.markdown("[Fonte da amostra]("+opt["source_url"]+")")
+                st.button("Adotar esta estimativa de moradia",key=key+"_"+base+"_adopt_housing",
+                          on_click=_adopt,args=(base,"housing",opt["amount_eur"],opt["source_url"],opt["limitations"],key))
+                if opt["cleaning_eur"] is not None:
+                    st.caption(f'Limpeza anunciada: €{opt["cleaning_eur"]:g}; demais taxas continuam pendentes.')
+                if opt["deposit_eur"] is not None:
+                    st.caption(f'Caução anunciada: €{opt["deposit_eur"]:g}; informar separadamente se desejar.')
+        urban=row["urban"]
+        if urban and urban["hypothetical_couple_eur"] is not None:
+            st.caption(f'Exemplo de passes: €{urban["hypothetical_couple_eur"]:g} para dois adultos, '
+                       'sem desconto de acompanhante; elegibilidade pendente.')
+            st.button("Adotar hipótese de passes",key=key+"_"+base+"_adopt_urban",on_click=_adopt,
+                args=(base,"urban_transport",urban["hypothetical_couple_eur"],urban["source_url"],
+                      "Dois passes por período, elegibilidade e 2027 não confirmados.",key))
+        if row["dining_reference"]:
+            dining=row["dining_reference"]
+            st.caption(f'Restaurante: €{dining["amount_eur_two"]:g} por jantar do casal.')
+            count=st.number_input("Jantares do casal no período (hipótese comum)",min_value=0,max_value=300,
+                                  step=1,key=key+"_dining_count")
+            st.button("Adotar hipótese de restaurantes",key=key+"_"+base+"_adopt_dining",on_click=_adopt,
+                      args=(base,"dining",round(count*dining["amount_eur_two"],2),dining["source_url"],
+                            f"{count} jantares de referência para dois, sem preço de 2027.",key))
+        st.caption(f'{len(row["intercity"]["missing_destination_ids"])} destinos ainda sem custo interurbano integral.')
+        if row["intercity"]["documented_subtotal_range_brl"] is not None:
+            st.caption("Subtotal interurbano documental parcial: "+_range(row["intercity"]["documented_subtotal_range_brl"])+
+                       "; não inclui última milha ou pernoites.")
+        saved=state.get("rec08_hypotheses",{}).get(base,{})
+        # Grocery is common unless this city's explicit override is requested.
+        override=st.checkbox("Supermercado diferente nesta cidade",key=key+"_"+base+"_override",
+                             value="groceries" in saved)
+        if not override and "groceries" in saved:
+            all_rows=dict(state.get("rec08_hypotheses",{}))
+            all_rows[base]={k:v for k,v in saved.items() if k!="groceries"}
+            state["rec08_hypotheses"]=all_rows
+            saved=all_rows[base]
+        fields=[k for k in CATEGORIES if k!="groceries" or override]
+        deposit=key+"_"+base+"_deposit"
+        for k in fields:
+            field=key+"_"+base+"_"+k
+            if field not in state:
+                existing=saved.get(k)
+                state[field]=str(existing["amount"]) if existing else ""
+        if deposit not in state:
+            state[deposit]=str(saved["deposit"]) if saved.get("deposit") is not None else ""
+        for k in fields:
+            st.text_input(LABELS[k]+" (€ total)",key=key+"_"+base+"_"+k,
+                          placeholder="Desconhecido",on_change=_save_city,args=(base,fields,deposit,key))
+        st.text_input("Caução (€; fora do custo)",key=deposit,placeholder="Desconhecido",
+                      on_change=_save_city,args=(base,fields,deposit,key))
+        _render_hypothesis_summary(projection)

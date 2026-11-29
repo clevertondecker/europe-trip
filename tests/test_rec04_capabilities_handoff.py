@@ -172,6 +172,8 @@ class SimulationAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["ux_section"],"Simulações")
         self.assertEqual(app.session_state["ux_mode"],"Simulação")
         self.assertIsNotNone(app.button(key="rec04_return_to_source"))
+        self.assertTrue(any("Custo da estadia e deslocamentos" in m.value for m in app.markdown))
+        self.assertFalse(any("Evidências econômicas indisponíveis" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state.get("ux41_favorites",[]),favorites)
         app.button(key="rec04_return_to_source").click().run()

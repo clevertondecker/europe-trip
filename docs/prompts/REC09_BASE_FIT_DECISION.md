@@ -29,3 +29,7 @@ Rodar o mesmo escopo REC07 dos 11 destinos com 2 adultos/59 noites e teto de R$7
 ## Fora de escopo
 
 Motor global novo, pesos/nota, recomendações de compra/reserva, alterações da política de viagem, multi-base ou múltiplos roteiros, expansão de BASES, mudança do orçamento oficial, pesquisa sem proveniência.
+
+## Implementação incremental
+
+REC09 é um adapter read-only: recebe a recomendação REC07 já calculada na jornada e a projeção REC08 reutilizada na aba financeira, sem recomputar preços ou criar outra nota. Resumo na Minha comparação, detalhe por par e fontes de imóveis/coworking, amostra REC05 por dimensão e base. Hipóteses somente se contexto REC08 corresponder ao plano/identidade/escopo; alterações não persistem no plano. Relações monetárias distinguem intervalo estritamente menor, maior, empate e sobreposição. Trade-off só para par explícito e custo completo documental equivalente ou hipótese completa; não transforma tempo mínimo em viabilidade integral. Nenhum contrato atual fornece prontidão integral verificável de trabalho remoto de duas pessoas e logística completa; resultado global permanece inconclusivo, sem dominância inventada. Preferências continuam na wishlist e nas hipóteses REC08; nenhum filtro adicional de elegibilidade ou preço introduzido. Dependência temporária do HEAD REC08 7274aa2 enquanto CI executa; revalidar branch após squash merge de REC08. QA visual pendente.
