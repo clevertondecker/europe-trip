@@ -31,7 +31,7 @@ def clear_recommendation_context(state):
     for key in list(state.keys()):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
-            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_"))
+            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "housing01_"))
         ):
             state.pop(key, None)
     # Never migrate another account's legacy comparison filters.
