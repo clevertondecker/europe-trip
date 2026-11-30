@@ -32,3 +32,9 @@ O segundo comando exige hash idêntico e reutiliza o coletor existente. Não sub
 - Verificar baseline 249 documentados/238 utilizáveis, e somente após admissão demonstrada medir o ganho potencial de três pares (241 utilizáveis). Não confirmar retorno, tarifa ou operação em 2027.
 
 Esta fase inicial mantém a cobertura oficial em 238/374.
+
+## Nova coleta direcionada
+
+O merge do REC11B/C foi incorporado com árvore idêntica à versão aprovada, e o PR foi redirecionado à main. O workflow advisory REC11D coleta o GTFS oficial Fluo para a mesma data de serviço (05/12/2026) e registra hash, data de captura, registros de trips/routes, calendário/exceções e stop_times de embarque/desembarque, preservando os dados históricos. Se o feed mudou, a saída é uma nova observação e não uma reprodução da original. Compara identidade das pernas e explicita pares não reproduzidos. Nenhuma promoção automática.
+
+Fontes complementares consultadas em 30/11/2026: https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/ confirma o serviço turístico público da linha 500; https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat e https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg confirmam o caráter público das ofertas TER, mas não confirmam os horários exatos da data de amostra. A pesquisa SNCF Connect expõe tabela de 01/12, não a de 05/12; não deve ser usada como corroboração exata. Permanecem pendentes evidência da coleta direcionada e análise de conflitos/restrições.
