@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "base_sha": "dfcca23ac25473e41854b31f3e9b0c353b4eea59",
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "documented": 247,
+    "assessed": 228,
+    "denominator": 374
+  },
+  "target_assessed": 300,
+  "scope": [
+    "basel",
+    "belfort",
+    "colmar",
+    "freiburg",
+    "haut_koenigsbourg",
+    "interlaken",
+    "obernai",
+    "paris",
+    "riquewihr",
+    "strasbourg",
+    "vianden"
+  ],
+  "pending": [
+    {
+      "base_id": "aachen",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "basel"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "basel"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "riquewihr"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "vianden"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "belfort"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "haut_koenigsbourg"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "interlaken"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "obernai"
+    }
+  ],
+  "observations": [
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg",
+      "mode": "direct_bus",
+      "duration_min": 385,
+      "departure": "18:35",
+      "arrival": "01:00+1",
+      "origin": "Annecy (Central Bus Station)",
+      "destination": "Freiburg (im Breisgau) central station",
+      "service_date": "2026-11-30",
+      "service": "FlixBus N872",
+      "sources": [
+        "https://railukraine.com/en/bus-schedule/annecy/freiburg-im-breisgau",
+        "https://kavolu.com/en/ab/annecy/nach/freiburg",
+        "https://pickthebus.com/bus/annecy-to-freiburg/"
+      ],
+      "review": "same_operator_feed_agreement_pending_primary_feed",
+      "notes": "Publicadores concordam em horário e duração; Kavolu data o serviço em 30/11 e informa feed de 25/11; Pickthebus informa arquivo de 23/11. Confirmar GTFS primário e par de paradas. Não é mínimo multimodal nem confirmação independente."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "mode": "rail",
+      "duration_min": 20,
+      "departure": "10:06",
+      "arrival": "10:26",
+      "destination": "Basel SBB",
+      "service_date": "2026-12-01",
+      "service": "TGV Lyria 9203",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+        "https://trainconnect.co/routes/mulhouse-to-basel/"
+      ],
+      "review": "legacy_conflict_pending_precedence",
+      "notes": "Amostra TGV de 20 minutos; TER histórico de 22 minutos não é o mesmo serviço. Preservar precedência e observações antigas."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "mode": "rail",
+      "duration_min": 49,
+      "departure": "12:54",
+      "arrival": "13:43",
+      "service_date": "2026-12-01",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+        "https://trainconnect.co/routes/mulhouse-to-strasbourg/"
+      ],
+      "review": "legacy_conflict_pending_precedence",
+      "notes": "Amostra de TGV; referência TER histórica de 53 minutos não equivale ao mesmo serviço."
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "mode": "rail",
+      "duration_min": 26,
+      "departure": "06:47",
+      "arrival": "07:13",
+      "service_date": "2026-12-01",
+      "service": "TGV 5521",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+        "https://trainconnect.co/routes/strasbourg-to-colmar/"
+      ],
+      "review": "legacy_conflict_pending_precedence",
+      "notes": "Amostra TGV; TER histórico de 32 minutos representa outro serviço."
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "mode": "rail",
+      "duration_min": 25,
+      "departure": "07:15",
+      "arrival": "07:40",
+      "service_date": "2026-11-30",
+      "service": "TGV 9530",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/offenburg/strasbourg",
+        "https://www.bahn.de/"
+      ],
+      "review": "legacy_conflict_pending_precedence",
+      "notes": "Reconsulta indica 25 min para estação central; opção de 23 min para Krimmeri-Meinau não é equivalente. Fonte DB genérica não reproduz por si só a amostra; manter pendente."
+    }
+  ],
+  "promotion_count": 0,
+  "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027."
+}

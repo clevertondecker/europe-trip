@@ -1,0 +1,30 @@
+name: DATA37 official timetable candidate scan (advisory)
+on:
+  push:
+    branches: [data37-batch-official-timetables]
+    paths:
+      - 'tools/data37_gtfs_candidates.py'
+      - 'docs/audits/data37_batch_research_2026_11.json'
+      - '.github/workflows/data37-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline timetable parsing
+        run: python -m unittest discover -s tests -p 'test_data37_gtfs_candidates.py'
+      - name: Scan official published timetables (sample Saturday)
+        run: python tools/data37_gtfs_candidates.py --day 2026-12-05 --output data37-candidates.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data37-advisory-candidates
+          path: data37-candidates.json
+          if-no-files-found: warn
