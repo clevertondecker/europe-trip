@@ -1,0 +1,55 @@
+name: DATA37 cross-network rail candidates (advisory)
+on:
+  push:
+    branches: [data37-batch-official-timetables]
+    paths:
+      - 'tools/data37_crossfeed_candidates.py'
+      - 'tools/data37_gtfs_candidates.py'
+      - 'tests/test_data37_crossfeed_candidates.py'
+      - 'docs/audits/data37_batch_research_2026_11.json'
+      - '.github/workflows/data37-crossfeed.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  segments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline collectors
+        run: python -m unittest discover -s tests -p 'test_data37*gtfs_candidates.py' && python -m unittest discover -s tests -p 'test_data37_crossfeed_candidates.py'
+      - name: Export dated rail legs
+        run: python -m tools.data37_crossfeed_candidates --day 2026-12-05 --output data37-segments-${{ matrix.feed }}.json scan --feed ${{ matrix.feed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data37-segments-${{ matrix.feed }}
+          path: data37-segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: segments
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data37-segments-*
+          path: collected
+      - name: Join reviewed station identities
+        run: python -m tools.data37_crossfeed_candidates --day 2026-12-05 --output data37-crossfeed-candidates.json join --inputs collected
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data37-crossfeed-candidates
+          path: data37-crossfeed-candidates.json
+          if-no-files-found: error
