@@ -5,7 +5,7 @@ import zipfile
 from copy import deepcopy
 
 from tools.data37_crossfeed_candidates import (
-    hub_mapping, join_segments, scan_segments,
+    hub_mapping, join_segments, scan_segments, commercial_number, quality_flags,
 )
 
 DAY = dt.date(2026, 12, 5)
@@ -148,3 +148,38 @@ class CrossfeedTest(unittest.TestCase):
         corrupted["feeds"][0]["sha256"] = "b"*64
         with self.assertRaises(ValueError):
             review(corrupted, source, SCOPE, DAY)
+
+    def test_commercial_numbers_never_infer_service_date(self):
+        self.assertEqual(commercial_number({"feed":"sncf","trip_id":"OCESN96265F1187_F:OUI:20261212"}),
+                         {"number":"96265","origin":"sncf_trip_id_pattern_unverified"})
+        self.assertEqual(commercial_number({"feed":"swiss","trip_short_name":"611","trip_id":"other"}),
+                         {"number":"611","origin":"trip_short_name"})
+        for feed, trip in (("swiss","OCESN96265F1187_F"),("sncf","XOCESN96265F1187_F"),
+                           ("sncf","OCESN96265FAKE"),("sncf","20261205")):
+            self.assertIsNone(commercial_number({"feed":feed,"trip_id":trip})["number"])
+
+    def test_single_network_comparison_and_distinct_endpoint(self):
+        source = scans()
+        fr = source[0]
+        direct = dict(fr["segments"][0], trip_id="direct", destination_id="interlaken",
+                      destination_stop_id="west", destination_stop="Interlaken West",
+                      destination_hub=None, arrival_seconds=10*3600)
+        fr["segments"].append(direct)
+        r = join_segments(source,SCOPE,DAY)[0]
+        self.assertEqual(r["single_network_alternative"]["duration_seconds"],7200)
+        self.assertEqual(r["selection_status"],"prefer_single_network_sample")
+        self.assertIn("better_single_network_sample",r["quality_flags"])
+        direct["destination_stop"]="Interlaken Ost"
+        r = join_segments(source,SCOPE,DAY)[0]
+        self.assertIsNone(r["single_network_alternative"])
+        self.assertNotIn("better_single_network_sample",r["quality_flags"])
+
+    def test_quality_flags_long_wait_and_return_to_passed_hub(self):
+        r = join_segments(scans(),SCOPE,DAY)[0]
+        r["legs"][0]["reviewed_hub_path"]=["strasbourg","basel"]
+        r["legs"][1]["reviewed_hub_path"]=["basel","strasbourg"]
+        r["connections"][0]["wait_seconds"]=121*60
+        self.assertEqual(quality_flags(r),["long_transfer_wait","reviewed_hub_revisited"])
+        r["legs"][1]["reviewed_hub_path"]=["basel"]
+        r["connections"][0]["wait_seconds"]=120*60
+        self.assertEqual(quality_flags(r),[])

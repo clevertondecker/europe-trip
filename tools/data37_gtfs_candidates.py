@@ -157,7 +157,13 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                 "departure_seconds":dep,"arrival_seconds":arr}
         if direct_observer is not None:
             trip=trips[t]
-            result.update(service_id=trip["service_id"],
+            hub_path=[]
+            for seq,_,_,stop in times[t]:
+                if start[0] <= seq <= end[0]:
+                    hub=(station_matches or {}).get(stop["stop_id"])
+                    if hub and (not hub_path or hub_path[-1] != hub):
+                        hub_path.append(hub)
+            result.update(reviewed_hub_path=hub_path,service_id=trip["service_id"],
                           trip_short_name=trip.get("trip_short_name") or None,
                           route_short_name=route_rows[trip["route_id"]].get("route_short_name") or None,
                           origin_stop_sequence=start[0],destination_stop_sequence=end[0])

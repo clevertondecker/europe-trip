@@ -22,6 +22,7 @@ from tools.data37_gtfs_candidates import (
 NETWORKS = ("sncf", "swiss")
 MIN_WAIT = 20 * 60
 MAX_WAIT = 180 * 60
+LONG_WAIT = 120 * 60
 MAX_SEGMENTS = 100_000
 MAX_VISITS = 2_000_000
 RAIL_TARGETS = {"basel", "belfort", "colmar", "freiburg", "interlaken",
@@ -118,6 +119,49 @@ def transfer_requirements(z, mapping):
     return limits
 
 
+def commercial_number(leg):
+    """A numeric public label or a narrowly recognized SNCF identifier.
+    The latter is an identification hypothesis, never a date or verification.
+    """
+    public = leg.get("trip_short_name") or ""
+    if re.fullmatch(r"[0-9]{1,8}", public):
+        return {"number": public, "origin": "trip_short_name"}
+    if leg.get("feed") == "sncf":
+        match = re.match(r"^OCESN([0-9]{1,8})F[0-9]+_", leg.get("trip_id", ""))
+        if match:
+            return {"number": match[1], "origin": "sncf_trip_id_pattern_unverified"}
+    return {"number": None, "origin": "unresolved"}
+
+
+def endpoint_signature(candidate):
+    first, last = candidate["legs"][0], candidate["legs"][-1]
+    def endpoint(leg, side):
+        hub = leg.get(side + "_hub")
+        return ("hub", hub) if hub else ("label", norm(leg[side + "_stop"]))
+    return endpoint(first, "origin"), endpoint(last, "destination")
+
+
+def candidate_score(candidate):
+    return (candidate["duration_seconds"], len(candidate["legs"]),
+            candidate["legs"][0]["departure_seconds"])
+
+
+def quality_flags(candidate, alternative=None):
+    flags = []
+    if any(c["wait_seconds"] > LONG_WAIT for c in candidate["connections"]):
+        flags.append("long_transfer_wait")
+    path = []
+    for leg in candidate["legs"]:
+        for hub in leg.get("reviewed_hub_path", []):
+            if not path or path[-1] != hub:
+                path.append(hub)
+    if len(set(path)) < len(path):
+        flags.append("reviewed_hub_revisited")
+    if alternative is not None and candidate_score(alternative) < candidate_score(candidate):
+        flags.append("better_single_network_sample")
+    return flags
+
+
 def scan_segments(z, feed, day, pending):
     if feed not in NETWORKS:
         raise ValueError("unreviewed network")
@@ -130,7 +174,8 @@ def scan_segments(z, feed, day, pending):
     hubs = set(mapping.values())
     scope = ({(b, h) for b in bases for h in hubs if b != h}
              | {(h, d) for h in hubs for d in targets if h != d}
-             | {(h, k) for h in hubs for k in hubs if h != k})
+             | {(h, k) for h in hubs for k in hubs if h != k}
+             | {(b, d) for b, d in pending if d in RAIL_TARGETS and b != d})
     segments = []
     def observe(b, d, leg):
         origin = mapping.get(leg["origin_stop_id"])
@@ -138,12 +183,15 @@ def scan_segments(z, feed, day, pending):
         # The existing label aliases locate endpoints. Transfer eligibility
         # additionally requires station identity on the actual leg endpoint.
         if not ((origin == b and d in targets) or (destination == d and b in bases)
-                or (origin == b and destination == d)):
+                or (origin == b and destination == d)
+                or ((b, d) in pending and d in RAIL_TARGETS)):
             return
         if len(segments) >= MAX_SEGMENTS:
             raise ValueError("segment count limit exceeded")
-        segments.append(dict(leg, feed=feed, base_id=b, destination_id=d,
-                             origin_hub=origin, destination_hub=destination))
+        segment = dict(leg, feed=feed, base_id=b, destination_id=d,
+                       origin_hub=origin, destination_hub=destination)
+        segment["commercial_number"] = commercial_number(segment)
+        segments.append(segment)
     _, stats = collect(z, day, scope, max_transfers=0, rail_only=True, direct_observer=observe,
                        station_matches=mapping)
     return {"feed": feed, "service_date": day.isoformat(), "utc_offset_seconds": offset,
@@ -185,8 +233,9 @@ def join_segments(scans, pending, day, max_transfers=2):
                 raise ValueError("invalid segment time")
             if leg["origin_hub"] and leg["origin_hub"] == leg["base_id"]:
                 outgoing[leg["origin_hub"]].append(leg)
-            if (leg["base_id"] in by_base and leg["destination_hub"]
-                    and leg["destination_hub"] == leg["destination_id"]
+            if (leg["base_id"] in by_base
+                    and (leg["destination_id"] in by_base[leg["base_id"]]
+                         or (leg["destination_hub"] and leg["destination_hub"] == leg["destination_id"]))
                     and 21600 <= leg["departure_seconds"] < 72000):
                 starts.append(leg)
     index = {}
@@ -194,6 +243,7 @@ def join_segments(scans, pending, day, max_transfers=2):
         legs.sort(key=lambda x: x["departure_seconds"])
         index[hub] = ([x["departure_seconds"] for x in legs], legs)
     best = {}
+    single = {}
     visits = 0
     def extend(legs, transfers, visited):
         nonlocal visits
@@ -203,18 +253,22 @@ def join_segments(scans, pending, day, max_transfers=2):
         if not 0 < duration <= 86400:
             return
         networks = sorted({l["feed"] for l in legs})
-        if d in by_base[b] and len(networks) > 1:
+        if d in by_base[b]:
             candidate = {"base_id": b, "destination_id": d, "service_date": day.isoformat(),
                          "duration_seconds": duration, "legs": legs, "connections": transfers,
                          "transfers": len(transfers), "source_feeds": networks,
                          "status": "candidate_only", "valid_for_2027": False,
                          "return_verified": False, "promoted": False}
             key = (b, d)
-            score = (duration, len(legs), first["departure_seconds"])
-            old = best.get(key)
-            if old is None or score < (old["duration_seconds"], len(old["legs"]),
-                                       old["legs"][0]["departure_seconds"]):
-                best[key] = candidate
+            if len(networks) == 1:
+                endpoint_key = (key, endpoint_signature(candidate))
+                old = single.get(endpoint_key)
+                if old is None or candidate_score(candidate) < candidate_score(old):
+                    single[endpoint_key] = candidate
+            else:
+                old = best.get(key)
+                if old is None or candidate_score(candidate) < candidate_score(old):
+                    best[key] = candidate
         hub = last["destination_hub"]
         if len(transfers) == max_transfers or not hub or hub in visited or hub not in index:
             return
@@ -244,7 +298,17 @@ def join_segments(scans, pending, day, max_transfers=2):
             extend([*legs, nxt], [*transfers, conn], visited | {hub})
     for first in starts:
         extend([first], [], set())
-    return [best[k] for k in sorted(best)]
+    result = []
+    for key in sorted(best):
+        candidate = best[key]
+        alternative = single.get((key, endpoint_signature(candidate)))
+        candidate["single_network_alternative"] = alternative
+        candidate["quality_flags"] = quality_flags(candidate, alternative)
+        candidate["selection_status"] = ("prefer_single_network_sample"
+            if "better_single_network_sample" in candidate["quality_flags"]
+            else "cross_network_sample_retained")
+        result.append(candidate)
+    return result
 
 
 def scope():
@@ -285,6 +349,8 @@ def main():
                   "station_profile_sources": [SWISS_PROFILE, SNCF_PROFILE],
                   "limitations": ["sampled direct legs departing 06:00–20:00",
                                   "at most two reviewed-hub transfers, 20–180 minute waits",
+                                  "single-feed comparison uses the same bounded hub graph and equivalent endpoints only",
+                                  "quality flags are advisory, not proof of an optimal itinerary",
                                   "shared operator data; not independent confirmation",
                                   "no guaranteed connection, fare, return or 2027 schedule"]}
         print("DATA37 cross-feed candidate pairs:", len(candidates), "; promotions: 0")

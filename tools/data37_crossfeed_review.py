@@ -9,7 +9,10 @@ import json
 import re
 from pathlib import Path
 
-from tools.data37_crossfeed_candidates import HUBS, MAX_WAIT, MIN_WAIT, NETWORKS, RAIL_TARGETS, scope
+from tools.data37_crossfeed_candidates import (
+    HUBS, MAX_WAIT, MIN_WAIT, NETWORKS, RAIL_TARGETS, scope,
+    commercial_number, endpoint_signature, quality_flags, join_segments,
+)
 from tools.data37_gtfs_candidates import FEEDS
 
 
@@ -44,21 +47,22 @@ def review(report, scans, pending, day):
         known[name] = {signature(l) for l in s["segments"]}
     seen = set()
     findings = []
-    for r in report["candidates"]:
+    def validate_itinerary(r, cross):
         key = r["base_id"], r["destination_id"]
-        require(key in pending and key[1] in RAIL_TARGETS and key not in seen, "invalid or duplicate pair")
-        seen.add(key)
+        require(key in pending and key[1] in RAIL_TARGETS, "invalid pair")
         require(r["service_date"] == date and r["status"] == "candidate_only", "invalid candidate status/date")
         require(all(r[k] is False for k in ("promoted", "return_verified", "valid_for_2027")), "unexpected candidate eligibility")
         legs, connections = r["legs"], r["connections"]
-        require(2 <= len(legs) <= 3 and len(connections) == len(legs)-1 == r["transfers"], "invalid leg count")
+        require((2 if cross else 1) <= len(legs) <= 3 and len(connections) == len(legs)-1 == r["transfers"], "invalid leg count")
         require(legs[0]["base_id"] == key[0] and legs[-1]["destination_id"] == key[1], "endpoint mismatch")
         require(21600 <= legs[0]["departure_seconds"] < 72000, "departure outside sample")
-        require(sorted({l["feed"] for l in legs}) == r["source_feeds"] and len(r["source_feeds"]) > 1, "not a cross-feed route")
+        require(sorted({l["feed"] for l in legs}) == r["source_feeds"] and (len(r["source_feeds"]) > 1 if cross else len(r["source_feeds"]) == 1), "unexpected network count")
         require(len({(l["feed"], l["trip_id"]) for l in legs}) == len(legs), "duplicate trip")
         for l in legs:
             require(l["feed"] in known and signature(l) in known[l["feed"]], "leg not in original export")
             require(bool(l["service_id"]) and l["origin_stop_sequence"] < l["destination_stop_sequence"], "missing service/sequence")
+            require(l["commercial_number"] == commercial_number(l), "commercial number provenance mismatch")
+            require(all(h in HUBS for h in l["reviewed_hub_path"]), "unknown passed hub")
             mode = l["route_type"]
             require(mode == "2" or mode.isdigit() and 100 <= int(mode) <= 117, "nonrail leg")
             require(0 <= l["departure_seconds"] < l["arrival_seconds"] < 172800, "invalid leg times")
@@ -85,9 +89,31 @@ def review(report, scans, pending, day):
             total += wait
         require(0 < total <= 86400 and total == r["duration_seconds"] ==
                 legs[-1]["arrival_seconds"] - legs[0]["departure_seconds"], "incorrect duration")
+        return total
+
+    for r in report["candidates"]:
+        key = r["base_id"], r["destination_id"]
+        require(key not in seen, "duplicate pair")
+        seen.add(key)
+        total = validate_itinerary(r, True)
+        alternative = r["single_network_alternative"]
+        if alternative is not None:
+            validate_itinerary(alternative, False)
+            require((alternative["base_id"], alternative["destination_id"]) == key and
+                    endpoint_signature(alternative) == endpoint_signature(r), "non-equivalent alternative")
+        flags = quality_flags(r, alternative)
+        require(r["quality_flags"] == flags, "quality flags mismatch")
+        require(r["selection_status"] == ("prefer_single_network_sample"
+                if "better_single_network_sample" in flags else "cross_network_sample_retained"),
+                "selection mismatch")
         findings.append({"base_id": key[0], "destination_id": key[1],
-                         "duration_seconds": total, "status": "export_integrity_passed",
+                         "duration_seconds": total, "quality_flags": flags,
+                         "single_network_duration_seconds": alternative["duration_seconds"] if alternative else None,
+                         "status": "export_integrity_passed",
                          "external_review": "pending", "promoted": False})
+    # Reproduce selection against the entire export; prevents omission or
+    # substitution of a better equivalent single-network sample.
+    require(report["candidates"] == join_segments(scans, pending, day), "bounded selection mismatch")
     require(report["candidate_pairs"] == len(seen), "candidate total mismatch")
     return {"service_date": date, "reviewed_pairs": len(seen), "promotion_count": 0,
             "status": "integrity_passed" if seen else "no_candidates_to_review",
