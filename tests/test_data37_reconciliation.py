@@ -41,7 +41,7 @@ class Data37ReconciliationTests(unittest.TestCase):
             return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
                     for k in ("documented","assessed")}
         self.assertEqual(totals(before),{"documented":247,"assessed":228})
-        self.assertEqual(totals(after),{"documented":247,"assessed":235})
+        self.assertEqual(totals(after),{"documented":247,"assessed":236})
         for b,c in after.items():
             for d,cell in c["evidence"].items():
                 prior=before[b]["evidence"][d]
@@ -59,7 +59,10 @@ class Data37ReconciliationTests(unittest.TestCase):
                     self.assertEqual(cell["fastest_min"],row["duration_min"])
                     self.assertEqual(row["source_crosscheck"]["agreement_kind"],"published_minima")
                     self.assertEqual(row["capture_origin"],"live")
-                    self.assertIn("dia útil",cell["label"])
+                    if row["weekday_sample"] not in ("saturday","sunday"):
+                        self.assertIn("dia útil",cell["label"])
+                    else:
+                        self.assertIn("mínimo publicado no dia da amostra",cell["label"])
                 if row.get("legacy_reconciliation"):
                     self.assertEqual(cell["legacy_min"],prior["display_min"])
                     self.assertEqual(cell["historical_reference"]["display_min"],prior["display_min"])
@@ -74,7 +77,7 @@ class Data37ReconciliationTests(unittest.TestCase):
                     self.assertIn("não é mínimo geral",cell["label"])
                 self.assertFalse(cell["valid_for_2027"])
                 self.assertFalse(cell["weekend_return_known"])
-        for group in (["offenburg","strasbourg","mulhouse","angers"],["le_mans"]):
+        for group in (["offenburg","strasbourg","mulhouse","angers"],["le_mans","rennes"]):
             projection=project_inline_comparison(wishes,scope,group,
                                                  discovery=discovery,research=research,rec06_overlay=live)
             for b,d in changes:

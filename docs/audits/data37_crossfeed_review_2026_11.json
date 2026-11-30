@@ -1281,5 +1281,122 @@
         "notes": "Ambos listam 05/12. Páginas exibem horários de parada 12:23 Châlons e 15:48 Belfort; podem ser partidas, não comprovação de chegadas GTFS 12:16 e 15:45. Links datados não exibiram os detalhes. Manter pendente."
       }
     ]
+  },
+  "interlaken_followup": {
+    "checked_at": "2026-11-30",
+    "notes": "Consultas de páginas públicas, algumas com capturas indexadas anteriores; não equivalem a reconsulta em planejador para 05/12. Não promover mínimos divergentes nem tratar diferentes idiomas do mesmo fornecedor como segunda fonte.",
+    "rows": [
+      {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "existing_min": 111,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 111,
+            "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 130,
+            "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken"
+          }
+        ],
+        "status": "divergent_minima",
+        "promoted": false
+      },
+      {
+        "base_id": "baden_baden",
+        "destination_id": "interlaken",
+        "existing_min": 197,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 197,
+            "source_url": "https://www.thetrainline.com/train-times/baden-baden-to-interlaken-west"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 213,
+            "source_url": "https://www.rome2rio.com/Train/Baden-Baden/Interlaken"
+          },
+          {
+            "provider": "PickTheTrain",
+            "duration_min": 213,
+            "source_url": "https://www.pickthetrain.com/trains/baden-baden-to-interlaken/",
+            "notes": "mínimo direto publicado; não equivale ao mínimo de todas as conexões"
+          }
+        ],
+        "status": "different_service_scope",
+        "promoted": false
+      },
+      {
+        "base_id": "kehl",
+        "destination_id": "interlaken",
+        "existing_min": 210,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 210,
+            "source_url": "https://www.thetrainline.com/train-times/kehl-to-interlaken-ost"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 244,
+            "source_url": "https://www.rome2rio.com/Train/Kehl/Interlaken",
+            "notes": "destino genérico, estação precisa não conciliada"
+          }
+        ],
+        "status": "different_minima_and_endpoints",
+        "promoted": false
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "interlaken",
+        "existing_min": 201,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 201,
+            "source_url": "https://www.thetrainline.com/en/train-times/dijon-to-interlaken-west"
+          },
+          {
+            "provider": "Rail Europe",
+            "duration_min": 200,
+            "source_url": "https://www.raileurope.com/pt-br/destinations/dijon-interlaken-train",
+            "notes": "destino genérico, captura antiga"
+          }
+        ],
+        "status": "different_minima_and_endpoints",
+        "promoted": false
+      },
+      {
+        "base_id": "selestat",
+        "destination_id": "interlaken",
+        "existing_min": 191,
+        "observations": [
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 191,
+            "source_url": "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+            "notes": "mesmo fornecedor da referência já registrada; não é segunda fonte"
+          }
+        ],
+        "status": "second_source_pending",
+        "promoted": false
+      }
+    ],
+    "new_promotions": 0
+  },
+  "additional_recovery": {
+    "base_id": "rennes",
+    "destination_id": "colmar",
+    "duration_min": 285,
+    "service_date": "2026-11-29",
+    "sources": [
+      "https://www.sncf-connect.com/train/horaires/rennes/colmar",
+      "https://www.thetrainline.com/en/train-times/rennes-to-colmar"
+    ],
+    "notes": "Tabela SNCF Connect de domingo 29/11/2026: mínimo 285 min, média publicada 324 min. TGV 8086/8630 Rennes 16:35–Paris Montparnasse 18:05; troca de estação com janela publicada de 50 min; TGV 2377 Paris Est 18:55–Colmar 21:20. Trainline publica mínimo de 285 min para Rennes–Colmar, sem reproduzir a mesma data. Concordância de mínimos de dados distribuídos, não confirmação independente. A opção GTFS de sábado 05/12 é distinta (383 min com duas trocas); não confirmada por esta reconsulta. Sem preço, retorno, acesso urbano em Paris ou validade 2027 confirmados."
   }
 }
