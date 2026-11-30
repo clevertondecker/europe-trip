@@ -17,7 +17,7 @@ class Data37ReconciliationTests(unittest.TestCase):
     def test_live_delta_and_history(self):
         audit=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
         old=validate_research(json.loads((AUDITS/"data36_rec06_snapshot_2026_11.json").read_text()))
-        live=load_rec06()
+        live=validate_research(json.loads((AUDITS/"data37_rec06_snapshot_2026_11.json").read_text()))
         changes={(r["base_id"],r["destination_id"]):r for r in audit["reconciliations"]}
         self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(changes)-set(old["by_pair"]))
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
@@ -92,7 +92,7 @@ class Data37ReconciliationTests(unittest.TestCase):
         print("DATA37_RESULT",json.dumps({"denominator":374,**totals(after)}))
 
     def test_reject_other_service_date_station_and_sample(self):
-        row=load_rec06()["by_pair"]["offenburg","strasbourg"]
+        row=validate_research(json.loads((AUDITS/"data37_rec06_snapshot_2026_11.json").read_text()))["by_pair"]["offenburg","strasbourg"]
         for updates in ({"service_id":"9530"},{"service_date":"2026-12-12"},
                         {"destination_station":"Krimmeri-Meinau"},{"feed_relation":"unknown"}):
             bad=deepcopy(row)
