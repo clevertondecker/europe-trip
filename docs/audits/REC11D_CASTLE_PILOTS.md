@@ -1,40 +1,31 @@
-# REC11D — revisão dos três pilotos Haut-Koenigsbourg
+# REC11D — admissão indicativa dos três pilotos Haut-Koenigsbourg
 
-PR empilhado sobre REC11B/C, fase inicial. Não altera REC10, REC06, UI, ranking, orçamento ou os dados oficiais.
+## Evidências e decisão
 
-Artefato original [15428224083](https://github.com/clevertondecker/europe-trip/actions/runs/46524160446/artifacts/15428224083), relatório SHA-256 7d1ff77caaf0bb33a306e3cc5f74540d47a5461a899858dc3da8a554fa13d7bb verificado novamente. Feed Fluo integrado, amostra de sábado 05/12/2026. O relatório declara SHA-256 do GTFS bruto 3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0; o ZIP do artefato contém apenas JSON, não o GTFS original.
+Baseline congelada DATA39A (PR #308/#309): 249 documentados, 238 utilizáveis, 374 pares. O histórico DATA39B permanece inalterado. A nova coleta oficial do dia 30/11/2026 recuperou os três candidatos para sábado 05/12/2026. `unresolved_pairs=[]`. Comparação dos objetos completos de candidato dos dois artefatos: 3/3 idênticos, inclusive conexões. Não há conflito material identificado na mesma data/serviço. As tabelas externas de outras datas não são corroboração exata.
 
-| Origem | Ida integral publicada na amostra | Trocas | Esperas |
-|---|---:|---:|---|
-| Offenburg | 140 min | 2 | 39 e 22 min |
-| Saint-Louis | 113 min | 1 | 32 min |
-| Saverne | 131 min | 2 | 31 e 22 min |
+- [Artefato histórico 15428224083](https://github.com/clevertondecker/europe-trip/actions/runs/46524160446/artifacts/15428224083): SHA-256 do JSON 7d1ff77caaf0bb33a306e3cc5f74540d47a5461a899858dc3da8a554fa13d7bb.
+- [Coleta REC11D 46539590839 / artefato 15435582473](https://github.com/clevertondecker/europe-trip/actions/runs/46539590839/artifacts/15435582473): SHA-256 do JSON ce9222ba1cfd3dff9b20c9bc10a1d7381ededd6bc7a97d2f5d204cd15c977499.
+- Ambos registram GTFS Fluo integrado SHA-256 3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0. A coleta nova registra trips/routes e stop_times de embarque/desembarque, com exceções de inclusão de serviço no calendário em 05/12. O coletor existente filtra tipos públicos, frequências não expandidas, acesso e conexões; foram conferidos os IDs e permissões registrados.
+- Inventário de estações e regra dirigida de transferência do relatório histórico com mesmo hash. Sélestat: IDs ferroviário e de ônibus distintos, ambos parent ST:8637, coordenadas publicadas próximas, regra dirigida do trem ao ônibus tipo 0. O coletor rejeita regras proibidas ou específicas conflitantes e aplica piso hipotético de 20 min. Strasbourg: mesma parada ferroviária; piso de 20 min e permissões verificadas pelo coletor. Não há garantia de transferência.
+- Linha 500 Sélestat Gare 12:25 → Château 12:55 coincide com a tabela oficial citada no DATA39B (05/12 está no calendário). Acesso público da naveta e TER, sem alegação de fonte independente.
 
-O ônibus 500 sai de Sélestat Gare às 12:25 e chega ao Château às 12:55, conforme tabela documentada no DATA39B. O coletor original filtra serviços ativos no calendário, rotas públicas, pickup/drop-off permitidos, frequências não expandidas e transferências dirigidas revisadas. O relatório mantém IDs, horários, sequências e esperas, mas não conserva os registros brutos de calendário e acesso de cada parada. As transferências de 20 minutos são hipóteses, não garantia.
+| Origem | Partida | Chegada | Duração | Esperas | Decisão |
+|---|---|---|---:|---|---|
+| Saint-Louis | 11:02 | 12:55 | 113 min | 32 min | B |
+| Saverne | 10:44 | 12:55 | 131 min | 31 / 22 min | B |
+| Offenburg | 10:35 | 12:55 | 140 min | 39 / 22 min | B |
 
-## Reproduzir
+Offenburg substitui a referência inconclusiva de 148 min da Rome2Rio (original e revisão preservados no snapshot DATA37, baseline DATA39A). Uma oferta diferente de trem+táxi e um valor antigo não reproduzido não contradizem o serviço oficial exato do dia 05/12.
 
-Extraia data39b-candidates.json do ZIP original e rode:
+## Integração e reprodução
 
-`python -m tools.audit_rec11d_pilots /path/data39b-candidates.json`
+`data/rec11d_multimodal_evidence_2026_11.json` retém os cinco serviços, sete paradas, exceções de calendário, regra dirigida e três jornadas, sem armazenar o GTFS completo. É uma projeção mínima revisada dos dois artefatos, não cópia literal do ZIP; inclui hashes e IDs para rastreabilidade. Permissões/horários provêm da coleta nova, localização/regra de transferência do relatório histórico. Não conserva o arquivo transfers.txt integral nem demonstra ausência de todas as restrições fora da amostra; essa filtragem foi executada pelo coletor. Os artefatos temporários não são dependência do motor. O código temporário de coleta e o workflow de branch foram removidos após sucesso; permanecem acessíveis no commit 1bb57305dcaf73eb23b4d43d10440ac9518d2460. O coletor DATA37/DATA39B continua disponível.
 
-Opcionalmente, se o GTFS bruto original estiver disponível:
+REC06 recebe o tipo `official_dated_multimodal`, duração de serviço e amostra datada (não mínimo). O contrato valida a evidência retida no carregamento. REC10 admite pelo seletor canônico de jornada integral, sem alterar critérios, pesos ou prioridades. REC11B/C reconhece B e uso indicativo, jamais amostra exclusivamente ferroviária. A ausência de segunda fonte não impede B. UI e orçamento inalterados.
 
-`python -m tools.audit_rec11d_pilots /path/data39b-candidates.json --raw-gtfs /path/original.zip`
+`PYTHONPATH=tests:. python -m unittest test_rec11d_pilots -v` valida a amostra retida e sua correspondência com o manifesto histórico, rejeita calendário cancelado, restrições de embarque/desembarque, horários e identidade incompatíveis, direção/proibição de transferência, margem insuficiente e endpoints divergentes. O teste de impacto usa projeções reais com overlay congelado e live, com e sem Paris imperdível. Testes históricos de DATA34/39A passam a consultar a baseline congelada, sem enfraquecer asserções anteriores.
 
-O segundo comando exige hash idêntico e reutiliza o coletor existente. Não substitui a amostra por GTFS atualizado. O replay do relatório por si só não confirma operação nem independência das fontes ferroviárias. Testes sintéticos não substituem a revisão do artefato.
+## Impacto esperado até conclusão do CI
 
-## Pendências antes de admitir
-
-- Reproduzir o GTFS original ou coletar uma nova amostra oficial datada com evidências de calendário/acesso retidas, sem reescrever o histórico.
-- Examinar restrições escolares/sazonais, transferências, conflitos materiais e a diferença entre tabelas externas de datas distintas.
-- Definir a admissão indicativa mínima com o seletor canônico do REC10; nenhuma promoção automática a partir do relatório.
-- Verificar baseline 249 documentados/238 utilizáveis, e somente após admissão demonstrada medir o ganho potencial de três pares (241 utilizáveis). Não confirmar retorno, tarifa ou operação em 2027.
-
-Esta fase inicial mantém a cobertura oficial em 238/374.
-
-## Nova coleta direcionada
-
-O merge do REC11B/C foi incorporado com árvore idêntica à versão aprovada, e o PR foi redirecionado à main. O workflow advisory REC11D coleta o GTFS oficial Fluo para a mesma data de serviço (05/12/2026) e registra hash, data de captura, registros de trips/routes, calendário/exceções e stop_times de embarque/desembarque, preservando os dados históricos. Se o feed mudou, a saída é uma nova observação e não uma reprodução da original. Compara identidade das pernas e explicita pares não reproduzidos. Nenhuma promoção automática.
-
-Fontes complementares consultadas em 30/11/2026: https://www.haut-koenigsbourg.fr/les-actualites/la-navette-du-haut-koenigsbourg-infos-2026/ confirma o serviço turístico público da linha 500; https://www.ter.sncf.com/grand-est/trajet-strasbourg-selestat e https://www.ter.sncf.com/grand-est/trajet-saverne-strasbourg confirmam o caráter público das ofertas TER, mas não confirmam os horários exatos da data de amostra. A pesquisa SNCF Connect expõe tabela de 01/12, não a de 05/12; não deve ser usada como corroboração exata. Permanecem pendentes evidência da coleta direcionada e análise de conflitos/restrições.
+249→252 documentados, 238→241 utilizáveis, 63,64%→64,44%. Offenburg e Saverne 8→9/11, Saint-Louis 7→8/11; Saint-Louis também ganha uma opção até 120 min. REC11A projetou todas como promissoras antes e depois. REC11D_IMPACT confirma a comparação real no CI, não apenas a hipótese. Sem alteração de outras rotas ou critérios; sem mínimo geral, retorno, tarifa, disponibilidade, garantia de conexão ou operação em 2027.
