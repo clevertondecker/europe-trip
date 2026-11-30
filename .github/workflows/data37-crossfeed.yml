@@ -4,6 +4,7 @@ on:
     branches: [data37-batch-official-timetables]
     paths:
       - 'tools/data37_crossfeed_candidates.py'
+      - 'tools/data37_crossfeed_review.py'
       - 'tools/data37_gtfs_candidates.py'
       - 'tests/test_data37_crossfeed_candidates.py'
       - 'docs/audits/data37_batch_research_2026_11.json'
@@ -48,8 +49,13 @@ jobs:
           path: collected
       - name: Join reviewed station identities
         run: python -m tools.data37_crossfeed_candidates --day 2026-12-05 --output data37-crossfeed-candidates.json join --inputs collected
+      - name: Second-pass evidence integrity review
+        run: python -m tools.data37_crossfeed_review --day 2026-12-05 --inputs collected --report data37-crossfeed-candidates.json --output data37-crossfeed-review.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: data37-crossfeed-candidates
-          path: data37-crossfeed-candidates.json
+          path: |
+            data37-crossfeed-candidates.json
+            data37-crossfeed-review.json
           if-no-files-found: error
