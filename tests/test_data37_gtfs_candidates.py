@@ -237,3 +237,38 @@ class Data37Test(unittest.TestCase):
             probe_selection("legacy","2028-01-01","swiss")
         with self.assertRaises(ValueError):
             probe_selection("data39b","2026-12-05","swiss")
+
+
+    def test_data39b_homonyms_and_directed_transfer(self):
+        from tools.data37_gtfs_candidates import batch_endpoint_allowed, reviewed_transfer_links, batch_aliases
+        self.assertFalse(batch_endpoint_allowed("rennes",{"stop_lat":"47.797794","stop_lon":"7.336144"}))
+        self.assertTrue(batch_endpoint_allowed("rennes",{"stop_lat":"48.103517","stop_lon":"-1.672744"}))
+        self.assertFalse(batch_endpoint_allowed("belfort",{"stop_lat":"47.737804","stop_lon":"7.29626"}))
+        a,b="SNCF:OCETrainTER87214056","CG67:2089A"
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["stops.txt"]="stop_id,stop_name,parent_station,location_type\na,Annecy,,0\n"+a+",Sélestat,ST:8637,0\n"+b+",Gare,ST:8637,0\nc,Château Haut-Koenigsbourg,,0\n"
+        data["routes.txt"]="route_id,route_type\nr,2\nbus,3\n"
+        data["trips.txt"]="route_id,service_id,trip_id\nr,s,t1\nbus,s,t2\n"
+        data["stop_times.txt"]="trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\nt1,08:00:00,08:00:00,a,1,0,0\nt1,09:00:00,09:00:00,"+a+",2,0,0\nt2,09:25:00,09:25:00,"+b+",1,0,0\nt2,09:55:00,09:55:00,c,2,0,0\n"
+        def scan(rule):
+            from tools.data37_gtfs_candidates import rows
+            data["transfers.txt"]="from_stop_id,to_stop_id,transfer_type,min_transfer_time\n"+rule
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                for k,v in data.items(): z.writestr(k,v)
+            with zipfile.ZipFile(buf) as z:
+                stops={r["stop_id"]:r for r in rows(z,"stops.txt")}
+                links=reviewed_transfer_links(z,"fluo_integrated",stops)
+                return collect(z,dt.date(2026,12,5),{("annecy","haut_koenigsbourg")},
+                    endpoint_aliases=batch_aliases(),transfer_links=links)[0]
+        self.assertEqual(scan(""),[])
+        self.assertEqual(scan(b+","+a+",0,\n"),[])
+        self.assertEqual(scan(a+","+b+",0,\n"+a+","+b+",3,\n"),[])
+        self.assertEqual(scan(a+","+b+",2,1800\n"),[])
+        result=scan(a+","+b+",0,\n")
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]["duration_seconds"],6900)
+        self.assertEqual(result[0]["connections"][0]["wait_seconds"],1500)
+        self.assertEqual(result[0]["connections"][0]["status"],"published_directed_transfer_hypothesis")

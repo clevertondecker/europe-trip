@@ -112,7 +112,7 @@ def allowed(row, field):
 
 def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None,
             station_matches=None, *, endpoint_aliases=None, public_only=False, include_metadata=False,
-            endpoint_filter=None):
+            endpoint_filter=None, transfer_links=None):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -176,6 +176,15 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
             rules[a] = max(previous,required)
     def wait(sid):
         return rules.get(sid,1200)
+    links=transfer_links or {}
+    # Only directed, pre-reviewed distinct-stop links; never group stop IDs.
+    reverse_links=defaultdict(set)
+    for (a,b), minimum in links.items():
+        if a==b or a not in stops or b not in stops or minimum<1200:
+            raise ValueError("invalid reviewed transfer link")
+        reverse_links[b].add(a)
+    def boarding_stops(sid):
+        return [(sid,wait(sid))]+[(b,m) for (a,b),m in links.items() if a==sid]
     def leg(t, start, end):
         _,_,dep,x = start
         _,arr,_,y = end
@@ -207,6 +216,18 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         candidate = {"base_id":b,"destination_id":d,"duration_seconds":duration,
                      "service_date":day.isoformat(),"legs":legs,"transfers":len(legs)-1,
                      "status":"candidate_only","valid_for_2027":False,"return_verified":False}
+        if transfer_links is not None:
+            connections=[]
+            for left,right in zip(legs,legs[1:]):
+                a,b=left["destination_stop_id"],right["origin_stop_id"]
+                minimum=wait(a) if a==b else links.get((a,b))
+                elapsed=right["departure_seconds"]-left["arrival_seconds"]
+                if minimum is None or elapsed<minimum:
+                    return
+                connections.append({"from_stop_id":a,"to_stop_id":b,"wait_seconds":elapsed,
+                    "minimum_seconds":minimum,"status":"same_stop_hypothesis" if a==b else
+                    "published_directed_transfer_hypothesis"})
+            candidate["connections"]=connections
         if direct_observer is not None and len(legs) == 1:
             direct_observer(b,d,legs[0])
         old=best.get((b,d))
@@ -255,12 +276,15 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         return indexed
 
     def continuation(index,sid,d,arrival):
-        minimum=wait(sid)
-        if minimum is None or (sid,d) not in index:
-            return None
-        deps,suffix=index[sid,d]
-        i=bisect.bisect_left(deps,arrival+minimum)
-        return suffix[i] if i<len(deps) else None
+        choices=[]
+        for board,minimum in boarding_stops(sid):
+            if minimum is None or (board,d) not in index:
+                continue
+            deps,suffix=index[board,d]
+            i=bisect.bisect_left(deps,arrival+minimum)
+            if i<len(deps):
+                choices.append(suffix[i])
+        return min(choices,key=lambda x:x[-1]["arrival_seconds"]) if choices else None
 
     if max_transfers:
         indexed=make_index({k:[[l] for l in legs] for k,legs in outgoing.items()})
@@ -281,10 +305,13 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         target_at_stop=defaultdict(set)
         for sid,d in indexed:
             target_at_stop[sid].add(d)
+            for a in reverse_links[sid]:
+                target_at_stop[a].add(d)
         for t, values in times.items():
             for i,start in enumerate(values):
                 sid=start[3]["stop_id"]
-                if sid not in incoming or wait(sid) is None or not allowed(start[3],"pickup_type"):
+                if (not (sid in incoming or reverse_links[sid] & incoming.keys())
+                        or not allowed(start[3],"pickup_type")):
                     continue
                 chosen={}
                 for end in values[i+1:]:
@@ -414,6 +441,16 @@ def batch_endpoint_allowed(ident, stop):
         return False
     if ident == "kehl":
         return near_stop(stop,48.576656,7.806556,0.02)
+    # Exact names can also be local urban stops in another city. Coordinates
+    # below are the actual SNCF station points in the third DATA39B exports.
+    station_centres={"rennes":(48.103517,-1.672744),"belfort":(47.633278,6.854053),
+        "nancy":(48.689857,6.174579),"strasbourg":(48.58511,7.733882),
+        "mulhouse":(47.742691,7.34316),"dijon":(47.323411,5.027256),
+        "saint_louis":(47.590609,7.555988)}
+    if ident in station_centres:
+        return near_stop(stop,*station_centres[ident],0.02)
+    if ident == "arlon" and stop.get("stop_id")=="CITELINE:187":
+        return False
     if ident == "luxembourg_city":
         return (near_stop(stop,49.599969,6.134240,0.015)
                 or near_stop(stop,49.598,6.108,0.008))
@@ -460,6 +497,48 @@ def transfer_diagnostics(z, feed, stops):
                          and r.get("to_stop_id") in ids],
              "status":"distinct_stop_transfer_unresolved"}
             for hub,ids in sorted(hubs.items()) if len(ids)>1]
+
+
+def reviewed_transfer_links(z, feed, stops):
+    """Accept only explicit directed Fluo rules at two reviewed hubs.
+    Type 0 is a recommended transfer, not a timed/guaranteed connection.
+    A 20-minute hypothesis remains the floor; conflicting/prohibited or
+    trip/route-specific rules are rejected conservatively.
+    """
+    if feed!="fluo_integrated":
+        return {}
+    allowed_pairs={}
+    for parent,rail,bus in (
+        ("ST:8637",("SNCF:OCETrainTER87214056","SNCF:OCETGVINOUI87214056"),("CG67:2089A","CG67:2089R")),
+        ("ST:139982",("SNCF:OCEOUIGO87182014","SNCF:OCETrainTER87182014","SNCF:OCETGVINOUI87182014"),("CG68:130","CG68:8025","CG68:8036"))):
+        for a in rail:
+            for b in bus:
+                if all(stops.get(x,{}).get("parent_station")==parent
+                       and stops[x].get("location_type") in ("0","",None) for x in (a,b)):
+                    allowed_pairs[a,b]=[]
+    for r in rows(z,"transfers.txt"):
+        key=(r.get("from_stop_id"),r.get("to_stop_id"))
+        if key in allowed_pairs:
+            allowed_pairs[key].append(r)
+    result={}
+    for key,rules in allowed_pairs.items():
+        if not rules:
+            continue
+        minimum=1200
+        for r in rules:
+            if (r.get("transfer_type") not in ("0","2") or
+                any(r.get(k) for k in ("from_route_id","to_route_id","from_trip_id","to_trip_id"))):
+                break
+            try:
+                seconds=int(r.get("min_transfer_time") or 0)
+                if seconds<0 or (r["transfer_type"]=="2" and not r.get("min_transfer_time")):
+                    break
+            except (ValueError,TypeError):
+                break
+            minimum=max(minimum,seconds)
+        else:
+            result[key]=minimum
+    return result
 
 
 def unmatched_station_diagnostics(z):
@@ -558,13 +637,14 @@ def batch_result(z, feed, day, pending, max_transfers=2):
     inventory=station_inventory(z,aliases,scope,reviewed)
     mapped={ident for item in inventory for ident in item["routing_labels"]}
     valid_calendar=calendar["date_covered"] and bool(calendar["active_services"])
+    links=reviewed_transfer_links(z,feed,stops)
     # A calendar conflict must not export or count a service sample.
     if valid_calendar:
         candidates, stats = collect(z,day,scope,max_transfers,
                                     rail_only=feed.startswith("germany_"),
                                     endpoint_aliases=aliases,public_only=True,
                                     include_metadata=True,endpoint_filter=batch_endpoint_allowed,
-                                    station_matches=reviewed)
+                                    station_matches=reviewed,transfer_links=links)
     else:
         candidates=[]
         stats={"active_trips":None,"matched_stop_counts":{
@@ -592,6 +672,8 @@ def batch_result(z, feed, day, pending, max_transfers=2):
             "station_inventory":inventory,
             "reviewed_endpoint_matches":reviewed,
             "transfer_diagnostics":transfers,
+            "reviewed_directed_transfer_links":[{"from_stop_id":a,"to_stop_id":b,"minimum_seconds":m}
+                for (a,b),m in sorted(links.items())],
             "mapped_research_pair_count":mapped_pairs,
             "calendar_eligible_mapped_pair_count":mapped_pairs if valid_calendar else 0,
             "research_pair_diagnostics":pair_diagnostics,
@@ -602,7 +684,7 @@ def batch_result(z, feed, day, pending, max_transfers=2):
             "research_candidates":[r for r in candidates if (r["base_id"],r["destination_id"]) in research],
             "control_candidates":[r for r in candidates if (r["base_id"],r["destination_id"]) in controls],
             "unresolved_research_pairs":[list(p) for p in sorted(research-found)],
-            "limitations":["same exact stop-ID transfers only; no walking or cross-feed joins",
+            "limitations":["same-stop or explicitly reviewed directed Fluo transfers only; no cross-feed joins",
                            "20-minute hypothetical allowance, not a guaranteed connection",
                            "actual endpoint IDs retained; distinct named stops not equated",
                            "school/seasonal/access restrictions and disruptions require separate review",

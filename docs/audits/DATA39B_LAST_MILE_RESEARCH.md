@@ -27,3 +27,9 @@ Mapeamento pontual de Freiburg 7knu (pai 6vyg) e Sélestat 2089A/R (pai 8637; pr
 ## Evidência da segunda rodada
 
 O manifesto `data39b_second_scan_2026_11.json` registra os 12 artefatos de 46511856179, hashes SHA256 dos relatórios recalculados e comparação com os 12 anteriores. As duas coleções têm os mesmos arrays de candidatos/controles e hashes declarados por feed/data: 5 ocorrências de 3 pares, 4 controles, 0 promoções. Os diagnósticos concretos estão preservados. O código corrigido será validado em nova execução; não confundir as duas rodadas históricas com o resultado dos ajustes.
+
+## Terceira rodada — 46513891879
+
+34 ocorrências brutas, 18 pares distintos, 1 falso positivo Rennes–Belfort (115 min por ônibus urbanos de Mulhouse), 17 candidatos após rejeição e 14 pares distintos adicionais frente aos 3 anteriores. Nenhum é ganho REC06. Sélestat–castelo controle reproduzido sábado 09:25–09:55 em dois feeds, sem ocorrência terça. Liège–Freiburg 289 min tem tabela Trainline de 01/12, não mesma data dos exports; Baden-Baden–Interlaken e Reims–Belfort não corroborados. Manifesto registra IDs, hashes e inventário; demais candidatos aguardam revisão externa.
+
+O agregado revelou homônimos também para Nancy, Belfort, Strasbourg, Mulhouse, Dijon, Saint-Louis e Arlon. Filtro por envelope das estações observadas (e bloqueio pontual do Arlon incorreto), sem habilitar nomes genéricos. Regras diretas publicadas tipo 0 no Fluo permitem amostrar transferências TER/TGV→linha 500 em Sélestat e OUIGO→816 em Colmar; somente IDs, direção e parent revisados, margem hipotética mínima 20 min, sem inferir regra reversa nem garantias. Ettelbruck só possui regras do mesmo stop ID; permanece bloqueado. Mesma função collect, com opção de links dirigidos; testes negativos de ausência, inversão, proibição e espera insuficiente. Nova coleta necessária.
