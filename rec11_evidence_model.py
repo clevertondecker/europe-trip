@@ -116,7 +116,9 @@ def _official_direct_sample(row, selected):
     from a secondary source, a route minimum, notes or a URL. Multi-leg
     journeys require the REC11D contract, not this direct-service adapter.
     """
-    if row.get("kind") not in ("official_dated_rail_service", "official_bus_timetable"):
+    kind = row.get("kind")
+    if (kind, row.get("mode")) not in (("official_dated_rail_service", "rail"),
+                                       ("official_bus_timetable", "multimodal")):
         return None
     if row.get("duration_kind") != "service_duration" or row.get("capture_origin") == "cache":
         return None
@@ -125,9 +127,12 @@ def _official_direct_sample(row, selected):
     observations = review.get("observations") or []
     observation = observations[0] if observations else {}
     service_id = sample.get("service_id")
-    if (not service_id and review.get("agreement_kind") == "exact_dated_service"
+    if (review.get("agreement_kind") == "exact_dated_service"
             and observation.get("duration_kind") == "dated_service"):
-        service_id = observation.get("service_id")
+        observed_id = observation.get("service_id")
+        if service_id is not None and service_id != observed_id:
+            return None
+        service_id = observed_id
     try:
         service_date = parse_iso_date(row.get("service_date"))
         if parse_iso_date(sample.get("date")) != service_date:
@@ -169,6 +174,7 @@ def classify_evidence(cell, qualification, destination_id):
         "legacy_outcome": next((k for k, ids in qualification.get("practical_bands", {}).items()
                                 if destination_id in ids), None),
         "diagnostic_flags": diagnostic_flags(cell, qualification, destination_id, selected),
+        "projected_status": cell.get("status"),
         "limitations": ["no_selected_reference"],
         "operationally_confirmed": False,
         "return_verified": False, "valid_for_2027": False,
@@ -204,7 +210,7 @@ def classify_evidence(cell, qualification, destination_id):
     limitations = ["outbound_only", "not_confirmed_for_2027",
                    "frequency_and_fare_not_confirmed", "attraction_access_not_confirmed"]
     if family in ("rec06_rail", "rec06_nonrail"):
-        # Validate every declared corrob or pending record, not only promoted A/B.
+        # Validate declared corroboration for all selected REC06 records.
         from rec06_base_research_model import _validate_source_crosscheck, _validate_legacy_reconciliation
         try:
             _validate_source_crosscheck(row)
