@@ -3,6 +3,11 @@ import json
 import unittest
 from collections import Counter
 from copy import deepcopy
+from time import perf_counter
+from unittest.mock import patch
+from base_recommendation_model import recommend_bases
+from recommendation_scope_model import confirm_scope
+from ux502_destination_interests_model import empty_interests, set_interest
 
 from rec06_base_research_model import load_rec06
 from rec11_evidence_model import LEVELS, classify_evidence, evidence_purposes, candidate_evidence_quality
@@ -20,6 +25,7 @@ class Rec11bEvidenceTest(unittest.TestCase):
             before = deepcopy(cities)
             sets = pair_sets(cities, ids)
             counts, assessed_levels, relations, scopes = Counter(), Counter(), Counter(), Counter()
+            outcomes, dimensions = Counter(), Counter()
             for base, candidate in sorted(cities.items()):
                 for dest in sorted(ids):
                     item = classify_evidence(candidate["evidence"][dest],
@@ -39,7 +45,13 @@ class Rec11bEvidenceTest(unittest.TestCase):
                     if level == "A":
                         self.assertEqual(item["crosscheck_relation"], "independent")
                     if level in ("A", "B"):
-                        self.assertEqual(item["agreement_kind"], "exact_dated_service")
+                        self.assertEqual(item["dimensions"]["integrity"], "verified_direct_service")
+                        self.assertTrue(item["dated_service"])
+                    if level == "D":
+                        outcomes[item["legacy_outcome"]] += 1
+                        self.assertTrue(item["diagnostic_flags"])
+                    for key, value in item["dimensions"].items():
+                        dimensions[(key, value)] += 1
                     print("REC11B_PAIR", json.dumps({"projection": name, "base": base,
                         "destination": dest, "legacy_assessed": (base, dest) in sets["assessed"],
                         **item}, sort_keys=True))
@@ -52,10 +64,15 @@ class Rec11bEvidenceTest(unittest.TestCase):
                 self.assertEqual(len(sets["documented"]), 249)
                 self.assertEqual({k: counts[k] for k in LEVELS},
                                  {"A": 0, "B": 5, "C": 229, "D": 136, "local": 4})
+                self.assertEqual(dict(outcomes), {"unknown": 113, "disputed": 11,
+                                                  "inconclusive": 10, "partial": 2})
             print("REC11B_INVENTORY", json.dumps({"projection": name,
                 "levels": {k: counts[k] for k in LEVELS},
                 "legacy_assessed_levels": {k: assessed_levels[k] for k in LEVELS},
                 "relations": dict(relations), "scopes": dict(scopes),
+                "unusable_outcomes": dict(outcomes),
+                "dimensions": {key: {value: count for (dim, value), count in dimensions.items()
+                                      if dim == key} for key in ("provenance", "integrity", "temporality")},
                 "legacy_assessed": len(sets["assessed"]),
                 "legacy_documented": len(sets["documented"]),
                 "production_eligibility_changed": False}, sort_keys=True))
@@ -124,7 +141,8 @@ class Rec11bEvidenceTest(unittest.TestCase):
                 counts[purpose] += coverage["numerator"]
             for item in quality["by_destination"].values():
                 purposes = item["purposes"]
-                strict = purposes["strict_rail_comparison"]
+                strict = purposes["rail_service_sample"]
+                self.assertFalse(purposes["strict_rail_comparison"]["eligible"])
                 self.assertFalse(strict["eligible_as_published_minimum"])
                 self.assertFalse(strict["cross_base_comparability_confirmed"])
                 self.assertFalse(purposes["operational_confirmation"]["eligible"])
@@ -137,7 +155,7 @@ class Rec11bEvidenceTest(unittest.TestCase):
                     self.assertFalse(strict["eligible"])
         self.assertEqual(cities, before)
         self.assertEqual(dict(counts), {"indicative_planning": 238,
-                         "strict_rail_comparison": 5, "operational_confirmation": 0})
+                         "rail_service_sample": 5, "strict_rail_comparison": 0, "operational_confirmation": 0})
         self.assertEqual(len(pair_sets(cities, ids)["assessed"]), 238)
         print("REC11C_PURPOSE_COVERAGE", json.dumps(dict(counts), sort_keys=True))
 
@@ -153,5 +171,69 @@ class Rec11bEvidenceTest(unittest.TestCase):
                     "scope": scope, "agreement_kind": None}
             purposes = evidence_purposes(item)
             self.assertEqual(purposes["indicative_planning"]["eligible"], level != "D")
+            self.assertFalse(purposes["rail_service_sample"]["eligible"])
             self.assertFalse(purposes["strict_rail_comparison"]["eligible"])
             self.assertFalse(purposes["operational_confirmation"]["eligible"])
+
+
+    def test_official_bus_sample_without_second_source(self):
+        # Synthetic contract example, not research data or promotion of the pilot.
+        row = {"kind": "official_bus_timetable", "mode": "multimodal",
+               "duration_kind": "service_duration", "duration_min": 30,
+               "source_url": "https://example.org/timetable", "origin_station": "Origin",
+               "destination_station": "Destination", "notes": "Dated direct sample",
+               "service_date": "2026-12-05",
+               "service_sample": {"date": "2026-12-05", "service_id": "BUS-42",
+                                  "departure_local": "09:25", "arrival_local": "09:55",
+                                  "duration_min": 30, "transfers": 0}}
+        cell = {"category": "no_time", "rec06_reference": row}
+        q = {"local_ids": [], "rail_ids": [], "integral_other_minutes": {"d": 30}}
+        result = classify_evidence(cell, q, "d")
+        self.assertEqual(result["level"], "B")
+        self.assertEqual(result["crosscheck_relation"], "not_recorded")
+        self.assertEqual(result["dimensions"]["provenance"], "official")
+        self.assertEqual(result["dated_service"]["mode"], "bus")
+        purposes = evidence_purposes(result)
+        self.assertTrue(purposes["indicative_planning"]["eligible"])
+        self.assertFalse(purposes["rail_service_sample"]["eligible"])
+        self.assertFalse(purposes["strict_rail_comparison"]["eligible"])
+        for change in ({"date": None}, {"service_id": None}, {"transfers": 1},
+                       {"arrival_local": "10:00"}):
+            altered = {**row, "service_sample": {**row["service_sample"], **change}}
+            self.assertEqual(classify_evidence({**cell, "rec06_reference": altered},
+                                               q, "d")["level"], "C")
+        undated = {**row, "service_date": None}
+        self.assertEqual(classify_evidence({**cell, "rec06_reference": undated},
+                                           q, "d")["level"], "C")
+
+    def test_full_output_parity_with_metadata_disabled(self):
+        ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
+        _, _, _, discovery, research = projection_context(ids)
+        overlay = frozen_overlay()
+        # Compare the exact same engine and inputs with the REC11 extension
+        # disabled. All legacy keys, ordering, cells and calculations must match.
+        for scope_ids in (ids, ["paris", "interlaken", "haut_koenigsbourg"], ["paris"]):
+            for mandatory in (False, True):
+                wishes = empty_interests()
+                for d in scope_ids:
+                    wishes = set_interest(wishes, d, "must_visit" if mandatory and d == "paris"
+                                          else "interested", discovery)
+                scope = confirm_scope(wishes, scope_ids, discovery)
+                def run():
+                    return recommend_bases(wishes, scope, discovery=discovery, research=research,
+                                           projection_options={"rec06_overlay": overlay})
+                started = perf_counter()
+                with patch("rec11_evidence_model.candidate_evidence_quality", return_value=None):
+                    baseline = run()
+                baseline_seconds = perf_counter() - started
+                started = perf_counter()
+                actual = run()
+                active_seconds = perf_counter() - started
+                for result in (baseline, actual):
+                    for candidate in result["candidates"]:
+                        self.assertIn("evidence_quality", candidate)
+                        candidate.pop("evidence_quality")
+                self.assertEqual(actual, baseline)
+                print("REC11C_PARITY", json.dumps({"scope": scope_ids, "paris_mandatory": mandatory,
+                    "equal": True, "baseline_seconds": round(baseline_seconds, 4),
+                    "active_seconds": round(active_seconds, 4)}, sort_keys=True))
