@@ -1,13 +1,13 @@
 # DATA36 — matriz 34 × 11, rodada parcial de dupla conferência
 
-Baseline confirmada na CI do #302: 238 documentados e 223 utilizáveis de 374. A matriz integral está em [manifesto](data36_matrix_review_2026_11.json), com distinção entre estado anterior e estado da revisão. Não significa que 374 fontes foram reabertas.
+Baseline confirmada na CI do #302: 238 documentados e 223 utilizáveis de 374.
+Snapshot REC06 congelado do commit b9e3dfab8a3a61113f96d86b936af0b9249aea6c: data35_rec06_snapshot_2026_11.json.
+O manifesto data36_matrix_review_2026_11.json distingue os 374 pares da pesquisa efetivamente realizada. 16 pares pesquisados na rodada inicial; 6 reconsultados e estruturados na revisão, 10 permanecem com notas iniciais sem reconsulta estruturada, 358 sem reconsulta nesta rodada.
 
-Consulta 30/11/2026: 16 pares revisados nesta rodada; 3 referências adicionais indicativas integradas ao REC06. As demais observações da rodada não foram promovidas. Não há alteração de registros históricos, preços, retorno, política REC10 ou catálogo. O teste DATA35 mantém a medição histórica removendo somente as adições DATA36. Ganho real depende da CI; nenhuma meta de cobertura cumprida é afirmada.
-
-| Par | Referência | Double check |
+| Par | Observação selecionada | Resultado |
 |---|---:|---|
-| Dijon Ville → Obernai | 183 min trem | Tabela Trainline de 08/09, 12:38–15:41; Rome2Rio confirma corredor e opção de 196 min, também presente na tabela, não confirma o mínimo de 183. |
-| Saint-Louis → Interlaken West | 111 min trem | Trainline 08/09, 15:12–17:03; Rome2Rio confirma corredor via Basel e serviço de 131 min em outra data, não confirma o mínimo de 111. |
-| Besançon → Freiburg | 190 min ônibus direto | FlixBus publica 190 min e paradas; Kavolu lista opção de 190 min, Rome2Rio outra de 195. Não confundir com trem. |
+| Dijon Ville → Obernai | 174 min (01/12, 13:00–15:54, 2 conexões) | Trainline média 266, outra opção 183; Rome2Rio 201. Documental, confirmação cruzada do mínimo pendente. |
+| Saint-Louis → Interlaken West | 111 min (08/12, 16:12–18:03, 1 conexão) | Trainline média 155; Rome2Rio mínimo 130 e média 146, destino em nível de cidade. Documental, confirmação cruzada pendente. |
+| Besançon → Freiburg | 190 min ônibus direto | FlixBus 190, Kavolu 30/11 21:35–00:45 (+1 dia), sem trocas; fonte de dados FlixMobility. Rome2Rio 195. Concordância, não independência. Utilizável como referência indicativa não ferroviária. |
 
-As duas referências ferroviárias são históricas indicativas, não horários atuais. Os resumos secundários podem ter datas, amostras e feeds distintos. O cruzamento não é confirmação independente da operação. A auditoria registra evidência para três conflitos (Strasbourg–Colmar, Mulhouse–Basel e Mulhouse–Strasbourg); a revisão da precedência histórica fica pendente, sem promoção automática. Para os demais pares não consultados, status not_rechecked. Nenhuma validação de horários de fim de semana, retorno, tarifas do casal ou serviço 2027. Não preencher por soma de mínimos, carro ou estação TGV periférica.
+As observações anteriores ficam no manifesto. Para as duas ferroviárias, status crosscheck_pending na projeção exclui o mínimo da qualificação REC10. Nenhuma alteração de limiares, plano, orçamento ou precedência histórica. Três conflitos antigos foram reconsultados (Mulhouse–Basel, Mulhouse–Strasbourg, Strasbourg–Colmar); continuam disputados, sem substituição automática. Testes verificam baseline, ganhos exatos, status por par, paridade e preservação dos demais dados. Expectativa **241 documentais e 224 utilizáveis**, não resultado confirmado até CI. As fontes não confirmam operação em 2027, retorno ou tarifa. A pesquisa integral segue pendente.

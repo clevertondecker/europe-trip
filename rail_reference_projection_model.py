@@ -324,8 +324,10 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 and row["evidence_status"] != "local"
                 and evidence.get("status") != "modality_inconclusive"):
             # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
+            from rec06_base_research_model import source_crosscheck_pending
             evidence = {
                 "status": ("unreproduced_snapshot" if extra.get("capture_origin") == "cache"
+                           else "crosscheck_pending" if source_crosscheck_pending(extra)
                            else "published_reference"),
                 "display_basis": "rec06_rail_reference",
                 "display_min": extra["duration_min"], "fastest_min": extra["duration_min"],

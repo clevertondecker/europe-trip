@@ -21,7 +21,7 @@
     "assessed": 223,
     "denominator": 374
   },
-  "review_policy": "Escopo integral, rodada parcial. Nenhum par sem nova consulta é marcado revisado. Fontes secundárias de datas diferentes confirmam corredor ou opções específicas, não necessariamente o mesmo mínimo. Nenhuma confirmação de 2027.",
+  "review_policy": "Escopo integral, rodada parcial. Seis pares com observações estruturadas reconsultadas; dez com notas da rodada inicial, sem nova reconsulta. Apenas duração corroborada com modalidade e par de cidades equivalentes entra em REC10; feed comum não significa confirmação independente. Nenhuma confirmação de 2027.",
   "matrix": [
     {
       "base_id": "aachen",
@@ -2273,12 +2273,102 @@
       "base_id": "dijon",
       "destination_id": "obernai",
       "status": "added_indicative",
-      "observed_minutes": 183,
+      "observed_minutes": 174,
       "sources": [
         "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
         "https://www.rome2rio.com/s/Dijon/Obernai"
       ],
-      "notes": "Amostra primária datada histórica; cruzamento confirma trajeto e 196 min (outra opção), não mínimo de 183."
+      "notes": "DATA36: tabela Trainline de 01/12/2026, mínimo divulgado 174 min (13:00–15:54, 2 conexões), média 266. A duração de 183 min reaparece em outro serviço, não como mínimo. Rome2Rio publica opção de 201 min. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+      "original_record": {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "duration_min": 183,
+        "average_min": 289,
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+        "origin_station": "Dijon Ville",
+        "destination_station": "Obernai",
+        "service_date": "2026-09-08",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: captura histórica de 08/09/2026 reaberta; mínimo publicado 183 min, média 289 min, 12:38–15:41 com 1 conexão. Rome2Rio confirma opção integral via Strasbourg de 196 min, também presente às 09:07–12:23 na tabela; não confirma mínimo de 183. Outro snapshot de novembro anuncia 174 min, sem equiparar datas. Referência indicativa de dia útil, não calendário atual.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-08",
+          "departure_local": "12:38",
+          "arrival_local": "15:41",
+          "duration_min": 183,
+          "transfers": 1
+        }
+      },
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 174,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "13:00",
+            "arrival_local": "15:54",
+            "transfers": 2,
+            "average_min": 266,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 183,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-01",
+            "departure_local": "13:38",
+            "arrival_local": "16:41",
+            "transfers": 1,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/s/Dijon/Obernai",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 201,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 201,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
     },
     {
       "base_id": "saint_louis",
@@ -2289,7 +2379,79 @@
         "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
         "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken"
       ],
-      "notes": "Amostra histórica de 111 min; cruzamento confirma corredor e amostra de 131 min, não mínimo de 111."
+      "notes": "DATA36: tabela Trainline de 08/12/2026, mínimo divulgado 111 min (16:12–18:03, 1 conexão), média 155. Rome2Rio divulga 130 min e média 146, destino em nível de cidade. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+      "original_record": {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "duration_min": 111,
+        "average_min": 154,
+        "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+        "origin_station": "Saint-Louis (Haut-Rhin)",
+        "destination_station": "Interlaken West",
+        "service_date": "2026-09-08",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: captura histórica Trainline 08/09/2026, 15:12–17:03 com 1 conexão; mínimo publicado 111 min e média 154. Rome2Rio confirma Saint-Louis Grand Est via Basel SBB, tabela 17/08 inclui 09:42–11:53 (131 min), mesmo par e duração observada em amostras Trainline; mínimo Rome2Rio 130 min em outra janela, não reprodução do mínimo de 111. Dia útil e apenas ida.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-08",
+          "departure_local": "15:12",
+          "arrival_local": "17:03",
+          "duration_min": 111,
+          "transfers": 1
+        }
+      },
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Saint-Louis (Haut-Rhin)",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 111,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-08",
+            "departure_local": "16:12",
+            "arrival_local": "18:03",
+            "transfers": 1,
+            "average_min": 155,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Saint-Louis (Grand Est)",
+            "destination_station": "Interlaken",
+            "endpoint_status": "city_destination_not_exact_station",
+            "duration_min": 130,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-11-30",
+            "departure_local": "18:12",
+            "arrival_local": "20:22",
+            "transfers": 1,
+            "average_min": 146,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
     },
     {
       "base_id": "besancon",
@@ -2301,7 +2463,90 @@
         "https://kavolu.com/en/ab/besancon/nach/freiburg",
         "https://www.rome2rio.com/s/Besan%C3%A7on/Freiburg-im-Breisgau"
       ],
-      "notes": "Ônibus direto; 190 min coincidem no resumo oficial e opção Kavolu; 195 min é alternativa."
+      "notes": "DATA36: ônibus direto, não trem. FlixBus divulga 190 min e paradas; Kavolu apresenta serviço de 30/11/2026 21:35–00:45 do dia seguinte (190 min) sem trocas; dados fornecidos pela FlixMobility. Rome2Rio publica opção de 195 min. Concordância de duração, não confirmação independente. Apenas ida indicativa, não confirma retorno nem 2027.",
+      "original_record": {
+        "base_id": "besancon",
+        "destination_id": "freiburg",
+        "mode": "multimodal",
+        "duration_min": 190,
+        "average_min": null,
+        "source_url": "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+        "origin_station": "Besançon – Avenue du Maréchal Foch",
+        "destination_station": "Freiburg (im Breisgau) central bus station",
+        "service_date": null,
+        "kind": "secondary_complete_option",
+        "notes": "DATA36: ônibus direto, não mínimo ferroviário. FlixBus publica duração de 190 min e identifica paradas; Kavolu publica 21:35–00:45 (190 min) sem data individual verificada e alternativa 06:20–09:35 (195 min). Rome2Rio mostra opção de 195 min; não é contradição de mesma partida. Capturas de idades diferentes, não comprova serviço atual, retorno nem 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_option_duration"
+      },
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+            "provider": "FlixBus",
+            "mode": "multimodal",
+            "origin_station": "Besançon – Avenue du Maréchal Foch",
+            "destination_station": "Freiburg (im Breisgau) central bus station",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 190,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://kavolu.com/en/ab/besancon/nach/freiburg",
+            "provider": "Kavolu",
+            "mode": "multimodal",
+            "origin_station": "Besançon",
+            "destination_station": "Freiburg",
+            "endpoint_status": "city_pair",
+            "duration_min": 190,
+            "duration_kind": "dated_service",
+            "service_date": "2026-11-30",
+            "departure_local": "21:35",
+            "arrival_local": "00:45",
+            "transfers": 0,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/s/Besan%C3%A7on/Freiburg-im-Breisgau",
+            "provider": "Rome2Rio",
+            "mode": "multimodal",
+            "origin_station": "Besançon",
+            "destination_station": "Freiburg",
+            "endpoint_status": "city_pair",
+            "duration_min": 195,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 195,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": true
     },
     {
       "base_id": "mulhouse",
@@ -2312,7 +2557,51 @@
         "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
         "https://kelbillet.com/train/horaire/mulhouse-bale-94-241.html"
       ],
-      "notes": "SNCF tabela de 01/12/2026: mínimo 20, média 27, destino Basel SBB. KelBillet lista 10:06–10:26 Lyria, 20 min; também lista Basel St Johann que não deve ser confundida. Preservar conflito histórico até revisão da precedência."
+      "notes": "SNCF tabela de 01/12/2026: mínimo 20, média 27, destino Basel SBB. KelBillet lista 10:06–10:26 Lyria, 20 min; também lista Basel St Johann que não deve ser confundida. Preservar conflito histórico até revisão da precedência. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "station_not_reconciled",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Basel SBB",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 20,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 27,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://kelbillet.com/train/horaire/mulhouse-bale-94-241.html",
+            "provider": "KelBillet",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Bâle",
+            "endpoint_status": "arrival_station_not_reconciled",
+            "duration_min": 20,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
     },
     {
       "base_id": "mulhouse",
@@ -2324,7 +2613,51 @@
         "https://trainconnect.co/routes/mulhouse-to-strasbourg/",
         "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg"
       ],
-      "notes": "SNCF 01/12/2026: mínimo 49, média 56; TrainConnect confirma 49 em outro dia da mesma origem de dados, TER anuncia 53 min. Não declarar independência."
+      "notes": "SNCF 01/12/2026: mínimo 49, média 56; TrainConnect confirma 49 em outro dia da mesma origem de dados, TER anuncia 53 min. Não declarar independência. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 49,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 56,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg",
+            "provider": "TER SNCF",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 53,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
     },
     {
       "base_id": "strasbourg",
@@ -2336,7 +2669,51 @@
         "https://trainconnect.co/routes/strasbourg-to-colmar/",
         "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar"
       ],
-      "notes": "01/12/2026 06:47–07:13 direto, 26 min; média 31. TrainConnect 26 (mesma origem de dados); TER 32 min, outro tipo de serviço. Não substituir snapshot histórico automaticamente."
+      "notes": "01/12/2026 06:47–07:13 direto, 26 min; média 31. TrainConnect 26 (mesma origem de dados); TER 32 min, outro tipo de serviço. Não substituir snapshot histórico automaticamente. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Strasbourg",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 26,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "06:47",
+            "arrival_local": "07:13",
+            "transfers": 0,
+            "average_min": 31,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar",
+            "provider": "TER SNCF",
+            "mode": "rail",
+            "origin_station": "Strasbourg",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 32,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
     },
     {
       "base_id": "belfort",
@@ -2347,7 +2724,9 @@
         "https://www.rome2rio.com/Train/Belfort/Interlaken",
         "https://www.thetrainline.com/train-times/belfort-montbeliard-tgv-to-interlaken-west"
       ],
-      "notes": "Rome2Rio mínimo 184, média 242; Trainline 175 parte de Belfort-Montbéliard TGV, estação diferente. Não promover."
+      "notes": "Rome2Rio mínimo 184, média 242; Trainline 175 parte de Belfort-Montbéliard TGV, estação diferente. Não promover.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "freiburg",
@@ -2358,7 +2737,9 @@
         "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-obernai",
         "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai"
       ],
-      "notes": "Trainline resumo 111 mas lista ônibus e trem; Rome2Rio trem integral 142 e ônibus+trem 135. Não confirmar mínimo exclusivamente ferroviário."
+      "notes": "Trainline resumo 111 mas lista ônibus e trem; Rome2Rio trem integral 142 e ônibus+trem 135. Não confirmar mínimo exclusivamente ferroviário.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "selestat",
@@ -2369,7 +2750,9 @@
         "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
         "https://www.rome2rio.com/s/S%C3%A9lestat/Interlaken"
       ],
-      "notes": "Mesmo provedor: mínimo 191, média 224, opção 212 via Basel; SNCF e Trainline direcionais inacessíveis. Sem segunda fonte."
+      "notes": "Mesmo provedor: mínimo 191, média 224, opção 212 via Basel; SNCF e Trainline direcionais inacessíveis. Sem segunda fonte.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "mulhouse",
@@ -2380,7 +2763,9 @@
         "https://www.rome2rio.com/s/Mulhouse/Vianden",
         "https://vianden.com/transportation/"
       ],
-      "notes": "Rome2Rio 233 min trem+ônibus; segunda página confirma apenas acesso local a Vianden, não a jornada completa."
+      "notes": "Rome2Rio 233 min trem+ônibus; segunda página confirma apenas acesso local a Vianden, não a jornada completa.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "offenburg",
@@ -2391,7 +2776,9 @@
         "https://www.rome2rio.com/s/Offenburg/Belfort",
         "https://www.thetrainline.com/en/train-times/offenburg-to-belfort-montbeliard-tgv"
       ],
-      "notes": "Rome2Rio via Mulhouse 177; Trainline chega a Belfort-Montbéliard TGV, não Belfort-Ville."
+      "notes": "Rome2Rio via Mulhouse 177; Trainline chega a Belfort-Montbéliard TGV, não Belfort-Ville.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "reims",
@@ -2402,7 +2789,9 @@
         "https://www.thetrainline.com/en/train-times/reims-to-freiburg-breisgau-hbf",
         "https://www.rome2rio.com/pt/s/Reims/Freiburg-Central-Station"
       ],
-      "notes": "Trainline 173 amostra 27/10; Rome2Rio 223 e referência de Champagne-Ardenne, não confirmar estação inicial e mínimo."
+      "notes": "Trainline 173 amostra 27/10; Rome2Rio 223 e referência de Champagne-Ardenne, não confirmar estação inicial e mínimo.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "saarbrucken",
@@ -2412,7 +2801,9 @@
       "sources": [
         "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Colmar"
       ],
-      "notes": "Tabela inclui Saarbahn; resumo diz partida de Sarreguemines. Estação inicial e modo não reconciliados."
+      "notes": "Tabela inclui Saarbahn; resumo diz partida de Sarreguemines. Estação inicial e modo não reconciliados.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "luxembourg_city",
@@ -2423,7 +2814,9 @@
         "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
         "https://www.rome2rio.com/s/Luxembourg/Obernai"
       ],
-      "notes": "Trainline 159 ferroviário, Rome2Rio 243 opção com ônibus desde Gasperich. Não equivalentes."
+      "notes": "Trainline 159 ferroviário, Rome2Rio 243 opção com ônibus desde Gasperich. Não equivalentes.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "trier",
@@ -2434,7 +2827,9 @@
         "https://www.thetrainline.com/en/train-times/trier-hbf-to-colmar",
         "https://www.rome2rio.com/s/Trier-Hauptbahnhof/Colmar"
       ],
-      "notes": "Trainline 246, lista ônibus; Rome2Rio 266 via Saarbrücken e Sarreguemines, Saarbahn pode ser necessária. Não promover mínimo ferroviário."
+      "notes": "Trainline 246, lista ônibus; Rome2Rio 266 via Saarbrücken e Sarreguemines, Saarbahn pode ser necessária. Não promover mínimo ferroviário.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     },
     {
       "base_id": "haguenau",
@@ -2444,7 +2839,15 @@
       "sources": [
         "https://www.rome2rio.com/s/Haguenau/Freiburg-im-Breisgau"
       ],
-      "notes": "Opção 141 via Offenburg; Trainline direcional 404. Sem segunda fonte."
+      "notes": "Opção 141 via Offenburg; Trainline direcional 404. Sem segunda fonte.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
     }
-  ]
+  ],
+  "expected_totals": {
+    "documented": 241,
+    "assessed": 224,
+    "denominator": 374
+  },
+  "baseline_snapshot": "data35_rec06_snapshot_2026_11.json"
 }
