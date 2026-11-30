@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "source_head": "123d760a48e654f1f3ee53909612837b16ec8da3",
+  "source_run": 46524160446,
+  "source_manifest": "docs/audits/data39b_fifth_scan_2026_11.json",
+  "checked_at": "2026-11-30",
+  "scope_size": 20,
+  "reviewed_count": 20,
+  "promotion_count": 0,
+  "baseline": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "expected_totals": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "decisions": [
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "review_status": "different_journey_or_mode",
+      "samples": [
+        [
+          15429175837,
+          698
+        ],
+        [
+          15428224083,
+          698
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/train-times/angers-to-freiburg-breisgau-hbf",
+          "observation": "Página aberta: mínimo anunciado 342 min; tabela 01/12/2026, não reproduz 698 min de 05/12 ou 08/12."
+        },
+        {
+          "url": "https://www.rome2rio.com/s/Angers/Freiburg-im-Breisgau",
+          "observation": "Resumo de pesquisa indica conexão em Paris Montparnasse; a rodada DATA39A identificou mudança de estação com metrô."
+        }
+      ],
+      "reason": "Não equiparar resumo/minimum nem deslocamento urbano a jornada ferroviária integral da amostra.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "review_status": "different_service_structure",
+      "samples": [
+        [
+          15428927113,
+          242
+        ],
+        [
+          15428258869,
+          242
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.pickthetrain.com/trains/baden-baden-to-interlaken/",
+          "observation": "Página aberta: ICE 101 direto 09:20–13:22, 242 min, publicado diariamente até 11/12; fontes de 14/11/2026. ICE 107 213 min não circula 05/12 segundo tabela. GTFS da rodada apresenta duas pernas e espera em Basel."
+        },
+        {
+          "url": "https://www.thetrainline.com/train-times/baden-baden-to-interlaken-west",
+          "observation": "Resultado de pesquisa indica operação DB/ICE, sem reconstituição datada da jornada."
+        },
+        {
+          "url": "https://search.ch/timetable/Interlaken-West.en.html",
+          "observation": "Aviso de interrupção Interlaken Ost–West até 12/12 02:00, alterações ICE/IC61."
+        }
+      ],
+      "reason": "A igualdade de 242 min não identifica o mesmo serviço. Falta segundo documento contemporâneo do ICE 101 ou confirmação da cadeia de duas pernas; preservar a referência pendente anterior.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "review_status": "conflicting_minima_or_date",
+      "samples": [
+        [
+          15429175837,
+          345
+        ],
+        [
+          15428224083,
+          360
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/en/train-times/dijon-to-obernai",
+          "observation": "Página aberta: mínimo 172 min, captura antiga. Diferente dos 174 min da referência REC06 e de 345/360 da coleta."
+        },
+        {
+          "url": "https://www.rome2rio.com/s/Dijon/Obernai",
+          "observation": "Resultado de pesquisa apresenta opções de trem/ônibus; sem confirmação de itinerário datado equivalente."
+        }
+      ],
+      "reason": "Não reconciliar mínimo, média e amostra; preservar REC06 pendente de 174 min.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "review_status": "different_journey",
+      "samples": [
+        [
+          15429165837,
+          304
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/fr/s/Haguenau/Fribourg-en-Brisgau",
+          "observation": "Página aberta antiga: trem via Strasbourg e Offenburg, 126 min; trem+ônibus 160 min. Captura de busca mais recente mostrava 142/175 min; não reproduz 304 min."
+        }
+      ],
+      "reason": "Variação de resumo e de modalidade, sem identidade de serviço ou segunda confirmação.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "review_status": "different_journey_or_mode",
+      "samples": [
+        [
+          15429175837,
+          656
+        ],
+        [
+          15428224083,
+          656
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/Train/Le-Mans/Freiburg-im-Breisgau",
+          "observation": "Página aberta: 14:26–20:26, 360 min via Paris Montparnasse; descrição alternativa inclui Montparnasse Bienvenue/Gare de l'Est, 322 min."
+        }
+      ],
+      "reason": "Jornada via estações distintas em Paris; não confirma 656 min das amostras via Strasbourg.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "review_status": "different_minimum_or_sample",
+      "samples": [
+        [
+          15428927113,
+          289
+        ],
+        [
+          15428258869,
+          289
+        ],
+        [
+          15427979351,
+          674
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/train-times/liege-guillemins-to-freiburg-breisgau-hbf",
+          "observation": "Página aberta: mínimo divulgado 283 min, pelo menos uma troca; não corresponde a 289/674 min. A rodada anterior observou 289 min em 01/12, outra data."
+        },
+        {
+          "url": "https://www.rome2rio.com/Train/Li%C3%A8ge/Freiburg-im-Breisgau",
+          "observation": "Página aberta antiga: via aeroporto de Frankfurt 364 min; opção via Frankfurt e Mannheim 290 min."
+        }
+      ],
+      "reason": "289 e 290 não são concordância exata; sem identidade de jornada e data.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "review_status": "different_journey_or_date",
+      "samples": [
+        [
+          15428258869,
+          527
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/Train/Li%C3%A8ge/Interlaken",
+          "observation": "Página aberta antiga: via Köln 585 min; via Köln e Basel 501 min até Interlaken West. Não confirma 527 min de 08/12."
+        },
+        {
+          "url": "https://search.ch/timetable/Interlaken-West.en.html",
+          "observation": "Aviso de alterações nas linhas ICE/IC61 até 12/12."
+        }
+      ],
+      "reason": "Falta prova de conexões específicas via Frankfurt/Basel no dia pesquisado.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "review_status": "endpoint_mismatch",
+      "samples": [
+        [
+          15429175837,
+          367
+        ],
+        [
+          15428224083,
+          353
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+          "observation": "Página aberta: direto 11:15–14:18, 183 min, TGV 9879, chega Belfort-Montbéliard TGV; demais opções também incluem estação periférica."
+        },
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/luxembourg-a-belfort-ville",
+          "observation": "Resultado de pesquisa: tabela para 10/11, não data da amostra."
+        },
+        {
+          "url": "https://global.flixbus.com/bus-routes/bus-luxembourg-belfort",
+          "observation": "Página de rota localizada; não confirma ônibus direto datado."
+        },
+        {
+          "url": "https://www.rome2rio.com/fr/s/Luxembourg/Belfort",
+          "observation": "Resumo de pesquisa: dois ônibus via Colmar, 345 min; opção mista distinta."
+        }
+      ],
+      "reason": "Não usar estação periférica como Belfort-Ville nem declarar ônibus direto a partir de página comercial de rota.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "review_status": "different_minimum_or_mode",
+      "samples": [
+        [
+          15429175837,
+          240
+        ],
+        [
+          15428224083,
+          261
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/luxembourg-a-obernai",
+          "observation": "Página aberta antiga (captura de oito meses), sem amostra contemporânea equivalente."
+        },
+        {
+          "url": "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
+          "observation": "Resultado de pesquisa divulga 159 min, captura antiga."
+        },
+        {
+          "url": "https://www.rome2rio.com/pt/s/Luxemburgo-Capital/Obernai",
+          "observation": "Resumo de pesquisa: ônibus L95 até Louvigny, TGV e TER, 215 min."
+        }
+      ],
+      "reason": "Não confirma 240/261 min nem modalidade exclusivamente ferroviária.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "review_status": "duration_only_not_corroborated",
+      "samples": [
+        [
+          15429175837,
+          188
+        ],
+        [
+          15428224083,
+          185
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/s/Offenburg/Belfort",
+          "observation": "Página aberta: trem via Strasbourg/Mulhouse 188 min, coincide numericamente com 08/12; alternativa ônibus via Freiburg 230 min. Sem horários e IDs da jornada de 08/12."
+        },
+        {
+          "url": "https://www.rome2rio.com/Train/Offenburg/Belfort",
+          "observation": "Tabela não acessível na reconsulta."
+        },
+        {
+          "url": "https://www.thetrainline.com/train-times/offenburg-to-belfort-montbeliard-tgv",
+          "observation": "Resultado de pesquisa refere-se à estação periférica."
+        }
+      ],
+      "reason": "Concordância apenas de duração em resumo, não de serviço, mínimo ou estações explícitas equivalentes.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg",
+      "review_status": "last_mile_only",
+      "samples": [
+        [
+          15428224083,
+          140
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/s/Offenburg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+          "observation": "Resultado indexado anterior sugeria trem+500 de 149 min; página reaberta apresenta trem+táxi 77 min, sem ônibus integral."
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/offenbourg/strasbourg?date=2026-12-05",
+          "observation": "Consulta datada inacessível."
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat?date=2026-12-05",
+          "observation": "Consulta datada inacessível."
+        },
+        {
+          "url": "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "observation": "Página oficial identifica saída da estação SNCF de Sélestat; PDF e amostra da linha 500 já auditados na quinta rodada."
+        }
+      ],
+      "reason": "Preservar opção GTFS 140 min como candidata; não restaurar referência histórica 148 min ou substituir por táxi.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "review_status": "different_journey_or_endpoint",
+      "samples": [
+        [
+          15429175837,
+          271
+        ],
+        [
+          15428224083,
+          253
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/reims/belfort",
+          "observation": "Tabela aberta contém Belfort-Ville 10:49; outras opções 13:06–17:31 de 265 min e 14:15–18:38 de 263 min chegam Belfort-Montbéliard TGV. Não reproduzem 253/271."
+        },
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/reims-ville-a-belfort-ville",
+          "observation": "Resultado de pesquisa anuncia 200 min, sem confirmação contemporânea."
+        },
+        {
+          "url": "https://www.rome2rio.com/s/Reims/Belfort",
+          "observation": "Resumo de pesquisa: via Châlons 274 min, via Strasbourg a partir de Champagne-Ardenne 286 min."
+        }
+      ],
+      "reason": "Separar estações centrais de TGV periféricas; não tratar resultados diferentes como mesma jornada.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "review_status": "historical_capture",
+      "samples": [
+        [
+          15429175837,
+          371
+        ],
+        [
+          15428224083,
+          251
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/en/train-times/reims-to-freiburg-breisgau-hbf",
+          "observation": "Página aberta: tabela 01/09/2026."
+        },
+        {
+          "url": "https://www.rome2rio.com/Train/Reims/Freiburg-im-Breisgau",
+          "observation": "Tabela aberta de março de 2026: mínimo 175 min, via Champagne-Ardenne; outras opções 249/308 min, não amostras 251/371 de dezembro."
+        }
+      ],
+      "reason": "Capturas históricas não corroboram os serviços de dezembro.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "review_status": "dated_alternative_pending",
+      "samples": [
+        [
+          15429175837,
+          326
+        ],
+        [
+          15428224083,
+          442
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/reims-a-obernai",
+          "observation": "Tabela aberta de 08/12/2026: 13:42–15:53, 131 min, duas trocas; 08:11–10:52, 161 min, duas trocas. Não identifica os serviços e estações intermediárias na tabela e não coincide com amostra GTFS 326 min."
+        },
+        {
+          "url": "https://www.rome2rio.com/fr/s/Reims/Obernai",
+          "observation": "Resultado de pesquisa confirma necessidade de conexão, não identifica as opções de 08/12."
+        }
+      ],
+      "reason": "Nova alternativa prioritária de 131 min para investigação, sem segunda fonte ou relação de feed demonstrada; não substituir a referência pendente 138 min.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "review_status": "historical_capture_and_different_journey",
+      "samples": [
+        [
+          15428927113,
+          414
+        ],
+        [
+          15428258869,
+          531
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/de/bahn-fahrplan/saarbrucken-hbf-nach-interlaken-west",
+          "observation": "Página aberta: mínimo 342 min, tabela de 10/11/2026."
+        },
+        {
+          "url": "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Interlaken",
+          "observation": "Página aberta: tabela 02–06/09, mínimo 365 min; via Sarreguemines, Strasbourg, Basel, diferente das amostras via Mannheim/Frankfurt."
+        },
+        {
+          "url": "https://search.ch/timetable/Interlaken-West.en.html",
+          "observation": "Aviso de interrupção Ost–West até 12/12, não prova cancelamento de um serviço individual."
+        }
+      ],
+      "reason": "Não confirma 414/531 min nem as conexões na mesma data.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "review_status": "last_mile_only",
+      "samples": [
+        [
+          15428224083,
+          113
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+          "observation": "Página aberta: trem+táxi 68 min, não opção por ônibus público."
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/saint-louis/selestat?date=2026-12-05",
+          "observation": "Consulta datada inacessível."
+        },
+        {
+          "url": "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "observation": "Confirma ônibus 500 desde Sélestat SNCF, PDF datado já auditado."
+        }
+      ],
+      "reason": "Amostra 113 min permanece candidata; falta confirmação externa do TER de 05/12.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "review_status": "last_mile_only",
+      "samples": [
+        [
+          15428224083,
+          131
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/fr/s/Saverne/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+          "observation": "Página aberta antiga: ônibus+trem+500 de 167 min ou trem+500 de 184 min; não amostra 131 min."
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/saverne/strasbourg?date=2026-12-05",
+          "observation": "Consulta datada inacessível."
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat?date=2026-12-05",
+          "observation": "Consulta datada inacessível."
+        },
+        {
+          "url": "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "observation": "Confirma linha 500; PDF e horários já auditados."
+        }
+      ],
+      "reason": "Mesma última perna não comprova as duas pernas ferroviárias; não promover.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "review_status": "endpoint_mismatch",
+      "samples": [
+        [
+          15429175837,
+          290
+        ],
+        [
+          15428224083,
+          328
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+          "observation": "Página aberta: 11:43–14:18, TGV 9879, 155 min até Belfort-Montbéliard TGV; 13:04–17:31, 267 min, também periférica."
+        },
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/thionville-a-belfort-ville",
+          "observation": "Resultado de pesquisa antigo, refere-se a Belfort-Ville, sem reprodução de 290/328."
+        }
+      ],
+      "reason": "Estação periférica não atende à equivalência; não confirmar o par pelo serviço TGV.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "review_status": "dated_alternative_pending",
+      "samples": [
+        [
+          15429175837,
+          352
+        ],
+        [
+          15428224083,
+          352
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+          "observation": "Página aberta: sábado 05/12/2026, 05:52–09:56, 244 min, duas trocas, via Strasbourg; resumo via Strasbourg e Offenburg 230 min."
+        },
+        {
+          "url": "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf",
+          "observation": "Resultado de pesquisa antigo: média 308 min, não prova mesmo serviço."
+        }
+      ],
+      "reason": "Alternativa datada de 244 min começa antes da janela 06:00 do coletor, não equivale a 352 min; falta confirmação integral e segundo provedor. Preservar 168 min pendente histórico.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "review_status": "different_minimum_or_sample",
+      "samples": [
+        [
+          15429175837,
+          210
+        ],
+        [
+          15428224083,
+          184
+        ]
+      ],
+      "sources": [
+        {
+          "url": "https://www.thetrainline.com/fr/horaires-train/thionville-a-obernai",
+          "observation": "Página aberta antiga: mínimo 131 min."
+        },
+        {
+          "url": "https://www.rome2rio.com/fr/Train/Thionville/Obernai",
+          "observation": "Página aberta atual: via Strasbourg 187 min, não os 184/210 min da coleta."
+        },
+        {
+          "url": "https://static.r2r.io/fr/s/Thionville/Obernai",
+          "observation": "Resumo de pesquisa distinto via Strasbourg de 127 min."
+        }
+      ],
+      "reason": "Não reconciliar mínimos e amostras diferentes, sem segunda confirmação equivalente.",
+      "checked_at": "2026-11-30",
+      "promotion": null,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "limitations": [
+    "Reconsultas de páginas e resultados de busca; data da tabela e data de captura não confundidas. Quando apenas resultado indexado foi acessível, isso está explicitado.",
+    "Não houve comprovação contemporânea equivalente de nenhuma jornada integral. Alternativas de 131 e 244 min são novas observações, não promoções.",
+    "Três amostras de castelo têm última perna já corroborada na quinta rodada, sem confirmação ferroviária na mesma data.",
+    "Nenhum dado REC06/REC10 alterado; nenhuma nova coleta ou alteração do coletor."
+  ]
+}

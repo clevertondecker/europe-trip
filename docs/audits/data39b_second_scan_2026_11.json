@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "run_id": 46511856179,
+  "source_head": "bd2936adbe4e24b0b9b40c7a6725c1b8741c2f5b",
+  "previous_run_id": 46510136556,
+  "scope_size": 136,
+  "baseline": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "promotion_count": 0,
+  "comparison_method": "Reopened both sets of 12 ZIPs; compared complete research_candidates and control_candidates arrays and declared raw-feed hashes; SHA256 recomputed over data39b-candidates.json bytes, not underlying feed ZIP.",
+  "columns": [
+    "date",
+    "feed",
+    "previous_artifact",
+    "artifact",
+    "report_sha256",
+    "feed_sha256_declared",
+    "calendar_start",
+    "calendar_end",
+    "active_services",
+    "status",
+    "research_count",
+    "control_count",
+    "research_equal",
+    "control_equal",
+    "feed_hash_equal"
+  ],
+  "rows": [
+    [
+      "2026-12-05",
+      "fluo_67",
+      15422646475,
+      15422783191,
+      "ded34c9820c3ff800741ad828a4b6304a01ca2a8b7e7121277e28e6ba428a2bd",
+      "30b9a03cfdfd14312982134c91d5e78a00fc4302786984ef757eb615cc37d3c4",
+      "2026-03-28",
+      "2027-08-29",
+      9,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-05",
+      "fluo_68",
+      15422666686,
+      15422408054,
+      "ebb0e2fbb6ea967affe3ce348442a3b39657204b3c92eb62cffbc37b0f1ada6e",
+      "c1aeceda82c55784e4e2a3a2bcc0240c86b80c2fb9b3a9534859e33d3bf1f3a3",
+      "2026-10-30",
+      "2026-12-31",
+      43,
+      "control_only_sample_read",
+      0,
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-05",
+      "fluo_integrated",
+      15423665134,
+      15423716818,
+      "0c752c177013bcd8a23dc1375d1f5e2c8fae0db1dfb327599694f75f61b9f427",
+      "3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0",
+      "2026-11-30",
+      "2028-11-18",
+      162,
+      "control_only_sample_read",
+      0,
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-05",
+      "germany_long",
+      15423161261,
+      15422538375,
+      "006fd283f57fb22def7c41dfc2a43899796beba296679504a05d836ac999c54b",
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "2026-11-28",
+      "2026-12-28",
+      164,
+      "sample_read",
+      2,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-05",
+      "germany_regional",
+      15422716249,
+      15422603329,
+      "9c0f4b2f9f7055b8b125184a52ce511c0ddd410766b4cb4db4f51aa690ae9811",
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "2026-11-28",
+      "2026-12-28",
+      797,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-05",
+      "luxembourg",
+      15422311938,
+      15423771676,
+      "2d0458239be35767d9e2bbd28c891d6f6bdbd7fc66366b1486492562db3159e2",
+      "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "2026-11-25",
+      "2026-12-31",
+      51,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "fluo_67",
+      15421788146,
+      15423896482,
+      "e012f72df0e969829b08269d222451969bc902ee3b7873f9dcf13b09ca489ba8",
+      "30b9a03cfdfd14312982134c91d5e78a00fc4302786984ef757eb615cc37d3c4",
+      "2026-03-28",
+      "2027-08-29",
+      8,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "fluo_68",
+      15422341906,
+      15423092772,
+      "cdff3749317da4100faa5f3c5cba8be189d8d4bfcb70aceabe5ece42d952322b",
+      "c1aeceda82c55784e4e2a3a2bcc0240c86b80c2fb9b3a9534859e33d3bf1f3a3",
+      "2026-10-30",
+      "2026-12-31",
+      148,
+      "control_only_sample_read",
+      0,
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "fluo_integrated",
+      15421808097,
+      15422043347,
+      "ba814a2b41089f53a1d5e990257e819b06158cbbf74037c7c3913d1372d2c516",
+      "3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0",
+      "2026-11-30",
+      "2028-11-18",
+      257,
+      "control_only_sample_read",
+      0,
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "germany_long",
+      15422966361,
+      15421569662,
+      "d36402906a3c38d427cf769b03649f51a439d2806cca8eeb902ea4df93a21f0e",
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "2026-11-28",
+      "2026-12-28",
+      187,
+      "sample_read",
+      3,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "germany_regional",
+      15422256953,
+      15422968302,
+      "bdbce0e97045e3667e17906e25100c39736c45a5de6936edbde76ee32ec35f26",
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "2026-11-28",
+      "2026-12-28",
+      931,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "2026-12-08",
+      "luxembourg",
+      15422896198,
+      15422243094,
+      "d09dd4405ed94bba38443cc7b027374e71f45b42d78ac10bc547733ee9e7a344",
+      "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "2026-11-25",
+      "2026-12-31",
+      65,
+      "inconclusive_no_sample",
+      0,
+      0,
+      true,
+      true,
+      true
+    ]
+  ],
+  "final_urls": {
+    "fluo_67": "https://api.grandest2.cityway.fr/exs/GTFS",
+    "fluo_68": "https://api.grandest2.cityway.fr/exs/GTFS",
+    "fluo_integrated": "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip",
+    "germany_long": "https://download.gtfs.de/germany/fv_free/latest.zip",
+    "germany_regional": "https://download.gtfs.de/germany/rv_free/latest.zip",
+    "luxembourg": "https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261126-054921/gtfs-20261125-20261231.zip"
+  },
+  "findings": {
+    "freiburg": {
+      "artifacts": [
+        15422538375,
+        15422603329
+      ],
+      "id": "7knu",
+      "parent": "6vyg",
+      "label": "Freiburg, Hauptbahnhof",
+      "coordinates": [
+        47.996544,
+        7.840532
+      ]
+    },
+    "selestat": {
+      "artifacts": [
+        15423716818,
+        15422043347,
+        15422783191,
+        15423896482
+      ],
+      "route": "CG67:500",
+      "active_trips_by_date": [
+        12,
+        0
+      ],
+      "ids": [
+        "CG67:2089A",
+        "CG67:2089R"
+      ],
+      "parent": "ST:8637",
+      "label": "Gare",
+      "coordinates": [
+        48.260119,
+        7.44352
+      ],
+      "rail_id": "SNCF:OCETrainTER87214056",
+      "castle_ids": [
+        "CG67:2187A",
+        "CG67:2187R"
+      ]
+    },
+    "colmar": {
+      "artifact": 15423716818,
+      "bus_id": "CG68:130",
+      "rail_id": "SNCF:OCETrainTER87182014",
+      "parent": "ST:139982",
+      "transfer_verified": false
+    },
+    "ettelbruck": {
+      "artifacts": [
+        15423771676,
+        15422243094
+      ],
+      "rail_id": "000140701022",
+      "bus_id": "000140701053",
+      "line_181_active": [
+        39,
+        57
+      ],
+      "line_950_active": [
+        36,
+        49
+      ],
+      "pending_origins_mapped": 0,
+      "transfer_verified": false
+    },
+    "luxembourg_homonyms": {
+      "artifact": 15423716818,
+      "wrong_ids": [
+        "CAC:20122",
+        "CAC:20123",
+        "CHM:mezluxe1",
+        "CHM:mezluxe2",
+        "CITELINE:10003",
+        "CITELINE:3",
+        "SITRAM:382",
+        "SITRAM:383"
+      ],
+      "correct_train_ids": [
+        "SNCF:OCETGVINOUI82001000",
+        "SNCF:OCETrainTER82001000"
+      ]
+    }
+  },
+  "limitations": [
+    "Same data does not provide independent corroboration. Common parent does not prove transfer. No raw feed hash recomputation; only report bytes. No new distinct research pairs."
+  ]
+}

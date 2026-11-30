@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "source_head": "d5060e9c1e55e256b12a2980273f6a3d9f62534e",
+  "run_id": 46510136556,
+  "checked_at": "2026-11-30",
+  "scope_size": 136,
+  "baseline": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "promotion_count": 0,
+  "feed_columns": [
+    "artifact_id",
+    "service_date",
+    "feed",
+    "original_collection_status",
+    "active_trips",
+    "station_count",
+    "feed_sha256_declared",
+    "report_sha256_recomputed",
+    "research_count",
+    "control_count",
+    "active_services"
+  ],
+  "feeds": [
+    [
+      15423665134,
+      "2026-12-05",
+      "fluo_integrated",
+      "sample_read",
+      23191,
+      120,
+      "3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0",
+      "d76383ef1830aa78beaeb0b578a6c67736cf80f2a7c5dffc720b3a89ab85c307",
+      0,
+      1,
+      162
+    ],
+    [
+      15423161261,
+      "2026-12-05",
+      "germany_long",
+      "sample_read",
+      1074,
+      23,
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "7bdf53f0ae942a259ad109c75e44941b523051398ec9d6e961fbd07efe029e17",
+      2,
+      0,
+      164
+    ],
+    [
+      15422966361,
+      "2026-12-08",
+      "germany_long",
+      "sample_read",
+      1140,
+      23,
+      "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "1a03837c7f7a0c6f09605ccf171dcd6c2ee1bb3277c6e9119d30868dd97f2353",
+      3,
+      0,
+      187
+    ],
+    [
+      15422896198,
+      "2026-12-08",
+      "luxembourg",
+      "inconclusive_no_sample",
+      15802,
+      6,
+      "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "1924c5a0524ebba2150805dd33aa71f773c060b5fea06e3be6fabd315e923b29",
+      0,
+      0,
+      65
+    ],
+    [
+      15422716249,
+      "2026-12-05",
+      "germany_regional",
+      "inconclusive_no_sample",
+      36975,
+      36,
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "2610791799b9b9220a5c3bca00119811fd14e894c68a45a8b5b9ac9fd3e2be14",
+      0,
+      0,
+      797
+    ],
+    [
+      15422666686,
+      "2026-12-05",
+      "fluo_68",
+      "sample_read",
+      378,
+      6,
+      "c1aeceda82c55784e4e2a3a2bcc0240c86b80c2fb9b3a9534859e33d3bf1f3a3",
+      "b0b80feca13cd0c53adab5938b8743b00bd9e258aa876ba03c03eb71b43dd844",
+      0,
+      1,
+      43
+    ],
+    [
+      15422646475,
+      "2026-12-05",
+      "fluo_67",
+      "inconclusive_no_sample",
+      409,
+      0,
+      "30b9a03cfdfd14312982134c91d5e78a00fc4302786984ef757eb615cc37d3c4",
+      "96dae79375ee6301c0bb783f710a49ead693eb12b263448703f1c1b6f55ad8ed",
+      0,
+      0,
+      9
+    ],
+    [
+      15422341906,
+      "2026-12-08",
+      "fluo_68",
+      "sample_read",
+      584,
+      6,
+      "c1aeceda82c55784e4e2a3a2bcc0240c86b80c2fb9b3a9534859e33d3bf1f3a3",
+      "71346191d01f3ad3f5c3b053b644cea089204b32301d89784bf9231484bce814",
+      0,
+      1,
+      148
+    ],
+    [
+      15422311938,
+      "2026-12-05",
+      "luxembourg",
+      "inconclusive_no_sample",
+      11452,
+      6,
+      "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "be84915bc7070805ac9688fc0d8a45222974b614458431cd2959f65d936f418c",
+      0,
+      0,
+      51
+    ],
+    [
+      15422256953,
+      "2026-12-08",
+      "germany_regional",
+      "inconclusive_no_sample",
+      41934,
+      36,
+      "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "a979a4fc19b321ef468615682bfc214f6bfa90d0658a863cd5cd309a6696217a",
+      0,
+      0,
+      931
+    ],
+    [
+      15421808097,
+      "2026-12-08",
+      "fluo_integrated",
+      "sample_read",
+      33748,
+      120,
+      "3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0",
+      "a460ada20f4923ad8ecb8dea8c2d81f3c4fc058592131e86abcbe212a3b33d35",
+      0,
+      1,
+      257
+    ],
+    [
+      15421788146,
+      "2026-12-08",
+      "fluo_67",
+      "inconclusive_no_sample",
+      1001,
+      0,
+      "30b9a03cfdfd14312982134c91d5e78a00fc4302786984ef757eb615cc37d3c4",
+      "259dc10aaf7f6491f2fff664bf91616bea3164c2b4814533e152a77337851a8b",
+      0,
+      0,
+      8
+    ]
+  ],
+  "candidates": [
+    {
+      "artifact_id": 15423161261,
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "duration_min": 242,
+      "legs": [
+        {
+          "trip_id": "xuhp",
+          "route_id": "35",
+          "route_short_name": "ICE 43",
+          "service_id": "8o",
+          "origin_stop_id": "9fej",
+          "origin_stop": "Baden-Baden",
+          "destination_stop_id": "dn0x",
+          "destination_stop": "Basel SBB",
+          "departure_seconds": 33600,
+          "arrival_seconds": 38880,
+          "origin_stop_sequence": 9,
+          "destination_stop_sequence": 12,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "18w2x",
+          "route_id": "1x",
+          "route_short_name": "ICE",
+          "service_id": "8o",
+          "origin_stop_id": "dn0x",
+          "origin_stop": "Basel SBB",
+          "destination_stop_id": "8jpr",
+          "destination_stop": "Interlaken West",
+          "departure_seconds": 41400,
+          "arrival_seconds": 48120,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 5,
+          "route_type": "2",
+          "trip_short_name": null
+        }
+      ],
+      "status": "candidate_only",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false
+    },
+    {
+      "artifact_id": 15423161261,
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "duration_min": 414,
+      "legs": [
+        {
+          "trip_id": "h5fa",
+          "route_id": "32",
+          "route_short_name": "ICE 15",
+          "service_id": "i3",
+          "origin_stop_id": "90qw",
+          "origin_stop": "Saarbrücken Hbf",
+          "destination_stop_id": "4asm",
+          "destination_stop": "Mannheim Hbf",
+          "departure_seconds": 23280,
+          "arrival_seconds": 28800,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 4,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "xuhp",
+          "route_id": "35",
+          "route_short_name": "ICE 43",
+          "service_id": "8o",
+          "origin_stop_id": "4asm",
+          "origin_stop": "Mannheim Hbf",
+          "destination_stop_id": "dn0x",
+          "destination_stop": "Basel SBB",
+          "departure_seconds": 31020,
+          "arrival_seconds": 38880,
+          "origin_stop_sequence": 7,
+          "destination_stop_sequence": 12,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "18w2x",
+          "route_id": "1x",
+          "route_short_name": "ICE",
+          "service_id": "8o",
+          "origin_stop_id": "dn0x",
+          "origin_stop": "Basel SBB",
+          "destination_stop_id": "8jpr",
+          "destination_stop": "Interlaken West",
+          "departure_seconds": 41400,
+          "arrival_seconds": 48120,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 5,
+          "route_type": "2",
+          "trip_short_name": null
+        }
+      ],
+      "status": "candidate_only",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false
+    },
+    {
+      "artifact_id": 15422966361,
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "duration_min": 242,
+      "legs": [
+        {
+          "trip_id": "170va",
+          "route_id": "35",
+          "route_short_name": "ICE 43",
+          "service_id": "19",
+          "origin_stop_id": "9fej",
+          "origin_stop": "Baden-Baden",
+          "destination_stop_id": "dn0x",
+          "destination_stop": "Basel SBB",
+          "departure_seconds": 33600,
+          "arrival_seconds": 38880,
+          "origin_stop_sequence": 9,
+          "destination_stop_sequence": 12,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "6z0t",
+          "route_id": "1x",
+          "route_short_name": "ICE",
+          "service_id": "19",
+          "origin_stop_id": "dn0x",
+          "origin_stop": "Basel SBB",
+          "destination_stop_id": "8jpr",
+          "destination_stop": "Interlaken West",
+          "departure_seconds": 41400,
+          "arrival_seconds": 48120,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 5,
+          "route_type": "2",
+          "trip_short_name": null
+        }
+      ],
+      "status": "candidate_only",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false
+    },
+    {
+      "artifact_id": 15422966361,
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "duration_min": 527,
+      "legs": [
+        {
+          "trip_id": "eg0d",
+          "route_id": "1p",
+          "route_short_name": "ICE 79",
+          "service_id": "hc",
+          "origin_stop_id": "43oq",
+          "origin_stop": "Liège-Guillemins",
+          "destination_stop_id": "1h59",
+          "destination_stop": "Frankfurt(Main)Hbf",
+          "departure_seconds": 54840,
+          "arrival_seconds": 62820,
+          "origin_stop_sequence": 2,
+          "destination_stop_sequence": 7,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "13jiu",
+          "route_id": "15",
+          "route_short_name": "ICE 20",
+          "service_id": "87",
+          "origin_stop_id": "1h59",
+          "origin_stop": "Frankfurt(Main)Hbf",
+          "destination_stop_id": "dn0x",
+          "destination_stop": "Basel SBB",
+          "departure_seconds": 66000,
+          "arrival_seconds": 76860,
+          "origin_stop_sequence": 6,
+          "destination_stop_sequence": 12,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "1d07n",
+          "route_id": "1x",
+          "route_short_name": "ICE",
+          "service_id": "ll",
+          "origin_stop_id": "dn0x",
+          "origin_stop": "Basel SBB",
+          "destination_stop_id": "8jpr",
+          "destination_stop": "Interlaken West",
+          "departure_seconds": 79080,
+          "arrival_seconds": 86460,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 6,
+          "route_type": "2",
+          "trip_short_name": null
+        }
+      ],
+      "status": "candidate_only",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false
+    },
+    {
+      "artifact_id": 15422966361,
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "duration_min": 531,
+      "legs": [
+        {
+          "trip_id": "pkxr",
+          "route_id": "1d",
+          "route_short_name": "ICE 82",
+          "service_id": "lr",
+          "origin_stop_id": "n0a",
+          "origin_stop": "Saarbrücken Hbf",
+          "destination_stop_id": "1h59",
+          "destination_stop": "Frankfurt(Main)Hbf",
+          "departure_seconds": 54600,
+          "arrival_seconds": 61980,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 3,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "13jiu",
+          "route_id": "15",
+          "route_short_name": "ICE 20",
+          "service_id": "87",
+          "origin_stop_id": "1h59",
+          "origin_stop": "Frankfurt(Main)Hbf",
+          "destination_stop_id": "dn0x",
+          "destination_stop": "Basel SBB",
+          "departure_seconds": 66000,
+          "arrival_seconds": 76860,
+          "origin_stop_sequence": 6,
+          "destination_stop_sequence": 12,
+          "route_type": "2",
+          "trip_short_name": null
+        },
+        {
+          "trip_id": "1d07n",
+          "route_id": "1x",
+          "route_short_name": "ICE",
+          "service_id": "ll",
+          "origin_stop_id": "dn0x",
+          "origin_stop": "Basel SBB",
+          "destination_stop_id": "8jpr",
+          "destination_stop": "Interlaken West",
+          "departure_seconds": 79080,
+          "arrival_seconds": 86460,
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 6,
+          "route_type": "2",
+          "trip_short_name": null
+        }
+      ],
+      "status": "candidate_only",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false
+    }
+  ],
+  "control": {
+    "pair": [
+      "colmar",
+      "riquewihr"
+    ],
+    "artifact_ids": [
+      15423665134,
+      15422666686,
+      15422341906,
+      15421808097
+    ],
+    "duration_min": 28,
+    "departure_seconds": 24600,
+    "arrival_seconds": 26280,
+    "route_short_name": "816",
+    "raw_origin": "COLMAR - Gare SNCF",
+    "raw_destination": "RIQUEWIHR - Poste",
+    "note": "Same underlying Fluo service, not four distinct pairs or independent corroboration."
+  },
+  "findings": [
+    {
+      "pair": [
+        "baden_baden",
+        "interlaken"
+      ],
+      "status": "different_service_structure",
+      "url": "https://pickthetrain.com/trains/baden-baden-to-interlaken/",
+      "observation": "Current page lists ICE 101 09:20–13:22 direct daily until 11/12, based on SBB/DELFI/DB data files 21/11. Export instead has ICE 43 + ICE (unnumbered) and 42-minute wait in Basel. Same elapsed 242 min is not same journey. No promotion."
+    },
+    {
+      "pair": [
+        "saarbrucken",
+        "interlaken"
+      ],
+      "status": "different_journey",
+      "url": "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Interlaken",
+      "observation": "Route page does not confirm exact Mannheim/Basel or Frankfurt/Basel journeys on sampled dates."
+    },
+    {
+      "pair": [
+        "liege",
+        "interlaken"
+      ],
+      "status": "different_journey",
+      "url": "https://www.rome2rio.com/Train/Li%C3%A8ge/Interlaken",
+      "observation": "Search result advertises 459 min fastest; not confirmation of the 527 min sample. No promotion."
+    }
+  ],
+  "mapping_findings": [
+    {
+      "feed": "germany_regional",
+      "label": "Kehl",
+      "right_id": "523j",
+      "right_parent": "1clt",
+      "right_coords": [
+        48.576656,
+        7.806556
+      ],
+      "wrong_ids": [
+        "6u83",
+        "8cqg"
+      ],
+      "wrong_coords": [
+        49.030346,
+        11.013601
+      ],
+      "artifact": 15422716249
+    },
+    {
+      "feed": "fluo_67",
+      "label": "Château Haut-Koenigsbourg",
+      "source": "https://transport.data.gouv.fr/resources/80417?issue_type=DuplicateStops&page=7",
+      "note": "Catalog reports 2187R/2187A, exact label absent in original alias list. Need actual route 500 stops and date from feed; generic Gare cannot be admitted."
+    },
+    {
+      "feed": "luxembourg",
+      "artifact": 15422896198,
+      "note": "Ettelbruck Gare 000140701022 and Gare routière 000140701053 are distinct IDs; no same-stop transfer assumed."
+    },
+    {
+      "feed": "germany_long",
+      "note": "Freiburg matched_stop_counts=0. Diagnostic discovery only; do not assume absent service."
+    }
+  ],
+  "limitations": [
+    "All 12 reports have active calendar coverage on sample date; hash of report bytes recalculated, underlying feed hash declared.",
+    "Five research occurrences, three unique pairs; four control occurrences, one unique pair, six original reports with no sample; no REC06 promotions.",
+    "Original sample_read includes control-only; followup distinguishes. Exact IDs retained in candidates, not independent confirmation."
+  ]
+}

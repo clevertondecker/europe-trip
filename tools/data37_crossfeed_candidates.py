@@ -85,12 +85,13 @@ def final_url_matches_source(feed, day, final_url):
     return False
 
 
-def sample_days(value):
+def sample_days(value, *, require_swiss=True):
     days = [dt.date.fromisoformat(part.strip()) for part in value.split(",")]
     if not 1 <= len(days) <= 4 or len(set(days)) != len(days):
         raise ValueError("choose one to four distinct sample dates")
-    for day in days:
-        dated_feed_source("swiss", day)
+    if require_swiss:
+        for day in days:
+            dated_feed_source("swiss", day)
     return [day.isoformat() for day in days]
 
 

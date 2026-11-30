@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "run_id": 46515603443,
+  "source_head": "6c6bc0ed4c10d4ae6c22c9f6162465fe4cbc2abf",
+  "previous_run_id": 46513891879,
+  "scope_size": 136,
+  "baseline": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "promotion_count": 0,
+  "artifact_columns": [
+    "date",
+    "feed",
+    "artifact_id",
+    "report_sha256_recomputed",
+    "raw_research",
+    "distinct_research_within_report",
+    "raw_control",
+    "distinct_control_within_report"
+  ],
+  "artifacts": [
+    [
+      "2026-12-08",
+      "fluo_68",
+      15426300326,
+      "3ac181c743534c6aa3cf500b76c5be63efb34916082e8b2b4c71dfeebab6be15",
+      0,
+      0,
+      15,
+      1
+    ],
+    [
+      "2026-12-05",
+      "germany_regional",
+      15426265379,
+      "48e67fb3f36576ce924ae934a77ffd987ce9b768fd8b548d8578df8e3b97cec5",
+      2,
+      1,
+      0,
+      0
+    ],
+    [
+      "2026-12-08",
+      "germany_regional",
+      15426255349,
+      "6f12e6a02247e94f1635174ce97e9ee260c589d778913e553461dcd8853168b5",
+      4,
+      1,
+      0,
+      0
+    ],
+    [
+      "2026-12-05",
+      "luxembourg",
+      15426130524,
+      "ef9f560b64671f578110df5b3b7d0d0a8377299e05f7915b4161e1642fd67e28",
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      "2026-12-05",
+      "fluo_67",
+      15425940872,
+      "0672d641ef037fabf9214b9d2b4a322b74e2c3a3c6a05024d10b58c298d27e86",
+      0,
+      0,
+      3,
+      1
+    ],
+    [
+      "2026-12-05",
+      "fluo_integrated",
+      15425585821,
+      "ce0459a1ceebc2ed8be2883a59ab7dccdc50feadb305c5fb93485bf8f729def8",
+      11,
+      5,
+      18,
+      2
+    ],
+    [
+      "2026-12-05",
+      "germany_long",
+      15424966804,
+      "099504df202c20ab0505b1ffb218389d3c3b5560e8d820f5e6e80d82177d9061",
+      7,
+      2,
+      0,
+      0
+    ],
+    [
+      "2026-12-08",
+      "fluo_integrated",
+      15424557487,
+      "8ab5af87608b1974dc53e72e6a4a042d4ba8951286f6abca21d02f69d8257b7a",
+      11,
+      6,
+      15,
+      1
+    ],
+    [
+      "2026-12-08",
+      "fluo_67",
+      15424477588,
+      "260b0f4835606b8ef89d7fba74ae771167f83aea6c7277001e0c5ad1cb6fa562",
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      "2026-12-08",
+      "germany_long",
+      15424422755,
+      "48c61a324daee8db14d1da8138b20dc7d39aff990b9f7087c2275b2c36c1c728",
+      7,
+      2,
+      0,
+      0
+    ],
+    [
+      "2026-12-05",
+      "fluo_68",
+      15424327100,
+      "50e4e25943572a97d018669c1dce1e3c3b54bd6ef64dab2738ebd01f440bf275",
+      0,
+      0,
+      15,
+      1
+    ],
+    [
+      "2026-12-08",
+      "luxembourg",
+      15424187453,
+      "4fb8a0f034068ee09ea4a59bd824e7e0914d6547f257e31a25336077f36e15a9",
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "summary": {
+    "raw_research": 42,
+    "distinct_research": 9,
+    "raw_control": 66,
+    "distinct_control": 2,
+    "previous_distinct_after_homonym_rejection": 17,
+    "new_distinct": 0,
+    "missing_distinct": 8
+  },
+  "feed_hashes_declared_match_previous": true,
+  "contract_status": "rejected_duplicate_pair_keys",
+  "root_cause": "offer(b,d,legs) reused b for right origin stop in transfer validation, then indexed best[b,d] by last boarding stop instead of base; candidate payload preserved original base. This causes both collisions across bases and multiple results per pair.",
+  "lost_pairs": [
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "last_boarding_stop_id": "SNCF:OCETGVINOUI87212027",
+      "competing_base_id": "reims",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "last_boarding_stop_id": "SNCF:OCETGVINOUI87212027",
+      "competing_base_id": "reims",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "last_boarding_stop_id": "SNCF:OCETrainTER87212027",
+      "competing_base_id": "thionville",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "last_boarding_stop_id": "SNCF:OCETrainTER87212027",
+      "competing_base_id": "thionville",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "last_boarding_stop_id": "SNCF:OCETrainTER87144006",
+      "competing_base_id": "thionville",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "last_boarding_stop_id": "SNCF:OCETrainTER87212027",
+      "competing_base_id": "thionville",
+      "previous_artifacts": [
+        15424091312,
+        15424166250
+      ],
+      "current_artifacts": [
+        15425585821,
+        15424557487
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "last_boarding_stop_id": "dn0x",
+      "competing_base_id": "baden_baden",
+      "previous_artifacts": [
+        15423479329,
+        15421964791
+      ],
+      "current_artifacts": [
+        15424966804,
+        15424422755
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "last_boarding_stop_id": "dn0x",
+      "competing_base_id": "baden_baden",
+      "previous_artifacts": [
+        15421964791
+      ],
+      "current_artifacts": [
+        15424422755
+      ],
+      "decision": "collision_consistent_with_code_pending_replay"
+    }
+  ],
+  "other_sample_loss": {
+    "pair": [
+      "thionville",
+      "freiburg"
+    ],
+    "date": "2026-12-05",
+    "last_boarding_stop_id": "SNCF:OCETGVINOUI87113001",
+    "competing_base_id": "reims",
+    "previous_artifact": 15424091312,
+    "current_artifact": 15425585821
+  },
+  "legitimate_rejection": {
+    "pair": [
+      "rennes",
+      "belfort"
+    ],
+    "reason": "unrelated local bus stop",
+    "previous_artifact": 15424166250
+  },
+  "loop": {
+    "pair": [
+      "selestat",
+      "haut_koenigsbourg"
+    ],
+    "artifact": 15425585821,
+    "duration_min": 104,
+    "control_direct_min": 30,
+    "reason": "Sélestat–Colmar–Sélestat revisits origin"
+  },
+  "limitations": [
+    "Original GTFS ZIP hashes declared, not recomputed locally. Report bytes hashed.",
+    "No promotion or confirmation of service; same-feed replay after correction required."
+  ]
+}
