@@ -115,3 +115,36 @@ class CrossfeedTest(unittest.TestCase):
         # Same trip identifier within one network is not a second leg.
         ch["segments"][1]["trip_id"] = first["trip_id"]
         self.assertEqual(join_segments(source, SCOPE, DAY), [])
+
+    def test_second_pass_rejects_corrupted_artifacts(self):
+        from tools.data37_crossfeed_review import review
+        from tools.data37_gtfs_candidates import FEEDS
+        source = scans()
+        for s in source:
+            s.update(sha256="a"*64, source_url=FEEDS[s["feed"]][1],
+                     download_url=FEEDS[s["feed"]][0],
+                     retrieved_at="2026-11-30T12:00:00+00:00")
+        candidates = join_segments(source, SCOPE, DAY)
+        report = {"service_date": DAY.isoformat(), "promotion_count": 0,
+                  "scope_size": 1, "rail_scope_size": 1,
+                  "candidate_pairs": len(candidates), "candidates": candidates,
+                  "feeds": [{k: v for k, v in s.items() if k != "segments"} for s in source]}
+        self.assertEqual(review(report, source, SCOPE, DAY)["reviewed_pairs"], 1)
+        for field, value in (("duration_seconds", 999), ("promoted", True),
+                             ("service_date", "2026-12-06")):
+            corrupted = deepcopy(report)
+            corrupted["candidates"][0][field] = value
+            with self.assertRaises(ValueError):
+                review(corrupted, source, SCOPE, DAY)
+        corrupted = deepcopy(report)
+        corrupted["candidates"][0]["legs"][0]["arrival_seconds"] -= 60
+        with self.assertRaises(ValueError):
+            review(corrupted, source, SCOPE, DAY)
+        corrupted = deepcopy(report)
+        corrupted["candidates"][0]["connections"][0]["wait_seconds"] = 0
+        with self.assertRaises(ValueError):
+            review(corrupted, source, SCOPE, DAY)
+        corrupted = deepcopy(report)
+        corrupted["feeds"][0]["sha256"] = "b"*64
+        with self.assertRaises(ValueError):
+            review(corrupted, source, SCOPE, DAY)
