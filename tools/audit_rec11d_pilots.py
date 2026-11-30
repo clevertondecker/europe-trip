@@ -96,9 +96,11 @@ def read_report(path, manifest):
     require(len(matches) == 1, "unexpected artifact selection")
     record = matches[0]
     # The manifest pins the report bytes, not the source GTFS archive.
-    require(hashlib.sha256(raw).hexdigest() == record["sha256"], "report hash mismatch")
+    require(hashlib.sha256(raw).hexdigest() == record["report_sha256_recomputed_and_ci_verified"], "report hash mismatch")
     require(report["batch"] == "DATA39B" and report["promotion_count"] == 0
-            and report["service_date"] == record["date"] and record["feed"] == FEED,
+            and report["service_date"] == record["date"] and record["feed"] == FEED
+            and report["provenance"]["run_id"] == str(manifest["run_id"])
+            and report["provenance"]["collector_sha256"] == manifest["collector_sha256"],
             "report provenance mismatch")
     return report
 
