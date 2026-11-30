@@ -1,0 +1,721 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-30",
+  "sample_date": "2026-12-05",
+  "baseline": {
+    "documented": 247,
+    "assessed": 236,
+    "denominator": 374
+  },
+  "run_id": 46458813297,
+  "source_head": "6e95ec6868d6e6cefcff5f61fcc25ea8c28853f2",
+  "artifacts": {
+    "sncf": 15397895757,
+    "swiss": 15397533475,
+    "report": 15397503587
+  },
+  "feed_hashes": {
+    "sncf": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+    "swiss": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd"
+  },
+  "integrity": {
+    "pairs": 31,
+    "single_network_alternatives": 21,
+    "legs": 79,
+    "number_from_id_unverified": 48,
+    "number_from_public_field": 31
+  },
+  "sources": {
+    "5482": {
+      "url": "https://trayn.fr/train/5482/",
+      "scope": "05/12 listado com padrão Nantes 08:08–Strasbourg 13:12; Angers 08:48 e Le Mans 09:30 no padrão; link datado abre formulário, sem tabela específica."
+    },
+    "9879": {
+      "url": "https://trayn.fr/train/9879/",
+      "scope": "Tabela de 30/11 com horários previstos Luxembourg 11:15, Thionville 11:43, Strasbourg 12:58, Mulhouse 13:54; não comprova paradas em 05/12."
+    },
+    "12176": {
+      "url": "https://trayn.fr/train/12176/",
+      "scope": "05/12 listado com chegada Strasbourg 15:54; link datado abre formulário, partida Dijon específica não confirmada."
+    },
+    "12177": {
+      "url": "https://trayn.fr/train/12177/",
+      "scope": "05/12 listado com partida Strasbourg 13:37; link datado abre formulário, chegada intermediária Mulhouse não confirmada na data."
+    },
+    "96265": {
+      "url": "https://trayn.fr/train/96265/",
+      "scope": "Tabela 30/11 horários previstos Sélestat 06:11, Saint-Louis 07:01, Basel 07:08. Não confirma a jornada 05/12."
+    },
+    "831656": {
+      "url": "https://trayn.fr/train/831656/",
+      "scope": "05/12 listado, Strasbourg 14:30, Obernai 15:00 publicado como horário intermediário; chegada exportada 14:59 não reproduzida."
+    },
+    "831750": {
+      "url": "https://trayn.fr/train/831750/",
+      "scope": "05/12 listado, Strasbourg 13:30, Obernai 14:00 publicado como horário intermediário; chegada exportada 13:59 não reproduzida."
+    },
+    "831754": {
+      "url": "https://trayn.fr/train/831754/",
+      "scope": "05/12 listado, Strasbourg 16:30, Obernai 17:00 publicado como horário intermediário; chegada exportada 16:59 não reproduzida."
+    },
+    "839576": {
+      "url": "https://trayn.fr/train/839576/",
+      "scope": "05/12 listado, Mulhouse 15:30, parada Belfort indicada 15:59; chegada exportada 15:57 não reproduzida como chegada."
+    },
+    "ic61": {
+      "url": "https://spickme.ch/station/basel-sbb",
+      "scope": "Aviso de 05–06/12: IC61 com serviços encurtados até Bern e partidas suprimidas; não permite atribuir cancelamento individual a cada número. ICE possui mudanças distintas."
+    },
+    "bad_ob": {
+      "url": "https://www.thetrainline.com/en/train-times/baden-baden-to-obernai",
+      "scope": "Resumo anterior de 99 min; não equivale à opção de 84 min."
+    },
+    "frei_ob": {
+      "url": "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-obernai",
+      "scope": "Resumo anterior de 111 min; não equivale à opção de 173 min."
+    },
+    "lux_ob": {
+      "url": "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
+      "scope": "Mínimo publicado 159 min; não equivale à jornada datada de 164 min."
+    },
+    "dij_ob": {
+      "url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+      "scope": "Mínimo publicado 174 min, captura anterior; não equivale a 201 min."
+    },
+    "lem_ob": {
+      "url": "https://www.thetrainline.com/fr/horaires-train/le-mans-a-obernai",
+      "scope": "Mínimo publicado 275 min, captura anterior; não equivale a 329 min."
+    }
+  },
+  "rows": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "duration_min": 429,
+      "services": [
+        "5482",
+        "12177",
+        "839576"
+      ],
+      "single_network_min": 429,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "5482",
+        "12177",
+        "839576"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken",
+      "duration_min": 694,
+      "services": [
+        "5482",
+        "96223",
+        "633"
+      ],
+      "single_network_min": null,
+      "quality_flags": [
+        "long_transfer_wait"
+      ],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "5482",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "duration_min": 176,
+      "services": [
+        "9580",
+        "830426"
+      ],
+      "single_network_min": 176,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "duration_min": 287,
+      "services": [
+        "9580",
+        "96229",
+        "633"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "duration_min": 84,
+      "services": [
+        "9580",
+        "831754"
+      ],
+      "single_network_min": 84,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "831754",
+        "bad_ob"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "duration_min": 226,
+      "services": [
+        "830447",
+        "96209",
+        "615"
+      ],
+      "single_network_min": 274,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "duration_min": 315,
+      "services": [
+        "12188",
+        "96217",
+        "623"
+      ],
+      "single_network_min": 377,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "duration_min": 201,
+      "services": [
+        "12176",
+        "831754"
+      ],
+      "single_network_min": 201,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "12176",
+        "831754",
+        "dij_ob"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "duration_min": 173,
+      "services": [
+        "9532",
+        "831746"
+      ],
+      "single_network_min": 173,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "frei_ob"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "duration_min": 144,
+      "services": [
+        "832921",
+        "9531"
+      ],
+      "single_network_min": 144,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "duration_min": 261,
+      "services": [
+        "832917",
+        "96229",
+        "633"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "duration_min": 199,
+      "services": [
+        "9580",
+        "830426"
+      ],
+      "single_network_min": 199,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "duration_min": 166,
+      "services": [
+        "87448",
+        "20103",
+        "830432"
+      ],
+      "single_network_min": 166,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "duration_min": 261,
+      "services": [
+        "87414",
+        "96215",
+        "101"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "duration_min": 387,
+      "services": [
+        "5482",
+        "12177",
+        "839576"
+      ],
+      "single_network_min": 387,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "5482",
+        "12177",
+        "839576"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken",
+      "duration_min": 652,
+      "services": [
+        "5482",
+        "96223",
+        "633"
+      ],
+      "single_network_min": null,
+      "quality_flags": [
+        "long_transfer_wait"
+      ],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "5482",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "duration_min": 329,
+      "services": [
+        "5482",
+        "831656"
+      ],
+      "single_network_min": 329,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "5482",
+        "831656",
+        "lem_ob"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "duration_min": 282,
+      "services": [
+        "9879",
+        "839576"
+      ],
+      "single_network_min": 282,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879",
+        "839576"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "duration_min": 551,
+      "services": [
+        "9879",
+        "96228",
+        "9531"
+      ],
+      "single_network_min": 551,
+      "quality_flags": [
+        "long_transfer_wait",
+        "reviewed_hub_revisited"
+      ],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken",
+      "duration_min": 367,
+      "services": [
+        "9879",
+        "96123",
+        "627"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "9879",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "duration_min": 164,
+      "services": [
+        "9879",
+        "831750"
+      ],
+      "single_network_min": 164,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879",
+        "831750",
+        "lux_ob"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "duration_min": 368,
+      "services": [
+        "835043",
+        "96229",
+        "633"
+      ],
+      "single_network_min": 476,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "duration_min": 185,
+      "services": [
+        "87448",
+        "20103",
+        "830432"
+      ],
+      "single_network_min": 185,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "duration_min": 176,
+      "services": [
+        "96234",
+        "9531"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "pending",
+      "source_ids": [],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "duration_min": 141,
+      "services": [
+        "96265",
+        "611"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "96265",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken",
+      "duration_min": 302,
+      "services": [
+        "832043",
+        "96209",
+        "615"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "duration_min": 191,
+      "services": [
+        "96265",
+        "611"
+      ],
+      "single_network_min": 251,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "96265",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "duration_min": 254,
+      "services": [
+        "9879",
+        "839576"
+      ],
+      "single_network_min": 254,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879",
+        "839576"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "duration_min": 523,
+      "services": [
+        "9879",
+        "96228",
+        "9531"
+      ],
+      "single_network_min": 523,
+      "quality_flags": [
+        "long_transfer_wait",
+        "reviewed_hub_revisited"
+      ],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken",
+      "duration_min": 339,
+      "services": [
+        "9879",
+        "96123",
+        "627"
+      ],
+      "single_network_min": null,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "potential_disruption",
+      "source_ids": [
+        "9879",
+        "ic61"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "duration_min": 136,
+      "services": [
+        "9879",
+        "831750"
+      ],
+      "single_network_min": 136,
+      "quality_flags": [],
+      "integrity": "export_verified",
+      "external_status": "partial",
+      "source_ids": [
+        "9879",
+        "831750"
+      ],
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "promotion_count": 0,
+  "limitations": [
+    "Reabertos os três ZIPs de artefatos; verificados pertencimento das pernas, duração e espera por cálculo local, flags e alternativas. Não rebaixados os GTFS originais, hashes declarados não recalculados.",
+    "Consulta externa parcial; nem todos os serviços consultados. Data indexada não substitui tabela datada; horário intermediário não é necessariamente chegada.",
+    "As 12 opções IC61 precisam de reconsulta individual e/ou nova data amostral. Nenhuma supressão individual afirmada.",
+    "Não há prova de jornada integral corroborada; nenhuma alteração no contrato REC06 ou política REC10."
+  ]
+}
