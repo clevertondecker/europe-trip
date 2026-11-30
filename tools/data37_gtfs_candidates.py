@@ -87,7 +87,7 @@ def active_services(z, day):
 def allowed(row, field):
     return row.get(field,"") in ("","0")
 
-def collect(z, day, pending, max_transfers=2, rail_only=False):
+def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -161,6 +161,8 @@ def collect(z, day, pending, max_transfers=2, rail_only=False):
         candidate = {"base_id":b,"destination_id":d,"duration_seconds":duration,
                      "service_date":day.isoformat(),"legs":legs,"transfers":len(legs)-1,
                      "status":"candidate_only","valid_for_2027":False,"return_verified":False}
+        if direct_observer is not None and len(legs) == 1:
+            direct_observer(b,d,legs[0])
         old=best.get((b,d))
         if old is None or (duration,len(legs),legs[0]["departure_seconds"]) < (
                 old["duration_seconds"],len(old["legs"]),old["legs"][0]["departure_seconds"]):
@@ -265,6 +267,24 @@ def collect(z, day, pending, max_transfers=2, rail_only=False):
         "active_trips":len(trips),"matched_stop_counts":{k:sum(k in v for v in matches.values()) for k in sorted(bases|targets)}
     }
 
+def download_feed(name):
+    url,_=FEEDS[name]
+    req=urllib.request.Request(url,headers={"User-Agent":"EuropeTripResearch/1.0"})
+    limit=350_000_000 if name == "swiss" else 200_000_000
+    with urllib.request.urlopen(req,timeout=90) as response:
+        data=response.read(limit+1)
+        final_url=response.geturl()
+    if len(data)>limit:
+        raise ValueError("download size limit exceeded")
+    return data,final_url
+
+
+def check_archive(z,name):
+    expanded_limit=5_000_000_000 if name == "swiss" else 2_000_000_000
+    if sum(f.file_size for f in z.infolist())>expanded_limit:
+        raise ValueError("expanded size limit exceeded")
+
+
 def run(output,day,feed_names,max_transfers=2):
     manifest=json.loads(MANIFEST.read_text())
     pending={(r["base_id"],r["destination_id"]) for r in manifest["pending"]}
@@ -272,21 +292,9 @@ def run(output,day,feed_names,max_transfers=2):
     for name in feed_names:
         url,source=FEEDS[name]
         try:
-            req=urllib.request.Request(url,headers={"User-Agent":"EuropeTripResearch/1.0"})
-            with urllib.request.urlopen(req,timeout=90) as response:
-                # The Swiss catalogue documents a 277.5 MB archive; keep a
-                # bounded per-feed download limit rather than disabling it.
-                limit = 350_000_000 if name == "swiss" else 200_000_000
-                data=response.read(limit+1)
-                final_url=response.geturl()
-            if len(data)>limit:
-                raise ValueError("download size limit exceeded")
+            data, final_url=download_feed(name)
             with zipfile.ZipFile(io.BytesIO(data)) as z:
-                # Swiss national feed includes all modes; read only rail trips
-                # for this sample, streaming CSV rather than extracting the ZIP.
-                expanded_limit = 5_000_000_000 if name == "swiss" else 2_000_000_000
-                if sum(f.file_size for f in z.infolist())>expanded_limit:
-                    raise ValueError("expanded size limit exceeded")
+                check_archive(z,name)
                 candidates,stats=collect(z,day,pending,max_transfers,rail_only=(name == "swiss"))
             result["feeds"][name]={"source_url":source,"download_url":url,"final_url":final_url,
                 "sha256":hashlib.sha256(data).hexdigest(),"retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat(),
