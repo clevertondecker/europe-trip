@@ -58,3 +58,34 @@ class Data37CrossfeedReviewTest(unittest.TestCase):
             d,t=time.fromisoformat(dep),time.fromisoformat(arr)
             self.assertEqual(t.hour*60+t.minute-d.hour*60-d.minute,30)
         self.assertEqual(review["new_promotions"],0)
+
+    def test_dated_castle_composites_are_advisory_and_include_waits(self):
+        from datetime import time
+        a=json.loads((AUDITS/"data37_crossfeed_review_2026_11.json").read_text())
+        scope=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
+        pending={(r["base_id"],r["destination_id"]) for r in scope["pending"]}
+        review=a["castle_dated_followup"]
+        self.assertEqual(review["new_promotions"],0)
+        self.assertEqual(review["service_date"],"2026-12-05")
+        self.assertEqual({r["base_id"]:r["duration_min"] for r in review["rows"]},
+                         {"saverne":156,"offenburg":170})
+        def minutes(value):
+            t=time.fromisoformat(value)
+            return t.hour*60+t.minute
+        for row in review["rows"]:
+            self.assertIn((row["base_id"],row["destination_id"]),pending)
+            for flag in ("promoted","return_verified","valid_for_2027"):
+                self.assertFalse(row[flag])
+            legs=row["legs"]
+            self.assertEqual(legs[-1]["destination"],"Haut-Koenigsbourg Château")
+            self.assertEqual(legs[-1]["service_id"],"500")
+            waits=[minutes(b["departure_local"])-minutes(a["arrival_local"])
+                   for a,b in zip(legs,legs[1:])]
+            self.assertEqual(waits,row["transfer_wait_min"])
+            self.assertTrue(all(w>=20 for w in waits))
+            self.assertEqual(sum(minutes(l["arrival_local"])-minutes(l["departure_local"])
+                                 for l in legs)+sum(waits),row["duration_min"])
+            self.assertTrue(all(l["service_date"]==review["service_date"] for l in legs))
+            self.assertTrue(all(l["source_url"].startswith("https://") for l in legs))
+        offenburg=next(r for r in review["rows"] if r["base_id"]=="offenburg")
+        self.assertIn("not_verified",offenburg["legs"][1]["departure_status"])
