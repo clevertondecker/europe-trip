@@ -45,6 +45,20 @@ HUBS = {
 }
 SWISS_PROFILE = "https://opentransportdata.swiss/en/cookbook/timetable-cookbook/gtfs/"
 SNCF_PROFILE = "https://transport.data.gouv.fr/resources/83582"
+SWISS_2027 = (
+    "https://data.opentransportdata.swiss/dataset/10155d9d-5625-43a4-988c-88a69b3874ac/resource/022b4fd0-9f4a-47cb-aa88-af4d71f5ce94/download/gtfs_fp2027_20261129.zip",
+    "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+)
+
+
+def dated_feed_source(feed, day):
+    """Select reviewed timetable edition, not a prediction of operations."""
+    if feed == "swiss":
+        if dt.date(2026, 12, 13) <= day <= dt.date(2027, 12, 11):
+            return SWISS_2027
+        if not dt.date(2025, 12, 14) <= day <= dt.date(2026, 12, 12):
+            raise ValueError("no reviewed Swiss timetable edition for date")
+    return FEEDS[feed]
 
 
 def identifies_hub(feed, stop, hub):
@@ -329,11 +343,12 @@ def main():
     args = parser.parse_args()
     pending = scope()
     if args.action == "scan":
-        data, url = download_feed(args.feed)
+        source = dated_feed_source(args.feed, args.day)
+        data, url = download_feed(args.feed, source=source)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             check_archive(z, args.feed)
             result = scan_segments(z, args.feed, args.day, pending)
-        result.update(source_url=FEEDS[args.feed][1], download_url=url,
+        result.update(source_url=source[1], requested_download_url=source[0], download_url=url,
                       sha256=hashlib.sha256(data).hexdigest(),
                       retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
         print("DATA37 segments:", args.feed, len(result["segments"]))

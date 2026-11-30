@@ -183,3 +183,15 @@ class CrossfeedTest(unittest.TestCase):
         r["legs"][1]["reviewed_hub_path"]=["basel"]
         r["connections"][0]["wait_seconds"]=120*60
         self.assertEqual(quality_flags(r),[])
+
+
+    def test_swiss_timetable_edition_boundary(self):
+        from tools.data37_crossfeed_candidates import dated_feed_source, SWISS_2027
+        from tools.data37_gtfs_candidates import FEEDS
+        self.assertEqual(dated_feed_source("swiss", dt.date(2026,12,8)), FEEDS["swiss"])
+        self.assertEqual(dated_feed_source("swiss", dt.date(2026,12,12)), FEEDS["swiss"])
+        self.assertEqual(dated_feed_source("swiss", dt.date(2026,12,13)), SWISS_2027)
+        self.assertEqual(dated_feed_source("swiss", dt.date(2027,12,11)), SWISS_2027)
+        self.assertEqual(dated_feed_source("sncf", dt.date(2026,12,13)), FEEDS["sncf"])
+        with self.assertRaises(ValueError):
+            dated_feed_source("swiss",dt.date(2027,12,12))

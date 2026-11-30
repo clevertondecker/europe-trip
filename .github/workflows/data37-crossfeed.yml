@@ -1,13 +1,12 @@
 name: DATA37 cross-network rail candidates (advisory)
 on:
   push:
-    branches: [data37-batch-official-timetables]
+    branches: [data38a-b-evidence-reconciliation]
     paths:
       - 'tools/data37_crossfeed_candidates.py'
       - 'tools/data37_crossfeed_review.py'
       - 'tools/data37_gtfs_candidates.py'
       - 'tests/test_data37_crossfeed_candidates.py'
-      - 'docs/audits/data37_batch_research_2026_11.json'
       - '.github/workflows/data37-crossfeed.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         feed: [sncf, swiss]
+        day: ['2026-12-08', '2026-12-13']
+    env:
+      SAMPLE_DAY: ${{ matrix.day }}
+      FEED: ${{ matrix.feed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,16 +31,23 @@ jobs:
       - name: Test offline collectors
         run: python -m unittest discover -s tests -p 'test_data37*gtfs_candidates.py' && python -m unittest discover -s tests -p 'test_data37_crossfeed_candidates.py'
       - name: Export dated rail legs
-        run: python -m tools.data37_crossfeed_candidates --day 2026-12-05 --output data37-segments-${{ matrix.feed }}.json scan --feed ${{ matrix.feed }}
+        run: python -m tools.data37_crossfeed_candidates --day "$SAMPLE_DAY" --output "data37-segments-$FEED.json" scan --feed "$FEED"
       - uses: actions/upload-artifact@v4
         with:
-          name: data37-segments-${{ matrix.feed }}
+          name: data37-segments-${{ matrix.day }}-${{ matrix.feed }}
           path: data37-segments-${{ matrix.feed }}.json
           if-no-files-found: error
   join:
     needs: segments
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ['2026-12-08', '2026-12-13']
+    env:
+      SAMPLE_DAY: ${{ matrix.day }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,16 +55,16 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          pattern: data37-segments-*
+          pattern: data37-segments-${{ matrix.day }}-*
           path: collected
       - name: Join reviewed station identities
-        run: python -m tools.data37_crossfeed_candidates --day 2026-12-05 --output data37-crossfeed-candidates.json join --inputs collected
+        run: python -m tools.data37_crossfeed_candidates --day "$SAMPLE_DAY" --output data37-crossfeed-candidates.json join --inputs collected
       - name: Second-pass evidence integrity review
-        run: python -m tools.data37_crossfeed_review --day 2026-12-05 --inputs collected --report data37-crossfeed-candidates.json --output data37-crossfeed-review.json
+        run: python -m tools.data37_crossfeed_review --day "$SAMPLE_DAY" --inputs collected --report data37-crossfeed-candidates.json --output data37-crossfeed-review.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: data37-crossfeed-candidates
+          name: data37-crossfeed-candidates-${{ matrix.day }}
           path: |
             data37-crossfeed-candidates.json
             data37-crossfeed-review.json

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from tools.data37_crossfeed_candidates import (
     HUBS, MAX_WAIT, MIN_WAIT, NETWORKS, RAIL_TARGETS, scope,
-    commercial_number, endpoint_signature, quality_flags, join_segments,
+    commercial_number, endpoint_signature, quality_flags, join_segments, dated_feed_source,
 )
 from tools.data37_gtfs_candidates import FEEDS
 
@@ -40,7 +40,12 @@ def review(report, scans, pending, day):
     for name, s in by_feed.items():
         require(s["service_date"] == date, "feed date mismatch")
         require(re.fullmatch(r"[0-9a-f]{64}", s["sha256"]), "invalid feed hash")
-        require(s["source_url"] == FEEDS[name][1] and s["download_url"].startswith("https://"), "invalid feed provenance")
+        expected_url, expected_source = dated_feed_source(name, day)
+        require(s["source_url"] == expected_source and s["download_url"].startswith("https://"), "invalid feed provenance")
+        if "requested_download_url" in s:
+            require(s["requested_download_url"] == expected_url, "wrong timetable edition")
+        elif day >= dt.date(2026, 12, 13) and name == "swiss":
+            raise ValueError("missing timetable edition provenance")
         stamp = dt.datetime.fromisoformat(s["retrieved_at"])
         require(stamp.utcoffset() is not None, "missing retrieval timezone")
         require(meta[name] == {k: v for k, v in s.items() if k != "segments"}, "feed metadata mismatch")
