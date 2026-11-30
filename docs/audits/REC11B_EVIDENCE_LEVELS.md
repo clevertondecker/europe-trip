@@ -1,30 +1,43 @@
-# REC11B — contrato de qualidade (shadow)
+# REC11B/C — qualidade documental e elegibilidade (shadow)
 
-REC11A #308 confirmou 249 documentados, 238 utilizáveis em 374 pares. REC11B não altera esse contrato. Com REC11C no mesmo PR, o classificador é consumido pelo motor depois da qualificação REC10 como metadados aditivos, sem consumo pela UI ou mudanças nos critérios de recomendação; reutiliza o seletor extraído do REC11A e os validadores REC06.
+REC11A #308 confirmou 249 documentados, 238 utilizáveis em 374 pares. REC11B/C não altera essa seleção, a classificação REC10 ou a aritmética REC02/REC07. evaluate_matrix expõe evidence_quality após qualify_candidates, sem consumo pela UI. ARCH15E permanece intacto.
 
-| Nível | Contrato inicial |
+## Dimensões independentes
+
+- Procedência: tipo oficial/secundário/histórico/indeterminado/local; nunca inferida pelo domínio.
+- Integridade: serviço direto verificado entre endpoints declarados, opção publicada integral, resumo publicado/histórico, parcial ou não demonstrada.
+- Corroboração: relação de fonte independente, feed compartilhado, ausência, pendência ou fora do contrato REC06; preserva tipo de concordância.
+- Temporalidade: serviço datado, referência datada, histórica, sem data demonstrada ou não aplicável.
+
+| Nível | Contrato |
 |---|---|
-| A | Serviço direto oficial datado, integral entre endpoints declarados, com serviço exato e corroboração independente validada. |
-| B | Mesmo serviço oficial exato, com corroboração de feed compartilhado; sem afirmar independência. |
-| C | Referência já selecionada, com URL e duração válidas: mínimo publicado, histórico ou opção integral secundária; não significa jornada datada completa. |
-| D | Sem referência selecionada ou insuficiente para o contrato; não é veto novo de REC10. |
+| A | Serviço oficial datado integral entre endpoints declarados e corroboração independente do serviço exato validada. |
+| B | Serviço oficial datado integral entre endpoints declarados, sem exigir segunda fonte. Feed compartilhado não equivale a independência. |
+| C | Referência selecionada com limitações: mínimo publicado, histórico, resumo ou opção integral publicada que não demonstra o contrato A/B. |
+| D | Sem referência selecionada ou insuficiente para o contrato; não altera elegibilidade legada. |
 | local | Mesmo município, sem tempo ferroviário artificial. |
 
-A/B são conservadores nesta primeira versão: apenas o contrato de serviço direto exato já validado por REC06, não mínimos de operador, serviços com datas ausentes, ou um mínimo numericamente igual a uma amostra. Distinguir relação de feed e tipo de concordância de completude. Escopo A/B limitado aos endpoints declarados; não pressupõe chegada a uma atração, frequência, tarifa, retorno nem funcionamento em 2027. Mesmo feed não é fonte independente. C não equivale a evidência incorreta; preserva referências legítimas com suas limitações. Não inferir oficialidade por domínio. Anexo não selecionado não modifica o nível. Nenhuma classificação de cidade ou limite foi alterado.
+O adaptador inicial admite os contratos REC06 de serviço ferroviário direto exato e ônibus oficial direto datado. Exige identidade explícita do serviço, endpoints distintos, data da amostra, duração de serviço (não mínimo), horários coerentes e zero trocas. Não deduz identidade ou data a partir de notas, URL, fonte secundária ou coincidência de minutos. O contrato ferroviário legado conserva sua exigência de reconciliação e corroboração; o novo nível B não depende disso para um ônibus oficial que satisfaça os requisitos. Os registros de ônibus atuais não têm data explícita de serviço e permanecem C. Mínimos oficiais também permanecem C; não são promovidos só pela autoridade da fonte. Nenhum dado novo é inserido.
 
-A expansão de B para amostras oficiais integrais com múltiplas pernas requer contrato próprio (identidades, data e calendário, acesso público, continuidade, margens, regras de direção, conflitos materiais). Os três pilotos do DATA39B permanecem fora da cobertura; REC11D deve formalizar e validar esses critérios antes de qualquer promoção. Não usar reconciliação ferroviária direta para esse fim.
+A expansão para múltiplas pernas pertence ao REC11D (identidades, calendário, acesso público, continuidade, margens, regras direcionais e conflitos materiais). Três pilotos DATA39B ainda não são promovidos. A/B não confirmam acesso à atração, retorno, tarifa, frequência ou funcionamento em 2027.
 
-Reprodução: `PYTHONPATH=tests:. python -m unittest test_rec11b_evidence_levels -v`. Emite REC11B_PAIR / REC11B_INVENTORY para histórico e live; reconcilia todas as linhas com REC10, mede níveis e relações de confirmação cruzada e verifica ausência de mutação. Esperado histórico A=0, B=5, C=229, D=136, local=4; hipótese de classificação a ser confirmada em CI. Mudanças futuras em live são medidas, não forçadas a repetir o histórico. A elegibilidade por finalidade está formalizada abaixo; ainda não governa o ranking ou a cobertura oficial.
+REC11A e REC11B compartilham diagnostic_flags. D preserva a partição canônica REC10 em disputed, inconclusive, partial, unknown, o status da projeção e os sinais documentais; flags de anexos são diagnósticas e não vetam a fonte selecionada. Histórico esperado: 113 unknown, 11 disputed, 10 inconclusive e 2 partial.
 
+## REC11C — finalidades distintas
 
-## REC11C — elegibilidade por finalidade
-
-O resultado de evaluate_matrix recebe evidence_quality por candidata, depois de qualify_candidates, sem alterar a seleção REC10, a cobertura histórica, a ordenação ou a aritmética REC02/REC07. O módulo passa a ter consumidor real no grafo de produção (ARCH15E permanece intacto). O classificador não altera células; o campo inclui nível, origem selecionada, limitações, finalidades e cobertura por finalidade com IDs e denominador explícito.
-
-| Finalidade | Admissão inicial |
+| Campo | Admissão |
 |---|---|
-| Planejamento indicativo | A/B/C e local; C permanece referência limitada, local exige validação de acesso. |
-| Comparação ferroviária estrita | A/B somente como insumo de duração de serviço datado exato, nunca como mínimo publicado. Não confirma comparabilidade entre bases; datas, métricas e endpoints equivalentes ainda precisam ser estabelecidos pelo consumidor. |
-| Confirmação operacional | Nenhum par: data efetiva, retorno e operação da viagem não confirmados. |
+| indicative_planning | A/B/C e local, com limitações. |
+| rail_service_sample | A/B somente para amostra ferroviária datada de duração do serviço; não mínimo publicado. |
+| strict_rail_comparison | Não autorizada por uma evidência isolada. Exige equivalência entre métricas, datas e endpoints das amostras a comparar, fora do escopo desta etapa. |
+| operational_confirmation | Nenhum par: data efetiva, ida/retorno e operação da viagem ainda não confirmados. |
 
-Não há novo cálculo de ranking, média ou equivalência entre bases. Não há substituição da métrica ferroviária atual por amostras de serviço, que não são mínimos. Não há soma de trechos nem promoção de dados. D e local não entram como tempos ferroviários. Os 5 insumos estritos esperados são amostras exatas, não cinco comparações prontas. A matriz histórica deve reproduzir 238/374 indicativos, 5/374 insumos estritos e 0/374 operacionalmente confirmados. O teste REC11C_PURPOSE_COVERAGE verifica esses totais e a integração real sem mutação. A implementação de múltiplas pernas continua reservada ao REC11D.
+Nenhum cálculo de ranking, média, comparação ou cobertura oficial novo. Cobertura por finalidade explicita IDs e denominador, incluindo locais e ausências. C não significa incorreta; D não implica novo veto REC10.
+
+## Validação
+
+Reproduzir: `PYTHONPATH=tests:. python -m unittest test_rec11a_qualification_audit test_rec11b_evidence_levels -v`.
+
+REC11B_PAIR e REC11B_INVENTORY mostram níveis, dimensões, corroboração, escopo e bloqueios no histórico e live. REC11C_PURPOSE_COVERAGE distingue insumo de autorização de comparação. A expectativa histórica continua A=0, B=5, C=229, D=136, local=4; indicativo=238, amostra ferroviária=5, comparação estrita autorizada=0, operacional=0. São expectativas até confirmação de CI, não ganho de dados.
+
+REC11C_PARITY compara toda a saída legada com a extensão REC11 desativada por mock, em cesta histórica, cesta de três destinos e Paris isolada, com e sem Paris imperdível; remove somente evidence_quality antes da igualdade e registra tempos observados sem limite de tempo frágil. Não é execução do binário anterior; o diff do motor contém apenas a integração aditiva. Testes sintéticos verificam nível B sem corroboração para ônibus oficial datado e rejeitam data, identidade, duração ou transferências insuficientes, sem inserção nos datasets.
