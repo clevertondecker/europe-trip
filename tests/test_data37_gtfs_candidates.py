@@ -29,3 +29,36 @@ class Data37Test(unittest.TestCase):
     def test_removed_service_not_used(self):
         rows,_=collect(feed("service_id,date,exception_type\ns,20261205,2\n"),dt.date(2026,12,5),{("annecy","colmar")})
         self.assertEqual(rows,[])
+
+    def test_two_transfers_and_explicit_forbidden_connection(self):
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["stops.txt"]+="y,Second Transfer\n"
+        data["trips.txt"]+="r,s,t4\n"
+        data["stop_times.txt"]=data["stop_times.txt"].replace(
+            "t2,10:00:00,10:00:00,b,2,0,0","t2,10:00:00,10:00:00,y,2,0,0")
+        data["stop_times.txt"]+="t4,10:25:00,10:25:00,y,1,0,0\nt4,11:00:00,11:00:00,b,2,0,0\n"
+        def make():
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                for k,v in data.items():
+                    z.writestr(k,v)
+            return zipfile.ZipFile(buf)
+        scope={("annecy","colmar")}
+        with make() as z:
+            rows,_=collect(z,dt.date(2026,12,5),scope,max_transfers=1)
+        self.assertEqual(rows,[])
+        with make() as z:
+            rows,_=collect(z,dt.date(2026,12,5),scope,max_transfers=2)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["duration_seconds"],10800)
+        self.assertEqual(rows[0]["transfers"],2)
+        data["transfers.txt"]="from_stop_id,to_stop_id,transfer_type,min_transfer_time\ny,y,3,\n"
+        with make() as z:
+            rows,_=collect(z,dt.date(2026,12,5),scope,max_transfers=2)
+        self.assertEqual(rows,[])
+        data["transfers.txt"]="from_stop_id,to_stop_id,transfer_type,min_transfer_time\ny,y,2,1800\n"
+        with make() as z:
+            rows,_=collect(z,dt.date(2026,12,5),scope,max_transfers=2)
+        self.assertEqual(rows,[])

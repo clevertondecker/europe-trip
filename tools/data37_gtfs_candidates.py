@@ -1,5 +1,5 @@
 """DATA37: offline GTFS candidate scan. Never writes application data or promotes evidence.
-A sampled direct service or same-stop transfer (20 minute conservative assumption),
+A sampled direct service or up to two same-stop transfers (20 minute hypothetical allowance),
 not a verified connection, a minimum across all modes, a return or a 2027 schedule.
 """
 import argparse
@@ -19,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/audits/data37_batch_research_2026_11.json"
 FEEDS = {
+    "swiss": ("https://data.opentransportdata.swiss/dataset/3d2c18f9-9ef1-463f-a249-5c67604efd74/resource/f45a5a2c-2f09-4bdb-adf0-28a1370e2b49/download/gtfs_fp2026_20261128.zip", "https://data.opentransportdata.swiss/en/dataset/timetable-2026-gtfs2020"),
+    "fluo": ("https://transport.data.gouv.fr/resources/83635/download", "https://transport.data.gouv.fr/resources/83635?issue_type=NullDuration"),
+    "germany_long": ("https://download.gtfs.de/germany/fv_free/latest.zip", "https://www.gtfs.de/en/feeds/de_fv/"),
+    "germany_regional": ("https://download.gtfs.de/germany/rv_free/latest.zip", "https://www.gtfs.de/en/feeds/de_rv/"),
     "sncf": ("https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip", "https://transport.data.gouv.fr/datasets/horaires-sncf"),
     "luxembourg": ("https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261126-054921/gtfs-20261125-20261231.zip", "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/"),
     "flix": ("https://gtfs.gis.flix.tech/gtfs_generic_eu.zip", "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"),
@@ -83,7 +87,9 @@ def active_services(z, day):
 def allowed(row, field):
     return row.get(field,"") in ("","0")
 
-def collect(z, day, pending):
+def collect(z, day, pending, max_transfers=2):
+    if max_transfers not in (0, 1, 2):
+        raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
     # Exact label -> one or more distinct published stops; preserve every ID.
     lookup = defaultdict(set)
@@ -110,6 +116,30 @@ def collect(z, day, pending):
                 continue
             if a <= b:
                 times[r["trip_id"]].append((seq,a,b,r))
+    # Drop invalid whole trips once, before both routing passes.
+    for t, values in list(times.items()):
+        values.sort(key=lambda x:x[0])
+        if len({x[0] for x in values}) != len(values) or any(
+                y[1] < x[2] for x,y in zip(values,values[1:])):
+            del times[t]
+    # GTFS stop-level rules are respected. Trip/route-specific rules are
+    # conservatively folded into the stop-pair maximum/forbidden flag.
+    rules = {}
+    for row in rows(z,"transfers.txt"):
+        a,b = row.get("from_stop_id"),row.get("to_stop_id")
+        if not a or not b or a != b:
+            continue
+        previous = rules.get(a,1200)
+        if row.get("transfer_type") == "3":
+            rules[a] = None
+        elif previous is not None:
+            try:
+                required = int(row.get("min_transfer_time") or 0)
+            except ValueError:
+                required = 1200
+            rules[a] = max(previous,required)
+    def wait(sid):
+        return rules.get(sid,1200)
     def leg(t, start, end):
         _,_,dep,x = start
         _,arr,_,y = end
@@ -120,7 +150,7 @@ def collect(z, day, pending):
                 "departure_seconds":dep,"arrival_seconds":arr}
     best = {}
     def offer(b,d,legs):
-        if (b,d) not in pending:
+        if (b,d) not in pending or len(legs)-1 > max_transfers or len({l["trip_id"] for l in legs}) != len(legs):
             return
         duration = legs[-1]["arrival_seconds"]-legs[0]["departure_seconds"]
         if not 0 < duration <= 86400:
@@ -135,11 +165,6 @@ def collect(z, day, pending):
     incoming=defaultdict(list)
     outgoing=defaultdict(list)
     for t, values in times.items():
-        values.sort(key=lambda x:x[0])
-        # Ignore malformed sequences rather than infer missing ordering.
-        if len({x[0] for x in values}) != len(values) or any(
-                y[1] < x[2] for x,y in zip(values,values[1:])):
-            continue
         for i,start in enumerate(values):
             sid=start[3]["stop_id"]
             bs=matches[sid]&bases
@@ -166,33 +191,81 @@ def collect(z, day, pending):
                     outgoing[sid,d].append(l)
     # Same exact stop ID only. No walking between similarly named stations,
     # no cross-feed stitching. A 20-minute allowance is a hypothesis.
-    indexed={}
-    for k,legs in outgoing.items():
-        legs.sort(key=lambda x:x["departure_seconds"])
-        deps=[l["departure_seconds"] for l in legs]
-        suffix=[None]*len(legs)
-        for i in range(len(legs)-1,-1,-1):
-            suffix[i]=min(legs[i],suffix[i+1],key=lambda l:l["arrival_seconds"]) if i+1<len(legs) else legs[i]
-        indexed[k]=(deps,suffix)
-    for sid, entries in incoming.items():
-        for b,first in entries:
-            for d in targets:
-                if (b,d) not in pending or (sid,d) not in indexed:
+    def make_index(options):
+        indexed={}
+        for k, itineraries in options.items():
+            itineraries.sort(key=lambda ls:ls[0]["departure_seconds"])
+            deps=[ls[0]["departure_seconds"] for ls in itineraries]
+            suffix=[None]*len(itineraries)
+            for i in range(len(itineraries)-1,-1,-1):
+                ls=itineraries[i]
+                suffix[i]=min(ls,suffix[i+1],key=lambda x:x[-1]["arrival_seconds"]) if i+1<len(itineraries) else ls
+            indexed[k]=(deps,suffix)
+        return indexed
+
+    def continuation(index,sid,d,arrival):
+        minimum=wait(sid)
+        if minimum is None or (sid,d) not in index:
+            return None
+        deps,suffix=index[sid,d]
+        i=bisect.bisect_left(deps,arrival+minimum)
+        return suffix[i] if i<len(deps) else None
+
+    if max_transfers:
+        indexed=make_index({k:[[l] for l in legs] for k,legs in outgoing.items()})
+        for sid, entries in incoming.items():
+            for b,first in entries:
+                for d in targets:
+                    if (b,d) not in pending:
+                        continue
+                    rest=continuation(indexed,sid,d,first["arrival_seconds"])
+                    if rest:
+                        offer(b,d,[first,*rest])
+    if max_transfers == 2:
+        # Extend only from a stop reached by a base leg to a stop with a
+        # continuation to a target. Keep one earliest arrival for each
+        # sampled middle departure. This is an advisory bounded search,
+        # not an exhaustive or guaranteed optimal trip planner.
+        middle=defaultdict(list)
+        target_at_stop=defaultdict(set)
+        for sid,d in indexed:
+            target_at_stop[sid].add(d)
+        for t, values in times.items():
+            for i,start in enumerate(values):
+                sid=start[3]["stop_id"]
+                if sid not in incoming or wait(sid) is None or not allowed(start[3],"pickup_type"):
                     continue
-                deps,suffix=indexed[sid,d]
-                i=bisect.bisect_left(deps,first["arrival_seconds"]+1200)
-                if i<len(deps):
-                    second=suffix[i]
-                    if second["trip_id"] != first["trip_id"]:
-                        offer(b,d,[first,second])
+                chosen={}
+                for end in values[i+1:]:
+                    eid=end[3]["stop_id"]
+                    if not allowed(end[3],"drop_off_type") or end[1] <= start[2]:
+                        continue
+                    for d in target_at_stop.get(eid,()):
+                        rest=continuation(indexed,eid,d,end[1])
+                        if not rest or rest[0]["trip_id"] == t:
+                            continue
+                        candidate=[leg(t,start,end),*rest]
+                        if d not in chosen or candidate[-1]["arrival_seconds"] < chosen[d][-1]["arrival_seconds"]:
+                            chosen[d]=candidate
+                for d,ls in chosen.items():
+                    middle[sid,d].append(ls)
+        middle_index=make_index(middle)
+        for sid, entries in incoming.items():
+            for b,first in entries:
+                for d in targets:
+                    if (b,d) not in pending:
+                        continue
+                    rest=continuation(middle_index,sid,d,first["arrival_seconds"])
+                    if rest:
+                        offer(b,d,[first,*rest])
     return sorted(best.values(),key=lambda x:(x["base_id"],x["destination_id"])), {
         "active_trips":len(trips),"matched_stop_counts":{k:sum(k in v for v in matches.values()) for k in sorted(bases|targets)}
     }
 
-def run(output,day,feed_names):
+def run(output,day,feed_names,max_transfers=2):
     manifest=json.loads(MANIFEST.read_text())
     pending={(r["base_id"],r["destination_id"]) for r in manifest["pending"]}
-    result={"schema_version":1,"scope_size":len(pending),"service_date":day.isoformat(),"feeds":{},"candidate_pairs":0,"promotion_count":0}
+    result={"schema_version":1,"scope_size":len(pending),"service_date":day.isoformat(),"max_transfers":max_transfers,"feeds":{},"candidate_pairs":0,"promotion_count":0}
     for name in feed_names:
         url,source=FEEDS[name]
         try:
@@ -205,7 +278,7 @@ def run(output,day,feed_names):
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 if sum(f.file_size for f in z.infolist())>2_000_000_000:
                     raise ValueError("expanded size limit exceeded")
-                candidates,stats=collect(z,day,pending)
+                candidates,stats=collect(z,day,pending,max_transfers)
             result["feeds"][name]={"source_url":source,"download_url":url,"final_url":final_url,
                 "sha256":hashlib.sha256(data).hexdigest(),"retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat(),
                 "candidates":candidates,**stats}
@@ -223,5 +296,6 @@ if __name__=="__main__":
     parser.add_argument("--day",type=dt.date.fromisoformat,required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--feeds",nargs="+",choices=FEEDS,default=list(FEEDS))
+    parser.add_argument("--max-transfers",type=int,choices=(0,1,2),default=2)
     args=parser.parse_args()
-    run(args.output,args.day,args.feeds)
+    run(args.output,args.day,args.feeds,args.max_transfers)

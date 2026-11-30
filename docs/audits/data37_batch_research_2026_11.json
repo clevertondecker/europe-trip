@@ -693,5 +693,552 @@
     }
   ],
   "promotion_count": 0,
-  "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027."
+  "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027.",
+  "first_scan": {
+    "run_id": 46425732192,
+    "artifact_id": 15381875522,
+    "artifact_zip_sha256": "537f8e6b04eb198dffa472e310348fc1ad86cc2feeb24c626c1cc8e84567d233",
+    "service_date": "2026-12-05",
+    "feed_hashes": {
+      "sncf": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+      "luxembourg": "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "flix": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de"
+    },
+    "unique_pairs": 28,
+    "options": [
+      {
+        "feed": "sncf",
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "duration_min": 315,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "angers",
+        "destination_id": "freiburg",
+        "duration_min": 698,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "angers",
+        "destination_id": "strasbourg",
+        "duration_min": 264,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "same_service_pattern_other_date",
+          "sources": [
+            "https://www.sncf-connect.com/train/horaires/angers/strasbourg",
+            "https://trainconnect.co/routes/angers-to-strasbourg/"
+          ],
+          "notes": "08:48–13:12 TGV 5482 em 26/11 e 08/12. Operador também publica 250 min via troca de estação em Paris; 264 é serviço direto, não mínimo irrestrito."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "duration_min": 391,
+        "transfers": 1,
+        "via": "Lyon Part Dieu",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "duration_min": 273,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "same_duration_other_date_transfer_differs",
+          "sources": [
+            "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
+            "https://www.thetrainline.com/train-times/le-mans-to-colmar"
+          ],
+          "notes": "16/11 SNCF 09:30–14:03, 273 min, conexão 13:16–13:38; GTFS 05/12 13:12–13:37. Não é mesma amostra completa."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "le_mans",
+        "destination_id": "freiburg",
+        "duration_min": 656,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "luxembourg_city",
+        "destination_id": "freiburg",
+        "duration_min": 376,
+        "transfers": 1,
+        "via": "Paris Est",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "mulhouse",
+        "destination_id": "basel",
+        "duration_min": 20,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "same_service_pattern_other_date",
+          "sources": [
+            "https://www.sncf-connect.com/train/horaires/mulhouse/bale",
+            "https://trainconnect.co/routes/mulhouse-to-basel/"
+          ],
+          "notes": "10:06–10:26 TGV Lyria 9203 e 20 min em tabelas distintas; TER de 22 min é serviço diferente. Não substituir legado automaticamente."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "mulhouse",
+        "destination_id": "strasbourg",
+        "duration_min": 49,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "same_service_pattern_other_date",
+          "sources": [
+            "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+            "https://trainconnect.co/routes/mulhouse-to-strasbourg/"
+          ],
+          "notes": "12:54–13:43, TGV 12183/9583, 49 min. Outros dias, mesmo feed. Conflito legado não resolvido."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "offenburg",
+        "destination_id": "strasbourg",
+        "duration_min": 21,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "exact_service_corroborated",
+          "sources": [
+            "https://pickthetrain.com/trains/offenburg-to-strasbourg/"
+          ],
+          "notes": "05/12 TGV 9532 07:50–08:11, 21 min, sem troca. Mesmo horário e data; não é confirmação independente de operação. Conflito legado exige decisão explícita de precedência."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "duration_min": 250,
+        "transfers": 1,
+        "via": "Châlons-en-Champagne",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "reims",
+        "destination_id": "freiburg",
+        "duration_min": 251,
+        "transfers": 1,
+        "via": "Paris Est",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "rennes",
+        "destination_id": "colmar",
+        "duration_min": 721,
+        "transfers": 1,
+        "via": "Lyon Part Dieu",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "strasbourg",
+        "destination_id": "colmar",
+        "duration_min": 25,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "exact_service_corroborated",
+          "sources": [
+            "https://maxradar.clementdesouche.fr/departs/strasbourg/colmar/2026-12-05/",
+            "https://lagendaduvoyage.fr/marches-de-noel/colmar/strasbourg-train/"
+          ],
+          "notes": "05/12 TGV 2371 12:41–13:06, 25 min; MaxRadar reproduz o serviço e L'Agenda du Voyage cita mínimo direto da SNCF. Mesmo feed, não independência. Conflito legado ainda não substituído."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "sncf",
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "duration_min": 352,
+        "transfers": 1,
+        "via": "Paris Est",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "duration_min": 395,
+        "transfers": 1,
+        "via": "Lyon Gerland",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "annecy",
+        "destination_id": "freiburg",
+        "duration_min": 370,
+        "transfers": 1,
+        "via": "Geneva central bus station",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "annecy",
+        "destination_id": "strasbourg",
+        "duration_min": 460,
+        "transfers": 1,
+        "via": "Basel SBB Meret Oppenheim-Street",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "esch",
+        "destination_id": "belfort",
+        "duration_min": 1300,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "esch",
+        "destination_id": "colmar",
+        "duration_min": 1390,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "esch",
+        "destination_id": "freiburg",
+        "duration_min": 1270,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "karlsruhe",
+        "destination_id": "belfort",
+        "duration_min": 245,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "le_mans",
+        "destination_id": "belfort",
+        "duration_min": 600,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "duration_min": 690,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "le_mans",
+        "destination_id": "freiburg",
+        "duration_min": 630,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "liege",
+        "destination_id": "belfort",
+        "duration_min": 730,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "liege",
+        "destination_id": "freiburg",
+        "duration_min": 565,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "luxembourg_city",
+        "destination_id": "belfort",
+        "duration_min": 530,
+        "transfers": 1,
+        "via": "Strasbourg",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "luxembourg_city",
+        "destination_id": "freiburg",
+        "duration_min": 315,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "same_duration_not_exact_service_corroborated",
+          "sources": [
+            "https://www.flixbus.com/bus-routes/bus-luxembourg-freiburg",
+            "https://www.omio.co.uk/coaches/luxembourg/freiburg-im-breisgau-dkabl",
+            "https://www.routavio.com/how-to-get/luxembourg/freiburg/bus"
+          ],
+          "notes": "FlixBus anuncia 315 min; GTFS 05/12 09:55–15:10 direto; Omio aberto em captura de outubro 10:55–16:10, mesmos centros; Routavio duração 315 sem paradas específicas e observação anterior. Não confirmar segundo horário contemporâneo."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "namur",
+        "destination_id": "belfort",
+        "duration_min": 820,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "namur",
+        "destination_id": "freiburg",
+        "duration_min": 1250,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "strasbourg",
+        "destination_id": "colmar",
+        "duration_min": 60,
+        "transfers": 0,
+        "via": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "second_source_pending",
+          "sources": [],
+          "notes": "Sem segunda fonte consultada para esta opção."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "thionville",
+        "destination_id": "belfort",
+        "duration_min": 815,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      },
+      {
+        "feed": "flix",
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "duration_min": 785,
+        "transfers": 1,
+        "via": "Paris Bercy Seine",
+        "source_url": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+        "review": {
+          "status": "connection_not_externally_verified",
+          "sources": [],
+          "notes": "Margem hipotética; conferir conexão integral, não somar mínimos."
+        },
+        "promoted": false
+      }
+    ],
+    "externally_reviewed_options": 7,
+    "exact_service_corroborated": 2
+  }
 }
