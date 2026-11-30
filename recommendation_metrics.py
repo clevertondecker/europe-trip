@@ -7,6 +7,11 @@ TIMED = frozenset(("historical", "reference_only"))
 CATEGORIES = TIMED | {"local", "no_time"}
 
 
+def comparison_time_eligible(cell):
+    """Presence is documentary; explicit DATA36 crosscheck gaps cannot enter arithmetic."""
+    return cell.get("category") in TIMED and cell.get("status") != "crosscheck_pending"
+
+
 def weighted_coverage(selected, weights=DEFAULT_WEIGHTS):
     """Measure presence of a timed reference, not evidence quality or feasibility.
 

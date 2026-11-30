@@ -4,6 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 from datetime import date, time
 import json
+import re
+import unicodedata
 from evidence_validation import is_https_url, parse_iso_date
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
@@ -36,6 +38,115 @@ def _validate_quality_review(row):
     elif (row["mode"] != "noncomparable" or row["duration_min"] != original["duration_min"]
           or rechecked["duration_min"] is not None or rechecked["average_min"] is not None):
         raise ValueError("REC06 inconclusive review cannot be used as journey duration")
+
+
+def _endpoint_key(value):
+    """Normalize spelling only; never collapse distinct stations to a city."""
+    return " ".join(value.casefold().split())
+
+
+def _city_key(value):
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", value.casefold())
+                  .encode("ascii", "ignore").decode("ascii"))
+
+
+def _equivalent_crosscheck_endpoints(row, selected, other):
+    if selected["endpoint_status"] != "named_endpoints":
+        return False
+    if other["endpoint_status"] == "named_endpoints":
+        return all(_endpoint_key(selected[k]) == _endpoint_key(other[k])
+                   for k in ("origin_station", "destination_station"))
+    # A direct bus with city-level endpoints supports city-to-city duration,
+    # not equivalence of arbitrary stops or an exclusively rail journey.
+    return (row["mode"] == "multimodal" and other["endpoint_status"] == "city_pair"
+            and other["transfers"] == 0
+            and all(_city_key(other[k]) == _city_key(row[ident])
+                    and _endpoint_key(selected[k]).startswith(_endpoint_key(other[k]) + " ")
+                    for k, ident in (("origin_station", "base_id"),
+                                     ("destination_station", "destination_id"))))
+
+
+def _agreement_kind(selected, other):
+    minima = {"published_day_minimum", "published_route_minimum"}
+    if selected["duration_kind"] in minima and other["duration_kind"] in minima:
+        return "published_minima"
+    if other["duration_kind"] == "dated_service" and other["service_date"] and (
+            other["departure_local"] and other["arrival_local"]):
+        return "service_duration_only"
+    return None
+
+
+def _validate_source_crosscheck(row):
+    """Validate explicit source observations; do not infer concordance from URLs."""
+    review = row.get("source_crosscheck")
+    if review is None:
+        return
+    if not isinstance(review, dict) or review.get("status") not in ("pending", "corroborated"):
+        raise ValueError("Invalid REC06 source crosscheck")
+    parse_iso_date(review["checked_at"])
+    observations = review["observations"]
+    if not isinstance(observations, list) or not observations:
+        raise ValueError("Missing REC06 source observations")
+    for item in observations:
+        if (not is_https_url(item.get("source_url"))
+                or not all(isinstance(item.get(k), str) and item[k].strip()
+                           for k in ("provider", "origin_station", "destination_station",
+                                     "endpoint_status", "duration_kind", "capture_origin", "feed_relation"))
+                or item["mode"] not in ("rail", "multimodal")
+                or item["duration_kind"] not in ("published_day_minimum", "published_route_minimum",
+                                                 "dated_service", "published_option_duration")
+                or item["capture_origin"] not in ("current_page", "historical_cache")
+                or item["feed_relation"] not in ("unknown", "operator", "same_operator_feed", "independent")
+                or type(item["duration_min"]) is not int or not 1 <= item["duration_min"] <= 1440):
+            raise ValueError("Invalid REC06 source observation")
+        parse_iso_date(item["checked_at"])
+        if item["service_date"] is not None:
+            parse_iso_date(item["service_date"])
+        if item["average_min"] is not None and (type(item["average_min"]) is not int
+                or item["average_min"] < item["duration_min"]):
+            raise ValueError("Invalid REC06 source average")
+        if item["departure_local"] is not None or item["arrival_local"] is not None:
+            if not item["service_date"] or not item["departure_local"] or not item["arrival_local"]:
+                raise ValueError("Incomplete dated REC06 source sample")
+            start, end = (time.fromisoformat(item[k]) for k in ("departure_local", "arrival_local"))
+            elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
+            if (elapsed != item["duration_min"] or type(item["transfers"]) is not int
+                    or item["transfers"] < 0):
+                raise ValueError("Invalid REC06 crosscheck sample")
+    selected = observations[0]
+    if any(selected[k] != row[k] for k in ("source_url", "mode", "duration_min",
+                                          "origin_station", "destination_station",
+                                          "average_min", "service_date")):
+        raise ValueError("REC06 crosscheck selected observation mismatch")
+    if selected["capture_origin"] != "current_page":
+        if review["status"] == "corroborated":
+            raise ValueError("Cached observation cannot qualify REC06 crosscheck")
+    matching = [x for x in observations[1:]
+                if x["provider"] != selected["provider"]
+                and x["source_url"] != selected["source_url"]
+                and x["mode"] == selected["mode"]
+                and x["duration_min"] == selected["duration_min"]
+                and x["capture_origin"] == "current_page"
+                and _equivalent_crosscheck_endpoints(row, selected, x)
+                and _agreement_kind(selected, x) == review.get("agreement_kind")
+                and _agreement_kind(selected, x) is not None]
+    if review["status"] == "corroborated" and (not matching
+            or review["concordance"] not in ("same_duration_shared_operator_feed",
+                                             "same_duration_independent_source")):
+        raise ValueError("REC06 crosscheck not corroborated")
+    if review["status"] == "corroborated":
+        if review["concordance"] == "same_duration_independent_source" and not any(
+                x["feed_relation"] == "independent" for x in matching):
+            raise ValueError("REC06 independent source not demonstrated")
+        if review["concordance"] == "same_duration_shared_operator_feed" and (
+                selected["feed_relation"] != "operator" or not any(
+                    x["feed_relation"] == "same_operator_feed" for x in matching)):
+            raise ValueError("REC06 shared operator feed not demonstrated")
+
+
+def source_crosscheck_pending(row):
+    review = row.get("source_crosscheck")
+    return review is not None and review.get("status") != "corroborated"
 
 
 def validate_research(data):
@@ -103,6 +214,7 @@ def validate_research(data):
                                       else ("current_table",))):
                 raise ValueError("Invalid REC06 dated capture provenance")
         _validate_quality_review(row)
+        _validate_source_crosscheck(row)
         pairs[key] = deepcopy(row)
     seen = set()
     for row in data["housing"]:
@@ -157,10 +269,16 @@ def complete_nonrail_reference(cell):
         return False
     extra = cell.get("rec06_reference") or {}
     village = (cell.get("village_connection") or {}).get("full_journey_review") or {}
-    return extra.get("mode") == "multimodal" or village.get("accepted_for_display") is True
+    return ((extra.get("mode") == "multimodal" and not source_crosscheck_pending(extra))
+            or village.get("accepted_for_display") is True)
 
 
 def rec06_duration_label(row):
+    if source_crosscheck_pending(row):
+        return "mínimo publicado · confirmação cruzada pendente"
+    review = row.get("source_crosscheck") or {}
+    if review.get("agreement_kind") == "service_duration_only":
+        return "mínimo publicado · duração corroborada em serviço, não o mínimo"
     weekday = row.get("weekday_sample") in ("monday","tuesday","wednesday","thursday","friday")
     if row.get("capture_origin") == "cache":
         return ("captura histórica em cache · sem reprodução ao vivo"

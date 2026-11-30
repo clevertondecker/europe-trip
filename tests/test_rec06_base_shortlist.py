@@ -282,7 +282,11 @@ class Rec06Tests(unittest.TestCase):
         audit_dir = Path(__file__).resolve().parents[1] / "docs" / "audits"
         baseline = json.loads((audit_dir / "data35_baseline_2026_11.json").read_text())
         review = json.loads((audit_dir / "data35_source_review_2026_11.json").read_text())
-        return baseline, review, load_rec06()
+        # Immutable input snapshot from the confirmed DATA35 measurement.
+        # Later research rounds must not alter this experiment.
+        from rec06_base_research_model import validate_research
+        snapshot = json.loads((audit_dir / "data35_rec06_snapshot_2026_11.json").read_text())
+        return baseline, review, validate_research(snapshot)
 
     def test_data35_source_review_integrity(self):
         from datetime import date

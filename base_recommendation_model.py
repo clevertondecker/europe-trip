@@ -7,7 +7,8 @@ from fractions import Fraction
 
 from base_recommendation_evidence_model import build_recommendation_matrix
 from recommendation_scope_model import reconcile_scope
-from recommendation_metrics import DEFAULT_WEIGHTS, TIMED, CATEGORIES, weighted_coverage, ratio
+from recommendation_metrics import (DEFAULT_WEIGHTS, TIMED, CATEGORIES, weighted_coverage,
+                                    ratio, comparison_time_eligible)
 from trip01_supplemental_discovery import build_exploration_discovery
 
 POLICY_VERSION = "rec02-logistics-v1"
@@ -18,7 +19,7 @@ COVERAGE_LIMITATION = ("Cobertura mede presença de referências, não robustez 
                        "indicativo são categorias distintas; não recebem nota de confiança.")
 CRITERIA = {
     "complete": "Mesmo conjunto completo de trajetos e destinos locais; menor média ponderada de mínimos, empates incluídos.",
-    "conditional": "Interseção explícita de trajetos conhecidos; sem extrapolar para toda a lista.",
+    "conditional": "Interseção explícita de trajetos conhecidos, excluindo confirmação cruzada pendente; sem extrapolar para toda a lista.",
     "investigation": "Fronteira de presença documental: outra base acrescenta IDs com tempo ou local sem perder os mesmos IDs; não avalia a qualidade das fontes. Em conjuntos idênticos, destacar menor mínimo ponderado no próprio subconjunto.",
 }
 def _weights(weights, *, planned=False):
@@ -111,7 +112,7 @@ def evaluate_matrix(matrix, *, weights=None):
                     or (category in TIMED and (type(minutes) is not int or minutes <= 0))
                     or (category not in TIMED and minutes is not None)):
                 raise ValueError("Célula ferroviária inconsistente")
-        known[b] = {d for d in by_id if cells[(b,d)]["category"] in TIMED}
+        known[b] = {d for d in by_id if comparison_time_eligible(cells[(b,d)])}
         local[b] = {d for d in by_id if cells[(b,d)]["category"] == "local"}
         missing[b] = scope_ids - known[b] - local[b]
         n, denom = weighted_coverage(((by_id[d],cells[(b,d)]) for d in by_id), weights)
@@ -120,6 +121,8 @@ def evaluate_matrix(matrix, *, weights=None):
         candidates[b] = {"base_id": b, "base_name": names.get(b,b), "eligible": True,
                          "known_destination_ids": sorted(known[b]), "local_destination_ids": sorted(local[b]),
                          "missing_destination_ids": sorted(missing[b]),
+                         "crosscheck_pending_ids": sorted(d for d in by_id
+                             if cells[(b,d)].get("status") == "crosscheck_pending"),
                          "historical_count": sum(cells[(b,d)]["category"] == "historical" for d in by_id),
                          "indicative_count": sum(cells[(b,d)]["category"] == "reference_only" for d in by_id),
                          "weighted_coverage": _fraction_view(n,denom),
@@ -265,7 +268,9 @@ def _explain_logistics(candidates, destinations, complete, conditional):
         bands = {key: [] for key in ("up_to_60", "61_to_120", "121_to_180", "over_180",
                                     "local", "nonrail", "inconclusive", "unknown")}
         for d, cell in c["evidence"].items():
-            if cell["category"] in TIMED:
+            if cell.get("status") == "crosscheck_pending":
+                key = "inconclusive"
+            elif cell["category"] in TIMED:
                 m = cell["display_min"]
                 key = ("up_to_60" if m <= 60 else "61_to_120" if m <= 120
                        else "121_to_180" if m <= 180 else "over_180")

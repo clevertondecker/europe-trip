@@ -37,7 +37,7 @@ def _usable_time(cell):
     review = cell.get("data26c_quality_review") or {}
     return (
         cell.get("category") in ("historical", "reference_only")
-        and cell.get("status") not in ("modality_inconclusive", "unreproduced_snapshot")
+        and cell.get("status") not in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
         and not cell.get("legacy_divergent_sources")
         and not cell.get("conflict_with_legacy")
         and review.get("modality_status") != "inconclusive"
@@ -55,7 +55,9 @@ def _integral_option(cell):
     if not complete_nonrail_reference(cell):
         return None
     extra = cell.get("rec06_reference") or {}
+    from rec06_base_research_model import source_crosscheck_pending
     if (extra.get("mode") == "multimodal"
+            and not source_crosscheck_pending(extra)
             and extra.get("kind") in ("official_bus_timetable", "secondary_complete_option")
             and extra.get("duration_kind") in ("service_duration", "published_option_duration")
             and _positive_minutes(extra.get("duration_min"))
@@ -83,6 +85,10 @@ def qualify(candidate, destinations, weights):
 
     local = set(bands["local"])
     timed = set().union(*(bands[k] for k in ("up_to_60", "61_to_120", "121_to_180", "over_180")))
+    # REC07 excludes new crosscheck gaps from practical bands and comparisons;
+    # they still constitute documentary timed references for REC10 coverage.
+    timed.update(d for d in ids if candidate["evidence"][d].get("status") == "crosscheck_pending"
+                 and candidate["evidence"][d].get("category") in ("historical", "reference_only"))
     rail = {d for d in timed if _usable_time(candidate["evidence"][d])}
     disputed = timed - rail
     other = {}
