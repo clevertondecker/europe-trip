@@ -58,7 +58,7 @@ def select_integral_option(cell):
     from rec06_base_research_model import source_crosscheck_pending
     if (extra.get("mode") == "multimodal"
             and not source_crosscheck_pending(extra)
-            and extra.get("kind") in ("official_bus_timetable", "secondary_complete_option")
+            and extra.get("kind") in ("official_bus_timetable", "secondary_complete_option", "official_dated_multimodal")
             and extra.get("duration_kind") in ("service_duration", "published_option_duration")
             and _positive_minutes(extra.get("duration_min"))
             and all(extra.get(k) for k in ("source_url", "origin_station", "destination_station", "notes"))):
