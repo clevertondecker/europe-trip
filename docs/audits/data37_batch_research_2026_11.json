@@ -692,7 +692,7 @@
       "notes": "Reconsulta indica 25 min para estação central; opção de 23 min para Krimmeri-Meinau não é equivalente. Fonte DB genérica não reproduz por si só a amostra; manter pendente."
     }
   ],
-  "promotion_count": 2,
+  "promotion_count": 3,
   "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027.",
   "first_scan": {
     "run_id": 46425732192,
@@ -833,7 +833,7 @@
           ],
           "notes": "10:06–10:26 TGV Lyria 9203 e 20 min em tabelas distintas; TER de 22 min é serviço diferente. Não substituir legado automaticamente."
         },
-        "promoted": false
+        "promoted": true
       },
       {
         "feed": "sncf",
@@ -1425,11 +1425,365 @@
       },
       "expected_assessed_gain": 1,
       "expected_documented_gain": 0
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "record": {
+        "base_id": "mulhouse",
+        "destination_id": "basel",
+        "mode": "rail",
+        "duration_min": 20,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Mulhouse",
+        "destination_station": "Basel SBB",
+        "service_date": "2026-12-05",
+        "kind": "official_dated_rail_service",
+        "notes": "GTFS SNCF de 05/12 e tabela oficial TGV Lyria, página 2, vigente 31/08–16/12/2026: 9203 diário, Mulhouse 10:06–Basel 10:26. PDF chama a parada de Basel; SNCF Connect identifica Basel SBB no mesmo serviço 9203 (01/12), e GTFS explicita Basel SBB. Histórico de 20 min TGV e 22 min TER descreve serviços distintos. Mesma programação comercial, não validação independente, nem confirmação de operação, retorno ou 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "service_duration",
+        "service_sample": {
+          "date": "2026-12-05",
+          "departure_local": "10:06",
+          "arrival_local": "10:26",
+          "duration_min": 20,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "mode": "rail",
+              "origin_station": "Mulhouse",
+              "destination_station": "Basel SBB",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 20,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "10:06",
+              "arrival_local": "10:26",
+              "transfers": 0,
+              "service_id": "9203",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://www.tgv-lyria.com/sites/default/files/2026-03/LYRIA-TIMETABLES-310826_161226.pdf",
+              "provider": "TGV Lyria timetable",
+              "mode": "rail",
+              "origin_station": "Mulhouse",
+              "destination_station": "Basel SBB",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 20,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "10:06",
+              "arrival_local": "10:26",
+              "transfers": 0,
+              "service_id": "9203",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "legacy_reconciliation": {
+          "status": "distinct_published_services",
+          "historical_min": 20,
+          "historical_source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-bale",
+          "notes": "GTFS SNCF de 05/12 e tabela oficial TGV Lyria, página 2, vigente 31/08–16/12/2026: 9203 diário, Mulhouse 10:06–Basel 10:26. PDF chama a parada de Basel; SNCF Connect identifica Basel SBB no mesmo serviço 9203 (01/12), e GTFS explicita Basel SBB. Histórico de 20 min TGV e 22 min TER descreve serviços distintos. Mesma programação comercial, não validação independente, nem confirmação de operação, retorno ou 2027."
+        }
+      },
+      "source_artifact": {
+        "run_id": 46431756812,
+        "artifact_id": 15384559492,
+        "feed_sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+        "trip_id": "OCESN9203F1187_F:LYR:FR:Line::68841c81-3ddf-4568-b525-6e7110d66727::87686006:85030007:5:1126:20270213",
+        "origin_stop_id": "StopPoint:OCELyria-87182063",
+        "destination_stop_id": "StopPoint:OCELyria-85000109"
+      },
+      "additional_station_source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 0
     }
   ],
   "expected_totals": {
     "documented": 247,
-    "assessed": 230,
+    "assessed": 231,
     "denominator": 374
+  },
+  "second_scan": {
+    "run_id": 46431756812,
+    "service_date": "2026-12-05",
+    "scope_size": 146,
+    "options": 51,
+    "unique_pairs": 37,
+    "feeds": [
+      {
+        "name": "sncf",
+        "artifact_id": 15384559492,
+        "count": 25
+      },
+      {
+        "name": "flix",
+        "artifact_id": 15384689284,
+        "count": 20
+      },
+      {
+        "name": "germany_long",
+        "artifact_id": 15384243774,
+        "count": 3
+      },
+      {
+        "name": "germany_regional",
+        "artifact_id": 15385310505,
+        "count": 3
+      },
+      {
+        "name": "fluo",
+        "artifact_id": 15384974154,
+        "count": 0
+      },
+      {
+        "name": "luxembourg",
+        "artifact_id": 15384174466,
+        "count": 0
+      },
+      {
+        "name": "swiss",
+        "artifact_id": 15385480311,
+        "count": 0,
+        "error": "download size limit exceeded"
+      }
+    ],
+    "pairs": [
+      {
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "angers",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "angers",
+        "destination_id": "strasbourg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "strasbourg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "arras",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "baden_baden",
+        "destination_id": "interlaken",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "esch",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "esch",
+        "destination_id": "colmar",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "esch",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "karlsruhe",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "kehl",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "liege",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "liege",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "obernai",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "basel",
+        "review": "corroborated_service"
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "strasbourg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "namur",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "namur",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "strasbourg",
+        "review": "corroborated_service"
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "obernai",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "rennes",
+        "destination_id": "colmar",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "saarbrucken",
+        "destination_id": "interlaken",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "strasbourg",
+        "destination_id": "colmar",
+        "review": "corroborated_service"
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "belfort",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "review": "candidate_only"
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "obernai",
+        "review": "candidate_only"
+      }
+    ],
+    "additional_review": [
+      {
+        "base_id": "mulhouse",
+        "destination_id": "strasbourg",
+        "notes": "SNCF e GTFS.de regional reproduzem 05/12 12:54–13:43 sem trocas, mas feed alemão tem trip_id q0ac, não identifica número comercial 12183; SNCF Connect reproduz número e horário em 01/12. Manter pendente da confirmação exata da identidade do serviço.",
+        "sources": [
+          "https://www.gtfs.de/en/feeds/de_rv/",
+          "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg"
+        ]
+      },
+      {
+        "base_id": "angers",
+        "destination_id": "strasbourg",
+        "notes": "GTFS 05/12 e SNCF Connect 01/12/TrainConnect 08/12 concordam com TGV 5482 08:48–13:12; datas distintas, não promove.",
+        "sources": [
+          "https://www.sncf-connect.com/train/horaires/angers/strasbourg",
+          "https://trainconnect.co/routes/angers-to-strasbourg/"
+        ]
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "freiburg",
+        "notes": "GTFS FlixBus direto 09:55–15:10 em 05/12, Rome2Rio mostra mesmo horário/data mas declara 1 troca para Freiburg Central Station; captura histórica de rota 299 direta tem outro horário. Não promove.",
+        "sources": [
+          "https://www.rome2rio.com/Bus/Luxembourg/Freiburg-Central-Station",
+          "https://www.rome2rio.com/Bus/Luxembourg/Freiburg-im-Breisgau"
+        ]
+      }
+    ]
   }
 }

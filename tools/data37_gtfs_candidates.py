@@ -271,9 +271,12 @@ def run(output,day,feed_names,max_transfers=2):
         try:
             req=urllib.request.Request(url,headers={"User-Agent":"EuropeTripResearch/1.0"})
             with urllib.request.urlopen(req,timeout=90) as response:
-                data=response.read(200_000_001)
+                # The Swiss catalogue documents a 277.5 MB archive; keep a
+                # bounded per-feed download limit rather than disabling it.
+                limit = 350_000_000 if name == "swiss" else 200_000_000
+                data=response.read(limit+1)
                 final_url=response.geturl()
-            if len(data)>200_000_000:
+            if len(data)>limit:
                 raise ValueError("download size limit exceeded")
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 if sum(f.file_size for f in z.infolist())>2_000_000_000:

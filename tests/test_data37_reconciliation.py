@@ -38,7 +38,7 @@ class Data37ReconciliationTests(unittest.TestCase):
             return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
                     for k in ("documented","assessed")}
         self.assertEqual(totals(before),{"documented":247,"assessed":228})
-        self.assertEqual(totals(after),{"documented":247,"assessed":230})
+        self.assertEqual(totals(after),{"documented":247,"assessed":231})
         for b,c in after.items():
             for d,cell in c["evidence"].items():
                 prior=before[b]["evidence"][d]
@@ -59,7 +59,7 @@ class Data37ReconciliationTests(unittest.TestCase):
                 self.assertIn("não é mínimo geral",cell["label"])
                 self.assertFalse(cell["valid_for_2027"])
                 self.assertFalse(cell["weekend_return_known"])
-        projection=project_inline_comparison(wishes,scope,["offenburg","strasbourg"],
+        projection=project_inline_comparison(wishes,scope,["offenburg","strasbourg","mulhouse"],
                                              discovery=discovery,research=research,rec06_overlay=live)
         for b,d in changes:
             self.assertEqual(projection["cells"][b,d],after[b]["evidence"][d])
