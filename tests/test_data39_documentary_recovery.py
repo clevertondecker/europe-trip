@@ -5,7 +5,8 @@ from pathlib import Path
 from copy import deepcopy
 from datetime import time
 
-from rec06_base_research_model import load_rec06, validate_research, _validate_source_crosscheck
+from rec06_base_research_model import validate_research, _validate_source_crosscheck
+from tools.audit_rec11_evidence import frozen_overlay
 from test_data37_reconciliation import projection_context, totals
 from ux87_inline_base_comparison_ui import project_inline_comparison
 
@@ -22,10 +23,10 @@ def pair_sets(candidates, destination_ids):
 
 
 class Data39DocumentaryRecoveryTest(unittest.TestCase):
-    def test_live_delta_and_no_regression(self):
+    def test_frozen_data39a_delta_and_no_regression(self):
         audit = json.loads((AUDITS / "data39a_documentary_recovery_2026_11.json").read_text())
         snapshot = validate_research(json.loads((AUDITS / "data37_rec06_snapshot_2026_11.json").read_text()))
-        live = load_rec06()
+        live = frozen_overlay()
         changes = {(p["base_id"], p["destination_id"]): p for p in audit["promotions"]}
         self.assertEqual(len(changes), len(audit["promotions"]))
         self.assertEqual(set(live["by_pair"]), set(snapshot["by_pair"]) | set(changes))
@@ -85,7 +86,7 @@ class Data39DocumentaryRecoveryTest(unittest.TestCase):
             p = project_inline_comparison(wishes,scope,[b, comparison_base],
                                           discovery=discovery,research=research,rec06_overlay=live)
             self.assertEqual(p["cells"][b,d], cell)
-        print("DATA39_LIVE_RESULT", json.dumps({"denominator":374,**totals(after)}))
+        print("DATA39_FROZEN_RESULT", json.dumps({"denominator":374,**totals(after)}))
         gained = new_sets["assessed"] - old_sets["assessed"]
         print("DATA39_GAIN", json.dumps({"pairs":sorted(gained),
             "by_base":dict(Counter(b for b,d in gained)), "by_destination":dict(Counter(d for b,d in gained))}))
