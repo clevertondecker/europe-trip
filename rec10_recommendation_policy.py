@@ -49,7 +49,7 @@ def _positive_minutes(value):
     return type(value) is int and value > 0
 
 
-def _integral_option(cell):
+def select_integral_option(cell):
     """Use only canonical REC06 / village contracts, never segment sums."""
     from rec06_base_research_model import complete_nonrail_reference
     if not complete_nonrail_reference(cell):
@@ -62,7 +62,7 @@ def _integral_option(cell):
             and extra.get("duration_kind") in ("service_duration", "published_option_duration")
             and _positive_minutes(extra.get("duration_min"))
             and all(extra.get(k) for k in ("source_url", "origin_station", "destination_station", "notes"))):
-        return extra["duration_min"]
+        return "rec06_nonrail", extra
     village = cell.get("village_connection") or {}
     review = village.get("full_journey_review") or {}
     if (review.get("accepted_for_display") is True
@@ -70,8 +70,14 @@ def _integral_option(cell):
             and review.get("duration_kind") in ("option_duration", "minimum")
             and _positive_minutes(review.get("duration_min"))
             and review.get("source_url") and review.get("notes")):
-        return review["duration_min"]
+        return "village_integral", review
     return None
+
+
+def _integral_option(cell):
+    """Compatibility duration accessor used by REC10 and the historical audit."""
+    option = select_integral_option(cell)
+    return option[1]["duration_min"] if option is not None else None
 
 
 def qualify(candidate, destinations, weights):

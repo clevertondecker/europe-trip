@@ -4,75 +4,23 @@ No production contract is changed. Never promote these samples from this test.
 """
 import json
 import unittest
+from zlib import crc32
 from collections import Counter
 from copy import deepcopy
 from datetime import date
-from pathlib import Path
 from unittest.mock import patch
 
 from base_recommendation_model import recommend_bases
-from rec06_base_research_model import load_rec06, validate_research, source_crosscheck_pending
+from rec06_base_research_model import load_rec06
 from rec10_recommendation_policy import qualify, _integral_option
+from rec11_evidence_model import selected_provenance, diagnostic_flags
 from recommendation_metrics import DEFAULT_WEIGHTS
 from recommendation_scope_model import confirm_scope
 from ux502_destination_interests_model import empty_interests, set_interest
 from test_data37_reconciliation import projection_context, totals
 from test_data39_documentary_recovery import pair_sets
 
-AUDITS = Path(__file__).resolve().parents[1] / "docs/audits"
-
-
-def read(name):
-    return json.loads((AUDITS / name).read_text(encoding="utf-8"))
-
-
-def frozen_overlay():
-    """Reconstruct the DATA39A baseline, preserving its historical snapshot."""
-    raw = read("data37_rec06_snapshot_2026_11.json")
-    audit = read("data39a_documentary_recovery_2026_11.json")
-    rows = {(r["base_id"], r["destination_id"]): r for r in raw["routes"]}
-    if len(rows) != len(raw["routes"]):
-        raise ValueError("duplicate historical pairs")
-    for item in audit["promotions"]:
-        key = item["base_id"], item["destination_id"]
-        if rows.get(key) != item["original_record"]:
-            raise ValueError("DATA39A baseline mismatch")
-        rows[key] = item["record"]
-    raw["routes"] = list(rows.values())
-    return validate_research(raw)
-
-
-def selected_provenance(cell, q, d):
-    """Source actually used by REC10; an attachment is not a selection."""
-    if d in q["local_ids"]:
-        return {"family":"local","source_url":None,"minutes":None,"crosscheck":"not_applicable"}
-    if d in q["rail_ids"]:
-        row = cell.get("rec06_reference") or {}
-        rec06 = cell.get("display_basis") == "rec06_rail_reference"
-        return {"family":"rec06_rail" if rec06 else "other_rail_projection",
-                "source_url":cell.get("source_url"),"minutes":cell["display_min"],
-                "crosscheck":(row.get("source_crosscheck") or {}).get("status","absent") if rec06 else "not_in_rec06_contract",
-                "kind":row.get("kind") if rec06 else cell.get("source_kind"),
-                "duration_kind":row.get("duration_kind") if rec06 else cell.get("fastest_provenance")}
-    if d not in q["integral_other_minutes"]:
-        return None
-    minutes = q["integral_other_minutes"][d]
-    if _integral_option(cell) != minutes:
-        raise ValueError("nonrail selection mismatch")
-    # Use the canonical selector, suppressing only its village fallback.
-    # Equal durations do not imply equal sources.
-    if _integral_option({**cell,"village_connection":None}) is not None:
-        row = cell["rec06_reference"]
-        family = "rec06_nonrail"
-        crosscheck = (row.get("source_crosscheck") or {}).get("status","absent")
-    else:
-        row = cell["village_connection"]["full_journey_review"]
-        family = "village_integral"
-        crosscheck = "not_in_rec06_contract"
-    if row["duration_min"] != minutes or not row["source_url"]:
-        raise ValueError("selected integral source mismatch")
-    return {"family":family,"source_url":row["source_url"],"minutes":minutes,
-            "crosscheck":crosscheck,"kind":row.get("kind"),"duration_kind":row.get("duration_kind")}
+from tools.audit_rec11_evidence import read, frozen_overlay
 
 
 def audit_pairs(cities, destination_ids):
@@ -87,39 +35,10 @@ def audit_pairs(cities, destination_ids):
         for d in sorted(destination_ids):
             cell = candidate["evidence"][d]
             extra = cell.get("rec06_reference") or {}
-            review = cell.get("data26c_quality_review") or {}
-            village = cell.get("village_connection") or {}
-            possible_nonrail = _integral_option(cell)
             selected = selected_provenance(cell,q,d)
             selected_nonrail = q["integral_other_minutes"].get(d)
             outcome = next(k for k, ids in bands.items() if d in ids)
-            reasons = []
-            if cell.get("status") == "crosscheck_pending":
-                reasons.append("selected_crosscheck_pending")
-            if cell.get("status") == "unreproduced_snapshot":
-                reasons.append("unreproduced_snapshot")
-            if cell.get("status") == "modality_inconclusive" or review.get("modality_status") == "inconclusive":
-                reasons.append("modality_inconclusive")
-            if cell.get("legacy_divergent_sources") and cell.get("legacy_variation_reconciled") is not True:
-                reasons.append("unreconciled_legacy_variation")
-            if cell.get("conflict_with_legacy"):
-                reasons.append("conflict_with_legacy")
-            if review.get("selected_summary_reproduced") is False:
-                reasons.append("summary_not_reproduced")
-            if extra.get("mode") == "noncomparable":
-                reasons.append("noncomparable_rec06_attached")
-            if source_crosscheck_pending(extra):
-                reasons.append("rec06_attached_crosscheck_pending")
-            if village.get("segments") and selected_nonrail is None:
-                reasons.append("village_segments_without_usable_integral_option")
-            if cell.get("category") != "no_time" and extra.get("mode") == "multimodal":
-                reasons.append("multimodal_attached_to_timed_or_local_cell")
-                if d in q["disputed_ids"] and _integral_option({**cell,"category":"no_time"}) is not None:
-                    reasons.append("integral_alternative_masked_by_disputed_rail")
-            if d in q["nonrail_pending_assessment_ids"]:
-                reasons.append("nonrail_pending_assessment")
-            if selected is None and not reasons:
-                reasons.append("no_qualified_reference_identified")
+            reasons = diagnostic_flags(cell, q, d, selected)
             result.append({"base_id": b, "destination_id": d, "outcome": outcome,
                            "documented": (b,d) in actual["documented"],
                            "assessed": (b,d) in actual["assessed"],
@@ -133,7 +52,6 @@ def audit_pairs(cities, destination_ids):
                            "rec06_crosscheck": (extra.get("source_crosscheck") or {}).get("status", "absent") if extra else None,
                            "rec06_is_displayed_rail": cell.get("display_basis") == "rec06_rail_reference",
                            "selected_nonrail_minutes": selected_nonrail,
-                           "possible_nonrail_minutes": possible_nonrail,
                            "diagnostic_flags": reasons})
     return result
 
@@ -228,6 +146,18 @@ class Rec11aAuditTest(unittest.TestCase):
         self.assertEqual(totals(baseline), {"documented": 249, "assessed": 238})
         self.assertEqual(sum(r["assessed"] for r in rows), 238)
         self.assertEqual(sum(r["documented"] for r in rows), 249)
+        # Compact regression fingerprint from the approved #308 CI run
+        # 46528559723, historical overlay on that version of the engine.
+        # Includes every pair's outcome, presence, source, duration and kind.
+        # CRC32 is a regression checksum, not evidence authenticity.
+        signature = sorted([
+            [r["base_id"], r["destination_id"], r["outcome"], r["documented"], r["assessed"],
+             *[(r["selected"] or {}).get(k) for k in
+               ("family", "minutes", "kind", "crosscheck", "source_url")]]
+            for r in rows
+        ])
+        self.assertEqual(crc32(json.dumps(signature, separators=(",", ":")).encode("utf-8")),
+                         0x0146c4c4)
         self.assertFalse(expected_keys & actual["assessed"])
         for b,d in expected_keys:
             self.assertEqual(baseline[b]["evidence"][d]["category"], "no_time")
@@ -243,8 +173,6 @@ class Rec11aAuditTest(unittest.TestCase):
             crosschecks = Counter(s["crosscheck"] for s in selected)
             self.assertEqual(sum(families.values()),totals(projected)["assessed"])
             self.assertEqual(sum(crosschecks.values()),totals(projected)["assessed"])
-            for row in inventory:
-                print("REC11A_PAIR",json.dumps({"projection":label,**row},ensure_ascii=False,sort_keys=True))
             data = {"projection":label,"denominator":len(inventory),**totals(projected),
                     "outcomes":dict(Counter(r["outcome"] for r in inventory)),
                     "unassessed_outcomes":dict(Counter(r["outcome"] for r in inventory if not r["assessed"])),
