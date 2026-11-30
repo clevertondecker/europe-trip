@@ -3972,6 +3972,77 @@
           }
         ]
       }
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "mode": "multimodal",
+      "duration_min": 170,
+      "average_min": null,
+      "source_url": "https://cdn-cf.cms.flixbus.com/drupal-assets/2026-11/N1326%20RJ%20od%202026.11.09.pdf",
+      "origin_station": "Kehl train station",
+      "destination_station": "Belfort (Bus Stop on Faubourg de Montbéliard)",
+      "service_date": null,
+      "kind": "official_bus_timetable",
+      "notes": "DATA39A rodada 2: ônibus direto N1326 Warsaw–Lyon, tabela vigente desde 09/11/2026, página 1. Coluna quarta-feira: saída Warsaw 02/12, embarque Kehl no dia seguinte 03/12 05:20, chegada Belfort 08:10. Kavolu reproduz 03/12, sem troca, Kehl Bahnhof–Belfort, dados FlixMobility de 30/11. Página da operadora identifica paradas únicas na Bahnhofsplatz 1 e 45 Faubourg de Montbéliard. Rótulos normalizados para essas paradas. Corroboração de duração, não mínimo geral ou confirmação independente. Não extrapolar frequência, preço, retorno, acesso urbano ou operação em 2027. Não resolve candidato ferroviário.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": null,
+        "departure_local": "05:20",
+        "arrival_local": "08:10",
+        "duration_min": 170,
+        "transfers": 0
+      },
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "agreement_kind": "service_duration_only",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "mode": "multimodal",
+            "origin_station": "Kehl train station",
+            "destination_station": "Belfort (Bus Stop on Faubourg de Montbéliard)",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 170,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "checked_at": "2026-11-30",
+            "source_url": "https://cdn-cf.cms.flixbus.com/drupal-assets/2026-11/N1326%20RJ%20od%202026.11.09.pdf",
+            "provider": "FlixBus",
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": 0,
+            "feed_relation": "operator",
+            "service_id": "N1326"
+          },
+          {
+            "mode": "multimodal",
+            "origin_station": "Kehl train station",
+            "destination_station": "Belfort (Bus Stop on Faubourg de Montbéliard)",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 170,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "checked_at": "2026-11-30",
+            "source_url": "https://kavolu.com/de/ab/kehl/nach/belfort",
+            "provider": "Kavolu",
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-03",
+            "departure_local": "05:20",
+            "arrival_local": "08:10",
+            "transfers": 0,
+            "feed_relation": "same_operator_feed"
+          }
+        ]
+      }
     }
   ],
   "housing": [

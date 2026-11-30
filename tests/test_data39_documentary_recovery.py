@@ -100,7 +100,12 @@ class Data39DocumentaryRecoveryTest(unittest.TestCase):
         changes = {(r["base_id"],r["destination_id"]):r for r in audit["promotions"]}
         self.assertEqual(len(changes),len(audit["promotions"]))
         self.assertEqual({k for k,r in inventory.items() if r["status"].startswith("promoted_")}, set(changes))
+        self.assertEqual(sum(r["reviewed_pairs"] for r in audit["rounds"]), len(inventory))
+        self.assertEqual(sum(r["promotion_count"] for r in audit["rounds"]), len(changes))
+        self.assertFalse(any(r["status"] == "awaiting_new_external_review" for r in inventory.values()))
+        self.assertEqual(sum(r.get("review_round") == 2 for r in inventory.values()), 19)
         for key, item in inventory.items():
+            self.assertTrue(item["sources"], key)
             self.assertEqual(item["previous_samples"],old[key]["samples"])
             self.assertEqual(item["previous_05_dec_min"],old[key]["original_min"])
         for item in audit["promotions"]:
@@ -165,3 +170,35 @@ class Data39DocumentaryRecoveryTest(unittest.TestCase):
         bad["source_crosscheck"]["observations"][1]["arrival_local"]="16:11"
         with self.assertRaises(ValueError):
             _validate_source_crosscheck(bad)
+
+    def test_kehl_coach_calendar_and_station_evidence(self):
+        from datetime import date, timedelta
+        audit = json.loads((AUDITS / "data39a_documentary_recovery_2026_11.json").read_text())
+        key = ("kehl", "belfort")
+        item = next(r for r in audit["inventory"] if (r["base_id"], r["destination_id"]) == key)
+        row = next(r["record"] for r in audit["promotions"] if (r["base_id"], r["destination_id"]) == key)
+        e = item["structured_evidence"]
+        pdf, publisher = e["official_timetable"], e["dated_publisher"]
+        start = date.fromisoformat(pdf["sample_route_start_date"])
+        self.assertGreaterEqual(start, date.fromisoformat(pdf["effective_from"]))
+        self.assertIn(start.strftime("%A").lower(), pdf["origin_weekdays"])
+        self.assertEqual((start + timedelta(days=pdf["day_offset_at_boarding"])).isoformat(), publisher["date"])
+        self.assertEqual(pdf["sample_local_date"], publisher["date"])
+        self.assertEqual(pdf["source_url"], row["source_url"])
+        self.assertEqual(publisher["source_url"], row["source_crosscheck"]["observations"][1]["source_url"])
+        self.assertEqual(pdf["stops"][0]["departure"], publisher["departure"])
+        self.assertEqual(pdf["stops"][-1]["arrival"], publisher["arrival"])
+        def minutes(value):
+            t = time.fromisoformat(value)
+            return t.hour*60 + t.minute
+        self.assertEqual(minutes(publisher["arrival"])-minutes(publisher["departure"]), row["duration_min"])
+        self.assertEqual(pdf["duration_min"], row["duration_min"])
+        self.assertEqual(publisher["duration_min"], row["duration_min"])
+        self.assertEqual(pdf["transfers"], publisher["transfers"])
+        self.assertEqual(publisher["transfers"], 0)
+        self.assertEqual(e["station_mapping"]["origin_stop_count"], 1)
+        self.assertEqual(e["station_mapping"]["destination_stop_count"], 1)
+        self.assertEqual(row["source_crosscheck"]["observations"][1]["service_date"], publisher["date"])
+        self.assertEqual(row["source_crosscheck"]["observations"][1]["feed_relation"], "same_operator_feed")
+        self.assertIsNone(row["service_date"])
+        self.assertIsNone(row["average_min"])
