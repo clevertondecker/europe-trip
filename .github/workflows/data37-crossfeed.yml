@@ -9,17 +9,43 @@ on:
       - 'tests/test_data37_crossfeed_candidates.py'
       - '.github/workflows/data37-crossfeed.yml'
   workflow_dispatch:
+    inputs:
+      sample_dates:
+        description: 'One to four comma-separated ISO sample dates'
+        required: true
+        default: '2026-12-08,2026-12-13'
+        type: string
 permissions:
   contents: read
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.dates.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: dates
+        env:
+          SAMPLE_DATES: ${{ inputs.sample_dates || '2026-12-08,2026-12-13' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from tools.data37_crossfeed_candidates import sample_days
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('days=' + json.dumps(sample_days(os.environ['SAMPLE_DATES'])) + '\n')
+          PY
   segments:
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         feed: [sncf, swiss]
-        day: ['2026-12-08', '2026-12-13']
+        day: ${{ fromJSON(needs.prepare.outputs.days) }}
     env:
       SAMPLE_DAY: ${{ matrix.day }}
       FEED: ${{ matrix.feed }}
@@ -38,14 +64,14 @@ jobs:
           path: data37-segments-${{ matrix.feed }}.json
           if-no-files-found: error
   join:
-    needs: segments
-    if: ${{ always() && !cancelled() }}
+    needs: [prepare, segments]
+    if: ${{ always() && !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        day: ['2026-12-08', '2026-12-13']
+        day: ${{ fromJSON(needs.prepare.outputs.days) }}
     env:
       SAMPLE_DAY: ${{ matrix.day }}
     steps:

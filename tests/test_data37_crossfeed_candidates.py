@@ -208,3 +208,49 @@ class CrossfeedTest(unittest.TestCase):
                          "https://example.org/file.zip")
         with self.assertRaises(ValueError):
             stable_final_url("http://example.org/file.zip")
+
+    def test_reject_incorrect_edition_and_inconclusive_sample(self):
+        from tools.data37_crossfeed_candidates import dated_feed_source, final_url_matches_source, sample_days
+        from tools.data37_crossfeed_review import review
+        from tools.data37_gtfs_candidates import FEEDS
+        source = scans()
+        for s in source:
+            s.update(sha256="a"*64, source_url=FEEDS[s["feed"]][1],
+                     requested_download_url=FEEDS[s["feed"]][0],
+                     download_url=FEEDS[s["feed"]][0],
+                     retrieved_at="2026-11-30T12:00:00+00:00")
+        def report_for(items, day=DAY):
+            candidates = join_segments(items,SCOPE,day)
+            return {"service_date":day.isoformat(),"promotion_count":0,
+                    "scope_size":1,"rail_scope_size":1,"candidate_pairs":len(candidates),
+                    "candidates":candidates,
+                    "feeds":[{k:v for k,v in s.items() if k!="segments"} for s in items]}
+        self.assertEqual(review(report_for(source),source,SCOPE,DAY)["collection_status"],
+                         "complete_sample_read")
+        for field,value in (("requested_download_url",dated_feed_source("swiss",dt.date(2026,12,13))[0]),
+                            ("download_url","https://wrong.example/feed.zip")):
+            bad=deepcopy(source)
+            bad[1][field]=value
+            with self.assertRaises(ValueError):
+                review(report_for(bad),bad,SCOPE,DAY)
+        missing=deepcopy(source)
+        day=dt.date(2026,12,13)
+        for s in missing:
+            s["service_date"]=day.isoformat()
+            s["source_url"]=dated_feed_source(s["feed"],day)[1]
+        del missing[1]["requested_download_url"]
+        with self.assertRaises(ValueError):
+            review(report_for(missing,day),missing,SCOPE,day)
+        empty=deepcopy(source)
+        empty[1]["segments"]=[]
+        empty[1]["active_trips"]=0
+        empty[1]["calendar"]["active_services"]=0
+        empty[1]["scan_status"]="inconclusive_calendar"
+        self.assertEqual(review(report_for(empty),empty,SCOPE,DAY)["collection_status"],
+                         "inconclusive_feed_sample")
+        self.assertEqual(sample_days("2026-12-08,2026-12-13"),["2026-12-08","2026-12-13"])
+        for invalid in ("2026-12-08,2026-12-08","2027-12-12","2026-12-08; echo x",""):
+            with self.assertRaises(ValueError):
+                sample_days(invalid)
+        self.assertTrue(final_url_matches_source("swiss",day,
+            "https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com/dx-omd-prod/resources/022b4fd0-9f4a-47cb-aa88-af4d71f5ce94/gtfs_fp2027_20261129.zip"))

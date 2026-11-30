@@ -70,16 +70,46 @@ def stable_final_url(url):
     return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
 
 
+def final_url_matches_source(feed, day, final_url):
+    """Check stable resource identity across the known redirect format."""
+    requested = urlsplit(dated_feed_source(feed, day)[0])
+    final = urlsplit(stable_final_url(final_url))
+    if final.hostname == requested.hostname and final.path == requested.path:
+        return True
+    if feed == "swiss":
+        parts = requested.path.split("/")
+        resource = parts[parts.index("resource") + 1]
+        # The official catalog redirects to its resource-specific object path.
+        return (final.hostname.endswith(".r2.cloudflarestorage.com")
+                and final.path.endswith("/resources/" + resource + "/" + parts[-1]))
+    return False
+
+
+def sample_days(value):
+    days = [dt.date.fromisoformat(part.strip()) for part in value.split(",")]
+    if not 1 <= len(days) <= 4 or len(set(days)) != len(days):
+        raise ValueError("choose one to four distinct sample dates")
+    for day in days:
+        dated_feed_source("swiss", day)
+    return [day.isoformat() for day in days]
+
+
 def calendar_metadata(z, day):
     """Record actual calendar coverage, including calendar_dates-only feeds."""
-    bounds = []
+    # Track bounds without storing millions of calendar_dates entries.
+    first_raw = last_raw = None
+    def include(value):
+        nonlocal first_raw, last_raw
+        first_raw = value if first_raw is None else min(first_raw, value)
+        last_raw = value if last_raw is None else max(last_raw, value)
     for r in rows(z, "calendar.txt"):
-        bounds.extend((r["start_date"], r["end_date"]))
+        include(r["start_date"])
+        include(r["end_date"])
     for r in rows(z, "calendar_dates.txt"):
         if r["exception_type"] == "1":
-            bounds.append(r["date"])
-    dates = [dt.datetime.strptime(x, "%Y%m%d").date() for x in bounds]
-    first, last = (min(dates), max(dates)) if dates else (None, None)
+            include(r["date"])
+    first, last = (dt.datetime.strptime(x, "%Y%m%d").date() if x else None
+                   for x in (first_raw, last_raw))
     info = [{"start": r.get("feed_start_date") or None,
              "end": r.get("feed_end_date") or None,
              "version": r.get("feed_version") or None}
@@ -101,6 +131,8 @@ def scan_status(scan):
         return "inconclusive_calendar"
     if not scan["active_trips"] or not scan["hub_stop_ids"]:
         return "inconclusive_rail_or_hub_mapping"
+    if not scan["segments"]:
+        return "inconclusive_no_sampled_legs"
     return "sample_read"
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from tools.data37_crossfeed_candidates import (
     HUBS, MAX_WAIT, MIN_WAIT, NETWORKS, RAIL_TARGETS, scope,
     commercial_number, endpoint_signature, quality_flags, join_segments, dated_feed_source,
-    stable_final_url, scan_status,
+    stable_final_url, scan_status, final_url_matches_source,
 )
 
 
@@ -48,6 +48,7 @@ def review(report, scans, pending, day):
             raise ValueError("missing timetable edition provenance")
         if "calendar" in s:
             require(stable_final_url(s["download_url"]) == s["download_url"], "unsanitized final URL")
+            require(final_url_matches_source(name, day, s["download_url"]), "download resource mismatch")
             cal = s["calendar"]
             start, end = cal["calendar_start"], cal["calendar_end"]
             require((start is None) == (end is None), "invalid calendar interval")
