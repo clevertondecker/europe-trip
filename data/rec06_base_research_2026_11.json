@@ -1504,7 +1504,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
       },
       "service_sample": {
         "date": "2026-11-30",
@@ -1634,7 +1635,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       },
       "service_sample": {
         "date": "2026-12-01",
@@ -1764,7 +1766,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
       },
       "service_sample": {
         "date": "2026-12-01",
@@ -1894,7 +1897,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       },
       "service_sample": {
         "date": "2026-11-30",
@@ -3074,7 +3078,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       }
     },
     {

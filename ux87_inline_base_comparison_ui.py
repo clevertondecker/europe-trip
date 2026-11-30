@@ -11,6 +11,7 @@ import logging
 import streamlit as st
 
 from recommendation_scope_model import reconcile_scope
+from recommendation_metrics import comparison_time_eligible
 from routes7_comparison_projection import format_minutes
 
 _LOG = logging.getLogger(__name__)
@@ -72,9 +73,10 @@ def project_inline_comparison(interests, scope, base_ids, *, discovery, research
         counts[base] = dict(Counter(categories))
         missing_must[base] = [d["name"] for d in destinations
                               if d["priority"] == "must_visit"
-                              and cells[(base, d["id"])]["category"] == "no_time"]
+                              and (cells[(base, d["id"])]["category"] == "no_time"
+                                   or cells[(base, d["id"])].get("status") == "crosscheck_pending")]
     common = [d["id"] for d in destinations if all(
-        cells[(base, d["id"])]["category"] in TIMED for base in base_ids)]
+        comparison_time_eligible(cells[(base, d["id"])]) for base in base_ids)]
     for d in destinations:
         row = {"Destino": d["name"] + " · " + d["priority_label"]}
         for base in base_ids:

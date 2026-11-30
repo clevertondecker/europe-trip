@@ -85,6 +85,10 @@ def qualify(candidate, destinations, weights):
 
     local = set(bands["local"])
     timed = set().union(*(bands[k] for k in ("up_to_60", "61_to_120", "121_to_180", "over_180")))
+    # REC07 excludes new crosscheck gaps from practical bands and comparisons;
+    # they still constitute documentary timed references for REC10 coverage.
+    timed.update(d for d in ids if candidate["evidence"][d].get("status") == "crosscheck_pending"
+                 and candidate["evidence"][d].get("category") in ("historical", "reference_only"))
     rail = {d for d in timed if _usable_time(candidate["evidence"][d])}
     disputed = timed - rail
     other = {}

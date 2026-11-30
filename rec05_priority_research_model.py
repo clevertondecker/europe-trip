@@ -16,6 +16,8 @@ LEVELS={"must_visit":0,"housing":1,"interested":2,"maybe":3,"planned_only":2}
 KINDS={
     "outbound_minimum":(0,"Operador ferroviário, trecho dirigido e data",
                         "Mínimo de ida e identidade de estações ainda não documentados"),
+    "source_crosscheck":(0,"Segunda publicação equivalente, estações e modalidade reconciliadas",
+                         "Confirmação cruzada da duração ainda pendente"),
     "modality_review":(0,"Operadores dos modos disponíveis e itinerário integral",
                        "Modalidade e conexão integral ainda inconclusivas"),
     "urban_access":(1,"Transporte urbano e acesso local oficial",
@@ -147,6 +149,10 @@ def prioritize_research(recommendation, *, base_ids=None, capabilities=None,
             blocking=bool(incomplete and priority=="must_visit" and category=="no_time")
             from rec06_base_research_model import complete_nonrail_reference
             journey=_journey_status(readiness,base,dest)
+            if cell.get("status")=="crosscheck_pending":
+                append(base,dest,"source_crosscheck",priority,source_url=source_url,
+                       checked_at=checked_at,blocking=priority=="must_visit")
+                continue
             if complete_nonrail_reference(cell):
                 if not journey or journey.get("weekend_return_verified") is not True:
                     append(base,dest,"weekend_return",priority,source_url=source_url,checked_at=checked_at)

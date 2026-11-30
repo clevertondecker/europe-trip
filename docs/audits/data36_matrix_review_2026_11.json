@@ -2542,7 +2542,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       },
       "evidence_state": "structured_rechecked",
       "expected_assessed": true,
@@ -2943,7 +2944,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
       },
       "evidence_state": "structured_rechecked",
       "expected_assessed": true,
@@ -3029,7 +3031,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       },
       "evidence_state": "structured_rechecked",
       "expected_assessed": true,
@@ -3115,7 +3118,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
       },
       "evidence_state": "structured_rechecked",
       "expected_assessed": true,
@@ -3201,7 +3205,8 @@
             "checked_at": "2026-11-30"
           }
         ],
-        "checked_at": "2026-11-30"
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
       },
       "evidence_state": "structured_rechecked",
       "expected_assessed": true,

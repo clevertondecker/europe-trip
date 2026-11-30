@@ -124,3 +124,57 @@ class Data36MatrixTests(unittest.TestCase):
         bus["source_crosscheck"]["observations"][1]["arrival_local"] = "00:46"
         with self.assertRaises(ValueError):
             _validate_source_crosscheck(bus)
+
+    def test_pending_time_excluded_from_rec02_rec07_rec09_and_research(self):
+        from test_rec02_recommendation import fixture
+        from test_rec09_base_fit import economic_fixture
+        from base_recommendation_model import evaluate_matrix
+        from rec09_base_fit_model import compose_base_decision
+        from rec05_priority_research_model import prioritize_research
+        matrix = fixture({"a":{"x":(1,), "y":80, "z":80},
+                          "b":{"x":300, "y":40, "z":40}}, {"x":"must_visit"})
+        matrix["evidence"]["cells"]["a","x"]["status"] = "crosscheck_pending"
+        initial = deepcopy(matrix)
+        result = evaluate_matrix(matrix)
+        self.assertEqual(matrix, initial)
+        self.assertFalse(result["complete_groups"])
+        a = next(c for c in result["candidates"] if c["base_id"] == "a")
+        self.assertEqual(a["weighted_coverage"]["value"], 1.0)
+        self.assertEqual(a["weighted_minimum_oneway"]["value"], 80)
+        self.assertEqual(a["crosscheck_pending_ids"], ["x"])
+        self.assertEqual(a["qualification"]["documented"]["numerator"], 3)
+        self.assertIn("x", a["qualification"]["disputed_ids"])
+        self.assertIn("x", a["logistics"]["bands"]["inconclusive"])
+        self.assertIn("x", a["logistics"]["must_visit_pending"])
+        self.assertEqual(a["logistics"]["pairs"][0]["destination_ids"], ["y","z"])
+        self.assertEqual(a["logistics"]["pairs"][0]["outcome"], "loss")
+        queue = prioritize_research(result, base_ids=["a"])
+        tasks = [x for x in queue["tasks"] if x["destination_id"] == "x"]
+        self.assertEqual([x["evidence_type"] for x in tasks], ["source_crosscheck"])
+        self.assertTrue(tasks[0]["blocks_complete_comparison"])
+        e = economic_fixture(["a","b"],["x","y","z"])
+        decision = compose_base_decision(result,e,{"cities":[]})
+        self.assertEqual(decision["pairs"][0]["logistics"]["outcome"], "loss")
+        self.assertFalse(any(x["dimension"] == "logistics"
+                             for x in decision["cities"]["a"]["dimension_advantages"]))
+        self.assertIn("x",decision["cities"]["a"]["logistics"]["must_visit_pending"])
+
+    def test_crosscheck_requires_equivalent_endpoints_feed_and_kind(self):
+        overlay = load_rec06()["by_pair"]
+        source = overlay["angers","paris"]
+        for changes in ({"destination_station":"Paris Gare de Lyon"},
+                        {"origin_station":"Angers peripheral station"},
+                        {"feed_relation":"unknown"},
+                        {"duration_kind":"published_option_duration"}):
+            row = deepcopy(source)
+            row["source_crosscheck"]["observations"][1].update(changes)
+            with self.assertRaises(ValueError):
+                _validate_source_crosscheck(row)
+        bus = deepcopy(overlay["besancon","freiburg"])
+        bus["source_crosscheck"]["observations"][1]["destination_station"] = "Basel"
+        with self.assertRaises(ValueError):
+            _validate_source_crosscheck(bus)
+        service = deepcopy(overlay["rennes","paris"])
+        service["source_crosscheck"]["agreement_kind"] = "published_minima"
+        with self.assertRaises(ValueError):
+            _validate_source_crosscheck(service)

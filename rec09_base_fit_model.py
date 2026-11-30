@@ -125,7 +125,7 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None,read
     for base in bases:
         candidates_tasks=[t for t in queue["tasks"] if t["base_id"]==base]
         route=next((t for t in candidates_tasks if t["evidence_type"] in
-                    ("outbound_minimum","modality_review","weekend_return","urban_access","last_mile","fare_2027")),None)
+                    ("outbound_minimum","source_crosscheck","modality_review","weekend_return","urban_access","last_mile","fare_2027")),None)
         house=next((t for t in candidates_tasks if t["evidence_type"]=="housing_quote"),None)
         remote=next((t for t in candidates_tasks if t["evidence_type"]=="housing_internet"),None)
         tasks.extend(t for t in (route,house,remote) if t is not None)

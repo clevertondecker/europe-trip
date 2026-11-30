@@ -24,3 +24,7 @@ Quatro referências antes disputadas foram recuperadas com tabelas atuais da SNC
 | le_mans → strasbourg | 222 |
 
 Expectativa acumulada: **247 documentais e 228 utilizáveis de 374**, sujeita à CI. A meta de 300 utilizáveis não foi alcançada. As fontes não confirmam 2027, retorno ou tarifas. As demais observações têm proveniência histórica, estação ambígua, ou mínimos sem corroboração. Não aceitar estimativas de trechos somadas como itinerário integrado.
+
+## Correção de review — isolamento de pendências
+
+Tempos com crosscheck_pending permanecem visíveis na cobertura documental e nos detalhes, mas não entram nas médias, conjuntos comparáveis ou vantagens REC02/REC07/REC09. REC10 mantém a distinção documental/utilizável. REC05 cria tarefa source_crosscheck para esses pares; a comparação UX87 não os inclui no conjunto comum. A validação exige estações nomeadas equivalentes (sem colapsar estações distintas), ou cidades compatíveis para ônibus direto, relação de feed declarada coerente, e separa concordância entre mínimos de concordância com duração de um serviço. Não confirma operação de 2027. Expectativa de cobertura permanece 247/228; CI é necessária.
