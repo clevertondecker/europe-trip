@@ -1653,5 +1653,119 @@
       }
     ],
     "new_promotions": 0
+  },
+  "castle_dated_followup": {
+    "checked_at": "2026-11-30",
+    "service_date": "2026-12-05",
+    "policy": "Reconstruções manuais de horários publicados, não mínimos e não jornadas validadas integralmente por dois fornecedores. Não promover. Margem hipotética de 20 min; não comprova conexão garantida, operação efetiva, retorno integral ou validade 2027.",
+    "rows": [
+      {
+        "base_id": "saverne",
+        "destination_id": "haut_koenigsbourg",
+        "duration_min": 156,
+        "status": "dated_composite_second_full_source_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "832045",
+            "origin": "Saverne",
+            "destination": "Sélestat",
+            "departure_local": "08:19",
+            "arrival_local": "09:50",
+            "source_url": "https://trayn.fr/train/832045/",
+            "service_date": "2026-12-05"
+          },
+          {
+            "mode": "bus",
+            "service_id": "500",
+            "origin": "Sélestat Gare SNCF",
+            "destination": "Haut-Koenigsbourg Château",
+            "departure_local": "10:25",
+            "arrival_local": "10:55",
+            "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+            "service_date": "2026-12-05"
+          }
+        ],
+        "transfer_wait_min": [
+          35
+        ],
+        "additional_sources": [
+          {
+            "url": "https://tchou-tchou.com/train/832045?date=2026-11-28",
+            "scope": "Mesmo serviço e horários em sábado anterior, GTFS SNCF; tentativa de 05/12 indisponível."
+          },
+          {
+            "url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/saverne-87212225?selectedLine=panel-current-19h46-Strasbourg-830309",
+            "scope": "Partida de 08:19 e destino publicados; captura não confirma chegada/data amostral."
+          },
+          {
+            "url": "https://transitapp.com/fr/region/strasbourg/fluo-67/bus-500",
+            "scope": "Corrobora linha e 30 min, não jornada completa."
+          }
+        ],
+        "notes": "91 min de trem + 35 min de espera + 30 min de ônibus. Horário de inverno e calendário de 05/12 conferidos visualmente no PDF oficial, página 1. A opção antiga de 184 min continua preservada como evidência distinta.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "haut_koenigsbourg",
+        "duration_min": 170,
+        "status": "dated_composite_intermediate_departure_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "87412",
+            "origin": "Offenburg",
+            "destination": "Strasbourg",
+            "departure_local": "08:05",
+            "arrival_local": "08:34",
+            "source_url": "https://trayn.fr/train/87412/",
+            "service_date": "2026-12-05"
+          },
+          {
+            "mode": "rail",
+            "service_id": "832045",
+            "origin": "Strasbourg",
+            "destination": "Sélestat",
+            "departure_local": "09:08",
+            "arrival_local": "09:50",
+            "source_url": "https://trayn.fr/train/832045/",
+            "service_date": "2026-12-05",
+            "departure_status": "published_stop_time_not_verified_as_exact_departure_on_sample_date"
+          },
+          {
+            "mode": "bus",
+            "service_id": "500",
+            "origin": "Sélestat Gare SNCF",
+            "destination": "Haut-Koenigsbourg Château",
+            "departure_local": "10:25",
+            "arrival_local": "10:55",
+            "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+            "service_date": "2026-12-05"
+          }
+        ],
+        "transfer_wait_min": [
+          34,
+          35
+        ],
+        "additional_sources": [
+          {
+            "url": "https://ter-fiches-horaires.sncf.fr/publish/A11%20Strasbourg%20Kehl%20Offenbourg%20%20%28du%20mardi%201er%20au%20vendredi%2011%20decembre%202026%29%20.pdf",
+            "scope": "PDF oficial SNCF, página 2, tabela sábado/domingo, confirma TER 87412 08:05–08:34 durante obras de 01–11/12; conferido visualmente."
+          },
+          {
+            "url": "https://tchou-tchou.com/train/832045?date=2026-11-28",
+            "scope": "Horário intermediário publicado 09:03 em outro sábado; não confundir chegada com partida."
+          }
+        ],
+        "notes": "29+34+42+35+30 = 170 min, condicionado à partida intermediária. Não usar PDF A02A alternativo: texto extraído indicou validade julho–dezembro, mas imagem da página 2 mostrou validade até 03/07/2026; evidência conflitante descartada.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      }
+    ],
+    "new_promotions": 0
   }
 }
