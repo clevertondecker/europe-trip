@@ -87,7 +87,7 @@ def active_services(z, day):
 def allowed(row, field):
     return row.get(field,"") in ("","0")
 
-def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None):
+def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None, station_matches=None):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -97,6 +97,9 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         for name in names:
             lookup[norm(name)].add(ident)
     matches = {sid:lookup.get(norm(r["stop_name"]),set()) for sid,r in stops.items()}
+    for sid, ident in (station_matches or {}).items():
+        if sid in matches:
+            matches[sid] = matches[sid] | {ident}
     targets = {d for _,d in pending}
     bases = {b for b,_ in pending}
     route_types = {r["route_id"]:r["route_type"] for r in rows(z,"routes.txt")}
