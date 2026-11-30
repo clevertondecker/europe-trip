@@ -144,7 +144,8 @@ def scan_segments(z, feed, day, pending):
             raise ValueError("segment count limit exceeded")
         segments.append(dict(leg, feed=feed, base_id=b, destination_id=d,
                              origin_hub=origin, destination_hub=destination))
-    _, stats = collect(z, day, scope, max_transfers=0, rail_only=True, direct_observer=observe)
+    _, stats = collect(z, day, scope, max_transfers=0, rail_only=True, direct_observer=observe,
+                       station_matches=mapping)
     return {"feed": feed, "service_date": day.isoformat(), "utc_offset_seconds": offset,
             "hub_stop_ids": mapping, "transfer_min_seconds": limits,
             "segments": segments, **stats}
@@ -177,8 +178,11 @@ def join_segments(scans, pending, day, max_transfers=2):
             for field, side in (("origin_hub", "origin"), ("destination_hub", "destination")):
                 if leg[field] != s["hub_stop_ids"].get(leg[side + "_stop_id"]):
                     raise ValueError("segment hub mismatch")
-            if leg["arrival_seconds"] <= leg["departure_seconds"]:
-                raise ValueError("nonpositive segment")
+            route = leg["route_type"]
+            if route != "2" and not (route.isdigit() and 100 <= int(route) <= 117):
+                raise ValueError("nonrail segment")
+            if not (0 <= leg["departure_seconds"] < leg["arrival_seconds"] < 172800):
+                raise ValueError("invalid segment time")
             if leg["origin_hub"] and leg["origin_hub"] == leg["base_id"]:
                 outgoing[leg["origin_hub"]].append(leg)
             if (leg["base_id"] in by_base and leg["destination_hub"]
