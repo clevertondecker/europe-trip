@@ -111,7 +111,8 @@ def allowed(row, field):
     return row.get(field,"") in ("","0")
 
 def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None,
-            station_matches=None, *, endpoint_aliases=None, public_only=False, include_metadata=False):
+            station_matches=None, *, endpoint_aliases=None, public_only=False, include_metadata=False,
+            endpoint_filter=None):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -120,7 +121,9 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
     for ident, names in (ALIASES if endpoint_aliases is None else endpoint_aliases).items():
         for name in names:
             lookup[norm(name)].add(ident)
-    matches = {sid:lookup.get(norm(r["stop_name"]),set()) for sid,r in stops.items()}
+    matches = {sid:{ident for ident in lookup.get(norm(r["stop_name"]),set())
+                    if endpoint_filter is None or endpoint_filter(ident,r)}
+               for sid,r in stops.items()}
     for sid, ident in (station_matches or {}).items():
         if sid in matches:
             matches[sid] = matches[sid] | {ident}
@@ -383,12 +386,76 @@ def batch_aliases():
     aliases = {key:list(names) for key,names in ALIASES.items()}
     aliases["riquewihr"] = ["Riquewihr Poste", "RIQUEWIHR - Poste, Riquewihr"]
     aliases["haut_koenigsbourg"] = ["Haut-Koenigsbourg Château", "Château du Haut-Koenigsbourg",
-                                    "Haut-Koenigsbourg - Château"]
+                                    "Haut-Koenigsbourg - Château", "Château Haut-Koenigsbourg"]
+    aliases["freiburg"] += ["Freiburg (Breisgau) Hauptbahnhof"]
     aliases["vianden"] = ["Vianden, Gare", "Vianden, Bréck", "Vianden, Breck", "Vianden, Aale Moart"]
     aliases["colmar"] += ["COLMAR - Gare SNCF, Colmar", "Colmar Gare SNCF"]
     aliases["selestat"] += ["Sélestat Gare SNCF"]
     aliases["arlon"] += ["Arlon, Gare", "Arlon, Pl.des Chasseurs Ard."]
     return aliases
+
+
+def batch_endpoint_allowed(ident, stop):
+    # GTFS.de contains a homonymous Kehl at 49.03035, 11.0136.
+    # For Kehl only, fail closed outside the reviewed station envelope.
+    if ident != "kehl":
+        return True
+    try:
+        lat, lon = float(stop["stop_lat"]), float(stop["stop_lon"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return abs(lat - 48.576656) <= 0.02 and abs(lon - 7.806556) <= 0.02
+
+
+def unmatched_station_diagnostics(z):
+    """Discovery only; substring/geography must NEVER grant route eligibility."""
+    result = []
+    for stop in rows(z,"stops.txt"):
+        name = norm(stop["stop_name"])
+        if not any(token in name for token in ("freiburg","hautkoenigsbourg","ettelbruck","selestat","kehl")):
+            continue
+        result.append({k:stop.get(k) for k in
+                       ("stop_id","stop_name","parent_station","location_type","stop_lat","stop_lon")})
+        if len(result) > 2000:
+            raise ValueError("diagnostic stop limit exceeded")
+    return sorted(result,key=lambda r:r["stop_id"])
+
+
+def line_diagnostics(z, feed, day):
+    """Inspect the actual stop IDs and service-date trips on last-mile lines.
+    Never used to add aliases or join platforms automatically."""
+    wanted = ({"181","950"} if feed == "luxembourg" else
+              {"500","816"} if feed.startswith("fluo") else set())
+    if not wanted:
+        return []
+    routes = {r["route_id"]:r for r in rows(z,"routes.txt")
+              if (r.get("route_short_name") or "").strip() in wanted}
+    if not routes:
+        return []
+    active = active_services(z,day)
+    trips = {r["trip_id"]:r for r in rows(z,"trips.txt") if r["route_id"] in routes}
+    for r in rows(z,"frequencies.txt"):
+        trips.pop(r["trip_id"],None)
+    stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
+    by_trip = defaultdict(list)
+    # Include inactive trips for mapping, but identify their status explicitly.
+    for r in rows(z,"stop_times.txt"):
+        if r["trip_id"] in trips:
+            by_trip[r["trip_id"]].append(r)
+    result=[]
+    for rid, route in sorted(routes.items()):
+        members=[t for t in trips.values() if t["route_id"] == rid]
+        ids={r["stop_id"] for t in members for r in by_trip[t["trip_id"]]}
+        if len(ids)>1000:
+            raise ValueError("line diagnostic stop limit exceeded")
+        result.append({"route_id":rid,"route_short_name":route["route_short_name"],
+            "route_long_name":route.get("route_long_name"),"route_type":route["route_type"],
+            "active_trip_count":sum(t["service_id"] in active for t in members),
+            "all_trip_count":len(members),
+            "stops":[{k:stops[sid].get(k) for k in
+                      ("stop_id","stop_name","parent_station","stop_lat","stop_lon")}
+                     for sid in sorted(ids) if sid in stops]})
+    return result
 
 
 def station_inventory(z, aliases, pairs):
@@ -411,7 +478,8 @@ def station_inventory(z, aliases, pairs):
                               "location_type":stop.get("location_type") or None,
                               "stop_lat":stop.get("stop_lat") or None,
                               "stop_lon":stop.get("stop_lon") or None,
-                              "matched_labels":matched})
+                              "matched_labels":matched,
+                          "eligible_labels":[k for k in matched if batch_endpoint_allowed(k,stop)]})
         if len(inventory) > 2500:
             raise ValueError("station inventory limit exceeded")
     return sorted(inventory,key=lambda r:r["stop_id"])
@@ -429,12 +497,16 @@ def batch_result(z, feed, day, pending, max_transfers=2):
     candidates, stats = collect(z,day,scope,max_transfers,
                                 rail_only=feed.startswith("germany_"),
                                 endpoint_aliases=aliases,public_only=True,
-                                include_metadata=True)
+                                include_metadata=True,endpoint_filter=batch_endpoint_allowed)
     found = {(r["base_id"],r["destination_id"]) for r in candidates}
     status = ("inconclusive_calendar" if not calendar["date_covered"] or not calendar["active_services"]
-              else "inconclusive_no_sample" if not candidates else "sample_read")
+              else "sample_read" if found & research
+              else "control_only_sample_read" if found & controls
+              else "inconclusive_no_sample")
     return {"collection_status":status,"calendar":calendar,"utc_offset_seconds":offset,
-            "station_inventory":inventory,**stats,
+            "station_inventory":inventory,
+            "unmatched_station_diagnostics":unmatched_station_diagnostics(z),
+            "last_mile_line_diagnostics":line_diagnostics(z,feed,day),**stats,
             "research_scope":[list(p) for p in sorted(research)],
             "control_scope":[list(p) for p in sorted(controls)],
             "research_candidates":[r for r in candidates if (r["base_id"],r["destination_id"]) in research],

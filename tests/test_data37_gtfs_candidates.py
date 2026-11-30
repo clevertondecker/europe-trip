@@ -125,3 +125,49 @@ class Data37Test(unittest.TestCase):
             candidates,_=collect(z,dt.date(2026,12,5),{("annecy","haut_koenigsbourg")},
                                  endpoint_aliases=batch_aliases(),public_only=True)
         self.assertEqual(candidates,[])
+
+
+    def test_batch_kehl_homonym_is_not_eligible(self):
+        from tools.data37_gtfs_candidates import batch_endpoint_allowed, batch_aliases
+        wrong={"stop_name":"Kehl","stop_lat":"49.030346","stop_lon":"11.013601"}
+        correct={"stop_name":"Kehl","stop_lat":"48.576656","stop_lon":"7.806556"}
+        self.assertFalse(batch_endpoint_allowed("kehl",wrong))
+        self.assertTrue(batch_endpoint_allowed("kehl",correct))
+        self.assertFalse(batch_endpoint_allowed("kehl",{"stop_name":"Kehl"}))
+        self.assertIn("Château Haut-Koenigsbourg",batch_aliases()["haut_koenigsbourg"])
+        self.assertNotIn("Gare",batch_aliases()["selestat"])
+        self.assertNotIn("Freiburg Klinikum",batch_aliases()["freiburg"])
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["stops.txt"]="stop_id,stop_name,stop_lat,stop_lon\na,Kehl,49.030346,11.013601\nx,Transfer,48.5,7.8\nb,Colmar,48.0,7.3\nc,Belfort-Montbéliard TGV,47.5,6.8\nd,Belfort-Ville,47.6,6.8\n"
+        def scan():
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                for k,v in data.items(): z.writestr(k,v)
+            with zipfile.ZipFile(buf) as z:
+                return collect(z,dt.date(2026,12,5),{("kehl","colmar")},
+                               endpoint_aliases=batch_aliases(),endpoint_filter=batch_endpoint_allowed)[0]
+        self.assertEqual(scan(),[])
+        data["stops.txt"]=data["stops.txt"].replace("49.030346,11.013601","48.576656,7.806556")
+        self.assertEqual(len(scan()),1)
+
+
+    def test_data39b_initial_artifact_inventory(self):
+        from pathlib import Path
+        import json
+        a=json.loads((Path(__file__).resolve().parents[1]/"docs/audits/data39b_initial_scan_2026_11.json").read_text())
+        rows=[dict(zip(a["feed_columns"],r)) for r in a["feeds"]]
+        self.assertEqual(len({(r["feed"],r["service_date"]) for r in rows}),12)
+        self.assertEqual(len({r["artifact_id"] for r in rows}),12)
+        self.assertEqual(sum(r["research_count"] for r in rows),len(a["candidates"]))
+        self.assertEqual(sum(r["control_count"] for r in rows),len(a["control"]["artifact_ids"]))
+        self.assertEqual(len({(c["base_id"],c["destination_id"]) for c in a["candidates"]}),3)
+        self.assertEqual(a["promotion_count"],0)
+        for c in a["candidates"]:
+            legs=c["legs"]
+            self.assertFalse(c["promoted"] or c["return_verified"] or c["valid_for_2027"])
+            self.assertEqual(c["duration_min"]*60,legs[-1]["arrival_seconds"]-legs[0]["departure_seconds"])
+            for left,right in zip(legs,legs[1:]):
+                self.assertEqual(left["destination_stop_id"],right["origin_stop_id"])
+                self.assertGreaterEqual(right["departure_seconds"]-left["arrival_seconds"],1200)

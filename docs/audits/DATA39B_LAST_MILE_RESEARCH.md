@@ -1,6 +1,6 @@
 # DATA39B — última milha e redes adicionais (pesquisa, não promoção)
 
-Base: HEAD DATA39A 9653d2f, PR #306 ainda não incorporado à main. PR empilhado para não misturar entregas. Baseline esperada da dependência: 249 documentados / 238 utilizáveis de 374, condicionada à CI e merge do #306.
+Base: main de5a1d4 (DATA39A #306 mergeado). Baseline confirmada pela CI: 249 documentados / 238 utilizáveis de 374. O PR foi atualizado preservando o histórico original da coleta.
 
 ## Diagnóstico e escopo
 
@@ -15,3 +15,7 @@ Escopo congelado: 136 lacunas do inventário DATA37 após 8 reconciliações e 2
 - Vianden: PDFs oficiais 950 (https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/950.pdf?v=20260513, p.4) e 181 (https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922, p.2), rodapé setembro 2026, conferidos visualmente. Coluna 4469: Arlon Pl.des Chasseurs Ard. 09:43 → Ettelbruck Quai A 10:31; 181 coluna 4918 Quai D 10:53 → Vianden Aale Moart 11:20. Exemplo condicional de sábado, 97 min, 22 min entre plataformas; não jornada integral corroborada. Rome2Rio https://www.rome2rio.com/s/Arlon/Vianden apresenta 88 min até Gemeng, endpoint diferente. Arlon não pertence à fila pendente. Alerta https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/ confirma Tandel Schoul suprimido 02/11–18/12 e desvios Diekirch. Não confundir Gare, Breck, Aale Moart, Gemeng nem aprovar caminhada não verificada.
 
 Nenhuma promoção REC06. Reabrir artefatos para revisar calendário, rota pública, restrições, endpoints, alternativas e IDs antes de ampliar junções. Não contar candidatos como cobertura.
+
+## Auditoria da primeira coleta — run 46510136556
+
+12 artefatos abertos, 5 ocorrências ferroviárias (3 pares distintos), 4 controles Colmar–Riquewihr (mesmo serviço), zero novas promoções. Manifesto data39b_initial_scan_2026_11.json conserva referências, hashes, pernas e decisões. Todos os calendários estavam ativos. Baden-Baden–Interlaken 242 min em ambas as datas, mas Pickthetrain publica ICE 101 direto e o export tem duas pernas; igualdade de duração não demonstra identidade. Saarbrücken–Interlaken 414/531 min e Liège–Interlaken 527 min ainda sem corroboração integral. O feed Fluo não mapeou o castelo: catálogo comprova o rótulo Château Haut-Koenigsbourg (2187R/A), adicionado como alias específico. A palavra genérica Gare não foi habilitada. Freiburg não foi encontrada; acrescentada grafia oficial Freiburg (Breisgau) Hauptbahnhof e diagnóstico de nomes, sem equivalência automática. Homônimo Kehl distante foi identificado no feed regional; filtro geográfico específico e teste negativo impedem uso. Luxemburgo tem Gare e Gare routière Ettelbruck em IDs distintos, ainda sem conexão verificada. Segunda coleta exportará diagnósticos de linhas 500/816/181/950 e nomes candidatos, sem uniões automáticas. Estado control_only_sample_read agora separa sucesso de controle de novos candidatos. Nenhum dado REC06 alterado.
