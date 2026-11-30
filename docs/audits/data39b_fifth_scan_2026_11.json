@@ -1,0 +1,762 @@
+{
+  "schema_version": 1,
+  "run_id": 46524160446,
+  "source_head": "70b2e344ef215f8a869e094b8b691cda39d57e85",
+  "previous_run_id": 46515603443,
+  "checked_at": "2026-11-30",
+  "scope_size": 136,
+  "baseline": {
+    "denominator": 374,
+    "documented": 249,
+    "assessed": 238
+  },
+  "promotion_count": 0,
+  "collector_sha256": "502f4d21c1a16dcdd6c22a66dcd40070770e125cddf787494906c719ea9279e9",
+  "artifact_columns": [
+    "artifact_id",
+    "date",
+    "feed",
+    "report_sha256_recomputed_and_ci_verified",
+    "research_pairs",
+    "control_pairs",
+    "mapped_research_pairs"
+  ],
+  "artifacts": [
+    [
+      15429400069,
+      "2026-12-08",
+      "fluo_67",
+      "1d61d02feb4a2c1d87a4bd813d2f33e3158841ee6bdae942fe796115213d2e80",
+      0,
+      0,
+      0
+    ],
+    [
+      15429230571,
+      "2026-12-05",
+      "fluo_68",
+      "121feff4a564750b6c6d497ed0f8478f90a3a725a55cce6383f6463de16170d6",
+      0,
+      1,
+      0
+    ],
+    [
+      15429175837,
+      "2026-12-08",
+      "fluo_integrated",
+      "8268860ab0b482f8baf655eb489ea936926be82aa16dec03143bd369abd72726",
+      12,
+      1,
+      43
+    ],
+    [
+      15429165837,
+      "2026-12-05",
+      "germany_regional",
+      "300bbc96c4691cfbca628e6885cf3cacf8fafa2d63808f7fa58357264e2d2c57",
+      1,
+      0,
+      3
+    ],
+    [
+      15429081864,
+      "2026-12-08",
+      "luxembourg",
+      "d276402f8b2ebb499e397e2d1c794cb52cc2960e2a46b6d0e45ed98ef81194c0",
+      0,
+      0,
+      0
+    ],
+    [
+      15429061940,
+      "2026-12-05",
+      "luxembourg",
+      "9ac8ff27156ba4ac42c9814e3b70674b8ef83bca1545bb4de37da60bce322f69",
+      0,
+      0,
+      0
+    ],
+    [
+      15428967072,
+      "2026-12-08",
+      "fluo_68",
+      "962ef4a7fd0d07154b089c50b4763f4b09534f87be9f0f1eca81375839c90418",
+      0,
+      1,
+      0
+    ],
+    [
+      15428927113,
+      "2026-12-05",
+      "germany_long",
+      "010afaca230110643a16469f5550ded5f3d5c4c032b83e37f6e364b679a98cc6",
+      3,
+      0,
+      5
+    ],
+    [
+      15428536908,
+      "2026-12-05",
+      "fluo_67",
+      "44fae3a37b623ccaa8a1abe8e88c81b795d32636cf74a9e0e8464b29903bce21",
+      0,
+      1,
+      0
+    ],
+    [
+      15428258869,
+      "2026-12-08",
+      "germany_long",
+      "8de24edd310d6a17fcb9d3e80b40045a5c84b97810c1d2d2d78a950cef700019",
+      4,
+      0,
+      5
+    ],
+    [
+      15428224083,
+      "2026-12-05",
+      "fluo_integrated",
+      "7d1ff77caaf0bb33a306e3cc5f74540d47a5461a899858dc3da8a554fa13d7bb",
+      15,
+      2,
+      43
+    ],
+    [
+      15427979351,
+      "2026-12-08",
+      "germany_regional",
+      "78c7e5f74c50b6781b5f8bf306f8edd7c4706e19a40191e5b7e594dcd7919448",
+      1,
+      0,
+      3
+    ]
+  ],
+  "contract_status": "unique_per_feed_date",
+  "summary": {
+    "research_occurrences": 36,
+    "distinct_research": 20,
+    "control_occurrences": 6,
+    "distinct_control": 2,
+    "recovered_missing_pairs": 8,
+    "new_distinct_vs_third_after_homonym_rejection": 3
+  },
+  "recovered_pairs": [
+    [
+      "angers",
+      "freiburg"
+    ],
+    [
+      "le_mans",
+      "freiburg"
+    ],
+    [
+      "dijon",
+      "obernai"
+    ],
+    [
+      "reims",
+      "obernai"
+    ],
+    [
+      "luxembourg_city",
+      "belfort"
+    ],
+    [
+      "luxembourg_city",
+      "obernai"
+    ],
+    [
+      "saarbrucken",
+      "interlaken"
+    ],
+    [
+      "liege",
+      "interlaken"
+    ]
+  ],
+  "new_pairs": [
+    [
+      "offenburg",
+      "haut_koenigsbourg"
+    ],
+    [
+      "saint_louis",
+      "haut_koenigsbourg"
+    ],
+    [
+      "saverne",
+      "haut_koenigsbourg"
+    ]
+  ],
+  "rows": [
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15429175837,
+          698
+        ],
+        [
+          15428224083,
+          698
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15428927113,
+          242
+        ],
+        [
+          15428258869,
+          242
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15429175837,
+          345
+        ],
+        [
+          15428224083,
+          360
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15429165837,
+          304
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15429175837,
+          656
+        ],
+        [
+          15428224083,
+          656
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15428927113,
+          289
+        ],
+        [
+          15428258869,
+          289
+        ],
+        [
+          15427979351,
+          674
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15428258869,
+          527
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15429175837,
+          367
+        ],
+        [
+          15428224083,
+          353
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15429175837,
+          240
+        ],
+        [
+          15428224083,
+          261
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15429175837,
+          188
+        ],
+        [
+          15428224083,
+          185
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg",
+      "samples": [
+        [
+          15428224083,
+          140
+        ]
+      ],
+      "status": "last_mile_corroborated_rail_date_pending",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15429175837,
+          271
+        ],
+        [
+          15428224083,
+          253
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15429175837,
+          371
+        ],
+        [
+          15428224083,
+          251
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15429175837,
+          326
+        ],
+        [
+          15428224083,
+          442
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15428927113,
+          414
+        ],
+        [
+          15428258869,
+          531
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "samples": [
+        [
+          15428224083,
+          113
+        ]
+      ],
+      "status": "last_mile_corroborated_rail_date_pending",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "samples": [
+        [
+          15428224083,
+          131
+        ]
+      ],
+      "status": "last_mile_corroborated_rail_date_pending",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15429175837,
+          290
+        ],
+        [
+          15428224083,
+          328
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15429175837,
+          352
+        ],
+        [
+          15428224083,
+          352
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15429175837,
+          210
+        ],
+        [
+          15428224083,
+          184
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "castle_reviews": [
+    {
+      "base_id": "offenburg",
+      "duration_min": 140,
+      "legs": [
+        {
+          "trip_id": "SNCF:OCESN087424F13504424:2600625",
+          "route_id": "SNCF::7BA6A09D-4D2A-4474-992B-817EEBF7B17F:",
+          "route_short_name": "C25",
+          "service_id": "REGEN_17",
+          "origin_stop_id": "SNCF:OCETrainTER80143099",
+          "destination_stop_id": "SNCF:OCETrainTER87212027",
+          "departure_seconds": 38100,
+          "arrival_seconds": 39780,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 7
+        },
+        {
+          "trip_id": "SNCF:OCESN020101F9933396:2600543",
+          "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_short_name": "K200",
+          "service_id": "REGEN_1764",
+          "origin_stop_id": "SNCF:OCETrainTER87212027",
+          "destination_stop_id": "SNCF:OCETrainTER87214056",
+          "departure_seconds": 42120,
+          "arrival_seconds": 43380,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 2
+        },
+        {
+          "trip_id": "CG67:567:2584797",
+          "route_id": "CG67:500",
+          "route_short_name": "500",
+          "service_id": "REGEN_1770",
+          "origin_stop_id": "CG67:2089A",
+          "destination_stop_id": "CG67:2187A",
+          "departure_seconds": 44700,
+          "arrival_seconds": 46500,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 3
+        }
+      ],
+      "external": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/offenbourg/strasbourg",
+          "table_date": "2026-12-01",
+          "status": "different_date"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+          "table_date": "2026-12-01",
+          "status": "different_date"
+        }
+      ],
+      "artifact_id": 15428224083,
+      "service_date": "2026-12-05",
+      "destination_id": "haut_koenigsbourg",
+      "status": "last_mile_corroborated_rail_date_pending",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false,
+      "transfer_wait_seconds": [
+        2340,
+        1320
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "duration_min": 113,
+      "legs": [
+        {
+          "trip_id": "SNCF:OCESN020104F12270448:2600543",
+          "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_short_name": "K200",
+          "service_id": "REGEN_1764",
+          "origin_stop_id": "SNCF:OCETrainTER87182139",
+          "destination_stop_id": "SNCF:OCETrainTER87214056",
+          "departure_seconds": 39720,
+          "arrival_seconds": 42780,
+          "origin_stop_sequence": 2,
+          "destination_stop_sequence": 5
+        },
+        {
+          "trip_id": "CG67:567:2584797",
+          "route_id": "CG67:500",
+          "route_short_name": "500",
+          "service_id": "REGEN_1770",
+          "origin_stop_id": "CG67:2089A",
+          "destination_stop_id": "CG67:2187A",
+          "departure_seconds": 44700,
+          "arrival_seconds": 46500,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 3
+        }
+      ],
+      "external": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/saint-louis/selestat",
+          "table_date": "2026-12-01",
+          "status": "different_date"
+        }
+      ],
+      "artifact_id": 15428224083,
+      "service_date": "2026-12-05",
+      "destination_id": "haut_koenigsbourg",
+      "status": "last_mile_corroborated_rail_date_pending",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false,
+      "transfer_wait_seconds": [
+        1920
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "duration_min": 131,
+      "legs": [
+        {
+          "trip_id": "SNCF:OCESN830321F13472379:2600626",
+          "route_id": "SNCF::D3E2AC70-911E-45D3-BE45-9A2F846681A9:",
+          "route_short_name": "K32",
+          "service_id": "REGEN_1764",
+          "origin_stop_id": "SNCF:OCETrainTER87212225",
+          "destination_stop_id": "SNCF:OCETrainTER87212027",
+          "departure_seconds": 38640,
+          "arrival_seconds": 40260,
+          "origin_stop_sequence": 4,
+          "destination_stop_sequence": 6
+        },
+        {
+          "trip_id": "SNCF:OCESN020101F9933396:2600543",
+          "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_short_name": "K200",
+          "service_id": "REGEN_1764",
+          "origin_stop_id": "SNCF:OCETrainTER87212027",
+          "destination_stop_id": "SNCF:OCETrainTER87214056",
+          "departure_seconds": 42120,
+          "arrival_seconds": 43380,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 2
+        },
+        {
+          "trip_id": "CG67:567:2584797",
+          "route_id": "CG67:500",
+          "route_short_name": "500",
+          "service_id": "REGEN_1770",
+          "origin_stop_id": "CG67:2089A",
+          "destination_stop_id": "CG67:2187A",
+          "departure_seconds": 44700,
+          "arrival_seconds": 46500,
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 3
+        }
+      ],
+      "external": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/saverne/selestat",
+          "table_date": "2026-11-20",
+          "status": "different_date"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+          "table_date": "2026-12-01",
+          "status": "different_date"
+        }
+      ],
+      "artifact_id": 15428224083,
+      "service_date": "2026-12-05",
+      "destination_id": "haut_koenigsbourg",
+      "status": "last_mile_corroborated_rail_date_pending",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "promoted": false,
+      "transfer_wait_seconds": [
+        1860,
+        1320
+      ]
+    }
+  ],
+  "shuttle_evidence": {
+    "url": "https://www.haut-koenigsbourg.fr/media/my0f2s02/fh-ligne-500-2026-web.pdf",
+    "pdf_page": 1,
+    "checked_at": "2026-11-30",
+    "valid_from": "2026-11-07",
+    "valid_to": "2027-01-03",
+    "service_date": "2026-12-05",
+    "calendar_day_active": true,
+    "origin": "Sélestat Gare SNCF",
+    "destination": "Château Haut-Koenigsbourg",
+    "departure_local": "12:25",
+    "arrival_local": "12:55",
+    "duration_min": 30,
+    "relation": "operator_timetable_same_service_not_independent_whole_journey"
+  },
+  "controls": [
+    {
+      "pair": [
+        "colmar",
+        "riquewihr"
+      ],
+      "duration_min": 28,
+      "artifact_ids": [
+        15429230571,
+        15429175837,
+        15428967072,
+        15428224083
+      ]
+    },
+    {
+      "pair": [
+        "selestat",
+        "haut_koenigsbourg"
+      ],
+      "duration_min": 30,
+      "artifact_ids": [
+        15428536908,
+        15428224083
+      ]
+    }
+  ],
+  "limitations": [
+    "All 12 report hashes recomputed from downloaded report bytes match CI logs; underlying GTFS ZIP hashes declared, not independently recomputed.",
+    "No evidence of complete date-matched external rail schedules for the three castle options; same published bus leg does not corroborate entire journey.",
+    "No 2027, fare, return or REC06 promotion. No further infrastructure change. Remaining 17 pairs retain previous documentary status; not all reconsulted in this round."
+  ]
+}
