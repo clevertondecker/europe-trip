@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from datetime import time
 
 from rec06_base_research_model import load_rec06, validate_official_multimodal, _multimodal_evidence
 from rec11_evidence_model import classify_evidence, evidence_purposes
@@ -18,6 +19,30 @@ KEYS = {("offenburg", "haut_koenigsbourg"): 140,
 
 
 class Rec11dPilotTest(unittest.TestCase):
+    def test_recovered_samples_match_canonical_historical_manifest(self):
+        historical = read("data39b_fifth_scan_2026_11.json")
+        proof = _multimodal_evidence()
+        self.assertEqual(proof["unresolved_pairs"], [])
+        self.assertEqual(proof["historical_artifact_id"], historical["castle_reviews"][0]["artifact_id"])
+        self.assertEqual({(j["base_id"],j["destination_id"]) for j in proof["journeys"]}, set(KEYS))
+        by_trip = {l["trip_id"]:l for l in proof["legs"]}
+        def seconds(clock):
+            t = time.fromisoformat(clock)
+            return t.hour * 3600 + t.minute * 60 + t.second
+        for old in historical["castle_reviews"]:
+            key = old["base_id"], old["destination_id"]
+            row = next(j for j in proof["journeys"] if (j["base_id"],j["destination_id"]) == key)
+            self.assertEqual(row["trip_ids"], [l["trip_id"] for l in old["legs"]])
+            self.assertEqual([c["wait_seconds"] for c in row["connections"]], old["transfer_wait_seconds"])
+            for original in old["legs"]:
+                leg = by_trip[original["trip_id"]]
+                self.assertEqual({k:leg[k] for k in ("route_id","service_id","route_short_name")},
+                                 {k:original[k] for k in ("route_id","service_id","route_short_name")})
+                for side, clock in (("origin","departure"),("destination","arrival")):
+                    self.assertEqual(leg[side]["stop_id"], original[side+"_stop_id"])
+                    self.assertEqual(leg[side]["stop_sequence"], original[side+"_stop_sequence"])
+                    self.assertEqual(seconds(leg[side][clock+"_time"]), original[clock+"_seconds"])
+
     def test_evidence_contract_and_invalid_variants(self):
         overlay = load_rec06()
         proof = _multimodal_evidence()
