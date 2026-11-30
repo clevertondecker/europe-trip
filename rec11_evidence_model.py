@@ -139,6 +139,7 @@ def _official_direct_sample(row):
         return None, "invalid_exact_service" if exact else None
     if exact:
         if (first.get("source_url") != row["source_url"] or first.get("feed_relation") != "operator"
+                or not isinstance(first.get("provider"), str) or not first["provider"].strip()
                 or not _matches_service(first, sample, row, service_id)):
             return None, "exact_observation_mismatch"
         relation = {"same_duration_independent_source": "independent",
@@ -148,7 +149,8 @@ def _official_direct_sample(row):
             and other.get("feed_relation") == relation
             and is_https_url(other.get("source_url"))
             and other["source_url"] != first["source_url"]
-            and other.get("provider") and other.get("provider") != first.get("provider")
+            and isinstance(other.get("provider"), str) and other["provider"].strip()
+            and other["provider"].strip().casefold() != first["provider"].strip().casefold()
             for other in observations[1:]
         ):
             return None, "exact_corroboration_mismatch"
