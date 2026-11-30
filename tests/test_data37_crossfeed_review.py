@@ -122,3 +122,29 @@ class Data37CrossfeedReviewTest(unittest.TestCase):
             else:
                 self.assertEqual(legs[-1]["departure_local"],"14:10")
                 self.assertIn("pending",row["status"])
+
+    def test_rail_followup_does_not_promote_stale_or_non_equivalent_evidence(self):
+        audit=json.loads((AUDITS/"data37_crossfeed_review_2026_11.json").read_text())
+        scope=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
+        pending={(r["base_id"],r["destination_id"]) for r in scope["pending"]}
+        review=audit["rail_followup"]
+        self.assertEqual(review["new_promotions"],0)
+        rows=review["rows"]
+        keys={(r["base_id"],r["destination_id"]) for r in rows}
+        self.assertEqual(len(keys),len(rows))
+        self.assertEqual(len(rows),13)
+        self.assertTrue(keys <= pending)
+        for row in rows:
+            self.assertTrue(all(not row[k] for k in ("promoted","return_verified","valid_for_2027")))
+            self.assertTrue(row["observations"])
+            for obs in row["observations"]:
+                self.assertGreater(obs["minutes"],0)
+                self.assertTrue(obs["source_url"].startswith("https://"))
+                self.assertTrue(obs["scope"])
+        historical=[r for r in rows if r["status"]=="historical_agreement_current_table_pending"]
+        self.assertEqual(len(historical),2)
+        for row in historical:
+            self.assertEqual(len({o["minutes"] for o in row["observations"]}),1)
+            self.assertTrue(any(o["table_date"] and o["table_date"] < review["checked_at"]
+                                for o in row["observations"]))
+        self.assertEqual(sum(r["status"]=="peripheral_or_intermediate_endpoint" for r in rows),6)
