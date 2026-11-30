@@ -1,64 +1,107 @@
-"""Contract tests for the REC11D artifact replay gate (not new observations)."""
+"""REC11D: exercise retained evidence and actual REC10 projection."""
 import json
 import unittest
 from copy import deepcopy
 
-from tools.audit_rec11d_pilots import MANIFEST, FEED, pilot_candidates
+from rec06_base_research_model import load_rec06, validate_official_multimodal, _multimodal_evidence
+from rec11_evidence_model import classify_evidence, evidence_purposes
+from tools.audit_rec11_evidence import frozen_overlay, read
+from test_data37_reconciliation import projection_context, totals
+from test_data39_documentary_recovery import pair_sets
+from base_recommendation_model import recommend_bases
+from recommendation_scope_model import confirm_scope
+from ux502_destination_interests_model import empty_interests, set_interest
+
+KEYS = {("offenburg", "haut_koenigsbourg"): 140,
+        ("saint_louis", "haut_koenigsbourg"): 113,
+        ("saverne", "haut_koenigsbourg"): 131}
 
 
 class Rec11dPilotTest(unittest.TestCase):
-    def setUp(self):
-        self.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        # Minimal synthetic export reconstructed from the existing manifest.
-        # The actual artifact is verified separately by its pinned report hash.
-        rows, stations = [], {}
-        for old in self.manifest["castle_reviews"]:
-            legs = [{**leg, "route_type": "3" if i == len(old["legs"])-1 else "2"}
-                    for i, leg in enumerate(old["legs"])]
-            for ident, label in ((legs[0]["origin_stop_id"], old["base_id"]),
-                                 (legs[-1]["destination_stop_id"], old["destination_id"])):
-                stations[ident] = {"stop_id": ident, "routing_labels": [label]}
-            connections = []
-            for left, right, wait in zip(legs, legs[1:], old["transfer_wait_seconds"]):
-                a, b = left["destination_stop_id"], right["origin_stop_id"]
-                connections.append({"from_stop_id": a, "to_stop_id": b,
-                                    "wait_seconds": wait, "minimum_seconds": 1200,
-                                    "status": "same_stop_hypothesis" if a == b else
-                                              "published_directed_transfer_hypothesis"})
-            rows.append({**old, "status": "candidate_only", "legs": legs,
-                         "duration_seconds": old["duration_min"]*60,
-                         "transfers": len(legs)-1, "connections": connections})
-        self.report = {"service_date": self.manifest["shuttle_evidence"]["service_date"],
-                       "feeds": {FEED: {"collection_status": "sample_read",
-                           "calendar": {"date_covered": True, "active_services": 1},
-                           "research_candidates": rows, "station_inventory": list(stations.values()),
-                           "reviewed_directed_transfer_links": [{
-                               "from_stop_id": "SNCF:OCETrainTER87214056",
-                               "to_stop_id": "CG67:2089A", "minimum_seconds": 1200}]}}}
-
-    def test_manifest_pilots_reconcile(self):
-        rows = pilot_candidates(self.manifest, self.report)
-        self.assertEqual({r["base_id"]: r["duration_seconds"]//60 for r in rows},
-                         {"offenburg": 140, "saint_louis": 113, "saverne": 131})
-        self.assertTrue(all(r["status"] == "candidate_only" for r in rows))
-
-    def test_wrong_date_endpoint_or_transfer_rejected(self):
-        for change in ("date", "endpoint", "direction", "wait", "duration", "calendar"):
+    def test_evidence_contract_and_invalid_variants(self):
+        overlay = load_rec06()
+        proof = _multimodal_evidence()
+        for key, duration in KEYS.items():
+            row = overlay["by_pair"][key]
+            self.assertEqual(row["duration_min"], duration)
+            validate_official_multimodal(row, proof)
+            self.assertFalse(row["return_verified"] or row["valid_for_2027"])
+        row = overlay["by_pair"]["offenburg", "haut_koenigsbourg"]
+        for change in ("cancel", "pickup", "dropoff", "time", "identity", "reverse",
+                       "forbidden", "short_wait", "endpoint", "missing_journey"):
             with self.subTest(change=change):
-                report = deepcopy(self.report)
-                feed = report["feeds"][FEED]
-                row = feed["research_candidates"][0]
-                if change == "date":
-                    row["service_date"] = "2026-12-06"
+                bad = deepcopy(proof)
+                journey = next(j for j in bad["journeys"] if j["base_id"] == row["base_id"])
+                leg = next(l for l in bad["legs"] if l["trip_id"] == journey["trip_ids"][0])
+                if change == "cancel":
+                    bad["service_exceptions"].append({"service_id": leg["service_id"],
+                        "date": "20261205", "exception_type": "2"})
+                elif change == "pickup":
+                    leg["origin"]["pickup_type"] = "1"
+                elif change == "dropoff":
+                    leg["destination"]["drop_off_type"] = "1"
+                elif change == "time":
+                    leg["origin"]["departure_time"] = "10:36:00"
+                elif change == "identity":
+                    leg["service_id"] = "unlisted-service"
+                elif change == "reverse":
+                    rule = bad["transfer_rules"][0]
+                    rule["from_stop_id"], rule["to_stop_id"] = rule["to_stop_id"], rule["from_stop_id"]
+                elif change == "forbidden":
+                    bad["transfer_rules"][0]["transfer_type"] = "3"
+                elif change == "short_wait":
+                    journey["connections"][-1]["minimum_seconds"] = 1800
                 elif change == "endpoint":
-                    row["legs"][0]["origin_stop_id"] = "different"
-                elif change == "direction":
-                    feed["reviewed_directed_transfer_links"][0]["from_stop_id"] = "different"
-                elif change == "wait":
-                    row["connections"][-1]["minimum_seconds"] = 1800
-                elif change == "duration":
-                    row["duration_seconds"] += 60
+                    next(s for s in bad["stops"] if s["stop_id"] == leg["origin"]["stop_id"])["label"] = "other"
                 else:
-                    feed["calendar"]["date_covered"] = False
+                    bad["journeys"].remove(journey)
                 with self.assertRaises(ValueError):
-                    pilot_candidates(self.manifest, report)
+                    validate_official_multimodal(row, bad)
+
+    def test_live_delta_and_recommendation_impact(self):
+        ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
+        calculate, _, _, discovery, research = projection_context(ids)
+        old, new = frozen_overlay(), load_rec06()
+        self.assertEqual({k:v for k,v in old["by_pair"].items() if k not in KEYS},
+                         {k:v for k,v in new["by_pair"].items() if k not in KEYS})
+        self.assertEqual(old["housing"], new["housing"])
+        self.assertEqual(old["urban"], new["urban"])
+        for mandatory in (False, True):
+            if mandatory:
+                wishes = empty_interests()
+                for d in ids:
+                    wishes = set_interest(wishes, d, "must_visit" if d == "paris" else "interested", discovery)
+                scope = confirm_scope(wishes, ids, discovery)
+                def project(overlay):
+                    result = recommend_bases(wishes, scope, discovery=discovery, research=research,
+                                               projection_options={"rec06_overlay":overlay})
+                    return {c["base_id"]:c for c in result["candidates"]}
+            else:
+                project = calculate
+            before, after = project(old), project(new)
+            self.assertEqual(totals(before), {"documented":249, "assessed":238})
+            self.assertEqual(totals(after), {"documented":252, "assessed":241})
+            a,b = pair_sets(before, ids), pair_sets(after, ids)
+            for metric in ("documented","assessed"):
+                self.assertEqual(b[metric]-a[metric], set(KEYS))
+                self.assertFalse(a[metric]-b[metric])
+            impact = {}
+            for base, city in after.items():
+                prior = before[base]
+                for d, cell in city["evidence"].items():
+                    if (base,d) not in KEYS:
+                        self.assertEqual(cell, prior["evidence"][d])
+                q, old_q = city["qualification"], prior["qualification"]
+                if (base,"haut_koenigsbourg") not in KEYS:
+                    self.assertEqual(q, old_q)
+                    continue
+                d = "haut_koenigsbourg"
+                self.assertEqual(q["integral_other_minutes"][d], KEYS[base,d])
+                self.assertNotIn(d, q["rail_ids"])
+                self.assertIsNone(city["evidence"][d]["fastest_min"])
+                item = classify_evidence(city["evidence"][d], q, d)
+                self.assertEqual(item["level"], "B")
+                self.assertEqual(evidence_purposes(item), {"indicative_planning":True, "rail_service_sample":False})
+                impact[base] = {k:[old_q[k],q[k]] for k in ("category","assessed","assessed_weighted","near_scope","must_pending_ids")}
+            print("REC11D_IMPACT", json.dumps({"paris_mandatory":mandatory,"before":totals(before),
+                  "after":totals(after),"cities":impact}, sort_keys=True))
