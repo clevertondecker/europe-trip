@@ -19,7 +19,7 @@ class Data36MatrixTests(unittest.TestCase):
     def test_scope_and_coverage(self):
         audit = json.loads((AUDITS / "data36_matrix_review_2026_11.json").read_text())
         snapshot = validate_research(json.loads((AUDITS / audit["baseline_snapshot"]).read_text()))
-        overlay = load_rec06()
+        overlay = validate_research(json.loads((AUDITS / "data36_rec06_snapshot_2026_11.json").read_text()))
         matrix = {(r["base_id"], r["destination_id"]): r for r in audit["matrix"]}
         self.assertEqual(len(matrix), len(audit["matrix"]))
         research = load_research(include_candidates=True)

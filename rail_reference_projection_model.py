@@ -320,18 +320,41 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 },
             }
         extra = rec06.get(key) or rec06.get(source_key)
-        if (extra and extra["mode"] == "rail" and evidence.get("display_min") is None
+        # Explicit reviewed service may replace the *live* display of a
+        # disputed historical reference, never its stored observation.
+        reconciliation = (extra or {}).get("legacy_reconciliation") or {}
+        reconciled = bool(
+            extra and extra.get("kind") == "official_dated_rail_service"
+            and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
+            and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service"
+            and reconciliation.get("status") == "distinct_published_services"
+            and evidence.get("display_basis") == "legacy_historical"
+            and row.get("divergent_sources")
+            and not evidence.get("conflict_with_legacy")
+            and row.get("minimum_oneway_min") == reconciliation.get("historical_min")
+            and row.get("source_url") == reconciliation.get("historical_source_url")
+        )
+        exact_service = bool(extra and extra.get("kind") == "official_dated_rail_service"
+                             and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
+                             and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service")
+        if (extra and extra["mode"] == "rail"
+                and (reconciled or (evidence.get("display_min") is None
+                                    and (extra.get("kind") != "official_dated_rail_service"
+                                         or (exact_service and not reconciliation))))
                 and row["evidence_status"] != "local"
                 and evidence.get("status") != "modality_inconclusive"):
             # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
+            historical_reference = deepcopy(evidence) if reconciled else None
             from rec06_base_research_model import source_crosscheck_pending
             evidence = {
                 "status": ("unreproduced_snapshot" if extra.get("capture_origin") == "cache"
                            else "crosscheck_pending" if source_crosscheck_pending(extra)
                            else "published_reference"),
                 "display_basis": "rec06_rail_reference",
-                "display_min": extra["duration_min"], "fastest_min": extra["duration_min"],
-                "average_min": extra["average_min"], "legacy_min": None,
+                "display_min": extra["duration_min"],
+                "fastest_min": None if exact_service else extra["duration_min"],
+                "average_min": extra["average_min"],
+                "legacy_min": historical_reference["display_min"] if reconciled else None,
                 "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
                 "checked_at": extra["checked_at"], "gap_checked_at": extra["checked_at"],
                 "service_date": extra["service_date"], "source_kind": extra["kind"],
@@ -346,6 +369,14 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 "weekend_return_known": False, "valid_for_2027": False,
                 "evidence_notes": extra["notes"],
             }
+            if exact_service:
+                evidence["fastest_provenance"] = "dated_service_not_global_minimum"
+            if reconciled:
+                evidence.update(historical_reference=historical_reference,
+                                legacy_variation_reconciled=True,
+                                reference_differs_from_legacy=(
+                                    extra["duration_min"] != historical_reference["display_min"]),
+                                fastest_provenance="dated_service_not_global_minimum")
         if extra:
             evidence = {**evidence, "rec06_reference": deepcopy(extra)}
         basis = evidence["display_basis"]
@@ -465,7 +496,8 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             "station_caveat": (
                 ("Estação publicada: " + " → ".join(name for name in (
                     evidence.get("published_origin_station"), evidence.get("published_arrival_station")
-                ) if name) + ("; não reconciliada com as demais fontes." if basis == "rec06_rail_reference"
+                ) if name) + ("; serviço datado; acesso às atrações não confirmado." if reconciled
+                               else "; não reconciliada com as demais fontes." if basis == "rec06_rail_reference"
                                else "; não reconciliada, sem serviço datado."))
                 if basis in ("data26c_priority_reference", "rec06_rail_reference") and (evidence.get("published_origin_station")
                     or evidence.get("published_arrival_station"))

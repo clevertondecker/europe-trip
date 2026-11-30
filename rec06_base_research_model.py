@@ -10,7 +10,7 @@ from evidence_validation import is_https_url, parse_iso_date
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
-    "rail": {"official_dated_rail", "secondary_rail_summary"},
+    "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service"},
     "multimodal": {"official_bus_timetable", "secondary_complete_option"},
     "noncomparable": {"secondary_route_summary"},
 }
@@ -67,6 +67,15 @@ def _equivalent_crosscheck_endpoints(row, selected, other):
 
 
 def _agreement_kind(selected, other):
+    if selected["duration_kind"] == "dated_service":
+        # A service sample is not a route/day minimum. Require the exact
+        # service, calendar date and local departure/arrival in both sources.
+        if (other["duration_kind"] == "dated_service" and selected.get("service_id")
+                and all(selected.get(k) is not None and selected[k] == other.get(k)
+                        for k in ("service_id", "service_date", "departure_local",
+                                  "arrival_local", "transfers"))):
+            return "exact_dated_service"
+        return None
     minima = {"published_day_minimum", "published_route_minimum"}
     if selected["duration_kind"] in minima and other["duration_kind"] in minima:
         return "published_minima"
@@ -144,6 +153,37 @@ def _validate_source_crosscheck(row):
             raise ValueError("REC06 shared operator feed not demonstrated")
 
 
+def _validate_legacy_reconciliation(row):
+    reconciliation = row.get("legacy_reconciliation")
+    if row["kind"] != "official_dated_rail_service":
+        if reconciliation is not None:
+            raise ValueError("Legacy reconciliation requires exact dated service")
+        return
+    review = row.get("source_crosscheck") or {}
+    if reconciliation is not None and (
+            not isinstance(reconciliation, dict)
+            or reconciliation.get("status") != "distinct_published_services"
+            or type(reconciliation.get("historical_min")) is not int
+            or reconciliation["historical_min"] <= 0
+            or not is_https_url(reconciliation.get("historical_source_url"))
+            or not reconciliation.get("notes")):
+        raise ValueError("Invalid REC06 legacy reconciliation")
+    if (review.get("status") != "corroborated"
+            or review.get("agreement_kind") != "exact_dated_service"
+            or row.get("average_min") is not None
+            or row.get("price_range_eur") is not None):
+        raise ValueError("Invalid REC06 legacy reconciliation")
+    sample = row.get("service_sample") or {}
+    first = review["observations"][0]
+    if (first.get("duration_kind") != "dated_service"
+            or first.get("transfers") != 0
+            or not first.get("service_date")
+            or sample.get("date") != first["service_date"]
+            or any(sample.get(k) != first.get(k) for k in
+                   ("departure_local", "arrival_local", "duration_min", "transfers"))):
+        raise ValueError("Legacy reconciliation must match complete direct service")
+
+
 def source_crosscheck_pending(row):
     review = row.get("source_crosscheck")
     return review is not None and review.get("status") != "corroborated"
@@ -173,6 +213,7 @@ def validate_research(data):
                            for k in ("origin_station", "destination_station", "notes"))):
             raise ValueError("Invalid REC06 route")
         expected_kind = {"official_dated_rail":"published_day_minimum",
+                         "official_dated_rail_service":"service_duration",
                          "secondary_rail_summary":"published_route_minimum",
                          "official_bus_timetable":"service_duration",
                          "secondary_complete_option":"published_option_duration",
@@ -215,6 +256,7 @@ def validate_research(data):
                 raise ValueError("Invalid REC06 dated capture provenance")
         _validate_quality_review(row)
         _validate_source_crosscheck(row)
+        _validate_legacy_reconciliation(row)
         pairs[key] = deepcopy(row)
     seen = set()
     for row in data["housing"]:
@@ -274,6 +316,8 @@ def complete_nonrail_reference(cell):
 
 
 def rec06_duration_label(row):
+    if row.get("kind") == "official_dated_rail_service":
+        return "serviço datado corroborado · não é mínimo geral"
     if source_crosscheck_pending(row):
         return "mínimo publicado · confirmação cruzada pendente"
     review = row.get("source_crosscheck") or {}

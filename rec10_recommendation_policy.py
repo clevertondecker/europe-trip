@@ -38,7 +38,7 @@ def _usable_time(cell):
     return (
         cell.get("category") in ("historical", "reference_only")
         and cell.get("status") not in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
-        and not cell.get("legacy_divergent_sources")
+        and (not cell.get("legacy_divergent_sources") or cell.get("legacy_variation_reconciled") is True)
         and not cell.get("conflict_with_legacy")
         and review.get("modality_status") != "inconclusive"
         and review.get("selected_summary_reproduced") is not False
