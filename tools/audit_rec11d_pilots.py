@@ -5,12 +5,16 @@ Optionally supply the byte-identical raw GTFS ZIP to replay the original collect
 """
 import argparse
 import hashlib
+import io
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zipfile import ZipFile
 
-from tools.data37_gtfs_candidates import batch_result, check_archive, validate_batch_source
+from tools.data37_gtfs_candidates import (
+    BATCH_FEEDS, active_services, allowed, batch_result, check_archive, download_feed,
+    minutes, public_route_type, rows, validate_batch_source,
+)
 
 MANIFEST = Path(__file__).resolve().parents[1] / "docs/audits/data39b_fifth_scan_2026_11.json"
 FEED = "fluo_integrated"
@@ -121,11 +125,88 @@ def replay_raw(raw_path, report, pilots):
         require(actual.get(pair(row)) == row, "raw replay differs from exported candidate")
 
 
+def collect_current_evidence(output):
+    """Fresh dated scan; retain relevant raw GTFS rows, not a fabricated historical replay."""
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    day = date.fromisoformat(manifest["shuttle_evidence"]["service_date"])
+    pending = {pair(r) for r in manifest["castle_reviews"]}
+    raw, final = download_feed(FEED, source=BATCH_FEEDS[FEED])
+    historical = {pair(r): r for r in manifest["castle_reviews"]}
+    with ZipFile(io.BytesIO(raw)) as archive:
+        check_archive(archive, FEED)
+        final_url = validate_batch_source(FEED, final, archive)
+        report = batch_result(archive, FEED, day, pending, 2)
+        candidates = [r for r in report["research_candidates"] if pair(r) in pending]
+        trip_ids = {leg["trip_id"] for r in candidates for leg in r["legs"]}
+        trips = {r["trip_id"]: r for r in rows(archive, "trips.txt") if r["trip_id"] in trip_ids}
+        services = {t["service_id"] for t in trips.values()}
+        routes = {r["route_id"]: r for r in rows(archive, "routes.txt")
+                  if r["route_id"] in {t["route_id"] for t in trips.values()}}
+        active = active_services(archive, day)
+        calendars = [r for r in rows(archive, "calendar.txt") if r["service_id"] in services]
+        exceptions = [r for r in rows(archive, "calendar_dates.txt")
+                      if r["service_id"] in services and r["date"] == day.strftime("%Y%m%d")]
+        stop_keys = {(leg["trip_id"], str(leg[side+"_stop_sequence"]))
+                     for r in candidates for leg in r["legs"] for side in ("origin", "destination")}
+        stops = {}
+        for row in rows(archive, "stop_times.txt"):
+            key = row["trip_id"], row["stop_sequence"]
+            if key in stop_keys:
+                require(key not in stops, "duplicate candidate stop sequence")
+                stops[key] = row
+        evidence = []
+        for candidate in candidates:
+            legs = []
+            for leg in candidate["legs"]:
+                trip = trips[leg["trip_id"]]
+                route = routes[trip["route_id"]]
+                origin = stops[leg["trip_id"], str(leg["origin_stop_sequence"])]
+                destination = stops[leg["trip_id"], str(leg["destination_stop_sequence"])]
+                require(trip["service_id"] in active and trip["service_id"] == leg["service_id"]
+                        and trip["route_id"] == leg["route_id"]
+                        and public_route_type(route["route_type"]), "service or route mismatch")
+                require(origin["stop_id"] == leg["origin_stop_id"]
+                        and destination["stop_id"] == leg["destination_stop_id"]
+                        and minutes(origin["departure_time"]) == leg["departure_seconds"]
+                        and minutes(destination["arrival_time"]) == leg["arrival_seconds"]
+                        and allowed(origin, "pickup_type") and allowed(destination, "drop_off_type"),
+                        "stop access or schedule mismatch")
+                legs.append({"trip": trip, "route": route, "origin_stop_time": origin,
+                             "destination_stop_time": destination})
+            old = historical[pair(candidate)]
+            evidence.append({"candidate": candidate, "raw_legs": legs,
+                             "matches_historical_legs": len(candidate["legs"]) == len(old["legs"])
+                             and all(all(new.get(k) == v for k, v in previous.items())
+                                     for new, previous in zip(candidate["legs"], old["legs"]))})
+    output.write_text(json.dumps({
+        "service_date": day.isoformat(), "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        "source_url": BATCH_FEEDS[FEED][1], "final_url": final_url,
+        "raw_gtfs_sha256": hashlib.sha256(raw).hexdigest(),
+        "calendar": report["calendar"], "service_calendars": calendars,
+        "service_exceptions": exceptions, "directed_transfer_links": report["reviewed_directed_transfer_links"],
+        "evidence": evidence, "unresolved_pairs": sorted(pending - {pair(r) for r in candidates}),
+        "promotion_count": 0,
+        "limitations": report["limitations"],
+    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print("REC11D_FRESH_SCAN", json.dumps({"pairs": [pair(r) for r in candidates],
+                                         "matching_historical": sum(r["matches_historical_legs"] for r in evidence),
+                                         "promotion_count": 0}, sort_keys=True))
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", type=Path)
+    parser.add_argument("report", type=Path, nargs="?")
+    parser.add_argument("--collect-current", type=Path, metavar="OUTPUT")
     parser.add_argument("--raw-gtfs", type=Path)
     args = parser.parse_args()
+    if args.collect_current:
+        if args.report or args.raw_gtfs:
+            parser.error("fresh collection and historical replay are separate")
+        collect_current_evidence(args.collect_current)
+        return
+    if args.report is None:
+        parser.error("report or --collect-current required")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     report = read_report(args.report, manifest)
     pilots = pilot_candidates(manifest, report)
