@@ -11,9 +11,9 @@ from pathlib import Path
 
 from tools.data37_crossfeed_candidates import (
     HUBS, MAX_WAIT, MIN_WAIT, NETWORKS, RAIL_TARGETS, scope,
-    commercial_number, endpoint_signature, quality_flags, join_segments,
+    commercial_number, endpoint_signature, quality_flags, join_segments, dated_feed_source,
+    stable_final_url, scan_status, final_url_matches_source,
 )
-from tools.data37_gtfs_candidates import FEEDS
 
 
 def require(ok, message):
@@ -40,7 +40,27 @@ def review(report, scans, pending, day):
     for name, s in by_feed.items():
         require(s["service_date"] == date, "feed date mismatch")
         require(re.fullmatch(r"[0-9a-f]{64}", s["sha256"]), "invalid feed hash")
-        require(s["source_url"] == FEEDS[name][1] and s["download_url"].startswith("https://"), "invalid feed provenance")
+        expected_url, expected_source = dated_feed_source(name, day)
+        require(s["source_url"] == expected_source and s["download_url"].startswith("https://"), "invalid feed provenance")
+        if "requested_download_url" in s:
+            require(s["requested_download_url"] == expected_url, "wrong timetable edition")
+        elif day >= dt.date(2026, 12, 13) and name == "swiss":
+            raise ValueError("missing timetable edition provenance")
+        if "calendar" in s:
+            require(stable_final_url(s["download_url"]) == s["download_url"], "unsanitized final URL")
+            require(final_url_matches_source(name, day, s["download_url"]), "download resource mismatch")
+            cal = s["calendar"]
+            start, end = cal["calendar_start"], cal["calendar_end"]
+            require((start is None) == (end is None), "invalid calendar interval")
+            if start is not None:
+                require(dt.date.fromisoformat(start) <= dt.date.fromisoformat(end), "invalid calendar interval")
+            if cal["date_covered"]:
+                require(start is not None and start <= date <= end, "sample outside calendar")
+            require(type(cal["active_services"]) is int and cal["active_services"] >= 0,
+                    "invalid active service count")
+            require(s["scan_status"] == scan_status(s), "scan status mismatch")
+            require(not s["segments"] or (cal["date_covered"] and cal["active_services"] > 0
+                    and s["active_trips"] > 0), "segments without active calendar")
         stamp = dt.datetime.fromisoformat(s["retrieved_at"])
         require(stamp.utcoffset() is not None, "missing retrieval timezone")
         require(meta[name] == {k: v for k, v in s.items() if k != "segments"}, "feed metadata mismatch")
@@ -115,7 +135,12 @@ def review(report, scans, pending, day):
     # substitution of a better equivalent single-network sample.
     require(report["candidates"] == join_segments(scans, pending, day), "bounded selection mismatch")
     require(report["candidate_pairs"] == len(seen), "candidate total mismatch")
+    collection_status = ("inconclusive_feed_sample" if any(s.get("scan_status", "sample_read") != "sample_read" for s in scans)
+                         else "complete_sample_read")
+    if "collection_status" in report:
+        require(report["collection_status"] == collection_status, "collection status mismatch")
     return {"service_date": date, "reviewed_pairs": len(seen), "promotion_count": 0,
+            "collection_status": collection_status,
             "status": "integrity_passed" if seen else "no_candidates_to_review",
             "limitations": ["not a second independent timetable source",
                             "not a validated itinerary or 2027 schedule"],

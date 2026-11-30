@@ -1,0 +1,3320 @@
+{
+  "schema_version": 1,
+  "run_id": 46478647949,
+  "scope_size": 138,
+  "rail_scope_size": 78,
+  "baseline": {
+    "documented": 247,
+    "assessed": 236,
+    "denominator": 374
+  },
+  "leg_columns": [
+    "feed",
+    "commercial_number_candidate",
+    "origin_station",
+    "destination_station",
+    "departure_min_local",
+    "arrival_min_local"
+  ],
+  "row_columns": [
+    "base_id",
+    "destination_id",
+    "cross_network_legs",
+    "single_network_legs",
+    "quality_flags"
+  ],
+  "notes": [
+    "Compact extract of original artifacts; station labels and service number candidates are retained verbatim. Full trip IDs, station IDs, service IDs and transfer rules remain in referenced artifacts; hash covers the compact rows, not the GTFS original.",
+    "All rows research-only, external review pending for these dates. No operational confirmation, return, minimum, or 2027 guarantee.",
+    "Differences from 05/12 refer to candidate durations, not verified coverage. Strictly shorter single-network alternatives take documentary priority; ties are not savings."
+  ],
+  "samples": [
+    {
+      "day": "2026-12-08",
+      "report_artifact": 15405902443,
+      "segment_artifacts": {
+        "sncf": 15405627782,
+        "swiss": 15406848219
+      },
+      "report_sha256": "836b94f7d20b4a0cf03b4af1678c98744d459c87131534a51f706ebeab782ecc",
+      "rows_sha256": "dc7dcd1e40fb4facc04cee1763cd0d573b33dc2e9c800f36d5ef392730f73089",
+      "feeds": {
+        "sncf": {
+          "sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+          "segments": 990,
+          "active_trips": 9765
+        },
+        "swiss": {
+          "sha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+          "segments": 728,
+          "active_trips": 19403
+        }
+      },
+      "rows": [
+        [
+          "angers",
+          "belfort",
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              528,
+              792
+            ],
+            [
+              "sncf",
+              "12177",
+              "Strasbourg",
+              "Mulhouse",
+              817,
+              877
+            ],
+            [
+              "swiss",
+              "839556",
+              "Mulhouse",
+              "Belfort",
+              934,
+              961
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              528,
+              792
+            ],
+            [
+              "sncf",
+              "12177",
+              "Strasbourg",
+              "Mulhouse",
+              817,
+              877
+            ],
+            [
+              "sncf",
+              "839556",
+              "Mulhouse",
+              "Belfort-Ville",
+              934,
+              961
+            ]
+          ],
+          []
+        ],
+        [
+          "angers",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              528,
+              792
+            ],
+            [
+              "sncf",
+              "96221",
+              "Strasbourg",
+              "Basel SBB",
+              831,
+              908
+            ],
+            [
+              "swiss",
+              "627",
+              "Basel SBB",
+              "Interlaken West",
+              930,
+              1042
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "baden_baden",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Mulhouse",
+              935,
+              1025
+            ],
+            [
+              "swiss",
+              "830426",
+              "Mulhouse",
+              "Belfort",
+              1071,
+              1111
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Mulhouse",
+              935,
+              1025
+            ],
+            [
+              "sncf",
+              "830426",
+              "Mulhouse",
+              "Belfort-Ville",
+              1071,
+              1111
+            ]
+          ],
+          []
+        ],
+        [
+          "baden_baden",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              935,
+              965
+            ],
+            [
+              "sncf",
+              "96229",
+              "Strasbourg",
+              "Basel SBB",
+              1011,
+              1088
+            ],
+            [
+              "swiss",
+              "633",
+              "Basel SBB",
+              "Interlaken West",
+              1110,
+              1222
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "baden_baden",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              935,
+              965
+            ],
+            [
+              "swiss",
+              "831716",
+              "Strasbourg",
+              "Obernai",
+              994,
+              1034
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              935,
+              965
+            ],
+            [
+              "sncf",
+              "831716",
+              "Strasbourg",
+              "Obernai",
+              994,
+              1034
+            ]
+          ],
+          []
+        ],
+        [
+          "belfort",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "830411",
+              "Belfort-Ville",
+              "Mulhouse",
+              486,
+              519
+            ],
+            [
+              "sncf",
+              "96211",
+              "Mulhouse",
+              "Basel SBB",
+              556,
+              578
+            ],
+            [
+              "swiss",
+              "965",
+              "Basel SBB",
+              "Interlaken West",
+              598,
+              713
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "830421",
+              "Belfort",
+              "Mulhouse",
+              546,
+              579
+            ],
+            [
+              "swiss",
+              "9203",
+              "Mulhouse",
+              "Basel SBB",
+              606,
+              626
+            ],
+            [
+              "swiss",
+              "10101",
+              "Basel SBB",
+              "Interlaken West",
+              658,
+              773
+            ]
+          ],
+          []
+        ],
+        [
+          "dijon",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9211",
+              "Dijon",
+              "Basel SBB",
+              721,
+              803
+            ],
+            [
+              "swiss",
+              "10279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "9211",
+              "Dijon",
+              "Basel SBB",
+              721,
+              803
+            ],
+            [
+              "swiss",
+              "10279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          []
+        ],
+        [
+          "dijon",
+          "obernai",
+          [
+            [
+              "sncf",
+              "12188",
+              "Dijon",
+              "Strasbourg",
+              607,
+              744
+            ],
+            [
+              "swiss",
+              "831620",
+              "Strasbourg",
+              "Obernai",
+              773,
+              803
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "12188",
+              "Dijon",
+              "Strasbourg",
+              607,
+              744
+            ],
+            [
+              "sncf",
+              "831620",
+              "Strasbourg",
+              "Obernai",
+              773,
+              803
+            ]
+          ],
+          []
+        ],
+        [
+          "freiburg",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9530",
+              "Freiburg (Breisgau) Hbf",
+              "Strasbourg",
+              396,
+              460
+            ],
+            [
+              "swiss",
+              "831608",
+              "Strasbourg",
+              "Obernai",
+              493,
+              532
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9530",
+              "Freiburg (Breisgau) Hbf",
+              "Strasbourg",
+              396,
+              460
+            ],
+            [
+              "sncf",
+              "831608",
+              "Strasbourg",
+              "Obernai",
+              493,
+              532
+            ]
+          ],
+          []
+        ],
+        [
+          "haguenau",
+          "freiburg",
+          [
+            [
+              "swiss",
+              "830621",
+              "Haguenau",
+              "Strasbourg",
+              1111,
+              1135
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "830621",
+              "Haguenau",
+              "Strasbourg",
+              1111,
+              1135
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          []
+        ],
+        [
+          "haguenau",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "832903",
+              "Haguenau",
+              "Strasbourg",
+              427,
+              449
+            ],
+            [
+              "sncf",
+              "96209",
+              "Strasbourg",
+              "Basel SBB",
+              471,
+              548
+            ],
+            [
+              "swiss",
+              "615",
+              "Basel SBB",
+              "Interlaken West",
+              570,
+              682
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "karlsruhe",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9580",
+              "Karlsruhe Hbf",
+              "Mulhouse",
+              912,
+              1025
+            ],
+            [
+              "swiss",
+              "830426",
+              "Mulhouse",
+              "Belfort",
+              1071,
+              1111
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Karlsruhe Hbf",
+              "Mulhouse",
+              912,
+              1025
+            ],
+            [
+              "sncf",
+              "830426",
+              "Mulhouse",
+              "Belfort-Ville",
+              1071,
+              1111
+            ]
+          ],
+          []
+        ],
+        [
+          "kehl",
+          "belfort",
+          [
+            [
+              "sncf",
+              "87412",
+              "Kehl",
+              "Strasbourg",
+              504,
+              514
+            ],
+            [
+              "sncf",
+              "9877",
+              "Strasbourg",
+              "Mulhouse",
+              544,
+              593
+            ],
+            [
+              "swiss",
+              "830412",
+              "Mulhouse",
+              "Belfort",
+              623,
+              656
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "87412",
+              "Kehl",
+              "Strasbourg",
+              504,
+              514
+            ],
+            [
+              "sncf",
+              "9877",
+              "Strasbourg",
+              "Mulhouse",
+              544,
+              593
+            ],
+            [
+              "sncf",
+              "830412",
+              "Mulhouse",
+              "Belfort-Ville",
+              623,
+              656
+            ]
+          ],
+          []
+        ],
+        [
+          "kehl",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "87414",
+              "Kehl",
+              "Strasbourg",
+              541,
+              551
+            ],
+            [
+              "sncf",
+              "96215",
+              "Strasbourg",
+              "Basel SBB",
+              591,
+              668
+            ],
+            [
+              "swiss",
+              "101",
+              "Basel SBB",
+              "Interlaken West",
+              690,
+              802
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "le_mans",
+          "belfort",
+          [
+            [
+              "sncf",
+              "5482",
+              "Le Mans",
+              "Strasbourg",
+              570,
+              792
+            ],
+            [
+              "sncf",
+              "12177",
+              "Strasbourg",
+              "Mulhouse",
+              817,
+              877
+            ],
+            [
+              "swiss",
+              "839556",
+              "Mulhouse",
+              "Belfort",
+              934,
+              961
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "5482",
+              "Le Mans",
+              "Strasbourg",
+              570,
+              792
+            ],
+            [
+              "sncf",
+              "12177",
+              "Strasbourg",
+              "Mulhouse",
+              817,
+              877
+            ],
+            [
+              "sncf",
+              "839556",
+              "Mulhouse",
+              "Belfort-Ville",
+              934,
+              961
+            ]
+          ],
+          []
+        ],
+        [
+          "le_mans",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "5482",
+              "Le Mans",
+              "Strasbourg",
+              570,
+              792
+            ],
+            [
+              "sncf",
+              "96221",
+              "Strasbourg",
+              "Basel SBB",
+              831,
+              908
+            ],
+            [
+              "swiss",
+              "627",
+              "Basel SBB",
+              "Interlaken West",
+              930,
+              1042
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "le_mans",
+          "obernai",
+          [
+            [
+              "sncf",
+              "5482",
+              "Le Mans",
+              "Strasbourg",
+              570,
+              792
+            ],
+            [
+              "swiss",
+              "831622",
+              "Strasbourg",
+              "Obernai",
+              896,
+              930
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "5482",
+              "Le Mans",
+              "Strasbourg",
+              570,
+              792
+            ],
+            [
+              "sncf",
+              "831622",
+              "Strasbourg",
+              "Obernai",
+              896,
+              930
+            ]
+          ],
+          []
+        ],
+        [
+          "luxembourg_city",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "swiss",
+              "830420",
+              "Mulhouse",
+              "Belfort",
+              863,
+              896
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "sncf",
+              "830420",
+              "Mulhouse",
+              "Belfort-Ville",
+              863,
+              896
+            ]
+          ],
+          []
+        ],
+        [
+          "luxembourg_city",
+          "freiburg",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "swiss",
+              "96228",
+              "Mulhouse",
+              "Strasbourg",
+              945,
+              999
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "sncf",
+              "96228",
+              "Mulhouse",
+              "Strasbourg",
+              945,
+              999
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          [
+            "long_transfer_wait",
+            "reviewed_hub_revisited"
+          ]
+        ],
+        [
+          "luxembourg_city",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Strasbourg",
+              675,
+              778
+            ],
+            [
+              "sncf",
+              "96221",
+              "Strasbourg",
+              "Basel SBB",
+              831,
+              908
+            ],
+            [
+              "swiss",
+              "627",
+              "Basel SBB",
+              "Interlaken West",
+              930,
+              1042
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "luxembourg_city",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9877",
+              "Luxembourg",
+              "Strasbourg",
+              433,
+              537
+            ],
+            [
+              "swiss",
+              "831612",
+              "Strasbourg",
+              "Obernai",
+              562,
+              593
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9877",
+              "Luxembourg",
+              "Strasbourg",
+              433,
+              537
+            ],
+            [
+              "sncf",
+              "831612",
+              "Strasbourg",
+              "Obernai",
+              562,
+              593
+            ]
+          ],
+          []
+        ],
+        [
+          "nancy",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "5537",
+              "Nancy",
+              "Strasbourg",
+              746,
+              809
+            ],
+            [
+              "sncf",
+              "96221",
+              "Strasbourg",
+              "Basel SBB",
+              831,
+              908
+            ],
+            [
+              "swiss",
+              "627",
+              "Basel SBB",
+              "Interlaken West",
+              930,
+              1042
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "5537",
+              "Nancy",
+              "Mulhouse",
+              746,
+              877
+            ],
+            [
+              "swiss",
+              "9213",
+              "Mulhouse",
+              "Basel SBB",
+              905,
+              926
+            ],
+            [
+              "swiss",
+              "977",
+              "Basel SBB",
+              "Interlaken West",
+              958,
+              1073
+            ]
+          ],
+          []
+        ],
+        [
+          "offenburg",
+          "belfort",
+          [
+            [
+              "sncf",
+              "87412",
+              "Offenburg",
+              "Strasbourg",
+              485,
+              514
+            ],
+            [
+              "sncf",
+              "9877",
+              "Strasbourg",
+              "Mulhouse",
+              544,
+              593
+            ],
+            [
+              "swiss",
+              "830412",
+              "Mulhouse",
+              "Belfort",
+              623,
+              656
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "87412",
+              "Offenburg",
+              "Strasbourg",
+              485,
+              514
+            ],
+            [
+              "sncf",
+              "9877",
+              "Strasbourg",
+              "Mulhouse",
+              544,
+              593
+            ],
+            [
+              "sncf",
+              "830412",
+              "Mulhouse",
+              "Belfort-Ville",
+              623,
+              656
+            ]
+          ],
+          []
+        ],
+        [
+          "saint_louis",
+          "freiburg",
+          [
+            [
+              "swiss",
+              "96234",
+              "Saint-Louis (Haut-Rhin)",
+              "Strasbourg",
+              1050,
+              1119
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "saint_louis",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "96265",
+              "Saint-Louis",
+              "Basel SBB",
+              421,
+              428
+            ],
+            [
+              "swiss",
+              "611",
+              "Basel SBB",
+              "Interlaken West",
+              450,
+              562
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "saverne",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "830309",
+              "Saverne",
+              "Strasbourg",
+              945,
+              970
+            ],
+            [
+              "sncf",
+              "96229",
+              "Strasbourg",
+              "Basel SBB",
+              1011,
+              1088
+            ],
+            [
+              "swiss",
+              "633",
+              "Basel SBB",
+              "Interlaken West",
+              1110,
+              1222
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "selestat",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "96265",
+              "Sélestat",
+              "Basel SBB",
+              371,
+              428
+            ],
+            [
+              "swiss",
+              "611",
+              "Basel SBB",
+              "Interlaken West",
+              450,
+              562
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "96213",
+              "Sélestat",
+              "Mulhouse",
+              551,
+              584
+            ],
+            [
+              "swiss",
+              "9203",
+              "Mulhouse",
+              "Basel SBB",
+              606,
+              626
+            ],
+            [
+              "swiss",
+              "10101",
+              "Basel SBB",
+              "Interlaken West",
+              658,
+              773
+            ]
+          ],
+          []
+        ],
+        [
+          "thionville",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "swiss",
+              "830420",
+              "Mulhouse",
+              "Belfort",
+              863,
+              896
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "sncf",
+              "830420",
+              "Mulhouse",
+              "Belfort-Ville",
+              863,
+              896
+            ]
+          ],
+          []
+        ],
+        [
+          "thionville",
+          "freiburg",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "swiss",
+              "96228",
+              "Mulhouse",
+              "Strasbourg",
+              945,
+              999
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "sncf",
+              "96228",
+              "Mulhouse",
+              "Strasbourg",
+              945,
+              999
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1158,
+              1226
+            ]
+          ],
+          [
+            "long_transfer_wait",
+            "reviewed_hub_revisited"
+          ]
+        ],
+        [
+          "thionville",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Strasbourg",
+              703,
+              778
+            ],
+            [
+              "sncf",
+              "96221",
+              "Strasbourg",
+              "Basel SBB",
+              831,
+              908
+            ],
+            [
+              "swiss",
+              "627",
+              "Basel SBB",
+              "Interlaken West",
+              930,
+              1042
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "thionville",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9877",
+              "Thionville",
+              "Strasbourg",
+              461,
+              537
+            ],
+            [
+              "swiss",
+              "831612",
+              "Strasbourg",
+              "Obernai",
+              562,
+              593
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9877",
+              "Thionville",
+              "Strasbourg",
+              461,
+              537
+            ],
+            [
+              "sncf",
+              "831612",
+              "Strasbourg",
+              "Obernai",
+              562,
+              593
+            ]
+          ],
+          []
+        ]
+      ],
+      "external_review": "pending_for_all_rows",
+      "promotion_count": 0,
+      "candidate_pairs": 31,
+      "single_network_alternatives": 21,
+      "source_run": 46478647949,
+      "source_head": "39f6d6766d7e5bdf76bf09da7ac398593c60fa11",
+      "feed_sources": {
+        "sncf": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "swiss": "https://data.opentransportdata.swiss/en/dataset/timetable-2026-gtfs2020"
+      }
+    },
+    {
+      "day": "2026-12-13",
+      "report_artifact": 15405593748,
+      "segment_artifacts": {
+        "sncf": 15405833643,
+        "swiss": 15406808064
+      },
+      "report_sha256": "709499f7f3d59be385f8fcb6ffc997f7619111a15529bc655e0a0578e21e2742",
+      "rows_sha256": "10c9b11084c2bc8f412b75591d3731b53554db90d2658c72c832831bf1aad56b",
+      "feeds": {
+        "sncf": {
+          "sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+          "segments": 632,
+          "active_trips": 5105
+        },
+        "swiss": {
+          "sha256": "e1f63581a1b60d83f4285ffc4e5260adfcdf7ced134d02a738d75f8a680c1817",
+          "segments": 460,
+          "active_trips": 16149
+        }
+      },
+      "rows": [
+        [
+          "angers",
+          "belfort",
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "96223",
+              "Strasbourg",
+              "Mulhouse",
+              891,
+              944
+            ],
+            [
+              "swiss",
+              "830426",
+              "Mulhouse",
+              "Belfort",
+              1071,
+              1111
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "96223",
+              "Strasbourg",
+              "Mulhouse",
+              891,
+              944
+            ],
+            [
+              "sncf",
+              "830426",
+              "Mulhouse",
+              "Belfort-Ville",
+              1071,
+              1111
+            ]
+          ],
+          [
+            "long_transfer_wait"
+          ]
+        ],
+        [
+          "angers",
+          "freiburg",
+          [
+            [
+              "swiss",
+              "5482",
+              "Angers-St-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          []
+        ],
+        [
+          "angers",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "96223",
+              "Strasbourg",
+              "Basel SBB",
+              891,
+              968
+            ],
+            [
+              "swiss",
+              "981",
+              "Basel SBB",
+              "Interlaken West",
+              1078,
+              1193
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "baden_baden",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Mulhouse",
+              924,
+              1025
+            ],
+            [
+              "swiss",
+              "830426",
+              "Mulhouse",
+              "Belfort",
+              1071,
+              1111
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Mulhouse",
+              924,
+              1025
+            ],
+            [
+              "sncf",
+              "830426",
+              "Mulhouse",
+              "Belfort-Ville",
+              1071,
+              1111
+            ]
+          ],
+          []
+        ],
+        [
+          "baden_baden",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              924,
+              959
+            ],
+            [
+              "sncf",
+              "96227",
+              "Strasbourg",
+              "Basel SBB",
+              981,
+              1058
+            ],
+            [
+              "swiss",
+              "981",
+              "Basel SBB",
+              "Interlaken West",
+              1078,
+              1193
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "baden_baden",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              924,
+              959
+            ],
+            [
+              "swiss",
+              "831782",
+              "Strasbourg",
+              "Obernai",
+              1020,
+              1049
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Baden-Baden",
+              "Strasbourg",
+              924,
+              959
+            ],
+            [
+              "sncf",
+              "831782",
+              "Strasbourg",
+              "Obernai",
+              1020,
+              1049
+            ]
+          ],
+          []
+        ],
+        [
+          "belfort",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "830451",
+              "Belfort-Ville",
+              "Mulhouse",
+              730,
+              765
+            ],
+            [
+              "sncf",
+              "9211",
+              "Mulhouse",
+              "Basel SBB",
+              785,
+              806
+            ],
+            [
+              "swiss",
+              "279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "830451",
+              "Belfort",
+              "Mulhouse",
+              730,
+              765
+            ],
+            [
+              "swiss",
+              "9211",
+              "Mulhouse",
+              "Basel SBB",
+              785,
+              806
+            ],
+            [
+              "swiss",
+              "279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          []
+        ],
+        [
+          "dijon",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9213",
+              "Dijon",
+              "Basel SBB",
+              841,
+              926
+            ],
+            [
+              "swiss",
+              "977",
+              "Basel SBB",
+              "Interlaken West",
+              958,
+              1073
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "9211",
+              "Dijon",
+              "Basel SBB",
+              721,
+              806
+            ],
+            [
+              "swiss",
+              "279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          [
+            "better_single_network_sample"
+          ]
+        ],
+        [
+          "dijon",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9898",
+              "Dijon",
+              "Strasbourg",
+              607,
+              744
+            ],
+            [
+              "swiss",
+              "831674",
+              "Strasbourg",
+              "Obernai",
+              780,
+              809
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9898",
+              "Dijon",
+              "Strasbourg",
+              607,
+              744
+            ],
+            [
+              "sncf",
+              "831674",
+              "Strasbourg",
+              "Obernai",
+              780,
+              809
+            ]
+          ],
+          []
+        ],
+        [
+          "freiburg",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9536",
+              "Freiburg (Breisgau) Hbf",
+              "Strasbourg",
+              495,
+              560
+            ],
+            [
+              "swiss",
+              "831774",
+              "Strasbourg",
+              "Obernai",
+              600,
+              630
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9536",
+              "Freiburg (Breisgau) Hbf",
+              "Strasbourg",
+              495,
+              560
+            ],
+            [
+              "sncf",
+              "831774",
+              "Strasbourg",
+              "Obernai",
+              600,
+              630
+            ]
+          ],
+          []
+        ],
+        [
+          "haguenau",
+          "freiburg",
+          [
+            [
+              "swiss",
+              "832945",
+              "Haguenau",
+              "Strasbourg",
+              1112,
+              1135
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1157,
+              1226
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "832945",
+              "Haguenau",
+              "Strasbourg",
+              1112,
+              1135
+            ],
+            [
+              "sncf",
+              "9531",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              1157,
+              1226
+            ]
+          ],
+          []
+        ],
+        [
+          "haguenau",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "830507",
+              "Haguenau",
+              "Strasbourg",
+              403,
+              440
+            ],
+            [
+              "sncf",
+              "96209",
+              "Strasbourg",
+              "Basel SBB",
+              471,
+              548
+            ],
+            [
+              "swiss",
+              "615",
+              "Basel SBB",
+              "Interlaken West",
+              570,
+              682
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "karlsruhe",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9580",
+              "Karlsruhe Hbf",
+              "Mulhouse",
+              911,
+              1025
+            ],
+            [
+              "swiss",
+              "830426",
+              "Mulhouse",
+              "Belfort",
+              1071,
+              1111
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9580",
+              "Karlsruhe Hbf",
+              "Mulhouse",
+              911,
+              1025
+            ],
+            [
+              "sncf",
+              "830426",
+              "Mulhouse",
+              "Belfort-Ville",
+              1071,
+              1111
+            ]
+          ],
+          []
+        ],
+        [
+          "kehl",
+          "belfort",
+          [
+            [
+              "sncf",
+              "87448",
+              "Kehl",
+              "Strasbourg",
+              1044,
+              1054
+            ],
+            [
+              "sncf",
+              "20103",
+              "Strasbourg",
+              "Mulhouse",
+              1076,
+              1131
+            ],
+            [
+              "swiss",
+              "830432",
+              "Mulhouse",
+              "Belfort",
+              1170,
+              1210
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "87448",
+              "Kehl",
+              "Strasbourg",
+              1044,
+              1054
+            ],
+            [
+              "sncf",
+              "20103",
+              "Strasbourg",
+              "Mulhouse",
+              1076,
+              1131
+            ],
+            [
+              "sncf",
+              "830432",
+              "Mulhouse",
+              "Belfort-Ville",
+              1170,
+              1210
+            ]
+          ],
+          []
+        ],
+        [
+          "kehl",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "87406",
+              "Kehl",
+              "Strasbourg",
+              414,
+              424
+            ],
+            [
+              "sncf",
+              "96209",
+              "Strasbourg",
+              "Basel SBB",
+              471,
+              548
+            ],
+            [
+              "swiss",
+              "615",
+              "Basel SBB",
+              "Interlaken West",
+              570,
+              682
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "le_mans",
+          "freiburg",
+          [
+            [
+              "sncf",
+              "857385",
+              "Le Mans",
+              "Angers Saint-Laud",
+              438,
+              484
+            ],
+            [
+              "swiss",
+              "5482",
+              "Angers-St-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "857385",
+              "Le Mans",
+              "Angers Saint-Laud",
+              438,
+              484
+            ],
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          []
+        ],
+        [
+          "le_mans",
+          "obernai",
+          [
+            [
+              "sncf",
+              "857385",
+              "Le Mans",
+              "Angers Saint-Laud",
+              438,
+              484
+            ],
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "swiss",
+              "831676",
+              "Strasbourg",
+              "Obernai",
+              900,
+              929
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "857385",
+              "Le Mans",
+              "Angers Saint-Laud",
+              438,
+              484
+            ],
+            [
+              "sncf",
+              "5482",
+              "Angers Saint-Laud",
+              "Strasbourg",
+              532,
+              833
+            ],
+            [
+              "sncf",
+              "831676",
+              "Strasbourg",
+              "Obernai",
+              900,
+              929
+            ]
+          ],
+          []
+        ],
+        [
+          "luxembourg_city",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "swiss",
+              "839556",
+              "Mulhouse",
+              "Belfort",
+              917,
+              944
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "sncf",
+              "839556",
+              "Mulhouse",
+              "Belfort-Ville",
+              917,
+              944
+            ]
+          ],
+          []
+        ],
+        [
+          "luxembourg_city",
+          "freiburg",
+          [
+            [
+              "sncf",
+              "9877",
+              "Luxembourg",
+              "Mulhouse",
+              433,
+              594
+            ],
+            [
+              "swiss",
+              "20104",
+              "Mulhouse",
+              "Strasbourg",
+              678,
+              735
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Strasbourg",
+              675,
+              778
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            "long_transfer_wait",
+            "reviewed_hub_revisited",
+            "better_single_network_sample"
+          ]
+        ],
+        [
+          "luxembourg_city",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Mulhouse",
+              675,
+              834
+            ],
+            [
+              "sncf",
+              "9213",
+              "Mulhouse",
+              "Basel SBB",
+              905,
+              926
+            ],
+            [
+              "swiss",
+              "977",
+              "Basel SBB",
+              "Interlaken West",
+              958,
+              1073
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "luxembourg_city",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Strasbourg",
+              675,
+              778
+            ],
+            [
+              "swiss",
+              "831778",
+              "Strasbourg",
+              "Obernai",
+              840,
+              869
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Luxembourg",
+              "Strasbourg",
+              675,
+              778
+            ],
+            [
+              "sncf",
+              "831778",
+              "Strasbourg",
+              "Obernai",
+              840,
+              869
+            ]
+          ],
+          []
+        ],
+        [
+          "nancy",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "835023",
+              "Nancy",
+              "Strasbourg",
+              854,
+              941
+            ],
+            [
+              "sncf",
+              "96227",
+              "Strasbourg",
+              "Basel SBB",
+              981,
+              1058
+            ],
+            [
+              "swiss",
+              "981",
+              "Basel SBB",
+              "Interlaken West",
+              1078,
+              1193
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "offenburg",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9536",
+              "Offenburg",
+              "Strasbourg",
+              537,
+              560
+            ],
+            [
+              "sncf",
+              "832335",
+              "Strasbourg",
+              "Mulhouse",
+              591,
+              656
+            ],
+            [
+              "swiss",
+              "830440",
+              "Mulhouse",
+              "Belfort",
+              682,
+              719
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9536",
+              "Offenburg",
+              "Strasbourg",
+              537,
+              560
+            ],
+            [
+              "sncf",
+              "832335",
+              "Strasbourg",
+              "Mulhouse",
+              591,
+              656
+            ],
+            [
+              "sncf",
+              "830440",
+              "Mulhouse",
+              "Belfort-Ville",
+              682,
+              719
+            ]
+          ],
+          []
+        ],
+        [
+          "saint_louis",
+          "freiburg",
+          [
+            [
+              "swiss",
+              "96210",
+              "Saint-Louis (Haut-Rhin)",
+              "Mulhouse",
+              450,
+              463
+            ],
+            [
+              "sncf",
+              "83265",
+              "Mulhouse",
+              "Freiburg (Breisgau) Hbf",
+              511,
+              558
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "saint_louis",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "96209",
+              "Saint-Louis",
+              "Basel SBB",
+              541,
+              548
+            ],
+            [
+              "swiss",
+              "615",
+              "Basel SBB",
+              "Interlaken West",
+              570,
+              682
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "saverne",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "835023",
+              "Saverne",
+              "Strasbourg",
+              915,
+              941
+            ],
+            [
+              "sncf",
+              "96227",
+              "Strasbourg",
+              "Basel SBB",
+              981,
+              1058
+            ],
+            [
+              "swiss",
+              "981",
+              "Basel SBB",
+              "Interlaken West",
+              1078,
+              1193
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "selestat",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "96209",
+              "Sélestat",
+              "Basel SBB",
+              491,
+              548
+            ],
+            [
+              "swiss",
+              "615",
+              "Basel SBB",
+              "Interlaken West",
+              570,
+              682
+            ]
+          ],
+          [
+            [
+              "swiss",
+              "96219",
+              "Sélestat",
+              "Mulhouse",
+              731,
+              764
+            ],
+            [
+              "swiss",
+              "9211",
+              "Mulhouse",
+              "Basel SBB",
+              785,
+              806
+            ],
+            [
+              "swiss",
+              "279",
+              "Basel SBB",
+              "Interlaken West",
+              838,
+              953
+            ]
+          ],
+          []
+        ],
+        [
+          "thionville",
+          "belfort",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "swiss",
+              "839556",
+              "Mulhouse",
+              "Belfort",
+              917,
+              944
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "sncf",
+              "839556",
+              "Mulhouse",
+              "Belfort-Ville",
+              917,
+              944
+            ]
+          ],
+          []
+        ],
+        [
+          "thionville",
+          "freiburg",
+          [
+            [
+              "sncf",
+              "9877",
+              "Thionville",
+              "Mulhouse",
+              460,
+              594
+            ],
+            [
+              "swiss",
+              "20104",
+              "Mulhouse",
+              "Strasbourg",
+              678,
+              735
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Strasbourg",
+              703,
+              778
+            ],
+            [
+              "sncf",
+              "9535",
+              "Strasbourg",
+              "Freiburg (Breisgau) Hbf",
+              882,
+              959
+            ]
+          ],
+          [
+            "long_transfer_wait",
+            "reviewed_hub_revisited",
+            "better_single_network_sample"
+          ]
+        ],
+        [
+          "thionville",
+          "interlaken",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Mulhouse",
+              703,
+              834
+            ],
+            [
+              "sncf",
+              "9213",
+              "Mulhouse",
+              "Basel SBB",
+              905,
+              926
+            ],
+            [
+              "swiss",
+              "977",
+              "Basel SBB",
+              "Interlaken West",
+              958,
+              1073
+            ]
+          ],
+          null,
+          []
+        ],
+        [
+          "thionville",
+          "obernai",
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Strasbourg",
+              703,
+              778
+            ],
+            [
+              "swiss",
+              "831778",
+              "Strasbourg",
+              "Obernai",
+              840,
+              869
+            ]
+          ],
+          [
+            [
+              "sncf",
+              "9879",
+              "Thionville",
+              "Strasbourg",
+              703,
+              778
+            ],
+            [
+              "sncf",
+              "831778",
+              "Strasbourg",
+              "Obernai",
+              840,
+              869
+            ]
+          ],
+          []
+        ]
+      ],
+      "external_review": "pending_for_all_rows",
+      "promotion_count": 0,
+      "candidate_pairs": 31,
+      "single_network_alternatives": 21,
+      "source_run": 46478647949,
+      "source_head": "39f6d6766d7e5bdf76bf09da7ac398593c60fa11",
+      "feed_sources": {
+        "sncf": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "swiss": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020"
+      }
+    }
+  ],
+  "distinct_pairs": 33,
+  "deltas": [
+    {
+      "pair": [
+        "angers",
+        "belfort"
+      ],
+      "original_min": 429,
+      "samples": [
+        {
+          "cross": 433,
+          "single": 433,
+          "prefer_single": false
+        },
+        {
+          "cross": 579,
+          "single": 579,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "angers",
+        "freiburg"
+      ],
+      "original_min": null,
+      "samples": [
+        null,
+        {
+          "cross": 427,
+          "single": 427,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "angers",
+        "interlaken"
+      ],
+      "original_min": 694,
+      "samples": [
+        {
+          "cross": 514,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 661,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "baden_baden",
+        "belfort"
+      ],
+      "original_min": 176,
+      "samples": [
+        {
+          "cross": 176,
+          "single": 176,
+          "prefer_single": false
+        },
+        {
+          "cross": 187,
+          "single": 187,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "baden_baden",
+        "interlaken"
+      ],
+      "original_min": 287,
+      "samples": [
+        {
+          "cross": 287,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 269,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "baden_baden",
+        "obernai"
+      ],
+      "original_min": 84,
+      "samples": [
+        {
+          "cross": 99,
+          "single": 99,
+          "prefer_single": false
+        },
+        {
+          "cross": 125,
+          "single": 125,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "belfort",
+        "interlaken"
+      ],
+      "original_min": 226,
+      "samples": [
+        {
+          "cross": 227,
+          "single": 227,
+          "prefer_single": false
+        },
+        {
+          "cross": 223,
+          "single": 223,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "dijon",
+        "interlaken"
+      ],
+      "original_min": 315,
+      "samples": [
+        {
+          "cross": 232,
+          "single": 232,
+          "prefer_single": false
+        },
+        {
+          "cross": 232,
+          "single": 232,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "dijon",
+        "obernai"
+      ],
+      "original_min": 201,
+      "samples": [
+        {
+          "cross": 196,
+          "single": 196,
+          "prefer_single": false
+        },
+        {
+          "cross": 202,
+          "single": 202,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "freiburg",
+        "obernai"
+      ],
+      "original_min": 173,
+      "samples": [
+        {
+          "cross": 136,
+          "single": 136,
+          "prefer_single": false
+        },
+        {
+          "cross": 135,
+          "single": 135,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "haguenau",
+        "freiburg"
+      ],
+      "original_min": 144,
+      "samples": [
+        {
+          "cross": 115,
+          "single": 115,
+          "prefer_single": false
+        },
+        {
+          "cross": 114,
+          "single": 114,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "haguenau",
+        "interlaken"
+      ],
+      "original_min": 261,
+      "samples": [
+        {
+          "cross": 255,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 279,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "karlsruhe",
+        "belfort"
+      ],
+      "original_min": 199,
+      "samples": [
+        {
+          "cross": 199,
+          "single": 199,
+          "prefer_single": false
+        },
+        {
+          "cross": 200,
+          "single": 200,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "kehl",
+        "belfort"
+      ],
+      "original_min": 166,
+      "samples": [
+        {
+          "cross": 152,
+          "single": 152,
+          "prefer_single": false
+        },
+        {
+          "cross": 166,
+          "single": 166,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "kehl",
+        "interlaken"
+      ],
+      "original_min": 261,
+      "samples": [
+        {
+          "cross": 261,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 268,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "le_mans",
+        "belfort"
+      ],
+      "original_min": 387,
+      "samples": [
+        {
+          "cross": 391,
+          "single": 391,
+          "prefer_single": false
+        },
+        null
+      ]
+    },
+    {
+      "pair": [
+        "le_mans",
+        "freiburg"
+      ],
+      "original_min": null,
+      "samples": [
+        null,
+        {
+          "cross": 521,
+          "single": 521,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "le_mans",
+        "interlaken"
+      ],
+      "original_min": 652,
+      "samples": [
+        {
+          "cross": 472,
+          "single": null,
+          "prefer_single": false
+        },
+        null
+      ]
+    },
+    {
+      "pair": [
+        "le_mans",
+        "obernai"
+      ],
+      "original_min": 329,
+      "samples": [
+        {
+          "cross": 360,
+          "single": 360,
+          "prefer_single": false
+        },
+        {
+          "cross": 491,
+          "single": 491,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "luxembourg_city",
+        "belfort"
+      ],
+      "original_min": 282,
+      "samples": [
+        {
+          "cross": 221,
+          "single": 221,
+          "prefer_single": false
+        },
+        {
+          "cross": 269,
+          "single": 269,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "luxembourg_city",
+        "freiburg"
+      ],
+      "original_min": 551,
+      "samples": [
+        {
+          "cross": 551,
+          "single": 551,
+          "prefer_single": false
+        },
+        {
+          "cross": 526,
+          "single": 284,
+          "prefer_single": true
+        }
+      ]
+    },
+    {
+      "pair": [
+        "luxembourg_city",
+        "interlaken"
+      ],
+      "original_min": 367,
+      "samples": [
+        {
+          "cross": 367,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 398,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "luxembourg_city",
+        "obernai"
+      ],
+      "original_min": 164,
+      "samples": [
+        {
+          "cross": 160,
+          "single": 160,
+          "prefer_single": false
+        },
+        {
+          "cross": 194,
+          "single": 194,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "nancy",
+        "interlaken"
+      ],
+      "original_min": 368,
+      "samples": [
+        {
+          "cross": 296,
+          "single": 327,
+          "prefer_single": false
+        },
+        {
+          "cross": 339,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "offenburg",
+        "belfort"
+      ],
+      "original_min": 185,
+      "samples": [
+        {
+          "cross": 171,
+          "single": 171,
+          "prefer_single": false
+        },
+        {
+          "cross": 182,
+          "single": 182,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "saint_louis",
+        "freiburg"
+      ],
+      "original_min": 176,
+      "samples": [
+        {
+          "cross": 176,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 108,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "saint_louis",
+        "interlaken"
+      ],
+      "original_min": 141,
+      "samples": [
+        {
+          "cross": 141,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 141,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "saverne",
+        "interlaken"
+      ],
+      "original_min": 302,
+      "samples": [
+        {
+          "cross": 277,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 278,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "selestat",
+        "interlaken"
+      ],
+      "original_min": 191,
+      "samples": [
+        {
+          "cross": 191,
+          "single": 222,
+          "prefer_single": false
+        },
+        {
+          "cross": 191,
+          "single": 222,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "thionville",
+        "belfort"
+      ],
+      "original_min": 254,
+      "samples": [
+        {
+          "cross": 193,
+          "single": 193,
+          "prefer_single": false
+        },
+        {
+          "cross": 241,
+          "single": 241,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "thionville",
+        "freiburg"
+      ],
+      "original_min": 523,
+      "samples": [
+        {
+          "cross": 523,
+          "single": 523,
+          "prefer_single": false
+        },
+        {
+          "cross": 499,
+          "single": 256,
+          "prefer_single": true
+        }
+      ]
+    },
+    {
+      "pair": [
+        "thionville",
+        "interlaken"
+      ],
+      "original_min": 339,
+      "samples": [
+        {
+          "cross": 339,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 370,
+          "single": null,
+          "prefer_single": false
+        }
+      ]
+    },
+    {
+      "pair": [
+        "thionville",
+        "obernai"
+      ],
+      "original_min": 136,
+      "samples": [
+        {
+          "cross": 132,
+          "single": 132,
+          "prefer_single": false
+        },
+        {
+          "cross": 166,
+          "single": 166,
+          "prefer_single": false
+        }
+      ]
+    }
+  ],
+  "promotion_count": 0
+}

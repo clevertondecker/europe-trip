@@ -11,12 +11,13 @@ import io
 import json
 import re
 import zipfile
+from urllib.parse import urlsplit, urlunsplit
 from collections import defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from tools.data37_gtfs_candidates import (
-    FEEDS, MANIFEST, check_archive, collect, download_feed, norm, rows,
+    FEEDS, MANIFEST, active_services, check_archive, collect, download_feed, norm, rows,
 )
 
 NETWORKS = ("sncf", "swiss")
@@ -45,6 +46,94 @@ HUBS = {
 }
 SWISS_PROFILE = "https://opentransportdata.swiss/en/cookbook/timetable-cookbook/gtfs/"
 SNCF_PROFILE = "https://transport.data.gouv.fr/resources/83582"
+SWISS_2027 = (
+    "https://data.opentransportdata.swiss/dataset/10155d9d-5625-43a4-988c-88a69b3874ac/resource/022b4fd0-9f4a-47cb-aa88-af4d71f5ce94/download/gtfs_fp2027_20261129.zip",
+    "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+)
+
+
+def dated_feed_source(feed, day):
+    """Select reviewed timetable edition, not a prediction of operations."""
+    if feed == "swiss":
+        if dt.date(2026, 12, 13) <= day <= dt.date(2027, 12, 11):
+            return SWISS_2027
+        if not dt.date(2025, 12, 14) <= day <= dt.date(2026, 12, 12):
+            raise ValueError("no reviewed Swiss timetable edition for date")
+    return FEEDS[feed]
+
+
+def stable_final_url(url):
+    """Keep origin/path only; never persist temporary signed query tokens."""
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError("invalid download URL")
+    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+
+
+def final_url_matches_source(feed, day, final_url):
+    """Check stable resource identity across the known redirect format."""
+    requested = urlsplit(dated_feed_source(feed, day)[0])
+    final = urlsplit(stable_final_url(final_url))
+    if final.hostname == requested.hostname and final.path == requested.path:
+        return True
+    if feed == "swiss":
+        parts = requested.path.split("/")
+        resource = parts[parts.index("resource") + 1]
+        # The official catalog redirects to its resource-specific object path.
+        return (final.hostname.endswith(".r2.cloudflarestorage.com")
+                and final.path.endswith("/resources/" + resource + "/" + parts[-1]))
+    return False
+
+
+def sample_days(value):
+    days = [dt.date.fromisoformat(part.strip()) for part in value.split(",")]
+    if not 1 <= len(days) <= 4 or len(set(days)) != len(days):
+        raise ValueError("choose one to four distinct sample dates")
+    for day in days:
+        dated_feed_source("swiss", day)
+    return [day.isoformat() for day in days]
+
+
+def calendar_metadata(z, day):
+    """Record actual calendar coverage, including calendar_dates-only feeds."""
+    # Track bounds without storing millions of calendar_dates entries.
+    first_raw = last_raw = None
+    def include(value):
+        nonlocal first_raw, last_raw
+        first_raw = value if first_raw is None else min(first_raw, value)
+        last_raw = value if last_raw is None else max(last_raw, value)
+    for r in rows(z, "calendar.txt"):
+        include(r["start_date"])
+        include(r["end_date"])
+    for r in rows(z, "calendar_dates.txt"):
+        if r["exception_type"] == "1":
+            include(r["date"])
+    first, last = (dt.datetime.strptime(x, "%Y%m%d").date() if x else None
+                   for x in (first_raw, last_raw))
+    info = [{"start": r.get("feed_start_date") or None,
+             "end": r.get("feed_end_date") or None,
+             "version": r.get("feed_version") or None}
+            for r in rows(z, "feed_info.txt")]
+    declared = []
+    for item in info:
+        if item["start"] and item["end"]:
+            declared.append(dt.datetime.strptime(item["start"], "%Y%m%d").date()
+                            <= day <= dt.datetime.strptime(item["end"], "%Y%m%d").date())
+    covered = bool(first and first <= day <= last and (not declared or any(declared)))
+    return {"calendar_start": first.isoformat() if first else None,
+            "calendar_end": last.isoformat() if last else None,
+            "date_covered": covered, "active_services": len(active_services(z, day)),
+            "feed_info": info}
+
+
+def scan_status(scan):
+    if not scan["calendar"]["date_covered"] or not scan["calendar"]["active_services"]:
+        return "inconclusive_calendar"
+    if not scan["active_trips"] or not scan["hub_stop_ids"]:
+        return "inconclusive_rail_or_hub_mapping"
+    if not scan["segments"]:
+        return "inconclusive_no_sampled_legs"
+    return "sample_read"
 
 
 def identifies_hub(feed, stop, hub):
@@ -194,9 +283,11 @@ def scan_segments(z, feed, day, pending):
         segments.append(segment)
     _, stats = collect(z, day, scope, max_transfers=0, rail_only=True, direct_observer=observe,
                        station_matches=mapping)
-    return {"feed": feed, "service_date": day.isoformat(), "utc_offset_seconds": offset,
-            "hub_stop_ids": mapping, "transfer_min_seconds": limits,
-            "segments": segments, **stats}
+    result = {"feed": feed, "service_date": day.isoformat(), "utc_offset_seconds": offset,
+              "hub_stop_ids": mapping, "transfer_min_seconds": limits,
+              "segments": segments, "calendar": calendar_metadata(z, day), **stats}
+    result["scan_status"] = scan_status(result)
+    return result
 
 
 def join_segments(scans, pending, day, max_transfers=2):
@@ -329,11 +420,12 @@ def main():
     args = parser.parse_args()
     pending = scope()
     if args.action == "scan":
-        data, url = download_feed(args.feed)
+        source = dated_feed_source(args.feed, args.day)
+        data, url = download_feed(args.feed, source=source)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             check_archive(z, args.feed)
             result = scan_segments(z, args.feed, args.day, pending)
-        result.update(source_url=FEEDS[args.feed][1], download_url=url,
+        result.update(source_url=source[1], requested_download_url=source[0], download_url=stable_final_url(url),
                       sha256=hashlib.sha256(data).hexdigest(),
                       retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
         print("DATA37 segments:", args.feed, len(result["segments"]))
@@ -345,6 +437,8 @@ def main():
         result = {"service_date": args.day.isoformat(), "promotion_count": 0,
                   "scope_size": len(pending), "rail_scope_size": sum(d in RAIL_TARGETS for _, d in pending),
                   "candidate_pairs": len(candidates), "candidates": candidates,
+                  "collection_status": ("complete_sample_read" if all(s["scan_status"] == "sample_read" for s in scans)
+                                        else "inconclusive_feed_sample"),
                   "feeds": [{k: v for k, v in s.items() if k != "segments"} for s in scans],
                   "station_profile_sources": [SWISS_PROFILE, SNCF_PROFILE],
                   "limitations": ["sampled direct legs departing 06:00–20:00",

@@ -284,8 +284,8 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         "active_trips":len(trips),"matched_stop_counts":{k:sum(k in v for v in matches.values()) for k in sorted(bases|targets)}
     }
 
-def download_feed(name):
-    url,_=FEEDS[name]
+def download_feed(name, *, source=None):
+    url,_=source if source is not None else FEEDS[name]
     req=urllib.request.Request(url,headers={"User-Agent":"EuropeTripResearch/1.0"})
     limit=350_000_000 if name == "swiss" else 200_000_000
     with urllib.request.urlopen(req,timeout=90) as response:

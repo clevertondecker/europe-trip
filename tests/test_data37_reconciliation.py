@@ -3,7 +3,7 @@ import json
 import unittest
 from copy import deepcopy
 from pathlib import Path
-from rec06_base_research_model import load_rec06, validate_research, _validate_source_crosscheck, _validate_legacy_reconciliation
+from rec06_base_research_model import validate_research, _validate_source_crosscheck, _validate_legacy_reconciliation
 from base_recommendation_model import recommend_bases
 from base_research_expanded_model import load_research
 from recommendation_scope_model import confirm_scope
@@ -13,11 +13,29 @@ from ux87_inline_base_comparison_ui import project_inline_comparison
 
 AUDITS = Path(__file__).resolve().parents[1] / "docs/audits"
 
+def projection_context(destination_ids):
+    discovery=build_exploration_discovery()
+    research=load_research(include_candidates=True)
+    wishes=empty_interests()
+    for d in destination_ids:
+        wishes=set_interest(wishes,d,"interested",discovery)
+    scope=confirm_scope(wishes,destination_ids,discovery)
+    def calculate(overlay):
+        result=recommend_bases(wishes,scope,discovery=discovery,research=research,
+                               projection_options={"rec06_overlay":overlay})
+        return {c["base_id"]:c for c in result["candidates"]}
+    return calculate, wishes, scope, discovery, research
+
+def totals(candidates):
+    return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
+            for k in ("documented","assessed")}
+
+
 class Data37ReconciliationTests(unittest.TestCase):
-    def test_live_delta_and_history(self):
+    def test_historical_delta_and_history(self):
         audit=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
         old=validate_research(json.loads((AUDITS/"data36_rec06_snapshot_2026_11.json").read_text()))
-        live=load_rec06()
+        live=validate_research(json.loads((AUDITS/"data37_rec06_snapshot_2026_11.json").read_text()))
         changes={(r["base_id"],r["destination_id"]):r for r in audit["reconciliations"]}
         self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(changes)-set(old["by_pair"]))
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
@@ -26,20 +44,8 @@ class Data37ReconciliationTests(unittest.TestCase):
             self.assertEqual(changes[key]["original_record"],old["by_pair"][key])
         self.assertEqual(live["housing"],old["housing"])
         self.assertEqual(live["urban"],old["urban"])
-        discovery=build_exploration_discovery()
-        research=load_research(include_candidates=True)
-        wishes=empty_interests()
-        for d in audit["scope"]:
-            wishes=set_interest(wishes,d,"interested",discovery)
-        scope=confirm_scope(wishes,audit["scope"],discovery)
-        def calculate(overlay):
-            result=recommend_bases(wishes,scope,discovery=discovery,research=research,
-                                   projection_options={"rec06_overlay":overlay})
-            return {c["base_id"]:c for c in result["candidates"]}
+        calculate,wishes,scope,discovery,research=projection_context(audit["scope"])
         before,after=calculate(old),calculate(live)
-        def totals(candidates):
-            return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
-                    for k in ("documented","assessed")}
         self.assertEqual(totals(before),{"documented":247,"assessed":228})
         self.assertEqual(totals(after),{"documented":247,"assessed":236})
         for b,c in after.items():
@@ -92,7 +98,7 @@ class Data37ReconciliationTests(unittest.TestCase):
         print("DATA37_RESULT",json.dumps({"denominator":374,**totals(after)}))
 
     def test_reject_other_service_date_station_and_sample(self):
-        row=load_rec06()["by_pair"]["offenburg","strasbourg"]
+        row=validate_research(json.loads((AUDITS/"data37_rec06_snapshot_2026_11.json").read_text()))["by_pair"]["offenburg","strasbourg"]
         for updates in ({"service_id":"9530"},{"service_date":"2026-12-12"},
                         {"destination_station":"Krimmeri-Meinau"},{"feed_relation":"unknown"}):
             bad=deepcopy(row)
