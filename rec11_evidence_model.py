@@ -53,6 +53,7 @@ def classify_evidence(cell, qualification, destination_id):
     result = {
         "level": "D", "selected": selected, "scope": "unverified",
         "crosscheck_relation": "not_applicable", "agreement_kind": None,
+        "dated_service": None,
         "limitations": ["no_selected_reference"],
         "operationally_confirmed": False,
         "return_verified": False, "valid_for_2027": False,
@@ -105,6 +106,14 @@ def classify_evidence(cell, qualification, destination_id):
             return {**result, "limitations": ["selected_service_mismatch"]}
         return {**result, "level": "A" if relation == "independent" else "B",
                 "scope": "dated_direct_service_declared_endpoints",
+                "dated_service": {
+                    "date": row["service_date"],
+                    "origin_station": row["origin_station"],
+                    "destination_station": row["destination_station"],
+                    "departure_local": row["service_sample"]["departure_local"],
+                    "arrival_local": row["service_sample"]["arrival_local"],
+                    "service_id": review["observations"][0]["service_id"],
+                },
                 "limitations": limitations + ["sample_not_general_minimum"]}
     # Keep already selected legacy references visible, without claiming a
     # complete dated service or independent confirmation.
@@ -128,7 +137,8 @@ def evidence_purposes(item):
     indicative = level in ("A", "B", "C", "local")
     strict = (level in ("A", "B") and family == "rec06_rail"
               and item["scope"] == "dated_direct_service_declared_endpoints"
-              and item["agreement_kind"] == "exact_dated_service")
+              and item["agreement_kind"] == "exact_dated_service"
+              and bool(item.get("dated_service")))
     return {
         "indicative_planning": {
             "eligible": indicative,
