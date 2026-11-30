@@ -11,3 +11,16 @@ O manifesto data36_matrix_review_2026_11.json distingue os 374 pares da pesquisa
 | Besançon → Freiburg | 190 min ônibus direto | FlixBus 190, Kavolu 30/11 21:35–00:45 (+1 dia), sem trocas; fonte de dados FlixMobility. Rome2Rio 195. Concordância, não independência. Utilizável como referência indicativa não ferroviária. |
 
 As observações anteriores ficam no manifesto. Para as duas ferroviárias, status crosscheck_pending na projeção exclui o mínimo da qualificação REC10. Nenhuma alteração de limiares, plano, orçamento ou precedência histórica. Três conflitos antigos foram reconsultados (Mulhouse–Basel, Mulhouse–Strasbourg, Strasbourg–Colmar); continuam disputados, sem substituição automática. Testes verificam baseline, ganhos exatos, status por par, paridade e preservação dos demais dados. Expectativa **241 documentais e 224 utilizáveis**, não resultado confirmado até CI. As fontes não confirmam operação em 2027, retorno ou tarifa. A pesquisa integral segue pendente.
+
+## Expansão de 30/11 — segunda rodada
+
+Quatro referências antes disputadas foram recuperadas com tabelas atuais da SNCF e outro publicador com o mesmo feed (não independentes). Seis novas referências ferroviárias são somente documentais; nove consultas adicionais foram registradas sem promoção. Nenhum limite do REC10 ou precedência foi alterado. Originais substituídos mantidos no manifesto e snapshot.
+
+| Par recuperado | Minutos |
+|---|---:|
+| angers → paris | 84 |
+| rennes → paris | 89 |
+| annecy → paris | 225 |
+| le_mans → strasbourg | 222 |
+
+Expectativa acumulada: **247 documentais e 228 utilizáveis de 374**, sujeita à CI. A meta de 300 utilizáveis não foi alcançada. As fontes não confirmam 2027, retorno ou tarifas. As demais observações têm proveniência histórica, estação ambígua, ou mínimos sem corroboração. Não aceitar estimativas de trechos somadas como itinerário integrado.

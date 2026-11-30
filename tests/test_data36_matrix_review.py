@@ -29,15 +29,20 @@ class Data36MatrixTests(unittest.TestCase):
         checks = {(r["base_id"], r["destination_id"]): r for r in audit["checks"]}
         self.assertEqual(len(checks), len(audit["checks"]))
         additions = {k for k,v in checks.items() if v["status"] == "added_indicative"}
+        replacements = {k for k,v in checks.items() if v["status"] == "rechecked_existing"}
+        changed = additions | replacements
         self.assertEqual(set(overlay["by_pair"]) - set(snapshot["by_pair"]), additions)
-        self.assertEqual({k:v for k,v in overlay["by_pair"].items() if k not in additions},
-                         snapshot["by_pair"])
+        self.assertEqual(set(snapshot["by_pair"]) - set(overlay["by_pair"]), set())
+        self.assertEqual({k:v for k,v in overlay["by_pair"].items() if k not in changed},
+                         {k:v for k,v in snapshot["by_pair"].items() if k not in replacements})
+        for k in replacements:
+            self.assertEqual(checks[k]["original_record"], snapshot["by_pair"][k])
         self.assertEqual(overlay["housing"], snapshot["housing"])
         self.assertEqual(overlay["urban"], snapshot["urban"])
         for key, row in matrix.items():
             self.assertEqual(row["review_status"], checks.get(key, {}).get("status", "not_rechecked"))
         for key, check in checks.items():
-            if key not in additions:
+            if key not in changed:
                 continue
             row = overlay["by_pair"][key]
             self.assertEqual(row["source_crosscheck"], check["source_crosscheck"])
@@ -68,7 +73,7 @@ class Data36MatrixTests(unittest.TestCase):
             p,q = old["qualification"], new["qualification"]
             baseline = "disputed" if d in p["disputed_ids"] else "gap" if d in p["gap_ids"] else "assessed"
             self.assertEqual(baseline, row["baseline_status"], (b,d))
-            if (b,d) not in additions:
+            if (b,d) not in changed:
                 self.assertEqual(old["evidence"][d], new["evidence"][d], (b,d))
                 continue
             check = checks[(b,d)]
@@ -76,16 +81,21 @@ class Data36MatrixTests(unittest.TestCase):
             self.assertEqual(cell["rec06_reference"]["duration_min"], check["observed_minutes"])
             self.assertNotIn(d, q["gap_ids"])
             if check["expected_assessed"]:
-                self.assertEqual(q["integral_other_minutes"][d], check["observed_minutes"])
-                self.assertIsNone(cell["display_min"])
-                self.assertNotIn(d, q["rail_ids"])
+                if cell["rec06_reference"]["mode"] == "rail":
+                    self.assertEqual(cell["display_min"], check["observed_minutes"])
+                    self.assertIn(d, q["rail_ids"])
+                    self.assertNotIn(d, q["disputed_ids"])
+                else:
+                    self.assertEqual(q["integral_other_minutes"][d], check["observed_minutes"])
+                    self.assertIsNone(cell["display_min"])
+                    self.assertNotIn(d, q["rail_ids"])
             else:
                 self.assertEqual(cell["status"], "crosscheck_pending")
                 self.assertIn(d, q["disputed_ids"])
                 self.assertNotIn(d, q["rail_ids"])
                 self.assertNotIn(d, q["short_ids"])
-        for b in {k[0] for k in additions}:
-            expected = [checks[k] for k in additions if k[0] == b]
+        for b in {k[0] for k in changed}:
+            expected = [checks[k] for k in changed if k[0] == b]
             for metric in ("documented", "assessed"):
                 self.assertEqual(after[b]["qualification"][metric]["numerator"],
                     before[b]["qualification"][metric]["numerator"] + sum(x["expected_"+metric] for x in expected))
