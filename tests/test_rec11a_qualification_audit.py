@@ -7,11 +7,10 @@ import unittest
 from collections import Counter
 from copy import deepcopy
 from datetime import date
-from pathlib import Path
 from unittest.mock import patch
 
 from base_recommendation_model import recommend_bases
-from rec06_base_research_model import load_rec06, validate_research, source_crosscheck_pending
+from rec06_base_research_model import load_rec06
 from rec10_recommendation_policy import qualify, _integral_option
 from rec11_evidence_model import selected_provenance, diagnostic_flags
 from recommendation_metrics import DEFAULT_WEIGHTS
@@ -20,27 +19,7 @@ from ux502_destination_interests_model import empty_interests, set_interest
 from test_data37_reconciliation import projection_context, totals
 from test_data39_documentary_recovery import pair_sets
 
-AUDITS = Path(__file__).resolve().parents[1] / "docs/audits"
-
-
-def read(name):
-    return json.loads((AUDITS / name).read_text(encoding="utf-8"))
-
-
-def frozen_overlay():
-    """Reconstruct the DATA39A baseline, preserving its historical snapshot."""
-    raw = read("data37_rec06_snapshot_2026_11.json")
-    audit = read("data39a_documentary_recovery_2026_11.json")
-    rows = {(r["base_id"], r["destination_id"]): r for r in raw["routes"]}
-    if len(rows) != len(raw["routes"]):
-        raise ValueError("duplicate historical pairs")
-    for item in audit["promotions"]:
-        key = item["base_id"], item["destination_id"]
-        if rows.get(key) != item["original_record"]:
-            raise ValueError("DATA39A baseline mismatch")
-        rows[key] = item["record"]
-    raw["routes"] = list(rows.values())
-    return validate_research(raw)
+from tools.audit_rec11_evidence import read, frozen_overlay
 
 
 def audit_pairs(cities, destination_ids):
@@ -183,8 +162,6 @@ class Rec11aAuditTest(unittest.TestCase):
             crosschecks = Counter(s["crosscheck"] for s in selected)
             self.assertEqual(sum(families.values()),totals(projected)["assessed"])
             self.assertEqual(sum(crosschecks.values()),totals(projected)["assessed"])
-            for row in inventory:
-                print("REC11A_PAIR",json.dumps({"projection":label,**row},ensure_ascii=False,sort_keys=True))
             data = {"projection":label,"denominator":len(inventory),**totals(projected),
                     "outcomes":dict(Counter(r["outcome"] for r in inventory)),
                     "unassessed_outcomes":dict(Counter(r["outcome"] for r in inventory if not r["assessed"])),
