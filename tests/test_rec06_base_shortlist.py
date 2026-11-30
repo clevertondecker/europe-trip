@@ -242,7 +242,8 @@ class Rec06Tests(unittest.TestCase):
     def test_data34_quality_rechecks_preserve_original_and_fail_closed(self):
         from rec06_base_research_model import complete_nonrail_reference, _validate_quality_review
         from rec10_recommendation_policy import _integral_option
-        rows=load_rec06()["by_pair"]
+        from tools.audit_rec11_evidence import frozen_overlay
+        rows=frozen_overlay()["by_pair"]
         expected={
             ("saverne","obernai"):(67,112,"rail",67,113),
             ("saverne","freiburg"):(105,151,"rail",104,146),
