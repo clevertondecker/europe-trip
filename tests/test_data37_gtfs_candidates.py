@@ -272,3 +272,93 @@ class Data37Test(unittest.TestCase):
         self.assertEqual(result[0]["duration_seconds"],6900)
         self.assertEqual(result[0]["connections"][0]["wait_seconds"],1500)
         self.assertEqual(result[0]["connections"][0]["status"],"published_directed_transfer_hypothesis")
+
+
+    def test_data39b_pair_key_not_overwritten_by_transfer_stop(self):
+        # Two bases, two different transfer platforms, one destination:
+        # original bug used (last_boarding_stop, destination) as the key.
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["stops.txt"]="stop_id,stop_name\na,Annecy\nb,Angers Saint-Laud\nx,Hub X\ny,Hub Y\nd,Colmar\n"
+        data["trips.txt"]="route_id,service_id,trip_id\nr,s,t1\nr,s,t2\nr,s,t3\nr,s,t4\nr,s,t5\n"
+        data["stop_times.txt"]="trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\n"
+        for trip,stops in (("t1",[("a","08:00"),("x","09:00")]),("t2",[("b","08:15"),("x","09:00")]),
+                           ("t3",[("x","09:25"),("d","10:00")]),("t4",[("a","08:00"),("y","09:05")]),
+                           ("t5",[("y","09:30"),("d","10:30")])):
+            for i,(sid,clock) in enumerate(stops,1):
+                data["stop_times.txt"]+=f"{trip},{clock}:00,{clock}:00,{sid},{i},0,0\n"
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as z:
+            for k,v in data.items(): z.writestr(k,v)
+        scope={("annecy","colmar"),("angers","colmar")}
+        with zipfile.ZipFile(buf) as z:
+            old,_=collect(z,dt.date(2026,12,5),scope,max_transfers=1)
+            new,_=collect(z,dt.date(2026,12,5),scope,max_transfers=1,transfer_links={})
+        self.assertEqual(len(new),2)
+        self.assertEqual({(r["base_id"],r["destination_id"]) for r in new},scope)
+        self.assertEqual([(r["base_id"],r["duration_seconds"]) for r in old],
+                         [(r["base_id"],r["duration_seconds"]) for r in new])
+
+    def test_data39b_two_transfers_and_revisit(self):
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["stops.txt"]="stop_id,stop_name,parent_station\na,Annecy,P0\na2,Other platform,P0\nx,Hub X,P1\nx2,Hub X platform,P1\ny,Hub Y,P2\ny2,Hub Y platform,P2\nd,Colmar,P3\n"
+        data["trips.txt"]="route_id,service_id,trip_id\nr,s,t1\nr,s,t2\nr,s,t3\nr,s,loop\n"
+        def scan(first_link,second_link,loop=False):
+            starts=[("a","08:00"),("x","09:00")]
+            middle=[("x2" if first_link else "x","09:25"),("y","10:00")]
+            end=[("y2" if second_link else "y","10:25"),("d","11:00")]
+            services=[("t1",starts),("t2",middle),("t3",end)]
+            if loop:
+                # Faster suffix revisits origin's parent; fallback must
+                # preserve the viable continuation, not select the loop.
+                services.append(("loop",[(middle[0][0],"09:25"),("a2","09:30")]))
+                services.append(("t3",[("a2","09:55"),("d","10:10")]))
+                # Keep unique trip IDs for this fixture.
+                data["trips.txt"]+="r,s,alternative\n"
+                services[-1]=("alternative",services[-1][1])
+            data["stop_times.txt"]="trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\n"
+            for trip,stops in services:
+                for i,(sid,clock) in enumerate(stops,1):
+                    data["stop_times.txt"]+=f"{trip},{clock}:00,{clock}:00,{sid},{i},0,0\n"
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                for k,v in data.items(): z.writestr(k,v)
+            links={}
+            if first_link: links["x","x2"]=1200
+            if second_link: links["y","y2"]=1200
+            with zipfile.ZipFile(buf) as z:
+                return collect(z,dt.date(2026,12,5),{("annecy","colmar")},transfer_links=links)[0]
+        for first,second in ((True,False),(False,True),(True,True)):
+            selected=scan(first,second)
+            self.assertEqual(len(selected),1)
+            self.assertEqual(selected[0]["transfers"],2)
+            self.assertEqual(selected[0]["duration_seconds"],10800)
+            self.assertEqual(sum(c["from_stop_id"]!=c["to_stop_id"] for c in selected[0]["connections"]),int(first)+int(second))
+        selected=scan(False,False,True)
+        self.assertEqual(len(selected),1)
+        self.assertEqual(selected[0]["duration_seconds"],10800)
+        self.assertNotIn("loop",[l["trip_id"] for l in selected[0]["legs"]])
+
+    def test_data39b_export_fails_on_duplicate_or_wrong_scope(self):
+        from copy import deepcopy
+        from tools.data37_gtfs_candidates import validate_batch_export
+        day=dt.date(2026,12,5)
+        item={"base_id":"annecy","destination_id":"colmar","service_date":day.isoformat(),
+              "status":"candidate_only","valid_for_2027":False,"return_verified":False}
+        result={"research_scope":[["annecy","colmar"]],"control_scope":[["colmar","riquewihr"]],
+                "research_candidates":[item],"control_candidates":[],"unresolved_research_pairs":[],
+                "research_pair_diagnostics":[{"pair":["annecy","colmar"],"status":"candidate_only"}],
+                "calendar":{"date_covered":True,"active_services":1},"collection_status":"sample_read",
+                "mapped_research_pair_count":1,"calendar_eligible_mapped_pair_count":1}
+        self.assertEqual(validate_batch_export(result,day),{"research_pairs":1,"control_pairs":0})
+        for key,value in (("research_candidates",[item,item]),("control_candidates",[item]),
+                          ("unresolved_research_pairs",[["annecy","colmar"]]),
+                          ("calendar",{"date_covered":False,"active_services":1}),
+                          ("mapped_research_pair_count",0)):
+            bad=deepcopy(result)
+            bad[key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                validate_batch_export(bad,day)

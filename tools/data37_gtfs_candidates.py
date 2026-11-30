@@ -9,6 +9,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import re
 import unicodedata
 import urllib.request
@@ -206,9 +207,24 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                           route_short_name=route_rows[trip["route_id"]].get("route_short_name") or None,
                           origin_stop_sequence=start[0],destination_stop_sequence=end[0])
         return result
+    def boundary_loop(legs):
+        # Detect revisits to a physical stop/station at leg boundaries.
+        # Parent identity is used ONLY for rejection, never to join platforms.
+        path=[]
+        for l in legs:
+            for sid in (l["origin_stop_id"],l["destination_stop_id"]):
+                station=stops[sid].get("parent_station") or sid
+                if not path or path[-1]!=station:
+                    path.append(station)
+        return len(path)!=len(set(path))
+
+    def usable_combination(legs):
+        return len({l["trip_id"] for l in legs})==len(legs) and (
+            transfer_links is None or not boundary_loop(legs))
+
     best = {}
     def offer(b,d,legs):
-        if (b,d) not in pending or len(legs)-1 > max_transfers or len({l["trip_id"] for l in legs}) != len(legs):
+        if (b,d) not in pending or len(legs)-1 > max_transfers or not usable_combination(legs):
             return
         duration = legs[-1]["arrival_seconds"]-legs[0]["departure_seconds"]
         if not 0 < duration <= 86400:
@@ -219,13 +235,14 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
         if transfer_links is not None:
             connections=[]
             for left,right in zip(legs,legs[1:]):
-                a,b=left["destination_stop_id"],right["origin_stop_id"]
-                minimum=wait(a) if a==b else links.get((a,b))
+                # Never overwrite b (base_id) with a platform ID.
+                alight,board=left["destination_stop_id"],right["origin_stop_id"]
+                minimum=wait(alight) if alight==board else links.get((alight,board))
                 elapsed=right["departure_seconds"]-left["arrival_seconds"]
                 if minimum is None or elapsed<minimum:
                     return
-                connections.append({"from_stop_id":a,"to_stop_id":b,"wait_seconds":elapsed,
-                    "minimum_seconds":minimum,"status":"same_stop_hypothesis" if a==b else
+                connections.append({"from_stop_id":alight,"to_stop_id":board,"wait_seconds":elapsed,
+                    "minimum_seconds":minimum,"status":"same_stop_hypothesis" if alight==board else
                     "published_directed_transfer_hypothesis"})
             candidate["connections"]=connections
         if direct_observer is not None and len(legs) == 1:
@@ -272,18 +289,28 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
             for i in range(len(itineraries)-1,-1,-1):
                 ls=itineraries[i]
                 suffix[i]=min(ls,suffix[i+1],key=lambda x:x[-1]["arrival_seconds"]) if i+1<len(itineraries) else ls
-            indexed[k]=(deps,suffix)
+            indexed[k]=(deps,suffix,itineraries)
         return indexed
 
-    def continuation(index,sid,d,arrival):
+    def continuation(index,sid,d,arrival,prefix=()):
         choices=[]
         for board,minimum in boarding_stops(sid):
             if minimum is None or (board,d) not in index:
                 continue
-            deps,suffix=index[board,d]
+            deps,suffix,options=index[board,d]
             i=bisect.bisect_left(deps,arrival+minimum)
-            if i<len(deps):
-                choices.append(suffix[i])
+            if i>=len(deps):
+                continue
+            selected=suffix[i]
+            # Keep legacy selection intact. For the batch only, when the
+            # suffix winner repeats a trip or revisits a station, inspect
+            # the remaining departures rather than silently losing the pair.
+            if transfer_links is not None and not usable_combination([*prefix,*selected]):
+                selected=min((ls for ls in options[i:] if usable_combination([*prefix,*ls])),
+                             key=lambda ls:(ls[-1]["arrival_seconds"],len(ls),ls[0]["departure_seconds"]),
+                             default=None)
+            if selected is not None:
+                choices.append(selected)
         return min(choices,key=lambda x:x[-1]["arrival_seconds"]) if choices else None
 
     if max_transfers:
@@ -293,7 +320,7 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                 for d in targets:
                     if (b,d) not in pending:
                         continue
-                    rest=continuation(indexed,sid,d,first["arrival_seconds"])
+                    rest=continuation(indexed,sid,d,first["arrival_seconds"],[first])
                     if rest:
                         offer(b,d,[first,*rest])
     if max_transfers == 2:
@@ -319,11 +346,16 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                     if not allowed(end[3],"drop_off_type") or end[1] <= start[2]:
                         continue
                     for d in target_at_stop.get(eid,()):
-                        rest=continuation(indexed,eid,d,end[1])
+                        first_middle=leg(t,start,end)
+                        rest=continuation(indexed,eid,d,end[1],[first_middle])
                         if not rest or rest[0]["trip_id"] == t:
                             continue
-                        candidate=[leg(t,start,end),*rest]
-                        if d not in chosen or candidate[-1]["arrival_seconds"] < chosen[d][-1]["arrival_seconds"]:
+                        candidate=[first_middle,*rest]
+                        if transfer_links is not None:
+                            # Retain alternatives across middle alighting stops
+                            # so prefix-aware selection can reject circular paths.
+                            middle[sid,d].append(candidate)
+                        elif d not in chosen or candidate[-1]["arrival_seconds"] < chosen[d][-1]["arrival_seconds"]:
                             chosen[d]=candidate
                 for d,ls in chosen.items():
                     middle[sid,d].append(ls)
@@ -333,10 +365,17 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                 for d in targets:
                     if (b,d) not in pending:
                         continue
-                    rest=continuation(middle_index,sid,d,first["arrival_seconds"])
+                    rest=continuation(middle_index,sid,d,first["arrival_seconds"],[first])
                     if rest:
                         offer(b,d,[first,*rest])
-    return sorted(best.values(),key=lambda x:(x["base_id"],x["destination_id"])), {
+    selected=sorted(best.values(),key=lambda x:(x["base_id"],x["destination_id"]))
+    if transfer_links is not None:
+        # Check the actual payload, not merely the number of dictionary keys.
+        if len(selected)!=len({(r["base_id"],r["destination_id"]) for r in selected}):
+            raise ValueError("duplicate selected pair")
+        if any(key!=(value["base_id"],value["destination_id"]) for key,value in best.items()):
+            raise ValueError("selected pair key mismatch")
+    return selected, {
         "active_trips":len(trips),"matched_stop_counts":{k:sum(k in v for v in matches.values()) for k in sorted(bases|targets)}
     }
 
@@ -624,6 +663,48 @@ def station_inventory(z, aliases, pairs, reviewed=None):
     return sorted(inventory,key=lambda r:r["stop_id"])
 
 
+def validate_batch_export(result, day):
+    """Fail closed on a contradictory payload. Never deduplicate silently."""
+    def pair_set(items):
+        keys=[tuple(item) for item in items]
+        if any(len(k)!=2 for k in keys) or len(keys)!=len(set(keys)):
+            raise ValueError("duplicate or malformed scope")
+        return set(keys)
+    research=pair_set(result["research_scope"])
+    controls=pair_set(result["control_scope"])
+    if research & controls:
+        raise ValueError("overlapping research/control scope")
+    selected={}
+    for name,scope in (("research",research),("control",controls)):
+        items=result[name+"_candidates"]
+        keys=[(r["base_id"],r["destination_id"]) for r in items]
+        if len(keys)!=len(set(keys)) or not set(keys)<=scope:
+            raise ValueError("duplicate or out-of-scope "+name+" candidate")
+        if any(r["service_date"]!=day.isoformat() or r["status"]!="candidate_only"
+               or r.get("valid_for_2027") is not False or r.get("return_verified") is not False
+               for r in items):
+            raise ValueError("invalid candidate status or date")
+        selected[name]=set(keys)
+    if pair_set(result["unresolved_research_pairs"])!=research-selected["research"]:
+        raise ValueError("inconsistent unresolved scope")
+    diagnostics=result["research_pair_diagnostics"]
+    if pair_set([r["pair"] for r in diagnostics])!=research:
+        raise ValueError("inconsistent diagnostics scope")
+    if {tuple(r["pair"]) for r in diagnostics if r["status"]=="candidate_only"}!=selected["research"]:
+        raise ValueError("inconsistent candidate diagnostics")
+    mapped=result["mapped_research_pair_count"]
+    eligible=result["calendar_eligible_mapped_pair_count"]
+    if not len(selected["research"])<=eligible<=mapped<=len(research):
+        raise ValueError("inconsistent mapped count")
+    calendar=result["calendar"]
+    valid=calendar["date_covered"] and bool(calendar["active_services"])
+    expected=("inconclusive_calendar" if not valid else "sample_read" if selected["research"]
+              else "control_only_sample_read" if selected["control"] else "inconclusive_no_sample")
+    if result["collection_status"]!=expected or (not valid and (eligible or selected["research"] or selected["control"])):
+        raise ValueError("inconsistent calendar or collection status")
+    return {"research_pairs":len(selected["research"]),"control_pairs":len(selected["control"])}
+
+
 def batch_result(z, feed, day, pending, max_transfers=2):
     from tools.data37_crossfeed_candidates import calendar_metadata, offset_seconds
     research, controls = batch_plan(feed,pending)
@@ -668,7 +749,7 @@ def batch_result(z, feed, day, pending, max_transfers=2):
               else "sample_read" if found & research
               else "control_only_sample_read" if found & controls
               else "inconclusive_no_sample")
-    return {"collection_status":status,"calendar":calendar,"utc_offset_seconds":offset,
+    result={"collection_status":status,"calendar":calendar,"utc_offset_seconds":offset,
             "station_inventory":inventory,
             "reviewed_endpoint_matches":reviewed,
             "transfer_diagnostics":transfers,
@@ -688,7 +769,11 @@ def batch_result(z, feed, day, pending, max_transfers=2):
                            "20-minute hypothetical allowance, not a guaranteed connection",
                            "actual endpoint IDs retained; distinct named stops not equated",
                            "school/seasonal/access restrictions and disruptions require separate review",
-                           "no result does not imply no service; no promotion, return, fare or 2027 guarantee"]}
+                           "no result does not imply no service; no promotion, return, fare or 2027 guarantee",
+                           "bounded search retains one middle continuation per departure; not exhaustive",
+                           "revisiting a stop/parent at leg boundaries is excluded; intermediate stops not exhaustively checked"]}
+    result["selected_counts"]=validate_batch_export(result,day)
+    return result
 
 
 def validate_batch_source(feed, final_url, z):
@@ -731,7 +816,10 @@ def probe_selection(mode, dates, feeds):
 
 def run_research_batch(output,day,feed_names,max_transfers):
     pending=batch_scope(json.loads(MANIFEST.read_text()),json.loads(BATCH_AUDIT.read_text()))
-    report={"schema_version":1,"batch":"DATA39B","scope_size":len(pending),
+    report={"schema_version":2,"batch":"DATA39B","scope_size":len(pending),
+            "provenance":{"commit":os.environ.get("GITHUB_SHA"),"run_id":os.environ.get("GITHUB_RUN_ID"),
+                          "job":os.environ.get("GITHUB_JOB"),"run_attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),
+                          "collector_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest()},
             "service_date":day.isoformat(),"max_transfers":max_transfers,
             "feeds":{},"promotion_count":0}
     for name in feed_names:
@@ -759,9 +847,11 @@ def run_research_batch(output,day,feed_names,max_transfers):
         "feeds":{n:{"status":f["collection_status"],
                     "mapped_pairs":f.get("mapped_research_pair_count"),
                     "research_candidates":len(f["research_candidates"]),
-                    "control_candidates":len(f["control_candidates"])}
+                    "control_candidates":len(f["control_candidates"]),
+                    "selected_counts":f.get("selected_counts")}
                  for n,f in report["feeds"].items()},
         "promotion_count":0}))
+    print("DATA39B_REPORT_SHA256",hashlib.sha256(output.read_bytes()).hexdigest())
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

@@ -74,11 +74,30 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_data37*gtfs_candidates.py' && python -m unittest discover -s tests -p 'test_data37_crossfeed_candidates.py'
       - name: Scan selected research batch (advisory)
         run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           if [ "$MODE" = data39b ]; then
             python -m tools.data37_gtfs_candidates --batch data39b --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data39b-candidates.json
           else
             python -m tools.data37_gtfs_candidates --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data37-candidates.json
           fi
+      - name: Verify exported report identity and selected-pair contract
+        if: success() && env.MODE == 'data39b'
+        run: |
+          python - <<'PY'
+          import datetime as dt, hashlib, json, os
+          from pathlib import Path
+          from tools.data37_gtfs_candidates import validate_batch_export
+          path=Path("data39b-candidates.json")
+          report=json.loads(path.read_bytes())
+          assert report["provenance"]["commit"]==os.environ["GITHUB_SHA"]
+          assert report["provenance"]["run_id"]==os.environ["GITHUB_RUN_ID"]
+          assert report["provenance"]["collector_sha256"]==hashlib.sha256(Path("tools/data37_gtfs_candidates.py").read_bytes()).hexdigest()
+          assert report["service_date"]==os.environ["SAMPLE_DAY"]
+          assert set(report["feeds"])=={os.environ["FEED"]}
+          for feed in report["feeds"].values():
+              assert feed["selected_counts"]==validate_batch_export(feed,dt.date.fromisoformat(report["service_date"]))
+          print("VERIFIED_REPORT_SHA256",hashlib.sha256(path.read_bytes()).hexdigest())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
