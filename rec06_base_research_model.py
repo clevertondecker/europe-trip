@@ -11,7 +11,7 @@ from evidence_validation import is_https_url, parse_iso_date
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
     "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service"},
-    "multimodal": {"official_bus_timetable", "secondary_complete_option"},
+    "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal"},
     "noncomparable": {"secondary_route_summary"},
 }
 
@@ -189,6 +189,76 @@ def source_crosscheck_pending(row):
     return review is not None and review.get("status") != "corroborated"
 
 
+@lru_cache(maxsize=1)
+def _multimodal_evidence():
+    return json.loads(DATA.with_name("rec11d_multimodal_evidence_2026_11.json").read_text(encoding="utf-8"))
+
+
+def validate_official_multimodal(row, evidence):
+    """REC11D: validate a dated official option against its retained service evidence.
+
+    The collector checks the full feed; this compact contract verifies only
+    the admitted sample, never guarantees a connection or future operation.
+    """
+    def require(condition):
+        if not condition:
+            raise ValueError("Invalid REC06 official multimodal evidence")
+
+    day = row["service_date"]
+    require(day == evidence["service_date"] and row["source_url"] == evidence["source_url"]
+            and row["average_min"] is None and row["price_range_eur"] is None
+            and not row.get("source_crosscheck") and row["mode"] == "multimodal")
+    key = row["base_id"], row["destination_id"]
+    matches = [j for j in evidence["journeys"] if (j["base_id"], j["destination_id"]) == key]
+    require(len(matches) == 1)
+    journey = matches[0]
+    by_trip = {l["trip_id"]: l for l in evidence["legs"]}
+    stops = {s["stop_id"]: s for s in evidence["stops"]}
+    require(len(by_trip) == len(evidence["legs"]) and len(stops) == len(evidence["stops"]))
+    legs = [by_trip[t] for t in journey["trip_ids"]]
+    require(len(legs) in (2, 3) and len(set(journey["trip_ids"])) == len(legs)
+            and len(journey["connections"]) == len(legs)-1)
+    # The retained feed is calendar_dates-only for these specific services.
+    # Do not infer availability from the feed's overall date range.
+    active = {r["service_id"] for r in evidence["service_exceptions"]
+              if r["date"] == day.replace("-", "") and r["exception_type"] == "1"}
+    active -= {r["service_id"] for r in evidence["service_exceptions"]
+               if r["date"] == day.replace("-", "") and r["exception_type"] == "2"}
+    def seconds(clock):
+        t = time.fromisoformat(clock)
+        return t.hour * 3600 + t.minute * 60 + t.second
+    for leg in legs:
+        origin, dest = leg["origin"], leg["destination"]
+        require(leg["service_id"] in active and leg["route_type"] in ("2", "3")
+                and origin["pickup_type"] in ("0", "") and dest["drop_off_type"] in ("0", "")
+                and origin["stop_sequence"] < dest["stop_sequence"]
+                and seconds(origin["departure_time"]) < seconds(dest["arrival_time"])
+                and stops[origin["stop_id"]]["location_type"] == stops[dest["stop_id"]]["location_type"] == "0")
+    require(all(l["route_type"] == "2" for l in legs[:-1]) and legs[-1]["route_type"] == "3")
+    first, last = legs[0]["origin"], legs[-1]["destination"]
+    require(stops[first["stop_id"]]["label"] == key[0] and stops[last["stop_id"]]["label"] == key[1]
+            and stops[first["stop_id"]]["stop_name"] == row["origin_station"]
+            and stops[last["stop_id"]]["stop_name"] == row["destination_station"])
+    for left, right, link in zip(legs, legs[1:], journey["connections"]):
+        a, b = left["destination"]["stop_id"], right["origin"]["stop_id"]
+        wait = seconds(right["origin"]["departure_time"]) - seconds(left["destination"]["arrival_time"])
+        require((a, b) == (link["from_stop_id"], link["to_stop_id"])
+                and wait == link["wait_seconds"] and wait >= link["minimum_seconds"] >= 1200)
+        rules = [r for r in evidence["transfer_rules"]
+                 if (r["from_stop_id"], r["to_stop_id"]) == (a, b)]
+        require(not any(r["transfer_type"] not in ("0", "2")
+                        or int(r["min_transfer_time"] or 0) > link["minimum_seconds"] for r in rules))
+        if a != b:
+            require(bool(rules) and stops[a]["parent_station"] == stops[b]["parent_station"])
+    duration = seconds(last["arrival_time"]) - seconds(first["departure_time"])
+    sample = row["service_sample"]
+    require(duration == row["duration_min"] * 60 == sample["duration_min"] * 60
+            and sample["date"] == day and sample["transfers"] == len(legs)-1
+            and seconds(sample["departure_local"]) == seconds(first["departure_time"])
+            and seconds(sample["arrival_local"]) == seconds(last["arrival_time"]))
+    return journey
+
+
 def validate_research(data):
     if data.get("schema_version") != 1 or data.get("scope") != "rec06_directional_base_research":
         raise ValueError("Invalid REC06 research schema")
@@ -216,6 +286,7 @@ def validate_research(data):
                          "official_dated_rail_service":"service_duration",
                          "secondary_rail_summary":"published_route_minimum",
                          "official_bus_timetable":"service_duration",
+                         "official_dated_multimodal":"service_duration",
                          "secondary_complete_option":"published_option_duration",
                          "secondary_route_summary":"inconclusive_summary"}[row["kind"]]
         if row["duration_kind"] != expected_kind:
@@ -254,6 +325,8 @@ def validate_research(data):
                     or review not in (("not_reproduced", "cache_reread") if capture == "cache"
                                       else ("current_table",))):
                 raise ValueError("Invalid REC06 dated capture provenance")
+        if row["kind"] == "official_dated_multimodal":
+            validate_official_multimodal(row, _multimodal_evidence())
         _validate_quality_review(row)
         _validate_source_crosscheck(row)
         _validate_legacy_reconciliation(row)
