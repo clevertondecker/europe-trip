@@ -1,22 +1,52 @@
 name: DATA37 official timetable candidate scan (advisory)
 on:
   push:
-    branches: [data37-batch-official-timetables]
+    branches: ['data39b-*']
     paths:
       - 'tools/data37_gtfs_candidates.py'
-      - 'docs/audits/data37_batch_research_2026_11.json'
+      - 'tests/test_data37_gtfs_candidates.py'
       - '.github/workflows/data37-probe.yml'
   workflow_dispatch:
+    inputs:
+      sample_dates:
+        description: 'One to four comma-separated ISO dates'
+        required: true
+        default: '2026-12-05,2026-12-08'
+        type: string
 permissions:
   contents: read
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.dates.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: dates
+        env:
+          SAMPLE_DATES: ${{ inputs.sample_dates || '2026-12-05,2026-12-08' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from tools.data37_crossfeed_candidates import sample_days
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('days=' + json.dumps(sample_days(os.environ['SAMPLE_DATES'])) + '\n')
+          PY
   scan:
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        feed: [sncf, luxembourg, flix, swiss, fluo, germany_long, germany_regional]
+        feed: [fluo_integrated, fluo_68, fluo_67, luxembourg, germany_long, germany_regional]
+        day: ${{ fromJSON(needs.prepare.outputs.days) }}
+    env:
+      FEED: ${{ matrix.feed }}
+      SAMPLE_DAY: ${{ matrix.day }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,11 +54,11 @@ jobs:
           python-version: '3.12'
       - name: Test offline timetable parsing
         run: python -m unittest discover -s tests -p 'test_data37_gtfs_candidates.py'
-      - name: Scan official published timetables (sample Saturday)
-        run: python tools/data37_gtfs_candidates.py --day 2026-12-05 --feeds ${{ matrix.feed }} --max-transfers 2 --output data37-candidates.json
+      - name: Scan targeted research batch (advisory)
+        run: python -m tools.data37_gtfs_candidates --batch data39b --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data39b-candidates.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: data37-advisory-${{ matrix.feed }}
-          path: data37-candidates.json
-          if-no-files-found: warn
+          name: data39b-advisory-${{ matrix.day }}-${{ matrix.feed }}
+          path: data39b-candidates.json
+          if-no-files-found: error

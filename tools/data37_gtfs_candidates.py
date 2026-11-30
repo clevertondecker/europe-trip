@@ -27,6 +27,19 @@ FEEDS = {
     "luxembourg": ("https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261126-054921/gtfs-20261125-20261231.zip", "https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/"),
     "flix": ("https://gtfs.gis.flix.tech/gtfs_generic_eu.zip", "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"),
 }
+# Opt-in DATA39B feeds; 83635 (legacy fluo) is road-only.
+BATCH_FEEDS = {
+    "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634/download",
+                        "https://transport.data.gouv.fr/resources/83634"),
+    "fluo_68": ("https://transport.data.gouv.fr/resources/80419/download",
+                "https://transport.data.gouv.fr/resources/80419"),
+    "fluo_67": ("https://transport.data.gouv.fr/resources/80417/download",
+                "https://transport.data.gouv.fr/resources/80417"),
+    **{k: FEEDS[k] for k in ("luxembourg", "germany_long", "germany_regional")},
+}
+BATCH_AUDIT = ROOT / "docs/audits/data39a_documentary_recovery_2026_11.json"
+VILLAGE_TARGETS = {"riquewihr", "haut_koenigsbourg", "vianden"}
+
 # Exact station aliases only; never match substrings or peripheral TGV stations.
 # A missing match is an unresolved mapping, not missing service.
 ALIASES = {
@@ -84,16 +97,27 @@ def active_services(z, day):
                 active.discard(r["service_id"])
     return active
 
+def public_route_type(value):
+    """Conservative rail/bus/coach/tram subset, not taxi or demand response."""
+    if value in ("0", "1", "2", "3"):
+        return True
+    if not value.isdigit():
+        return False
+    n = int(value)
+    return 100 <= n <= 117 or 200 <= n <= 209 or 700 <= n <= 711 or n == 714 or 900 <= n <= 906
+
+
 def allowed(row, field):
     return row.get(field,"") in ("","0")
 
-def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None, station_matches=None):
+def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=None,
+            station_matches=None, *, endpoint_aliases=None, public_only=False, include_metadata=False):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
     # Exact label -> one or more distinct published stops; preserve every ID.
     lookup = defaultdict(set)
-    for ident, names in ALIASES.items():
+    for ident, names in (ALIASES if endpoint_aliases is None else endpoint_aliases).items():
         for name in names:
             lookup[norm(name)].add(ident)
     matches = {sid:lookup.get(norm(r["stop_name"]),set()) for sid,r in stops.items()}
@@ -107,6 +131,8 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
     if rail_only:
         route_types = {k:v for k,v in route_types.items()
                        if v == "2" or (v.isdigit() and 100 <= int(v) <= 117)}
+    if public_only:
+        route_types = {k:v for k,v in route_types.items() if public_route_type(v)}
     active = active_services(z,day)
     trips = {r["trip_id"]:r for r in rows(z,"trips.txt") if r["service_id"] in active
              and r["route_id"] in route_types}
@@ -155,7 +181,7 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                 "origin_stop_id":x["stop_id"],"origin_stop":stops[x["stop_id"]]["stop_name"],
                 "destination_stop_id":y["stop_id"],"destination_stop":stops[y["stop_id"]]["stop_name"],
                 "departure_seconds":dep,"arrival_seconds":arr}
-        if direct_observer is not None:
+        if direct_observer is not None or include_metadata:
             trip=trips[t]
             hub_path=[]
             for seq,_,_,stop in times[t]:
@@ -325,11 +351,148 @@ def run(output,day,feed_names,max_transfers=2):
     if all("error" in x for x in result["feeds"].values()):
         raise SystemExit("No feed successfully read")
 
+def batch_scope(manifest, audit):
+    """Frozen DATA37 pending inventory less explicit DATA37/DATA39A recoveries,
+    not a live REC10 recalculation."""
+    def pairs(items):
+        result = {(r["base_id"], r["destination_id"]) for r in items}
+        if len(result) != len(items):
+            raise ValueError("duplicate research pairs")
+        return result
+    pending = pairs(manifest["pending"])
+    recovered = pairs(manifest["reconciliations"])
+    promoted = pairs(audit["promotions"])
+    if not recovered <= pending or not promoted <= pending - recovered:
+        raise ValueError("promotion outside pending research inventory")
+    return pending - recovered - promoted
+
+
+def batch_plan(feed, pending):
+    if feed not in BATCH_FEEDS:
+        raise ValueError("unreviewed research feed")
+    if feed.startswith("germany_"):
+        return {p for p in pending if p[1] not in VILLAGE_TARGETS}, set()
+    if feed == "luxembourg":
+        return {p for p in pending if p[1] == "vianden"}, {("luxembourg_city","vianden")}
+    return {p for p in pending if p[1] in {"riquewihr","haut_koenigsbourg"}}, {
+        ("colmar","riquewihr"),("selestat","haut_koenigsbourg")}
+
+
+def batch_aliases():
+    # Endpoint candidates only. Distinct stops remain distinct IDs.
+    aliases = {key:list(names) for key,names in ALIASES.items()}
+    aliases["riquewihr"] = ["Riquewihr Poste", "RIQUEWIHR - Poste, Riquewihr"]
+    aliases["haut_koenigsbourg"] = ["Haut-Koenigsbourg Château", "Château du Haut-Koenigsbourg",
+                                    "Haut-Koenigsbourg - Château"]
+    aliases["vianden"] = ["Vianden, Gare", "Vianden, Bréck", "Vianden, Breck", "Vianden, Aale Moart"]
+    aliases["colmar"] += ["COLMAR - Gare SNCF, Colmar", "Colmar Gare SNCF"]
+    aliases["selestat"] += ["Sélestat Gare SNCF"]
+    aliases["arlon"] += ["Arlon, Gare", "Arlon, Pl.des Chasseurs Ard."]
+    return aliases
+
+
+def station_inventory(z, aliases, pairs):
+    """Exact label diagnostics, not a cross-feed station equivalence rule."""
+    keys = {k for p in pairs for k in p} | {
+        "basel","mulhouse","strasbourg","colmar","selestat","belfort","angers",
+        "freiburg","karlsruhe","offenburg","kehl","luxembourg_city","saarbrucken","trier"}
+    labels = {key:{norm(x) for x in aliases.get(key,())} for key in keys}
+    labels["ettelbruck"] = {norm(s) for s in (
+        "Ettelbruck", "Ettelbruck Gare", "Ettelbruck Gare routière",
+        "Ettelbruck Gare routière Quai A", "Ettelbruck Gare routière Quai D",
+        "Ettelbruck Gare routière Quai E")}
+    inventory = []
+    for stop in rows(z,"stops.txt"):
+        label = norm(stop["stop_name"])
+        matched = sorted(key for key, names in labels.items() if label in names)
+        if matched:
+            inventory.append({"stop_id":stop["stop_id"],"stop_name":stop["stop_name"],
+                              "parent_station":stop.get("parent_station") or None,
+                              "location_type":stop.get("location_type") or None,
+                              "stop_lat":stop.get("stop_lat") or None,
+                              "stop_lon":stop.get("stop_lon") or None,
+                              "matched_labels":matched})
+        if len(inventory) > 2500:
+            raise ValueError("station inventory limit exceeded")
+    return sorted(inventory,key=lambda r:r["stop_id"])
+
+
+def batch_result(z, feed, day, pending, max_transfers=2):
+    from tools.data37_crossfeed_candidates import calendar_metadata, offset_seconds
+    research, controls = batch_plan(feed,pending)
+    controls -= research
+    aliases = batch_aliases()
+    scope = research | controls
+    calendar = calendar_metadata(z,day)
+    offset = offset_seconds(z,day)
+    inventory = station_inventory(z,aliases,scope)
+    candidates, stats = collect(z,day,scope,max_transfers,
+                                rail_only=feed.startswith("germany_"),
+                                endpoint_aliases=aliases,public_only=True,
+                                include_metadata=True)
+    found = {(r["base_id"],r["destination_id"]) for r in candidates}
+    status = ("inconclusive_calendar" if not calendar["date_covered"] or not calendar["active_services"]
+              else "inconclusive_no_sample" if not candidates else "sample_read")
+    return {"collection_status":status,"calendar":calendar,"utc_offset_seconds":offset,
+            "station_inventory":inventory,**stats,
+            "research_scope":[list(p) for p in sorted(research)],
+            "control_scope":[list(p) for p in sorted(controls)],
+            "research_candidates":[r for r in candidates if (r["base_id"],r["destination_id"]) in research],
+            "control_candidates":[r for r in candidates if (r["base_id"],r["destination_id"]) in controls],
+            "unresolved_research_pairs":[list(p) for p in sorted(research-found)],
+            "limitations":["same exact stop-ID transfers only; no walking or cross-feed joins",
+                           "20-minute hypothetical allowance, not a guaranteed connection",
+                           "actual endpoint IDs retained; distinct named stops not equated",
+                           "school/seasonal/access restrictions and disruptions require separate review",
+                           "no result does not imply no service; no promotion, return, fare or 2027 guarantee"]}
+
+
+def run_research_batch(output,day,feed_names,max_transfers):
+    from tools.data37_crossfeed_candidates import stable_final_url
+    pending=batch_scope(json.loads(MANIFEST.read_text()),json.loads(BATCH_AUDIT.read_text()))
+    report={"schema_version":1,"batch":"DATA39B","scope_size":len(pending),
+            "service_date":day.isoformat(),"max_transfers":max_transfers,
+            "feeds":{},"promotion_count":0}
+    for name in feed_names:
+        source=BATCH_FEEDS[name]
+        try:
+            data, final_url=download_feed(name,source=source)
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                check_archive(z,name)
+                result=batch_result(z,name,day,pending,max_transfers)
+            report["feeds"][name]={**result,"source_url":source[1],
+                "requested_download_url":source[0],"final_url":stable_final_url(final_url),
+                "sha256":hashlib.sha256(data).hexdigest(),
+                "retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+            report["feeds"][name]={"source_url":source[1],"requested_download_url":source[0],
+                "collection_status":"error","error_type":type(exc).__name__,
+                "research_candidates":[],"control_candidates":[]}
+        output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+    if any(x["collection_status"]=="error" for x in report["feeds"].values()):
+        raise SystemExit("At least one requested research feed failed; inspect artifact")
+    print("DATA39B_RESEARCH_RESULT",json.dumps({
+        "service_date":report["service_date"],
+        "scope_size":report["scope_size"],
+        "feeds":{n:{"status":f["collection_status"],
+                    "research_candidates":len(f["research_candidates"]),
+                    "control_candidates":len(f["control_candidates"])}
+                 for n,f in report["feeds"].items()},
+        "promotion_count":0}))
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--day",type=dt.date.fromisoformat,required=True)
     parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--feeds",nargs="+",choices=FEEDS,default=list(FEEDS))
+    parser.add_argument("--feeds",nargs="+",choices=sorted(set(FEEDS)|set(BATCH_FEEDS)))
+    parser.add_argument("--batch",choices=("data39b",))
     parser.add_argument("--max-transfers",type=int,choices=(0,1,2),default=2)
     args=parser.parse_args()
-    run(args.output,args.day,args.feeds,args.max_transfers)
+    available=BATCH_FEEDS if args.batch else FEEDS
+    feeds=args.feeds or list(available)
+    if len(set(feeds)) != len(feeds) or any(f not in available for f in feeds):
+        parser.error("duplicate or unsupported feed for selected batch")
+    if args.batch:
+        run_research_batch(args.output,args.day,feeds,args.max_transfers)
+    else:
+        run(args.output,args.day,feeds,args.max_transfers)

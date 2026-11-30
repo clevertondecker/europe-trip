@@ -75,3 +75,53 @@ class Data37Test(unittest.TestCase):
         with zipfile.ZipFile(buf) as z:
             rows,_=collect(z,dt.date(2026,12,5),{("annecy","colmar")},rail_only=True)
         self.assertEqual(rows,[])
+
+
+    def test_research_batch_scope_and_endpoint_safety(self):
+        from tools.data37_gtfs_candidates import batch_scope, batch_plan, batch_aliases, public_route_type
+        from pathlib import Path
+        import json
+        root=Path(__file__).resolve().parents[1]
+        audit=root/"docs/audits"
+        pending=batch_scope(json.loads((audit/"data37_batch_research_2026_11.json").read_text()),
+                            json.loads((audit/"data39a_documentary_recovery_2026_11.json").read_text()))
+        self.assertEqual(len(pending),136)
+        self.assertNotIn(("kehl","belfort"),pending)
+        self.assertNotIn(("luxembourg_city","freiburg"),pending)
+        fr, controls=batch_plan("fluo_integrated",pending)
+        lu, lu_controls=batch_plan("luxembourg",pending)
+        de, de_controls=batch_plan("germany_long",pending)
+        self.assertEqual((len(fr),len(lu),len(de)),(39,21,76))
+        self.assertEqual(fr|lu|de,pending)
+        self.assertFalse(fr&lu or fr&de or lu&de)
+        self.assertFalse(controls&pending or lu_controls&pending)
+        self.assertFalse(de_controls)
+        aliases=batch_aliases()
+        self.assertNotIn("Riquewihr",aliases["riquewihr"])
+        self.assertNotIn("Sélestat",aliases["haut_koenigsbourg"])
+        self.assertNotIn("Ettelbruck",aliases["vianden"])
+        for route in ("3","2","700","100","900"):
+            self.assertTrue(public_route_type(route))
+        for route in ("1500","715","1501","invalid"):
+            self.assertFalse(public_route_type(route))
+
+    def test_metadata_opt_in_preserves_legacy_candidate(self):
+        scope={("annecy","colmar")}
+        day=dt.date(2026,12,5)
+        with feed() as z:
+            old,_=collect(z,day,scope)
+            new,_=collect(z,day,scope,include_metadata=True,public_only=True)
+        self.assertEqual(old[0]["duration_seconds"],new[0]["duration_seconds"])
+        self.assertEqual(old[0]["transfers"],new[0]["transfers"])
+        self.assertNotIn("service_id",old[0]["legs"][0])
+        self.assertEqual(new[0]["legs"][0]["service_id"],"s")
+        self.assertEqual(new[0]["legs"][0]["origin_stop_sequence"],1)
+        self.assertFalse(new[0]["valid_for_2027"])
+        self.assertFalse(new[0]["return_verified"])
+
+    def test_exact_endpoint_alias_override_rejects_nearest_station(self):
+        from tools.data37_gtfs_candidates import batch_aliases
+        with feed() as z:
+            candidates,_=collect(z,dt.date(2026,12,5),{("annecy","haut_koenigsbourg")},
+                                 endpoint_aliases=batch_aliases(),public_only=True)
+        self.assertEqual(candidates,[])
