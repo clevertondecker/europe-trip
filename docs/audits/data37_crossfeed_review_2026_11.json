@@ -1767,5 +1767,252 @@
       }
     ],
     "new_promotions": 0
+  },
+  "village_dated_followup": {
+    "checked_at": "2026-11-30",
+    "sample_date": "2026-12-05",
+    "policy": "Cálculos condicionais por horário publicado e calendário, não jornadas integralmente reproduzidas em 05/12. Não usar como mínimo, não promover. Margem de conexão hipotética de 20 min.",
+    "rows": [
+      {
+        "base_id": "dijon",
+        "destination_id": "riquewihr",
+        "duration_min": 271,
+        "transfer_wait_min": [
+          141
+        ],
+        "status": "composite_intermediate_times_and_full_source_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Dijon Ville",
+            "destination": "Colmar",
+            "departure_local": "10:07",
+            "arrival_local": "11:49",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "A circulação 05/12 está listada; chegada intermediária 11:49 é horário previsto na tabela de 29/11 e reproduzida em SNCF 01/12, não na tabela exata de 05/12."
+          },
+          {
+            "mode": "bus",
+            "service_id": "816",
+            "origin": "Colmar Gare SNCF",
+            "destination": "Riquewihr Poste",
+            "departure_local": "14:10",
+            "arrival_local": "14:38",
+            "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+            "evidence_scope": "Tabela de 30/11, saída 14:10 corroborada por notícia de calendário segunda a sábado durante o mercado de Natal; chegada 14:38 não reproduzida para 05/12."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "TGV 9898 em 01/12; mesmos horários previstos."
+          },
+          {
+            "url": "https://www.dna.fr/culture-loisirs/2026/11/24/le-marche-de-noel-2026-ouvre-ce-week-end-toutes-les-informations-pratiques",
+            "scope": "Saída de 14:10 acessível ao público de segunda a sábado. 17:10 e 18:10 reservadas a assinantes de 27/11 a 20/12."
+          }
+        ],
+        "notes": "Amostra calculada, não mínimo: 102 + 141 + 28 = 271. Não confundir 11:52 (partida em Colmar) com 11:49 (chegada). Mantém a opção anterior de 199 min.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "duration_min": 149,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Thionville",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "13:51",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "vianden",
+        "duration_min": 296,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Mulhouse",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "11:24",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "vianden",
+        "duration_min": 373,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Dijon Ville",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "10:07",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      }
+    ],
+    "source_failures": [
+      {
+        "url": "https://app.avizi.fr/fichiers/get/5e0f461018e14/9751-e91",
+        "reason": "PDF linha 816 ligado pelo turismo oficial retornou 404."
+      },
+      {
+        "url": "https://trayn.fr/recherche-train?date=2026-12-05&train=9898",
+        "reason": "Página de pesquisa sem tabela de paradas da data solicitada."
+      },
+      {
+        "url": "https://www.rome2rio.com/fr/Train/THIONVILLE-Gare-Sncf/Luxembourg-Gare-Centrale",
+        "reason": "Busca indexada indicava 05/12, mas página aberta mostrou setembro 2026."
+      }
+    ],
+    "new_promotions": 0
   }
 }
