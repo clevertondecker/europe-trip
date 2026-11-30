@@ -58,3 +58,22 @@ class Data39bReplayAuditTest(unittest.TestCase):
             self.assertEqual(r["transfer_wait_seconds"], [b["departure_seconds"]-c["arrival_seconds"] for c,b in zip(legs,legs[1:])])
             self.assertTrue(all(t >= 1200 for t in r["transfer_wait_seconds"]))
             self.assertTrue(all(e["table_date"] != r["service_date"] for e in r["external"]))
+
+
+    def test_documentary_review_covers_exact_fifth_round_scope_without_promotions(self):
+        fifth = json.loads((AUDITS / "data39b_fifth_scan_2026_11.json").read_text())
+        review = json.loads((AUDITS / "data39b_documentary_review_2026_11.json").read_text())
+        expected = {(r["base_id"], r["destination_id"]): r for r in fifth["rows"]}
+        decisions = {(r["base_id"], r["destination_id"]): r for r in review["decisions"]}
+        self.assertEqual(len(review["decisions"]), len(decisions))
+        self.assertEqual(set(decisions), set(expected))
+        self.assertEqual(review["reviewed_count"], len(decisions))
+        self.assertEqual(review["promotion_count"], 0)
+        self.assertEqual(review["expected_totals"], fifth["baseline"])
+        for key, item in decisions.items():
+            self.assertEqual(item["samples"], expected[key]["samples"])
+            self.assertTrue(item["sources"] and item["reason"] and item["review_status"])
+            self.assertTrue(all(s["url"].startswith("https://") and s["observation"] for s in item["sources"]))
+            self.assertIsNone(item["promotion"])
+            self.assertFalse(item["valid_for_2027"] or item["return_verified"])
+        self.assertEqual(sum(r["review_status"] == "last_mile_only" for r in decisions.values()), 3)
