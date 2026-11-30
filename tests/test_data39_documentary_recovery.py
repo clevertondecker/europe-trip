@@ -81,7 +81,8 @@ class Data39DocumentaryRecoveryTest(unittest.TestCase):
             self.assertNotIn(d, pending_q["integral_other_minutes"])
             if change["expected_assessed_gain"] == 1:
                 self.assertNotIn(d, pending_q["rail_ids"])
-            p = project_inline_comparison(wishes,scope,[b],
+            comparison_base = next(base for base in sorted(after) if base != b)
+            p = project_inline_comparison(wishes,scope,[b, comparison_base],
                                           discovery=discovery,research=research,rec06_overlay=live)
             self.assertEqual(p["cells"][b,d], cell)
         print("DATA39_LIVE_RESULT", json.dumps({"denominator":374,**totals(after)}))
