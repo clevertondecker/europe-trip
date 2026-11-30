@@ -32,3 +32,29 @@ class Data37CrossfeedReviewTest(unittest.TestCase):
             self.assertTrue(any(p["base_id"]==r["base_id"] and p["destination_id"]==r["destination_id"]
                                 and p["live_status"]=="not_promoted" for p in rows))
         self.assertEqual(a["summary"]["new_promotions"],0)
+
+    def test_village_followup_never_promotes_partial_or_uncorroborated_options(self):
+        a=json.loads((AUDITS/"data37_crossfeed_review_2026_11.json").read_text())
+        scope=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
+        pending={(r["base_id"],r["destination_id"]) for r in scope["pending"]}
+        review=a["village_followup"]
+        rows=review["rows"]
+        self.assertEqual(len(rows),9)
+        self.assertEqual(len({(r["base_id"],r["destination_id"]) for r in rows}),9)
+        self.assertEqual(sum(r["status"]=="full_option_second_source_pending" for r in rows),5)
+        for r in rows:
+            self.assertIn((r["base_id"],r["destination_id"]),pending)
+            self.assertFalse(r["promoted"])
+            self.assertFalse(r["valid_for_2027"])
+            self.assertFalse(r["return_verified"])
+            self.assertIsNone(r["service_date"])
+            self.assertTrue(r["source_url"].startswith("https://"))
+            self.assertTrue(r["additional_sources"])
+        shuttle=next(r for r in review["local_evidence"] if r["line"]=="500")
+        self.assertEqual(shuttle["service_date"],"2026-12-05")
+        self.assertEqual(len(shuttle["departures"]),6)
+        from datetime import time
+        for dep,arr in zip(shuttle["departures"],shuttle["arrivals"]):
+            d,t=time.fromisoformat(dep),time.fromisoformat(arr)
+            self.assertEqual(t.hour*60+t.minute-d.hour*60-d.minute,30)
+        self.assertEqual(review["new_promotions"],0)

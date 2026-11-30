@@ -1398,5 +1398,260 @@
       "https://www.thetrainline.com/en/train-times/rennes-to-colmar"
     ],
     "notes": "Tabela SNCF Connect de domingo 29/11/2026: mínimo 285 min, média publicada 324 min. TGV 8086/8630 Rennes 16:35–Paris Montparnasse 18:05; troca de estação com janela publicada de 50 min; TGV 2377 Paris Est 18:55–Colmar 21:20. Trainline publica mínimo de 285 min para Rennes–Colmar, sem reproduzir a mesma data. Concordância de mínimos de dados distribuídos, não confirmação independente. A opção GTFS de sábado 05/12 é distinta (383 min com duas trocas); não confirmada por esta reconsulta. Sem preço, retorno, acesso urbano em Paris ou validade 2027 confirmados."
+  },
+  "village_followup": {
+    "checked_at": "2026-11-30",
+    "policy": "A segunda fonte da última perna confirma sua existência, não o total. Candidatos não são dados REC06 elegíveis. Capturas de idiomas ou espelhos do mesmo agregador não contam como segunda fonte. Táxi, ponto intermediário e estação periférica não substituem o destino ou origem solicitada.",
+    "rows": [
+      {
+        "base_id": "dijon",
+        "destination_id": "riquewihr",
+        "minutes": 199,
+        "origin": "Dijon Ville",
+        "destination": "Riquewihr Poste",
+        "mode": "rail_bus",
+        "via": [
+          "Colmar Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Dijon/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+          "https://whensmybus.co.uk/services/816-ribeauville-route-du-vin"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Rome2Rio aberto: 3h19, trem e ônibus. Busca indexada em francês indicava 3h14, mas a página aberta indicou 3h19. Ambos são o mesmo fornecedor. Linha 816 e paradas corroboradas; não há segunda fonte para duração integral.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "riquewihr",
+        "minutes": 288,
+        "origin": "Luxembourg Gare Centrale",
+        "destination": "Riquewihr Poste",
+        "mode": "bus",
+        "via": [
+          "Colmar Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Luxembourg/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+          "https://global.flixbus.com/bus-routes/bus-luxembourg-colmar"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de 4h48 inclui conexão em Colmar. A página oficial FlixBus divulga 3h50 para Luxemburgo–Colmar, diferente dos 3h20 indicados pelo agregador; não somar mínimos nem declarar equivalência das paradas.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "minutes": 107,
+        "origin": "Thionville",
+        "destination": "Vianden, Gemeng",
+        "mode": "rail_bus",
+        "via": [
+          "Luxembourg",
+          "Ettelbruck",
+          "Ettelbruck, Prince Henri"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
+        "additional_sources": [
+          "https://vianden.com/transportation/",
+          "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Página aberta em captura anterior apresenta 1h47; outras capturas indicam 2h08. A linha 181 existe, mas a conexão completa, data e transferência a pé em Ettelbruck precisam de confirmação. Sem promoção.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "vianden",
+        "minutes": 363,
+        "origin": "Mulhouse",
+        "destination": "Vianden, Gemeng",
+        "mode": "bus",
+        "via": [
+          "Luxembourg, Gare Rocade",
+          "Ettelbruck, Gare routière"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "additional_sources": [
+          "https://vianden.com/transportation/"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de ônibus de 6h03 explicitamente chega a Gemeng. O resumo ferroviário de 4h07 da mesma página termina em Ettelbruck, não em Vianden; rejeitado como tempo integral.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "saverne",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": 184,
+        "origin": "Saverne",
+        "destination": "Château Haut-Koenigsbourg",
+        "mode": "rail_bus",
+        "via": [
+          "Sélestat Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/fr/s/Saverne/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de trem e linha 500 de 3h04 na página aberta, com parada final do castelo. Outra opção de 2h47 inclui ônibus até Strasbourg. Calendário oficial confirma a naveta no sábado 05/12/2026, mas não confirma o tempo integral ou a primeira perna da opção publicada.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": null,
+        "origin": "Offenburg Bahnhof",
+        "destination": "Sélestat",
+        "mode": "rail",
+        "via": [
+          "Strasbourg"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Offenburg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "public_transport_full_option_not_reproduced",
+        "notes": "Resultado indexado sugeria 2h29 de trem e ônibus; página aberta só apresenta trem e táxi (1h17). Não usar táxi como referência de transporte público, nem substituir o histórico inconclusivo.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "baden_baden",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": 126,
+        "origin": "Baden-Baden",
+        "destination": "Sélestat",
+        "mode": "rail",
+        "via": [
+          "Appenweier Bahnhof",
+          "Strasbourg"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Baden-Baden/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "partial_endpoint",
+        "notes": "A página aberta apresenta 2h06 até Sélestat, apesar do título citar o castelo; excluído da cobertura integral. Resultado indexado de 3h25 com ônibus não foi reproduzido.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "saint_louis",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": null,
+        "origin": "Saint-Louis",
+        "destination": "Château Haut-Koenigsbourg",
+        "mode": "rail_taxi",
+        "via": [
+          "Sélestat"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "public_transport_full_option_not_reproduced",
+        "notes": "Página aberta oferece trem e táxi (1h08), não opção integral de transporte público. A naveta oficial existe, mas não se pode somar tempos sem sincronização.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "riquewihr",
+        "minutes": null,
+        "origin": "Reims / Champagne-Ardenne TGV",
+        "destination": "Riquewihr Poste",
+        "mode": "rail_bus",
+        "via": [
+          "Strasbourg",
+          "Colmar"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Reims/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        ],
+        "status": "origin_station_unresolved",
+        "notes": "Resultado indexado inclui estação TGV periférica e conexão por ônibus, sem estabelecer origem central e tempo integral comparável. Não promover.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      }
+    ],
+    "local_evidence": [
+      {
+        "destination_id": "haut_koenigsbourg",
+        "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "timetable_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "operator": "Fluo Grand Est",
+        "line": "500",
+        "service_date": "2026-12-05",
+        "origin": "Sélestat Gare SNCF",
+        "destination": "Haut-Koenigsbourg Château",
+        "departures": [
+          "09:25",
+          "10:25",
+          "11:25",
+          "12:25",
+          "13:25",
+          "14:25"
+        ],
+        "arrivals": [
+          "09:55",
+          "10:55",
+          "11:55",
+          "12:55",
+          "13:55",
+          "14:55"
+        ],
+        "duration_min": 30,
+        "notes": "Calendário colorido e tabela de inverno conferidos visualmente na página 1 do PDF. Sábado 05/12 em laranja, seis idas e seis voltas. Última perna apenas; operação real e 2027 não confirmadas."
+      },
+      {
+        "destination_id": "riquewihr",
+        "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "additional_source_url": "https://whensmybus.co.uk/services/816-ribeauville-route-du-vin",
+        "operator": "Fluo Grand Est",
+        "line": "816",
+        "origin": "Colmar Gare SNCF",
+        "destination": "Riquewihr Poste",
+        "notes": "Linha e paradas confirmadas por página do operador e republicação de horários. Não equivale a confirmação integral desde outras bases."
+      },
+      {
+        "destination_id": "vianden",
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+        "additional_source_url": "https://vianden.com/transportation/",
+        "line": "181",
+        "notes": "Catálogo identifica linha Ettelbruck–Vianden; informação turística indica outras linhas também. Não foram verificados horários específicos do PDF para o par completo."
+      }
+    ],
+    "new_promotions": 0
   }
 }
