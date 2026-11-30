@@ -89,3 +89,36 @@ class Data37CrossfeedReviewTest(unittest.TestCase):
             self.assertTrue(all(l["source_url"].startswith("https://") for l in legs))
         offenburg=next(r for r in review["rows"] if r["base_id"]=="offenburg")
         self.assertIn("not_verified",offenburg["legs"][1]["departure_status"])
+
+    def test_village_dated_followup_preserves_advisory_boundary(self):
+        from datetime import time
+        audit=json.loads((AUDITS/"data37_crossfeed_review_2026_11.json").read_text())
+        scope=json.loads((AUDITS/"data37_batch_research_2026_11.json").read_text())
+        pending={(r["base_id"],r["destination_id"]) for r in scope["pending"]}
+        review=audit["village_dated_followup"]
+        self.assertEqual(review["sample_date"],"2026-12-05")
+        self.assertEqual(review["new_promotions"],0)
+        self.assertEqual(len(review["rows"]),4)
+        self.assertEqual({(r["base_id"],r["destination_id"]):r["duration_min"]
+                          for r in review["rows"]},
+                         {("dijon","riquewihr"):271,("thionville","vianden"):149,
+                          ("mulhouse","vianden"):296,("dijon","vianden"):373})
+        def minute(s):
+            t=time.fromisoformat(s)
+            return t.hour*60+t.minute
+        for row in review["rows"]:
+            self.assertIn((row["base_id"],row["destination_id"]),pending)
+            self.assertTrue(all(not row[k] for k in ("promoted","return_verified","valid_for_2027")))
+            legs=row["legs"]
+            waits=[minute(b["departure_local"])-minute(a["arrival_local"]) for a,b in zip(legs,legs[1:])]
+            self.assertEqual(waits,row["transfer_wait_min"])
+            self.assertTrue(all(w>=20 for w in waits))
+            self.assertEqual(row["duration_min"],sum(waits)+sum(
+                minute(l["arrival_local"])-minute(l["departure_local"]) for l in legs))
+            self.assertTrue(all(l["evidence_scope"] and l["source_url"].startswith("https://") for l in legs))
+            if row["destination_id"]=="vianden":
+                self.assertEqual(legs[-1]["destination"],"Vianden, Aale Moart")
+                self.assertIn("alternate_endpoint",row["status"])
+            else:
+                self.assertEqual(legs[-1]["departure_local"],"14:10")
+                self.assertIn("pending",row["status"])
