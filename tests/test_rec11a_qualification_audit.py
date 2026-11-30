@@ -35,7 +35,6 @@ def audit_pairs(cities, destination_ids):
         for d in sorted(destination_ids):
             cell = candidate["evidence"][d]
             extra = cell.get("rec06_reference") or {}
-            possible_nonrail = _integral_option(cell)
             selected = selected_provenance(cell,q,d)
             selected_nonrail = q["integral_other_minutes"].get(d)
             outcome = next(k for k, ids in bands.items() if d in ids)
@@ -53,7 +52,6 @@ def audit_pairs(cities, destination_ids):
                            "rec06_crosscheck": (extra.get("source_crosscheck") or {}).get("status", "absent") if extra else None,
                            "rec06_is_displayed_rail": cell.get("display_basis") == "rec06_rail_reference",
                            "selected_nonrail_minutes": selected_nonrail,
-                           "possible_nonrail_minutes": possible_nonrail,
                            "diagnostic_flags": reasons})
     return result
 
