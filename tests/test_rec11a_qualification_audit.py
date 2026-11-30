@@ -13,7 +13,7 @@ from unittest.mock import patch
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06, validate_research, source_crosscheck_pending
 from rec10_recommendation_policy import qualify, _integral_option
-from rec11_evidence_model import selected_provenance
+from rec11_evidence_model import selected_provenance, diagnostic_flags
 from recommendation_metrics import DEFAULT_WEIGHTS
 from recommendation_scope_model import confirm_scope
 from ux502_destination_interests_model import empty_interests, set_interest
@@ -55,39 +55,11 @@ def audit_pairs(cities, destination_ids):
         for d in sorted(destination_ids):
             cell = candidate["evidence"][d]
             extra = cell.get("rec06_reference") or {}
-            review = cell.get("data26c_quality_review") or {}
-            village = cell.get("village_connection") or {}
             possible_nonrail = _integral_option(cell)
             selected = selected_provenance(cell,q,d)
             selected_nonrail = q["integral_other_minutes"].get(d)
             outcome = next(k for k, ids in bands.items() if d in ids)
-            reasons = []
-            if cell.get("status") == "crosscheck_pending":
-                reasons.append("selected_crosscheck_pending")
-            if cell.get("status") == "unreproduced_snapshot":
-                reasons.append("unreproduced_snapshot")
-            if cell.get("status") == "modality_inconclusive" or review.get("modality_status") == "inconclusive":
-                reasons.append("modality_inconclusive")
-            if cell.get("legacy_divergent_sources") and cell.get("legacy_variation_reconciled") is not True:
-                reasons.append("unreconciled_legacy_variation")
-            if cell.get("conflict_with_legacy"):
-                reasons.append("conflict_with_legacy")
-            if review.get("selected_summary_reproduced") is False:
-                reasons.append("summary_not_reproduced")
-            if extra.get("mode") == "noncomparable":
-                reasons.append("noncomparable_rec06_attached")
-            if source_crosscheck_pending(extra):
-                reasons.append("rec06_attached_crosscheck_pending")
-            if village.get("segments") and selected_nonrail is None:
-                reasons.append("village_segments_without_usable_integral_option")
-            if cell.get("category") != "no_time" and extra.get("mode") == "multimodal":
-                reasons.append("multimodal_attached_to_timed_or_local_cell")
-                if d in q["disputed_ids"] and _integral_option({**cell,"category":"no_time"}) is not None:
-                    reasons.append("integral_alternative_masked_by_disputed_rail")
-            if d in q["nonrail_pending_assessment_ids"]:
-                reasons.append("nonrail_pending_assessment")
-            if selected is None and not reasons:
-                reasons.append("no_qualified_reference_identified")
+            reasons = diagnostic_flags(cell, q, d, selected)
             result.append({"base_id": b, "destination_id": d, "outcome": outcome,
                            "documented": (b,d) in actual["documented"],
                            "assessed": (b,d) in actual["assessed"],
