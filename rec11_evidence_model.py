@@ -196,6 +196,12 @@ def classify_evidence(cell, qualification, destination_id):
         if selected["minutes"] != row.get("duration_min") or selected["source_url"] != row.get("source_url"):
             result["diagnostic_flags"].append("selected_reference_mismatch")
             return result
+        if row.get("kind") == "official_dated_multimodal":
+            from rec06_base_research_model import validate_official_multimodal, _multimodal_evidence
+            validate_official_multimodal(row, _multimodal_evidence())
+            return {**result, "level": "B", "dated_service": {**row["service_sample"],
+                    "mode": "multimodal", "origin_station": row["origin_station"],
+                    "destination_station": row["destination_station"]}}
         sample, error = _official_direct_sample(row)
         if error:
             result["diagnostic_flags"].append(error)
