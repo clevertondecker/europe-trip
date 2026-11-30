@@ -239,9 +239,6 @@ def evaluate_matrix(matrix, *, weights=None):
     logistics_sections = _explain_logistics(candidates, by_id, groups, conditional)
     from rec10_recommendation_policy import qualify_candidates
     qualification_sections = qualify_candidates(candidates, by_id, weights)
-    from rec11_evidence_model import candidate_evidence_quality
-    for candidate in candidates.values():
-        candidate["evidence_quality"] = candidate_evidence_quality(candidate)
     return {"policy_version": POLICY_VERSION, "state": state,
             "logistics_sections": logistics_sections,
             "qualification_sections": qualification_sections,
