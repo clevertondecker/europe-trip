@@ -102,7 +102,8 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
             matches[sid] = matches[sid] | {ident}
     targets = {d for _,d in pending}
     bases = {b for b,_ in pending}
-    route_types = {r["route_id"]:r["route_type"] for r in rows(z,"routes.txt")}
+    route_rows = {r["route_id"]:r for r in rows(z,"routes.txt")}
+    route_types = {k:r["route_type"] for k,r in route_rows.items()}
     if rail_only:
         route_types = {k:v for k,v in route_types.items()
                        if v == "2" or (v.isdigit() and 100 <= int(v) <= 117)}
@@ -149,11 +150,18 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
     def leg(t, start, end):
         _,_,dep,x = start
         _,arr,_,y = end
-        return {"trip_id":t,"route_id":trips[t]["route_id"],
+        result = {"trip_id":t,"route_id":trips[t]["route_id"],
                 "route_type":route_types[trips[t]["route_id"]],
                 "origin_stop_id":x["stop_id"],"origin_stop":stops[x["stop_id"]]["stop_name"],
                 "destination_stop_id":y["stop_id"],"destination_stop":stops[y["stop_id"]]["stop_name"],
                 "departure_seconds":dep,"arrival_seconds":arr}
+        if direct_observer is not None:
+            trip=trips[t]
+            result.update(service_id=trip["service_id"],
+                          trip_short_name=trip.get("trip_short_name") or None,
+                          route_short_name=route_rows[trip["route_id"]].get("route_short_name") or None,
+                          origin_stop_sequence=start[0],destination_stop_sequence=end[0])
+        return result
     best = {}
     def offer(b,d,legs):
         if (b,d) not in pending or len(legs)-1 > max_transfers or len({l["trip_id"] for l in legs}) != len(legs):
