@@ -1,0 +1,117 @@
+import datetime as dt
+import io
+import unittest
+import zipfile
+from copy import deepcopy
+
+from tools.data37_crossfeed_candidates import (
+    hub_mapping, join_segments, scan_segments,
+)
+
+DAY = dt.date(2026, 12, 5)
+SCOPE = {("annecy", "interlaken")}
+BASEL_FR = "StopPoint:OCETrain TER-85000109"
+BASEL_CH = "ch:1:sloid:10_gen:ch:1:sloid:10:501:1_pf:1"
+
+
+def fixture(network, *, depart="09:25:00", rule="", exception="", timezone=None):
+    if network == "sncf":
+        station, start, end = BASEL_FR, "a", BASEL_FR
+        stop_rows = f"a,Annecy,,\n{station},Basel SBB,,\n"
+        departure, arrival = "08:00:00", "09:00:00"
+    else:
+        station, start, end = BASEL_CH, BASEL_CH, "b"
+        stop_rows = f"{station},Basel SBB,,8500010\nb,Interlaken West,,\n"
+        departure, arrival = depart, "11:00:00"
+    timezone = timezone or ("Europe/Paris" if network == "sncf" else "Europe/Zurich")
+    files = {
+        "agency.txt": f"agency_id,agency_timezone\na,{timezone}\n",
+        "calendar.txt": ("service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+                         "s,0,0,0,0,0,1,0,20261201,20261231\n"),
+        "calendar_dates.txt": "service_id,date,exception_type\n" + exception,
+        "stops.txt": "stop_id,stop_name,parent_station,didok\n" + stop_rows,
+        "routes.txt": "route_id,route_type\nr,2\n",
+        "trips.txt": "route_id,service_id,trip_id\nr,s,t1\n",
+        "stop_times.txt": ("trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\n"
+                           f"t1,{departure},{departure},{start},1,0,0\n"
+                           f"t1,{arrival},{arrival},{end},2,0,0\n"),
+        "transfers.txt": "from_stop_id,to_stop_id,transfer_type,min_transfer_time\n" + rule,
+    }
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for k, v in files.items():
+            z.writestr(k, v)
+    return zipfile.ZipFile(buf)
+
+
+def scans(**kwargs):
+    with fixture("sncf") as fr, fixture("swiss", **kwargs) as ch:
+        return [scan_segments(fr, "sncf", DAY, SCOPE),
+                scan_segments(ch, "swiss", DAY, SCOPE)]
+
+
+class CrossfeedTest(unittest.TestCase):
+    def test_crossfeed_namespaced_trips_and_waits(self):
+        source = scans()
+        result = join_segments(source, SCOPE, DAY)
+        self.assertEqual(len(result), 1)
+        r = result[0]
+        self.assertEqual(r["duration_seconds"], 10800)
+        self.assertEqual(r["source_feeds"], ["sncf", "swiss"])
+        self.assertEqual(r["connections"][0]["wait_seconds"], 1500)
+        self.assertEqual(r["connections"][0]["from_stop_id"], BASEL_FR)
+        self.assertEqual(r["connections"][0]["to_stop_id"], BASEL_CH)
+        self.assertTrue(all(not r[k] for k in ("promoted", "return_verified", "valid_for_2027")))
+        self.assertEqual(r["status"], "candidate_only")
+        self.assertEqual(join_segments(source[:1], SCOPE, DAY), [])
+        self.assertEqual(join_segments(source, {("annecy", "colmar")}, DAY), [])
+
+    def test_reject_short_wait_and_forbidden_or_longer_minimum(self):
+        self.assertEqual(join_segments(scans(depart="09:10:00"), SCOPE, DAY), [])
+        for rule in (f"{BASEL_CH},{BASEL_CH},3,\n",
+                     f"{BASEL_CH},{BASEL_CH},2,1800\n"):
+            self.assertEqual(join_segments(scans(rule=rule), SCOPE, DAY), [])
+
+    def test_calendar_timezone_and_artifact_mismatch(self):
+        self.assertEqual(join_segments(scans(exception="s,20261205,2\n"), SCOPE, DAY), [])
+        with self.assertRaises(ValueError):
+            join_segments(scans(timezone="Europe/London"), SCOPE, DAY)
+        source = scans()
+        source[1]["service_date"] = "2026-12-06"
+        with self.assertRaises(ValueError):
+            join_segments(source, SCOPE, DAY)
+        source = scans()
+        source[1]["segments"][0]["origin_stop_id"] = "unverified"
+        with self.assertRaises(ValueError):
+            join_segments(source, SCOPE, DAY)
+
+    def test_matching_requires_reviewed_id_and_name(self):
+        stops = {
+            "fake": {"stop_id": "fake", "stop_name": "Basel SBB"},
+            "8500010": {"stop_id": "8500010", "stop_name": "Basel Bad Bf"},
+            BASEL_CH: {"stop_id": BASEL_CH, "stop_name": "Basel SBB", "didok": "8500010"},
+            "8718400": {"stop_id": "8718400", "stop_name": "Belfort-Montbéliard TGV"},
+        }
+        self.assertEqual(hub_mapping("swiss", stops), {BASEL_CH: "basel"})
+
+    def test_two_transfers_and_no_cycle(self):
+        source = scans()
+        ch = source[1]
+        orig = ch["segments"][0]
+        hub_id = "8718206"
+        ch["hub_stop_ids"][hub_id] = "mulhouse"
+        ch["transfer_min_seconds"]["mulhouse"] = 1200
+        first = dict(orig, destination_id="mulhouse", destination_stop_id=hub_id,
+                     destination_stop="Mulhouse", destination_hub="mulhouse",
+                     arrival_seconds=10*3600)
+        last = dict(orig, trip_id="t2", base_id="mulhouse", origin_stop_id=hub_id,
+                    origin_stop="Mulhouse", origin_hub="mulhouse",
+                    departure_seconds=10*3600+25*60, arrival_seconds=12*3600)
+        ch["segments"] = [first, last]
+        self.assertEqual(join_segments(source, SCOPE, DAY, max_transfers=1), [])
+        r = join_segments(source, SCOPE, DAY)[0]
+        self.assertEqual(r["transfers"], 2)
+        self.assertEqual(r["duration_seconds"], 4*3600)
+        # Same trip identifier within one network is not a second leg.
+        ch["segments"][1]["trip_id"] = first["trip_id"]
+        self.assertEqual(join_segments(source, SCOPE, DAY), [])
