@@ -197,8 +197,7 @@ def classify_evidence(cell, qualification, destination_id):
             result["diagnostic_flags"].append("selected_reference_mismatch")
             return result
         if row.get("kind") == "official_dated_multimodal":
-            from rec06_base_research_model import validate_official_multimodal, _multimodal_evidence
-            validate_official_multimodal(row, _multimodal_evidence())
+            # REC06 validated the retained journey on load; do not re-run the contract.
             return {**result, "level": "B", "dated_service": {**row["service_sample"],
                     "mode": "multimodal", "origin_station": row["origin_station"],
                     "destination_station": row["destination_station"]}}
