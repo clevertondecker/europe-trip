@@ -41,7 +41,7 @@ class Data37ReconciliationTests(unittest.TestCase):
             return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
                     for k in ("documented","assessed")}
         self.assertEqual(totals(before),{"documented":247,"assessed":228})
-        self.assertEqual(totals(after),{"documented":247,"assessed":233})
+        self.assertEqual(totals(after),{"documented":247,"assessed":235})
         for b,c in after.items():
             for d,cell in c["evidence"].items():
                 prior=before[b]["evidence"][d]
@@ -53,7 +53,13 @@ class Data37ReconciliationTests(unittest.TestCase):
                 self.assertIn(d,before[b]["qualification"]["disputed_ids"])
                 self.assertIn(d,c["qualification"]["rail_ids"])
                 self.assertEqual(cell["display_min"],row["duration_min"])
-                self.assertIsNone(cell["fastest_min"])
+                if row["kind"] == "official_dated_rail_service":
+                    self.assertIsNone(cell["fastest_min"])
+                else:
+                    self.assertEqual(cell["fastest_min"],row["duration_min"])
+                    self.assertEqual(row["source_crosscheck"]["agreement_kind"],"published_minima")
+                    self.assertEqual(row["capture_origin"],"live")
+                    self.assertIn("dia útil",cell["label"])
                 if row.get("legacy_reconciliation"):
                     self.assertEqual(cell["legacy_min"],prior["display_min"])
                     self.assertEqual(cell["historical_reference"]["display_min"],prior["display_min"])
@@ -64,13 +70,16 @@ class Data37ReconciliationTests(unittest.TestCase):
                     self.assertEqual(prior["status"],"unreproduced_snapshot")
                     self.assertIsNone(cell["legacy_min"])
                     self.assertFalse(cell.get("legacy_variation_reconciled",False))
-                self.assertIn("não é mínimo geral",cell["label"])
+                if row["kind"] == "official_dated_rail_service":
+                    self.assertIn("não é mínimo geral",cell["label"])
                 self.assertFalse(cell["valid_for_2027"])
                 self.assertFalse(cell["weekend_return_known"])
-        projection=project_inline_comparison(wishes,scope,["offenburg","strasbourg","mulhouse","angers"],
-                                             discovery=discovery,research=research,rec06_overlay=live)
-        for b,d in changes:
-            self.assertEqual(projection["cells"][b,d],after[b]["evidence"][d])
+        for group in (["offenburg","strasbourg","mulhouse","angers"],["le_mans"]):
+            projection=project_inline_comparison(wishes,scope,group,
+                                                 discovery=discovery,research=research,rec06_overlay=live)
+            for b,d in changes:
+                if b in group:
+                    self.assertEqual(projection["cells"][b,d],after[b]["evidence"][d])
         # A changed historic source or value must not silently be overridden.
         altered=deepcopy(live)
         altered["by_pair"]["offenburg","strasbourg"]["legacy_reconciliation"]["historical_min"]=999

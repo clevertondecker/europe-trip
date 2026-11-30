@@ -1193,5 +1193,93 @@
     "already_promoted_pairs": 5,
     "new_connection_candidates": 4,
     "new_promotions": 0
+  },
+  "followup_review": {
+    "checked_at": "2026-11-30",
+    "service_date": "2026-12-05",
+    "weekend_promotions": 0,
+    "alternate_weekday_recoveries": [
+      {
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "duration_min": 301,
+        "service_date": "2026-12-01",
+        "sources": [
+          "https://www.sncf-connect.com/train/horaires/angers/colmar",
+          "https://www.thetrainline.com/fr/horaires-train/angers-st-laud-a-colmar"
+        ],
+        "notes": "SNCF Connect, tabela de 01/12/2026, mínimo 301 min, média 337 min: TGV 8900, chegada Paris Montparnasse 08:15, troca de estação (70 min), TGV 2365 de Paris Est 09:25 a Colmar 11:45. Trainline publica mínimo de 301 min para Angers St-Laud–Colmar (nome da estação abreviado, conciliado pelo código UIC 87484006). A amostra alternativa de 08:48–13:51 via Strasbourg dura 303 min. O GTFS de sábado contém outra opção de 315 min; não confirma esta amostra."
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "duration_min": 261,
+        "service_date": "2026-11-30",
+        "sources": [
+          "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
+          "https://www.thetrainline.com/train-times/le-mans-to-colmar"
+        ],
+        "notes": "SNCF Connect, tabela de 30/11/2026, mínimo 261 min e média 315 min: TGV 5482/5464 09:30–13:12, Strasbourg, TER 96253 13:21–13:51 Colmar. Trainline publica mínimo 261 min e opção 09:30–13:51 em 08/12. Amostra de dia útil; o GTFS de sábado tem outra opção de 273 min, não confirmação deste mínimo."
+      }
+    ],
+    "additional_leg_checks": [
+      {
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "service_numbers": [
+          "5482",
+          "12177"
+        ],
+        "sources": [
+          "https://trayn.fr/train/5482/",
+          "https://trayn.fr/train/12177/",
+          "https://www.sncf-connect.com/train/horaires/strasbourg/colmar"
+        ],
+        "status": "first_leg_date_confirmed_second_leg_date_pending",
+        "notes": "Trayn confirma TGV 5482 em 05/12, inclusive Angers 08:48, Le Mans 09:30, Strasbourg 13:12; página aberta de 12177 limita calendário a 03/12 e SNCF mostra 13:37–14:03 em 01/12. Não confirma opção completa de sábado."
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "service_numbers": [
+          "5482",
+          "12177"
+        ],
+        "status": "first_leg_date_confirmed_second_leg_date_pending",
+        "sources": [
+          "https://trayn.fr/train/5482/",
+          "https://trayn.fr/train/12177/"
+        ],
+        "notes": "Mesma primeira e segunda pernas do trajeto Angers–Colmar."
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "service_numbers": [
+          "17958",
+          "895814"
+        ],
+        "status": "service_pattern_other_date",
+        "sources": [
+          "https://trayn.fr/train/17958/",
+          "https://trayn.fr/train/895814/"
+        ],
+        "notes": "17958 15:53–17:52 anunciado como diário em captura antiga; 895814 Lyon Part-Dieu 18:30–Belfort-Ville 22:24 em 29/11. Não há confirmação comercial integral de 05/12."
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "service_numbers": [
+          "839861",
+          "839575"
+        ],
+        "status": "dated_services_intermediate_arrival_not_reproduced",
+        "sources": [
+          "https://trayn.fr/train/839861/",
+          "https://trayn.fr/train/839575/"
+        ],
+        "notes": "Ambos listam 05/12. Páginas exibem horários de parada 12:23 Châlons e 15:48 Belfort; podem ser partidas, não comprovação de chegadas GTFS 12:16 e 15:45. Links datados não exibiram os detalhes. Manter pendente."
+      }
+    ]
   }
 }
