@@ -3,7 +3,7 @@ import json
 import unittest
 from collections import Counter
 from pathlib import Path
-from rec06_base_research_model import load_rec06
+from rec06_base_research_model import validate_research
 
 AUDITS=Path(__file__).resolve().parents[1]/"docs/audits"
 
@@ -24,7 +24,7 @@ class Data37CrossfeedReviewTest(unittest.TestCase):
         self.assertEqual(sum(r["after_station_review"] in (
             "matching_leg_times_station_alias_reconciled","matching_leg_times_and_labels") for r in rows),9)
         self.assertEqual(sum(r["live_status"]=="already_reconciled" for r in rows),5)
-        overlay=load_rec06()["by_pair"]
+        overlay=validate_research(json.loads((AUDITS/"data37_rec06_snapshot_2026_11.json").read_text()))["by_pair"]
         for r in rows:
             if r["live_status"]=="already_reconciled":
                 self.assertEqual(overlay[r["base_id"],r["destination_id"]]["source_crosscheck"]["agreement_kind"],"exact_dated_service")

@@ -195,3 +195,16 @@ class CrossfeedTest(unittest.TestCase):
         self.assertEqual(dated_feed_source("sncf", dt.date(2026,12,13)), FEEDS["sncf"])
         with self.assertRaises(ValueError):
             dated_feed_source("swiss",dt.date(2027,12,12))
+
+    def test_calendar_coverage_and_sanitized_url(self):
+        from tools.data37_crossfeed_candidates import calendar_metadata, stable_final_url
+        with fixture("swiss") as z:
+            self.assertTrue(calendar_metadata(z, DAY)["date_covered"])
+            self.assertFalse(calendar_metadata(z, dt.date(2027,1,1))["date_covered"])
+        source = scans(exception="s,20261205,2\n")
+        self.assertEqual(source[1]["scan_status"], "inconclusive_calendar")
+        self.assertEqual(source[1]["calendar"]["active_services"], 0)
+        self.assertEqual(stable_final_url("https://example.org/file.zip?signature=secret#x"),
+                         "https://example.org/file.zip")
+        with self.assertRaises(ValueError):
+            stable_final_url("http://example.org/file.zip")
