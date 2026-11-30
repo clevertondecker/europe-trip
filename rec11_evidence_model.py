@@ -112,3 +112,70 @@ def classify_evidence(cell, qualification, destination_id):
              else "published_or_historical_rail_reference")
     return {**result, "level": "C", "scope": scope,
             "limitations": limitations + ["exact_dated_service_not_established"]}
+
+
+def evidence_purposes(item):
+    """Admission by purpose, not a new score or cross-base comparison.
+
+    Strict rail input is an exact dated rail service sample only. It is not
+    a published minimum; a consumer must still establish equivalent dates,
+    endpoints and metrics before comparing samples. No current contract
+    establishes strict comparable minima or operational confirmation.
+    """
+    level = item["level"]
+    selected = item["selected"] or {}
+    family = selected.get("family")
+    indicative = level in ("A", "B", "C", "local")
+    strict = (level in ("A", "B") and family == "rec06_rail"
+              and item["scope"] == "dated_direct_service_declared_endpoints"
+              and item["agreement_kind"] == "exact_dated_service")
+    return {
+        "indicative_planning": {
+            "eligible": indicative,
+            "reason": ("local_access_pending" if level == "local" else
+                       "selected_reference_with_limitations" if indicative else
+                       "insufficient_evidence"),
+        },
+        "strict_rail_comparison": {
+            "eligible": strict,
+            "metric": "dated_service_duration" if strict else None,
+            "reason": ("exact_dated_service_input_only" if strict else
+                       "not_rail" if family in ("local", "rec06_nonrail", "village_integral") else
+                       "equivalent_dated_rail_service_not_established"),
+            "cross_base_comparability_confirmed": False,
+            "eligible_as_published_minimum": False,
+        },
+        "operational_confirmation": {
+            "eligible": False,
+            "reason": "travel_date_return_and_operation_not_verified",
+        },
+    }
+
+
+def candidate_evidence_quality(candidate):
+    """Additive REC11B/C metadata over the canonical REC10 selection.
+
+    No calls to qualify, no alternative selection, no modification of cells.
+    Purpose counts use the full confirmed scope, including local and missing.
+    """
+    q = candidate["qualification"]
+    by_destination = {}
+    for d, cell in sorted(candidate["evidence"].items()):
+        item = classify_evidence(cell, q, d)
+        by_destination[d] = {**item, "purposes": evidence_purposes(item)}
+    purposes = ("indicative_planning", "strict_rail_comparison",
+                "operational_confirmation")
+    return {
+        "by_destination": by_destination,
+        "level_counts": {level: sum(item["level"] == level
+                                   for item in by_destination.values()) for level in LEVELS},
+        "purpose_coverage": {purpose: {
+            "eligible_ids": [d for d, item in by_destination.items()
+                             if item["purposes"][purpose]["eligible"]],
+            "numerator": sum(item["purposes"][purpose]["eligible"]
+                             for item in by_destination.values()),
+            "denominator": len(by_destination),
+        } for purpose in purposes},
+        "legacy_eligibility_changed": False,
+        "global_ranking": False,
+    }
