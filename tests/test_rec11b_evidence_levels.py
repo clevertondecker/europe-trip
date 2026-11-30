@@ -5,7 +5,7 @@ from collections import Counter
 from copy import deepcopy
 
 from rec06_base_research_model import load_rec06
-from rec11_evidence_model import LEVELS, classify_evidence
+from rec11_evidence_model import LEVELS, classify_evidence, evidence_purposes, candidate_evidence_quality
 from test_rec11a_qualification_audit import frozen_overlay, read
 from test_data37_reconciliation import projection_context
 from test_data39_documentary_recovery import pair_sets
@@ -101,3 +101,57 @@ class Rec11bEvidenceTest(unittest.TestCase):
         result = classify_evidence(cell, q, "d")
         self.assertEqual(result["level"], "local")
         self.assertIsNone(result["selected"]["minutes"])
+
+
+    def test_purpose_admission_and_production_metadata(self):
+        ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
+        calculate, *_ = projection_context(ids)
+        cities = calculate(frozen_overlay())
+        before = deepcopy(cities)
+        counts = Counter()
+        for candidate in cities.values():
+            quality = candidate["evidence_quality"]
+            self.assertEqual(quality, candidate_evidence_quality(candidate))
+            self.assertEqual(set(quality["by_destination"]), set(ids))
+            self.assertFalse(quality["legacy_eligibility_changed"])
+            self.assertFalse(quality["global_ranking"])
+            for purpose, coverage in quality["purpose_coverage"].items():
+                expected_ids = sorted(d for d, item in quality["by_destination"].items()
+                                      if item["purposes"][purpose]["eligible"])
+                self.assertEqual(coverage["eligible_ids"], expected_ids)
+                self.assertEqual(coverage["numerator"], len(expected_ids))
+                self.assertEqual(coverage["denominator"], len(ids))
+                counts[purpose] += coverage["numerator"]
+            for item in quality["by_destination"].values():
+                purposes = item["purposes"]
+                strict = purposes["strict_rail_comparison"]
+                self.assertFalse(strict["eligible_as_published_minimum"])
+                self.assertFalse(strict["cross_base_comparability_confirmed"])
+                self.assertFalse(purposes["operational_confirmation"]["eligible"])
+                if strict["eligible"]:
+                    self.assertEqual(item["selected"]["family"], "rec06_rail")
+                    self.assertIn(item["level"], ("A", "B"))
+                    self.assertEqual(strict["metric"], "dated_service_duration")
+                if item["level"] == "local":
+                    self.assertTrue(purposes["indicative_planning"]["eligible"])
+                    self.assertFalse(strict["eligible"])
+        self.assertEqual(cities, before)
+        self.assertEqual(dict(counts), {"indicative_planning": 238,
+                         "strict_rail_comparison": 5, "operational_confirmation": 0})
+        self.assertEqual(len(pair_sets(cities, ids)["assessed"]), 238)
+        print("REC11C_PURPOSE_COVERAGE", json.dumps(dict(counts), sort_keys=True))
+
+    def test_purpose_does_not_treat_nonrail_or_minimum_as_exact_service(self):
+        for level, family, scope in (
+            ("C", "rec06_rail", "published_or_historical_rail_reference"),
+            ("C", "rec06_nonrail", "published_complete_option"),
+            ("C", "village_integral", "published_complete_option"),
+            ("local", "local", "same_city"),
+            ("D", None, "unverified"),
+        ):
+            item = {"level": level, "selected": {"family": family} if family else None,
+                    "scope": scope, "agreement_kind": None}
+            purposes = evidence_purposes(item)
+            self.assertEqual(purposes["indicative_planning"]["eligible"], level != "D")
+            self.assertFalse(purposes["strict_rail_comparison"]["eligible"])
+            self.assertFalse(purposes["operational_confirmation"]["eligible"])
