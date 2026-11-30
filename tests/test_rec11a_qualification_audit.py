@@ -4,6 +4,7 @@ No production contract is changed. Never promote these samples from this test.
 """
 import json
 import unittest
+from zlib import crc32
 from collections import Counter
 from copy import deepcopy
 from datetime import date
@@ -147,6 +148,18 @@ class Rec11aAuditTest(unittest.TestCase):
         self.assertEqual(totals(baseline), {"documented": 249, "assessed": 238})
         self.assertEqual(sum(r["assessed"] for r in rows), 238)
         self.assertEqual(sum(r["documented"] for r in rows), 249)
+        # Compact regression fingerprint from the approved #308 CI run
+        # 46528559723, historical overlay on that version of the engine.
+        # Includes every pair's outcome, presence, source, duration and kind.
+        # CRC32 is a regression checksum, not evidence authenticity.
+        signature = sorted([
+            [r["base_id"], r["destination_id"], r["outcome"], r["documented"], r["assessed"],
+             *[(r["selected"] or {}).get(k) for k in
+               ("family", "minutes", "kind", "crosscheck", "source_url")]]
+            for r in rows
+        ])
+        self.assertEqual(crc32(json.dumps(signature, separators=(",", ":")).encode("utf-8")),
+                         0x0146c4c4)
         self.assertFalse(expected_keys & actual["assessed"])
         for b,d in expected_keys:
             self.assertEqual(baseline[b]["evidence"][d]["category"], "no_time")
