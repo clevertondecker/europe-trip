@@ -87,7 +87,7 @@ def active_services(z, day):
 def allowed(row, field):
     return row.get(field,"") in ("","0")
 
-def collect(z, day, pending, max_transfers=2):
+def collect(z, day, pending, max_transfers=2, rail_only=False):
     if max_transfers not in (0, 1, 2):
         raise ValueError("unsupported transfer limit")
     stops = {r["stop_id"]:r for r in rows(z,"stops.txt")}
@@ -100,6 +100,9 @@ def collect(z, day, pending, max_transfers=2):
     targets = {d for _,d in pending}
     bases = {b for b,_ in pending}
     route_types = {r["route_id"]:r["route_type"] for r in rows(z,"routes.txt")}
+    if rail_only:
+        route_types = {k:v for k,v in route_types.items()
+                       if v == "2" or (v.isdigit() and 100 <= int(v) <= 117)}
     active = active_services(z,day)
     trips = {r["trip_id"]:r for r in rows(z,"trips.txt") if r["service_id"] in active
              and r["route_id"] in route_types}
@@ -279,9 +282,12 @@ def run(output,day,feed_names,max_transfers=2):
             if len(data)>limit:
                 raise ValueError("download size limit exceeded")
             with zipfile.ZipFile(io.BytesIO(data)) as z:
-                if sum(f.file_size for f in z.infolist())>2_000_000_000:
+                # Swiss national feed includes all modes; read only rail trips
+                # for this sample, streaming CSV rather than extracting the ZIP.
+                expanded_limit = 5_000_000_000 if name == "swiss" else 2_000_000_000
+                if sum(f.file_size for f in z.infolist())>expanded_limit:
                     raise ValueError("expanded size limit exceeded")
-                candidates,stats=collect(z,day,pending,max_transfers)
+                candidates,stats=collect(z,day,pending,max_transfers,rail_only=(name == "swiss"))
             result["feeds"][name]={"source_url":source,"download_url":url,"final_url":final_url,
                 "sha256":hashlib.sha256(data).hexdigest(),"retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat(),
                 "candidates":candidates,**stats}

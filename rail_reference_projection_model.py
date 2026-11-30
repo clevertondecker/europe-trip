@@ -334,9 +334,13 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             and row.get("minimum_oneway_min") == reconciliation.get("historical_min")
             and row.get("source_url") == reconciliation.get("historical_source_url")
         )
+        exact_service = bool(extra and extra.get("kind") == "official_dated_rail_service"
+                             and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
+                             and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service")
         if (extra and extra["mode"] == "rail"
-                and (reconciled or (extra.get("kind") != "official_dated_rail_service"
-                                    and evidence.get("display_min") is None))
+                and (reconciled or (evidence.get("display_min") is None
+                                    and (extra.get("kind") != "official_dated_rail_service"
+                                         or (exact_service and not reconciliation))))
                 and row["evidence_status"] != "local"
                 and evidence.get("status") != "modality_inconclusive"):
             # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
@@ -348,7 +352,7 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                            else "published_reference"),
                 "display_basis": "rec06_rail_reference",
                 "display_min": extra["duration_min"],
-                "fastest_min": None if reconciled else extra["duration_min"],
+                "fastest_min": None if exact_service else extra["duration_min"],
                 "average_min": extra["average_min"],
                 "legacy_min": historical_reference["display_min"] if reconciled else None,
                 "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
@@ -365,6 +369,8 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 "weekend_return_known": False, "valid_for_2027": False,
                 "evidence_notes": extra["notes"],
             }
+            if exact_service:
+                evidence["fastest_provenance"] = "dated_service_not_global_minimum"
             if reconciled:
                 evidence.update(historical_reference=historical_reference,
                                 legacy_variation_reconciled=True,

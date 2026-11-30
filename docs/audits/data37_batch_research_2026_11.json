@@ -692,7 +692,7 @@
       "notes": "Reconsulta indica 25 min para estação central; opção de 23 min para Krimmeri-Meinau não é equivalente. Fonte DB genérica não reproduz por si só a amostra; manter pendente."
     }
   ],
-  "promotion_count": 3,
+  "promotion_count": 5,
   "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027.",
   "first_scan": {
     "run_id": 46425732192,
@@ -752,7 +752,7 @@
           ],
           "notes": "08:48–13:12 TGV 5482 em 26/11 e 08/12. Operador também publica 250 min via troca de estação em Paris; 264 é serviço direto, não mínimo irrestrito."
         },
-        "promoted": false
+        "promoted": true
       },
       {
         "feed": "sncf",
@@ -851,7 +851,7 @@
           ],
           "notes": "12:54–13:43, TGV 12183/9583, 49 min. Outros dias, mesmo feed. Conflito legado não resolvido."
         },
-        "promoted": false
+        "promoted": true
       },
       {
         "feed": "sncf",
@@ -1518,11 +1518,218 @@
       "additional_station_source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
       "expected_assessed_gain": 1,
       "expected_documented_gain": 0
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "record": {
+        "base_id": "mulhouse",
+        "destination_id": "strasbourg",
+        "mode": "rail",
+        "duration_min": 49,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Mulhouse",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-12-05",
+        "kind": "official_dated_rail_service",
+        "notes": "Trayn lista explicitamente a circulação de 05/12 do TGV 12183, com o padrão de horários Mulhouse 12:54 e Strasbourg 13:43. GTFS.de regional também reproduz os horários e o par de estações, mas o identificador comercial não foi conciliado naquele feed. Histórico de TGV 49 min e TER de 53 min são referências de serviços distintos. Dados publicados de sábado, mesmo feed SNCF, não confirmação independente de operação, retorno ou 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "service_duration",
+        "service_sample": {
+          "date": "2026-12-05",
+          "departure_local": "12:54",
+          "arrival_local": "13:43",
+          "duration_min": 49,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "mode": "rail",
+              "origin_station": "Mulhouse",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 49,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "12:54",
+              "arrival_local": "13:43",
+              "transfers": 0,
+              "service_id": "12183",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://trayn.fr/train/12183/",
+              "provider": "Trayn",
+              "mode": "rail",
+              "origin_station": "Mulhouse",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 49,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "12:54",
+              "arrival_local": "13:43",
+              "transfers": 0,
+              "service_id": "12183",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "legacy_reconciliation": {
+          "status": "distinct_published_services",
+          "historical_min": 49,
+          "historical_source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+          "notes": "Trayn lista explicitamente a circulação de 05/12 do TGV 12183, com o padrão de horários Mulhouse 12:54 e Strasbourg 13:43. GTFS.de regional também reproduz os horários e o par de estações, mas o identificador comercial não foi conciliado naquele feed. Histórico de TGV 49 min e TER de 53 min são referências de serviços distintos."
+        }
+      },
+      "source_artifact": {
+        "run_id": 46434865114,
+        "artifact_id": 15387480883,
+        "feed_sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+        "trip_id": "OCESN12183F1187_F:OUI:FR:Line::19ea029b-6782-421a-8481-7470f5718e47::87751008:87212027:9:1343:20261212",
+        "origin_stop_id": "StopPoint:OCETGV INOUI-87182063",
+        "destination_stop_id": "StopPoint:OCETGV INOUI-87212027"
+      },
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 0
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "record": {
+        "base_id": "angers",
+        "destination_id": "strasbourg",
+        "mode": "rail",
+        "duration_min": 264,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-12-05",
+        "kind": "official_dated_rail_service",
+        "notes": "Trayn lista explicitamente a circulação de 05/12 do TGV 5482, com padrão Nantes 08:08–Strasbourg 13:12 e parada Angers Saint-Laud 08:48. A referência REC06 anterior de 250 min era captura em cache de 09/09 com troca não reproduzida; permanece no snapshot e no manifesto. A opção direta de 264 min não constitui mínimo geral. Dados publicados de sábado, mesmo feed SNCF, não confirmação independente de operação, retorno ou 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "service_duration",
+        "service_sample": {
+          "date": "2026-12-05",
+          "departure_local": "08:48",
+          "arrival_local": "13:12",
+          "duration_min": 264,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 264,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "08:48",
+              "arrival_local": "13:12",
+              "transfers": 0,
+              "service_id": "5482",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://trayn.fr/train/5482/",
+              "provider": "Trayn",
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 264,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "08:48",
+              "arrival_local": "13:12",
+              "transfers": 0,
+              "service_id": "5482",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        }
+      },
+      "original_record": {
+        "base_id": "angers",
+        "destination_id": "strasbourg",
+        "mode": "rail",
+        "duration_min": 250,
+        "average_min": 285,
+        "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/angers/strasbourg",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-09-09",
+        "kind": "official_dated_rail",
+        "notes": "SNCF Connect: tabela de 2026-09-09 (quarta-feira), amostra 07:44–11:54, 1 conexão. Captura histórica em cache; a tabela dessa data não foi reproduzida em nova consulta. Amostra de dia útil; não extrapolar frequência ou duração para sábado/domingo. Estações intermediárias e eventuais transferências urbanas não reconciliadas integralmente. Sem confirmação de 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_day_minimum",
+        "service_sample": {
+          "date": "2026-09-09",
+          "departure_local": "07:44",
+          "arrival_local": "11:54",
+          "duration_min": 250,
+          "transfers": 1
+        },
+        "weekday_sample": "wednesday",
+        "capture_origin": "cache",
+        "capture_review": "not_reproduced"
+      },
+      "source_artifact": {
+        "run_id": 46434865114,
+        "artifact_id": 15387480883,
+        "feed_sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+        "trip_id": "OCESN5482F1187_F:OUI:FR:Line::58c0c9b7-3765-46af-85a3-f193f3030e9b::87481002:87212027:9:1312:20261205",
+        "origin_stop_id": "StopPoint:OCETGV INOUI-87484006",
+        "destination_stop_id": "StopPoint:OCETGV INOUI-87212027"
+      },
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 0
     }
   ],
   "expected_totals": {
     "documented": 247,
-    "assessed": 231,
+    "assessed": 233,
     "denominator": 374
   },
   "second_scan": {
@@ -1583,7 +1790,7 @@
       {
         "base_id": "angers",
         "destination_id": "strasbourg",
-        "review": "candidate_only"
+        "review": "corroborated_service"
       },
       {
         "base_id": "annecy",
@@ -1688,7 +1895,7 @@
       {
         "base_id": "mulhouse",
         "destination_id": "strasbourg",
-        "review": "candidate_only"
+        "review": "corroborated_service"
       },
       {
         "base_id": "namur",
@@ -1785,5 +1992,50 @@
         ]
       }
     ]
+  },
+  "third_scan": {
+    "run_id": 46434865114,
+    "service_date": "2026-12-05",
+    "options": 51,
+    "unique_pairs": 37,
+    "feeds": [
+      {
+        "name": "sncf",
+        "artifact_id": 15387480883,
+        "count": 25
+      },
+      {
+        "name": "flix",
+        "artifact_id": 15386627934,
+        "count": 20
+      },
+      {
+        "name": "germany_long",
+        "artifact_id": 15387381336,
+        "count": 3
+      },
+      {
+        "name": "germany_regional",
+        "artifact_id": 15386442604,
+        "count": 3
+      },
+      {
+        "name": "fluo",
+        "artifact_id": 15387301448,
+        "count": 0
+      },
+      {
+        "name": "luxembourg",
+        "artifact_id": 15386712834,
+        "count": 0
+      },
+      {
+        "name": "swiss",
+        "artifact_id": 15385338403,
+        "count": 0,
+        "error": "expanded size limit exceeded"
+      }
+    ],
+    "review": "Artefatos reabertos; a coleta suíça passou o limite de download mas não o de expansão. Duas novas confirmações exatas via Trayn, mesma origem SNCF."
   }
 }

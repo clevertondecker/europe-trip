@@ -19,8 +19,11 @@ class Data37ReconciliationTests(unittest.TestCase):
         old=validate_research(json.loads((AUDITS/"data36_rec06_snapshot_2026_11.json").read_text()))
         live=load_rec06()
         changes={(r["base_id"],r["destination_id"]):r for r in audit["reconciliations"]}
-        self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(changes))
-        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},old["by_pair"])
+        self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(changes)-set(old["by_pair"]))
+        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
+                         {k:v for k,v in old["by_pair"].items() if k not in changes})
+        for key in set(changes)&set(old["by_pair"]):
+            self.assertEqual(changes[key]["original_record"],old["by_pair"][key])
         self.assertEqual(live["housing"],old["housing"])
         self.assertEqual(live["urban"],old["urban"])
         discovery=build_exploration_discovery()
@@ -38,7 +41,7 @@ class Data37ReconciliationTests(unittest.TestCase):
             return {k:sum(c["qualification"][k]["numerator"] for c in candidates.values())
                     for k in ("documented","assessed")}
         self.assertEqual(totals(before),{"documented":247,"assessed":228})
-        self.assertEqual(totals(after),{"documented":247,"assessed":231})
+        self.assertEqual(totals(after),{"documented":247,"assessed":233})
         for b,c in after.items():
             for d,cell in c["evidence"].items():
                 prior=before[b]["evidence"][d]
@@ -51,15 +54,20 @@ class Data37ReconciliationTests(unittest.TestCase):
                 self.assertIn(d,c["qualification"]["rail_ids"])
                 self.assertEqual(cell["display_min"],row["duration_min"])
                 self.assertIsNone(cell["fastest_min"])
-                self.assertEqual(cell["legacy_min"],prior["display_min"])
-                self.assertEqual(cell["historical_reference"]["display_min"],prior["display_min"])
-                self.assertEqual(c["raw_rail_evidence"][d],before[b]["raw_rail_evidence"][d])
-                self.assertTrue(cell["legacy_divergent_sources"])
-                self.assertTrue(cell["legacy_variation_reconciled"])
+                if row.get("legacy_reconciliation"):
+                    self.assertEqual(cell["legacy_min"],prior["display_min"])
+                    self.assertEqual(cell["historical_reference"]["display_min"],prior["display_min"])
+                    self.assertEqual(c["raw_rail_evidence"][d],before[b]["raw_rail_evidence"][d])
+                    self.assertTrue(cell["legacy_divergent_sources"])
+                    self.assertTrue(cell["legacy_variation_reconciled"])
+                else:
+                    self.assertEqual(prior["status"],"unreproduced_snapshot")
+                    self.assertIsNone(cell["legacy_min"])
+                    self.assertFalse(cell.get("legacy_variation_reconciled",False))
                 self.assertIn("não é mínimo geral",cell["label"])
                 self.assertFalse(cell["valid_for_2027"])
                 self.assertFalse(cell["weekend_return_known"])
-        projection=project_inline_comparison(wishes,scope,["offenburg","strasbourg","mulhouse"],
+        projection=project_inline_comparison(wishes,scope,["offenburg","strasbourg","mulhouse","angers"],
                                              discovery=discovery,research=research,rec06_overlay=live)
         for b,d in changes:
             self.assertEqual(projection["cells"][b,d],after[b]["evidence"][d])

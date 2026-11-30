@@ -62,3 +62,16 @@ class Data37Test(unittest.TestCase):
         with make() as z:
             rows,_=collect(z,dt.date(2026,12,5),scope,max_transfers=2)
         self.assertEqual(rows,[])
+
+    def test_rail_only_excludes_bus_routes(self):
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["routes.txt"]="route_id,route_type\nr,3\n"
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as z:
+            for k,v in data.items():
+                z.writestr(k,v)
+        with zipfile.ZipFile(buf) as z:
+            rows,_=collect(z,dt.date(2026,12,5),{("annecy","colmar")},rail_only=True)
+        self.assertEqual(rows,[])

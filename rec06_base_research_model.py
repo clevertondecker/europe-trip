@@ -160,13 +160,15 @@ def _validate_legacy_reconciliation(row):
             raise ValueError("Legacy reconciliation requires exact dated service")
         return
     review = row.get("source_crosscheck") or {}
-    if (not isinstance(reconciliation, dict)
+    if reconciliation is not None and (
+            not isinstance(reconciliation, dict)
             or reconciliation.get("status") != "distinct_published_services"
             or type(reconciliation.get("historical_min")) is not int
             or reconciliation["historical_min"] <= 0
             or not is_https_url(reconciliation.get("historical_source_url"))
-            or not reconciliation.get("notes")
-            or review.get("status") != "corroborated"
+            or not reconciliation.get("notes")):
+        raise ValueError("Invalid REC06 legacy reconciliation")
+    if (review.get("status") != "corroborated"
             or review.get("agreement_kind") != "exact_dated_service"
             or row.get("average_min") is not None
             or row.get("price_range_eur") is not None):
