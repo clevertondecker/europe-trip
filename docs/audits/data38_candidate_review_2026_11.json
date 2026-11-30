@@ -85,6 +85,26 @@
     "lem_ob": {
       "url": "https://www.thetrainline.com/fr/horaires-train/le-mans-a-obernai",
       "scope": "Mínimo publicado 275 min, captura anterior; não equivale a 329 min."
+    },
+    "thion_ob_r2r": {
+      "url": "https://www.rome2rio.com/fr/Train/Thionville/Obernai",
+      "scope": "Tabela efetivamente aberta lista 05/12, 05:52–08:59 (187 min), uma conexão via Strasbourg. O resultado indexado indicava mínimo 136 min, mas a página aberta não reproduz a opção de 11:43–13:59 do export."
+    },
+    "bad_bel_r2r": {
+      "url": "https://www.rome2rio.com/s/Baden-Baden/Belfort",
+      "scope": "Opções com conexões distintas de Baden-Baden a Belfort; não confirma o serviço datado de 176 min."
+    },
+    "hag_frei_r2r": {
+      "url": "https://www.rome2rio.com/s/Haguenau/Freiburg-im-Breisgau",
+      "scope": "Resumo de opção via Strasbourg e Offenburg de 141 min; não equivale à opção datada de 144 min via Strasbourg."
+    },
+    "bad_ob_r2r": {
+      "url": "https://www.rome2rio.com/s/Baden-Baden/Obernai",
+      "scope": "Opção por Appenweier e Strasbourg de 143 min; escopo distinto da jornada de 84 min."
+    },
+    "lux_ob_r2r": {
+      "url": "https://www.rome2rio.com/s/Luxembourg/Obernai",
+      "scope": "Resumo de opção com ônibus e trem de 243 min; não equivale à jornada exclusivamente ferroviária de 164 min."
     }
   },
   "rows": [
@@ -144,8 +164,10 @@
       "single_network_min": 176,
       "quality_flags": [],
       "integrity": "export_verified",
-      "external_status": "pending",
-      "source_ids": [],
+      "external_status": "partial",
+      "source_ids": [
+        "bad_bel_r2r"
+      ],
       "promoted": false,
       "valid_for_2027": false,
       "return_verified": false
@@ -184,7 +206,8 @@
       "external_status": "partial",
       "source_ids": [
         "831754",
-        "bad_ob"
+        "bad_ob",
+        "bad_ob_r2r"
       ],
       "promoted": false,
       "valid_for_2027": false,
@@ -281,8 +304,10 @@
       "single_network_min": 144,
       "quality_flags": [],
       "integrity": "export_verified",
-      "external_status": "pending",
-      "source_ids": [],
+      "external_status": "partial",
+      "source_ids": [
+        "hag_frei_r2r"
+      ],
       "promoted": false,
       "valid_for_2027": false,
       "return_verified": false
@@ -505,7 +530,8 @@
       "source_ids": [
         "9879",
         "831750",
-        "lux_ob"
+        "lux_ob",
+        "lux_ob_r2r"
       ],
       "promoted": false,
       "valid_for_2027": false,
@@ -704,7 +730,8 @@
       "external_status": "partial",
       "source_ids": [
         "9879",
-        "831750"
+        "831750",
+        "thion_ob_r2r"
       ],
       "promoted": false,
       "valid_for_2027": false,
