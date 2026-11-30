@@ -187,7 +187,7 @@ def collect_current_evidence(output):
         "evidence": evidence, "unresolved_pairs": sorted(pending - {pair(r) for r in candidates}),
         "promotion_count": 0,
         "limitations": report["limitations"],
-    }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("REC11D_FRESH_SCAN", json.dumps({"pairs": [pair(r) for r in candidates],
                                          "matching_historical": sum(r["matches_historical_legs"] for r in evidence),
                                          "promotion_count": 0}, sort_keys=True))
