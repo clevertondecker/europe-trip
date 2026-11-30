@@ -692,7 +692,7 @@
       "notes": "Reconsulta indica 25 min para estação central; opção de 23 min para Krimmeri-Meinau não é equivalente. Fonte DB genérica não reproduz por si só a amostra; manter pendente."
     }
   ],
-  "promotion_count": 0,
+  "promotion_count": 2,
   "policy": "Advisory only. Não altera REC06 nem cobertura. Data e paradas exatas obrigatórias; concordância de duração entre publicadores do mesmo feed não é independência. Nenhuma inferência para 2027.",
   "first_scan": {
     "run_id": 46425732192,
@@ -868,7 +868,7 @@
           ],
           "notes": "05/12 TGV 9532 07:50–08:11, 21 min, sem troca. Mesmo horário e data; não é confirmação independente de operação. Conflito legado exige decisão explícita de precedência."
         },
-        "promoted": false
+        "promoted": true
       },
       {
         "feed": "sncf",
@@ -931,7 +931,7 @@
           ],
           "notes": "05/12 TGV 2371 12:41–13:06, 25 min; MaxRadar reproduz o serviço e L'Agenda du Voyage cita mínimo direto da SNCF. Mesmo feed, não independência. Conflito legado ainda não substituído."
         },
-        "promoted": false
+        "promoted": true
       },
       {
         "feed": "sncf",
@@ -1240,5 +1240,196 @@
     ],
     "externally_reviewed_options": 7,
     "exact_service_corroborated": 2
+  },
+  "reconciliations": [
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "record": {
+        "base_id": "offenburg",
+        "destination_id": "strasbourg",
+        "mode": "rail",
+        "duration_min": 21,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Offenburg",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-12-05",
+        "kind": "official_dated_rail_service",
+        "notes": "Histórico SNCF 25 min (TGV); DB 25/11 07:15–07:40 25 min e regional 06:35–07:04 29 min. PickTheTrain explicita TGV 9532 de 21 min em 05/12, feed SNCF de 18/11. Amostra direta de sábado corroborada pelo GTFS; mesmo feed, não verificação independente nem mínimo global. Retorno, tarifa, operação efetiva e 2027 não confirmados.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "service_duration",
+        "service_sample": {
+          "date": "2026-12-05",
+          "departure_local": "07:50",
+          "arrival_local": "08:11",
+          "duration_min": 21,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "mode": "rail",
+              "origin_station": "Offenburg",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 21,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "07:50",
+              "arrival_local": "08:11",
+              "transfers": 0,
+              "service_id": "9532",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://pickthetrain.com/trains/offenburg-to-strasbourg/",
+              "provider": "PickTheTrain",
+              "mode": "rail",
+              "origin_station": "Offenburg",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 21,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "07:50",
+              "arrival_local": "08:11",
+              "transfers": 0,
+              "service_id": "9532",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "legacy_reconciliation": {
+          "status": "distinct_published_services",
+          "historical_min": 25,
+          "historical_source_url": "https://www.sncf-connect.com/en-en/train/timetables/offenburg/strasbourg",
+          "notes": "Histórico SNCF 25 min (TGV); DB 25/11 07:15–07:40 25 min e regional 06:35–07:04 29 min. PickTheTrain explicita TGV 9532 de 21 min em 05/12, feed SNCF de 18/11."
+        }
+      },
+      "source_artifact": {
+        "run_id": 46425732192,
+        "artifact_id": 15381875522,
+        "feed_sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+        "trip_id": "OCESN9532F1187_F:OUI:FR:Line::4F3E7D7E-1FEF-4DB7-A210-473D950E2F37::80143503:87113001:6:1001:20261212",
+        "origin_stop_id": "StopPoint:OCETGV INOUI-80143099",
+        "destination_stop_id": "StopPoint:OCETGV INOUI-87212027"
+      },
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 0
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "record": {
+        "base_id": "strasbourg",
+        "destination_id": "colmar",
+        "mode": "rail",
+        "duration_min": 25,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Strasbourg",
+        "destination_station": "Colmar",
+        "service_date": "2026-12-05",
+        "kind": "official_dated_rail_service",
+        "notes": "Histórico SNCF 25 min TGV; TER cerca de 30 min, referência TER 32 min, resumo SNCF 26 min. MaxRadar publica TGV 2371 de 25 min em 05/12; declara dados Open Data SNCF e APIs públicas, sem confirmação de tarifa. Amostra direta de sábado corroborada pelo GTFS; mesmo feed, não verificação independente nem mínimo global. Retorno, tarifa, operação efetiva e 2027 não confirmados.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "service_duration",
+        "service_sample": {
+          "date": "2026-12-05",
+          "departure_local": "12:41",
+          "arrival_local": "13:06",
+          "duration_min": 25,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "mode": "rail",
+              "origin_station": "Strasbourg",
+              "destination_station": "Colmar",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 25,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "12:41",
+              "arrival_local": "13:06",
+              "transfers": 0,
+              "service_id": "2371",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://maxradar.clementdesouche.fr/departs/strasbourg/colmar/2026-12-05/",
+              "provider": "MaxRadar",
+              "mode": "rail",
+              "origin_station": "Strasbourg",
+              "destination_station": "Colmar",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 25,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-05",
+              "departure_local": "12:41",
+              "arrival_local": "13:06",
+              "transfers": 0,
+              "service_id": "2371",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "legacy_reconciliation": {
+          "status": "distinct_published_services",
+          "historical_min": 25,
+          "historical_source_url": "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+          "notes": "Histórico SNCF 25 min TGV; TER cerca de 30 min, referência TER 32 min, resumo SNCF 26 min. MaxRadar publica TGV 2371 de 25 min em 05/12; declara dados Open Data SNCF e APIs públicas, sem confirmação de tarifa."
+        }
+      },
+      "source_artifact": {
+        "run_id": 46425732192,
+        "artifact_id": 15381875522,
+        "feed_sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+        "trip_id": "OCESN2371F1187_F:OUI:FR:Line::4F3E7D7E-1FEF-4DB7-A210-473D950E2F37::87113001:87182014:3:1306:20261212",
+        "origin_stop_id": "StopPoint:OCETGV INOUI-87212027",
+        "destination_stop_id": "StopPoint:OCETGV INOUI-87182014"
+      },
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 0
+    }
+  ],
+  "expected_totals": {
+    "documented": 247,
+    "assessed": 230,
+    "denominator": 374
   }
 }

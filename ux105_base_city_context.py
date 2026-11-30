@@ -107,6 +107,9 @@ def render_rec06_route_detail(row):
                    + format_minutes(sample["duration_min"]))
     st.caption(row["notes"] + " · Retorno e validade em 2027 não confirmados.")
     st.markdown("[Fonte complementar REC06](" + row["source_url"] + ")")
+    if row.get("legacy_reconciliation"):
+        for observation in row["source_crosscheck"]["observations"][1:]:
+            st.markdown("[Conferência do serviço](" + observation["source_url"] + ")")
 
 
 def render_rec06_living_details(base_id):

@@ -203,7 +203,11 @@ class Rec06Tests(unittest.TestCase):
         for ident in ids:
             interests=set_interest(interests,ident,"interested",discovery)
         scope=confirm_scope(interests,ids,discovery)
-        overlay=load_rec06()
+        from pathlib import Path
+        import json
+        from rec06_base_research_model import validate_research
+        snapshot = Path(__file__).resolve().parents[1] / "docs/audits/data36_rec06_snapshot_2026_11.json"
+        overlay=validate_research(json.loads(snapshot.read_text()))
         old=deepcopy(overlay)
         old["by_pair"]={k:v for k,v in old["by_pair"].items() if k[0] not in added}
         before=deepcopy((interests,scope))
