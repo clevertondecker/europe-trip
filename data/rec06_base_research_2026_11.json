@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "rec06_directional_base_research",
-  "checked_at": "2026-11-29",
-  "methodology": "Observações adicionais para sugestões e comparação interativa. Datas de captura e serviço não são equivalentes; nenhuma tarifa/cotação de 2027 confirmada. Não altera snapshots históricos. DATA33: fontes abertas em 29/11/2026, inclusive cópias cacheadas antigas; data de consulta não comprova atualidade da captura. Opções integrais de transporte não são mínimos ferroviários. Divergências de estação ou modalidade permanecem explicitamente não comparáveis. DATA34: priorização de candidatas do corredor do Alto Reno; referências adicionais não asseguram qualificação REC10 nem calendário futuro. DATA34 ampliação: consultas adicionais a Saverne, Haguenau, Lörrach, Baden-Baden, Karlsruhe, Kehl e Offenburg. Preservadas as versões anteriores e registradas divergências de cache; não implica novos horários de 2027. Revisão DATA34: seis divergências reconsultadas em 29/11/2026; quatro referências corrigidas e duas não comparáveis, com originais preservados em quality_review. Nenhuma referência inconclusiva é um itinerário integral. DATA35: ampliação em lacunas reais da baseline, com amostras datadas e auditoria posterior; não altera referências históricas. Correção de review DATA35: origem da captura e dia da semana explícitos para as novas tabelas oficiais; cache não constitui reprodução ao vivo. Saverne–Belfort-Ville reaberta com identificação de estação, resumo e divergência de opção documentados. FIN02: quatro novas referências mensais individuais (Mulhouse, Metz, Nancy, Strasbourg); valores cruzados com a ficha e resumos/versões da mesma plataforma, não confirmação independente. Capturas cacheadas não significam preço atual ou disponibilidade de 2027.",
+  "checked_at": "2026-11-30",
+  "methodology": "Observações adicionais para sugestões e comparação interativa. Datas de captura e serviço não são equivalentes; nenhuma tarifa/cotação de 2027 confirmada. Não altera snapshots históricos. DATA33: fontes abertas em 29/11/2026, inclusive cópias cacheadas antigas; data de consulta não comprova atualidade da captura. Opções integrais de transporte não são mínimos ferroviários. Divergências de estação ou modalidade permanecem explicitamente não comparáveis. DATA34: priorização de candidatas do corredor do Alto Reno; referências adicionais não asseguram qualificação REC10 nem calendário futuro. DATA34 ampliação: consultas adicionais a Saverne, Haguenau, Lörrach, Baden-Baden, Karlsruhe, Kehl e Offenburg. Preservadas as versões anteriores e registradas divergências de cache; não implica novos horários de 2027. Revisão DATA34: seis divergências reconsultadas em 29/11/2026; quatro referências corrigidas e duas não comparáveis, com originais preservados em quality_review. Nenhuma referência inconclusiva é um itinerário integral. DATA35: ampliação em lacunas reais da baseline, com amostras datadas e auditoria posterior; não altera referências históricas. Correção de review DATA35: origem da captura e dia da semana explícitos para as novas tabelas oficiais; cache não constitui reprodução ao vivo. Saverne–Belfort-Ville reaberta com identificação de estação, resumo e divergência de opção documentados. FIN02: quatro novas referências mensais individuais (Mulhouse, Metz, Nancy, Strasbourg); valores cruzados com a ficha e resumos/versões da mesma plataforma, não confirmação independente. Capturas cacheadas não significam preço atual ou disponibilidade de 2027. DATA36 rodada parcial: referências secundárias históricas com conferência de modalidade, estações, aritmética e fonte complementar; divergências preservadas no manifesto, nenhuma confirmação de 2027.",
   "routes": [
     {
       "base_id": "colmar",
@@ -2668,6 +2668,77 @@
       "price_scope": null,
       "duration_kind": "published_option_duration",
       "service_sample": null
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "mode": "rail",
+      "duration_min": 183,
+      "average_min": 289,
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+      "origin_station": "Dijon Ville",
+      "destination_station": "Obernai",
+      "service_date": "2026-09-08",
+      "kind": "secondary_rail_summary",
+      "notes": "DATA36: captura histórica de 08/09/2026 reaberta; mínimo publicado 183 min, média 289 min, 12:38–15:41 com 1 conexão. Rome2Rio confirma opção integral via Strasbourg de 196 min, também presente às 09:07–12:23 na tabela; não confirma mínimo de 183. Outro snapshot de novembro anuncia 174 min, sem equiparar datas. Referência indicativa de dia útil, não calendário atual.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-09-08",
+        "departure_local": "12:38",
+        "arrival_local": "15:41",
+        "duration_min": 183,
+        "transfers": 1
+      }
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "mode": "rail",
+      "duration_min": 111,
+      "average_min": 154,
+      "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+      "origin_station": "Saint-Louis (Haut-Rhin)",
+      "destination_station": "Interlaken West",
+      "service_date": "2026-09-08",
+      "kind": "secondary_rail_summary",
+      "notes": "DATA36: captura histórica Trainline 08/09/2026, 15:12–17:03 com 1 conexão; mínimo publicado 111 min e média 154. Rome2Rio confirma Saint-Louis Grand Est via Basel SBB, tabela 17/08 inclui 09:42–11:53 (131 min), mesmo par e duração observada em amostras Trainline; mínimo Rome2Rio 130 min em outra janela, não reprodução do mínimo de 111. Dia útil e apenas ida.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-09-08",
+        "departure_local": "15:12",
+        "arrival_local": "17:03",
+        "duration_min": 111,
+        "transfers": 1
+      }
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "freiburg",
+      "mode": "multimodal",
+      "duration_min": 190,
+      "average_min": null,
+      "source_url": "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+      "origin_station": "Besançon – Avenue du Maréchal Foch",
+      "destination_station": "Freiburg (im Breisgau) central bus station",
+      "service_date": null,
+      "kind": "secondary_complete_option",
+      "notes": "DATA36: ônibus direto, não mínimo ferroviário. FlixBus publica duração de 190 min e identifica paradas; Kavolu publica 21:35–00:45 (190 min) sem data individual verificada e alternativa 06:20–09:35 (195 min). Rome2Rio mostra opção de 195 min; não é contradição de mesma partida. Capturas de idades diferentes, não comprova serviço atual, retorno nem 2027.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_option_duration"
     }
   ],
   "housing": [

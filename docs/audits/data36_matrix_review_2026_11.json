@@ -1,0 +1,2450 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-30",
+  "base_sha": "b9e3dfab8a3a61113f96d86b936af0b9249aea6c",
+  "baseline_ci": "https://github.com/clevertondecker/europe-trip/actions/runs/46325373983/job/141542816438",
+  "scope": [
+    "basel",
+    "belfort",
+    "colmar",
+    "freiburg",
+    "haut_koenigsbourg",
+    "interlaken",
+    "obernai",
+    "paris",
+    "riquewihr",
+    "strasbourg",
+    "vianden"
+  ],
+  "baseline_totals": {
+    "documented": 238,
+    "assessed": 223,
+    "denominator": 374
+  },
+  "review_policy": "Escopo integral, rodada parcial. Nenhum par sem nova consulta é marcado revisado. Fontes secundárias de datas diferentes confirmam corredor ou opções específicas, não necessariamente o mesmo mínimo. Nenhuma confirmação de 2027.",
+  "matrix": [
+    {
+      "base_id": "aachen",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "basel",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "basel",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    }
+  ],
+  "checks": [
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "status": "added_indicative",
+      "observed_minutes": 183,
+      "sources": [
+        "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+        "https://www.rome2rio.com/s/Dijon/Obernai"
+      ],
+      "notes": "Amostra primária datada histórica; cruzamento confirma trajeto e 196 min (outra opção), não mínimo de 183."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 111,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+        "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken"
+      ],
+      "notes": "Amostra histórica de 111 min; cruzamento confirma corredor e amostra de 131 min, não mínimo de 111."
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "freiburg",
+      "status": "added_indicative",
+      "observed_minutes": 190,
+      "sources": [
+        "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+        "https://kavolu.com/en/ab/besancon/nach/freiburg",
+        "https://www.rome2rio.com/s/Besan%C3%A7on/Freiburg-im-Breisgau"
+      ],
+      "notes": "Ônibus direto; 190 min coincidem no resumo oficial e opção Kavolu; 195 min é alternativa."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "status": "review_pending",
+      "observed_minutes": 20,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+        "https://kelbillet.com/train/horaire/mulhouse-bale-94-241.html"
+      ],
+      "notes": "SNCF tabela de 01/12/2026: mínimo 20, média 27, destino Basel SBB. KelBillet lista 10:06–10:26 Lyria, 20 min; também lista Basel St Johann que não deve ser confundida. Preservar conflito histórico até revisão da precedência."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "status": "review_pending",
+      "observed_minutes": 49,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+        "https://trainconnect.co/routes/mulhouse-to-strasbourg/",
+        "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg"
+      ],
+      "notes": "SNCF 01/12/2026: mínimo 49, média 56; TrainConnect confirma 49 em outro dia da mesma origem de dados, TER anuncia 53 min. Não declarar independência."
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 26,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+        "https://trainconnect.co/routes/strasbourg-to-colmar/",
+        "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar"
+      ],
+      "notes": "01/12/2026 06:47–07:13 direto, 26 min; média 31. TrainConnect 26 (mesma origem de dados); TER 32 min, outro tipo de serviço. Não substituir snapshot histórico automaticamente."
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "status": "review_pending",
+      "observed_minutes": 184,
+      "sources": [
+        "https://www.rome2rio.com/Train/Belfort/Interlaken",
+        "https://www.thetrainline.com/train-times/belfort-montbeliard-tgv-to-interlaken-west"
+      ],
+      "notes": "Rome2Rio mínimo 184, média 242; Trainline 175 parte de Belfort-Montbéliard TGV, estação diferente. Não promover."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "status": "review_pending",
+      "observed_minutes": 111,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-obernai",
+        "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai"
+      ],
+      "notes": "Trainline resumo 111 mas lista ônibus e trem; Rome2Rio trem integral 142 e ônibus+trem 135. Não confirmar mínimo exclusivamente ferroviário."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "status": "review_pending",
+      "observed_minutes": 191,
+      "sources": [
+        "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+        "https://www.rome2rio.com/s/S%C3%A9lestat/Interlaken"
+      ],
+      "notes": "Mesmo provedor: mínimo 191, média 224, opção 212 via Basel; SNCF e Trainline direcionais inacessíveis. Sem segunda fonte."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "status": "review_pending",
+      "observed_minutes": 233,
+      "sources": [
+        "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "https://vianden.com/transportation/"
+      ],
+      "notes": "Rome2Rio 233 min trem+ônibus; segunda página confirma apenas acesso local a Vianden, não a jornada completa."
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "status": "review_pending",
+      "observed_minutes": 177,
+      "sources": [
+        "https://www.rome2rio.com/s/Offenburg/Belfort",
+        "https://www.thetrainline.com/en/train-times/offenburg-to-belfort-montbeliard-tgv"
+      ],
+      "notes": "Rome2Rio via Mulhouse 177; Trainline chega a Belfort-Montbéliard TGV, não Belfort-Ville."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "status": "review_pending",
+      "observed_minutes": 173,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/reims-to-freiburg-breisgau-hbf",
+        "https://www.rome2rio.com/pt/s/Reims/Freiburg-Central-Station"
+      ],
+      "notes": "Trainline 173 amostra 27/10; Rome2Rio 223 e referência de Champagne-Ardenne, não confirmar estação inicial e mínimo."
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 166,
+      "sources": [
+        "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Colmar"
+      ],
+      "notes": "Tabela inclui Saarbahn; resumo diz partida de Sarreguemines. Estação inicial e modo não reconciliados."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "status": "review_pending",
+      "observed_minutes": 159,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
+        "https://www.rome2rio.com/s/Luxembourg/Obernai"
+      ],
+      "notes": "Trainline 159 ferroviário, Rome2Rio 243 opção com ônibus desde Gasperich. Não equivalentes."
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 246,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/trier-hbf-to-colmar",
+        "https://www.rome2rio.com/s/Trier-Hauptbahnhof/Colmar"
+      ],
+      "notes": "Trainline 246, lista ônibus; Rome2Rio 266 via Saarbrücken e Sarreguemines, Saarbahn pode ser necessária. Não promover mínimo ferroviário."
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "status": "review_pending",
+      "observed_minutes": 141,
+      "sources": [
+        "https://www.rome2rio.com/s/Haguenau/Freiburg-im-Breisgau"
+      ],
+      "notes": "Opção 141 via Offenburg; Trainline direcional 404. Sem segunda fonte."
+    }
+  ]
+}

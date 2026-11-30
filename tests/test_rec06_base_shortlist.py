@@ -282,7 +282,14 @@ class Rec06Tests(unittest.TestCase):
         audit_dir = Path(__file__).resolve().parents[1] / "docs" / "audits"
         baseline = json.loads((audit_dir / "data35_baseline_2026_11.json").read_text())
         review = json.loads((audit_dir / "data35_source_review_2026_11.json").read_text())
-        return baseline, review, load_rec06()
+        # DATA35 is a historical measurement. Later additions must not
+        # retroactively change its frozen before/after experiment.
+        overlay = load_rec06()
+        later = json.loads((audit_dir / "data36_matrix_review_2026_11.json").read_text())
+        keys = {(r["base_id"], r["destination_id"]) for r in later["checks"]
+                if r["status"] == "added_indicative"}
+        overlay["by_pair"] = {k: v for k, v in overlay["by_pair"].items() if k not in keys}
+        return baseline, review, overlay
 
     def test_data35_source_review_integrity(self):
         from datetime import date
