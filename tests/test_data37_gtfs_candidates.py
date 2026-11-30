@@ -91,9 +91,10 @@ class Data37Test(unittest.TestCase):
         fr, controls=batch_plan("fluo_integrated",pending)
         lu, lu_controls=batch_plan("luxembourg",pending)
         de, de_controls=batch_plan("germany_long",pending)
-        self.assertEqual((len(fr),len(lu),len(de)),(39,21,76))
+        self.assertEqual((len(fr),len(lu),len(de)),(115,21,76))
         self.assertEqual(fr|lu|de,pending)
-        self.assertFalse(fr&lu or fr&de or lu&de)
+        self.assertEqual(fr&de,de)
+        self.assertFalse(fr&lu or lu&de)
         self.assertFalse(controls&pending or lu_controls&pending)
         self.assertFalse(de_controls)
         aliases=batch_aliases()
@@ -171,3 +172,68 @@ class Data37Test(unittest.TestCase):
             for left,right in zip(legs,legs[1:]):
                 self.assertEqual(left["destination_stop_id"],right["origin_stop_id"])
                 self.assertGreaterEqual(right["departure_seconds"]-left["arrival_seconds"],1200)
+
+
+    def test_data39b_reviewed_ids_are_not_generic_aliases(self):
+        from tools.data37_gtfs_candidates import reviewed_endpoint_matches, batch_endpoint_allowed
+        stops={"CG67:2089A":{"stop_id":"CG67:2089A","stop_name":"Gare","parent_station":"ST:8637",
+                             "stop_lat":"48.260119","stop_lon":"7.44352","location_type":"0"},
+               "unrelated":{"stop_id":"unrelated","stop_name":"Gare","parent_station":"ST:8637",
+                            "stop_lat":"48.260119","stop_lon":"7.44352"}}
+        self.assertEqual(reviewed_endpoint_matches("fluo_integrated",stops),{"CG67:2089A":"selestat"})
+        self.assertEqual(reviewed_endpoint_matches("fluo_67",stops),{})
+        stops["CG67:2089A"]["parent_station"]="other"
+        self.assertEqual(reviewed_endpoint_matches("fluo_integrated",stops),{})
+        fr={"stop_name":"Freiburg, Hauptbahnhof","parent_station":"6vyg",
+            "stop_lat":"47.996544","stop_lon":"7.840532"}
+        self.assertEqual(reviewed_endpoint_matches("germany_long",{"7knu":fr}),{"7knu":"freiburg"})
+        self.assertFalse(batch_endpoint_allowed("luxembourg_city",{"stop_lat":"48.078626","stop_lon":"7.332197"}))
+        self.assertTrue(batch_endpoint_allowed("luxembourg_city",{"stop_lat":"49.599969","stop_lon":"6.134240"}))
+
+    def test_data39b_calendar_and_last_mile_control(self):
+        from tools.data37_gtfs_candidates import batch_result, validate_batch_source
+        original=feed()
+        data={name:original.read(name).decode() for name in original.namelist()}
+        original.close()
+        data["agency.txt"]="agency_id,agency_name,agency_url,agency_timezone\na,Fluo,https://example.com,Europe/Paris\n"
+        data["stops.txt"]="stop_id,stop_name,parent_station,stop_lat,stop_lon,location_type\n2089A,Gare,8637,48.260119,7.44352,0\n2187A,Château Haut-Koenigsbourg,198937,48.24972,7.346219,0\n"
+        data["routes.txt"]="route_id,route_type,route_short_name\n500,3,500\n"
+        data["trips.txt"]="route_id,service_id,trip_id\n500,s,t1\n"
+        data["stop_times.txt"]="trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\nt1,09:25:00,09:25:00,2089A,1,0,0\nt1,09:55:00,09:55:00,2187A,2,0,0\n"
+        def make():
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                for k,v in data.items(): z.writestr(k,v)
+            return zipfile.ZipFile(buf)
+        with make() as z:
+            self.assertEqual(validate_batch_source("fluo_67","https://api.grandest2.cityway.fr/exs/GTFS?token=x",z),
+                             "https://api.grandest2.cityway.fr/exs/GTFS")
+            with self.assertRaises(ValueError):
+                validate_batch_source("fluo_68","https://api.grandest2.cityway.fr/exs/GTFS",z)
+            with self.assertRaises(ValueError):
+                validate_batch_source("fluo_67","https://example.com/GTFS",z)
+            sat=batch_result(z,"fluo_67",dt.date(2026,12,5),{("annecy","haut_koenigsbourg")})
+        self.assertEqual(sat["collection_status"],"control_only_sample_read")
+        self.assertEqual(sat["control_candidates"][0]["duration_seconds"],1800)
+        self.assertEqual(sat["last_mile_line_diagnostics"][0]["active_trip_count"],1)
+        self.assertEqual(sat["research_pair_diagnostics"][0]["status"],"origin_unmapped")
+        with make() as z:
+            tue=batch_result(z,"fluo_67",dt.date(2026,12,8),set())
+        self.assertEqual(tue["control_candidates"],[])
+        data["feed_info.txt"]="feed_start_date,feed_end_date\n20261206,20261231\n"
+        with make() as z:
+            bad=batch_result(z,"fluo_67",dt.date(2026,12,5),{("annecy","haut_koenigsbourg")})
+        self.assertEqual(bad["collection_status"],"inconclusive_calendar")
+        self.assertGreater(bad["calendar"]["active_services"],0)
+        self.assertEqual(bad["control_candidates"],[])
+        self.assertEqual(bad["research_candidates"],[])
+        self.assertEqual(bad["research_pair_diagnostics"][0]["status"],"calendar_inconclusive")
+
+    def test_data39b_probe_selection_preserves_legacy(self):
+        from tools.data37_gtfs_candidates import probe_selection, FEEDS
+        self.assertEqual(set(probe_selection("legacy","","")["feeds"]),set(FEEDS))
+        self.assertEqual(probe_selection("data39b","2028-01-01","luxembourg")["days"],["2028-01-01"])
+        with self.assertRaises(ValueError):
+            probe_selection("legacy","2028-01-01","swiss")
+        with self.assertRaises(ValueError):
+            probe_selection("data39b","2026-12-05","swiss")

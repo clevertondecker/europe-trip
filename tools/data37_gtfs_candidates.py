@@ -125,7 +125,7 @@ def collect(z, day, pending, max_transfers=2, rail_only=False, direct_observer=N
                     if endpoint_filter is None or endpoint_filter(ident,r)}
                for sid,r in stops.items()}
     for sid, ident in (station_matches or {}).items():
-        if sid in matches:
+        if sid in matches and (endpoint_filter is None or endpoint_filter(ident,stops[sid])):
             matches[sid] = matches[sid] | {ident}
     targets = {d for _,d in pending}
     bases = {b for b,_ in pending}
@@ -336,9 +336,10 @@ def run(output,day,feed_names,max_transfers=2):
     pending={(r["base_id"],r["destination_id"]) for r in manifest["pending"]}
     result={"schema_version":1,"scope_size":len(pending),"service_date":day.isoformat(),"max_transfers":max_transfers,"feeds":{},"candidate_pairs":0,"promotion_count":0}
     for name in feed_names:
-        url,source=FEEDS[name]
+        from tools.data37_crossfeed_candidates import dated_feed_source
+        url,source=dated_feed_source(name,day)
         try:
-            data, final_url=download_feed(name)
+            data, final_url=download_feed(name,source=(url,source))
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 check_archive(z,name)
                 candidates,stats=collect(z,day,pending,max_transfers,rail_only=(name == "swiss"))
@@ -377,6 +378,9 @@ def batch_plan(feed, pending):
         return {p for p in pending if p[1] not in VILLAGE_TARGETS}, set()
     if feed == "luxembourg":
         return {p for p in pending if p[1] == "vianden"}, {("luxembourg_city","vianden")}
+    if feed == "fluo_integrated":
+        return {p for p in pending if p[1] != "vianden"}, {
+            ("colmar","riquewihr"),("selestat","haut_koenigsbourg")}
     return {p for p in pending if p[1] in {"riquewihr","haut_koenigsbourg"}}, {
         ("colmar","riquewihr"),("selestat","haut_koenigsbourg")}
 
@@ -395,16 +399,67 @@ def batch_aliases():
     return aliases
 
 
-def batch_endpoint_allowed(ident, stop):
-    # GTFS.de contains a homonymous Kehl at 49.03035, 11.0136.
-    # For Kehl only, fail closed outside the reviewed station envelope.
-    if ident != "kehl":
-        return True
+def near_stop(stop, lat, lon, tolerance=0.002):
     try:
-        lat, lon = float(stop["stop_lat"]), float(stop["stop_lon"])
+        return (abs(float(stop["stop_lat"])-lat) <= tolerance
+                and abs(float(stop["stop_lon"])-lon) <= tolerance)
     except (KeyError, TypeError, ValueError):
         return False
-    return abs(lat - 48.576656) <= 0.02 and abs(lon - 7.806556) <= 0.02
+
+
+def batch_endpoint_allowed(ident, stop):
+    # Exclude station parents/entrances and known homonyms. No label-only
+    # association of Luxembourg-named urban bus stops in France.
+    if stop.get("location_type") not in (None, "", "0"):
+        return False
+    if ident == "kehl":
+        return near_stop(stop,48.576656,7.806556,0.02)
+    if ident == "luxembourg_city":
+        return (near_stop(stop,49.599969,6.134240,0.015)
+                or near_stop(stop,49.598,6.108,0.008))
+    return True
+
+
+def reviewed_endpoint_matches(feed, stops):
+    """Reviewed feed-specific identifiers, not global aliases for 'Gare'.
+    Recheck exact label, parent and coordinates each time; ID drift is pending.
+    """
+    expected = {}
+    if feed.startswith("germany_"):
+        expected["7knu"] = ("freiburg","Freiburg, Hauptbahnhof","6vyg",47.996544,7.840532)
+    if feed in ("fluo_integrated","fluo_67"):
+        prefix, parent = ("CG67:","ST:") if feed=="fluo_integrated" else ("","")
+        for sid in ("2089A","2089R"):
+            expected[prefix+sid] = ("selestat","Gare",parent+"8637",48.260119,7.44352)
+    result={}
+    for sid,(ident,label,parent,lat,lon) in expected.items():
+        stop=stops.get(sid)
+        if (stop and stop.get("stop_name")==label and stop.get("parent_station")==parent
+                and near_stop(stop,lat,lon) and batch_endpoint_allowed(ident,stop)):
+            result[sid]=ident
+    return result
+
+
+def transfer_diagnostics(z, feed, stops):
+    """Report exact published rules for reviewed hub pairs. A common parent
+    or geographic distance alone never authorizes a change of stop ID.
+    """
+    hubs = {}
+    if feed == "fluo_integrated":
+        for hub,parent in (("colmar","ST:139982"),("selestat","ST:8637")):
+            hubs[hub]={sid for sid,s in stops.items() if s.get("parent_station")==parent
+                       and s.get("location_type") in ("0","",None)}
+    elif feed == "luxembourg":
+        hubs["ettelbruck"]={"000140701022","000140701053"} & stops.keys()
+    rules=list(rows(z,"transfers.txt"))
+    pathways=list(rows(z,"pathways.txt"))
+    return [{"hub":hub,"stop_ids":sorted(ids),
+             "transfer_rules":[r for r in rules if r.get("from_stop_id") in ids
+                               and r.get("to_stop_id") in ids],
+             "pathways":[r for r in pathways if r.get("from_stop_id") in ids
+                         and r.get("to_stop_id") in ids],
+             "status":"distinct_stop_transfer_unresolved"}
+            for hub,ids in sorted(hubs.items()) if len(ids)>1]
 
 
 def unmatched_station_diagnostics(z):
@@ -458,12 +513,13 @@ def line_diagnostics(z, feed, day):
     return result
 
 
-def station_inventory(z, aliases, pairs):
+def station_inventory(z, aliases, pairs, reviewed=None):
     """Exact label diagnostics, not a cross-feed station equivalence rule."""
     keys = {k for p in pairs for k in p} | {
         "basel","mulhouse","strasbourg","colmar","selestat","belfort","angers",
         "freiburg","karlsruhe","offenburg","kehl","luxembourg_city","saarbrucken","trier"}
     labels = {key:{norm(x) for x in aliases.get(key,())} for key in keys}
+    routing_labels = dict(labels)
     labels["ettelbruck"] = {norm(s) for s in (
         "Ettelbruck", "Ettelbruck Gare", "Ettelbruck Gare routière",
         "Ettelbruck Gare routière Quai A", "Ettelbruck Gare routière Quai D",
@@ -472,6 +528,9 @@ def station_inventory(z, aliases, pairs):
     for stop in rows(z,"stops.txt"):
         label = norm(stop["stop_name"])
         matched = sorted(key for key, names in labels.items() if label in names)
+        extra=(reviewed or {}).get(stop["stop_id"])
+        if extra and extra not in matched:
+            matched=sorted([*matched,extra])
         if matched:
             inventory.append({"stop_id":stop["stop_id"],"stop_name":stop["stop_name"],
                               "parent_station":stop.get("parent_station") or None,
@@ -479,7 +538,8 @@ def station_inventory(z, aliases, pairs):
                               "stop_lat":stop.get("stop_lat") or None,
                               "stop_lon":stop.get("stop_lon") or None,
                               "matched_labels":matched,
-                          "eligible_labels":[k for k in matched if batch_endpoint_allowed(k,stop)]})
+                              "routing_labels":[k for k in matched if (k==extra or
+                                  label in routing_labels.get(k,set())) and batch_endpoint_allowed(k,stop)]})
         if len(inventory) > 2500:
             raise ValueError("station inventory limit exceeded")
     return sorted(inventory,key=lambda r:r["stop_id"])
@@ -493,18 +553,48 @@ def batch_result(z, feed, day, pending, max_transfers=2):
     scope = research | controls
     calendar = calendar_metadata(z,day)
     offset = offset_seconds(z,day)
-    inventory = station_inventory(z,aliases,scope)
-    candidates, stats = collect(z,day,scope,max_transfers,
-                                rail_only=feed.startswith("germany_"),
-                                endpoint_aliases=aliases,public_only=True,
-                                include_metadata=True,endpoint_filter=batch_endpoint_allowed)
+    stops={s["stop_id"]:s for s in rows(z,"stops.txt")}
+    reviewed=reviewed_endpoint_matches(feed,stops)
+    inventory=station_inventory(z,aliases,scope,reviewed)
+    mapped={ident for item in inventory for ident in item["routing_labels"]}
+    valid_calendar=calendar["date_covered"] and bool(calendar["active_services"])
+    # A calendar conflict must not export or count a service sample.
+    if valid_calendar:
+        candidates, stats = collect(z,day,scope,max_transfers,
+                                    rail_only=feed.startswith("germany_"),
+                                    endpoint_aliases=aliases,public_only=True,
+                                    include_metadata=True,endpoint_filter=batch_endpoint_allowed,
+                                    station_matches=reviewed)
+    else:
+        candidates=[]
+        stats={"active_trips":None,"matched_stop_counts":{
+            k:sum(k in item["routing_labels"] for item in inventory) for k in sorted({x for pair in scope for x in pair})}}
     found = {(r["base_id"],r["destination_id"]) for r in candidates}
+    transfers=transfer_diagnostics(z,feed,stops)
+    def reason(pair):
+        b,d=pair
+        if not valid_calendar:
+            return "calendar_inconclusive"
+        if b not in mapped or d not in mapped:
+            return "both_endpoints_unmapped" if b not in mapped and d not in mapped else (
+                "origin_unmapped" if b not in mapped else "destination_unmapped")
+        if pair in found:
+            return "candidate_only"
+        # Do not claim a transfer is the cause of every missing journey.
+        return "no_sample_mapped_endpoints"
+    pair_diagnostics=[{"pair":list(pair),"status":reason(pair)} for pair in sorted(research)]
+    mapped_pairs=sum(b in mapped and d in mapped for b,d in research)
     status = ("inconclusive_calendar" if not calendar["date_covered"] or not calendar["active_services"]
               else "sample_read" if found & research
               else "control_only_sample_read" if found & controls
               else "inconclusive_no_sample")
     return {"collection_status":status,"calendar":calendar,"utc_offset_seconds":offset,
             "station_inventory":inventory,
+            "reviewed_endpoint_matches":reviewed,
+            "transfer_diagnostics":transfers,
+            "mapped_research_pair_count":mapped_pairs,
+            "calendar_eligible_mapped_pair_count":mapped_pairs if valid_calendar else 0,
+            "research_pair_diagnostics":pair_diagnostics,
             "unmatched_station_diagnostics":unmatched_station_diagnostics(z),
             "last_mile_line_diagnostics":line_diagnostics(z,feed,day),**stats,
             "research_scope":[list(p) for p in sorted(research)],
@@ -519,8 +609,45 @@ def batch_result(z, feed, day, pending, max_transfers=2):
                            "no result does not imply no service; no promotion, return, fare or 2027 guarantee"]}
 
 
-def run_research_batch(output,day,feed_names,max_transfers):
+def validate_batch_source(feed, final_url, z):
+    """Exact known final paths, plus content identity for shared API endpoint.
+    Query tokens are not persisted. Reject unknown redirects.
+    """
     from tools.data37_crossfeed_candidates import stable_final_url
+    actual=stable_final_url(final_url)
+    expected={"fluo_integrated":"https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip",
+              "fluo_67":"https://api.grandest2.cityway.fr/exs/GTFS",
+              "fluo_68":"https://api.grandest2.cityway.fr/exs/GTFS"}.get(feed,BATCH_FEEDS[feed][0])
+    if actual != expected:
+        raise ValueError("unexpected final feed resource")
+    # The regional APIs share the final path; check actual route and stop
+    # identities, not only host/path or a query token.
+    signature={"fluo_67":("500","500",{"2089A","2187A"}),
+               "fluo_68":("1003228","816",{"130","575"}),
+               "fluo_integrated":("CG67:500","500",{"CG67:2089A","CG67:2187A"})}.get(feed)
+    if signature:
+        rid,line,ids=signature
+        if (not any(r["route_id"]==rid and r.get("route_short_name")==line
+                    for r in rows(z,"routes.txt"))
+                or not ids <= {s["stop_id"] for s in rows(z,"stops.txt")}):
+            raise ValueError("feed content identity not reproduced")
+    return actual
+
+
+def probe_selection(mode, dates, feeds):
+    from tools.data37_crossfeed_candidates import sample_days
+    available=FEEDS if mode=="legacy" else BATCH_FEEDS if mode=="data39b" else None
+    if available is None:
+        raise ValueError("unsupported probe mode")
+    names=[v.strip() for v in feeds.split(",")] if feeds else list(available)
+    if not names or len(names)!=len(set(names)) or any(n not in available for n in names):
+        raise ValueError("duplicate or unsupported probe feed")
+    days=sample_days(dates or ("2026-12-05" if mode=="legacy" else "2026-12-05,2026-12-08"),
+                     require_swiss="swiss" in names)
+    return {"days":days,"feeds":names}
+
+
+def run_research_batch(output,day,feed_names,max_transfers):
     pending=batch_scope(json.loads(MANIFEST.read_text()),json.loads(BATCH_AUDIT.read_text()))
     report={"schema_version":1,"batch":"DATA39B","scope_size":len(pending),
             "service_date":day.isoformat(),"max_transfers":max_transfers,
@@ -531,9 +658,10 @@ def run_research_batch(output,day,feed_names,max_transfers):
             data, final_url=download_feed(name,source=source)
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 check_archive(z,name)
+                final=validate_batch_source(name,final_url,z)
                 result=batch_result(z,name,day,pending,max_transfers)
             report["feeds"][name]={**result,"source_url":source[1],
-                "requested_download_url":source[0],"final_url":stable_final_url(final_url),
+                "requested_download_url":source[0],"final_url":final,
                 "sha256":hashlib.sha256(data).hexdigest(),
                 "retrieved_at":dt.datetime.now(dt.timezone.utc).isoformat()}
         except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
@@ -547,6 +675,7 @@ def run_research_batch(output,day,feed_names,max_transfers):
         "service_date":report["service_date"],
         "scope_size":report["scope_size"],
         "feeds":{n:{"status":f["collection_status"],
+                    "mapped_pairs":f.get("mapped_research_pair_count"),
                     "research_candidates":len(f["research_candidates"]),
                     "control_candidates":len(f["control_candidates"])}
                  for n,f in report["feeds"].items()},

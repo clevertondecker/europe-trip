@@ -1,17 +1,26 @@
 name: DATA37 official timetable candidate scan (advisory)
 on:
   push:
-    branches: ['data39b-*']
+    branches-ignore: [main]
     paths:
       - 'tools/data37_gtfs_candidates.py'
+      - 'tools/data37_crossfeed_candidates.py'
       - 'tests/test_data37_gtfs_candidates.py'
+      - 'docs/audits/data37_batch_research_2026_11.json'
+      - 'docs/audits/data39a_documentary_recovery_2026_11.json'
       - '.github/workflows/data37-probe.yml'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Legacy seven-feed scan or DATA39B targeted scan'
+        type: choice
+        options: [legacy, data39b]
+        default: legacy
       sample_dates:
-        description: 'One to four comma-separated ISO dates'
-        required: true
-        default: '2026-12-05,2026-12-08'
+        description: 'One to four comma-separated ISO dates; empty uses mode default'
+        type: string
+      feeds:
+        description: 'Comma-separated feed names; empty selects all for mode'
         type: string
 permissions:
   contents: read
@@ -19,21 +28,29 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      days: ${{ steps.dates.outputs.days }}
+      days: ${{ steps.selection.outputs.days }}
+      feeds: ${{ steps.selection.outputs.feeds }}
+      mode: ${{ steps.selection.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - id: dates
+      - id: selection
         env:
-          SAMPLE_DATES: ${{ inputs.sample_dates || '2026-12-05,2026-12-08' }}
+          MODE: ${{ inputs.mode || 'data39b' }}
+          SAMPLE_DATES: ${{ inputs.sample_dates }}
+          FEEDS: ${{ inputs.feeds }}
         run: |
           python - <<'PY'
           import json, os
-          from tools.data37_crossfeed_candidates import sample_days
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write('days=' + json.dumps(sample_days(os.environ['SAMPLE_DATES'])) + '\n')
+          from tools.data37_gtfs_candidates import probe_selection
+          mode=os.environ["MODE"]
+          selected=probe_selection(mode,os.environ["SAMPLE_DATES"],os.environ["FEEDS"])
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              for k,v in selected.items():
+                  f.write(k+"="+json.dumps(v)+"\n")
+              f.write("mode="+mode+"\n")
           PY
   scan:
     needs: prepare
@@ -42,23 +59,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        feed: [fluo_integrated, fluo_68, fluo_67, luxembourg, germany_long, germany_regional]
+        feed: ${{ fromJSON(needs.prepare.outputs.feeds) }}
         day: ${{ fromJSON(needs.prepare.outputs.days) }}
     env:
       FEED: ${{ matrix.feed }}
       SAMPLE_DAY: ${{ matrix.day }}
+      MODE: ${{ needs.prepare.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Test offline timetable parsing
-        run: python -m unittest discover -s tests -p 'test_data37_gtfs_candidates.py'
-      - name: Scan targeted research batch (advisory)
-        run: python -m tools.data37_gtfs_candidates --batch data39b --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data39b-candidates.json
+        run: python -m unittest discover -s tests -p 'test_data37*gtfs_candidates.py' && python -m unittest discover -s tests -p 'test_data37_crossfeed_candidates.py'
+      - name: Scan selected research batch (advisory)
+        run: |
+          if [ "$MODE" = data39b ]; then
+            python -m tools.data37_gtfs_candidates --batch data39b --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data39b-candidates.json
+          else
+            python -m tools.data37_gtfs_candidates --day "$SAMPLE_DAY" --feeds "$FEED" --max-transfers 2 --output data37-candidates.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: data39b-advisory-${{ matrix.day }}-${{ matrix.feed }}
-          path: data39b-candidates.json
+          name: ${{ needs.prepare.outputs.mode }}-advisory-${{ matrix.day }}-${{ matrix.feed }}
+          path: |
+            data39b-candidates.json
+            data37-candidates.json
           if-no-files-found: error
