@@ -1,0 +1,903 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-30",
+  "baseline_commit": "d66333b244271c21b985d532bc5de6c8688d998d",
+  "baseline": {
+    "denominator": 374,
+    "documented": 247,
+    "assessed": 236
+  },
+  "target": 250,
+  "expected_totals": {
+    "denominator": 374,
+    "documented": 248,
+    "assessed": 237
+  },
+  "scope": [
+    "basel",
+    "belfort",
+    "colmar",
+    "freiburg",
+    "haut_koenigsbourg",
+    "interlaken",
+    "obernai",
+    "paris",
+    "riquewihr",
+    "strasbourg",
+    "vianden"
+  ],
+  "inventory": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 433,
+          "single": 433,
+          "prefer_single": false
+        },
+        {
+          "cross": 579,
+          "single": 579,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 429,
+      "status": "endpoint_mismatch",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/angers/belfort",
+          "30/11: mínimo 294 min, 11:44–16:38 via Paris, chega Belfort-Montbéliard TGV, não Belfort-Ville."
+        ]
+      ]
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        null,
+        {
+          "cross": 427,
+          "single": 427,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": null,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 514,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 661,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 694,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 176,
+          "single": 176,
+          "prefer_single": false
+        },
+        {
+          "cross": 187,
+          "single": 187,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 176,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 287,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 269,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 287,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 99,
+          "single": 99,
+          "prefer_single": false
+        },
+        {
+          "cross": 125,
+          "single": 125,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 84,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 227,
+          "single": 227,
+          "prefer_single": false
+        },
+        {
+          "cross": 223,
+          "single": 223,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 226,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 232,
+          "single": 232,
+          "prefer_single": false
+        },
+        {
+          "cross": 232,
+          "single": 232,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 315,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 196,
+          "single": 196,
+          "prefer_single": false
+        },
+        {
+          "cross": 202,
+          "single": 202,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 201,
+      "status": "unavailable",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/dijon/obernai",
+          "Página não acessível; permanece conflito histórico 174 vs 201 min."
+        ]
+      ]
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 136,
+          "single": 136,
+          "prefer_single": false
+        },
+        {
+          "cross": 135,
+          "single": 135,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 173,
+      "status": "mode_or_metric_mismatch",
+      "sources": [
+        [
+          "https://www.thetrainline.com/train-times/freiburg-breisgau-hbf-to-obernai",
+          "Captura anterior; não demonstra opção ferroviária de 135 min em 13/12."
+        ],
+        [
+          "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai",
+          "135 min divulgados para ônibus e trem, não para a jornada ferroviária candidata."
+        ]
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        {
+          "cross": 115,
+          "single": 115,
+          "prefer_single": false
+        },
+        {
+          "cross": 114,
+          "single": 114,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 144,
+      "status": "stale_or_unavailable",
+      "sources": [
+        [
+          "https://www.thetrainline.com/fr/horaires-train/haguenau-a-freiburg-breisgau-hbf",
+          "Página aberta com captura de meses atrás; não comprova 114 min em 13/12."
+        ],
+        [
+          "https://www.thetrainline.com/en/train-times/haguenau-to-freiburg-breisgau-hbf",
+          "404."
+        ],
+        [
+          "https://www.rome2rio.com/Train/Haguenau/Freiburg-im-Breisgau",
+          "Não acessível."
+        ]
+      ]
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 255,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 279,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 261,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 199,
+          "single": 199,
+          "prefer_single": false
+        },
+        {
+          "cross": 200,
+          "single": 200,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 199,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 152,
+          "single": 152,
+          "prefer_single": false
+        },
+        {
+          "cross": 166,
+          "single": 166,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 166,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 261,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 268,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 261,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 391,
+          "single": 391,
+          "prefer_single": false
+        },
+        null
+      ],
+      "previous_05_dec_min": 387,
+      "status": "endpoint_mismatch",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+          "30/11: mínimo 252 min; opções abertas chegam Belfort-Montbéliard TGV, não Belfort-Ville."
+        ]
+      ]
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        null,
+        {
+          "cross": 521,
+          "single": 521,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": null,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 472,
+          "single": null,
+          "prefer_single": false
+        },
+        null
+      ],
+      "previous_05_dec_min": 652,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 360,
+          "single": 360,
+          "prefer_single": false
+        },
+        {
+          "cross": 491,
+          "single": 491,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 329,
+      "status": "unavailable",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/le-mans/obernai",
+          "Página não acessível; sem nova corroboração."
+        ]
+      ]
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 221,
+          "single": 221,
+          "prefer_single": false
+        },
+        {
+          "cross": 269,
+          "single": 269,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 282,
+      "status": "endpoint_mismatch",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+          "30/11: 11:15–14:18, 183 min, TGV 9879, chegada Belfort-Montbéliard TGV."
+        ]
+      ]
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        {
+          "cross": 551,
+          "single": 551,
+          "prefer_single": false
+        },
+        {
+          "cross": 526,
+          "single": 284,
+          "prefer_single": true
+        }
+      ],
+      "previous_05_dec_min": 551,
+      "status": "promoted_nonrail_option",
+      "sources": [
+        [
+          "https://www.flixbus.com/bus-routes/bus-luxembourg-freiburg",
+          "Página de rota: 315 min; P+R Bouillon e Freiburg central station, Bismarckallee 1A."
+        ],
+        [
+          "https://www.omio.com/de/bus/stadt-luxemburg/freiburg-im-breisgau-jmc4m",
+          "Extração de página detalhada: tabela de 30/11, 10:55–16:10, 315 min, zero trocas, P+R Bouillon–Freiburg ZOB. Outra captura da página aberta contém tabela de agosto; não usada como datada atual."
+        ],
+        [
+          "https://www.flixbus.de/fernbus/freiburg-ibr",
+          "Freiburg im Breisgau Hauptbahnhof (ZOB), Bismarckallee 1A; equivalência de nome."
+        ],
+        [
+          "https://bahnhoffreiburg.de/stadt-regionalverkehr/zentraler-omnibusbahnhof/",
+          "ZOB junto à Hauptbahnhof; ônibus FlixBus, plataformas 5–8."
+        ],
+        [
+          "https://www.omio.co.uk/coaches/luxembourg/freiburg-im-breisgau-dkabl",
+          "Página detalhada identifica Omio como revendedor oficial. Tabela de 23/10 não comprova data atual; versão de 01/12 com endpoints por cidade não usada para equivalência exata."
+        ],
+        [
+          "https://www.rome2rio.com/Bus/Luxembourg/Freiburg-Central-Station",
+          "05/12: 09:55–15:10, mas uma troca; não corrobora serviço direto."
+        ],
+        [
+          "https://www.rome2rio.com/s/Luxembourg/Freiburg-im-Breisgau",
+          "Resumo de ônibus FlixBus 299 direto de 315 min; diverge da tabela Rome2Rio por estação. Não usado na promoção."
+        ],
+        [
+          "https://www.routavio.com/how-to-get/luxembourg/freiburg/bus",
+          "315 min direto, sem paradas exatas ou data; não usado na promoção."
+        ],
+        [
+          "https://www.rome2rio.com/Train/Luxembourg/Freiburg-im-Breisgau",
+          "Tabela de 22/10: mínimo 328 min, via Trier; não reproduz alternativa ferroviária de 284 min."
+        ]
+      ],
+      "gtfs": {
+        "artifact_id": 15386234958,
+        "feed_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "service_date": "2026-12-05",
+        "trip_id": "299-2-0700122026-BNO#ZH-00",
+        "route_id": "299",
+        "route_type": "3",
+        "origin_stop_id": "dcc5d357-9603-11e6-9066-549f350fcb0c",
+        "destination_stop_id": "dcbab968-9603-11e6-9066-549f350fcb0c",
+        "departure_local": "09:55",
+        "arrival_local": "15:10",
+        "duration_min": 315,
+        "transfers": 0
+      },
+      "limitations": "Não promove ferrovia; tabela Omio e GTFS são datas distintas. Concordância da duração, não identidade de serviço ou confirmação independente."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 367,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 398,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 367,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 160,
+          "single": 160,
+          "prefer_single": false
+        },
+        {
+          "cross": 194,
+          "single": 194,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 164,
+      "status": "unavailable",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/luxembourg/obernai",
+          "Página não acessível."
+        ]
+      ]
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 296,
+          "single": 327,
+          "prefer_single": false
+        },
+        {
+          "cross": 339,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 368,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 171,
+          "single": 171,
+          "prefer_single": false
+        },
+        {
+          "cross": 182,
+          "single": 182,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 185,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        {
+          "cross": 176,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 108,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 176,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 141,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 141,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 141,
+      "status": "incomplete_or_conflicting",
+      "sources": [
+        [
+          "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+          "Resumo divulgado 111 min; não corrobora candidato 141 min."
+        ],
+        [
+          "https://search.ch/timetable/Interlaken-West.en.html?show_all=1",
+          "30/11: interrupção West–Ost até 12/12; não valida a jornada desde Saint-Louis."
+        ]
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 277,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 278,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 302,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 191,
+          "single": 222,
+          "prefer_single": false
+        },
+        {
+          "cross": 191,
+          "single": 222,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 191,
+      "status": "incomplete_or_conflicting",
+      "sources": [
+        [
+          "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+          "Resumo divulga 191 min, captura histórica; segunda fonte de jornada integral não obtida."
+        ],
+        [
+          "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/selestat-87214056?selectedLine=panel-next-08%3A54-Mulhouse-832317",
+          "Partida TER 96265 às 06:11; confirma apenas primeira perna."
+        ]
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "previous_samples": [
+        {
+          "cross": 193,
+          "single": 193,
+          "prefer_single": false
+        },
+        {
+          "cross": 241,
+          "single": 241,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 254,
+      "status": "endpoint_mismatch",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+          "30/11: 11:43–14:18, 155 min, TGV 9879, chegada Belfort-Montbéliard TGV."
+        ]
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "previous_samples": [
+        {
+          "cross": 523,
+          "single": 523,
+          "prefer_single": false
+        },
+        {
+          "cross": 499,
+          "single": 256,
+          "prefer_single": true
+        }
+      ],
+      "previous_05_dec_min": 523,
+      "status": "stale_or_different_journey",
+      "sources": [
+        [
+          "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+          "18/04: mínimo 168 min; captura antiga."
+        ],
+        [
+          "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf",
+          "Página aberta com captura antiga; não confirmou 256 min em 13/12."
+        ]
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken",
+      "previous_samples": [
+        {
+          "cross": 339,
+          "single": null,
+          "prefer_single": false
+        },
+        {
+          "cross": 370,
+          "single": null,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 339,
+      "status": "awaiting_new_external_review",
+      "sources": [],
+      "limitations": "Inventariado; nesta rodada não houve reconsulta externa específica suficiente. Mantém estado histórico DATA38."
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "previous_samples": [
+        {
+          "cross": 132,
+          "single": 132,
+          "prefer_single": false
+        },
+        {
+          "cross": 166,
+          "single": 166,
+          "prefer_single": false
+        }
+      ],
+      "previous_05_dec_min": 136,
+      "status": "unavailable",
+      "sources": [
+        [
+          "https://www.sncf-connect.com/train/horaires/thionville/obernai",
+          "Página não acessível."
+        ]
+      ]
+    }
+  ],
+  "promotions": [
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "original_record": null,
+      "record": {
+        "base_id": "luxembourg_city",
+        "destination_id": "freiburg",
+        "mode": "multimodal",
+        "duration_min": 315,
+        "average_min": null,
+        "source_url": "https://www.flixbus.com/bus-routes/bus-luxembourg-freiburg",
+        "origin_station": "Luxembourg, P+R Bouillon",
+        "destination_station": "Freiburg (im Breisgau) central station",
+        "service_date": null,
+        "kind": "secondary_complete_option",
+        "notes": "DATA39A: opção integral de ônibus direto, não trem. FlixBus publica duração de 315 min e lista P+R Bouillon e rodoviária central de Freiburg. Omio, revendedor da FlixBus, apresenta tabela de 30/11 com 10:55–16:10, sem troca, P+R Bouillon–Freiburg ZOB. A equivalência ZOB/central station é sustentada pela página alemã da FlixBus (Bismarckallee 1A). O artefato GTFS FlixBus DATA37 registra outro serviço direto em 05/12, 09:55–15:10, rota 299, mesmas estações e duração; não é confirmação de identidade entre datas. Rome2Rio apresenta versões conflitantes quanto a troca em Strasbourg; não usado como corroboração de serviço direto. Apenas opção indicativa de ida, não comprova mínimo ferroviário, frequência, acesso urbano, retorno, preço ou 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_option_duration",
+        "service_sample": null,
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "service_duration_only",
+          "checked_at": "2026-11-30",
+          "observations": [
+            {
+              "mode": "multimodal",
+              "origin_station": "Luxembourg, P+R Bouillon",
+              "destination_station": "Freiburg (im Breisgau) central station",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 315,
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-11-30",
+              "source_url": "https://www.flixbus.com/bus-routes/bus-luxembourg-freiburg",
+              "provider": "FlixBus",
+              "duration_kind": "published_route_minimum",
+              "service_date": null,
+              "departure_local": null,
+              "arrival_local": null,
+              "transfers": null,
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "multimodal",
+              "origin_station": "Luxembourg, P+R Bouillon",
+              "destination_station": "Freiburg (im Breisgau) central station",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 315,
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-11-30",
+              "source_url": "https://www.omio.com/de/bus/stadt-luxemburg/freiburg-im-breisgau-jmc4m",
+              "provider": "Omio",
+              "duration_kind": "dated_service",
+              "service_date": "2026-11-30",
+              "departure_local": "10:55",
+              "arrival_local": "16:10",
+              "transfers": 0,
+              "feed_relation": "same_operator_feed"
+            }
+          ]
+        }
+      },
+      "expected_assessed_gain": 1,
+      "expected_documented_gain": 1
+    }
+  ],
+  "additional_rechecks": [
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "status": "historical_capture",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+      "observed": "Tabela de 01/11, 382 min, sem nova reprodução contemporânea."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "status": "historical_capture",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bale",
+      "observed": "Tabela de 27/10, 282 min, sem nova reprodução contemporânea."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "status": "historical_capture",
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/reims-a-obernai",
+      "observed": "Captura de meses atrás; sem segunda confirmação atual."
+    }
+  ],
+  "limitations": [
+    "Primeira entrega parcial. Não afirmar revisão externa dos 33: inventário completo, reconsultas específicas apenas quando fontes registradas.",
+    "Resultado esperado sujeito à CI; nenhuma alteração de REC06 validator ou REC10.",
+    "A opção de ônibus não é mínimo ferroviário e não resolve candidato ferroviário de 284 min. A página Omio apresenta variantes de captura; a extração detalhada de 30/11 contém a tabela datada, distinta das antigas."
+  ]
+}

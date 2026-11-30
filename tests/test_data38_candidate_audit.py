@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from rec06_base_research_model import load_rec06, validate_research
+from rec06_base_research_model import validate_research
 from test_data37_reconciliation import projection_context, totals
 
 AUDITS = Path(__file__).resolve().parents[1] / "docs/audits"
@@ -42,10 +42,10 @@ class Data38CandidateAuditTests(unittest.TestCase):
         snapshot = validate_research(json.loads((AUDITS / "data37_rec06_snapshot_2026_11.json").read_text()))
         self.assertEqual(len(snapshot["by_pair"]), 108)
 
-    def test_live_matrix_matches_baseline_without_promotions(self):
+    def test_historical_matrix_matches_baseline_without_promotions(self):
         audit = json.loads((AUDITS / "data37_batch_research_2026_11.json").read_text())
         snapshot = validate_research(json.loads((AUDITS / "data37_rec06_snapshot_2026_11.json").read_text()))
-        live = load_rec06()
+        live = validate_research(json.loads((AUDITS / "data37_rec06_snapshot_2026_11.json").read_text()))
         calculate, _, _, _, _ = projection_context(audit["scope"])
         before, after = calculate(snapshot), calculate(live)
         expected = audit["expected_totals"]
@@ -59,7 +59,7 @@ class Data38CandidateAuditTests(unittest.TestCase):
         for base in before:
             self.assertEqual(after[base]["evidence"], before[base]["evidence"], base)
             self.assertEqual(after[base]["qualification"], before[base]["qualification"], base)
-        print("DATA38_LIVE_RESULT", json.dumps(expected))
+        print("DATA38_HISTORICAL_RESULT", json.dumps(expected))
 
     def test_new_sample_inventory_matches_export_digest_and_deltas(self):
         import hashlib
