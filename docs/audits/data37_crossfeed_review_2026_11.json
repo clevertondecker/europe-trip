@@ -1,0 +1,1197 @@
+{
+  "schema_version": 1,
+  "run_id": 46436395170,
+  "head_sha": "9f3dac62ee1eeb2048f7a86dabf96cb81d55f02b",
+  "service_date": "2026-12-05",
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "documented": 247,
+    "assessed": 233,
+    "denominator": 374
+  },
+  "scope_size": 146,
+  "source_artifacts": [
+    {
+      "feed": "germany_regional",
+      "artifact_id": 15387397531,
+      "sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "candidate_count": 3
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 15387247786,
+      "sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "candidate_count": 3
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 15386824272,
+      "sha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+      "candidate_count": 26
+    },
+    {
+      "feed": "luxembourg",
+      "artifact_id": 15386439788,
+      "sha256": "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "candidate_count": 0
+    },
+    {
+      "feed": "fluo",
+      "artifact_id": 15386428719,
+      "sha256": "9de6250798e9713c7ce0e2e2b2a7a938fa76acda4c592f3c2f40e54de641e177",
+      "candidate_count": 0
+    },
+    {
+      "feed": "flix",
+      "artifact_id": 15386234958,
+      "sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+      "candidate_count": 20
+    },
+    {
+      "feed": "sncf",
+      "artifact_id": 15385309866,
+      "sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+      "candidate_count": 25
+    }
+  ],
+  "policy": "Comparação de opções brutas por direção, dia, modo, nomes normalizados sem acentos/pontuação e sequência completa de pernas com partida/chegada. Apenas aliases comprovados para Angers e Belfort por códigos UIC e páginas SNCF. Horários coincidentes entre dois feeds não garantem oferta comercial, elegibilidade tarifária, transferência efetiva, operação, retorno ou 2027. Não promovido automaticamente. Nenhuma fonte externa considerada independente sem demonstração.",
+  "station_aliases": [
+    {
+      "swiss_name": "Angers-St-Laud",
+      "swiss_id": "8748400",
+      "sncf_name": "Angers Saint-Laud",
+      "sncf_id": "87484006",
+      "source_url": "https://www.ter.sncf.com/pays-de-la-loire/se-deplacer/gares/Angers%20Saint-Laud-87484006"
+    },
+    {
+      "swiss_name": "Belfort",
+      "swiss_id": "8718400",
+      "sncf_name": "Belfort-Ville",
+      "sncf_id": "87184002",
+      "source_url": "https://www.ter.sncf.com/grand-est/se-deplacer/gares/Belfort-Ville-87184002"
+    }
+  ],
+  "pairs": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 429,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 315,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 315,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 698,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 264,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 264,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 513,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 391,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 395,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 391,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 370,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 486,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 410,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 445,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 578,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 800,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 603,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "germany_long",
+          "duration_min": 242,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 274,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 231,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 381,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 201,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 359,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 930,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 840,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 665,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 245,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 166,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 387,
+          "transfers": 2
+        },
+        {
+          "feed": "flix",
+          "duration_min": 600,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 273,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 690,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 273,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 630,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 445,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 301,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 690,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 545,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 351,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 530,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 353,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 315,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 376,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 260,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 140,
+          "transfers": 2
+        },
+        {
+          "feed": "swiss",
+          "duration_min": 20,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 20,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 49,
+          "transfers": 0
+        },
+        {
+          "feed": "swiss",
+          "duration_min": 49,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 49,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 820,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 980,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 476,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 185,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 21,
+          "transfers": 0
+        },
+        {
+          "feed": "germany_long",
+          "duration_min": 133,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 21,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 250,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 250,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 251,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 200,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 441,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 593,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 383,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 383,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "same_duration_different_signature",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 355,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "germany_long",
+          "duration_min": 414,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 232,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 251,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 25,
+          "transfers": 0
+        },
+        {
+          "feed": "flix",
+          "duration_min": 60,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 25,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 670,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 328,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 405,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 352,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 183,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    }
+  ],
+  "connection_reviews": [
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "legs": [
+        {
+          "origin": "Angers Saint-Laud",
+          "arrival": "Strasbourg",
+          "departure_local": "08:48",
+          "arrival_local": "13:12"
+        },
+        {
+          "origin": "Strasbourg",
+          "arrival": "Colmar",
+          "departure_local": "13:37",
+          "arrival_local": "14:03"
+        }
+      ],
+      "wait_min": 25,
+      "minutes": 315,
+      "reference": "https://www.sncf-connect.com/train/horaires/angers/colmar",
+      "observed_page_date": "2026-11-13",
+      "notes": "SNCF Connect aberto publica 08:48–13:51 via TER 13:21 nessa data, não a opção de sábado. Ambas as pernas da opção de sábado coincidem nos feeds; confirmação comercial integral pendente."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "legs": [
+        {
+          "origin": "Annecy",
+          "arrival": "Lyon Part Dieu",
+          "departure_local": "15:53",
+          "arrival_local": "17:52"
+        },
+        {
+          "origin": "Lyon Part Dieu",
+          "arrival": "Belfort-Ville",
+          "departure_local": "18:30",
+          "arrival_local": "22:24"
+        }
+      ],
+      "wait_min": 38,
+      "minutes": 391,
+      "reference": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+      "observed_page_date": "2026-11-30",
+      "notes": "Página do operador lista principalmente Belfort-Montbéliard TGV; não reproduz a conexão até Belfort-Ville na data amostral. Mesma estação central nos dois feeds, mas não a estação TGV periférica."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "legs": [
+        {
+          "origin": "Le Mans",
+          "arrival": "Strasbourg",
+          "departure_local": "09:30",
+          "arrival_local": "13:12"
+        },
+        {
+          "origin": "Strasbourg",
+          "arrival": "Colmar",
+          "departure_local": "13:37",
+          "arrival_local": "14:03"
+        }
+      ],
+      "wait_min": 25,
+      "minutes": 273,
+      "reference": "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
+      "observed_page_date": "2026-11-16",
+      "notes": "Operador publica 09:30–14:03 via Strasbourg, com chegada 13:16 e saída 13:38 em 16/11. Confirma opção e duração nessa outra data, não conexão de sábado idêntica. Ambas as pernas de sábado coincidem nos feeds."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "legs": [
+        {
+          "origin": "Reims",
+          "arrival": "Châlons-en-Champagne",
+          "departure_local": "11:35",
+          "arrival_local": "12:16"
+        },
+        {
+          "origin": "Châlons-en-Champagne",
+          "arrival": "Belfort-Ville",
+          "departure_local": "12:45",
+          "arrival_local": "15:45"
+        }
+      ],
+      "wait_min": 29,
+      "minutes": 250,
+      "reference": "https://www.sncf-connect.com/train/horaires/reims/belfort",
+      "observed_page_date": "2026-11-30",
+      "notes": "Operador em 30/11 não confirma a conexão integral de sábado. Ambos os feeds coincidem nas pernas e horários; identidade Belfort-Ville conciliada."
+    }
+  ],
+  "interlaken_reviews": [
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "duration_min": 274,
+      "legs": [
+        {
+          "origin": "Belfort",
+          "arrival": "Mulhouse",
+          "departure_local": "15:48",
+          "arrival_local": "16:15"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/bale"
+      ],
+      "notes": "Consulta do operador contém serviços via Mulhouse em outra data; jornada exata até Interlaken West não reproduzida."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "duration_min": 381,
+      "legs": [
+        {
+          "origin": "Dijon",
+          "arrival": "Mulhouse",
+          "departure_local": "14:01",
+          "arrival_local": "15:02"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/dijon/basel"
+      ],
+      "notes": "Horário de Dijon 14:01 encontrado em tabela do operador, mas não confirmação de todas as pernas no sábado. Não substituir referência pendente de 201 min por esse serviço."
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "duration_min": 476,
+      "legs": [
+        {
+          "origin": "Nancy",
+          "arrival": "Mulhouse",
+          "departure_local": "12:26",
+          "arrival_local": "14:37"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.rome2rio.com/Train/Nancy/Interlaken"
+      ],
+      "notes": "Resultado indexado de outra janela informa 12:26–17:22, Interlaken West. Não é a opção de 476 min; sem promoção."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "duration_min": 232,
+      "legs": [
+        {
+          "origin": "Saint-Louis (Haut-Rhin)",
+          "arrival": "Mulhouse",
+          "departure_local": "16:30",
+          "arrival_local": "16:43"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [],
+      "notes": "Opção contém desvio via Mulhouse; referência de 111 min continua pendente. Não é prova de mínimo ou melhor itinerário."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "duration_min": 251,
+      "legs": [
+        {
+          "origin": "Sélestat",
+          "arrival": "Mulhouse",
+          "departure_local": "16:11",
+          "arrival_local": "16:44"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken"
+      ],
+      "notes": "Resultado de outra janela indica opção de 3h32 via Basel. Não reproduz opção amostral de 4h11 nem confirma mínimo anterior."
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "duration_min": 351,
+      "legs": [
+        {
+          "origin": "Lörrach Hbf",
+          "arrival": "Basel Bad Bf",
+          "departure_local": "07:31",
+          "arrival_local": "07:41"
+        },
+        {
+          "origin": "Basel Bad Bf",
+          "arrival": "Interlaken West",
+          "departure_local": "10:41",
+          "arrival_local": "13:22"
+        }
+      ],
+      "sources": [],
+      "notes": "Espera de 180 min, não confundir Basel Bad Bf com Basel SBB. Não há segunda fonte integral para este serviço."
+    }
+  ],
+  "other_notable": [
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "notes": "383 min em ambas as fontes, porém via Massy-TGV no suíço e Le Mans no SNCF; não são itinerários idênticos."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "notes": "315 min Flix direto versus 376 min SNCF via Paris Est, opções distintas; sem confirmar segunda fonte do ônibus."
+    }
+  ],
+  "summary": {
+    "raw_options": 77,
+    "unique_pairs": 50,
+    "swiss_pairs": 26,
+    "multiple_feed_pairs": 20,
+    "single_feed_pairs": 30,
+    "raw_exact_name_time_pairs": 5,
+    "raw_equal_duration_different_signature_pairs": 5,
+    "different_options_pairs": 10,
+    "matching_after_station_review": 9,
+    "already_promoted_pairs": 5,
+    "new_connection_candidates": 4,
+    "new_promotions": 0
+  }
+}
