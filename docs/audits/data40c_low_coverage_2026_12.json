@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 805,
-    "assessed": 774
+    "documented": 809,
+    "assessed": 778
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -605,18 +605,314 @@
       "transfer_wait_min": [
         33
       ]
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "le_mans",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 38,
+        "average_min": 49,
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/le-mans",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Le Mans",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "09:18",
+          "arrival_local": "09:56",
+          "duration_min": 38,
+          "transfers": 0
+        },
+        "notes": "Tabela SNCF Connect de 02/12 consultada em 01/12, mínimo 38 min e média 49 min; serviço OUIGO 7624 também coincide com SNCF GTFS (run 46645210466). Ida indicativa, operação, retorno, preço e 2027 não confirmados.",
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday"
+      },
+      "legs": [
+        [
+          "OUIGO 7624",
+          "Angers Saint-Laud",
+          "09:18",
+          "Le Mans",
+          "09:56"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "brussels",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 261,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Bruxelles Midi",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "06:40",
+          "arrival_local": "11:01",
+          "duration_min": 261,
+          "transfers": 0
+        },
+        "notes": "SNCF GTFS, DATA40C run 46645210466, job 142634519983; Orail mostra explicitamente o serviço 9886 previsto para 02/12 com estações e horários coincidentes. Mesmo feed SNCF, não confirmação independente nem mínimo geral. Ida indicativa, operação, retorno, preço e 2027 não confirmados.",
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 261,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:40",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9886",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 261,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:40",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9886",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://orail.fr/trajet/angers/bruxelles",
+              "provider": "Orail",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        }
+      },
+      "legs": [
+        [
+          "9886",
+          "Angers Saint-Laud",
+          "06:40",
+          "Bruxelles Midi",
+          "11:01"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "le_mans",
+        "destination_id": "brussels",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 211,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Le Mans",
+        "destination_station": "Bruxelles Midi",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "07:30",
+          "arrival_local": "11:01",
+          "duration_min": 211,
+          "transfers": 0
+        },
+        "notes": "SNCF GTFS, DATA40C run 46645210466, job 142634519983; Orail mostra explicitamente o serviço 9884 previsto para 02/12 com estações e horários coincidentes. Mesmo feed SNCF, não confirmação independente nem mínimo geral. Ida indicativa, operação, retorno, preço e 2027 não confirmados.",
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Le Mans",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 211,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "07:30",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9884",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Le Mans",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 211,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "07:30",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9884",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://orail.fr/trajet/le-mans/bruxelles",
+              "provider": "Orail",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        }
+      },
+      "legs": [
+        [
+          "9884",
+          "Le Mans",
+          "07:30",
+          "Bruxelles Midi",
+          "11:01"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "brussels",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 276,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Rennes",
+        "destination_station": "Bruxelles Midi",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "06:25",
+          "arrival_local": "11:01",
+          "duration_min": 276,
+          "transfers": 0
+        },
+        "notes": "SNCF GTFS, DATA40C run 46645210466, job 142634519983; Orail mostra explicitamente o serviço 9884 previsto para 02/12 com estações e horários coincidentes. Mesmo feed SNCF, não confirmação independente nem mínimo geral. Ida indicativa, operação, retorno, preço e 2027 não confirmados.",
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Rennes",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 276,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:25",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9884",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Rennes",
+              "destination_station": "Bruxelles Midi",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 276,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:25",
+              "arrival_local": "11:01",
+              "transfers": 0,
+              "service_id": "9884",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://orail.fr/trajet/rennes/bruxelles",
+              "provider": "Orail",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        }
+      },
+      "legs": [
+        [
+          "9884",
+          "Rennes",
+          "06:25",
+          "Bruxelles Midi",
+          "11:01"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
     }
   ],
   "pending": [
-    {
-      "base_id": "angers",
-      "destination_id": "le_mans",
-      "source_url": "https://www.sncf-connect.com/train/horaires/angers/le-mans",
-      "service_date": "2026-11-30",
-      "duration_min": 38,
-      "reason": "Tabela histórica recuperada; não promover como captura atual.",
-      "sample": "TGV 5482, Angers Saint-Laud 08:42–Le Mans 09:20"
-    },
     {
       "base_id": "le_mans",
       "destination_id": "angers",
