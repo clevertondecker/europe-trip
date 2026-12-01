@@ -23,23 +23,30 @@ class Rec11eRecoveryTest(unittest.TestCase):
         decisions = {(r["base_id"], r["destination_id"]): r for r in manifest["decisions"]}
         self.assertEqual(len(decisions), len(manifest["decisions"]))
         self.assertEqual(len(decisions), 22)
-        self.assertTrue(all(r["status"] in ("reviewed_pending", "promoted_new_dated_minimum")
+        self.assertTrue(all(r["status"] in ("reviewed_pending", "promoted_new_dated_minimum", "promoted_published_integral_option")
                             and r["reason"] and r["source_url"] and r["access"]
                             for r in decisions.values()))
-        changes = {k:r for k,r in decisions.items() if r["status"] == "promoted_new_dated_minimum"}
-        self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg")})
+        changes = {k:r for k,r in decisions.items() if r["status"].startswith("promoted_")}
+        self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg"),("freiburg","obernai")})
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
                          {k:v for k,v in old["by_pair"].items() if k not in changes})
         self.assertEqual(live["housing"], old["housing"])
         self.assertEqual(live["urban"], old["urban"])
         for key, decision in changes.items():
             prior, row = old["by_pair"][key], live["by_pair"][key]
-            self.assertEqual(prior["capture_origin"], "cache")
-            self.assertEqual(prior["capture_review"], "not_reproduced")
-            self.assertEqual(row["capture_origin"], "live")
-            self.assertEqual(row["capture_review"], "current_table")
-            self.assertNotEqual(row["service_date"], prior["service_date"])
-            self.assertEqual(row["kind"], "official_dated_rail")
+            if decision["status"] == "promoted_new_dated_minimum":
+                self.assertEqual(prior["capture_origin"], "cache")
+                self.assertEqual(prior["capture_review"], "not_reproduced")
+                self.assertEqual(row["capture_origin"], "live")
+                self.assertEqual(row["capture_review"], "current_table")
+                self.assertNotEqual(row["service_date"], prior["service_date"])
+                self.assertEqual(row["kind"], "official_dated_rail")
+            else:
+                self.assertEqual(prior["mode"], "noncomparable")
+                self.assertEqual(row["kind"], "secondary_complete_option")
+                self.assertEqual(row["mode"], "multimodal")
+                self.assertIsNone(row["service_date"])
+                self.assertIsNone(row["average_min"])
             self.assertFalse(row.get("source_crosscheck"))
             self.assertFalse(row["return_verified"] or row["valid_for_2027"])
             self.assertEqual((row["source_url"],row["service_date"],row["duration_min"],row["average_min"]),
@@ -56,7 +63,10 @@ class Rec11eRecoveryTest(unittest.TestCase):
                 return t.hour*60+t.minute
             self.assertEqual(minute(legs[-1][4])-minute(legs[0][2]),row["duration_min"])
             self.assertTrue(all(minute(leg[4]) > minute(leg[2]) for leg in legs))
-            self.assertTrue(all(a[3] == b[1] for a,b in zip(legs,legs[1:])))
+            # Named station complexes in the VCD table; do not equate arbitrary city stops.
+            aliases = {"Breisach ZOB":"Breisach Bahnhof", "Colmar Gare SNCF":"Colmar"}
+            self.assertTrue(all(aliases.get(a[3],a[3]) == aliases.get(b[1],b[1])
+                                for a,b in zip(legs,legs[1:])))
             self.assertEqual([minute(b[2])-minute(a[4]) for a,b in zip(legs,legs[1:])],
                              decision["transfer_wait_min"])
         for mandatory in (False, True):
@@ -81,16 +91,28 @@ class Rec11eRecoveryTest(unittest.TestCase):
             self.assertEqual(blocked, {key:r["previous_outcome"] for key,r in decisions.items()})
             self.assertEqual(b["assessed"]-a["assessed"],set(changes))
             self.assertFalse(a["assessed"]-b["assessed"])
-            self.assertEqual(a["documented"],b["documented"])
+            self.assertEqual(b["documented"]-a["documented"],{("freiburg","obernai")})
+            self.assertFalse(a["documented"]-b["documented"])
             for base, city in after.items():
                 for d, cell in city["evidence"].items():
                     if (base,d) not in changes:
                         self.assertEqual(cell,before[base]["evidence"][d])
-                if base != "annecy":
+                if base not in {k[0] for k in changes}:
                     self.assertEqual(city["qualification"],before[base]["qualification"])
             for base,d in changes:
-                self.assertIn(d,after[base]["qualification"]["rail_ids"])
-                self.assertEqual(after[base]["evidence"][d]["display_min"],changes[base,d]["duration_min"])
-            q0,q1 = before["annecy"]["qualification"],after["annecy"]["qualification"]
-            print("REC11E_IMPACT",json.dumps({"paris_mandatory":mandatory,"before":totals(before),"after":totals(after),
-                "annecy":{k:[q0[k],q1[k]] for k in ("category","assessed","assessed_weighted","near_scope","must_pending_ids")}},sort_keys=True))
+                q = after[base]["qualification"]
+                cell = after[base]["evidence"][d]
+                if changes[base,d]["status"] == "promoted_new_dated_minimum":
+                    self.assertIn(d,q["rail_ids"])
+                    self.assertEqual(cell["display_min"],changes[base,d]["duration_min"])
+                else:
+                    self.assertNotIn(d,q["rail_ids"])
+                    self.assertEqual(q["integral_other_minutes"][d],changes[base,d]["duration_min"])
+                    self.assertIsNone(cell["fastest_min"])
+            impact = {}
+            for base in sorted({k[0] for k in changes}):
+                q0,q1 = before[base]["qualification"],after[base]["qualification"]
+                impact[base] = {k:[q0[k],q1[k]] for k in
+                          ("category","assessed","assessed_weighted","near_scope","must_pending_ids")}
+            print("REC11E_IMPACT",json.dumps({"paris_mandatory":mandatory,"before":totals(before),
+                "after":totals(after),"cities":impact},sort_keys=True))

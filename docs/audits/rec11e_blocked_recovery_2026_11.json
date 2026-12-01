@@ -8,10 +8,10 @@
   },
   "target_assessed": 255,
   "expected_totals": {
-    "documented": 252,
-    "assessed": 243
+    "documented": 253,
+    "assessed": 244
   },
-  "scope_note": "22 bloqueios não-unknown do REC11A, excluída a admissão Offenburg do REC11D. Baseline REC11D confirmada no CI 46540892428. Revisão de todos os 22 pares; 2 candidatos admitidos no código e 20 mantidos pendentes. Acesso à página não significa reprodução de serviço.",
+  "scope_note": "22 bloqueios não-unknown da baseline REC11D confirmada no CI 46540892428. Todos revisados: 3 admissões propostas (2 mínimas oficiais datadas e 1 opção multimodal integral), 19 pendentes. Primeiras duas recuperações confirmadas no CI 46542454605; nova opção VCD sujeita à validação do CI.",
   "decisions": [
     {
       "base_id": "aachen",
@@ -173,8 +173,12 @@
       ],
       "status": "reviewed_pending",
       "source_url": "https://www.thetrainline.com/en/train-times/baden-baden-to-interlaken-west",
-      "reason": "Resultado indexado aponta tabela de 08/09/2026, não evidência contemporânea capaz de reconciliar mínimos conflitantes.",
-      "access": "indexed_result"
+      "reason": "Resultado indexado aponta tabela de 08/09/2026, não evidência contemporânea capaz de reconciliar mínimos conflitantes. Pickthetrain (captura de 23/11, dados de 21/11) indica ICE 107 direto, 15:20–18:53, 213 min, exceto 02/12, 05/12 e 06/12. Tabela de alterações DB de 02/11 indica 15:20–18:53 para 16–22/11, sem sobreposição de datas. Não reconciliar amostras; alternativa direta promissora para DATA40.",
+      "access": "indexed_result",
+      "additional_source_urls": [
+        "https://pickthetrain.com/trains/baden-baden-to-interlaken/",
+        "https://www.bahnhof.de/downloads/schedule/Aenderungstafel_371.pdf"
+      ]
     },
     {
       "base_id": "belfort",
@@ -221,10 +225,50 @@
       "diagnostic_flags": [
         "noncomparable_rec06_attached"
       ],
-      "status": "reviewed_pending",
-      "source_url": "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai",
-      "reason": "Página aberta mostra opção ferroviária via Strasbourg de 118 min, descrita também como média; opções de ônibus distintas. Captura antiga e divergente do mínimo histórico 111 min; não tratar média como mínimo.",
-      "access": "opened_page"
+      "status": "promoted_published_integral_option",
+      "source_url": "https://vcd-freizeitfahrplan.eu/images/fahrplaene/Fahrplan_311_Freiburg-Colmar-Selestat-Weinstrasse.pdf",
+      "reason": "VCD 311, p. 1, horário combinado de sábado válido desde 01/09/2026. Opção integral S1 + 826 + TER + TER; 167 min calculados pela diferença entre partida e chegada na coluna correspondente, não pela soma de segmentos isolados. Fluo confirma a ligação 826 entre as estações. Não há reconciliação do mínimo ferroviário antigo; não afirmar data específica nem conexão garantida.",
+      "access": "opened_pdf_visually_verified",
+      "service_date": null,
+      "average_min": null,
+      "duration_min": 167,
+      "legs": [
+        [
+          "S1",
+          "Freiburg (Breisgau) Hbf",
+          "06:42",
+          "Breisach Bahnhof",
+          "07:07"
+        ],
+        [
+          "826",
+          "Breisach ZOB",
+          "07:31",
+          "Colmar Gare SNCF",
+          "08:15"
+        ],
+        [
+          "TER",
+          "Colmar",
+          "08:32",
+          "Sélestat",
+          "08:44"
+        ],
+        [
+          "TER",
+          "Sélestat",
+          "08:52",
+          "Obernai",
+          "09:29"
+        ]
+      ],
+      "transfer_wait_min": [
+        24,
+        17,
+        8
+      ],
+      "additional_source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30680",
+      "rechecked_at": "2026-11-30"
     },
     {
       "base_id": "kehl",
@@ -297,8 +341,13 @@
       ],
       "status": "reviewed_pending",
       "source_url": "https://www.thetrainline.com/fr/horaires-train/st-louis-a-freiburg-breisgau-hbf",
-      "reason": "Página aberta nomeia Hbf e lista opção de 51 min em 03/11/2026, mas não identifica os serviços da opção nem demonstra o mínimo atual; captura antiga, não confirmação contemporânea.",
-      "access": "opened_page"
+      "reason": "Página aberta nomeia Hbf e lista opção de 51 min em 03/11/2026, mas não identifica os serviços da opção nem demonstra o mínimo atual; captura antiga, não confirmação contemporânea. Nova consulta: SNCF Connect Saint-Louis–Francfort-sur-le-Main exibe percurso via Basel SBB e Freiburg Hbf, mas não publica mínimo do par Saint-Louis→Freiburg. Rome2Rio oferece opção 220+RB27 de 122 min em captura antiga; Eurodistrict Basel confirma ligação pública em Haltingen. Não substituir por mínimo ou duração atual sem revisão contemporânea.",
+      "access": "opened_page",
+      "additional_source_urls": [
+        "https://www.sncf-connect.com/train/horaires/saint-louis/francfort-sur-le-main",
+        "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Freiburg-im-Breisgau",
+        "https://www.eurodistrictbasel.eu/fr/nos-actions/nos-projets/mobilite-transports/ligne-de-bus-transfrontaliere-freund.html"
+      ]
     },
     {
       "base_id": "saint_louis",
