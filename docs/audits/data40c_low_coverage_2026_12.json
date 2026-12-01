@@ -1930,7 +1930,7 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T18:35:00+01:00 → 2026-12-03T01:00:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; A diferença nos relógios brutos foi esclarecida na reprodução abaixo; não se afirma serviço datado exato na publicação secundária, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T18:35:00+01:00 → 2026-12-03T01:00:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
           "local_clock_verified": true,
@@ -2032,7 +2032,7 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:30:00+01:00 → 2026-12-03T09:05:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
+        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; A diferença nos relógios brutos foi esclarecida na reprodução abaixo; não se afirma serviço datado exato na publicação secundária, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:30:00+01:00 → 2026-12-03T09:05:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
           "local_clock_verified": true,
@@ -2138,7 +2138,7 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:15:00+01:00 → 2026-12-03T08:30:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; A diferença nos relógios brutos foi esclarecida na reprodução abaixo; não se afirma serviço datado exato na publicação secundária, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:15:00+01:00 → 2026-12-03T08:30:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
           "local_clock_verified": true,
@@ -6972,6 +6972,288 @@
           ]
         ],
         "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "annecy",
+          "dijon"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/dijon",
+        "table_date": "2026-12-02",
+        "minimum_min": 238,
+        "average_min": 264,
+        "minimum_legs": [
+          [
+            "TER 17940",
+            "Annecy",
+            "05:59",
+            "Lyon Part Dieu",
+            "07:52"
+          ],
+          [
+            "TGV INOUI 9898",
+            "Lyon Part Dieu",
+            "08:32",
+            "Dijon",
+            "09:57"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "rennes"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/rennes",
+        "table_date": "2026-12-02",
+        "minimum_min": 44,
+        "average_min": 76,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5210",
+            "Le Mans",
+            "10:33",
+            "Rennes",
+            "11:17"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "lille"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/lille",
+        "table_date": "2026-12-02",
+        "minimum_min": 161,
+        "average_min": 200,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5288",
+            "Le Mans",
+            "16:57",
+            "Lille Europe",
+            "19:38"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "angers",
+          "rennes"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/rennes",
+        "table_date": "2026-12-02",
+        "minimum_min": 92,
+        "average_min": 115,
+        "minimum_legs": [
+          [
+            "TER 57700",
+            "Angers Saint-Laud",
+            "06:28",
+            "Rennes",
+            "08:00"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "rennes",
+          "angers"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/angers",
+        "table_date": "2026-12-02",
+        "minimum_min": 87,
+        "average_min": 121,
+        "minimum_legs": [
+          [
+            "TER 57757",
+            "Rennes",
+            "09:05",
+            "Angers Saint-Laud",
+            "10:32"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "angers",
+          "lyon"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/lyon",
+        "table_date": "2026-12-02",
+        "minimum_min": 226,
+        "average_min": 287,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5320",
+            "Angers Saint-Laud",
+            "17:44",
+            "Lyon Part Dieu",
+            "21:30"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "lyon"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/lyon",
+        "table_date": "2026-12-02",
+        "minimum_min": 179,
+        "average_min": 246,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5336",
+            "Le Mans",
+            "13:31",
+            "Lyon Part Dieu",
+            "16:30"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "rennes",
+          "lyon"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lyon",
+        "table_date": "2026-12-02",
+        "minimum_min": 239,
+        "average_min": 273,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5332",
+            "Rennes",
+            "07:31",
+            "Lyon Part Dieu",
+            "11:30"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
+      },
+      {
+        "pair": [
+          "annecy",
+          "angers"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/angers",
+        "table_date": "2026-12-02",
+        "duration_min": 381,
+        "legs": [
+          [
+            "TGV INOUI 6978",
+            "Annecy",
+            "15:29",
+            "Paris - Gare De Lyon - Hall 1 & 2",
+            "19:14"
+          ],
+          [
+            "OUIGO 7623",
+            "Paris - Montparnasse - Hall 1 & 2",
+            "20:29",
+            "Angers Saint-Laud",
+            "21:50"
+          ]
+        ],
+        "review_status": "published_interstation_option_reobserved",
+        "urban_service_timed": false
+      },
+      {
+        "pair": [
+          "annecy",
+          "brussels"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bruxelles",
+        "table_date": "2026-12-02",
+        "duration_min": 383,
+        "legs": [
+          [
+            "TGV INOUI 6964",
+            "Annecy",
+            "09:24",
+            "Paris - Gare De Lyon - Hall 1 & 2",
+            "13:14"
+          ],
+          [
+            "EUROSTAR 9351 / 9451",
+            "Paris Nord",
+            "14:22",
+            "Bruxelles-Midi / Brussel-Zuid",
+            "15:47"
+          ]
+        ],
+        "review_status": "published_interstation_option_reobserved",
+        "urban_service_timed": false
+      },
+      {
+        "pair": [
+          "annecy",
+          "amsterdam"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/amsterdam",
+        "table_date": "2026-12-02",
+        "duration_min": 531,
+        "legs": [
+          [
+            "TGV INOUI 6960",
+            "Annecy",
+            "05:29",
+            "Paris - Gare De Lyon - Hall 1 & 2",
+            "09:14"
+          ],
+          [
+            "EUROSTAR 9329",
+            "Paris Nord",
+            "10:52",
+            "Amsterdam Centraal",
+            "14:20"
+          ]
+        ],
+        "review_status": "published_interstation_option_reobserved",
+        "urban_service_timed": false
+      },
+      {
+        "pair": [
+          "le_mans",
+          "saint_louis"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-louis",
+        "table_date": "2026-12-02",
+        "duration_min": 358,
+        "legs": [
+          [
+            "TGV INOUI 8080 / 8790",
+            "Le Mans",
+            "07:48",
+            "Paris - Montparnasse - Hall 1 & 2",
+            "08:49"
+          ],
+          [
+            "TGV Lyria 9211",
+            "Paris - Gare De Lyon - Hall 1 & 2",
+            "10:22",
+            "Basel Sbb",
+            "13:23"
+          ],
+          [
+            "TER 96118",
+            "Basel Sbb",
+            "13:38",
+            "Saint-Louis",
+            "13:46"
+          ]
+        ],
+        "review_status": "published_interstation_option_reobserved",
+        "urban_service_timed": false
       }
     ],
     "limitations": [
@@ -7945,6 +8227,14 @@
         }
       ],
       "limitation": "First replay: 9/62 pages reproduced, 53 HTTP 403; second: 62 HTTP 403. All nine raw GTFS direct rows reproduced in both runs. Raw page artifacts retained by Actions, subject to retention; no independent proof of operation."
+    },
+    "recheck_summary": {
+      "source_page_pairs": 62,
+      "manual_pairs": 18,
+      "automatic_reproduced": 9,
+      "unique_page_pairs_reobserved": 26,
+      "remaining_page_pairs": 36,
+      "raw_direct_pairs_reproduced": 9
     }
   }
 }
