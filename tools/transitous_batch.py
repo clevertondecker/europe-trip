@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlencode
@@ -122,16 +123,27 @@ def request_url(req):
 
 def seconds(value):
     # JSON scientific notation decodes as float. Preserve integer seconds exactly.
-    require(type(value) in (int, float) and 0 <= value <= 7*86400
+    require(type(value) in (int, float) and math.isfinite(value) and value >= 0
             and int(value) == value, "invalid duration seconds")
     return int(value)
 
 
-def inspect_batch(req, raw):
+def validate_request(req):
     body = {k: v for k, v in req.items() if k != "request_id"}
     require(req["request_id"] == digest(body), "request fingerprint mismatch")
-    require(len({d["id"] for d in req["destinations"]}) == len(req["destinations"]),
-            "duplicate destination")
+    instant(req["query_time"])
+    point(req["origin"])
+    require(req["scope"] in {"centre_to_destination", "station_to_station"}, "invalid scope")
+    destinations = req["destinations"]
+    require(bool(destinations) and len({identity(d["id"]) for d in destinations}) == len(destinations),
+            "empty or duplicate destination list")
+    for d in destinations:
+        point(d)
+        require(identity(d["id"]) != identity(req["base_id"]), "local destination in request")
+
+
+def inspect_batch(req, raw):
+    validate_request(req)
     require(isinstance(raw, bytes), "capture must be bytes")
     payload = json.loads(raw)
     require(isinstance(payload, dict), "invalid response")
@@ -163,6 +175,33 @@ def summarize(plan, captures):
     reqs = {r["request_id"]: r for r in plan["requests"]}
     require(len(reqs) == len(plan["requests"]), "duplicate request")
     require(set(captures) <= set(reqs), "capture for unknown request")
+    # Protect against stale or accidentally edited plans, even without captures.
+    instant(plan["query_time"])
+    pairs = {(r["base_id"], r["destination_id"]): r for r in plan["pairs"]}
+    require(len(pairs) == len(plan["pairs"]) == plan["base_count"] * plan["destination_count"],
+            "incomplete pair matrix")
+    bases = {b for b, _ in pairs}
+    destinations = {d for _, d in pairs}
+    require(len(bases) == plan["base_count"] and len(destinations) == plan["destination_count"]
+            and set(pairs) == {(b, d) for b in bases for d in destinations}, "nonrectangular matrix")
+    expected = {}
+    for key, req in reqs.items():
+        validate_request(req)
+        require(req["scope"] == "centre_to_destination"
+                and req["query_time"] == plan["query_time"]
+                and req["parameters"] == PARAMETERS, "mixed query methodology")
+        for target in req["destinations"]:
+            pair = (req["base_id"], target["id"])
+            require(pair in pairs and pair not in expected, "unknown or duplicated request pair")
+            row = pairs[pair]
+            require(row.get("request_id") == key and row["status"] == "awaiting_capture"
+                    and same_point(row["origin"], req["origin"])
+                    and same_point(row["destination"], target), "request/pair mismatch")
+            expected[pair] = key
+    require(set(expected) == {pair for pair, row in pairs.items()
+                              if row["status"] == "awaiting_capture"}, "unassigned pair")
+    require(all((row.get("request_id") is None and row["status"] in {"local", "missing_coordinate"})
+                or pair in expected for pair, row in pairs.items()), "unexpected pair state")
     observed, failures = {}, {}
     for key, raw in captures.items():
         try:
@@ -225,10 +264,24 @@ def main():
     summary.add_argument("--plan", type=Path, required=True)
     summary.add_argument("--captures", type=Path, required=True)
     summary.add_argument("--output", type=Path, required=True)
+    control = sub.add_parser("compare", help="compare one batch capture to a detailed pilot report")
+    control.add_argument("--plan", type=Path, required=True)
+    control.add_argument("--request-id", required=True)
+    control.add_argument("--destination-id", required=True)
+    control.add_argument("--capture", type=Path, required=True)
+    control.add_argument("--detail", type=Path, required=True)
+    control.add_argument("--declared-parameters", type=Path, required=True)
+    control.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "prepare":
         result = prepare_catalog(args.query_time, args.batch_size, args.full)
         result["request_urls"] = {r["request_id"]: request_url(r) for r in result["requests"]}
+    elif args.action == "compare":
+        req = next((r for r in read(args.plan)["requests"] if r["request_id"] == args.request_id), None)
+        require(req is not None, "unknown request")
+        require(any(d["id"] == args.destination_id for d in req["destinations"]), "unknown destination")
+        result = compare_control(req, inspect_batch(req, args.capture.read_bytes()),
+                                 args.destination_id, read(args.detail), read(args.declared_parameters))
     else:
         plan = read(args.plan)
         require(args.captures.is_dir(), "capture directory missing")

@@ -77,10 +77,28 @@ class TransitousBatchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown request"):
             summarize(plan, {"other": capture})
 
+    def test_reject_mismatched_pair_and_mixed_methodology(self):
+        plan = prepare([{"id":"a"}], [{"id":"b"}], {"a":self.a,"b":self.targets[0]}, self.time)
+        edited = copy.deepcopy(plan)
+        edited["pairs"][0]["destination"] = self.targets[1]
+        with self.assertRaisesRegex(ValueError, "request/pair mismatch"):
+            summarize(edited, {})
+        edited = copy.deepcopy(plan)
+        edited["query_time"] = "2026-12-05T08:00:00+01:00"
+        with self.assertRaisesRegex(ValueError, "mixed query methodology"):
+            summarize(edited, {})
+        edited = copy.deepcopy(plan)
+        edited["requests"] = []
+        with self.assertRaisesRegex(ValueError, "unassigned pair"):
+            summarize(edited, {})
+
     def test_catalog_scope(self):
         plan = prepare_catalog(self.time)
         self.assertEqual((plan["base_count"], plan["destination_count"], len(plan["pairs"])), (34,11,374))
         self.assertTrue(all(len(r["destinations"]) <= 3 for r in plan["requests"]))
+        # Current geographic availability, not a coverage claim.
+        self.assertEqual(summarize(plan, {})["counts"],
+                         {"awaiting_capture": 157, "missing_coordinate": 213, "local": 4})
         full = prepare_catalog(self.time, 11, True)
         self.assertEqual(len(full["pairs"]), 2006)
         self.assertEqual(full["base_count"],34)
