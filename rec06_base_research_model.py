@@ -297,7 +297,8 @@ def _validate_connection_review(row):
     elif status == "coach_duration_only":
         require(row["kind"] == "secondary_complete_option" and row["mode"] == "multimodal"
                 and row["service_date"] is None and row["service_sample"] is None
-                and review.get("local_clock_verified") is False)
+                and type(review.get("local_clock_verified")) is bool
+                and (not review["local_clock_verified"] or review.get("agency_timezone") == "UTC"))
     else:
         require(False)
 
@@ -439,7 +440,9 @@ def rec06_duration_label(row):
     if connection.get("status") == "estimated_interstation_transfer":
         return "opção integral · transferência urbana estimada"
     if connection.get("status") == "coach_duration_only":
-        return "opção rodoviária · duração publicada, horário local não confirmado"
+        return ("opção rodoviária · duração publicada, relógios convertidos do GTFS"
+                if connection.get("local_clock_verified") else
+                "opção rodoviária · duração publicada, horário local não confirmado")
     if row.get("kind") == "official_dated_rail_service":
         return "serviço datado corroborado · não é mínimo geral"
     if source_crosscheck_pending(row):

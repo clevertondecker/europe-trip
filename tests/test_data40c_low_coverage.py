@@ -84,7 +84,12 @@ class Data40cLowCoverageTest(unittest.TestCase):
                         continue
                     self.assertEqual(row["connection_review"]["status"], "coach_duration_only")
                     self.assertFalse(evidence["timezone_review"]["exact_dated_service_corroborated"])
-                    self.assertEqual(evidence["timezone_review"]["status"], "unresolved_agency_timezone")
+                    self.assertEqual(evidence["timezone_review"]["status"], "raw_timezone_reproduced")
+                    timezone = evidence["timezone_review"]
+                    self.assertTrue(timezone["clock_agrees_after_conversion"])
+                    self.assertTrue(row["connection_review"]["local_clock_verified"])
+                    self.assertEqual(timezone["agency_timezone"], "UTC")
+                    self.assertEqual(timezone["feed_sha256"], evidence["gtfs_candidate"]["sha256"])
                     published, gtfs = evidence["published_option"], evidence["gtfs_candidate"]
                     self.assertEqual(published["source_url"], row["source_url"])
                     self.assertEqual(gtfs["pair"], list(key))
@@ -100,6 +105,14 @@ class Data40cLowCoverageTest(unittest.TestCase):
                     self.assertEqual(published["duration_min"], row["duration_min"])
                     self.assertEqual(gtfs["duration_seconds"], row["duration_min"] * 60)
                     self.assertEqual(leg["arrival_seconds"] - leg["departure_seconds"], gtfs["duration_seconds"])
+                    from tools.data40c_replay_sources import local_clock
+                    day = date.fromisoformat(gtfs["service_date"])
+                    start = local_clock(day, leg["departure_seconds"], timezone["agency_timezone"], "Europe/Paris")
+                    end = local_clock(day, leg["arrival_seconds"], timezone["agency_timezone"], "Europe/Berlin")
+                    self.assertEqual(start.isoformat(), timezone["local_departure"])
+                    self.assertEqual(end.isoformat(), timezone["local_arrival"])
+                    self.assertEqual(start.strftime("%H:%M"), published["departure_local"])
+                    self.assertEqual(end.strftime("%H:%M"), published["arrival_local"])
                     self.assertEqual(minute(published["arrival_local"]) + 1440 * published["arrival_day_offset"]
                                      - minute(published["departure_local"]), row["duration_min"])
                     continue
@@ -173,7 +186,7 @@ class Data40cLowCoverageTest(unittest.TestCase):
             elif review["status"] == "estimated_interstation_transfer":
                 bad["connection_review"]["minimum_nominal_slack_min"] = 29
             else:
-                bad["connection_review"]["local_clock_verified"] = True
+                bad["connection_review"]["agency_timezone"] = "Europe/Paris"
             with self.assertRaises(ValueError):
                 _validate_connection_review(bad)
             if review.get("eurostar_editorial_slack_min"):

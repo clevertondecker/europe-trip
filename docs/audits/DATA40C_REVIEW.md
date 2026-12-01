@@ -17,9 +17,9 @@ DATA40C live preservation and exact delta checks.
   are editorial. Eurostar continental routes recommend arriving 20 minutes
   before departure, ready to board 10 minutes before in Paris Nord;
   editorial slack for those options is 60 minutes. Tests reject smaller slack.
-* Coach duration, line and terminals reobserved; local clock difference
-  remains unresolved until raw agency timezone is verified. No exact dated
-  corroboration asserted.
+* Coach duration, line and terminals reobserved. Raw GTFS replay confirmed
+  agency_timezone UTC and published local clocks (+01:00 on Dec 2). No
+  independent confirmation of operation or promotion to dated service.
 * The advisory replay fetches date-specific published tables and saves HTML
   artifacts plus digest and selected observations. It replays direct GTFS
   records only against the same feed digest, trip, calendar, station IDs,
@@ -41,3 +41,7 @@ DATA40C live preservation and exact delta checks.
 
 Full source URLs, legs and notes in the manifest. The alternatives are not
 additional directional pairs or replacements for the documented minima.
+
+## Reproduction results
+
+Runs 46655804236 and 46655941800 reproduced 6/6 SNCF and 3/3 FlixBus exact raw rows, with the original feed digests. All 3 coach local clocks agree after UTC conversion. First source-page replay reproduced 9/62 pages and received HTTP 403 for 53; the second received HTTP 403 for all 62. Those are access failures, not evidence mismatches. Run IDs, per-pair outcomes and artifact IDs/digests are retained in the manifest. Further manual source verification remains necessary for unreplicated tables. The workflow exit success means it produced a report, not that every page was verified.

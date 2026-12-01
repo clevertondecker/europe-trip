@@ -116,7 +116,9 @@ def render_rec06_route_detail(row):
     elif connection.get("status") == "estimated_interstation_transfer":
         st.caption("Transferência urbana aproximada; margem editorial, sem horário urbano ou conexão garantidos.")
     elif connection.get("status") == "coach_duration_only":
-        st.caption("Duração rodoviária indicativa; relógios locais ainda não corroborados.")
+        st.caption("Duração rodoviária indicativa; relógios locais conferidos após conversão do GTFS UTC."
+                   if connection.get("local_clock_verified") else
+                   "Duração rodoviária indicativa; relógios locais ainda não corroborados.")
     st.caption(row["notes"] + " · Retorno e validade em 2027 não confirmados.")
     st.markdown("[Fonte complementar REC06](" + row["source_url"] + ")")
     if row.get("legacy_reconciliation"):

@@ -1930,10 +1930,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T18:35:00+01:00 → 2026-12-03T01:00:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
-          "local_clock_verified": false
+          "local_clock_verified": true,
+          "agency_timezone": "UTC"
         }
       },
       "published_option": {
@@ -1993,11 +1994,23 @@
         ]
       },
       "timezone_review": {
-        "status": "unresolved_agency_timezone",
+        "status": "raw_timezone_reproduced",
         "reference": "https://gtfs.org/documentation/schedule/reference/",
         "local_zone": "Europe/Paris",
         "raw_clock_difference_min": 60,
-        "exact_dated_service_corroborated": false
+        "exact_dated_service_corroborated": false,
+        "agency_timezone": "UTC",
+        "agency": {
+          "agency_id": "FLIXBUS-eu",
+          "agency_name": "FlixBus-eu",
+          "agency_timezone": "UTC"
+        },
+        "local_departure": "2026-12-02T18:35:00+01:00",
+        "local_arrival": "2026-12-03T01:00:00+01:00",
+        "feed_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "replay_run_id": 46655804236,
+        "replay_job_id": 142671798334,
+        "clock_agrees_after_conversion": true
       }
     },
     {
@@ -2019,10 +2032,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:30:00+01:00 → 2026-12-03T09:05:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
-          "local_clock_verified": false
+          "local_clock_verified": true,
+          "agency_timezone": "UTC"
         }
       },
       "published_option": {
@@ -2086,11 +2100,23 @@
         ]
       },
       "timezone_review": {
-        "status": "unresolved_agency_timezone",
+        "status": "raw_timezone_reproduced",
         "reference": "https://gtfs.org/documentation/schedule/reference/",
         "local_zone": "Europe/Paris",
         "raw_clock_difference_min": 60,
-        "exact_dated_service_corroborated": false
+        "exact_dated_service_corroborated": false,
+        "agency_timezone": "UTC",
+        "agency": {
+          "agency_id": "FLIXBUS-eu",
+          "agency_name": "FlixBus-eu",
+          "agency_timezone": "UTC"
+        },
+        "local_departure": "2026-12-02T19:30:00+01:00",
+        "local_arrival": "2026-12-03T09:05:00+01:00",
+        "feed_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "replay_run_id": 46655804236,
+        "replay_job_id": 142671798334,
+        "clock_agrees_after_conversion": true
       }
     },
     {
@@ -2112,10 +2138,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração. Reprodução dos arquivos GTFS originais (mesmo SHA-256, execuções 46655804236 e 46655941800) confirma agency_timezone UTC e a conversão para o horário local UTC+1: 2026-12-02T19:15:00+01:00 → 2026-12-03T08:30:00+01:00. Os relógios publicados coincidem após conversão; referência indicativa, não confirmação independente de operação.",
         "connection_review": {
           "status": "coach_duration_only",
-          "local_clock_verified": false
+          "local_clock_verified": true,
+          "agency_timezone": "UTC"
         }
       },
       "published_option": {
@@ -2175,11 +2202,23 @@
         ]
       },
       "timezone_review": {
-        "status": "unresolved_agency_timezone",
+        "status": "raw_timezone_reproduced",
         "reference": "https://gtfs.org/documentation/schedule/reference/",
         "local_zone": "Europe/Paris",
         "raw_clock_difference_min": 60,
-        "exact_dated_service_corroborated": false
+        "exact_dated_service_corroborated": false,
+        "agency_timezone": "UTC",
+        "agency": {
+          "agency_id": "FLIXBUS-eu",
+          "agency_name": "FlixBus-eu",
+          "agency_timezone": "UTC"
+        },
+        "local_departure": "2026-12-02T19:15:00+01:00",
+        "local_arrival": "2026-12-03T08:30:00+01:00",
+        "feed_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "replay_run_id": 46655804236,
+        "replay_job_id": 142671798334,
+        "clock_agrees_after_conversion": true
       }
     },
     {
@@ -6937,7 +6976,7 @@
     ],
     "limitations": [
       "Structured observations are not archival HTML. Full source replay remains pending.",
-      "GTFS agency timezone unresolved until raw replay; coach duration only, no exact dated corroboration.",
+      "GTFS agency timezone reproduced as UTC; local clocks agree after explicit conversion. Secondary publisher observations remain indicative options, not an independent operational confirmation.",
       "30 min urban slack and 15 min same-station wait are editorial margins, not operator guarantees."
     ],
     "guides": [
@@ -7025,13 +7064,887 @@
     ],
     "replay": {
       "workflow": ".github/workflows/data40c-replay.yml",
-      "status": "not_yet_executed",
+      "status": "executed_with_partial_page_access",
       "scopes": [
         "62 published SNCF tables",
         "6 exact SNCF GTFS services",
         "3 FlixBus direct durations and agency timezone"
       ],
-      "automatic_promotion": false
+      "automatic_promotion": false,
+      "runs": [
+        {
+          "run_id": 46655804236,
+          "artifacts": [
+            {
+              "id": 15492650051,
+              "name": "data40c-replay-pages",
+              "digest": "sha256:3a9773b9216ce9053e59b60f68e9ee30f76c24345dcb4976b16ead6119b7ab77",
+              "size_bytes": 309570,
+              "expired": false
+            },
+            {
+              "id": 15491579025,
+              "name": "data40c-replay-sncf",
+              "digest": "sha256:9e8efc19d2978058f70c010adfbcbb42bb657b3b9afc036ca601b5c53cc17165",
+              "size_bytes": 1813,
+              "expired": false
+            },
+            {
+              "id": 15491018097,
+              "name": "data40c-replay-flix",
+              "digest": "sha256:74f674cc87e9d7333e84335151670d0ab52b74b0672f248cf4122eda265a8f1d",
+              "size_bytes": 1573,
+              "expired": false
+            }
+          ],
+          "jobs": {
+            "flix": {
+              "job_id": 142671798334,
+              "records": [
+                {
+                  "pair": [
+                    "annecy",
+                    "freiburg"
+                  ],
+                  "expected_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "UTC",
+                  "agency": {
+                    "agency_id": "FLIXBUS-eu",
+                    "agency_name": "FlixBus-eu",
+                    "agency_timezone": "UTC"
+                  },
+                  "local_departure": "2026-12-02T18:35:00+01:00",
+                  "local_arrival": "2026-12-03T01:00:00+01:00",
+                  "published_clock_matches_after_conversion": true
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "karlsruhe"
+                  ],
+                  "expected_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "UTC",
+                  "agency": {
+                    "agency_id": "FLIXBUS-eu",
+                    "agency_name": "FlixBus-eu",
+                    "agency_timezone": "UTC"
+                  },
+                  "local_departure": "2026-12-02T19:30:00+01:00",
+                  "local_arrival": "2026-12-03T09:05:00+01:00",
+                  "published_clock_matches_after_conversion": true
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "karlsruhe"
+                  ],
+                  "expected_sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "UTC",
+                  "agency": {
+                    "agency_id": "FLIXBUS-eu",
+                    "agency_name": "FlixBus-eu",
+                    "agency_timezone": "UTC"
+                  },
+                  "local_departure": "2026-12-02T19:15:00+01:00",
+                  "local_arrival": "2026-12-03T08:30:00+01:00",
+                  "published_clock_matches_after_conversion": true
+                }
+              ]
+            },
+            "sncf": {
+              "job_id": 142671798850,
+              "records": [
+                {
+                  "pair": [
+                    "angers",
+                    "brussels"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T06:40:00+01:00",
+                  "local_arrival": "2026-12-02T11:01:00+01:00"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "brussels"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T07:30:00+01:00",
+                  "local_arrival": "2026-12-02T11:01:00+01:00"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "brussels"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T06:25:00+01:00",
+                  "local_arrival": "2026-12-02T11:01:00+01:00"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "lyon"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T06:53:00+01:00",
+                  "local_arrival": "2026-12-02T08:52:00+01:00"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "lille"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T16:02:00+01:00",
+                  "local_arrival": "2026-12-02T19:38:00+01:00"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "lille"
+                  ],
+                  "expected_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+                  "status": "raw_rows_reproduced",
+                  "agency_timezone": "Europe/Paris",
+                  "agency": {
+                    "agency_id": "1187",
+                    "agency_name": "SNCF VOYAGEURS",
+                    "agency_timezone": "Europe/Paris"
+                  },
+                  "local_departure": "2026-12-02T12:00:00+01:00",
+                  "local_arrival": "2026-12-02T15:51:00+01:00"
+                }
+              ]
+            },
+            "pages": {
+              "job_id": 142671798871,
+              "records": [
+                {
+                  "pair": [
+                    "annecy",
+                    "dijon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/dijon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "rennes"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/rennes",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "lille"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/lille",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "le_mans"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/le-mans",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/rennes/le-mans",
+                  "sha256": "0b2d894cc5ff14eebcfd0d69efa8dac01f7f0eddce849cc68288512fbde8bbc3",
+                  "retrieved_at": "2026-12-01T13:23:49.209769+00:00",
+                  "artifact_file": "rennes--le_mans.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "07:00",
+                    "07:45",
+                    "00:45"
+                  ]
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "rennes"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/rennes",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "angers"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/angers",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "lyon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/lyon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "lyon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/lyon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "lyon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lyon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "lausanne"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lausanne",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "saumur"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saumur",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "saumur"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/saumur",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/rennes/saumur",
+                  "sha256": "40469d00cb4fd2205d4f58e3a7fa92a3c7c84f50ccaa0acab7a7146e04df9793",
+                  "retrieved_at": "2026-12-01T13:23:51.429711+00:00",
+                  "artifact_file": "rennes--saumur.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "17:30",
+                    "19:46",
+                    "02:16"
+                  ],
+                  "alternative": {
+                    "status": "reproduced",
+                    "table_date": "2026-12-02",
+                    "summary": [
+                      "05:56",
+                      "08:17",
+                      "02:21"
+                    ],
+                    "legs": [
+                      [
+                        "TER 57751",
+                        "Rennes",
+                        "05:56",
+                        "Angers Saint-Laud",
+                        "07:31"
+                      ],
+                      [
+                        "TER 60002",
+                        "Angers Saint-Laud",
+                        "07:57",
+                        "Saumur",
+                        "08:17"
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "besancon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "le_mans"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/le-mans",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/angers/le-mans",
+                  "sha256": "eb9b5b3394433809bb44a12fd5e3de3c98a7b9d2e64870233a0bb842a79f5c52",
+                  "retrieved_at": "2026-12-01T13:23:52.576355+00:00",
+                  "artifact_file": "angers--le_mans.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "09:18",
+                    "09:56",
+                    "00:38"
+                  ]
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "lille"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lille",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "mulhouse"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/mulhouse",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "le_mans"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/le-mans",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "saint_malo"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-malo",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "saint_malo"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/saint-malo",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "annecy"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/annecy",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "angers"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/angers",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "saumur"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/saumur",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "angers"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/angers",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "metz"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/metz",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "nancy"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/nancy",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "reims"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/reims",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/annecy/reims",
+                  "sha256": "3b44ba92a6fd2d8a614aa849ff32281707c84461797ed45f7419b9758e734231",
+                  "retrieved_at": "2026-12-01T13:23:55.634224+00:00",
+                  "artifact_file": "annecy--reims.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "05:29",
+                    "11:14",
+                    "05:45"
+                  ]
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "luxembourg"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/luxembourg",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "thionville"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/thionville",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "rennes"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/rennes",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "arras"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/arras",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "mulhouse"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/mulhouse",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "arras"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/arras",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "mulhouse"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/mulhouse",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "beaune"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/beaune",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "mulhouse"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/mulhouse",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "beaune"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/beaune",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/rennes/beaune",
+                  "sha256": "6d3682a76d2d11dafbecae23d2f86bf2491cbfa28baa40b3b777fe73ae0cad14",
+                  "retrieved_at": "2026-12-01T13:23:58.991339+00:00",
+                  "artifact_file": "rennes--beaune.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "13:35",
+                    "19:08",
+                    "05:33"
+                  ]
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "dijon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dijon",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/le-mans/dijon",
+                  "sha256": "da7833395e7ac05e6baed8fb1ea79968211177bae0bb7e1e8ce7f9ad2dd1f75d",
+                  "retrieved_at": "2026-12-01T13:24:00.266414+00:00",
+                  "artifact_file": "le_mans--dijon.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "09:26",
+                    "12:56",
+                    "03:30"
+                  ]
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "metz"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/metz",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "nancy"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/nancy",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "reims"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/reims",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "thionville"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/thionville",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "luxembourg"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/luxembourg",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "dijon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/dijon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "metz"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/metz",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "nancy"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/nancy",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "reims"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/reims",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "thionville"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/thionville",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "luxembourg"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/luxembourg",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/angers/luxembourg",
+                  "sha256": "a710a35c164f8ee958b14035034c27b1a06557d6ac3a0aab72ab8846fa57a66d",
+                  "retrieved_at": "2026-12-01T13:24:03.971800+00:00",
+                  "artifact_file": "angers--luxembourg.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "07:44",
+                    "12:51",
+                    "05:07"
+                  ]
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "dijon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/dijon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "metz"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/metz",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "nancy"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/nancy",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "reims"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/reims",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "thionville"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/thionville",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "luxembourg"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/luxembourg",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/rennes/luxembourg",
+                  "sha256": "5d83bfc7ec8caa2f209d2763cc23b0fb1cc8fbe75923a1bb9ea303d7db196678",
+                  "retrieved_at": "2026-12-01T13:24:07.363548+00:00",
+                  "artifact_file": "rennes--luxembourg.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "07:48",
+                    "12:51",
+                    "05:03"
+                  ]
+                },
+                {
+                  "pair": [
+                    "rennes",
+                    "arras"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/rennes/arras",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "besancon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/besancon",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "angers",
+                    "besancon"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/angers/besancon",
+                  "final_url": "https://www.sncf-connect.com/train/horaires/angers/besancon",
+                  "sha256": "bad266c21f7e09da55134356424b23fcf546eabb5c1b3d7a710947e9bee7df5d",
+                  "retrieved_at": "2026-12-01T13:24:09.445356+00:00",
+                  "artifact_file": "angers--besancon.html",
+                  "status": "reproduced",
+                  "table_date": "2026-12-02",
+                  "summary": [
+                    "11:44",
+                    "17:26",
+                    "05:42"
+                  ]
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "arras"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/arras",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "brussels"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bruxelles",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "annecy",
+                    "amsterdam"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/annecy/amsterdam",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "saint_louis"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-louis",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                },
+                {
+                  "pair": [
+                    "le_mans",
+                    "dinan"
+                  ],
+                  "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dinan",
+                  "status": "source_unavailable",
+                  "error": "HTTP Error 403: Forbidden"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "run_id": 46655941800,
+          "jobs_summary": {
+            "flix": {
+              "job_id": 142672295944,
+              "raw_rows_reproduced": 3
+            },
+            "sncf": {
+              "job_id": 142672295652,
+              "raw_rows_reproduced": 6
+            },
+            "pages": {
+              "job_id": 142672296061,
+              "source_unavailable": 62
+            }
+          }
+        }
+      ],
+      "limitation": "First replay: 9/62 pages reproduced, 53 HTTP 403; second: 62 HTTP 403. All nine raw GTFS direct rows reproduced in both runs. Raw page artifacts retained by Actions, subject to retention; no independent proof of operation."
     }
   }
 }
