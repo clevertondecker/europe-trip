@@ -73,3 +73,25 @@ Order: Lyon Part Dieu, Mulhouse station, Kehl station. This is a station-based e
 For the next detailed prototype, use Colmar (48.0794,7.3585, catalog) → Riquewihr (48.16672,7.29707, attractions catalog), same date at 08:00 local. This tests regional bus and final access. For future homogeneous queries, explicitly agree on allowed surface modes (the broad TRANSIT enum also permits air travel and other modes), walking parameters, departure/arrival metric and endpoint scope. The existing validator is deliberately conservative for modes not yet encountered; assess documented AERIAL_LIFT with real Swiss captures before expanding it. No need for permanent code or a new schema before observing those responses.
 
 Policy rechecked: https://transitous.org/api/ — light prototype testing permitted, automated use and high volumes require community coordination, and source licensing/attribution requirements apply. A small manual experiment is not authorization for a bulk workflow. Source attribution: https://transitous.org/sources/ and https://www.openstreetmap.org/copyright.
+
+## Third capture — successful one-to-many prototype (2026-12-01)
+
+User pasted the following response after the manual request above. HTTP status, headers and exact request echo were not provided; mapping assumes the preceding command's ordered coordinates and parameters. Source: user-provided response, not a new request by the assistant.
+
+```json
+{"street_durations":[{},{},{}],"transit_durations":[[{"duration":1.806E4,"transfers":0}],[{"duration":7.68E3,"transfers":0}],[{"duration":1.176E4,"transfers":0},{"duration":5.16E3,"transfers":1}]]}
+```
+
+| Destination in request order | Returned transit seconds / transfers | Minutes |
+| --- | --- | --- |
+| Lyon Part Dieu | 18060 / 0 | 301 |
+| Mulhouse station | 7680 / 0 | 128 |
+| Kehl station | 11760 / 0; 5160 / 1 | 196; 86 |
+
+Three of three requested destinations have a nonempty transit Pareto set, with four alternatives total. The three empty street objects mean no direct street result returned under the query settings, not that walking access to stations is impossible. Per the [MOTIS response documentation](https://skmtc.dev/motis-project/apis/motis-api/docs/api/experimental/one-to-many-intermodal/get), destination order is significant. The response does not independently identify endpoints, individual modes, services, source feeds or timings of legs.
+
+Lyon control: 301 min versus detailed plan 299 min from 15:00 query to arrival (2 min difference), versus 265 min elapsed (36 min difference), versus rail leg 263 min (38 min difference). This supports the hypothesis that aggregate duration is measured relative to query time, including waiting; it does not prove identical path, timing semantics or reason for the residual difference. Mulhouse 128 min vs prior 90 min rail sample is also consistent with initial wait/access; Kehl options cannot be reconciled with the morning sample or different later GTFS departure without a matched detailed query. Do not label these aggregate numbers published railway minima, exact service durations or independently corroborated itinerary evidence.
+
+**Pilot finding:** detailed plan and experimental one-to-many are both accessible in the user's environment; one batch returned three distinct pairs, of which only Lyon has a directly matched detailed query. All three remain experimental, zero new REC06 admissions. This is a meaningful capability test, not 3/3 verified itineraries or a catalog-wide coverage measure.
+
+Next: compare Mulhouse and Kehl using /api/v6/plan with the same origin, destination coordinates, date, time, and modes as the batch. Include a detailed Colmar–Riquewihr control to validate regional bus/last mile. For a later homogeneous matrix, use city-centre or specific attraction endpoints, explicitly restrict modes to surface public transport (including aerial lift where relevant), fix query date/time, and verify actual batch-size limits and usage permission. The potential 34 requests per time sample for all 34 bases remains conditional on at least 59 supported destinations per batch, and is not a measured throughput gain. No automated network collection or production changes.
