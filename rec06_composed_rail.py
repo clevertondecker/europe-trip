@@ -1,0 +1,184 @@
+"""DATA43D: narrow REC06 contract for reviewed, dated rail compositions.
+
+A retained factual excerpt is a manually transcribed source observation, not raw
+HTML, an independent source, or proof of operation. No network access on load.
+"""
+from datetime import time
+from urllib.parse import urlsplit
+from evidence_validation import is_https_url, parse_iso_date
+
+COMPOSED_KIND = "official_composed_rail_schedule"
+COMPOSED_DURATION = "composed_schedule_elapsed"
+MINIMUM_EDITORIAL_WAIT = 15
+_MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+           "août", "septembre", "octobre", "novembre", "décembre")
+_DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+
+
+# Reviewed editorial station identifiers, not invented UIC codes.
+STATION_BINDINGS = {
+  "Luxembourg": [
+    "lu:luxembourg-central",
+    "luxembourg_city",
+    "LU",
+    "luxembourg",
+    "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/luxembourg-82001000"
+  ],
+  "Thionville": [
+    "fr:thionville-central",
+    "thionville",
+    "FR",
+    "thionville",
+    "https://www.garesetconnexions.sncf/fr/gares-services/thionville"
+  ],
+  "Mulhouse": [
+    "fr:mulhouse-ville",
+    "mulhouse",
+    "FR",
+    "mulhouse",
+    "https://www.garesetconnexions.sncf/fr/gares-services/mulhouse"
+  ],
+  "Belfort-Ville": [
+    "fr:belfort-ville",
+    "belfort",
+    "FR",
+    "belfort",
+    "https://www.garesetconnexions.sncf/fr/gares-services/belfort"
+  ]
+}
+REVIEWED_DIRECTIONS = {("Luxembourg","Mulhouse"), ("Thionville","Mulhouse"), ("Mulhouse","Belfort-Ville")}
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("Invalid REC06 composed rail evidence")
+
+
+def minute(clock):
+    t = time.fromisoformat(clock)
+    require(t.tzinfo is None and t.isoformat(timespec="minutes") == clock)
+    return t.hour * 60 + t.minute
+
+
+def indexed(rows, field):
+    by_id = {r[field]:r for r in rows}
+    require(len(by_id)==len(rows))
+    return by_id
+
+
+def _validate_capture(capture, day, checked_at):
+    # First increment intentionally supports one official, dated table family.
+    # Other providers need explicit capture semantics, not a domain guess.
+    u = urlsplit(capture["source_url"])
+    require(is_https_url(capture["source_url"]) and u.netloc=="www.sncf-connect.com"
+            and u.path.startswith("/train/horaires/") and not u.query and not u.fragment)
+    require(capture["kind"]=="retained_direct_passenger_option_rows"
+            and capture["service_date"]==day.isoformat()
+            and parse_iso_date(capture["checked_at"]) <= checked_at
+            and capture["raw_html_archived"] is False
+            and capture["source_relation"]=="operator_same_family"
+            and capture["locator"].strip()
+            and capture["passenger_option"]=="published_direct_passenger_option")
+    heading = f"{_DAYS[day.weekday()]} {day.day} {_MONTHS[day.month-1]} {day.year}"
+    origin, destination = capture["page_origin"], capture["page_destination"]
+    require((origin,destination) in REVIEWED_DIRECTIONS)
+    require(u.path == "/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3])
+    page_destination = "Belfort" if destination=="Belfort-Ville" else destination
+    expected = f"Quels sont les horaires des trains {origin} - {page_destination} le {heading} ?"
+    require(capture["date_heading"].casefold()==expected.casefold())
+    if capture["access_method"]=="indexed_dated_table":
+        require(parse_iso_date(capture["opened_table_date"]) != day
+                and capture["indexed_table_date"]==day.isoformat())
+    else:
+        require(capture["access_method"]=="opened_dated_table"
+                and capture["opened_table_date"]==day.isoformat()
+                and "indexed_table_date" not in capture)
+    service = capture["service"]
+    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER "))
+            and service.split()[-1].isdigit())
+    # Only a contiguous stop excerpt of a single service; intermediate stops
+    # preserve the order. Never infer an onward connection from adjacent rows.
+    stops = capture["stops"]
+    require(len(stops)>=2 and all(isinstance(s["station"],str) and s["station"].strip() for s in stops))
+    require(stops[0]["service"]==service and all("service" not in s for s in stops[1:]))
+    require(stops[0]["station"]==origin and stops[-1]["station"]==destination
+            and stops[0]["role"]=="published_departure" and stops[-1]["role"]=="published_arrival"
+            and all(s["role"]=="intermediate_clock_unspecified" for s in stops[1:-1]))
+    option = capture["direct_option"]
+    require(option["departure"]==stops[0]["clock"] and option["arrival"]==stops[-1]["clock"]
+            and option["service"]==service and type(option["transfers"]) is int and option["transfers"]==0
+            and type(option["duration_min"]) is int
+            and option["duration_min"]==minute(option["arrival"])-minute(option["departure"]))
+    times = [minute(s["clock"]) for s in stops]
+    require(all(b>a for a,b in zip(times,times[1:])))
+    require(len({s["station"] for s in stops})==len(stops))
+    return stops
+
+
+def validate_composed_rail(row, evidence):
+    """Fail closed; check the actual referenced retained observations, not URLs alone."""
+    try:
+        require(evidence["schema_version"]==2 and evidence["scope"]=="rec06_reviewed_rail_compositions")
+        require(row["mode"]=="rail" and row["kind"]==COMPOSED_KIND and row["duration_kind"]==COMPOSED_DURATION)
+        require(row["average_min"] is None and row["price_range_eur"] is None
+                and row["price_scope"] is None and row["valid_for_2027"] is False
+                and row["return_verified"] is False
+                and not any(k in row for k in ("source_crosscheck","legacy_reconciliation",
+                                              "connection_review","capture_origin","weekday_sample")))
+        day = parse_iso_date(row["service_date"])
+        checked = parse_iso_date(row["checked_at"])
+        journeys = indexed(evidence["journeys"],"id")
+        matching = [j for j in journeys.values() if (j["base_id"],j["destination_id"]) ==
+                    (row["base_id"],row["destination_id"])]
+        require(len(matching)==1 and matching[0]["id"]==row["composition_id"])
+        journey = matching[0]
+        require(journey["service_date"]==row["service_date"]
+                and journey["review_status"]=="manual_direct_passenger_rows_rechecked"
+                and journey["independent_crosscheck"] is False
+                and journey["operation_verified"] is False)
+        stations = indexed(evidence["stations"],"station")
+        captures = indexed(evidence["captures"],"id")
+        legs = journey["legs"]
+        require(2<=len(legs)<=4 and len({l["capture_id"] for l in legs})==len(legs))
+        require(len(journey["connections"])==len(legs)-1)
+        for leg in legs:
+            capture = captures[leg["capture_id"]]
+            stops = _validate_capture(capture,day,checked)
+            require(leg["service"]==capture["service"]
+                    and leg["from"]==stops[0]["station"] and leg["to"]==stops[-1]["station"]
+                    and leg["departure"]==stops[0]["clock"] and leg["arrival"]==stops[-1]["clock"]
+                    and leg["from"]!=leg["to"])
+            for name in (leg["from"],leg["to"]):
+                station = stations[name]
+                require(station["review_status"]=="reviewed_station_binding"
+                        and [station["station_id"],station["place_id"],station["country"],
+                             station["route_slug"],station["source_url"]]==STATION_BINDINGS[name]
+                        and station["locator"].strip())
+            require(leg["from_station_id"]==stations[leg["from"]]["station_id"]
+                    and leg["to_station_id"]==stations[leg["to"]]["station_id"])
+        require(len({l["service"] for l in legs})==len(legs))
+        require(legs[0]["from"]==row["origin_station"]
+                and stations[legs[0]["from"]]["place_id"]==row["base_id"]
+                and legs[-1]["to"]==row["destination_station"]
+                and stations[legs[-1]["to"]]["place_id"]==row["destination_id"]
+                and row["source_url"]==captures[legs[0]["capture_id"]]["source_url"])
+        for left,right,connection in zip(legs,legs[1:],journey["connections"]):
+            wait = minute(right["departure"])-minute(left["arrival"])
+            require(left["to"]==right["from"]==connection["station"]
+                    and left["to_station_id"]==right["from_station_id"]==connection["station_id"]
+                    and connection["relation"]=="same_reviewed_station"
+                    and connection["rule"]=="editorial_threshold_not_official_minimum"
+                    and type(connection["wait_min"]) is int
+                    and wait==connection["wait_min"] and wait>=MINIMUM_EDITORIAL_WAIT
+                    and connection["operation_verified"] is False)
+        elapsed = minute(legs[-1]["arrival"])-minute(legs[0]["departure"])
+        sample = row["service_sample"]
+        require(type(row["duration_min"]) is int and elapsed==row["duration_min"]
+                and sample["date"]==row["service_date"]
+                and sample["departure_local"]==legs[0]["departure"]
+                and sample["arrival_local"]==legs[-1]["arrival"]
+                and type(sample["duration_min"]) is int and sample["duration_min"]==elapsed
+                and type(sample["transfers"]) is int and sample["transfers"]==len(legs)-1)
+        return journey
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("Invalid REC06 composed rail evidence") from exc

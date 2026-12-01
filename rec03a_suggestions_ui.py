@@ -321,7 +321,9 @@ def _overview_cell(cell):
     if category == "historical":
         label="Histórico · "+format_minutes(cell["display_min"])
     elif category == "reference_only":
-        label="Indicativo · "+format_minutes(cell["display_min"])
+        label=("Composição indicativa · "+format_minutes(cell["display_min"])+" · não é mínimo"
+               if cell.get("comparison_minimum_eligible") is False
+               else "Indicativo · "+format_minutes(cell["display_min"]))
     elif category == "local":
         label="Local · acesso pendente"
     else:
@@ -504,6 +506,9 @@ def _card(candidate, result, names, cities, official, options):
                            f'{candidate["indicative_count"]} indicativos · '
                            f'{len(candidate["local_destination_ids"])} locais · '
                            f'{len(candidate["missing_destination_ids"])} sem tempo ferroviário.')
+                if candidate.get("planning_only_destination_ids"):
+                    st.caption("Amostras compostas fora da comparação de mínimos: "+
+                               _label_ids(candidate["planning_only_destination_ids"],names))
                 _render_logistics_details(candidate,result,names,cities)
             else:
                 st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons

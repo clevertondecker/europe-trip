@@ -7,10 +7,11 @@ import json
 import re
 import unicodedata
 from evidence_validation import is_https_url, parse_iso_date
+from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION, validate_composed_rail
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
-    "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service"},
+    "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service", COMPOSED_KIND},
     "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal"},
     "noncomparable": {"secondary_route_summary"},
 }
@@ -190,6 +191,11 @@ def source_crosscheck_pending(row):
 
 
 @lru_cache(maxsize=1)
+def _composed_rail_evidence():
+    return json.loads(DATA.with_name("rec06_composed_rail_evidence_2026_12.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
 def _multimodal_evidence():
     return json.loads(DATA.with_name("rec11d_multimodal_evidence_2026_11.json").read_text(encoding="utf-8"))
 
@@ -326,7 +332,8 @@ def validate_research(data):
                 or not all(isinstance(row.get(k), str) and row[k].strip()
                            for k in ("origin_station", "destination_station", "notes"))):
             raise ValueError("Invalid REC06 route")
-        expected_kind = {"official_dated_rail":"published_day_minimum",
+        expected_kind = {COMPOSED_KIND: COMPOSED_DURATION,
+                         "official_dated_rail":"published_day_minimum",
                          "official_dated_rail_service":"service_duration",
                          "secondary_rail_summary":"published_route_minimum",
                          "official_bus_timetable":"service_duration",
@@ -369,6 +376,8 @@ def validate_research(data):
                     or review not in (("not_reproduced", "cache_reread") if capture == "cache"
                                       else ("current_table",))):
                 raise ValueError("Invalid REC06 dated capture provenance")
+        if row["kind"] == COMPOSED_KIND:
+            validate_composed_rail(row, _composed_rail_evidence())
         if row["kind"] == "official_dated_multimodal":
             validate_official_multimodal(row, _multimodal_evidence())
         _validate_quality_review(row)
@@ -433,7 +442,23 @@ def complete_nonrail_reference(cell):
             or village.get("accepted_for_display") is True)
 
 
+def composed_rail_detail(row):
+    """Presentation derived from the same evidence validated by REC06."""
+    if row.get("kind") != COMPOSED_KIND:
+        return None
+    evidence = _composed_rail_evidence()
+    journey = validate_composed_rail(row,evidence)
+    captures = {c["id"]:c for c in evidence["captures"]}
+    return {**deepcopy(journey), "legs": [
+        {**deepcopy(leg), "source_url":captures[leg["capture_id"]]["source_url"],
+         "access_method":captures[leg["capture_id"]]["access_method"],
+         "opened_table_date":captures[leg["capture_id"]]["opened_table_date"]}
+        for leg in journey["legs"]]}
+
+
 def rec06_duration_label(row):
+    if row.get("kind") == COMPOSED_KIND:
+        return "composição datada de horários oficiais · não é mínimo · conexão não garantida"
     connection = row.get("connection_review") or {}
     if connection.get("status") == "published_short_connection":
         return f'mínimo publicado · conexão curta ({connection["minimum_wait_min"]} min) · fim de semana não confirmado'

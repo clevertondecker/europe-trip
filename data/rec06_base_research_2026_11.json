@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "rec06_directional_base_research",
-  "checked_at": "2026-11-30",
-  "methodology": "Observações adicionais para sugestões e comparação interativa. Datas de captura e serviço não são equivalentes; nenhuma tarifa/cotação de 2027 confirmada. Não altera snapshots históricos. DATA33: fontes abertas em 29/11/2026, inclusive cópias cacheadas antigas; data de consulta não comprova atualidade da captura. Opções integrais de transporte não são mínimos ferroviários. Divergências de estação ou modalidade permanecem explicitamente não comparáveis. DATA34: priorização de candidatas do corredor do Alto Reno; referências adicionais não asseguram qualificação REC10 nem calendário futuro. DATA34 ampliação: consultas adicionais a Saverne, Haguenau, Lörrach, Baden-Baden, Karlsruhe, Kehl e Offenburg. Preservadas as versões anteriores e registradas divergências de cache; não implica novos horários de 2027. Revisão DATA34: seis divergências reconsultadas em 29/11/2026; quatro referências corrigidas e duas não comparáveis, com originais preservados em quality_review. Nenhuma referência inconclusiva é um itinerário integral. DATA35: ampliação em lacunas reais da baseline, com amostras datadas e auditoria posterior; não altera referências históricas. Correção de review DATA35: origem da captura e dia da semana explícitos para as novas tabelas oficiais; cache não constitui reprodução ao vivo. Saverne–Belfort-Ville reaberta com identificação de estação, resumo e divergência de opção documentados. FIN02: quatro novas referências mensais individuais (Mulhouse, Metz, Nancy, Strasbourg); valores cruzados com a ficha e resumos/versões da mesma plataforma, não confirmação independente. Capturas cacheadas não significam preço atual ou disponibilidade de 2027. DATA36 rodada parcial: referências secundárias históricas com conferência de modalidade, estações, aritmética e fonte complementar; divergências preservadas no manifesto, nenhuma confirmação de 2027. DATA36 revisão: cruzamento estruturado obrigatório para as três adições; mínimos ferroviários ainda sem corroboração secundária permanecem documentais. Ônibus confirmado como referência indicativa com feed comum.",
+  "checked_at": "2026-12-01",
+  "methodology": "Observações adicionais para sugestões e comparação interativa. Datas de captura e serviço não são equivalentes; nenhuma tarifa/cotação de 2027 confirmada. Não altera snapshots históricos. DATA33: fontes abertas em 29/11/2026, inclusive cópias cacheadas antigas; data de consulta não comprova atualidade da captura. Opções integrais de transporte não são mínimos ferroviários. Divergências de estação ou modalidade permanecem explicitamente não comparáveis. DATA34: priorização de candidatas do corredor do Alto Reno; referências adicionais não asseguram qualificação REC10 nem calendário futuro. DATA34 ampliação: consultas adicionais a Saverne, Haguenau, Lörrach, Baden-Baden, Karlsruhe, Kehl e Offenburg. Preservadas as versões anteriores e registradas divergências de cache; não implica novos horários de 2027. Revisão DATA34: seis divergências reconsultadas em 29/11/2026; quatro referências corrigidas e duas não comparáveis, com originais preservados em quality_review. Nenhuma referência inconclusiva é um itinerário integral. DATA35: ampliação em lacunas reais da baseline, com amostras datadas e auditoria posterior; não altera referências históricas. Correção de review DATA35: origem da captura e dia da semana explícitos para as novas tabelas oficiais; cache não constitui reprodução ao vivo. Saverne–Belfort-Ville reaberta com identificação de estação, resumo e divergência de opção documentados. FIN02: quatro novas referências mensais individuais (Mulhouse, Metz, Nancy, Strasbourg); valores cruzados com a ficha e resumos/versões da mesma plataforma, não confirmação independente. Capturas cacheadas não significam preço atual ou disponibilidade de 2027. DATA36 rodada parcial: referências secundárias históricas com conferência de modalidade, estações, aritmética e fonte complementar; divergências preservadas no manifesto, nenhuma confirmação de 2027. DATA36 revisão: cruzamento estruturado obrigatório para as três adições; mínimos ferroviários ainda sem corroboração secundária permanecem documentais. Ônibus confirmado como referência indicativa com feed comum. DATA43D piloto: composições ferroviárias datadas de trechos oficiais, com evidência factual retida, apenas planejamento indicativo; não mínimos e não aritmética comparativa de mínimos.",
   "routes": [
     {
       "base_id": "colmar",
@@ -6860,6 +6860,60 @@
       "price_range_eur": null,
       "price_scope": null,
       "notes": "Trainline, página histórica reaberta em 01/12/2026: mínimo ferroviário de rota 155 min, média 198 min, amostra de 2026-09-01 10:47–13:29 (162 min). DB publica o mesmo mínimo e exemplo ICE de 2026-09-23 19:00–21:35 (155 min, 1 troca), captura histórica 2026-09-09 15:19: https://www.bahn.de/reisen/view/verbindung/saarbruecken/offenburg.shtml. Datas diferentes; concordância de mínimos publicados, não reprodução de serviço datado, independência ou horário atual. Referência histórica indicativa de ida, sem garantia de operação, retorno, fim de semana, preço ou 2027."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 223,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "origin_station": "Luxembourg",
+      "destination_station": "Belfort-Ville",
+      "composition_id": "luxembourg_city-belfort-2026-12-02",
+      "service_sample": {
+        "date": "2026-12-02",
+        "departure_local": "07:13",
+        "arrival_local": "10:56",
+        "duration_min": 223,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json. Primeiro trecho: tabela datada indexada; abertura direta retornou data anterior. Horários extremos da opção direta, sem garantia operacional."
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 195,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/mulhouse",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "origin_station": "Thionville",
+      "destination_station": "Belfort-Ville",
+      "composition_id": "thionville-belfort-2026-12-02",
+      "service_sample": {
+        "date": "2026-12-02",
+        "departure_local": "07:41",
+        "arrival_local": "10:56",
+        "duration_min": 195,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json. Primeiro trecho: tabela datada indexada; abertura direta retornou data anterior. Horários extremos da opção direta, sem garantia operacional."
     }
   ],
   "housing": [

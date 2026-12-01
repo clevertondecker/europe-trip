@@ -94,17 +94,26 @@ def render_base_context_details(base_id: str) -> None:
 
 
 def render_rec06_route_detail(row):
-    from rec06_base_research_model import rec06_duration_label
+    from rec06_base_research_model import rec06_duration_label, composed_rail_detail
     from rail_reference_projection_model import format_minutes
     st.caption(format_minutes(row["duration_min"]) + " · " + rec06_duration_label(row)
                + " · " + row["origin_station"] + " → " + row["destination_station"])
     if row["average_min"] is not None:
         st.caption("Média publicada no resumo: " + format_minutes(row["average_min"]))
+    composition = composed_rail_detail(row)
     if row.get("service_sample"):
         sample = row["service_sample"]
-        st.caption("Serviço de exemplo: " + (sample["date"] or "data não informada") + " · "
+        st.caption(("Amostra composta: " if composition else "Serviço de exemplo: ") + (sample["date"] or "data não informada") + " · "
                    + sample["departure_local"] + "–" + sample["arrival_local"] + " · "
                    + format_minutes(sample["duration_min"]))
+    if composition:
+        for leg in composition["legs"]:
+            st.caption(f'{leg["service"]} · {leg["from"]} {leg["departure"]} → {leg["to"]} {leg["arrival"]}')
+            st.markdown("[Fonte do trecho](" + leg["source_url"] + ")")
+            if leg["access_method"]=="indexed_dated_table":
+                st.caption("Tabela datada indexada; abertura direta retornou "+leg["opened_table_date"]+".")
+        for link in composition["connections"]:
+            st.caption(f'{link["station"]}: {link["wait_min"]} min de espera nominal; conexão não garantida.')
     connection = row.get("connection_review") or {}
     if connection.get("status") == "published_short_connection":
         alternative = connection["alternative"]

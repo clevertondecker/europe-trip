@@ -193,6 +193,13 @@ def classify_evidence(cell, qualification, destination_id):
     if status == "pending":
         return result
     if row:
+        from rec06_composed_rail import COMPOSED_KIND
+        if row.get("kind") == COMPOSED_KIND:
+            if selected["minutes"] != row.get("duration_min") or selected["source_url"] != row.get("source_url"):
+                result["diagnostic_flags"].append("selected_reference_mismatch")
+                return result
+            result["diagnostic_flags"].append("composed_schedule_not_published_minimum")
+            return {**result, "level": "C"}
         if selected["minutes"] != row.get("duration_min") or selected["source_url"] != row.get("source_url"):
             result["diagnostic_flags"].append("selected_reference_mismatch")
             return result
