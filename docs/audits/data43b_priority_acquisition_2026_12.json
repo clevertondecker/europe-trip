@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "checked_at": "2026-12-01",
   "baseline_commit": "63c616f24ab16872ffde4891510154dfdbcaded4",
   "parent_data43a": "02422298f818c919f76bf7429bba1675c705f675",
@@ -67,21 +67,24 @@
           "from": "Angers Saint-Laud",
           "departure": "11:44",
           "to": "Paris - Montparnasse - Hall 1 & 2",
-          "arrival": "13:22"
+          "arrival": "13:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort"
         },
         {
           "service": "TGV Lyria 9215",
           "from": "Paris - Gare De Lyon - Hall 1 & 2",
           "departure": "14:22",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "16:38"
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort"
         },
         {
           "service": "Mobigo 895022",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "17:06",
           "to": "Belfort Ville",
-          "arrival": "17:15"
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -109,7 +112,49 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-01",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 2,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 60,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified"
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "annecy",
@@ -127,21 +172,24 @@
           "from": "Annecy",
           "departure": "05:59",
           "to": "Lyon Part Dieu",
-          "arrival": "07:52"
+          "arrival": "07:52",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort"
         },
         {
           "service": "TGV INOUI 9898",
           "from": "Lyon Part Dieu",
           "departure": "08:32",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "10:57"
+          "arrival": "10:57",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort"
         },
         {
           "service": "Mobigo 895012",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "12:06",
           "to": "Belfort Ville",
-          "arrival": "12:15"
+          "arrival": "12:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -169,7 +217,49 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 1,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Lyon Part Dieu",
+          "to": "Lyon Part Dieu",
+          "wait_min": 40,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 69,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "le_mans",
@@ -187,21 +277,24 @@
           "from": "Le Mans",
           "departure": "12:26",
           "to": "Paris - Montparnasse - Hall 1 & 2",
-          "arrival": "13:22"
+          "arrival": "13:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort"
         },
         {
           "service": "TGV Lyria 9215",
           "from": "Paris - Gare De Lyon - Hall 1 & 2",
           "departure": "14:22",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "16:38"
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort"
         },
         {
           "service": "Mobigo 895022",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "17:06",
           "to": "Belfort Ville",
-          "arrival": "17:15"
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -229,7 +322,49 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 2,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 60,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified"
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "rennes",
@@ -247,21 +382,24 @@
           "from": "Rennes",
           "departure": "11:35",
           "to": "Paris - Montparnasse - Hall 1 & 2",
-          "arrival": "13:15"
+          "arrival": "13:15",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort"
         },
         {
           "service": "TGV Lyria 9215",
           "from": "Paris - Gare De Lyon - Hall 1 & 2",
           "departure": "14:22",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "16:38"
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort"
         },
         {
           "service": "Mobigo 895022",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "17:06",
           "to": "Belfort Ville",
-          "arrival": "17:15"
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -289,7 +427,49 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/rennes/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 2,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 67,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified"
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "luxembourg_city",
@@ -307,14 +487,16 @@
           "from": "Luxembourg",
           "departure": "07:13",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "10:19"
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort"
         },
         {
           "service": "Mobigo 895010",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "11:06",
           "to": "Belfort Ville",
-          "arrival": "11:15"
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -341,7 +523,42 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-01",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 1,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "thionville",
@@ -359,14 +576,16 @@
           "from": "Thionville",
           "departure": "07:41",
           "to": "Belfort - Montbeliard Tgv",
-          "arrival": "10:19"
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort"
         },
         {
           "service": "Mobigo 895010",
           "from": "Meroux - Belfort-Montbéliard TGV",
           "departure": "11:06",
           "to": "Belfort Ville",
-          "arrival": "11:15"
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
         }
       ],
       "last_mile": {
@@ -393,7 +612,42 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-01",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 1,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
+        }
+      ],
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     }
   ],
   "recovered_historical_candidates": [
@@ -499,7 +753,8 @@
   "limitations": [
     "New candidates are evidence acquisition, not admitted pairs.",
     "SNCF pages are indexed snapshots; actual operation, current booking, complete transfer and 2027 not confirmed.",
-    "Prior DATA41A queue is historical; use current DATA40A projection for actual remaining scope."
+    "Prior DATA41A queue is historical; use current DATA40A projection for actual remaining scope.",
+    "All operator table observations lack archived source bytes; links and transcribed times are not reproducible snapshots or independent corroboration. Do not promote on this evidence alone."
   ],
   "round2_operator_candidates": [
     {
@@ -515,12 +770,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -554,13 +817,15 @@
           "from": "Offenburg",
           "to": "Offenburg",
           "wait_min": 20,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 33,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -575,7 +840,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "saarbrucken",
@@ -590,12 +857,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -629,13 +904,15 @@
           "from": "Sarreguemines",
           "to": "Sarreguemines",
           "wait_min": 27,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 19,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -650,7 +927,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "luxembourg_city",
@@ -665,12 +944,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -696,7 +983,8 @@
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 25,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -710,7 +998,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "annecy",
@@ -725,12 +1015,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -764,13 +1062,15 @@
           "from": "Lyon Part Dieu",
           "to": "Lyon Part Dieu",
           "wait_min": 40,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 29,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -785,7 +1085,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "rennes",
@@ -800,12 +1102,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -839,13 +1149,15 @@
           "from": "Paris - Montparnasse - Hall 1 & 2",
           "to": "Paris Est",
           "wait_min": 67,
-          "relation": "cross_station_not_timed"
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 15,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -861,7 +1173,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "saarbrucken",
@@ -876,12 +1190,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -915,13 +1237,15 @@
           "from": "Sarreguemines",
           "to": "Sarreguemines",
           "wait_min": 27,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 26,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -936,7 +1260,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "baden_baden",
@@ -951,7 +1277,11 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
@@ -960,7 +1290,11 @@
           "valid_until": "2026-12-12",
           "calendar": "daily",
           "visual_review": true,
-          "page": 2
+          "page": 2,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -986,7 +1320,8 @@
           "from": "Belfort - Montbeliard Tgv",
           "to": "Meroux - Belfort-Montbéliard TGV",
           "wait_min": 35,
-          "relation": "same_site_not_same_stop"
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -1002,7 +1337,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     },
     {
       "base_id": "saarbrucken",
@@ -1017,12 +1354,20 @@
         {
           "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
           "kind": "operator_dated_table",
-          "table_date": "2026-12-02"
+          "table_date": "2026-12-02",
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         },
         {
           "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
@@ -1031,7 +1376,11 @@
           "valid_until": "2026-12-12",
           "calendar": "daily",
           "visual_review": true,
-          "page": 1
+          "page": 1,
+          "checked_at": "2026-12-01",
+          "evidence_status": "reported_observation_no_archived_source_snapshot",
+          "archived_snapshot": null,
+          "snapshot_sha256": null
         }
       ],
       "legs": [
@@ -1073,19 +1422,22 @@
           "from": "Sarreguemines",
           "to": "Sarreguemines",
           "wait_min": 27,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Strasbourg",
           "to": "Strasbourg",
           "wait_min": 39,
-          "relation": "same_named_station"
+          "relation": "same_named_station",
+          "feasibility": "unverified"
         },
         {
           "from": "Belfort - Montbeliard Tgv",
           "to": "Meroux - Belfort-Montbéliard TGV",
           "wait_min": 47,
-          "relation": "same_site_not_same_stop"
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified"
         }
       ],
       "connection_waits_min": [
@@ -1103,7 +1455,9 @@
       ],
       "admission": false,
       "valid_for_2027": false,
-      "return_verified": false
+      "return_verified": false,
+      "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+      "connection_verification": "unverified"
     }
   ],
   "round2_research": {
@@ -1151,5 +1505,14 @@
     },
     "new_transitous_requests": 0,
     "promotion_count": 0
+  },
+  "review_contract": {
+    "connection_minimum_minutes": 15,
+    "meroux_minimum_minutes": 20,
+    "threshold_semantics": "review_heuristic_not_verified_connection",
+    "operator_evidence_status": "reported_observation_no_archived_source_snapshot",
+    "source_verification": "not_independently_rechecked",
+    "transfer_metric": "rail_service_changes_not_multimodal_transfers",
+    "coverage_metric": "live_DATA40A_priority_gaps_not_admissions"
   }
 }
