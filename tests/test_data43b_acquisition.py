@@ -291,3 +291,52 @@ class Data43bAcquisitionTest(unittest.TestCase):
                 self.assertIs(r[flag],False)
         self.assertEqual(summary["full_independently_confirmed"],0)
         self.assertEqual(summary["promotion_count"],0)
+
+    def test_followup_alternatives_and_eligibility_no_promotion(self):
+        followup = load("data43b_followup_eligibility_2026_12.json")
+        previous = load("data43b_documentary_recheck_2026_12.json")
+        alternatives = followup["alternative_samples"]
+        partial = followup["remaining_partial"]
+        expected = {key(r) for r in previous["remaining_candidates"]}
+        keys = [key(r) for r in alternatives+partial]
+        self.assertEqual(len(keys),len(set(keys)))
+        self.assertEqual(set(keys),expected)
+        originals = {key(r):r for r in previous["operator_candidates"]}
+        eligibility = followup["eligibility_review"]
+        self.assertEqual(len(eligibility),len(originals))
+        self.assertEqual({key(r) for r in eligibility},set(originals))
+        self.assertTrue(all(r["eligible_now"] is False and r["reasons"] for r in eligibility))
+        for r in alternatives:
+            self.assertEqual(r["service_date"],"2026-12-02")
+            self.assertEqual(r["status"],"alternative_composed_scheduled_legs_not_admitted")
+            legs = r["legs"]
+            self.assertEqual(legs[-1]["to"],"Interlaken West")
+            self.assertEqual(r["duration_min"],minute(legs[-1]["arrival"])-minute(legs[0]["departure"]))
+            self.assertEqual(r["rail_service_changes"],len(legs)-1)
+            self.assertEqual(len(r["connections"]),len(legs)-1)
+            for l in legs:
+                self.assertGreater(minute(l["arrival"]),minute(l["departure"]))
+                self.assertTrue(l["sources"])
+                for source in l["sources"]:
+                    self.assertEqual(urlsplit(source["url"]).scheme,"https")
+                    if source["kind"]=="dated_operator_table":
+                        self.assertEqual(source["service_date"],r["service_date"])
+                    else:
+                        self.assertEqual(source["kind"],"annual_timetable_2026")
+                        self.assertIs(source["visual_review"],True)
+            for a,b,c in zip(legs,legs[1:],r["connections"]):
+                self.assertEqual(a["to"],b["from"])
+                self.assertEqual(c["station"],a["to"])
+                self.assertEqual(c["wait_min"],minute(b["departure"])-minute(a["arrival"]))
+                self.assertGreaterEqual(c["wait_min"],15)
+                self.assertEqual(c["feasibility"],"unverified")
+            for flag in ("admission","independently_confirmed","return_verified","valid_for_2027"):
+                self.assertIs(r[flag],False)
+        self.assertTrue(all(r["admission"] is False for r in partial))
+        summary = followup["summary"]
+        self.assertEqual(summary["partial_pairs_reviewed"],len(keys))
+        self.assertEqual(summary["alternative_compositions"],len(alternatives))
+        self.assertEqual(summary["remaining_without_complete_composition"],len(partial))
+        self.assertEqual(summary["operator_candidates_reviewed"],len(eligibility))
+        self.assertEqual(summary["eligible_now"],0)
+        self.assertEqual(summary["promotions"],0)
