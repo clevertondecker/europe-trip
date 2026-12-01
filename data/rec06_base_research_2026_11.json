@@ -4803,6 +4803,35 @@
       "capture_review": "current_table",
       "weekday_sample": "wednesday",
       "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 136 min, média 179 min. TGV INOUI 5338 Rennes 17:30–Le Mans 18:20; TGV INOUI vers Bruxelles 9832 Le Mans 18:32–Angers Saint-Laud 19:09; OUIGO 4076 Angers Saint-Laud 19:25–Saumur 19:46. Esperas 12, 16 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "besancon",
+      "mode": "rail",
+      "kind": "official_dated_rail",
+      "duration_kind": "published_day_minimum",
+      "duration_min": 250,
+      "average_min": 305,
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
+      "origin_station": "Annecy",
+      "destination_station": "Besancon Viotte",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "service_sample": {
+        "date": "2026-12-02",
+        "departure_local": "05:59",
+        "arrival_local": "10:09",
+        "duration_min": 250,
+        "transfers": 1
+      },
+      "capture_origin": "live",
+      "capture_review": "current_table",
+      "weekday_sample": "wednesday",
+      "notes": "SNCF Connect, tabela de 02/12/2026 consultada em 01/12: mínimo 250 min, média 305 min. TER 17940 Annecy 05:59–Amberieu-En-Bugey 07:26; TER 95802 Amberieu-En-Bugey 07:59–Besancon Viotte 10:09. Espera 33 min. Ida indicativa, retorno, operação, preço e 2027 não confirmados."
     }
   ],
   "housing": [
