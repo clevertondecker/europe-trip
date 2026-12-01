@@ -25,6 +25,7 @@ COORDINATE_SOURCES = (
     ("data/exploration_bases_2027.json", "bases"),
     ("data/exploration_bases_2027.json", "destinations"),
     ("data/itinerary_options_2027.json", "places"),
+    ("docs/audits/data42_routing_points_2026_12.json", "places"),
 )
 
 
@@ -50,7 +51,9 @@ def coordinate_index(root=ROOT):
                              "source_field": field, "source_id": row["id"],
                              "precision": row.get("coordinates_precision", "catalog_point"),
                              "routing_point_verified": False,
-                             "source_url": row.get("source_url")})
+                             "source_url": row.get("source_url"),
+                             "source_note": row.get("source_note"),
+                             "checked_at": row.get("checked_at")})
     return index
 
 

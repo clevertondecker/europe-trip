@@ -177,6 +177,20 @@ class TransitousBatchTest(unittest.TestCase):
         self.assertNotEqual(req["request_id"],prepare([{"id":"a"}],[{"id":"b"}],
                             {"a":self.a,"b":self.targets[0]},self.time)["requests"][0]["request_id"])
 
+    def test_priority_geographic_preparation(self):
+        plan = prepare_catalog(self.time, batch_size=11)
+        report = summarize(plan, {})
+        self.assertEqual(report["counts"].get("missing_coordinate", 0), 0)
+        self.assertEqual(sum(report["counts"].values()), len(plan["pairs"]))
+        self.assertEqual(len(plan["requests"]), plan["base_count"])
+        self.assertTrue(all(len(r["destinations"]) <= 11 for r in plan["requests"]))
+        belfort = next(r for r in plan["pairs"] if r["base_id"] == "baden_baden"
+                       and r["destination_id"] == "belfort")
+        self.assertEqual(belfort["destination"]["source_id"], "belfort")
+        self.assertFalse(belfort["destination"]["routing_point_verified"])
+        self.assertTrue(belfort["destination"]["source_url"].startswith("https://"))
+        self.assertFalse(report["admission"])
+
     def test_duplicate_identity(self):
         with self.assertRaisesRegex(ValueError,"duplicate"):
             prepare([{"id":"luxembourg"},{"id":"luxembourg_city"}],[],{},self.time)

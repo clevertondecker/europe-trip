@@ -1,0 +1,82 @@
+{
+  "artifact": "data42-control.zip",
+  "archive_sha256": "0c1a324b5fbf815814028c9b863411a13274c055c12d96e813b38893dcfdad3b",
+  "snapshot": "db8ea35a9507c17d41795660e7f61b3f09fd2b9e",
+  "query_time": "2026-12-05T08:00:00+01:00",
+  "base_id": "baden_baden",
+  "destination_id": "obernai",
+  "origin": [
+    48.7606,
+    8.2398
+  ],
+  "destination": [
+    48.4627,
+    7.4816
+  ],
+  "capture_metadata": {
+    "request_url": "https://api.transitous.org/api/v6/plan?fromPlace=48.7606%2C8.2398&toPlace=48.4627%2C7.4816&time=2026-12-05T08%3A00%3A00%2B01%3A00&directModes=WALK&transitModes=RAIL%2CHIGHSPEED_RAIL%2CLONG_DISTANCE%2CNIGHT_RAIL%2CREGIONAL_FAST_RAIL%2CREGIONAL_RAIL%2CSUBURBAN%2CSUBWAY%2CBUS%2CCOACH%2CTRAM%2CFERRY%2CFUNICULAR%2CAERIAL_LIFT%2CCABLE_CAR&preTransitModes=WALK&postTransitModes=WALK&arriveBy=false&maxPreTransitTime=900&maxPostTransitTime=900&maxDirectTime=1800",
+    "captured_at": "2026-12-01T18:44:05.931968+00:00",
+    "http_status": 200,
+    "sha256": "dcd2898731185826c6be3275ef9d41a369d9689b1a7337d4b41d9346c89afa06"
+  },
+  "raw_bytes": 298610,
+  "raw_preserved_in_user_archive": true,
+  "raw_in_repository": false,
+  "validation": "independent offline inspection of archive: SHA256, URL, coordinates, timestamps, durations, continuity, boarding/alighting, scheduled status, sources, transfer count; not an invocation of repository compare_control",
+  "itineraries": [
+    {
+      "elapsed_minutes": 178,
+      "arrival_from_query_minutes": 189,
+      "transfers": 3,
+      "movement_minutes": 85,
+      "walking_minutes": 21,
+      "intermediate_wait_minutes": 72
+    },
+    {
+      "elapsed_minutes": 176,
+      "arrival_from_query_minutes": 187,
+      "transfers": 4,
+      "movement_minutes": 87,
+      "walking_minutes": 15,
+      "intermediate_wait_minutes": 74
+    },
+    {
+      "elapsed_minutes": 163,
+      "arrival_from_query_minutes": 219,
+      "transfers": 3,
+      "movement_minutes": 118,
+      "walking_minutes": 21,
+      "intermediate_wait_minutes": 24
+    },
+    {
+      "elapsed_minutes": 178,
+      "arrival_from_query_minutes": 309,
+      "transfers": 3,
+      "movement_minutes": 109,
+      "walking_minutes": 21,
+      "intermediate_wait_minutes": 48
+    },
+    {
+      "elapsed_minutes": 160,
+      "arrival_from_query_minutes": 339,
+      "transfers": 3,
+      "movement_minutes": 107,
+      "walking_minutes": 21,
+      "intermediate_wait_minutes": 32
+    }
+  ],
+  "comparison": {
+    "batch_aggregate_minutes": 187,
+    "batch_transfers": 3,
+    "detailed_earliest_arrival_minutes": 187,
+    "detailed_earliest_arrival_transfers": 4,
+    "detailed_best_three_transfers_arrival_minutes": 189,
+    "delta_same_transfers_minutes": 2,
+    "status": "review_difference",
+    "batch_http_metadata_missing": true,
+    "itinerary_identity_confirmed": false,
+    "duration_semantics_confirmed": false
+  },
+  "admission": false,
+  "valid_for_2027": false
+}
