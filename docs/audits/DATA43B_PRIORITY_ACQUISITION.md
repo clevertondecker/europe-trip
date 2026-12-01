@@ -1,0 +1,26 @@
+# DATA43B — aquisição de evidências prioritárias (incremento 1)
+
+## Escopo e plano
+
+Base de cobertura DATA42: 245/374 utilizáveis na cesta, 129 lacunas; 836/2006 global. Objetivo de +55 admissões pertence à etapa posterior, não a este PR. Reaproveitar os resultados do Transitous, consultar fontes oficiais e preservar evidência bruta/proveniência. Ordenar a fila pela cobertura global de cada base, começando pelas abaixo de 40%, usando measure() do DATA40A; não congelar a fila histórica como se fosse atual. A regressão imprime DATA43B_QUEUE com os pares pendentes atuais. Não há novo cliente, motor, chamada HTTP na CI, nem mutação de catálogo.
+
+## Resultado deste incremento
+
+[Manifesto](data43b_priority_acquisition_2026_12.json) contém seis novos candidatos compostos para Belfort-Ville, dois candidatos históricos recuperados (Interlaken) e referências às duas capturas reais de Baden-Baden (11 pares, 24 alternativas por captura). Não contabilizar 22 pares distintos: são duas consultas ao mesmo conjunto. Os lotes continuam sem metadados completos e são triados pelo DATA43A, mas não aceitos na matriz canônica. O controle Obernai é um resumo, não os bytes detalhados; permanece exploratório.
+
+A SNCF publica amostras até Belfort-Montbéliard TGV. A tabela oficial Mobigo em PDF (páginas 1 e 2, conferidas visualmente) comprova horários programados de Meroux a Belfort-Ville e informa que Meroux e a estação TGV ocupam o mesmo local. A composição mantém as datas e horários efetivamente observados, contabiliza espera nominal e não pressupõe que a ligação entre plataformas seja garantida. Escolhemos esperas de pelo menos 20 minutos no último trecho como triagem, não como regra oficial. Algumas rotas atravessam Paris entre estações: deslocamento urbano ainda não validado. Não somar mínimos de horários incompatíveis.
+
+| Base | Data da tabela SNCF | Chegada à estação TGV | Candidato até Belfort-Ville |
+| --- | --- | --- | --- |
+| angers | 2026-12-01 | 16:38 | 11:44–17:15 (331 min) |
+| annecy | 2026-12-02 | 10:57 | 05:59–12:15 (376 min) |
+| le_mans | 2026-12-02 | 16:38 | 12:26–17:15 (289 min) |
+| rennes | 2026-12-02 | 16:38 | 11:35–17:15 (340 min) |
+| luxembourg_city | 2026-12-01 | 10:19 | 07:13–11:15 (242 min) |
+| thionville | 2026-12-01 | 10:19 | 07:41–11:15 (214 min) |
+
+Os horários são amostras históricas ou futuras programadas na data de pesquisa; não confirmam execução, disponibilidade, menor tempo, passagem de volta ou 2027. Todos os resultados compostos precisam de revisão antes de admissão. Os dois registros Interlaken já estavam no DATA41A: não contam como nova pesquisa. Páginas inacessíveis não significam ausência de transporte. Angers→Obernai já possui referência REC06, não conta como ganho; o TER Strasbourg→Obernai observado em 02/12 é somente suporte parcial, não confirmação do controle de 05/12.
+
+## Bloqueio e próximos dados
+
+Política de uso consultada em 01/12/2026: https://transitous.org/api/. Sem coordenação documentada, nenhuma coleta automatizada nova; nenhum acesso por endpoint interno ou staging. O escopo de 129 lacunas não foi concluído. A primeira rodada usa a nova fonte **por reaproveitamento** e fontes oficiais para novas evidências. Prosseguir com as lacunas restantes, em particular bases de baixa cobertura; DATA43C deve confirmar a composição dos trechos e a correspondência de itinerários antes de qualquer admissão. Cobertura oficial não muda neste incremento.
