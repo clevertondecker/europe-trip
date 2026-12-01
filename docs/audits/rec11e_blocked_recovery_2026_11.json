@@ -1,0 +1,319 @@
+{
+  "source_head": "24fbe90fa88aeeae6c6cb8d1e334ec991b1d158f",
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "denominator": 374,
+    "documented": 252,
+    "assessed": 241
+  },
+  "target_assessed": 255,
+  "expected_totals": {
+    "documented": 252,
+    "assessed": 243
+  },
+  "scope_note": "22 bloqueios não-unknown do REC11A, excluída a admissão Offenburg do REC11D. A baseline REC11D ainda depende de CI; não afirmar medição antes da execução.",
+  "decisions": [
+    {
+      "base_id": "aachen",
+      "destination_id": "obernai",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/s/Aachen/Obernai",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "unreproduced_snapshot"
+      ],
+      "status": "promoted_new_dated_minimum",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bale",
+      "service_date": "2026-12-01",
+      "duration_min": 282,
+      "average_min": 289,
+      "legs": [
+        [
+          "TER 23411",
+          "Annecy",
+          "05:44",
+          "Geneve Cornavin",
+          "07:13"
+        ],
+        [
+          "CFF 711",
+          "Geneve Cornavin",
+          "07:35",
+          "Renens VD",
+          "08:07"
+        ],
+        [
+          "CFF 1613",
+          "Renens VD",
+          "08:11",
+          "Basel SBB",
+          "10:26"
+        ]
+      ],
+      "transfer_wait_min": [
+        22,
+        4
+      ],
+      "reason": "Nova tabela oficial datada, mínimo divulgado e opção ferroviária integral com estações e serviços explícitos. Não é reprodução do cache."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "unreproduced_snapshot"
+      ],
+      "status": "promoted_new_dated_minimum",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+      "service_date": "2026-12-01",
+      "duration_min": 385,
+      "average_min": 421,
+      "legs": [
+        [
+          "TER 17940",
+          "Annecy",
+          "05:59",
+          "Lyon Part Dieu",
+          "07:52"
+        ],
+        [
+          "TGV INOUI 12188 / 9898",
+          "Lyon Part Dieu",
+          "08:32",
+          "Strasbourg",
+          "12:24"
+        ]
+      ],
+      "transfer_wait_min": [
+        40
+      ],
+      "reason": "Nova tabela oficial datada, mínimo divulgado e opção ferroviária integral com estações e serviços explícitos. Não é reprodução do cache."
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "belfort",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.thetrainline.com/en/train-times/arlon-to-belfort-montbeliard-tgv",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "interlaken",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/Train/Arlon/Interlaken",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/s/Arras/Freiburg-im-Breisgau",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "interlaken",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.thetrainline.com/it/orari-treni/arras-a-interlaken-west",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/s/Baden-Baden/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.thetrainline.com/en/train-times/baden-baden-to-interlaken-west",
+      "reason": "Resultado indexado aponta tabela de 08/09/2026, não evidência contemporânea capaz de reconciliar mínimos conflitantes."
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/Train/Belfort/Interlaken",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.rome2rio.com/Train/Dijon/Interlaken",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.sncf-connect.com/train/horaires/dijon/obernai",
+      "reason": "Página oficial do par inacessível nesta consulta. Não reconciliar mínimo de 174 min com a amostra do DATA39B ou tabela antiga."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai",
+      "reason": "Página aberta mostra opção ferroviária via Strasbourg de 118 min, descrita também como média; opções de ônibus distintas. Captura antiga e divergente do mínimo histórico 111 min; não tratar média como mínimo."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": "https://www.thetrainline.com/train-times/kehl-to-interlaken-ost",
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg",
+      "previous_outcome": "partial",
+      "diagnostic_flags": [
+        "village_segments_without_usable_integral_option"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": null,
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "previous_outcome": "partial",
+      "diagnostic_flags": [
+        "village_segments_without_usable_integral_option"
+      ],
+      "status": "not_rechecked_this_round",
+      "source_url": null,
+      "reason": "Bloqueio anterior preservado; ainda requer pesquisa direcionada."
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "summary_not_reproduced"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.thetrainline.com/en/train-times/nancy-to-interlaken-ost",
+      "reason": "Tabela de 01/12/2026 contém opção 14:14–19:03 (289 min, duas trocas) e média de 388 min. Não identifica estações/serviços intermediários; não resolve a divergência do resumo DATA26C."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/obernai",
+      "reason": "Página oficial do par inacessível nesta consulta; alternativa secundária anterior não identifica os serviços intermediários."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "previous_outcome": "inconclusive",
+      "diagnostic_flags": [
+        "noncomparable_rec06_attached"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/st-louis-a-freiburg-breisgau-hbf",
+      "reason": "Página aberta nomeia Hbf e lista opção de 51 min em 03/11/2026, mas não identifica os serviços da opção nem demonstra o mínimo atual; captura antiga, não confirmação contemporânea."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.thetrainline.com/train-times/st-louis-to-interlaken-west",
+      "reason": "Resultado indexado repete 111 min e destino West, mas captura antiga; não é nova confirmação independente."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.rome2rio.com/s/S%C3%A9lestat/Interlaken",
+      "reason": "Resultado indexado de mês anterior mostra opção via Basel SBB até Interlaken West de 212 min; não comprova os 191 min anteriores nem serviço datado equivalente."
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "previous_outcome": "disputed",
+      "diagnostic_flags": [
+        "selected_crosscheck_pending",
+        "rec06_attached_crosscheck_pending"
+      ],
+      "status": "reviewed_pending",
+      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/fribourg-en-brisgau",
+      "reason": "Página oficial do par inacessível; não converter 168 min histórico nem alternativa de outra duração em mínimo corroborado."
+    }
+  ]
+}

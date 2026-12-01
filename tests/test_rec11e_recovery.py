@@ -1,0 +1,85 @@
+"""REC11E: bounded recovery against the actual REC10 projection."""
+import json
+import unittest
+from copy import deepcopy
+from datetime import time
+
+from rec06_base_research_model import load_rec06
+from tools.audit_rec11_evidence import read, frozen_overlay
+from test_data37_reconciliation import projection_context, totals
+from test_data39_documentary_recovery import pair_sets
+from test_rec11d_pilots import KEYS as REC11D_KEYS
+from base_recommendation_model import recommend_bases
+from recommendation_scope_model import confirm_scope
+from ux502_destination_interests_model import empty_interests, set_interest
+
+
+class Rec11eRecoveryTest(unittest.TestCase):
+    def test_actual_delta(self):
+        manifest = read("rec11e_blocked_recovery_2026_11.json")
+        ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
+        calculate, _, _, discovery, research = projection_context(ids)
+        old, live = frozen_overlay(), load_rec06()
+        old["by_pair"].update({key: live["by_pair"][key] for key in REC11D_KEYS})
+        decisions = {(r["base_id"], r["destination_id"]): r for r in manifest["decisions"]}
+        self.assertEqual(len(decisions), len(manifest["decisions"]))
+        changes = {k:r for k,r in decisions.items() if r["status"] == "promoted_new_dated_minimum"}
+        self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg")})
+        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
+                         {k:v for k,v in old["by_pair"].items() if k not in changes})
+        self.assertEqual(live["housing"], old["housing"])
+        self.assertEqual(live["urban"], old["urban"])
+        for key, decision in changes.items():
+            prior, row = old["by_pair"][key], live["by_pair"][key]
+            self.assertEqual(prior["capture_origin"], "cache")
+            self.assertEqual(prior["capture_review"], "not_reproduced")
+            self.assertEqual(row["capture_origin"], "live")
+            self.assertEqual(row["capture_review"], "current_table")
+            self.assertNotEqual(row["service_date"], prior["service_date"])
+            self.assertEqual(row["kind"], "official_dated_rail")
+            self.assertFalse(row.get("source_crosscheck"))
+            self.assertFalse(row["return_verified"] or row["valid_for_2027"])
+            self.assertEqual((row["source_url"],row["service_date"],row["duration_min"],row["average_min"]),
+                (decision["source_url"],decision["service_date"],decision["duration_min"],decision["average_min"]))
+            legs = decision["legs"]
+            sample = row["service_sample"]
+            self.assertEqual((legs[0][2],legs[-1][4]),(sample["departure_local"],sample["arrival_local"]))
+            self.assertEqual(len(legs)-1,sample["transfers"])
+            def minute(clock):
+                t = time.fromisoformat(clock)
+                return t.hour*60+t.minute
+            self.assertEqual(minute(legs[-1][4])-minute(legs[0][2]),row["duration_min"])
+            self.assertTrue(all(a[3] == b[1] for a,b in zip(legs,legs[1:])))
+            self.assertEqual([minute(b[2])-minute(a[4]) for a,b in zip(legs,legs[1:])],
+                             decision["transfer_wait_min"])
+        for mandatory in (False, True):
+            if mandatory:
+                wishes = empty_interests()
+                for d in ids:
+                    wishes = set_interest(wishes,d,"must_visit" if d=="paris" else "interested",discovery)
+                scope = confirm_scope(wishes,ids,discovery)
+                def project(overlay):
+                    result = recommend_bases(wishes,scope,discovery=discovery,research=research,
+                                             projection_options={"rec06_overlay":overlay})
+                    return {c["base_id"]:c for c in result["candidates"]}
+            else:
+                project = calculate
+            before, after = project(old), project(live)
+            self.assertEqual(totals(before), {"documented":252,"assessed":241})
+            self.assertEqual(totals(after), manifest["expected_totals"])
+            a,b = pair_sets(before,ids),pair_sets(after,ids)
+            self.assertEqual(b["assessed"]-a["assessed"],set(changes))
+            self.assertFalse(a["assessed"]-b["assessed"])
+            self.assertEqual(a["documented"],b["documented"])
+            for base, city in after.items():
+                for d, cell in city["evidence"].items():
+                    if (base,d) not in changes:
+                        self.assertEqual(cell,before[base]["evidence"][d])
+                if base != "annecy":
+                    self.assertEqual(city["qualification"],before[base]["qualification"])
+            for base,d in changes:
+                self.assertIn(d,after[base]["qualification"]["rail_ids"])
+                self.assertEqual(after[base]["evidence"][d]["display_min"],changes[base,d]["duration_min"])
+            q0,q1 = before["annecy"]["qualification"],after["annecy"]["qualification"]
+            print("REC11E_IMPACT",json.dumps({"paris_mandatory":mandatory,"before":totals(before),"after":totals(after),
+                "annecy":{k:[q0[k],q1[k]] for k in ("category","assessed","assessed_weighted","near_scope","must_pending_ids")}},sort_keys=True))

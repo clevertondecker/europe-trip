@@ -86,7 +86,11 @@ class Rec11dPilotTest(unittest.TestCase):
     def test_live_delta_and_recommendation_impact(self):
         ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
         calculate, _, _, discovery, research = projection_context(ids)
-        old, new = frozen_overlay(), load_rec06()
+        old = frozen_overlay()
+        live = load_rec06()
+        # Measure REC11D alone; later research rounds have their own live delta tests.
+        new = deepcopy(old)
+        new["by_pair"].update({key: live["by_pair"][key] for key in KEYS})
         self.assertEqual({k:v for k,v in old["by_pair"].items() if k not in KEYS},
                          {k:v for k,v in new["by_pair"].items() if k not in KEYS})
         self.assertEqual(old["housing"], new["housing"])
