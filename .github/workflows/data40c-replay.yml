@@ -1,0 +1,36 @@
+name: DATA40C evidence replay (advisory)
+on:
+  push:
+    branches: [data40c-low-coverage-bases]
+    paths:
+      - 'tools/data40c_replay_sources.py'
+      - '.github/workflows/data40c-replay.yml'
+      - 'docs/audits/data40c_low_coverage_2026_12.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [pages, sncf, flix]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt beautifulsoup4
+      - run: python -m unittest discover -s tests -p 'test_data40c_replay_sources.py'
+      - name: Reproduce original source (no automatic promotion)
+        env:
+          KIND: ${{ matrix.kind }}
+        run: python -m tools.data40c_replay_sources --kind "$KIND" --output replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data40c-replay-${{ matrix.kind }}
+          path: replay/
+          if-no-files-found: warn

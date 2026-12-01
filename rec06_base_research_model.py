@@ -259,6 +259,50 @@ def validate_official_multimodal(row, evidence):
     return journey
 
 
+def _validate_connection_review(row):
+    """Optional published connection caveats; no change to qualification."""
+    review = row.get("connection_review")
+    if review is None:
+        return
+    def require(condition):
+        if not condition:
+            raise ValueError("Invalid REC06 connection review")
+    status = review.get("status")
+    if status == "published_short_connection":
+        require(row["kind"] == "official_dated_rail" and row.get("capture_origin") == "live"
+                and not source_crosscheck_pending(row) and row.get("service_sample")
+                and row["service_sample"]["transfers"] > 0
+                and review.get("editorial_threshold_min") == 15
+                and type(review.get("minimum_wait_min")) is int
+                and 0 < review["minimum_wait_min"] < 15)
+        alternative = review["alternative"]
+        require(alternative["date"] == row["service_date"]
+                and type(alternative["minimum_wait_min"]) is int
+                and alternative["minimum_wait_min"] >= 15
+                and type(alternative["transfers"]) is int and alternative["transfers"] > 0
+                and type(alternative["duration_min"]) is int
+                and alternative["duration_min"] >= row["duration_min"])
+        start, end = (time.fromisoformat(alternative[key]) for key in ("departure_local", "arrival_local"))
+        require((end.hour*60+end.minute-start.hour*60-start.minute)%1440 == alternative["duration_min"])
+    elif status == "estimated_interstation_transfer":
+        require(row["kind"] == "secondary_complete_option" and row["mode"] == "multimodal"
+                and row["service_date"] is None and row["service_sample"] is None
+                and review.get("urban_service_timed") is False
+                and review.get("editorial_threshold_min") == 30
+                and type(review.get("minimum_nominal_slack_min")) is int
+                and review["minimum_nominal_slack_min"] >= 30)
+        if "eurostar_editorial_slack_min" in review:
+            require(review["eurostar_editorial_slack_min"] == 60
+                    and review["minimum_nominal_slack_min"] >= 60)
+    elif status == "coach_duration_only":
+        require(row["kind"] == "secondary_complete_option" and row["mode"] == "multimodal"
+                and row["service_date"] is None and row["service_sample"] is None
+                and type(review.get("local_clock_verified")) is bool
+                and (not review["local_clock_verified"] or review.get("agency_timezone") == "UTC"))
+    else:
+        require(False)
+
+
 def validate_research(data):
     if data.get("schema_version") != 1 or data.get("scope") != "rec06_directional_base_research":
         raise ValueError("Invalid REC06 research schema")
@@ -330,6 +374,7 @@ def validate_research(data):
         _validate_quality_review(row)
         _validate_source_crosscheck(row)
         _validate_legacy_reconciliation(row)
+        _validate_connection_review(row)
         pairs[key] = deepcopy(row)
     seen = set()
     for row in data["housing"]:
@@ -389,6 +434,15 @@ def complete_nonrail_reference(cell):
 
 
 def rec06_duration_label(row):
+    connection = row.get("connection_review") or {}
+    if connection.get("status") == "published_short_connection":
+        return f'mínimo publicado · conexão curta ({connection["minimum_wait_min"]} min) · fim de semana não confirmado'
+    if connection.get("status") == "estimated_interstation_transfer":
+        return "opção integral · transferência urbana estimada"
+    if connection.get("status") == "coach_duration_only":
+        return ("opção rodoviária · duração publicada, relógios convertidos do GTFS"
+                if connection.get("local_clock_verified") else
+                "opção rodoviária · duração publicada, horário local não confirmado")
     if row.get("kind") == "official_dated_rail_service":
         return "serviço datado corroborado · não é mínimo geral"
     if source_crosscheck_pending(row):

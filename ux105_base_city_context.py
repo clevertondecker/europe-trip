@@ -105,6 +105,20 @@ def render_rec06_route_detail(row):
         st.caption("Serviço de exemplo: " + (sample["date"] or "data não informada") + " · "
                    + sample["departure_local"] + "–" + sample["arrival_local"] + " · "
                    + format_minutes(sample["duration_min"]))
+    connection = row.get("connection_review") or {}
+    if connection.get("status") == "published_short_connection":
+        alternative = connection["alternative"]
+        st.warning(f'Conexão de {connection["minimum_wait_min"]} min no mínimo publicado; não é garantia de embarque.')
+        st.caption("Alternativa publicada com maior margem: "
+                   + format_minutes(alternative["duration_min"]) + " · "
+                   + alternative["departure_local"] + "–" + alternative["arrival_local"]
+                   + f' · menor intervalo {alternative["minimum_wait_min"]} min ({alternative["date"]}).')
+    elif connection.get("status") == "estimated_interstation_transfer":
+        st.caption("Transferência urbana aproximada; margem editorial, sem horário urbano ou conexão garantidos.")
+    elif connection.get("status") == "coach_duration_only":
+        st.caption("Duração rodoviária indicativa; relógios locais conferidos após conversão do GTFS UTC."
+                   if connection.get("local_clock_verified") else
+                   "Duração rodoviária indicativa; relógios locais ainda não corroborados.")
     st.caption(row["notes"] + " · Retorno e validade em 2027 não confirmados.")
     st.markdown("[Fonte complementar REC06](" + row["source_url"] + ")")
     if row.get("legacy_reconciliation"):
