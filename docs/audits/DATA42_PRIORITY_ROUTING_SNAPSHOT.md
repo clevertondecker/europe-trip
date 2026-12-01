@@ -14,7 +14,7 @@ mkdir -p captures
 python -m tools.transitous_batch summarize --plan plan.json --captures captures --output matrix.json
 ```
 
-A expectativa, a confirmar na CI, é 370 pares não locais preparados, 4 locais, 0 bloqueados por coordenadas, 34 lotes se o servidor aceitar 11 destinos; não confundir preparação com resultados. Com lote 3, 136 lotes. Parâmetros fixos, data histórica da amostra, limites de caminhada 15 min. O endpoint experimental tem limite de quantidade configurado no servidor, ainda não medido acima de 3. Referência: https://skmtc.dev/motis-project/apis/motis-api/docs/api/experimental/one-to-many-intermodal/get.
+A CI do inventário confirmou a preparação de 370 pares não locais preparados, 4 locais, 0 bloqueados por coordenadas, 34 lotes se o servidor aceitar 11 destinos; não confundir preparação com resultados. Com lote 3, são 136 lotes (4 por base). Parâmetros fixos, data histórica da amostra, limites de caminhada 15 min. O endpoint experimental tem limite de quantidade configurado no servidor, ainda não medido acima de 3. Referência: https://skmtc.dev/motis-project/apis/motis-api/docs/api/experimental/one-to-many-intermodal/get.
 
 Para piloto manual permitido, selecione a URL de Baden-Baden no plan.json (11 destinos). Capture corpo original, URL efetivamente usada, hora de captura com offset, status HTTP, SHA256. User-Agent: EuropeTripPrototype/0.1 (+https://github.com/clevertondecker/europe-trip). Exemplo manual com curl, substituir ID e URL pelos valores exatos do plano:
 
@@ -73,3 +73,19 @@ Usuário enviou `data42-validated.json`: [corpo da resposta](data42_pilot_baden_
 Arquivo ZIP enviado pelo usuário em 01/12/2026. [Resumo auditado](data42_obernai_control_summary_2026_12.json). SHA-256 dos bytes conferido com metadados; HTTP 200, URL registrada, coordenadas e cinco itinerários completos. Verificação offline independente dos horários, durações, continuidade, fontes, embarque/desembarque e transferências sem erros nesses cinco resultados. O corpo detalhado original de 298610 bytes permanece no ZIP do usuário; não está incorporado ao Git. O resumo não substitui a captura original.
 
 O lote explícito devolveu 187 min/3 transferências; a chegada mais cedo no detalhe é 187 min/4, enquanto a chegada mais cedo com 3 é 189 min. Compatibilidade temporal exploratória, divergência de transferências. A menor duração efetiva detalhada é 160 min, porém chega 339 min após a consulta. Não confundir duração de viagem com tempo desde a consulta. Como o lote anterior ainda carece de metadados, não executar compare_control com contexto inventado. Nenhuma admissão REC06/10/11. Antes da rodada automatizada, coordenar uso com Transitous e revisar licença (https://transitous.org/api/).
+## Consolidação pós-review
+
+O protótipo independente entregue fora do repositório era um segundo coletor, com IDs baseados na URL e manifestos diferentes. Não o utilizar para novas rodadas. O empacotador `tools.transitous_bundle` gera um Python zipapp com **os mesmos módulos canônicos** de DATA41B/DATA42 e um plano congelado gerado por prepare_catalog, incluindo coordenadas, origem documental, hashes de requisição e todos os 374 pares. Não há tabela de coordenadas duplicada, nem segundo validador. O Mac precisa apenas de Python 3.10+; não precisa de Git ou instalação de dependências. O plano congelado não permite mudar a data: gerar um novo bundle para outra janela, evitando misturar snapshots.
+
+```bash
+# No repositório, gerar o artefato (offline):
+python -m tools.transitous_bundle --query-time 2026-12-05T08:00:00+01:00 --output data42.pyz
+# No Mac, conferir o plano sem rede:
+python3 data42.pyz --dry-run --output data42-pilot
+# Uma consulta manual permitida:
+python3 data42.pyz --output data42-pilot
+```
+
+Não executar novamente o piloto só para testar o bundle; CI testa a paridade offline a partir de diretório sem repositório. Multi-base continua condicionado à coordenação real, licença e limite explícito. Arquivo ZIP inclui apenas arquivos reconhecidos do plano, não conteúdo arbitrário do diretório. A retomada valida capturas existentes antes de HTTP; falha persistida requer --retry-failed explícito, sem apagar o histórico (corpo de erro mais recente, metadados de todos os erros). Não compartilhar arquivo de saída que contenha informações pessoais. Os artefatos históricos são mantidos com a distinção de formato. O controle detalhado continua sendo auditado por tools.transitous_pilot, não por outro validador.
+
+Reverificação offline dos uploads: os três SHA-256 registrados coincidem byte a byte com os arquivos do usuário; nenhum metadado retrospectivo criado para os dois lotes. Não há cobertura oficial nova, semântica de tempo/transferência ainda não confirmada. O ZIP de controle original não está versionado.
