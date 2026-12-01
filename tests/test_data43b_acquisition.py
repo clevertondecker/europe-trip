@@ -83,6 +83,44 @@ class Data43bAcquisitionTest(unittest.TestCase):
             self.assertEqual(found[0]["duration_seconds"],r["duration_seconds"])
             self.assertFalse(r["admission"])
 
+    def test_round2_same_date_complete_station_compositions(self):
+        rows = self.manifest["round2_operator_candidates"]
+        previous = {(r["base_id"],r["destination_id"]) for r in self.manifest["new_operator_candidates"]}
+        keys = {(r["base_id"],r["destination_id"]) for r in rows}
+        self.assertEqual(len(keys),len(rows))
+        self.assertFalse(keys & previous)
+        self.assertEqual(len(rows),self.manifest["round2_research"]["new_candidate_pairs"])
+        for r in rows:
+            with self.subTest(pair=(r["base_id"],r["destination_id"])):
+                self.assertEqual(r["service_date"],"2026-12-02")
+                legs = r["legs"]
+                self.assertEqual(legs[-1]["to"],{"belfort":"Belfort Ville","colmar":"Colmar","obernai":"Obernai"}[r["destination_id"]])
+                contexts = {c["url"]:c for c in r["source_contexts"]}
+                self.assertEqual(set(contexts),{l["source_url"] for l in legs})
+                for c in contexts.values():
+                    if c["kind"] == "operator_dated_table":
+                        self.assertEqual(c["table_date"],r["service_date"])
+                    else:
+                        self.assertEqual(c["calendar"],"daily")
+                        self.assertTrue(c["visual_review"])
+                        self.assertLessEqual(c["valid_from"],r["service_date"])
+                        self.assertLessEqual(r["service_date"],c["valid_until"])
+                self.assertTrue(all(minute(l["arrival"])>minute(l["departure"]) for l in legs))
+                waits = [minute(b["departure"])-minute(a["arrival"]) for a,b in zip(legs,legs[1:])]
+                self.assertEqual(waits,r["connection_waits_min"])
+                self.assertTrue(all(w >= 15 for w in waits))
+                self.assertEqual(r["duration_min"],minute(legs[-1]["arrival"])-minute(legs[0]["departure"]))
+                self.assertEqual(r["transfers"],len(legs)-1)
+                self.assertEqual(len(r["connections"]),len(waits))
+                for a,b,w,c in zip(legs,legs[1:],waits,r["connections"]):
+                    self.assertEqual((c["from"],c["to"],c["wait_min"]),(a["to"],b["from"],w))
+                    if a["to"]==b["from"]:
+                        self.assertEqual(c["relation"],"same_named_station")
+                    else:
+                        self.assertIn(c["relation"],{"cross_station_not_timed","same_site_not_same_stop"})
+                self.assertFalse(r["admission"] or r["valid_for_2027"] or r["return_verified"])
+        self.assertEqual(self.manifest["round2_research"]["new_transitous_requests"],0)
+
     def test_current_priority_queue_and_candidate_scope(self):
         report = measure()
         priority = {d["id"] for d in report["destinations"] if d["priority"]}
@@ -91,7 +129,7 @@ class Data43bAcquisitionTest(unittest.TestCase):
         queue = sorted((k for k,r in pairs.items() if not r["usable"]),
                        key=lambda k:(bases[k[0]]["usable"]/bases[k[0]]["total"],k))
         candidate_keys = {(r["base_id"],r["destination_id"]) for r in
-                          self.manifest["new_operator_candidates"]+self.manifest["recovered_historical_candidates"]}
+                          self.manifest["new_operator_candidates"]+self.manifest["round2_operator_candidates"]+self.manifest["recovered_historical_candidates"]}
         self.assertTrue(candidate_keys <= set(pairs))
         self.assertEqual(len(queue),report["priority_destinations"]["total"]-report["priority_destinations"]["usable"])
         print("DATA43B_QUEUE",json.dumps({"pending":len(queue),"queue":queue,

@@ -500,5 +500,656 @@
     "New candidates are evidence acquisition, not admitted pairs.",
     "SNCF pages are indexed snapshots; actual operation, current booking, complete transfer and 2027 not confirmed.",
     "Prior DATA41A queue is historical; use current DATA40A projection for actual remaining scope."
-  ]
+  ],
+  "round2_operator_candidates": [
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "DB 17007",
+          "from": "Baden-Baden",
+          "departure": "07:55",
+          "to": "Offenburg",
+          "arrival": "08:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg"
+        },
+        {
+          "service": "TER 87414",
+          "from": "Offenburg",
+          "departure": "08:43",
+          "to": "Strasbourg",
+          "arrival": "09:11",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg"
+        },
+        {
+          "service": "TER 31706",
+          "from": "Strasbourg",
+          "departure": "09:44",
+          "to": "Obernai",
+          "arrival": "10:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Offenburg",
+          "to": "Offenburg",
+          "wait_min": 20,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 33,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        20,
+        33
+      ],
+      "duration_min": 147,
+      "transfers": 2,
+      "limitations": [
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TER 31610",
+          "from": "Strasbourg",
+          "departure": "08:44",
+          "to": "Obernai",
+          "arrival": "09:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 19,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        27,
+        19
+      ],
+      "duration_min": 193,
+      "transfers": 2,
+      "limitations": [
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Luxembourg",
+          "departure": "07:13",
+          "to": "Strasbourg",
+          "arrival": "08:57",
+          "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg"
+        },
+        {
+          "service": "TER 31612",
+          "from": "Strasbourg",
+          "departure": "09:22",
+          "to": "Obernai",
+          "arrival": "09:53",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 25,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        25
+      ],
+      "duration_min": 160,
+      "transfers": 1,
+      "limitations": [
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "TER 17940",
+          "from": "Annecy",
+          "departure": "05:59",
+          "to": "Lyon Part Dieu",
+          "arrival": "07:52",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg"
+        },
+        {
+          "service": "TGV INOUI 9898",
+          "from": "Lyon Part Dieu",
+          "departure": "08:32",
+          "to": "Strasbourg",
+          "arrival": "12:24",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg"
+        },
+        {
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Lyon Part Dieu",
+          "to": "Lyon Part Dieu",
+          "wait_min": 40,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 29,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        40,
+        29
+      ],
+      "duration_min": 444,
+      "transfers": 2,
+      "limitations": [
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "TGV INOUI 8052",
+          "from": "Rennes",
+          "departure": "07:48",
+          "to": "Paris - Montparnasse - Hall 1 & 2",
+          "arrival": "09:46",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg"
+        },
+        {
+          "service": "DB SNCF 9573",
+          "from": "Paris Est",
+          "departure": "10:53",
+          "to": "Strasbourg",
+          "arrival": "12:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg"
+        },
+        {
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris Est",
+          "wait_min": 67,
+          "relation": "cross_station_not_timed"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 15,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        67,
+        15
+      ],
+      "duration_min": 335,
+      "transfers": 2,
+      "limitations": [
+        "Paris cross-station transfer (67 min nominal); travel between stations not timed or confirmed",
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        }
+      ],
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TER 96213",
+          "from": "Strasbourg",
+          "departure": "08:51",
+          "to": "Colmar",
+          "arrival": "09:21",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 26,
+          "relation": "same_named_station"
+        }
+      ],
+      "connection_waits_min": [
+        27,
+        26
+      ],
+      "duration_min": 191,
+      "transfers": 2,
+      "limitations": [
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 2
+        }
+      ],
+      "legs": [
+        {
+          "service": "DB SNCF 9580",
+          "from": "Baden-Baden",
+          "departure": "15:35",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "17:31",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille"
+        },
+        {
+          "service": "Mobigo 895024",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "18:06",
+          "to": "Belfort Ville",
+          "arrival": "18:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 35,
+          "relation": "same_site_not_same_stop"
+        }
+      ],
+      "connection_waits_min": [
+        35
+      ],
+      "duration_min": 160,
+      "transfers": 1,
+      "limitations": [
+        "Service 9580 observed in full published Baden-Baden–Marseille table; truncated at explicit intermediate station.",
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable.",
+        "Meroux and TGV station co-located per Mobigo; actual platform transfer not measured."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "status": "candidate_composite_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+      "capture_origin": "indexed_dated_table_future_day",
+      "source_contexts": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "kind": "operator_dated_table",
+          "table_date": "2026-12-02"
+        },
+        {
+          "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "kind": "official_published_timetable",
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "calendar": "daily",
+          "visual_review": true,
+          "page": 1
+        }
+      ],
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg"
+        },
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Strasbourg",
+          "departure": "09:04",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille"
+        },
+        {
+          "service": "Mobigo 895010",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "11:06",
+          "to": "Belfort Ville",
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf"
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_named_station"
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop"
+        }
+      ],
+      "connection_waits_min": [
+        27,
+        39,
+        47
+      ],
+      "duration_min": 305,
+      "transfers": 3,
+      "limitations": [
+        "Service 9877 from Strasbourg observed in Baden-Baden–Marseille dated table; not a published Saarbrücken–Belfort through journey.",
+        "Published constituent services, not independently confirmed complete journey; transfer feasibility not proven.",
+        "Not a published minimum, actual operation, return, fare or 2027 timetable.",
+        "Meroux and TGV station co-located per Mobigo; actual platform transfer not measured."
+      ],
+      "admission": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "round2_research": {
+    "checked_at": "2026-12-01",
+    "service_date": "2026-12-02",
+    "source_relation": "operator_pages_and_published_timetable_not_independent_crosscheck",
+    "new_candidate_pairs": 8,
+    "exclusions": [
+      {
+        "pair": [
+          "le_mans",
+          "obernai"
+        ],
+        "reason": "Le Mans–Strasbourg tables exposed older dates; no same-date departure verified."
+      },
+      {
+        "pair": [
+          "thionville",
+          "obernai"
+        ],
+        "reason": "Dedicated Thionville–Strasbourg table dated 2026-11-25; do not infer departure from intermediate arrival."
+      },
+      {
+        "pair": [
+          "esch",
+          "colmar"
+        ],
+        "reason": "CFL timetable listing located, detailed departure table not accessible; no full candidate."
+      },
+      {
+        "pair": [
+          "baden_baden",
+          "belfort"
+        ],
+        "reason": "Older Strasbourg–Belfort and Mulhouse–Belfort tables not used for December composition; alternative Mobigo timetable valid on selected date."
+      }
+    ],
+    "baseline_ci": {
+      "head": "02422298f818c919f76bf7429bba1675c705f675",
+      "run_id": 46731568838,
+      "priority_usable": 245,
+      "priority_total": 374,
+      "global_usable": 836,
+      "global_total": 2006
+    },
+    "new_transitous_requests": 0,
+    "promotion_count": 0
+  }
 }

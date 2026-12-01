@@ -24,3 +24,20 @@ Os horários são amostras históricas ou futuras programadas na data de pesquis
 ## Bloqueio e próximos dados
 
 Política de uso consultada em 01/12/2026: https://transitous.org/api/. Sem coordenação documentada, nenhuma coleta automatizada nova; nenhum acesso por endpoint interno ou staging. O escopo de 129 lacunas não foi concluído. A primeira rodada usa a nova fonte **por reaproveitamento** e fontes oficiais para novas evidências. Prosseguir com as lacunas restantes, em particular bases de baixa cobertura; DATA43C deve confirmar a composição dos trechos e a correspondência de itinerários antes de qualquer admissão. Cobertura oficial não muda neste incremento.
+
+## Incremento 2 — 01/12/2026
+
+Oito novos candidatos compostos para 02/12/2026. Todos os trechos SNCF foram observados em tabelas explicitamente datadas de 02/12; o trecho Mobigo é uma tabela oficial válida nessa data (páginas 1 e 2 conferidas visualmente). A composição não é uma viagem publicada de ponta a ponta e não prova operação. A espera nominal mínima escolhida neste incremento foi 15 minutos, não regra oficial de conexão. A única transferência urbana entre estações de Paris (Rennes–Obernai) permanece não verificada. Os trechos do mesmo dia não foram misturados com tabelas de novembro.
+
+| Base | Destino | Saída | Chegada | Minutos | Trocas |
+|---|---|---|---|---:|---:|
+| baden_baden | obernai | 07:55 | 10:22 | 147 | 2 |
+| saarbrucken | obernai | 06:10 | 09:23 | 193 | 2 |
+| luxembourg_city | obernai | 07:13 | 09:53 | 160 | 1 |
+| annecy | obernai | 05:59 | 13:23 | 444 | 2 |
+| rennes | obernai | 07:48 | 13:23 | 335 | 2 |
+| saarbrucken | colmar | 06:10 | 09:21 | 191 | 2 |
+| baden_baden | belfort | 15:35 | 18:15 | 160 | 1 |
+| saarbrucken | belfort | 06:10 | 11:15 | 305 | 3 |
+
+Total: 14 novos candidatos compostos distintos em dois incrementos; dois históricos recuperados e 11 pares históricos Transitous (não somar a este total, há sobreposição). A CI DATA43A 46731568838 confirma 245/374 utilizáveis e 836/2006 global; os candidatos ainda não foram medidos como lacunas individualmente pela CI do #319. Não presumir +14 de cobertura. Testes novos conferem datas, sequência, fontes por trecho, esperas e endpoints. Nenhuma consulta nova Transitous nem alteração de produção. A CI do #319 continua dependente do retarget após o merge do #318.
