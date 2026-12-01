@@ -40,6 +40,8 @@ def audit(plan, captures, metadata, controls=(), catalog_rows=(), *, load_errors
         row = pairs[key]
         try:
             require(context is not None, "missing detail metadata")
+            if isinstance(context, dict) and "control_load_error" in context:
+                raise ValueError("detail read error: " + str(context["control_load_error"]))
             detail = inspect_capture(raw, base_id=key[0], destination_id=dest,
                                      origin=req["origin"], destination=targets[0],
                                      query_time=req["query_time"], scope=req["scope"],
@@ -68,16 +70,17 @@ def audit(plan, captures, metadata, controls=(), catalog_rows=(), *, load_errors
                 elif status == "within_5min_exploratory" and comparison["alternatives_without_correspondence"]:
                     status = "review_partial_alternatives"
             row["quality"]["control_status"] = status
-            if status in {"detail_transit_batch_empty", "batch_transit_detail_empty"} or (
-                    status != "within_5min_exploratory" and row["quality"]["status"] == "plausible_unconfirmed"):
-                row["quality"]["status"] = "review_required"
+            if status != "within_5min_exploratory":
                 row["quality"]["flags"].append("control_" + status)
+                if status in {"detail_transit_batch_empty", "batch_transit_detail_empty"} or (
+                        row["quality"]["status"] == "plausible_unconfirmed"):
+                    row["quality"]["status"] = "review_required"
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             row["control"] = {"error": str(exc)}
             row["quality"]["control_status"] = "inconclusive_control"
+            row["quality"]["flags"].append("control_inconclusive_control")
             if row["quality"]["status"] == "plausible_unconfirmed":
                 row["quality"]["status"] = "review_required"
-                row["quality"]["flags"].append("control_inconclusive_control")
     report["quality"] = quality_summary(report["pairs"])
     report["quality"]["catalog_context_count"] = sum(r["catalog_context"] is not None for r in report["pairs"])
     return report
@@ -103,8 +106,13 @@ def main():
     if args.controls:
         for item in read(args.controls):
             root = args.controls.parent
-            controls.append((item["request_id"], item["destination_id"],
-                             (root / item["capture"]).read_bytes(), read(root / item["metadata"]),
+            try:
+                raw = (root / item["capture"]).read_bytes()
+                context = read(root / item["metadata"])
+            except (OSError, ValueError) as exc:
+                # Preserve the affected pair and continue other controls.
+                raw, context = b"", {"control_load_error": str(exc)}
+            controls.append((item["request_id"], item["destination_id"], raw, context,
                              item["window_minutes"]))
     from tools.audit_data40a_catalog import measure
     result = audit(plan, captures, metadata, controls, measure()["pairs"], load_errors=errors)

@@ -23,3 +23,14 @@ O CLI exige plano canônico da versão do catálogo correspondente; para snapsho
 Todos os pares recebem estado; todas as alternativas estruturalmente válidas recebem diagnósticos; contagens fecham no denominador. Zero admissões, zero alegações de confirmação independente e validade 2027. Testes cobrem corrupção, controles, anomalias, dados históricos e portabilidade via suíte existente. CI deve confirmar a implementação.
 
 A revisão do incremento reutiliza o mesmo parser de chaves JSON únicas nos dois endpoints. Controle inconclusivo ou divergente impede estado de plausibilidade sem ressalvas (review_required, sem alterar estado original de coleta). Os testes históricos também aplicam a triagem a todas as 24 alternativas de cada lote, com associação declarada e sem promover os resultados; Vianden é sinalizado pelo número de trocas. Não há metadados retrospectivos.
+
+## Correções do review crítico
+
+- Leitura isolada dos arquivos por requisição, com diagnóstico de corpo/metadado inválido ou órfão; outros lotes seguem auditados. Mesmo carregador usado pelos dois CLIs e pelo coletor. Retomada permanece bloqueada antes de HTTP se houver captura inválida.
+- Lote sem transporte + itinerário detalhado elegível é divergência explícita; lote com transporte + detalhe sem itinerários é divergência exploratória. Distinguir ausência de captura, detalhe fora da janela e falha de leitura.
+- Transferências reconciliadas com pernas de transporte, identificadores de serviço e marcação de continuidade. Segmentos adjacentes do mesmo trip sem confirmação explícita têm intervalo ambíguo; caminhada positiva contradiz continuidade declarada. Não há prova independente da identidade do veículo.
+- Cada alternativa agregada recebe correspondências exploratórias (diferença <=300 s e mesmas trocas), ou motivo de ausência de correspondência. Não exige bijeção entre endpoints; ausência na janela não prova invalidade. A comparação da melhor alternativa anterior é preservada, e a cobertura parcial do conjunto exige revisão.
+- Contadores distinguem pares planejados, classificados, com captura/erro de leitura, estruturalmente válidos, triados e controles tentados/comparados/com correspondência. audited_pairs passa a contar somente retornos triados. 374 planejados sem respostas = zero triados. Nenhuma confirmação independente.
+- Relatório de controle guarda metadados, parâmetros, janela, hash e itinerários compactos com operadores/serviços/fontes. Corpo original permanece na captura local. Controles de arquivos ilegíveis ficam inconclusivos.
+
+Conferência externa ao CI dos bytes do ZIP real de Obernai (SHA-256 0c1a324b5fbf815814028c9b863411a13274c055c12d96e813b38893dcfdad3b): cinco itinerários, transferências declaradas 3/4/3/3/3 correspondem a 4/5/4/4/4 pernas de transporte, todas com serviços distintos e interline=false. Não é confirmação de operação real nem comparação estrita com os lotes anteriores sem metadados. O ZIP não é versionado.

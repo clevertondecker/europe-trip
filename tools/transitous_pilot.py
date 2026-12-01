@@ -113,7 +113,8 @@ def inspect_itinerary(row, origin, destination, requested, window):
             if previous_transit is not None:
                 same_trip = (leg["agencyName"], leg["tripId"]) == (
                     previous_transit["agencyName"], previous_transit["tripId"])
-                if interline is True and not walked_between:
+                if interline is True:
+                    require(not walked_between, "interline continuity contradicts walking between services")
                     pass  # explicitly declared through-service (not independently confirmed)
                 elif same_trip and not walked_between:
                     max_transfers += 1  # possible segment split or reboarding
@@ -128,7 +129,7 @@ def inspect_itinerary(row, origin, destination, requested, window):
             movement += seconds
         else:
             walk += seconds
-            if previous_transit is not None:
+            if previous_transit is not None and seconds > 0:
                 walked_between = True
         compact.append({"mode": mode, "from": compact_place(leg["from"]),
                         "to": compact_place(leg["to"]), "startTime": leg["startTime"],

@@ -102,3 +102,13 @@ class TransitousCollectTest(unittest.TestCase):
         self.assertEqual(len(plan["pairs"]),374)
         self.assertEqual(len(plan["requests"]),34)
         self.assertFalse(self.folder.exists())
+
+
+    def test_corrupt_metadata_blocks_resume_before_http(self):
+        fetch = Mock(return_value=(200,RAW))
+        run(self.plan,self.folder,base="a",request_fn=fetch)
+        key = self.plan["requests"][0]["request_id"]
+        (self.folder/"captures"/(key+".meta.json")).write_text("{bad")
+        with self.assertRaisesRegex(ValueError,"invalid existing capture"):
+            run(self.plan,self.folder,base="b",request_fn=fetch)
+        fetch.assert_called_once()
