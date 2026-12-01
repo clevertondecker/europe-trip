@@ -320,6 +320,11 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 },
             }
         extra = rec06.get(key) or rec06.get(source_key)
+        from rec06_composed_rail import COMPOSED_KIND
+        composed = bool(extra and extra.get("kind") == COMPOSED_KIND)
+        # Retained station bindings are directional and pair-specific; no alias borrowing.
+        if composed and (extra["base_id"], extra["destination_id"]) != key:
+            extra, composed = None, False
         # Explicit reviewed service may replace the *live* display of a
         # disputed historical reference, never its stored observation.
         reconciliation = (extra or {}).get("legacy_reconciliation") or {}
@@ -352,7 +357,7 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                            else "published_reference"),
                 "display_basis": "rec06_rail_reference",
                 "display_min": extra["duration_min"],
-                "fastest_min": None if exact_service else extra["duration_min"],
+                "fastest_min": None if exact_service or composed else extra["duration_min"],
                 "average_min": extra["average_min"],
                 "legacy_min": historical_reference["display_min"] if reconciled else None,
                 "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
@@ -369,6 +374,10 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 "weekend_return_known": False, "valid_for_2027": False,
                 "evidence_notes": extra["notes"],
             }
+            if composed:
+                evidence.update(fastest_provenance="composed_schedule_not_minimum",
+                                station_comparability="reviewed_named_station_chain",
+                                comparison_minimum_eligible=False)
             if exact_service:
                 evidence["fastest_provenance"] = "dated_service_not_global_minimum"
             if reconciled:

@@ -9,7 +9,8 @@ CATEGORIES = TIMED | {"local", "no_time"}
 
 def comparison_time_eligible(cell):
     """Presence is documentary; explicit DATA36 crosscheck gaps cannot enter arithmetic."""
-    return cell.get("category") in TIMED and cell.get("status") != "crosscheck_pending"
+    return (cell.get("category") in TIMED and cell.get("status") != "crosscheck_pending"
+            and cell.get("comparison_minimum_eligible") is not False)
 
 
 def weighted_coverage(selected, weights=DEFAULT_WEIGHTS):
