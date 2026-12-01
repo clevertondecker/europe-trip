@@ -5438,6 +5438,35 @@
         "checked_at": "2026-12-01"
       },
       "notes": "SNCF GTFS, execução 46645210466, job 142634519983, e tabela SNCF Connect de 2026-12-02: serviço direto 5280, 12:00–15:51, 231 min. Mesma programação do operador; não é mínimo geral nem confirmação independente, de operação, retorno ou 2027."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "annecy",
+      "mode": "rail",
+      "kind": "official_dated_rail",
+      "duration_kind": "published_day_minimum",
+      "duration_min": 341,
+      "average_min": 384,
+      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/annecy",
+      "origin_station": "Le Mans",
+      "destination_station": "Annecy",
+      "service_date": "2026-12-01",
+      "checked_at": "2026-12-01",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "service_sample": {
+        "date": "2026-12-01",
+        "departure_local": "08:26",
+        "arrival_local": "14:07",
+        "duration_min": 341,
+        "transfers": 1
+      },
+      "capture_origin": "live",
+      "capture_review": "current_table",
+      "weekday_sample": "tuesday",
+      "notes": "SNCF Connect, tabela de 01/12/2026 consultada no mesmo dia: mínimo 341 min, média 384 min; TGV INOUI 5332 Le Mans 08:26–Lyon Part Dieu 11:30; TER 17978 Lyon Part Dieu 12:08–Annecy 14:07. Espera 38 min. Outra opção de mesma duração envolve mudança de estação em Paris, não utilizada. Sem confirmação de operação, retorno, preço ou 2027."
     }
   ],
   "housing": [
