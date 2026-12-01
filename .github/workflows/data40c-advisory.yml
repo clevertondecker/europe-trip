@@ -1,0 +1,36 @@
+name: DATA40C official rail research (advisory)
+on:
+  push:
+    branches: [data40c-low-coverage-bases]
+    paths:
+      - 'tools/data40c_low_coverage_scan.py'
+      - '.github/workflows/data40c-advisory.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+        day: ['2026-12-02', '2026-12-05']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Offline collector checks
+        run: python -m unittest discover -s tests -p 'test_data37_gtfs_candidates.py'
+      - name: Collect dated official rail candidates (no admissions)
+        env:
+          FEED: ${{ matrix.feed }}
+          DAY: ${{ matrix.day }}
+        run: python -m tools.data40c_low_coverage_scan --feed "$FEED" --day "$DAY" --output candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data40c-${{ matrix.feed }}-${{ matrix.day }}
+          path: candidates.json
+          if-no-files-found: error
