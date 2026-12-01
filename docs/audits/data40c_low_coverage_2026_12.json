@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 819,
-    "assessed": 788
+    "documented": 820,
+    "assessed": 789
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -1512,6 +1512,56 @@
         ]
       ],
       "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "saumur",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 372,
+        "average_min": 465,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/saumur",
+        "origin_station": "Annecy",
+        "destination_station": "Saumur",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "15:53",
+          "arrival_local": "22:05",
+          "duration_min": 372,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "SNCF Connect, tabela de 02/12/2026 recuperada em 01/12/2026: mínimo publicado 372 min, média 465 min; TER 17958 Annecy 15:53–Lyon Part Dieu 17:52, conexão 38 min, TGV INOUI 5358 Lyon Part Dieu 18:30–Saumur 22:05. Referência de ida; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 17958",
+          "Annecy",
+          "15:53",
+          "Lyon Part Dieu",
+          "17:52"
+        ],
+        [
+          "TGV INOUI 5358",
+          "Lyon Part Dieu",
+          "18:30",
+          "Saumur",
+          "22:05"
+        ]
+      ],
+      "transfer_wait_min": [
+        38
+      ]
     }
   ],
   "pending": [
@@ -1657,7 +1707,7 @@
       }
     ],
     "distinct_candidate_pairs": 92,
-    "remaining_candidate_pairs": 78,
+    "remaining_candidate_pairs": 77,
     "notes": "Candidates are scheduled rail journey samples, not published day minima, not confirmed operations or 2027. No automatic promotion. Per-pair raw journey traces retained in workflow artifacts and logs.",
     "pending_pairs": [
       {
@@ -2622,28 +2672,6 @@
             "feed": "swiss",
             "date": "2026-12-05",
             "duration_min": 409,
-            "legs": 3
-          }
-        ]
-      },
-      {
-        "pair": [
-          "annecy",
-          "saumur"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 576,
-            "legs": 3
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 576,
             "legs": 3
           }
         ]
