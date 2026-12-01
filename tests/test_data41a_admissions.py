@@ -19,10 +19,29 @@ class Data41aAdmissionsTest(unittest.TestCase):
         for key,a in additions.items():
             row=a["row"]
             self.assertEqual(live["by_pair"][key],row)
-            self.assertEqual(a["replay"]["status"],"reproduced")
-            self.assertEqual(a["replay"]["table_date"],row["service_date"])
-            self.assertEqual(a["candidate"]["duration_seconds"],row["duration_min"]*60)
-            self.assertEqual(row["source_crosscheck"]["agreement_kind"],"exact_dated_service")
+            if row["kind"] == "official_dated_rail_service":
+                self.assertEqual(a["replay"]["status"],"reproduced")
+                self.assertEqual(a["replay"]["table_date"],row["service_date"])
+                self.assertEqual(a["candidate"]["duration_seconds"],row["duration_min"]*60)
+                self.assertEqual(row["source_crosscheck"]["agreement_kind"],"exact_dated_service")
+            else:
+                self.assertEqual(row["kind"],"secondary_rail_summary")
+                self.assertEqual(a["review_type"],"historical_published_route_minima")
+                self.assertEqual(row["duration_kind"],"published_route_minimum")
+                self.assertIsNone(row["service_date"])
+                secondary, official = a["secondary_observation"], a["official_support"]
+                self.assertEqual(secondary["sample"],row["service_sample"])
+                self.assertEqual(secondary["source_url"],row["source_url"])
+                self.assertNotEqual(secondary["source_url"],official["source_url"])
+                self.assertEqual(secondary["published_route_minimum"],row["duration_min"])
+                self.assertEqual(official["published_route_minimum"],row["duration_min"])
+                self.assertEqual(official["duration_min"],row["duration_min"])
+                self.assertEqual(secondary["average_min"],row["average_min"])
+                self.assertEqual(secondary["capture"],"historical_page")
+                self.assertEqual(official["capture"],"historical_page")
+                self.assertNotEqual(secondary["table_date"],official["service_date"])
+                self.assertNotIn("source_crosscheck",row)
+                self.assertIn("histórica",row["notes"])
             self.assertFalse(row["return_verified"] or row["valid_for_2027"])
         ids=[d["id"] for d in build_exploration_discovery()["destinations"]]
         calculate,*_=projection_context(ids)

@@ -8559,6 +8559,118 @@
         ],
         "status": "reproduced"
       }
+    },
+    {
+      "row": {
+        "base_id": "saarbrucken",
+        "destination_id": "baden_baden",
+        "mode": "rail",
+        "duration_min": 138,
+        "average_min": 206,
+        "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-baden-baden",
+        "origin_station": "Saarbrücken Hbf",
+        "destination_station": "Baden-Baden",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-29",
+          "departure_local": "14:00",
+          "arrival_local": "16:18",
+          "duration_min": 138,
+          "transfers": 1
+        },
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "notes": "Trainline, página histórica reaberta em 01/12/2026: mínimo ferroviário de rota 138 min, média 206 min, amostra de 2026-09-29 14:00–16:18 (138 min). DB publica o mesmo mínimo e exemplo ICE de 2026-11-01 19:00–21:18 (138 min, 1 troca), captura histórica 2026-10-18 01:35: https://www.bahn.de/reisen/view/verbindung/saarbruecken/baden-baden.shtml. Datas diferentes; concordância de mínimos publicados, não reprodução de serviço datado, independência ou horário atual. Referência histórica indicativa de ida, sem garantia de operação, retorno, fim de semana, preço ou 2027."
+      },
+      "review_type": "historical_published_route_minima",
+      "secondary_observation": {
+        "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-baden-baden",
+        "published_route_minimum": 138,
+        "average_min": 206,
+        "table_date": "2026-09-29",
+        "sample": {
+          "date": "2026-09-29",
+          "departure_local": "14:00",
+          "arrival_local": "16:18",
+          "duration_min": 138,
+          "transfers": 1
+        },
+        "capture": "historical_page"
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/baden-baden.shtml",
+        "capture_timestamp": "2026-10-18 01:35",
+        "published_route_minimum": 138,
+        "service_date": "2026-11-01",
+        "departure_local": "19:00",
+        "arrival_local": "21:18",
+        "duration_min": 138,
+        "transfers": 1,
+        "mode": "ICE",
+        "capture": "historical_page"
+      },
+      "limits": "Different dates. Same published route minima; not exact service, not independent, not live timetable."
+    },
+    {
+      "row": {
+        "base_id": "saarbrucken",
+        "destination_id": "offenburg",
+        "mode": "rail",
+        "duration_min": 155,
+        "average_min": 198,
+        "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-offenburg",
+        "origin_station": "Saarbrücken Hbf",
+        "destination_station": "Offenburg",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-01",
+          "departure_local": "10:47",
+          "arrival_local": "13:29",
+          "duration_min": 162,
+          "transfers": 1
+        },
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "notes": "Trainline, página histórica reaberta em 01/12/2026: mínimo ferroviário de rota 155 min, média 198 min, amostra de 2026-09-01 10:47–13:29 (162 min). DB publica o mesmo mínimo e exemplo ICE de 2026-09-23 19:00–21:35 (155 min, 1 troca), captura histórica 2026-09-09 15:19: https://www.bahn.de/reisen/view/verbindung/saarbruecken/offenburg.shtml. Datas diferentes; concordância de mínimos publicados, não reprodução de serviço datado, independência ou horário atual. Referência histórica indicativa de ida, sem garantia de operação, retorno, fim de semana, preço ou 2027."
+      },
+      "review_type": "historical_published_route_minima",
+      "secondary_observation": {
+        "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-offenburg",
+        "published_route_minimum": 155,
+        "average_min": 198,
+        "table_date": "2026-09-01",
+        "sample": {
+          "date": "2026-09-01",
+          "departure_local": "10:47",
+          "arrival_local": "13:29",
+          "duration_min": 162,
+          "transfers": 1
+        },
+        "capture": "historical_page"
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/offenburg.shtml",
+        "capture_timestamp": "2026-09-09 15:19",
+        "published_route_minimum": 155,
+        "service_date": "2026-09-23",
+        "departure_local": "19:00",
+        "arrival_local": "21:35",
+        "duration_min": 155,
+        "transfers": 1,
+        "mode": "ICE",
+        "capture": "historical_page"
+      },
+      "limits": "Different dates. Same published route minima; not exact service, not independent, not live timetable."
     }
   ],
   "limitations": [
@@ -8624,8 +8736,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 864,
-    "usable": 833
+    "documented": 866,
+    "usable": 835
   },
   "second_review": {
     "run_id": 46668069365,
@@ -8637,5 +8749,97 @@
       "scope_size": 42,
       "artifact_id": 15498097210
     }
+  },
+  "third_review": {
+    "checked_at": "2026-12-01",
+    "observations": [
+      {
+        "pair": [
+          "baden_baden",
+          "mulhouse"
+        ],
+        "url": "https://www.sncf-connect.com/train/trajet/baden-baden/mulhouse",
+        "date": "2026-11-28",
+        "service": "9580",
+        "departure": "15:35",
+        "arrival": "17:05",
+        "duration_min": 90,
+        "status": "historical_service_only"
+      },
+      {
+        "pair": [
+          "baden_baden",
+          "cologne"
+        ],
+        "url": "https://www.bahn.de/reisen/view/verbindung/baden-baden/koeln.shtml",
+        "published_route_minimum": 143,
+        "status": "not_equivalent_to_gtfs_145"
+      },
+      {
+        "pair": [
+          "baden_baden",
+          "cologne"
+        ],
+        "url": "https://www.thetrainline.com/en-us/train-times/baden-baden-to-cologne",
+        "published_route_minimum": 459,
+        "status": "reject_endpoint_or_data_anomaly"
+      },
+      {
+        "pair": [
+          "baden_baden",
+          "cologne"
+        ],
+        "url": "https://www.thetrainline.com/en/train-times/baden-baden-to-cologne-germany",
+        "published_route_minimum": 47,
+        "table_date": "2026-10-20",
+        "status": "reject_inconsistent_summary"
+      },
+      {
+        "pair": [
+          "lorrach",
+          "offenburg"
+        ],
+        "db_url": "https://www.bahn.de/reisen/view/verbindung/loerrach/offenburg.shtml",
+        "db_minimum": 83,
+        "secondary_url": "https://www.thetrainline.com/en/train-times/lorrach-hbf-to-offenburg",
+        "secondary_minimum": 80,
+        "status": "different_published_minima"
+      },
+      {
+        "pair": [
+          "saarbrucken",
+          "karlsruhe"
+        ],
+        "db_url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/karlsruhe.shtml",
+        "db_minimum": 120,
+        "secondary_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-karlsruhe-hbf",
+        "secondary_minimum": 119,
+        "status": "different_published_minima"
+      },
+      {
+        "pair": [
+          "saarbrucken",
+          "stuttgart"
+        ],
+        "db_url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/stuttgart.shtml",
+        "db_service_date": "2026-12-11",
+        "db_duration": 121,
+        "secondary_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-stuttgart",
+        "secondary_minimum": 131,
+        "secondary_table_date": "2026-11-17",
+        "status": "different_dates_and_duration"
+      },
+      {
+        "pair": [
+          "esch",
+          "trier"
+        ],
+        "url": "https://www.thetrainline.com/en/train-times/esch-sur-alzette-to-trier-hbf",
+        "table_date": "2026-10-27",
+        "minimum": 50,
+        "example_duration": 98,
+        "status": "summary_not_supported_by_visible_examples"
+      }
+    ]
   }
 }

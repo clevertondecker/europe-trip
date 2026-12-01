@@ -17,3 +17,7 @@ Run 46667138193: pages falhou por ausência de beautifulsoup4 (corrigida); diagn
 ## Primeira admissão
 
 Run 46668069365 reproduziu a tabela SNCF de 02/12/2026, serviço 9580 Baden-Baden–Lyon 15:35–19:58 (263 min); GTFS e página do mesmo operador. Artefato 15500055079. Mulhouse recebeu HTTP 403. Esch tem estação correta, mas nenhum dos 42 destinos pesquisados possui correspondência no feed luxemburguês. Projeção esperada 833 utilizáveis/864 documentados, ainda depende de CI.
+
+## Terceira revisão — mínimos de rota históricos
+
+Seguindo o contrato DATA40B, Saarbrücken–Baden-Baden (138 min) e Saarbrücken–Offenburg (155 min) foram admitidos como mínimos de rota secundários, com suporte oficial DB de mesma duração e amostras datadas distintas. Não são revalidações de horários de dezembro, nem serviços exatos corroborados. Os valores de GTFS coletados para esses pares permanecem candidatos separados; não são mínimos. Outras 8 observações estão no manifesto, sem admissões: páginas de datas divergentes, mínimos diferentes e anomalias de destino/duração (Cologne). Meta permanece aberta. Projeção 835 utilizáveis e 866 documentados, sujeita à CI.
