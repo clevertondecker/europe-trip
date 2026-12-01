@@ -13,3 +13,7 @@ Critério de conclusão: revisão por par, evidência publicada datada ou contra
 ## Segunda rodada: primeiro par admitido
 
 Run 46667138193: pages falhou por ausência de beautifulsoup4 (corrigida); diagnóstico Esch reconheceu a estação 000220402046, 976 viagens ferroviárias ativas, nenhum dos 43 destinos reconhecido. O ônibus RGTR 306 foi encontrado fora da coleta ferroviária: tabela oficial de setembro de 2026, página 1 inspecionada, viagem 3160, Porte des Sciences 06:04–Christophstr. 07:18 (74 min, seg–sex úteis). Linha corroborada pela administração de transportes e operador Emile Weber; não há confirmação independente do relógio nem de operação. Adição proposta via contrato existente official_bus_timetable, sem alteração de política. Projeção esperada 833/2006 utilizáveis e 864 documentados; CI ainda necessário. DATA40C congelado byte a byte para preservar a medição histórica; teste DATA41A verifica delta live exato. Páginas SNCF/DB continuam sem confirmação exata da data dos candidatos GTFS. Mantêm-se pendências DATA40C.
+
+## Primeira admissão
+
+Run 46668069365 reproduziu a tabela SNCF de 02/12/2026, serviço 9580 Baden-Baden–Lyon 15:35–19:58 (263 min); GTFS e página do mesmo operador. Artefato 15500055079. Mulhouse recebeu HTTP 403. Esch tem estação correta, mas nenhum dos 42 destinos pesquisados possui correspondência no feed luxemburguês. Projeção esperada 833 utilizáveis/864 documentados, ainda depende de CI.

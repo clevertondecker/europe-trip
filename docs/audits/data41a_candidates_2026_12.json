@@ -8441,44 +8441,123 @@
   "admissions": [
     {
       "row": {
-        "base_id": "esch",
-        "destination_id": "trier",
-        "mode": "multimodal",
-        "kind": "official_bus_timetable",
+        "base_id": "baden_baden",
+        "destination_id": "lyon",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
         "duration_kind": "service_duration",
-        "duration_min": 74,
+        "duration_min": 263,
         "average_min": null,
-        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
-        "origin_station": "Esch-sur-Alzette, Porte des Sciences",
-        "destination_station": "Trier, Christophstr.",
-        "service_date": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Baden-Baden",
+        "destination_station": "Lyon Part Dieu",
+        "service_date": "2026-12-02",
         "checked_at": "2026-12-01",
         "valid_for_2027": false,
         "return_verified": false,
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": {
-          "date": null,
-          "departure_local": "06:04",
-          "arrival_local": "07:18",
-          "duration_min": 74,
+          "date": "2026-12-02",
+          "departure_local": "15:35",
+          "arrival_local": "19:58",
+          "duration_min": 263,
           "transfers": 0
         },
-        "notes": "RGTR 306, tabela oficial edição setembro 2026, página 1, serviço 3160 em dias úteis seg–sex: Esch-sur-Alzette Porte des Sciences 06:04–Trier Christophstr. 07:18. Página oficial https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/ e operador https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html corroboram a linha, não o horário específico de forma independente. Opção rodoviária publicada entre paradas identificadas; não é mínimo geral nem serviço datado, acesso urbano, retorno, fim de semana, operação, preço e 2027 não confirmados."
+        "notes": "SNCF GTFS run 46665255556 job 142705332048; SNCF Connect replay 46668069365 job 142715400529 reproduziu serviço 9580 na tabela de 02/12/2026. Mesmo operador; duração de serviço, não mínimo geral nem confirmação independente, operação, retorno, preço ou 2027.",
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "checked_at": "2026-12-01",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Baden-Baden",
+              "destination_station": "Lyon Part Dieu",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 263,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "15:35",
+              "arrival_local": "19:58",
+              "transfers": 0,
+              "service_id": "9580",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "provider": "SNCF GTFS",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Baden-Baden",
+              "destination_station": "Lyon Part Dieu",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 263,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "15:35",
+              "arrival_local": "19:58",
+              "transfers": 0,
+              "service_id": "9580",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "provider": "SNCF Connect",
+              "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/lyon",
+              "feed_relation": "same_operator_feed"
+            }
+          ]
+        }
       },
-      "source_review": {
-        "page": 1,
-        "edition": "September 2026",
-        "line": "306",
-        "trip": "3160",
-        "calendar": "Monday–Friday working days",
-        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
-        "route_support": [
-          "https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/",
-          "https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html"
+      "candidate": {
+        "base_id": "baden_baden",
+        "destination_id": "lyon",
+        "duration_seconds": 15780,
+        "service_date": "2026-12-02",
+        "legs": [
+          {
+            "trip_id": "OCESN9580F1187_F:ICE:FR:Line::884A662A-9CC9-4133-94A5-88B4AE5206FD::80110684:87751008:13:2149:20261209",
+            "route_id": "FR:Line::884A662A-9CC9-4133-94A5-88B4AE5206FD:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCEICE-80142778",
+            "origin_stop": "Baden-Baden",
+            "destination_stop_id": "StopPoint:OCEICE-87723197",
+            "destination_stop": "Lyon Part Dieu",
+            "departure_seconds": 56100,
+            "arrival_seconds": 71880,
+            "reviewed_hub_path": [],
+            "service_id": "001322",
+            "trip_short_name": null,
+            "route_short_name": "671A",
+            "origin_stop_sequence": 3,
+            "destination_stop_sequence": 9
+          }
         ],
-        "status": "official_published_timetable_route_corroborated",
-        "independent_clock_confirmation": false
+        "transfers": 0,
+        "status": "candidate_only",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "connections": [],
+        "review_status": "pending"
+      },
+      "feed_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "scan_job": 142705332048,
+      "replay": {
+        "run_id": 46668069365,
+        "job_id": 142715400529,
+        "artifact_id": 15500055079,
+        "artifact_digest": "sha256:31c8e6ad83308784a3b384d8a69a669d6167b51453f67b2868b9a5fad87f3c61",
+        "page_sha256": "561d64c59f2c7f1d69d20291cc3a57ca93e0fac6da7d5e8ffeaf6d0218a46a4d",
+        "table_date": "2026-12-02",
+        "summary": [
+          "15:35",
+          "19:58",
+          "04:23"
+        ],
+        "status": "reproduced"
       }
     }
   ],
@@ -8546,6 +8625,17 @@
   "expected": {
     "total": 2006,
     "documented": 864,
-    "assessed": 833
+    "usable": 833
+  },
+  "second_review": {
+    "run_id": 46668069365,
+    "mulhouse_status": "HTTP 403",
+    "esch": {
+      "stop_id": "000220402046",
+      "stop_name": "Esch-sur-Alzette, Gare",
+      "matched_destinations": 0,
+      "scope_size": 42,
+      "artifact_id": 15498097210
+    }
   }
 }
