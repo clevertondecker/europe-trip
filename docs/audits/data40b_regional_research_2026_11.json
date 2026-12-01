@@ -690,5 +690,17 @@
       "offenburg"
     ],
     "baseline_artifact_id": 15439406653
+  },
+  "baseline_snapshot": "data40a_rec06_snapshot_2026_11.json",
+  "confirmed_result": {
+    "commit": "7d34c3a0536e61d7fe7cc378bf595846528c1330",
+    "run_id": 46552646968,
+    "job_id": 142319688995,
+    "documented": 792,
+    "assessed": 761,
+    "total": 2006,
+    "tests": 1712,
+    "failures": 0,
+    "skipped": 2
   }
 }

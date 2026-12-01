@@ -1,25 +1,47 @@
-# DATA40B — primeira expansão regional do catálogo
+# DATA40B — expansão regional do catálogo
 
-Baseline DATA40A (REC11E): 748/2006 utilizáveis, 779/2006 documentados. A primeira rodada é incremental, sem alterar contratos, critérios, UI ou orçamento. Dois pares antes unknown no catálogo: Colmar–Sélestat 11 min (TER 32300, 05:18–05:29) e Colmar–Stuttgart Hbf 142 min (11:52–14:14, TGV/DB SNCF via Strasbourg, espera 20 min). Tabelas oficiais SNCF Connect de 01/12/2026 consultadas em 30/11. Manifesto contém URLs, serviços e horários. Minima datados, não confirmação de operação em 2027. Ganho esperado de 2 pares (750/2006), Colmar 31→33/59; cesta prioritária inalterada. CI ainda precisa comprovar a projeção.
+## Resultado confirmado
 
-Consultas suíças não devolveram itinerários integrais suficientes; páginas antigas da SNCF e estações periféricas não promovidas. A expansão seguinte deve priorizar Interlaken, Lucerna, Wengen, Lauterbrunnen e Oeschinensee nas bases Colmar, Freiburg, Belfort, Offenburg, Saint-Louis, Sélestat, Kehl, Saverne e Baden-Baden. Usar horários integrais da SBB ou feed oficial, verificar estações, calendário, acesso e conexões; para Oeschinensee distinguir Kandersteg, teleférico e acesso final. Não somar mínimos de trechos independentes. Não confundir baixa cobertura com baixa compatibilidade logística.
+Execução [46552646968](https://github.com/clevertondecker/europe-trip/actions/runs/46552646968), HEAD `7d34c3a0536e61d7fe7cc378bf595846528c1330`: 1.712 testes, zero falhas, dois ignorados. O resultado a seguir corresponde àquele HEAD, não à execução posterior do refactor de testes.
 
-O teste REC11E é restrito à cesta que ele mede; o teste DATA40B reconstrói a baseline anterior e compara os novos pares no catálogo inteiro. Sem novo motor.
+| Métrica | DATA40A | DATA40B |
+|---|---:|---:|
+| Referências REC06 | 112 | 125 |
+| Pares documentados | 779 | 792 |
+| Pares utilizáveis | 748 | 761 |
+| Universo | 2.006 | 2.006 |
+| Cobertura utilizável | 37,29% | 37,94% |
 
-## Segunda rodada — cinco novos pares
+13 pares novos, nenhuma remoção, nenhum registro anterior modificado; hospedagem e transporte urbano preservados. Cesta de 11 destinos inalterada. Meta de +40 ainda não atingida.
 
-Reabertura das fontes SNCF revelou tabelas de 02/12/2026: Colmar→Dijon (95 min), Colmar→Annecy (398 min), Saverne→Sélestat (53 min), Sélestat→Saverne (52 min) e Sélestat→Saint-Louis (48 min). Os cinco pares estavam unknown no artefato DATA40A; os dois anteriores também foram reabertos e conferidos na tabela de 01/12. O manifesto retém as pernas integrais, datas e margens; nenhuma inferência de rota inversa. Resultado acumulado esperado: 755/2006 utilizáveis e 786 documentados (+7), Colmar 35/59, Saverne 18/59, Sélestat 21/59. Permanecem pendentes as páginas desatualizadas ou inacessíveis e a pesquisa dos Alpes suíços. CI do novo HEAD necessário para confirmar o ganho.
+## Admissões e limites
 
-## Terceira rodada — Freiburg
+| Base | Destino | Minutos | Natureza |
+|---|---|---:|---|
+| colmar | selestat | 11 | Mínimo publicado em tabela datada |
+| colmar | stuttgart | 142 | Mínimo publicado em tabela datada |
+| colmar | dijon | 95 | Mínimo publicado em tabela datada |
+| colmar | annecy | 398 | Mínimo publicado em tabela datada |
+| saverne | selestat | 53 | Mínimo publicado em tabela datada |
+| selestat | saverne | 52 | Mínimo publicado em tabela datada |
+| selestat | saint_louis | 48 | Mínimo publicado em tabela datada |
+| freiburg | karlsruhe | 60 | Mínimo secundário, suporte publicado |
+| freiburg | baden_baden | 43 | Mínimo secundário, suporte publicado |
+| offenburg | kehl | 17 | Mínimo secundário, suporte publicado |
+| selestat | besancon | 155 | Mínimo publicado em tabela datada |
+| colmar | beaune | 127 | Mínimo publicado em tabela datada |
+| saverne | dijon | 163 | Mínimo publicado em tabela datada |
 
-Duas referências ferroviárias publicadas em Trainline coincidem com mínimos da DB para as mesmas estações: Karlsruhe Hbf 60 min, Baden-Baden 43 min. A DB também publica exemplos diretos datados com a mesma duração. Karlsruhe tem exemplo coincidente nas duas páginas (08/12, 13:21–14:21); Baden-Baden tem exemplos de datas distintas. São referências secundárias de mínimo de rota (nível C), não confirmação independente, nem serviço exato identificado. A média provém apenas da Trainline. O manifesto mantém o suporte da DB e distingue as amostras. Nenhum valor foi inferido do trajeto inverso. Offenburg, Stuttgart e Lörrach têm mínimos divergentes nas versões abertas; permanecem fora desta rodada. Resultado acumulado esperado: 757/2006 utilizáveis, 788 documentados, Freiburg 25/59. CI necessário para confirmar.
+O manifesto contém URLs, datas, horários, serviços, estações e margens; são referências indicativas de ida, não confirmação de operação, retorno, conexão, preço ou validade em 2027. A concordância de mínimos ou de duração de exemplos não implica confirmação independente de um serviço. Páginas dinâmicas podem mudar; em Colmar–Sélestat o review não conseguiu reproduzir a data original de 01/12 especificamente. A tabela reconsultada de 02/12 mantém os valores relatados no review; não tratar isso como reprodução da amostra original. Não há captura original preservada das páginas de horários.
 
-## Quarta rodada — conexão transfronteiriça e Besançon
+## Correção de duplicidade
 
-Sélestat–Besançon Viotte: mínimo publicado 155 min na tabela oficial SNCF de 02/12/2026, 06:11–08:46, duas transferências (6/9 min, não garantidas). Offenburg–Kehl 17 min e Kehl–Offenburg 18 min: resumos Trainline reabertos, mas datados de captura antiga, sustentados por amostras distintas do horário oficial SWEG/DB 719 ainda vigente (PDF p. 4 e p. 1, validade TGO 14/12/2025–12/12/2026). Não confundir duração de um serviço no horário com confirmação de mínimo oficial ou circulação específica. As duas direções foram verificadas separadamente. Não promover Colônia, Aachen, Saarbrücken e Karlsruhe a partir de páginas divergentes ou incompletas. Resultado esperado acumulado: 760/2006 utilizáveis, 791 documentados (+12). O CI anterior de nove pares foi aprovado; novo HEAD necessita validação.
+CI 46550326681 observou 790 documentados/759 utilizáveis em vez de 791/760. Kehl–Offenburg já estava utilizável na baseline DATA40A; a referência suplementar foi retirada do overlay e retida somente no manifesto. Colmar–Beaune e Saverne–Dijon foram adicionados depois. O CI final de dados confirmou +13.
 
-## Correção da quarta rodada e quinta rodada
+## Garantias de regressão
 
-CI 46550326681 confirmou 790 documentados/759 utilizáveis, não os 791/760 previstos. Inspeção do JSON original do DATA40A (artefato 15439406653) confirmou que Kehl→Offenburg já era utilizável, 18 min, e não deve entrar como novo par. Retirado da sobreposição REC06; observação preservada apenas no manifesto. O teste agora exige que cada nova referência estivesse ausente tanto do conjunto documentado quanto do utilizável no motor anterior, além de conferir o delta exato. Nenhum ajuste nos critérios de admissão.
+A baseline REC06 é uma cópia byte a byte do arquivo versionado no commit `8c42ad06f0780e45ea0a52a0fff87fb786a9ca18` (snapshot `data40a_rec06_snapshot_2026_11.json`). O teste de preservação compara integralmente o overlay real, não reconstrói a baseline com valores live. Os testes de evidência e de cobertura são separados. A medição projeta o overlay live completo, exige delta exato de conjuntos conforme manifesto e verifica células e qualificações não afetadas. Os totais e pares esperados vêm do manifesto; não existe uma segunda lista fixa no teste.
 
-Novas tabelas SNCF de 02/12/2026: Colmar→Beaune 127 min (10:23–12:30; 12/14 min de espera; TER 96215, TGV Lyria 9210, TER 93013); Saverne→Dijon 163 min (15:15–17:58; 10/12 min de espera; TER 35023, TER 96225, TGV Lyria 9226). Ambos unknown no artefato DATA40A. Colmar→Rennes não promovido porque troca entre estações parisienses não está detalhada. Demais consultas com datas antigas ou inacessíveis permanecem pendentes. Resultado esperado corrigido: +13, 761 utilizáveis/792 documentados, Colmar 36/59, Saverne 19/59, Sélestat 22/59, Offenburg 27/59, Freiburg 25/59, Kehl inalterada 23/59. CI final ainda necessário.
+## Próximos passos
+
+As consultas pendentes permanecem no manifesto. A coleta GTFS e auditoria de linhas brutas ([46553604823](https://github.com/clevertondecker/europe-trip/actions/runs/46553604823), [46557587816](https://github.com/clevertondecker/europe-trip/actions/runs/46557587816)) ocorreram em branch auxiliar. Os 73 pares distintos auditados não estão admitidos neste PR. O contrato de duração de um serviço datado não é o de mínimo publicado; qualquer futura admissão precisa preservar essa distinção. Sem alteração de critérios, motor, UI ou orçamento.
