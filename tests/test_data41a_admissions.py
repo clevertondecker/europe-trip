@@ -12,6 +12,7 @@ class Data41aAdmissionsTest(unittest.TestCase):
         old=validate_research(read("data40c_rec06_snapshot_2026_12.json"))
         live=load_rec06()
         additions={(a["row"]["base_id"],a["row"]["destination_id"]):a for a in audit["admissions"]}
+        self.assertEqual(len(additions),len(audit["admissions"]))
         self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(additions))
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in additions},old["by_pair"])
         for field in ("housing","urban"):
@@ -24,6 +25,25 @@ class Data41aAdmissionsTest(unittest.TestCase):
                 self.assertEqual(a["replay"]["table_date"],row["service_date"])
                 self.assertEqual(a["candidate"]["duration_seconds"],row["duration_min"]*60)
                 self.assertEqual(row["source_crosscheck"]["agreement_kind"],"exact_dated_service")
+            elif row["kind"] == "official_bus_timetable":
+                self.assertEqual(a["review_type"],"official_bus_published_timetable")
+                table=a["official_timetable"]
+                self.assertEqual(row["mode"],"multimodal")
+                self.assertEqual(row["duration_kind"],"service_duration")
+                self.assertIsNone(row["service_date"])
+                self.assertIsNone(row["service_sample"]["date"])
+                self.assertIsNone(row["average_min"])
+                self.assertEqual(table["source_url"],row["source_url"])
+                self.assertEqual(table["calendar"],"monday_to_friday_working_days")
+                self.assertTrue(table["visual_review"])
+                for field in ("origin_station","destination_station"):
+                    self.assertEqual(table[field],row[field])
+                for field in ("departure_local","arrival_local","duration_min","transfers"):
+                    self.assertEqual(table[field],row["service_sample"][field])
+                self.assertEqual(table["duration_min"],row["duration_min"])
+                self.assertEqual(table["transfers"],0)
+                self.assertEqual(a["line_support"]["scope"],"line_identity_only")
+                self.assertNotIn("source_crosscheck",row)
             else:
                 self.assertEqual(row["kind"],"secondary_rail_summary")
                 self.assertEqual(a["review_type"],"historical_published_route_minima")

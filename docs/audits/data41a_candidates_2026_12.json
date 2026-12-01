@@ -8671,6 +8671,60 @@
         "capture": "historical_page"
       },
       "limits": "Different dates. Same published route minima; not exact service, not independent, not live timetable."
+    },
+    {
+      "row": {
+        "base_id": "esch",
+        "destination_id": "trier",
+        "mode": "multimodal",
+        "kind": "official_bus_timetable",
+        "duration_kind": "service_duration",
+        "duration_min": 74,
+        "average_min": null,
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
+        "origin_station": "Esch-sur-Alzette, Porte des Sciences",
+        "destination_station": "Trier, Christophstr.",
+        "service_date": null,
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": null,
+          "departure_local": "06:04",
+          "arrival_local": "07:18",
+          "duration_min": 74,
+          "transfers": 0
+        },
+        "notes": "RGTR 306, tabela oficial edição setembro 2026, página 1, serviço 3160 em dias úteis seg–sex: Esch-sur-Alzette Porte des Sciences 06:04–Trier Christophstr. 07:18. Página oficial https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/ e operador https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html corroboram a linha, não o horário específico de forma independente. Opção rodoviária publicada entre paradas identificadas; não é mínimo geral nem serviço datado, acesso urbano, retorno, fim de semana, operação, preço e 2027 não confirmados. Reobservação visual em 01/12/2026: edição setembro/2026, coluna 3160, regime A (lu-ve jours ouvrables). Mobiliteit alerta desvio B49/Igel desde 07/04/2026 até novo aviso e mudança de horário em 13/12/2026; a duração é da tabela publicada, não confirmação atual de circulação. https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/."
+      },
+      "review_type": "official_bus_published_timetable",
+      "official_timetable": {
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
+        "page": 1,
+        "edition": "2026-09",
+        "line": "306",
+        "service_id": "3160",
+        "calendar": "monday_to_friday_working_days",
+        "calendar_marker": "A",
+        "origin_station": "Esch-sur-Alzette, Porte des Sciences",
+        "destination_station": "Trier, Christophstr.",
+        "departure_local": "06:04",
+        "arrival_local": "07:18",
+        "duration_min": 74,
+        "transfers": 0,
+        "checked_at": "2026-12-01",
+        "visual_review": true
+      },
+      "line_support": {
+        "source_url": "https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/",
+        "operator_url": "https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html",
+        "scope": "line_identity_only",
+        "disruption": "B49 Igel diversion from 2026-04-07 until further notice; no endpoint suspension stated",
+        "timetable_change": "2026-12-13"
+      },
+      "limits": "Published stop-to-stop bus service on working days; not a dated service, verified operation, current disruption-adjusted duration, return, fare, weekend or 2027."
     }
   ],
   "limitations": [
@@ -8736,8 +8790,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 866,
-    "usable": 835
+    "documented": 867,
+    "usable": 836
   },
   "second_review": {
     "run_id": 46668069365,

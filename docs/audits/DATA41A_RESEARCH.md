@@ -21,3 +21,7 @@ Run 46668069365 reproduziu a tabela SNCF de 02/12/2026, serviço 9580 Baden-Bade
 ## Terceira revisão — mínimos de rota históricos
 
 Seguindo o contrato DATA40B, Saarbrücken–Baden-Baden (138 min) e Saarbrücken–Offenburg (155 min) foram admitidos como mínimos de rota secundários, com suporte oficial DB de mesma duração e amostras datadas distintas. Não são revalidações de horários de dezembro, nem serviços exatos corroborados. Os valores de GTFS coletados para esses pares permanecem candidatos separados; não são mínimos. Outras 8 observações estão no manifesto, sem admissões: páginas de datas divergentes, mínimos diferentes e anomalias de destino/duração (Cologne). Meta permanece aberta. Projeção 835 utilizáveis e 866 documentados, sujeita à CI.
+
+## Correção de integridade após CI 46674205363
+
+O teste de delta exato detectou Esch–Trier no catálogo sem admissão no manifesto (1 falha em 1.725 testes). Reobservação visual do PDF RGTR 306, edição setembro/2026, página 1: serviço 3160, regime A (lu-ve jours ouvrables), Porte des Sciences 06:04 → Christophstr. 07:18, 74 min. A página oficial da linha confirma o corredor e alerta desvio B49/Igel e mudança de horários em 13/12/2026. Referência rodoviária publicada, não mínimo nem operação datada. Admissão registrada e contrato testado separadamente; preservado o teste de delta exato. Quatro admissões esperadas: 836 utilizáveis, 867 documentados; CI ainda necessária.
