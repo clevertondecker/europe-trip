@@ -27,6 +27,7 @@ def instant(value):
 
 
 def url_context(url, source):
+    require(isinstance(url, str), "invalid capture URL")
     actual, expected = urlsplit(url), urlsplit(source)
     require((actual.scheme, actual.netloc, actual.path) ==
             (expected.scheme, expected.netloc, expected.path)

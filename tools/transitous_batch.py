@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 from destination_identity import canonical_destination_id as identity
 from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context
+from tools.transitous_quality import attach_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://api.transitous.org/api/experimental/one-to-many-intermodal"
@@ -159,13 +160,18 @@ def validate_request(req):
         require(identity(d["id"]) != identity(req["base_id"]), "local destination in request")
 
 
+def unique_json_object(items):
+    require(len(items) == len(dict(items)), "duplicate JSON key")
+    return dict(items)
+
+
 def inspect_batch(req, raw, metadata=None):
     validate_request(req)
     require(isinstance(raw, bytes), "capture must be bytes")
     if metadata is not None:
         require(capture_context(raw, metadata, SOURCE) == url_context(request_url(req), SOURCE),
                 "capture URL does not match request")
-    payload = json.loads(raw)
+    payload = json.loads(raw, object_pairs_hook=unique_json_object)
     require(isinstance(payload, dict), "invalid response")
     street, transit = payload.get("street_durations"), payload.get("transit_durations")
     n = len(req["destinations"])
@@ -196,6 +202,8 @@ def summarize(plan, captures, metadata=None):
     """Mapping request_id -> raw bytes; missing capture is not missing service."""
     metadata = {} if metadata is None else metadata
     require(set(metadata) <= set(captures), "metadata without capture")
+    require(plan.get("experimental_only") is True and all(plan.get(k) is False for k in
+            ("admission", "valid_for_2027", "return_verified")), "nonexperimental plan")
     require(plan["parameters"] == query_profile(plan["walk_minutes"]), "invalid query profile")
     reqs = {r["request_id"]: r for r in plan["requests"]}
     require(len(reqs) == len(plan["requests"]), "duplicate request")
@@ -209,6 +217,12 @@ def summarize(plan, captures, metadata=None):
     destinations = {d for _, d in pairs}
     require(len(bases) == plan["base_count"] and len(destinations) == plan["destination_count"]
             and set(pairs) == {(b, d) for b in bases for d in destinations}, "nonrectangular matrix")
+    for (base, dest), row in pairs.items():
+        local = identity(base) == identity(dest)
+        origin, target = row["origin"], row["destination"]
+        missing = origin is None or target is None or origin.get("precision") == "site"
+        expected_status = "local" if local else "missing_coordinate" if missing else "awaiting_capture"
+        require(row["status"] == expected_status, "incorrect planned pair status")
     expected = {}
     for key, req in reqs.items():
         validate_request(req)
@@ -220,8 +234,8 @@ def summarize(plan, captures, metadata=None):
             require(pair in pairs and pair not in expected, "unknown or duplicated request pair")
             row = pairs[pair]
             require(row.get("request_id") == key and row["status"] == "awaiting_capture"
-                    and same_point(row["origin"], req["origin"])
-                    and same_point(row["destination"], target), "request/pair mismatch")
+                    and row["origin"] == req["origin"]
+                    and {**row["destination"], "id": target["id"]} == target, "request/pair mismatch")
             expected[pair] = key
     require(set(expected) == {pair for pair, row in pairs.items()
                               if row["status"] == "awaiting_capture"}, "unassigned pair")
@@ -232,7 +246,7 @@ def summarize(plan, captures, metadata=None):
         try:
             require(key in metadata and metadata[key] is not None, "missing capture metadata")
             observed[key] = inspect_batch(reqs[key], raw, metadata[key])
-        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             failures[key] = str(exc)
     hashes = {}
     for key, capture in observed.items():
@@ -252,10 +266,10 @@ def summarize(plan, captures, metadata=None):
                        capture_metadata=capture["capture_metadata"],
                        duplicate_capture_review=capture["capture_sha256"] in duplicate_hashes)
         rows.append(row)
-    return {**plan, "pairs": rows, "counts": dict(Counter(r["status"] for r in rows)),
+    return attach_quality({**plan, "pairs": rows, "counts": dict(Counter(r["status"] for r in rows)),
             "request_count": len(reqs), "captured_requests": len(captures),
             "valid_captures": len(observed), "invalid_captures": failures,
-            "duplicate_capture_hashes_review": duplicate_hashes}
+            "duplicate_capture_hashes_review": duplicate_hashes})
 
 
 def comparable_parameters(batch_params, detail_params):

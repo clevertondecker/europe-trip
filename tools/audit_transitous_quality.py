@@ -1,0 +1,99 @@
+"""Offline DATA43A audit of raw captures, optional detailed controls and catalog context."""
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+from tools.transitous_batch import (compare_control, inspect_batch, prepare_catalog,
+                                   read, summarize)
+from tools.transitous_collect import load_captures
+from tools.transitous_pilot import inspect_capture, require
+
+
+def audit(plan, captures, metadata, controls=(), catalog_rows=()):
+    """Controls are (request_id, destination_id, raw bytes, metadata, departure window).
+    Recompute from original bytes; never trust supplied normalized reports.
+    Catalog rows come from the existing DATA40A measurement and are context only.
+    """
+    report = summarize(plan, captures, metadata)
+    reqs = {r["request_id"]: r for r in plan["requests"]}
+    pairs = {(r["base_id"], r["destination_id"]): r for r in report["pairs"]}
+    references = {}
+    for row in catalog_rows:
+        key = row["base_id"], row["destination_id"]
+        require(key not in references, "duplicate catalog reference")
+        references[key] = row
+    for key, row in pairs.items():
+        existing = references.get(key)
+        row["catalog_context"] = (None if existing is None else {
+            "usable": existing["usable"], "level": existing["level"],
+            "minutes": existing["minutes"], "outcome": existing["outcome"],
+            "comparison": "not_comparable_without_equivalent_metric_date_and_endpoints"})
+    seen = set()
+    for request_id, dest, raw, context, window in controls:
+        require(request_id in reqs, "unknown control request")
+        req = reqs[request_id]
+        targets = [d for d in req["destinations"] if d["id"] == dest]
+        require(len(targets) == 1, "unknown control destination")
+        key = req["base_id"], dest
+        require(key not in seen, "duplicate control pair")
+        seen.add(key)
+        row = pairs[key]
+        try:
+            require(context is not None, "missing detail metadata")
+            detail = inspect_capture(raw, base_id=key[0], destination_id=dest,
+                                     origin=req["origin"], destination=targets[0],
+                                     query_time=req["query_time"], scope=req["scope"],
+                                     window_minutes=window, capture_metadata=context)
+            require(request_id in captures and metadata.get(request_id) is not None,
+                    "missing batch capture or metadata")
+            batch = inspect_batch(req, captures[request_id], metadata[request_id])
+            comparison = compare_control(req, batch, dest, detail)
+            row["control"] = {"comparison": comparison, "validated_itineraries": detail["validated_count"],
+                              "returned_itineraries": detail["returned_count"], "rejected": detail["rejected"],
+                              "detail_sha256": detail["capture_sha256"],
+                              "source_relation": "same_router_not_independent"}
+            status = comparison["status"]
+            if detail["rejected"]:
+                status = "review_partial_detail"
+            row["quality"]["control_status"] = status
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+            row["control"] = {"error": str(exc)}
+            row["quality"]["control_status"] = "inconclusive_control"
+    report["quality"]["control_status_counts"] = dict(Counter(
+        r["quality"]["control_status"] for r in report["pairs"]))
+    report["quality"]["catalog_context_count"] = sum(r["catalog_context"] is not None for r in report["pairs"])
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--captures", type=Path, required=True)
+    parser.add_argument("--controls", type=Path, help="JSON list: request_id, destination_id, capture, metadata, window_minutes; paths relative to manifest")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--full", action="store_true", help="audit full catalog rather than priority basket")
+    args = parser.parse_args()
+    plan = read(args.plan)
+    # Offline project-side gate: require the canonical catalog, not an edited/subset manifest.
+    expected = prepare_catalog(plan["query_time"], plan["batch_size"], args.full, plan["walk_minutes"])
+    require({k: v for k, v in plan.items() if k != "request_urls"} == expected,
+            "plan differs from current canonical catalog; use matching snapshot")
+    require(args.captures.is_dir(), "capture directory missing")
+    captures, metadata = load_captures(args.captures)
+    controls = []
+    if args.controls:
+        for item in read(args.controls):
+            root = args.controls.parent
+            controls.append((item["request_id"], item["destination_id"],
+                             (root / item["capture"]).read_bytes(), read(root / item["metadata"]),
+                             item["window_minutes"]))
+    from tools.audit_data40a_catalog import measure
+    result = audit(plan, captures, metadata, controls, measure()["pairs"])
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n",
+                           encoding="utf-8")
+    print(json.dumps(result["quality"], ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
