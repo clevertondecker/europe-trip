@@ -5,11 +5,13 @@ import json
 import math
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 SOURCE = "https://api.transitous.org/api/v6/plan"
 TRANSIT = {"BUS", "COACH", "REGIONAL_RAIL", "HIGHSPEED_RAIL", "LONG_DISTANCE",
            "SUBWAY", "TRAM", "SUBURBAN", "NIGHT_RAIL", "FERRY", "FUNICULAR",
-           "CABLE_CAR", "GONDOLA"}
+           "CABLE_CAR", "GONDOLA", "AERIAL_LIFT", "AREAL_LIFT", "METRO",
+           "REGIONAL_FAST_RAIL", "RAIL"}
 
 
 def require(condition, message):
@@ -22,6 +24,27 @@ def instant(value):
     result = datetime.fromisoformat(value.replace("Z", "+00:00"))
     require(result.utcoffset() is not None, "timestamp must include offset")
     return result
+
+
+def url_context(url, source):
+    actual, expected = urlsplit(url), urlsplit(source)
+    require((actual.scheme, actual.netloc, actual.path) ==
+            (expected.scheme, expected.netloc, expected.path)
+            and not actual.fragment, "unexpected capture endpoint")
+    items = parse_qsl(actual.query, keep_blank_values=True, strict_parsing=True)
+    require(len(items) == len(dict(items)), "duplicate query parameter")
+    return dict(items)
+
+
+def capture_context(raw, metadata, source):
+    """Caller-recorded HTTP context, not provider authentication."""
+    require(isinstance(metadata, dict), "missing capture metadata")
+    instant(metadata["captured_at"])
+    require(type(metadata["http_status"]) is int and metadata["http_status"] == 200,
+            "capture HTTP status not 200")
+    require(metadata["sha256"] == hashlib.sha256(raw).hexdigest(), "capture hash mismatch")
+    params = url_context(metadata["request_url"], source)
+    return params
 
 
 def point(value):
@@ -99,11 +122,18 @@ def inspect_itinerary(row, origin, destination, requested, window):
 
 
 def inspect_capture(raw, *, base_id, destination_id, origin, destination, query_time, scope,
-                    window_minutes):
+                    window_minutes, capture_metadata=None):
     require(scope in {"centre_to_destination", "station_to_station"}, "unknown scope")
     require(type(window_minutes) is int and window_minutes > 0, "invalid departure window")
     require(bool(base_id) and bool(destination_id) and base_id != destination_id, "invalid pair")
     requested = instant(query_time)
+    query_parameters = None
+    if capture_metadata is not None:
+        query_parameters = capture_context(raw, capture_metadata, SOURCE)
+        require(same_point(coordinates(query_parameters.pop("fromPlace")), origin)
+                and same_point(coordinates(query_parameters.pop("toPlace")), destination)
+                and instant(query_parameters.pop("time")) == requested,
+                "detailed capture/query mismatch")
     payload = json.loads(raw)
     require(same_point(payload["from"], origin) and same_point(payload["to"], destination),
             "capture/query endpoint mismatch")
@@ -123,6 +153,7 @@ def inspect_capture(raw, *, base_id, destination_id, origin, destination, query_
             "attribution": ["https://transitous.org/sources/", "https://www.openstreetmap.org/copyright"],
             "capture_sha256": hashlib.sha256(raw).hexdigest(),
             "request_parameters_echoed": bool(payload.get("requestParameters")),
+            "capture_metadata": capture_metadata, "query_parameters": query_parameters,
             "returned_count": len(rows), "validated_count": len(accepted), "rejected": rejected,
             "in_window_count": len(eligible),
             "shortest_returned_in_window_index": min(eligible, key=lambda r: (
@@ -153,8 +184,12 @@ def main():
     parser.add_argument("--query-time", required=True)
     parser.add_argument("--scope", required=True, choices=("centre_to_destination", "station_to_station"))
     parser.add_argument("--window-minutes", required=True, type=int)
+    parser.add_argument("--metadata", type=Path, help="recorded request URL, HTTP status, timestamp, SHA-256")
     args = vars(parser.parse_args())
     capture = args.pop("capture")
+    metadata = args.pop("metadata")
+    if metadata is not None:
+        args["capture_metadata"] = json.loads(metadata.read_text(encoding="utf-8"))
     print(json.dumps(inspect_capture(capture.read_bytes(), **args), ensure_ascii=False, indent=2))
 
 

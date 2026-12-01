@@ -8,12 +8,12 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from destination_identity import canonical_destination_id as identity
-from tools.transitous_pilot import instant, point, require, same_point
+from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://api.transitous.org/api/experimental/one-to-many-intermodal"
 # Explicit surface modes; TRANSIT would also permit aircraft.
-PARAMETERS = {"transitModes": "RAIL,BUS,COACH,TRAM,FERRY,FUNICULAR,AERIAL_LIFT",
+PARAMETERS = {"transitModes": "RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL,REGIONAL_FAST_RAIL,REGIONAL_RAIL,SUBURBAN,SUBWAY,BUS,COACH,TRAM,FERRY,FUNICULAR,AERIAL_LIFT,CABLE_CAR",
               "preTransitModes": "WALK", "postTransitModes": "WALK", "directMode": "WALK",
               "arriveBy": "false", "maxPreTransitTime": "900", "maxPostTransitTime": "900",
               "maxDirectTime": "1800"}
@@ -49,6 +49,7 @@ def coordinate_index(root=ROOT):
             index.setdefault(identity(row["id"]), {**coords, "source_file": path,
                              "source_field": field, "source_id": row["id"],
                              "precision": row.get("coordinates_precision", "catalog_point"),
+                             "routing_point_verified": False,
                              "source_url": row.get("source_url")})
     return index
 
@@ -65,17 +66,28 @@ def make_request(base, origin, destinations, query_time, parameters, scope):
     return {**body, "request_id": digest(body)}
 
 
-def prepare(bases, destinations, coordinates, query_time, batch_size=3):
+def query_profile(walk_minutes=15):
+    require(type(walk_minutes) is int and walk_minutes in {15, 30, 45},
+            "walk experiment must be 15, 30 or 45 minutes")
+    return {**PARAMETERS, "maxPreTransitTime": str(walk_minutes*60),
+            "maxPostTransitTime": str(walk_minutes*60),
+            "maxDirectTime": str(max(30, walk_minutes)*60)}
+
+
+def prepare(bases, destinations, coordinates, query_time, batch_size=3, walk_minutes=15):
     """Every catalog pair appears, even local and unqueryable pairs."""
     instant(query_time)
     require(type(batch_size) is int and batch_size > 0, "invalid batch size")
+    parameters = query_profile(walk_minutes)
     base_ids, dest_ids = unique(bases), unique(destinations)
     pairs, requests = [], []
     for base in base_ids:
         origin = coordinates.get(identity(base))
+        origin = dict(origin) if origin is not None else None
         eligible = []
         for dest in dest_ids:
             target = coordinates.get(identity(dest))
+            target = dict(target) if target is not None else None
             row = {"base_id": base, "destination_id": dest, "origin": origin,
                    "destination": target}
             if identity(base) == identity(dest):
@@ -86,22 +98,24 @@ def prepare(bases, destinations, coordinates, query_time, batch_size=3):
                 point(origin)
                 point(target)
                 row["status"] = "awaiting_capture"
-                eligible.append((row, {"id": dest, **target}))
+                eligible.append((row, {**target, "id": dest}))
             pairs.append(row)
         for start in range(0, len(eligible), batch_size):
             batch = eligible[start:start+batch_size]
             req = make_request(base, origin, [target for _, target in batch], query_time,
-                               dict(PARAMETERS), "centre_to_destination")
+                               dict(parameters), "centre_to_destination")
             requests.append(req)
             for row, _ in batch:
                 row["request_id"] = req["request_id"]
     return {"experimental_only": True, "query_time": query_time, "batch_size": batch_size,
             "source_url": SOURCE, "attribution": ATTRIBUTION, "pairs": pairs, "requests": requests,
+            "parameters": parameters, "walk_minutes": walk_minutes,
+            "coordinate_review_required": True,
             "base_count": len(base_ids), "destination_count": len(dest_ids),
             "admission": False, "valid_for_2027": False, "return_verified": False}
 
 
-def prepare_catalog(query_time, batch_size=3, full=False):
+def prepare_catalog(query_time, batch_size=3, full=False, walk_minutes=15):
     from base_research_expanded_model import load_research
     from trip01_supplemental_discovery import build_exploration_discovery
     bases = load_research(include_candidates=True)["cities"]
@@ -110,7 +124,7 @@ def prepare_catalog(query_time, batch_size=3, full=False):
         wanted = read(ROOT / "docs/audits/data39a_documentary_recovery_2026_11.json")["scope"]
         require(set(wanted) <= {d["id"] for d in destinations}, "priority outside discovery")
         destinations = [d for d in destinations if d["id"] in wanted]
-    return prepare(bases, destinations, coordinate_index(), query_time, batch_size)
+    return prepare(bases, destinations, coordinate_index(), query_time, batch_size, walk_minutes)
 
 
 def request_url(req):
@@ -142,9 +156,12 @@ def validate_request(req):
         require(identity(d["id"]) != identity(req["base_id"]), "local destination in request")
 
 
-def inspect_batch(req, raw):
+def inspect_batch(req, raw, metadata=None):
     validate_request(req)
     require(isinstance(raw, bytes), "capture must be bytes")
+    if metadata is not None:
+        require(capture_context(raw, metadata, SOURCE) == url_context(request_url(req), SOURCE),
+                "capture URL does not match request")
     payload = json.loads(raw)
     require(isinstance(payload, dict), "invalid response")
     street, transit = payload.get("street_durations"), payload.get("transit_durations")
@@ -166,12 +183,17 @@ def inspect_batch(req, raw):
                         "status": "transit_returned" if valid else
                                   "walking_only" if walking is not None else "no_result"})
     return {"request_id": req["request_id"], "capture_sha256": hashlib.sha256(raw).hexdigest(),
-            "identity_basis": "caller_associated_capture_order_not_echoed",
+            "identity_basis": "recorded_request_url_order_not_echoed" if metadata else
+                              "caller_associated_capture_order_not_echoed",
+            "capture_metadata": metadata,
             "duration_semantics": "router_aggregate_unconfirmed", "results": results}
 
 
-def summarize(plan, captures):
+def summarize(plan, captures, metadata=None):
     """Mapping request_id -> raw bytes; missing capture is not missing service."""
+    metadata = {} if metadata is None else metadata
+    require(set(metadata) <= set(captures), "metadata without capture")
+    require(plan["parameters"] == query_profile(plan["walk_minutes"]), "invalid query profile")
     reqs = {r["request_id"]: r for r in plan["requests"]}
     require(len(reqs) == len(plan["requests"]), "duplicate request")
     require(set(captures) <= set(reqs), "capture for unknown request")
@@ -189,7 +211,7 @@ def summarize(plan, captures):
         validate_request(req)
         require(req["scope"] == "centre_to_destination"
                 and req["query_time"] == plan["query_time"]
-                and req["parameters"] == PARAMETERS, "mixed query methodology")
+                and req["parameters"] == plan["parameters"], "mixed query methodology")
         for target in req["destinations"]:
             pair = (req["base_id"], target["id"])
             require(pair in pairs and pair not in expected, "unknown or duplicated request pair")
@@ -205,9 +227,14 @@ def summarize(plan, captures):
     observed, failures = {}, {}
     for key, raw in captures.items():
         try:
-            observed[key] = inspect_batch(reqs[key], raw)
+            require(key in metadata and metadata[key] is not None, "missing capture metadata")
+            observed[key] = inspect_batch(reqs[key], raw, metadata[key])
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
             failures[key] = str(exc)
+    hashes = {}
+    for key, capture in observed.items():
+        hashes.setdefault(capture["capture_sha256"], []).append(key)
+    duplicate_hashes = {h: sorted(keys) for h, keys in hashes.items() if len(keys) > 1}
     rows = []
     for original in plan["pairs"]:
         row = dict(original)
@@ -218,16 +245,34 @@ def summarize(plan, captures):
             capture = observed[key]
             found = next(r for r in capture["results"] if r["destination_id"] == row["destination_id"])
             row.update(found, capture_sha256=capture["capture_sha256"],
-                       identity_basis=capture["identity_basis"], duration_semantics=capture["duration_semantics"])
+                       identity_basis=capture["identity_basis"], duration_semantics=capture["duration_semantics"],
+                       capture_metadata=capture["capture_metadata"],
+                       duplicate_capture_review=capture["capture_sha256"] in duplicate_hashes)
         rows.append(row)
-    require(len(rows) == len({(r["base_id"], r["destination_id"]) for r in rows})
-            == plan["base_count"] * plan["destination_count"], "incomplete pair matrix")
     return {**plan, "pairs": rows, "counts": dict(Counter(r["status"] for r in rows)),
             "request_count": len(reqs), "captured_requests": len(captures),
-            "valid_captures": len(observed), "invalid_captures": failures}
+            "valid_captures": len(observed), "invalid_captures": failures,
+            "duplicate_capture_hashes_review": duplicate_hashes}
 
 
-def compare_control(req, batch, destination_id, report, declared_parameters):
+def comparable_parameters(batch_params, detail_params):
+    # Only explicit common parameters, with endpoint-specific direct mode spelling.
+    if not isinstance(detail_params, dict):
+        return False
+    detail = dict(detail_params)
+    if "directMode" in detail or "directModes" not in detail:
+        return False
+    detail["directMode"] = detail.pop("directModes")
+    if set(batch_params) != set(PARAMETERS) or set(detail) != set(PARAMETERS):
+        return False
+    for key in ("transitModes", "preTransitModes", "postTransitModes"):
+        if set(batch_params[key].split(",")) != set(detail[key].split(",")):
+            return False
+    return all(batch_params[k] == detail[k] for k in PARAMETERS
+               if k not in {"transitModes", "preTransitModes", "postTransitModes"})
+
+
+def compare_control(req, batch, destination_id, report):
     """Exploratory matched comparison; no claim of exact service or proven semantics."""
     require(batch["request_id"] == req["request_id"], "different batch")
     target = next(d for d in req["destinations"] if d["id"] == destination_id)
@@ -235,7 +280,10 @@ def compare_control(req, batch, destination_id, report, declared_parameters):
             and same_point(req["origin"], report["origin"]) and same_point(target, report["destination"])
             and req["scope"] == report["scope"]
             and instant(req["query_time"]) == instant(report["query_time"])
-            and req["parameters"] == declared_parameters, "incomparable control")
+            and batch.get("capture_metadata") is not None
+            and report.get("capture_metadata") is not None
+            and comparable_parameters(req["parameters"], report.get("query_parameters")),
+            "incomparable control: missing recorded or equivalent parameters")
     options = next(r for r in batch["results"] if r["destination_id"] == destination_id)["transit_options"]
     detailed = [r for r in report["itineraries"] if r["in_window"]]
     if not options or not detailed:
@@ -243,7 +291,14 @@ def compare_control(req, batch, destination_id, report, declared_parameters):
     best = min(options, key=lambda r: (r["duration_seconds"], r["transfers"]))
     control = min(detailed, key=lambda r: (r["arrival_from_query_seconds"], r["transfers"]))
     delta = best["duration_seconds"] - control["arrival_from_query_seconds"]
-    return {"status": "within_5min_exploratory" if abs(delta) <= 300 else "review_difference",
+    duration_agrees = abs(delta) <= 300
+    transfers_agree = best["transfers"] == control["transfers"]
+    return {"status": "within_5min_exploratory" if duration_agrees and transfers_agree
+                      else "review_difference",
+            "duration_within_5min": duration_agrees, "transfers_match": transfers_agree,
+            "itinerary_identity_confirmed": False,
+            "detail_window_minutes": report.get("window_minutes"),
+            "window_equivalence_confirmed": False,
             "aggregate_seconds": best["duration_seconds"],
             "detailed_arrival_from_query_seconds": control["arrival_from_query_seconds"],
             "detailed_elapsed_seconds": control["elapsed_seconds"], "difference_seconds": delta,
@@ -259,6 +314,7 @@ def main():
     prep.add_argument("--query-time", required=True)
     prep.add_argument("--batch-size", type=int, default=3)
     prep.add_argument("--full", action="store_true")
+    prep.add_argument("--walk-minutes", type=int, choices=(15,30,45), default=15)
     prep.add_argument("--output", type=Path, required=True)
     summary = sub.add_parser("summarize")
     summary.add_argument("--plan", type=Path, required=True)
@@ -270,23 +326,31 @@ def main():
     control.add_argument("--destination-id", required=True)
     control.add_argument("--capture", type=Path, required=True)
     control.add_argument("--detail", type=Path, required=True)
-    control.add_argument("--declared-parameters", type=Path, required=True)
+    control.add_argument("--metadata", type=Path, required=True)
     control.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "prepare":
-        result = prepare_catalog(args.query_time, args.batch_size, args.full)
+        result = prepare_catalog(args.query_time, args.batch_size, args.full, args.walk_minutes)
         result["request_urls"] = {r["request_id"]: request_url(r) for r in result["requests"]}
     elif args.action == "compare":
         req = next((r for r in read(args.plan)["requests"] if r["request_id"] == args.request_id), None)
         require(req is not None, "unknown request")
         require(any(d["id"] == args.destination_id for d in req["destinations"]), "unknown destination")
-        result = compare_control(req, inspect_batch(req, args.capture.read_bytes()),
-                                 args.destination_id, read(args.detail), read(args.declared_parameters))
+        result = compare_control(req, inspect_batch(req, args.capture.read_bytes(), read(args.metadata)),
+                                 args.destination_id, read(args.detail))
     else:
         plan = read(args.plan)
         require(args.captures.is_dir(), "capture directory missing")
-        captures = {p.stem: p.read_bytes() for p in args.captures.glob("*.json")}
-        result = summarize(plan, captures)
+        captures = {p.stem: p.read_bytes() for p in args.captures.glob("*.json")
+                    if not p.name.endswith(".meta.json")}
+        metadata = {}
+        for p in args.captures.glob("*.meta.json"):
+            key = p.name.removesuffix(".meta.json")
+            try:
+                metadata[key] = read(p)
+            except (ValueError, OSError):
+                metadata[key] = None
+        result = summarize(plan, captures, metadata)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n",
                            encoding="utf-8")
 

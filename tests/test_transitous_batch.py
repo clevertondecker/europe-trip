@@ -1,9 +1,16 @@
 import copy
+import hashlib
 import json
 import unittest
 
 from tools.transitous_batch import (PARAMETERS, compare_control, inspect_batch, make_request,
                                    prepare, prepare_catalog, request_url, summarize)
+
+
+def metadata(req, raw):
+    return {"request_url": request_url(req), "http_status": 200,
+            "captured_at": "2026-12-01T12:00:00+01:00",
+            "sha256": hashlib.sha256(raw).hexdigest()}
 
 # Exact numeric content supplied by user, 2026-12-01; station-based prototype.
 REAL = b'{"street_durations":[{},{},{}],"transit_durations":[[{"duration":1.806E4,"transfers":0}],[{"duration":7.68E3,"transfers":0}],[{"duration":1.176E4,"transfers":0},{"duration":5.16E3,"transfers":1}]]}'
@@ -70,10 +77,12 @@ class TransitousBatchTest(unittest.TestCase):
         self.assertIn("arriveBy=false", request_url(req))
         self.assertNotIn("AIRPLANE", PARAMETERS["transitModes"])
         capture = b'{"street_durations":[{}],"transit_durations":[[{"duration":60,"transfers":0}]]}'
-        result = summarize(plan, {req["request_id"]: capture})
+        result = summarize(plan, {req["request_id"]: capture},
+                           {req["request_id"]: metadata(req, capture)})
         self.assertEqual(result["counts"]["transit_returned"], 1)
         self.assertFalse(result["admission"])
-        self.assertEqual(summarize(plan, {req["request_id"]: REAL})["counts"]["invalid_capture"],1)
+        self.assertEqual(summarize(plan, {req["request_id"]: REAL},
+                         {req["request_id"]: metadata(req, REAL)})["counts"]["invalid_capture"],1)
         with self.assertRaisesRegex(ValueError, "unknown request"):
             summarize(plan, {"other": capture})
 
@@ -96,28 +105,77 @@ class TransitousBatchTest(unittest.TestCase):
         plan = prepare_catalog(self.time)
         self.assertEqual((plan["base_count"], plan["destination_count"], len(plan["pairs"])), (34,11,374))
         self.assertTrue(all(len(r["destinations"]) <= 3 for r in plan["requests"]))
-        # Current geographic availability, not a coverage claim.
-        self.assertEqual(summarize(plan, {})["counts"],
-                         {"awaiting_capture": 157, "missing_coordinate": 213, "local": 4})
+        # Invariants, not a fixed count of coordinates that should improve.
+        counts = summarize(plan, {})["counts"]
+        self.assertEqual(sum(counts.values()), len(plan["pairs"]))
+        self.assertEqual(counts.get("awaiting_capture",0), sum(len(r["destinations"]) for r in plan["requests"]))
+        self.assertTrue(set(counts) <= {"awaiting_capture","missing_coordinate","local"})
         full = prepare_catalog(self.time, 11, True)
         self.assertEqual(len(full["pairs"]), 2006)
         self.assertEqual(full["base_count"],34)
 
     def test_control_context_and_duration_semantics(self):
+        req = make_request("baden_baden", self.a, self.targets, self.time,
+                           dict(PARAMETERS), "station_to_station")
+        # Synthetic metadata and minimal detailed report, not a new live capture.
+        params = dict(PARAMETERS)
+        params["directModes"] = params.pop("directMode")
         report = {"base_id":"baden_baden","destination_id":"lyon","origin":self.a,
                   "destination":self.targets[0],"scope":"station_to_station","query_time":self.time,
-                  "capture_sha256":"synthetic-test-control",
+                  "capture_sha256":"synthetic-test-control", "capture_metadata":{"synthetic":True},
+                  "query_parameters":params,
                   "itineraries":[{"in_window":True,"arrival_from_query_seconds":17940,
                                   "elapsed_seconds":15900,"transfers":0}]}
-        batch = inspect_batch(self.req, REAL)
-        result = compare_control(self.req,batch,"lyon",report,self.params)
+        batch = inspect_batch(req, REAL, metadata(req, REAL))
+        result = compare_control(req,batch,"lyon",report)
         self.assertEqual(result["difference_seconds"],120)
         self.assertFalse(result["duration_semantics_confirmed"])
+        self.assertTrue(result["transfers_match"])
+        report["itineraries"][0]["transfers"] = 2
+        result = compare_control(req,batch,"lyon",report)
+        self.assertEqual(result["status"], "review_difference")
+        self.assertTrue(result["duration_within_5min"])
+        self.assertFalse(result["transfers_match"])
+        report["query_parameters"] = dict(PARAMETERS)
         with self.assertRaisesRegex(ValueError, "incomparable"):
-            compare_control(self.req,batch,"lyon",report,PARAMETERS)
+            compare_control(req,batch,"lyon",report)
+        report["query_parameters"] = params
         report["scope"] = "centre_to_destination"
         with self.assertRaisesRegex(ValueError, "incomparable"):
-            compare_control(self.req,batch,"lyon",report,self.params)
+            compare_control(req,batch,"lyon",report)
+
+    def test_capture_context_mismatch_and_duplicates(self):
+        plan = prepare([{"id":"a"}, {"id":"c"}], [{"id":"b"}],
+                       {"a":self.a,"c":self.targets[1],"b":self.targets[0]}, self.time)
+        a,c = plan["requests"]
+        raw = b'{"street_durations":[{}],"transit_durations":[[{"duration":60,"transfers":0}]]}'
+        capture = {a["request_id"]:raw,c["request_id"]:raw}
+        context = {a["request_id"]:metadata(a,raw),c["request_id"]:metadata(c,raw)}
+        report = summarize(plan,capture,context)
+        self.assertEqual(report["counts"]["transit_returned"],2)
+        self.assertEqual(len(report["duplicate_capture_hashes_review"]),1)
+        self.assertTrue(all(r["duplicate_capture_review"] for r in report["pairs"]))
+        context[c["request_id"]] = metadata(a,raw)
+        self.assertEqual(summarize(plan,capture,context)["counts"]["invalid_capture"],1)
+        self.assertEqual(summarize(plan,capture)["counts"]["invalid_capture"],2)
+        bad = metadata(a,raw)
+        bad["sha256"] = "wrong"
+        with self.assertRaisesRegex(ValueError,"hash mismatch"):
+            inspect_batch(a,raw,bad)
+        bad = metadata(a,raw)
+        bad["http_status"] = 429
+        with self.assertRaisesRegex(ValueError,"HTTP status"):
+            inspect_batch(a,raw,bad)
+
+    def test_coordinate_id_never_overwrites_destination(self):
+        plan = prepare([{"id":"a"}],[{"id":"b"}],
+                       {"a":self.a,"b":self.targets[0]}, self.time, walk_minutes=30)
+        req = plan["requests"][0]
+        self.assertEqual(req["destinations"][0]["id"],"b")
+        self.assertEqual(req["parameters"]["maxPostTransitTime"],"1800")
+        self.assertEqual(summarize(plan,{})["counts"],{"awaiting_capture":1})
+        self.assertNotEqual(req["request_id"],prepare([{"id":"a"}],[{"id":"b"}],
+                            {"a":self.a,"b":self.targets[0]},self.time)["requests"][0]["request_id"])
 
     def test_duplicate_identity(self):
         with self.assertRaisesRegex(ValueError,"duplicate"):

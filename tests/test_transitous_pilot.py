@@ -1,9 +1,11 @@
 """Small synthetic capture tests; no network, no catalog mutation."""
 import copy
+import hashlib
 import json
+from urllib.parse import urlencode
 import unittest
 
-from tools.transitous_pilot import inspect_capture
+from tools.transitous_pilot import SOURCE, inspect_capture
 
 
 class TransitousPilotTest(unittest.TestCase):
@@ -65,6 +67,22 @@ class TransitousPilotTest(unittest.TestCase):
         self.assertIsNone(report["earliest_arrival_in_window_index"])
         self.capture["itineraries"] = []
         self.assertEqual(self.inspect()["returned_count"], 0)
+
+    def test_aerial_lift_and_recorded_query(self):
+        self.leg["mode"] = "AERIAL_LIFT"
+        raw = json.dumps(self.capture).encode()
+        params = {"fromPlace":"48.0,8.0","toPlace":"47.0,7.0",
+                  "time":"2026-12-05T08:00:00+01:00","transitModes":"AERIAL_LIFT"}
+        metadata = {"request_url":SOURCE+"?"+urlencode(params), "http_status":200,
+                    "captured_at":"2026-12-01T12:00:00+01:00",
+                    "sha256":hashlib.sha256(raw).hexdigest()}
+        report = self.inspect(capture_metadata=metadata)
+        self.assertEqual(report["validated_count"],1)
+        self.assertEqual(report["query_parameters"],{"transitModes":"AERIAL_LIFT"})
+        params["toPlace"] = "46.0,7.0"
+        metadata["request_url"] = SOURCE+"?"+urlencode(params)
+        with self.assertRaisesRegex(ValueError,"detailed capture/query mismatch"):
+            self.inspect(capture_metadata=metadata)
 
     def test_require_timezone(self):
         with self.assertRaisesRegex(ValueError, "offset"):
