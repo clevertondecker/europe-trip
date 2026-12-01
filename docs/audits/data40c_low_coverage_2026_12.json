@@ -410,14 +410,14 @@
         "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lausanne",
         "origin_station": "Annecy",
         "destination_station": "Lausanne",
-        "service_date": "2026-12-01",
+        "service_date": "2026-12-02",
         "checked_at": "2026-12-01",
         "valid_for_2027": false,
         "return_verified": false,
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": {
-          "date": "2026-12-01",
+          "date": "2026-12-02",
           "departure_local": "16:44",
           "arrival_local": "19:06",
           "duration_min": 142,
@@ -425,8 +425,21 @@
         },
         "capture_origin": "live",
         "capture_review": "current_table",
-        "weekday_sample": "tuesday",
-        "notes": "Tabela SNCF Connect de 2026-12-01, consultada em 01/12/2026: mínimo 142 min, média 153 min. TER 23433 Annecy 16:44–Geneve Cornavin 18:13; CFF 47 Geneve Cornavin 18:27–Lausanne 19:06. Esperas 14 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 142 min, média 153 min. TER 23433 Annecy 16:44–Geneve Cornavin 18:13; CFF 47 Geneve Cornavin 18:27–Lausanne 19:06. Esperas 14 min. Ida indicativa, não confirma operação, retorno, preço ou 2027. Reconsulta em 01/12 da tabela de 02/12: menor conexão 14 min; alternativa publicada 05:10–07:59 (169 min), menor espera 32 min. Margem editorial, sem garantia; alternativa não substitui o mínimo nem comprova retorno.",
+        "connection_review": {
+          "status": "published_short_connection",
+          "minimum_wait_min": 14,
+          "alternative": {
+            "date": "2026-12-02",
+            "duration_min": 169,
+            "departure_local": "05:10",
+            "arrival_local": "07:59",
+            "transfers": 1,
+            "minimum_wait_min": 32
+          },
+          "editorial_threshold_min": 15
+        }
       },
       "legs": [
         [
@@ -446,7 +459,42 @@
       ],
       "transfer_wait_min": [
         14
-      ]
+      ],
+      "previous_sample": {
+        "service_date": "2026-12-01",
+        "service_sample": {
+          "date": "2026-12-01",
+          "departure_local": "16:44",
+          "arrival_local": "19:06",
+          "duration_min": 142,
+          "transfers": 1
+        },
+        "weekday_sample": "tuesday",
+        "notes": "Tabela SNCF Connect de 2026-12-01, consultada em 01/12/2026: mínimo 142 min, média 153 min. TER 23433 Annecy 16:44–Geneve Cornavin 18:13; CFF 47 Geneve Cornavin 18:27–Lausanne 19:06. Esperas 14 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+      },
+      "connection_alternative": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lausanne",
+        "table_date": "2026-12-02",
+        "legs": [
+          [
+            "TER 34340",
+            "Annecy",
+            "05:10",
+            "Annemasse",
+            "06:10"
+          ],
+          [
+            "CFF 18407",
+            "Annemasse",
+            "06:42",
+            "Lausanne",
+            "07:59"
+          ]
+        ],
+        "transfer_wait_min": [
+          32
+        ]
+      }
     },
     {
       "row": {
@@ -526,7 +574,20 @@
         "capture_origin": "live",
         "capture_review": "current_table",
         "weekday_sample": "wednesday",
-        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 136 min, média 179 min. TGV INOUI 5338 Rennes 17:30–Le Mans 18:20; TGV INOUI vers Bruxelles 9832 Le Mans 18:32–Angers Saint-Laud 19:09; OUIGO 4076 Angers Saint-Laud 19:25–Saumur 19:46. Esperas 12, 16 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 136 min, média 179 min. TGV INOUI 5338 Rennes 17:30–Le Mans 18:20; TGV INOUI vers Bruxelles 9832 Le Mans 18:32–Angers Saint-Laud 19:09; OUIGO 4076 Angers Saint-Laud 19:25–Saumur 19:46. Esperas 12, 16 min. Ida indicativa, não confirma operação, retorno, preço ou 2027. Reconsulta em 01/12 da tabela de 02/12: menor conexão 12 min; alternativa publicada 05:56–08:17 (141 min), menor espera 26 min. Margem editorial, sem garantia; alternativa não substitui o mínimo nem comprova retorno.",
+        "connection_review": {
+          "status": "published_short_connection",
+          "minimum_wait_min": 12,
+          "alternative": {
+            "date": "2026-12-02",
+            "duration_min": 141,
+            "departure_local": "05:56",
+            "arrival_local": "08:17",
+            "transfers": 1,
+            "minimum_wait_min": 26
+          },
+          "editorial_threshold_min": 15
+        }
       },
       "legs": [
         [
@@ -554,7 +615,30 @@
       "transfer_wait_min": [
         12,
         16
-      ]
+      ],
+      "connection_alternative": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/saumur",
+        "table_date": "2026-12-02",
+        "legs": [
+          [
+            "TER 57751",
+            "Rennes",
+            "05:56",
+            "Angers Saint-Laud",
+            "07:31"
+          ],
+          [
+            "TER 60002",
+            "Angers Saint-Laud",
+            "07:57",
+            "Saumur",
+            "08:17"
+          ]
+        ],
+        "transfer_wait_min": [
+          26
+        ]
+      }
     },
     {
       "row": {
@@ -1089,7 +1173,20 @@
         "capture_origin": "live",
         "capture_review": "current_table",
         "weekday_sample": "wednesday",
-        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 112 min e média 143 min. TGV INOUI 8603 Le Mans 08:37–Rennes 09:25; TER 54327 Rennes 09:35–Saint-Malo 10:29. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 112 min e média 143 min. TGV INOUI 8603 Le Mans 08:37–Rennes 09:25; TER 54327 Rennes 09:35–Saint-Malo 10:29. Conexões publicadas, não garantia operacional, retorno, preço ou 2027. Reconsulta em 01/12 da tabela de 02/12: menor conexão 10 min; alternativa publicada 10:33–12:31 (118 min), menor espera 18 min. Margem editorial, sem garantia; alternativa não substitui o mínimo nem comprova retorno.",
+        "connection_review": {
+          "status": "published_short_connection",
+          "minimum_wait_min": 10,
+          "alternative": {
+            "date": "2026-12-02",
+            "duration_min": 118,
+            "departure_local": "10:33",
+            "arrival_local": "12:31",
+            "transfers": 1,
+            "minimum_wait_min": 18
+          },
+          "editorial_threshold_min": 15
+        }
       },
       "legs": [
         [
@@ -1109,7 +1206,30 @@
       ],
       "transfer_wait_min": [
         10
-      ]
+      ],
+      "connection_alternative": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-malo",
+        "table_date": "2026-12-02",
+        "legs": [
+          [
+            "TGV INOUI 5210",
+            "Le Mans",
+            "10:33",
+            "Rennes",
+            "11:17"
+          ],
+          [
+            "TER 54333",
+            "Rennes",
+            "11:35",
+            "Saint-Malo",
+            "12:31"
+          ]
+        ],
+        "transfer_wait_min": [
+          18
+        ]
+      }
     },
     {
       "row": {
@@ -1139,7 +1259,20 @@
         "capture_origin": "live",
         "capture_review": "current_table",
         "weekday_sample": "wednesday",
-        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 153 min e média 188 min. TER 57724 Angers Saint-Laud 18:28–Laval 19:21; TGV INOUI 8093 Laval 19:30–Saint-Malo 21:01. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 153 min e média 188 min. TER 57724 Angers Saint-Laud 18:28–Laval 19:21; TGV INOUI 8093 Laval 19:30–Saint-Malo 21:01. Conexões publicadas, não garantia operacional, retorno, preço ou 2027. Reconsulta em 01/12 da tabela de 02/12: menor conexão 9 min; alternativa publicada 06:28–09:29 (181 min), menor espera 35 min. Margem editorial, sem garantia; alternativa não substitui o mínimo nem comprova retorno.",
+        "connection_review": {
+          "status": "published_short_connection",
+          "minimum_wait_min": 9,
+          "alternative": {
+            "date": "2026-12-02",
+            "duration_min": 181,
+            "departure_local": "06:28",
+            "arrival_local": "09:29",
+            "transfers": 1,
+            "minimum_wait_min": 35
+          },
+          "editorial_threshold_min": 15
+        }
       },
       "legs": [
         [
@@ -1159,7 +1292,30 @@
       ],
       "transfer_wait_min": [
         9
-      ]
+      ],
+      "connection_alternative": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/saint-malo",
+        "table_date": "2026-12-02",
+        "legs": [
+          [
+            "TER 57700",
+            "Angers Saint-Laud",
+            "06:28",
+            "Rennes",
+            "08:00"
+          ],
+          [
+            "TER 54315",
+            "Rennes",
+            "08:35",
+            "Saint-Malo",
+            "09:29"
+          ]
+        ],
+        "transfer_wait_min": [
+          35
+        ]
+      }
     },
     {
       "row": {
@@ -1582,7 +1738,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "connection_review": {
+          "status": "coach_duration_only",
+          "local_clock_verified": false
+        }
       },
       "published_option": {
         "provider": "PickTheBus",
@@ -1594,7 +1754,21 @@
         "departure_local": "18:35",
         "arrival_local": "01:00",
         "arrival_day_offset": 1,
-        "transfers": 0
+        "transfers": 0,
+        "rechecked_at": "2026-12-01",
+        "source_observation": {
+          "publisher_checked_at": "2026-11-24",
+          "feed_attribution": "FlixBus file 2026-11-23",
+          "duration_min": 385,
+          "route": "FlixBus N872",
+          "origin_stop": "Annecy (Central Bus Station)",
+          "destination_stop": "Freiburg (im Breisgau) central station",
+          "departure_local": "18:35",
+          "arrival_local": "01:00",
+          "runs": [
+            "daily"
+          ]
+        }
       },
       "gtfs_candidate": {
         "run_id": 46648421664,
@@ -1625,6 +1799,13 @@
             "destination_stop_sequence": 11
           }
         ]
+      },
+      "timezone_review": {
+        "status": "unresolved_agency_timezone",
+        "reference": "https://gtfs.org/documentation/schedule/reference/",
+        "local_zone": "Europe/Paris",
+        "raw_clock_difference_min": 60,
+        "exact_dated_service_corroborated": false
       }
     },
     {
@@ -1646,7 +1827,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "connection_review": {
+          "status": "coach_duration_only",
+          "local_clock_verified": false
+        }
       },
       "published_option": {
         "provider": "Rail Ukraine",
@@ -1658,7 +1843,25 @@
         "departure_local": "19:30",
         "arrival_local": "09:05",
         "arrival_day_offset": 1,
-        "transfers": 0
+        "transfers": 0,
+        "rechecked_at": "2026-12-01",
+        "source_observation": {
+          "publisher_checked_at": "2026-12-01",
+          "feed_attribution": "FlixBus timetables; independence not demonstrated",
+          "duration_min": 815,
+          "route": "FlixBus 1923",
+          "origin_stop": "Angers (central bus station)",
+          "destination_stop": "Karlsruhe central train station",
+          "departure_local": "19:30",
+          "arrival_local": "09:05",
+          "runs": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "friday",
+            "sunday"
+          ]
+        }
       },
       "gtfs_candidate": {
         "run_id": 46648421664,
@@ -1689,6 +1892,13 @@
             "destination_stop_sequence": 9
           }
         ]
+      },
+      "timezone_review": {
+        "status": "unresolved_agency_timezone",
+        "reference": "https://gtfs.org/documentation/schedule/reference/",
+        "local_zone": "Europe/Paris",
+        "raw_clock_difference_min": 60,
+        "exact_dated_service_corroborated": false
       }
     },
     {
@@ -1710,7 +1920,11 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027. Reconsulta de 01/12 confirma linha, terminais e duração na publicação; fuso agency_timezone pendente de reprodução do arquivo bruto. Não usar os relógios brutos como horários locais.",
+        "connection_review": {
+          "status": "coach_duration_only",
+          "local_clock_verified": false
+        }
       },
       "published_option": {
         "provider": "PickTheBus",
@@ -1722,7 +1936,21 @@
         "departure_local": "19:15",
         "arrival_local": "08:30",
         "arrival_day_offset": 1,
-        "transfers": 0
+        "transfers": 0,
+        "rechecked_at": "2026-12-01",
+        "source_observation": {
+          "publisher_checked_at": "2026-11-24",
+          "feed_attribution": "FlixBus file 2026-11-23",
+          "duration_min": 795,
+          "route": "FlixBus N215",
+          "origin_stop": "Rennes (Central bus station)",
+          "destination_stop": "Karlsruhe central train station",
+          "departure_local": "19:15",
+          "arrival_local": "08:30",
+          "runs": [
+            "daily"
+          ]
+        }
       },
       "gtfs_candidate": {
         "run_id": 46648421664,
@@ -1753,6 +1981,13 @@
             "destination_stop_sequence": 7
           }
         ]
+      },
+      "timezone_review": {
+        "status": "unresolved_agency_timezone",
+        "reference": "https://gtfs.org/documentation/schedule/reference/",
+        "local_zone": "Europe/Paris",
+        "raw_clock_difference_min": 60,
+        "exact_dated_service_corroborated": false
       }
     },
     {
@@ -1774,7 +2009,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6978 Annecy 15:29–Paris - Gare De Lyon - Hall 1 & 2 19:14; OUIGO 7623 Paris - Montparnasse - Hall 1 & 2 20:29–Angers Saint-Laud 21:50. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris - Montparnasse - Hall 1 & 2: janela publicada 75 min; guia SNCF (2026-11-30) indica Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe, aprox. 17 min; sobra nominal 58 min, não garantia. Total publicado 381 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6978 Annecy 15:29–Paris - Gare De Lyon - Hall 1 & 2 19:14; OUIGO 7623 Paris - Montparnasse - Hall 1 & 2 20:29–Angers Saint-Laud 21:50. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris - Montparnasse - Hall 1 & 2: janela publicada 75 min; guia SNCF (2026-12-01) indica Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe, aprox. 17 min; sobra nominal 58 min, não garantia. Total publicado 381 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 58,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -1801,13 +2042,15 @@
             "window_min": 75,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe",
               "approx_min": 17,
               "urban_lines": [
                 "14",
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 58
           }
@@ -1816,7 +2059,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -1838,7 +2082,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 86 min; guia SNCF (2026-11-30) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 72 min, não garantia. Total publicado 394 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 86 min; guia SNCF (2026-12-01) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 72 min, não garantia. Total publicado 394 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 72,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -1865,13 +2115,15 @@
             "window_min": 86,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
               "approx_min": 14,
               "urban_lines": [
                 "1",
                 "5"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 72
           }
@@ -1880,7 +2132,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -1902,7 +2155,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 2515 Paris Est 17:13–Nancy 18:44. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 57 min; guia SNCF (2026-11-30) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 43 min, não garantia. Total publicado 375 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 2515 Paris Est 17:13–Nancy 18:44. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 57 min; guia SNCF (2026-12-01) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 43 min, não garantia. Total publicado 375 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 43,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -1929,13 +2188,15 @@
             "window_min": 57,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
               "approx_min": 14,
               "urban_lines": [
                 "1",
                 "5"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 43
           }
@@ -1944,7 +2205,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -1966,7 +2228,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2719 Paris Est 10:28–Reims 11:14. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 74 min; guia SNCF (2026-11-30) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 60 min, não garantia. Total publicado 345 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2719 Paris Est 10:28–Reims 11:14. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 74 min; guia SNCF (2026-12-01) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 60 min, não garantia. Total publicado 345 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 60,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -1993,13 +2261,15 @@
             "window_min": 74,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
               "approx_min": 14,
               "urban_lines": [
                 "1",
                 "5"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 60
           }
@@ -2008,7 +2278,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2030,7 +2301,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 86 min; guia SNCF (2026-11-30) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 72 min, não garantia. Total publicado 442 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 86 min; guia SNCF (2026-12-01) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 72 min, não garantia. Total publicado 442 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 72,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2057,13 +2334,15 @@
             "window_min": 86,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
               "approx_min": 14,
               "urban_lines": [
                 "1",
                 "5"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 72
           }
@@ -2072,7 +2351,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2094,7 +2374,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 2833 Paris Est 17:40–Thionville 19:27. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 84 min; guia SNCF (2026-11-30) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 70 min, não garantia. Total publicado 418 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 2833 Paris Est 17:40–Thionville 19:27. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Est: janela publicada 84 min; guia SNCF (2026-12-01) indica Métro 1 até Bastille, métro 5 até Gare de l’Est, aprox. 14 min; sobra nominal 70 min, não garantia. Total publicado 418 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2121,13 +2407,15 @@
             "window_min": 84,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
               "approx_min": 14,
               "urban_lines": [
                 "1",
                 "5"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -2136,7 +2424,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2158,7 +2447,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 8067 Paris - Montparnasse - Hall 1 & 2 17:15–Rennes 19:09. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris - Montparnasse - Hall 1 & 2: janela publicada 59 min; guia SNCF (2026-11-30) indica Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe, aprox. 17 min; sobra nominal 42 min, não garantia. Total publicado 400 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6972 Annecy 12:29–Paris - Gare De Lyon - Hall 1 & 2 16:16; TGV INOUI 8067 Paris - Montparnasse - Hall 1 & 2 17:15–Rennes 19:09. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris - Montparnasse - Hall 1 & 2: janela publicada 59 min; guia SNCF (2026-12-01) indica Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe, aprox. 17 min; sobra nominal 42 min, não garantia. Total publicado 400 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 42,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2185,13 +2480,15 @@
             "window_min": 59,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe",
               "approx_min": 17,
               "urban_lines": [
                 "14",
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 42
           }
@@ -2200,7 +2497,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2222,7 +2520,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 7173 Paris Nord 14:28–Arras 15:17. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela publicada 66 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 50 min, não garantia. Total publicado 171 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 7173 Paris Nord 14:28–Arras 15:17. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela publicada 66 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 50 min, não garantia. Total publicado 171 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 50,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2254,7 +2558,9 @@
               "approx_min": 16,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 50
           }
@@ -2263,7 +2569,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2285,7 +2592,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV Lyria 9215 Paris - Gare De Lyon - Hall 1 & 2 14:22–Mulhouse 17:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 60 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 40 min, não garantia. Total publicado 277 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV Lyria 9215 Paris - Gare De Lyon - Hall 1 & 2 14:22–Mulhouse 17:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 60 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 40 min, não garantia. Total publicado 277 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 40,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2318,7 +2631,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 40
           }
@@ -2327,7 +2642,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2349,7 +2665,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8984 / 12494 Angers Saint-Laud 17:48–Paris - Montparnasse - Hall 1 & 2 19:18; TGV INOUI 7591 / 7391 Paris Nord 20:22–Arras 21:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela publicada 64 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 48 min, não garantia. Total publicado 206 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8984 / 12494 Angers Saint-Laud 17:48–Paris - Montparnasse - Hall 1 & 2 19:18; TGV INOUI 7591 / 7391 Paris Nord 20:22–Arras 21:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela publicada 64 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 48 min, não garantia. Total publicado 206 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 48,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2381,7 +2703,9 @@
               "approx_min": 16,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 48
           }
@@ -2390,7 +2714,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2412,7 +2737,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8912 Angers Saint-Laud 09:44–Paris - Montparnasse - Hall 1 & 2 11:14; TGV Lyria 9213 Paris - Gare De Lyon - Hall 1 & 2 12:22–Mulhouse 15:02. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 68 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 48 min, não garantia. Total publicado 318 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8912 Angers Saint-Laud 09:44–Paris - Montparnasse - Hall 1 & 2 11:14; TGV Lyria 9213 Paris - Gare De Lyon - Hall 1 & 2 12:22–Mulhouse 15:02. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 68 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 48 min, não garantia. Total publicado 318 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 48,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2445,7 +2776,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 48
           }
@@ -2454,7 +2787,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2476,7 +2810,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01; TER 17829 Dijon 11:43–Beaune 12:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 67 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 47 min, não garantia. Conexão Dijon: 42 min. Total publicado 317 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01; TER 17829 Dijon 11:43–Beaune 12:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 67 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 47 min, não garantia. Conexão Dijon: 42 min. Total publicado 317 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 47,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2516,7 +2856,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 47
           },
@@ -2530,7 +2872,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2552,7 +2895,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8720 / 8084 Rennes 13:35–Paris - Montparnasse - Hall 1 & 2 15:04; TGV Lyria 9219 Paris - Gare De Lyon - Hall 1 & 2 16:22–Mulhouse 19:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 78 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 58 min, não garantia. Total publicado 328 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8720 / 8084 Rennes 13:35–Paris - Montparnasse - Hall 1 & 2 15:04; TGV Lyria 9219 Paris - Gare De Lyon - Hall 1 & 2 16:22–Mulhouse 19:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 78 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 58 min, não garantia. Total publicado 328 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 58,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2585,7 +2934,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 58
           }
@@ -2594,7 +2945,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2616,7 +2968,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8720 / 8084 Rennes 13:35–Paris - Montparnasse - Hall 1 & 2 15:04; TGV INOUI 6745 Paris - Gare De Lyon - Hall 1 & 2 16:52–Dijon 18:31; TER 17777 Dijon 18:49–Beaune 19:08. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 108 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 88 min, não garantia. Conexão Dijon: 18 min. Total publicado 333 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8720 / 8084 Rennes 13:35–Paris - Montparnasse - Hall 1 & 2 15:04; TGV INOUI 6745 Paris - Gare De Lyon - Hall 1 & 2 16:52–Dijon 18:31; TER 17777 Dijon 18:49–Beaune 19:08. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela publicada 108 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 88 min, não garantia. Conexão Dijon: 18 min. Total publicado 333 min, incluindo janelas de transferência. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do metrô, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 88,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2656,7 +3014,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 88
           },
@@ -2670,7 +3030,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2692,7 +3053,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8864 Le Mans 09:26–Paris - Montparnasse - Hall 1 & 2 10:22; TGV INOUI 6705 Paris - Gare De Lyon - Hall 1 & 2 11:18–Dijon 12:56. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 56 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 36 min, não garantia. Total publicado 210 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8864 Le Mans 09:26–Paris - Montparnasse - Hall 1 & 2 10:22; TGV INOUI 6705 Paris - Gare De Lyon - Hall 1 & 2 11:18–Dijon 12:56. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 56 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 36 min, não garantia. Total publicado 210 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 36,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2725,7 +3092,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 36
           }
@@ -2734,7 +3103,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2756,7 +3126,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 195 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 195 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2788,7 +3164,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -2797,7 +3175,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2819,7 +3198,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2507 Paris Est 11:04–Nancy 12:36. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 78 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 63 min, não garantia. Total publicado 228 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2507 Paris Est 11:04–Nancy 12:36. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 78 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 63 min, não garantia. Total publicado 228 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 63,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2851,7 +3236,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 63
           }
@@ -2860,7 +3247,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2882,7 +3270,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8860 Le Mans 06:34–Paris - Montparnasse - Hall 1 & 2 07:37; TGV INOUI 2709 Paris Est 08:28–Reims 09:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 51 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 36 min, não garantia. Total publicado 160 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8860 Le Mans 06:34–Paris - Montparnasse - Hall 1 & 2 07:37; TGV INOUI 2709 Paris Est 08:28–Reims 09:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 51 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 36 min, não garantia. Total publicado 160 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 36,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2914,7 +3308,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 36
           }
@@ -2923,7 +3319,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -2945,7 +3342,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 220 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 220 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -2977,7 +3380,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -2986,7 +3391,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3008,7 +3414,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 243 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Le Mans 08:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 243 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3040,7 +3452,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -3049,7 +3463,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3071,7 +3486,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 67 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 47 min, não garantia. Total publicado 257 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 67 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 47 min, não garantia. Total publicado 257 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 47,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3104,7 +3525,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 47
           }
@@ -3113,7 +3536,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3135,7 +3559,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 259 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 259 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3167,7 +3597,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -3176,7 +3608,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3198,7 +3631,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 2571 / 12141 Paris Est 09:11–Nancy 10:49. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 56 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 41 min, não garantia. Total publicado 245 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8900 Angers Saint-Laud 06:44–Paris - Montparnasse - Hall 1 & 2 08:15; TGV INOUI 2571 / 12141 Paris Est 09:11–Nancy 10:49. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 56 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 41 min, não garantia. Total publicado 245 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 41,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3230,7 +3669,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 41
           }
@@ -3239,7 +3680,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3261,7 +3703,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8860 Angers Saint-Laud 05:48–Paris - Montparnasse - Hall 1 & 2 07:37; TGV INOUI 2709 Paris Est 08:28–Reims 09:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 51 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 36 min, não garantia. Total publicado 206 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8860 Angers Saint-Laud 05:48–Paris - Montparnasse - Hall 1 & 2 07:37; TGV INOUI 2709 Paris Est 08:28–Reims 09:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 51 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 36 min, não garantia. Total publicado 206 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 36,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3293,7 +3741,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 36
           }
@@ -3302,7 +3752,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3324,7 +3775,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 284 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 284 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3356,7 +3813,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -3365,7 +3824,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3387,7 +3847,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 307 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 12490 / 8970 Angers Saint-Laud 07:44–Paris - Montparnasse - Hall 1 & 2 09:15; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 85 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 70 min, não garantia. Total publicado 307 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3419,7 +3885,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -3428,7 +3896,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3450,7 +3919,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8680 Rennes 06:35–Paris - Montparnasse - Hall 1 & 2 08:19; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 63 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 43 min, não garantia. Total publicado 266 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8680 Rennes 06:35–Paris - Montparnasse - Hall 1 & 2 08:19; TGV INOUI 6703 Paris - Gare De Lyon - Hall 1 & 2 09:22–Dijon 11:01. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 63 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 43 min, não garantia. Total publicado 266 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 43,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3483,7 +3958,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 43
           }
@@ -3492,7 +3969,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3514,7 +3992,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 255 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Metz 12:03. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 255 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3546,7 +4030,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -3555,7 +4041,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3577,7 +4064,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8704 / 8604 Rennes 08:35–Paris - Montparnasse - Hall 1 & 2 10:10; TGV INOUI 2507 Paris Est 11:04–Nancy 12:36. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 241 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8704 / 8604 Rennes 08:35–Paris - Montparnasse - Hall 1 & 2 10:10; TGV INOUI 2507 Paris Est 11:04–Nancy 12:36. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 241 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3609,7 +4102,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -3618,7 +4113,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3640,7 +4136,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8602 / 8702 Rennes 07:35–Paris - Montparnasse - Hall 1 & 2 09:11; TGV INOUI 2719 Paris Est 10:28–Reims 11:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 77 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 62 min, não garantia. Total publicado 219 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8602 / 8702 Rennes 07:35–Paris - Montparnasse - Hall 1 & 2 09:11; TGV INOUI 2719 Paris Est 10:28–Reims 11:14. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 77 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 62 min, não garantia. Total publicado 219 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 62,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3672,7 +4174,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 62
           }
@@ -3681,7 +4185,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3703,7 +4208,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 280 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Thionville 12:28. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 280 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3735,7 +4246,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -3744,7 +4257,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3766,7 +4280,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 303 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8052 Rennes 07:48–Paris - Montparnasse - Hall 1 & 2 09:46; TGV INOUI 2815 Paris Est 10:40–Luxembourg 12:51. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Est: janela 54 min; guia SNCF (2026-11-28) indica Métro 4 até Gare de l’Est, aprox. 15 min; sobra nominal 39 min, não garantia. Total publicado 303 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 39,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3798,7 +4318,9 @@
               "approx_min": 15,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 39
           }
@@ -3807,7 +4329,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3829,7 +4352,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8706 / 8606 Rennes 09:35–Paris - Montparnasse - Hall 1 & 2 11:10; TGV INOUI 7369 / 7569 Paris Nord 12:24–Arras 13:13. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela 74 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 58 min, não garantia. Total publicado 218 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8706 / 8606 Rennes 09:35–Paris - Montparnasse - Hall 1 & 2 11:10; TGV INOUI 7369 / 7569 Paris Nord 12:24–Arras 13:13. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris Nord: janela 74 min; guia SNCF (2026-11-28) indica Métro 4 até Gare du Nord, aprox. 16 min; sobra nominal 58 min, não garantia. Total publicado 218 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 58,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3861,7 +4390,9 @@
               "approx_min": 16,
               "urban_lines": [
                 "4"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 58
           }
@@ -3870,7 +4401,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3892,7 +4424,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 6743 Paris - Gare De Lyon - Hall 1 & 2 14:52–Besancon Viotte 17:26. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 90 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 70 min, não garantia. Total publicado 300 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Le Mans 12:26–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 6743 Paris - Gare De Lyon - Hall 1 & 2 14:52–Besancon Viotte 17:26. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 90 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 70 min, não garantia. Total publicado 300 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3925,7 +4463,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -3934,7 +4474,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -3956,7 +4497,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Angers Saint-Laud 11:44–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 6743 Paris - Gare De Lyon - Hall 1 & 2 14:52–Besancon Viotte 17:26. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 90 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 70 min, não garantia. Total publicado 342 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8868 Angers Saint-Laud 11:44–Paris - Montparnasse - Hall 1 & 2 13:22; TGV INOUI 6743 Paris - Gare De Lyon - Hall 1 & 2 14:52–Besancon Viotte 17:26. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 90 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 70 min, não garantia. Total publicado 342 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 70,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -3989,7 +4536,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 70
           }
@@ -3998,7 +4547,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -4020,7 +4570,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 7165 / 7265 Paris Nord 10:49–Arras 11:41. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 95 min; guia SNCF (2026-11-30) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 88 min, não garantia. Total publicado 372 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; TGV INOUI 7165 / 7265 Paris Nord 10:49–Arras 11:41. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 95 min; guia SNCF (2026-12-01) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 88 min, não garantia. Total publicado 372 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 88,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -4047,12 +4603,14 @@
             "window_min": 95,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "RER D até Gare du Nord",
               "approx_min": 7,
               "urban_lines": [
                 "RER D"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 88
           }
@@ -4061,7 +4619,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/rer/d"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/rer/d",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -4083,7 +4642,14 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6964 Annecy 09:24–Paris - Gare De Lyon - Hall 1 & 2 13:14; EUROSTAR 9351 / 9451 Paris Nord 14:22–Bruxelles-Midi / Brussel-Zuid 15:47. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 68 min; guia SNCF (2026-11-30) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 61 min, não garantia. Total publicado 383 min. Eurostar recomenda chegar 20 min antes e estar pronto para embarcar 10 min antes em Paris Nord (https://www.eurostar.com/travel-info/your-trip/check-in); sobra nominal acima de 60 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6964 Annecy 09:24–Paris - Gare De Lyon - Hall 1 & 2 13:14; EUROSTAR 9351 / 9451 Paris Nord 14:22–Bruxelles-Midi / Brussel-Zuid 15:47. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 68 min; guia SNCF (2026-12-01) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 61 min, não garantia. Total publicado 383 min. Eurostar recomenda chegar 20 min antes e estar pronto para embarcar 10 min antes em Paris Nord (https://www.eurostar.com/travel-info/your-trip/check-in); sobra nominal acima de 60 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 61,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false,
+          "eurostar_editorial_slack_min": 60
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -4110,12 +4676,14 @@
             "window_min": 68,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "RER D até Gare du Nord",
               "approx_min": 7,
               "urban_lines": [
                 "RER D"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 61
           }
@@ -4125,7 +4693,16 @@
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
         "route_guide_support": "https://www.ratp.fr/vos-lignes/rer/d",
-        "boarding_guidance_source": "https://www.eurostar.com/travel-info/your-trip/check-in"
+        "boarding_guidance_source": "https://www.eurostar.com/travel-info/your-trip/check-in",
+        "eurostar_boarding_review": {
+          "source_url": "https://www.eurostar.com/travel-info/your-trip/check-in",
+          "checked_at": "2026-12-01",
+          "scope": "continental_europe_departure_paris_nord",
+          "recommended_arrival_before_min": 20,
+          "ready_to_board_before_min": 10,
+          "editorial_slack_min": 60
+        },
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -4147,7 +4724,14 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; EUROSTAR 9329 Paris Nord 10:52–Amsterdam Centraal 14:20. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 98 min; guia SNCF (2026-11-30) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 91 min, não garantia. Total publicado 531 min. Eurostar recomenda chegar 20 min antes e estar pronto para embarcar 10 min antes em Paris Nord (https://www.eurostar.com/travel-info/your-trip/check-in); sobra nominal acima de 60 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 6960 Annecy 05:29–Paris - Gare De Lyon - Hall 1 & 2 09:14; EUROSTAR 9329 Paris Nord 10:52–Amsterdam Centraal 14:20. Mudança Paris - Gare De Lyon - Hall 1 & 2 → Paris Nord: janela 98 min; guia SNCF (2026-12-01) indica RER D até Gare du Nord, aprox. 7 min; sobra nominal 91 min, não garantia. Total publicado 531 min. Eurostar recomenda chegar 20 min antes e estar pronto para embarcar 10 min antes em Paris Nord (https://www.eurostar.com/travel-info/your-trip/check-in); sobra nominal acima de 60 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 91,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false,
+          "eurostar_editorial_slack_min": 60
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -4174,12 +4758,14 @@
             "window_min": 98,
             "guide": {
               "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-              "updated_at": "2026-11-30",
+              "updated_at": "2026-12-01",
               "route": "RER D até Gare du Nord",
               "approx_min": 7,
               "urban_lines": [
                 "RER D"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 91
           }
@@ -4189,7 +4775,16 @@
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
         "route_guide_support": "https://www.ratp.fr/vos-lignes/rer/d",
-        "boarding_guidance_source": "https://www.eurostar.com/travel-info/your-trip/check-in"
+        "boarding_guidance_source": "https://www.eurostar.com/travel-info/your-trip/check-in",
+        "eurostar_boarding_review": {
+          "source_url": "https://www.eurostar.com/travel-info/your-trip/check-in",
+          "checked_at": "2026-12-01",
+          "scope": "continental_europe_departure_paris_nord",
+          "recommended_arrival_before_min": 20,
+          "ready_to_board_before_min": 10,
+          "editorial_slack_min": 60
+        },
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -4211,7 +4806,13 @@
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": null,
-        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8080 / 8790 Le Mans 07:48–Paris - Montparnasse - Hall 1 & 2 08:49; TGV Lyria 9211 Paris - Gare De Lyon - Hall 1 & 2 10:22–Basel Sbb 13:23; TER 96118 Basel Sbb 13:38–Saint-Louis 13:46. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 93 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 73 min, não garantia. Conexão Basel Sbb: 15 min. Total publicado 358 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados."
+        "notes": "SNCF Connect: opção integral publicada na tabela de 02/12/2026, consultada 01/12/2026. TGV INOUI 8080 / 8790 Le Mans 07:48–Paris - Montparnasse - Hall 1 & 2 08:49; TGV Lyria 9211 Paris - Gare De Lyon - Hall 1 & 2 10:22–Basel Sbb 13:23; TER 96118 Basel Sbb 13:38–Saint-Louis 13:46. Mudança Paris - Montparnasse - Hall 1 & 2 → Paris - Gare De Lyon - Hall 1 & 2: janela 93 min; guia SNCF (2026-11-28) indica Métro 4 até Châtelet, métro 14 até Gare de Lyon, aprox. 20 min; sobra nominal 73 min, não garantia. Conexão Basel Sbb: 15 min. Total publicado 358 min. Opção trem + transporte urbano, não mínimo ferroviário; horário específico do transporte urbano, caminhada/espera efetiva, operação, retorno, preço e 2027 não verificados. Margens de transferência são hipóteses editoriais, não regras da operadora.",
+        "connection_review": {
+          "status": "estimated_interstation_transfer",
+          "minimum_nominal_slack_min": 73,
+          "editorial_threshold_min": 30,
+          "urban_service_timed": false
+        }
       },
       "published_interstation_option": {
         "table_date": "2026-12-02",
@@ -4251,7 +4852,9 @@
               "urban_lines": [
                 "4",
                 "14"
-              ]
+              ],
+              "rechecked_at": "2026-12-01",
+              "duration_scope": "indicative_urban_trip_not_timed"
             },
             "remaining_after_approx_min": 73
           },
@@ -4265,7 +4868,8 @@
         "minimum_same_station_wait_min": 15,
         "urban_service_timed": false,
         "route_guide_operator": "SNCF Connect",
-        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4"
+        "route_guide_support": "https://www.ratp.fr/vos-lignes/metro/4",
+        "admission_margin_basis": "editorial_not_operator_guarantee"
       }
     },
     {
@@ -4296,7 +4900,20 @@
         "capture_origin": "live",
         "capture_review": "current_table",
         "weekday_sample": "wednesday",
-        "notes": "Tabela SNCF Connect de 02/12/2026: mínimo publicado 141 min, média 164 min; TGV INOUI 5382 Le Mans 14:55–Rennes 15:40; TER 54373 Rennes 16:04–Dol-De-Bretagne 16:42; TER 54129 Dol-De-Bretagne 16:48–Dinan 17:16. Conexão final de apenas 6 min, risco elevado, não garantida. Alternativa publicada 16:16–19:19 (183 min), com esperas de 15 e 22 min. Não confirma operação, retorno, preço nem 2027."
+        "notes": "Tabela SNCF Connect de 02/12/2026: mínimo publicado 141 min, média 164 min; TGV INOUI 5382 Le Mans 14:55–Rennes 15:40; TER 54373 Rennes 16:04–Dol-De-Bretagne 16:42; TER 54129 Dol-De-Bretagne 16:48–Dinan 17:16. Conexão final de apenas 6 min, risco elevado, não garantida. Alternativa publicada 16:16–19:19 (183 min), com esperas de 15 e 22 min. Não confirma operação, retorno, preço nem 2027. Reconsulta em 01/12 da tabela de 02/12: menor conexão 6 min; alternativa publicada 16:16–19:19 (183 min), menor espera 15 min. Margem editorial, sem garantia; alternativa não substitui o mínimo nem comprova retorno.",
+        "connection_review": {
+          "status": "published_short_connection",
+          "minimum_wait_min": 6,
+          "alternative": {
+            "date": "2026-12-02",
+            "duration_min": 183,
+            "departure_local": "16:16",
+            "arrival_local": "19:19",
+            "transfers": 2,
+            "minimum_wait_min": 15
+          },
+          "editorial_threshold_min": 15
+        }
       },
       "legs": [
         [
@@ -4324,7 +4941,38 @@
       "transfer_wait_min": [
         24,
         6
-      ]
+      ],
+      "connection_alternative": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dinan",
+        "table_date": "2026-12-02",
+        "legs": [
+          [
+            "OUIGO 4093",
+            "Le Mans",
+            "16:16",
+            "Rennes",
+            "17:42"
+          ],
+          [
+            "TER 52870",
+            "Rennes",
+            "17:57",
+            "Dol-De-Bretagne",
+            "18:29"
+          ],
+          [
+            "TER 54141",
+            "Dol-De-Bretagne",
+            "18:51",
+            "Dinan",
+            "19:19"
+          ]
+        ],
+        "transfer_wait_min": [
+          15,
+          22
+        ]
+      }
     }
   ],
   "pending": [
@@ -5759,23 +6407,38 @@
     "guides": [
       {
         "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-        "updated_at": "2026-11-30",
+        "updated_at": "2026-12-01",
         "route": "Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe",
         "approx_min": 17,
         "urban_lines": [
           "14",
           "4"
-        ]
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
       },
       {
         "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-        "updated_at": "2026-11-30",
+        "updated_at": "2026-12-01",
         "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
         "approx_min": 14,
         "urban_lines": [
           "1",
           "5"
-        ]
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
+        "updated_at": "2026-11-28",
+        "route": "Métro 4 até Gare du Nord",
+        "approx_min": 16,
+        "urban_lines": [
+          "4"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
       },
       {
         "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
@@ -5785,16 +6448,9 @@
         "urban_lines": [
           "4",
           "14"
-        ]
-      },
-      {
-        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
-        "updated_at": "2026-11-28",
-        "route": "Métro 4 até Gare du Nord",
-        "approx_min": 16,
-        "urban_lines": [
-          "4"
-        ]
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
       },
       {
         "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
@@ -5803,16 +6459,349 @@
         "approx_min": 15,
         "urban_lines": [
           "4"
-        ]
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
       },
       {
         "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
-        "updated_at": "2026-11-30",
+        "updated_at": "2026-12-01",
         "route": "RER D até Gare du Nord",
         "approx_min": 7,
         "urban_lines": [
           "RER D"
-        ]
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      }
+    ]
+  },
+  "review_2026_12_01": {
+    "reviewed_head": "e18d8677561a241fd8e2c370dc26c69266b508a0",
+    "external_rechecks": [
+      {
+        "pair": [
+          "annecy",
+          "lausanne"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lausanne",
+        "table_date": "2026-12-02",
+        "minimum_min": 142,
+        "average_min": 153,
+        "minimum_legs": [
+          [
+            "TER 23433",
+            "Annecy",
+            "16:44",
+            "Geneve Cornavin",
+            "18:13"
+          ],
+          [
+            "CFF 47",
+            "Geneve Cornavin",
+            "18:27",
+            "Lausanne",
+            "19:06"
+          ]
+        ],
+        "alternative_legs": [
+          [
+            "TER 34340",
+            "Annecy",
+            "05:10",
+            "Annemasse",
+            "06:10"
+          ],
+          [
+            "CFF 18407",
+            "Annemasse",
+            "06:42",
+            "Lausanne",
+            "07:59"
+          ]
+        ],
+        "review_status": "published_minimum_and_alternative_reobserved"
+      },
+      {
+        "pair": [
+          "rennes",
+          "saumur"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/saumur",
+        "table_date": "2026-12-02",
+        "minimum_min": 136,
+        "average_min": 179,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5338",
+            "Rennes",
+            "17:30",
+            "Le Mans",
+            "18:20"
+          ],
+          [
+            "TGV INOUI vers Bruxelles 9832",
+            "Le Mans",
+            "18:32",
+            "Angers Saint-Laud",
+            "19:09"
+          ],
+          [
+            "OUIGO 4076",
+            "Angers Saint-Laud",
+            "19:25",
+            "Saumur",
+            "19:46"
+          ]
+        ],
+        "alternative_legs": [
+          [
+            "TER 57751",
+            "Rennes",
+            "05:56",
+            "Angers Saint-Laud",
+            "07:31"
+          ],
+          [
+            "TER 60002",
+            "Angers Saint-Laud",
+            "07:57",
+            "Saumur",
+            "08:17"
+          ]
+        ],
+        "review_status": "published_minimum_and_alternative_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "saint_malo"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-malo",
+        "table_date": "2026-12-02",
+        "minimum_min": 112,
+        "average_min": 143,
+        "minimum_legs": [
+          [
+            "TGV INOUI 8603",
+            "Le Mans",
+            "08:37",
+            "Rennes",
+            "09:25"
+          ],
+          [
+            "TER 54327",
+            "Rennes",
+            "09:35",
+            "Saint-Malo",
+            "10:29"
+          ]
+        ],
+        "alternative_legs": [
+          [
+            "TGV INOUI 5210",
+            "Le Mans",
+            "10:33",
+            "Rennes",
+            "11:17"
+          ],
+          [
+            "TER 54333",
+            "Rennes",
+            "11:35",
+            "Saint-Malo",
+            "12:31"
+          ]
+        ],
+        "review_status": "published_minimum_and_alternative_reobserved"
+      },
+      {
+        "pair": [
+          "angers",
+          "saint_malo"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/saint-malo",
+        "table_date": "2026-12-02",
+        "minimum_min": 153,
+        "average_min": 188,
+        "minimum_legs": [
+          [
+            "TER 57724",
+            "Angers Saint-Laud",
+            "18:28",
+            "Laval",
+            "19:21"
+          ],
+          [
+            "TGV INOUI 8093",
+            "Laval",
+            "19:30",
+            "Saint-Malo",
+            "21:01"
+          ]
+        ],
+        "alternative_legs": [
+          [
+            "TER 57700",
+            "Angers Saint-Laud",
+            "06:28",
+            "Rennes",
+            "08:00"
+          ],
+          [
+            "TER 54315",
+            "Rennes",
+            "08:35",
+            "Saint-Malo",
+            "09:29"
+          ]
+        ],
+        "review_status": "published_minimum_and_alternative_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "dinan"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dinan",
+        "table_date": "2026-12-02",
+        "minimum_min": 141,
+        "average_min": 164,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5382",
+            "Le Mans",
+            "14:55",
+            "Rennes",
+            "15:40"
+          ],
+          [
+            "TER 54373",
+            "Rennes",
+            "16:04",
+            "Dol-De-Bretagne",
+            "16:42"
+          ],
+          [
+            "TER 54129",
+            "Dol-De-Bretagne",
+            "16:48",
+            "Dinan",
+            "17:16"
+          ]
+        ],
+        "alternative_legs": [
+          [
+            "OUIGO 4093",
+            "Le Mans",
+            "16:16",
+            "Rennes",
+            "17:42"
+          ],
+          [
+            "TER 52870",
+            "Rennes",
+            "17:57",
+            "Dol-De-Bretagne",
+            "18:29"
+          ],
+          [
+            "TER 54141",
+            "Dol-De-Bretagne",
+            "18:51",
+            "Dinan",
+            "19:19"
+          ]
+        ],
+        "review_status": "published_minimum_and_alternative_reobserved"
+      }
+    ],
+    "limitations": [
+      "Structured observations are not archival HTML. Full source replay remains pending.",
+      "GTFS agency timezone unresolved until raw replay; coach duration only, no exact dated corroboration.",
+      "30 min urban slack and 15 min same-station wait are editorial margins, not operator guarantees."
+    ],
+    "guides": [
+      {
+        "from": "Paris - Gare De Lyon - Hall 1 & 2",
+        "to": "Paris - Montparnasse - Hall 1 & 2",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
+        "updated_at": "2026-12-01",
+        "route": "Métro 14 até Châtelet, métro 4 até Montparnasse-Bienvenüe",
+        "approx_min": 17,
+        "urban_lines": [
+          "14",
+          "4"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "from": "Paris - Gare De Lyon - Hall 1 & 2",
+        "to": "Paris Est",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
+        "updated_at": "2026-12-01",
+        "route": "Métro 1 até Bastille, métro 5 até Gare de l’Est",
+        "approx_min": 14,
+        "urban_lines": [
+          "1",
+          "5"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "from": "Paris - Montparnasse - Hall 1 & 2",
+        "to": "Paris Nord",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
+        "updated_at": "2026-11-28",
+        "route": "Métro 4 até Gare du Nord",
+        "approx_min": 16,
+        "urban_lines": [
+          "4"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "from": "Paris - Montparnasse - Hall 1 & 2",
+        "to": "Paris - Gare De Lyon - Hall 1 & 2",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
+        "updated_at": "2026-11-28",
+        "route": "Métro 4 até Châtelet, métro 14 até Gare de Lyon",
+        "approx_min": 20,
+        "urban_lines": [
+          "4",
+          "14"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "from": "Paris - Montparnasse - Hall 1 & 2",
+        "to": "Paris Est",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse?in-app=yes",
+        "updated_at": "2026-11-28",
+        "route": "Métro 4 até Gare de l’Est",
+        "approx_min": 15,
+        "urban_lines": [
+          "4"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
+      },
+      {
+        "from": "Paris - Gare De Lyon - Hall 1 & 2",
+        "to": "Paris Nord",
+        "source_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-de-lyon",
+        "updated_at": "2026-12-01",
+        "route": "RER D até Gare du Nord",
+        "approx_min": 7,
+        "urban_lines": [
+          "RER D"
+        ],
+        "rechecked_at": "2026-12-01",
+        "duration_scope": "indicative_urban_trip_not_timed"
       }
     ]
   }

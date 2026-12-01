@@ -3,7 +3,7 @@ import json
 import unittest
 from datetime import time
 
-from rec06_base_research_model import load_rec06
+from rec06_base_research_model import validate_research
 from tools.audit_rec11_evidence import read, frozen_overlay
 from test_data37_reconciliation import projection_context, totals
 from test_data39_documentary_recovery import pair_sets
@@ -18,7 +18,10 @@ class Rec11eRecoveryTest(unittest.TestCase):
         manifest = read("rec11e_blocked_recovery_2026_11.json")
         ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
         calculate, _, _, discovery, research = projection_context(ids)
-        old, live = frozen_overlay(), load_rec06()
+        # DATA40A froze the exact post-REC11E catalog before DATA40B/C.
+        # Historical deltas must not depend on future live additions.
+        old = frozen_overlay()
+        live = validate_research(read("data40a_rec06_snapshot_2026_11.json"))
         old["by_pair"].update({key: live["by_pair"][key] for key in REC11D_KEYS})
         decisions = {(r["base_id"], r["destination_id"]): r for r in manifest["decisions"]}
         self.assertEqual(len(decisions), len(manifest["decisions"]))
@@ -28,7 +31,7 @@ class Rec11eRecoveryTest(unittest.TestCase):
                             for r in decisions.values()))
         changes = {k:r for k,r in decisions.items() if r["status"].startswith("promoted_")}
         self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg"),("freiburg","obernai")})
-        # REC11E measures the 11-destination basket, not later catalog expansions.
+        # REC11E measures its historical 11-destination basket, not live expansions.
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes and k[1] in ids},
                          {k:v for k,v in old["by_pair"].items() if k not in changes and k[1] in ids})
         self.assertEqual(live["housing"], old["housing"])
