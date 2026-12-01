@@ -1368,41 +1368,27 @@
     {
       "base_id": "offenburg",
       "destination_id": "haut_koenigsbourg",
-      "mode": "noncomparable",
-      "duration_min": 148,
+      "mode": "multimodal",
+      "duration_min": 140,
       "average_min": null,
-      "source_url": "https://www.rome2rio.com/s/Offenburg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
-      "origin_station": "Offenburg Bahnhof",
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "origin_station": "Offenburg",
       "destination_station": "Château Haut-Koenigsbourg",
-      "service_date": null,
-      "kind": "secondary_route_summary",
-      "notes": "Duração original de 148 min não reproduzida. Nova página só oferece trem+táxi (77 min) ou automóvel; sem opção integral de transporte público reproduzida. 148 min preservados apenas para auditoria, não para comparação ou qualificação. Referência documental indicativa; sem confirmação operacional ou de 2027.",
-      "checked_at": "2026-11-29",
+      "service_date": "2026-12-05",
+      "kind": "official_dated_multimodal",
+      "notes": "Amostra oficial Fluo/GTFS de sábado, 05/12/2026, reproduzida com mesmo hash do feed DATA39B. Trem TER + naveta 500, incluindo esperas. Transferência em Sélestat prevista com pelo menos 20 min de margem; conexão não garantida. Horários de ida indicativos, não mínimos gerais; retorno, tarifas e operação em 2027 não confirmados. Evidência em rec11d_multimodal_evidence_2026_11.json. A referência inconclusiva Rome2Rio de 148 min permanece no snapshot DATA37 e na baseline DATA39A; não é evidência de conflito na mesma data/serviço.",
+      "checked_at": "2026-11-30",
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
       "price_scope": null,
-      "duration_kind": "inconclusive_summary",
-      "service_sample": null,
-      "quality_review": {
-        "checked_at": "2026-11-29",
-        "source_url": "https://www.rome2rio.com/s/Offenburg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
-        "status": "inconclusive",
-        "original": {
-          "duration_min": 148,
-          "average_min": null,
-          "mode": "multimodal",
-          "kind": "secondary_complete_option",
-          "duration_kind": "published_option_duration",
-          "notes": "Trem via Strasbourg e Sélestat + linha 500; opção integral publicada de 148 min. Linha sazonal. Referência indicativa de ida; sem retorno ou serviço de 2027 confirmado.",
-          "checked_at": "2026-11-29"
-        },
-        "rechecked": {
-          "duration_min": null,
-          "average_min": null,
-          "mode": "train_taxi_only"
-        },
-        "notes": "Duração original de 148 min não reproduzida. Nova página só oferece trem+táxi (77 min) ou automóvel; sem opção integral de transporte público reproduzida. 148 min preservados apenas para auditoria, não para comparação ou qualificação."
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": "2026-12-05",
+        "departure_local": "10:35",
+        "arrival_local": "12:55",
+        "duration_min": 140,
+        "transfers": 2
       }
     },
     {
@@ -4042,6 +4028,58 @@
             "feed_relation": "same_operator_feed"
           }
         ]
+      }
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "multimodal",
+      "duration_min": 113,
+      "average_min": null,
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "origin_station": "Saint-Louis",
+      "destination_station": "Château Haut-Koenigsbourg",
+      "service_date": "2026-12-05",
+      "kind": "official_dated_multimodal",
+      "notes": "Amostra oficial Fluo/GTFS de sábado, 05/12/2026, reproduzida com mesmo hash do feed DATA39B. Trem TER + naveta 500, incluindo esperas. Transferência em Sélestat prevista com pelo menos 20 min de margem; conexão não garantida. Horários de ida indicativos, não mínimos gerais; retorno, tarifas e operação em 2027 não confirmados. Evidência em rec11d_multimodal_evidence_2026_11.json.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": "2026-12-05",
+        "departure_local": "11:02",
+        "arrival_local": "12:55",
+        "duration_min": 113,
+        "transfers": 1
+      }
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "mode": "multimodal",
+      "duration_min": 131,
+      "average_min": null,
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "origin_station": "Saverne",
+      "destination_station": "Château Haut-Koenigsbourg",
+      "service_date": "2026-12-05",
+      "kind": "official_dated_multimodal",
+      "notes": "Amostra oficial Fluo/GTFS de sábado, 05/12/2026, reproduzida com mesmo hash do feed DATA39B. Trem TER + naveta 500, incluindo esperas. Transferência em Sélestat prevista com pelo menos 20 min de margem; conexão não garantida. Horários de ida indicativos, não mínimos gerais; retorno, tarifas e operação em 2027 não confirmados. Evidência em rec11d_multimodal_evidence_2026_11.json.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "service_duration",
+      "service_sample": {
+        "date": "2026-12-05",
+        "departure_local": "10:44",
+        "arrival_local": "12:55",
+        "duration_min": 131,
+        "transfers": 2
       }
     }
   ],

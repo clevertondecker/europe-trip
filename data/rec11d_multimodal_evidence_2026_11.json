@@ -1,0 +1,294 @@
+{
+  "source_url": "https://transport.data.gouv.fr/resources/83634",
+  "final_url": "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip",
+  "service_date": "2026-12-05",
+  "retrieved_at": "2026-11-30T23:47:25.314566+00:00",
+  "raw_gtfs_sha256": "3e6e00b4dfa0a927cd47955c8f597cb8563c682e971fe87fd3b7a934f79063c0",
+  "artifact_id": 15435582473,
+  "report_sha256": "ce9222ba1cfd3dff9b20c9bc10a1d7381ededd6bc7a97d2f5d204cd15c977499",
+  "historical_artifact_id": 15428224083,
+  "historical_report_sha256": "7d1ff77caaf0bb33a306e3cc5f74540d47a5461a899858dc3da8a554fa13d7bb",
+  "service_calendars": [],
+  "service_exceptions": [
+    {
+      "service_id": "REGEN_1764",
+      "date": "20261205",
+      "exception_type": "1"
+    },
+    {
+      "service_id": "REGEN_17",
+      "date": "20261205",
+      "exception_type": "1"
+    },
+    {
+      "service_id": "REGEN_1770",
+      "date": "20261205",
+      "exception_type": "1"
+    }
+  ],
+  "stops": [
+    {
+      "stop_id": "SNCF:OCETrainTER80143099",
+      "stop_name": "Offenburg",
+      "parent_station": "ST:202280",
+      "stop_lat": "48.4765",
+      "stop_lon": "7.9468",
+      "location_type": "0",
+      "label": "offenburg"
+    },
+    {
+      "stop_id": "SNCF:OCETrainTER87182139",
+      "stop_name": "Saint-Louis",
+      "parent_station": "ST:8770",
+      "stop_lat": "47.590609",
+      "stop_lon": "7.555988",
+      "location_type": "0",
+      "label": "saint_louis"
+    },
+    {
+      "stop_id": "SNCF:OCETrainTER87212225",
+      "stop_name": "Saverne",
+      "parent_station": "ST:28337",
+      "stop_lat": "48.744483",
+      "stop_lon": "7.362055",
+      "location_type": "0",
+      "label": "saverne"
+    },
+    {
+      "stop_id": "SNCF:OCETrainTER87212027",
+      "stop_name": "Strasbourg",
+      "parent_station": "ST:144528",
+      "stop_lat": "48.58511",
+      "stop_lon": "7.733882",
+      "location_type": "0",
+      "label": "strasbourg"
+    },
+    {
+      "stop_id": "SNCF:OCETrainTER87214056",
+      "stop_name": "Sélestat",
+      "parent_station": "ST:8637",
+      "stop_lat": "48.259824",
+      "stop_lon": "7.443157",
+      "location_type": "0",
+      "label": "selestat"
+    },
+    {
+      "stop_id": "CG67:2089A",
+      "stop_name": "Gare",
+      "parent_station": "ST:8637",
+      "stop_lat": "48.260119",
+      "stop_lon": "7.44352",
+      "location_type": "0",
+      "label": "selestat"
+    },
+    {
+      "stop_id": "CG67:2187A",
+      "stop_name": "Château Haut-Koenigsbourg",
+      "parent_station": "ST:198937",
+      "stop_lat": "48.24972",
+      "stop_lon": "7.346219",
+      "location_type": "0",
+      "label": "haut_koenigsbourg"
+    }
+  ],
+  "legs": [
+    {
+      "trip_id": "SNCF:OCESN087424F13504424:2600625",
+      "service_id": "REGEN_17",
+      "route_id": "SNCF::7BA6A09D-4D2A-4474-992B-817EEBF7B17F:",
+      "route_short_name": "C25",
+      "route_type": "2",
+      "agency_id": "SNCF",
+      "route_long_name": "Strasbourg - Offenbourg",
+      "trip_headsign": "87424",
+      "direction_id": "0",
+      "origin": {
+        "stop_id": "SNCF:OCETrainTER80143099",
+        "stop_sequence": 1,
+        "departure_time": "10:35:00",
+        "pickup_type": "0",
+        "drop_off_type": "1"
+      },
+      "destination": {
+        "stop_id": "SNCF:OCETrainTER87212027",
+        "stop_sequence": 7,
+        "arrival_time": "11:03:00",
+        "pickup_type": "1",
+        "drop_off_type": "0"
+      }
+    },
+    {
+      "trip_id": "SNCF:OCESN020101F9933396:2600543",
+      "service_id": "REGEN_1764",
+      "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "route_short_name": "K200",
+      "route_type": "2",
+      "agency_id": "SNCF",
+      "route_long_name": "STRASBOURG - BÂLE",
+      "trip_headsign": "20101",
+      "direction_id": "1",
+      "origin": {
+        "stop_id": "SNCF:OCETrainTER87212027",
+        "stop_sequence": 1,
+        "departure_time": "11:42:00",
+        "pickup_type": "0",
+        "drop_off_type": "1"
+      },
+      "destination": {
+        "stop_id": "SNCF:OCETrainTER87214056",
+        "stop_sequence": 2,
+        "arrival_time": "12:03:00",
+        "pickup_type": "0",
+        "drop_off_type": "0"
+      }
+    },
+    {
+      "trip_id": "CG67:567:2584797",
+      "service_id": "REGEN_1770",
+      "route_id": "CG67:500",
+      "route_short_name": "500",
+      "route_type": "3",
+      "agency_id": "CG67",
+      "route_long_name": "SELESTAT - HAUT-KOENIGSBOURG",
+      "trip_headsign": "HAUT-KOENIGSBOURG",
+      "direction_id": "0",
+      "origin": {
+        "stop_id": "CG67:2089A",
+        "stop_sequence": 1,
+        "departure_time": "12:25:00",
+        "pickup_type": "0",
+        "drop_off_type": "1"
+      },
+      "destination": {
+        "stop_id": "CG67:2187A",
+        "stop_sequence": 3,
+        "arrival_time": "12:55:00",
+        "pickup_type": "1",
+        "drop_off_type": "0"
+      }
+    },
+    {
+      "trip_id": "SNCF:OCESN020104F12270448:2600543",
+      "service_id": "REGEN_1764",
+      "route_id": "SNCF::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+      "route_short_name": "K200",
+      "route_type": "2",
+      "agency_id": "SNCF",
+      "route_long_name": "STRASBOURG - BÂLE",
+      "trip_headsign": "20104",
+      "direction_id": "0",
+      "origin": {
+        "stop_id": "SNCF:OCETrainTER87182139",
+        "stop_sequence": 2,
+        "departure_time": "11:02:00",
+        "pickup_type": "0",
+        "drop_off_type": "0"
+      },
+      "destination": {
+        "stop_id": "SNCF:OCETrainTER87214056",
+        "stop_sequence": 5,
+        "arrival_time": "11:53:00",
+        "pickup_type": "0",
+        "drop_off_type": "0"
+      }
+    },
+    {
+      "trip_id": "SNCF:OCESN830321F13472379:2600626",
+      "service_id": "REGEN_1764",
+      "route_id": "SNCF::D3E2AC70-911E-45D3-BE45-9A2F846681A9:",
+      "route_short_name": "K32",
+      "route_type": "2",
+      "agency_id": "SNCF",
+      "route_long_name": "Strasbourg - Metz",
+      "trip_headsign": "830321",
+      "direction_id": "0",
+      "origin": {
+        "stop_id": "SNCF:OCETrainTER87212225",
+        "stop_sequence": 4,
+        "departure_time": "10:44:00",
+        "pickup_type": "0",
+        "drop_off_type": "0"
+      },
+      "destination": {
+        "stop_id": "SNCF:OCETrainTER87212027",
+        "stop_sequence": 6,
+        "arrival_time": "11:11:00",
+        "pickup_type": "1",
+        "drop_off_type": "0"
+      }
+    }
+  ],
+  "transfer_rules": [
+    {
+      "from_stop_id": "SNCF:OCETrainTER87214056",
+      "to_stop_id": "CG67:2089A",
+      "transfer_type": "0",
+      "min_transfer_time": ""
+    }
+  ],
+  "journeys": [
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg",
+      "trip_ids": [
+        "SNCF:OCESN087424F13504424:2600625",
+        "SNCF:OCESN020101F9933396:2600543",
+        "CG67:567:2584797"
+      ],
+      "connections": [
+        {
+          "from_stop_id": "SNCF:OCETrainTER87212027",
+          "to_stop_id": "SNCF:OCETrainTER87212027",
+          "minimum_seconds": 1200,
+          "wait_seconds": 2340
+        },
+        {
+          "from_stop_id": "SNCF:OCETrainTER87214056",
+          "to_stop_id": "CG67:2089A",
+          "minimum_seconds": 1200,
+          "wait_seconds": 1320
+        }
+      ]
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "trip_ids": [
+        "SNCF:OCESN020104F12270448:2600543",
+        "CG67:567:2584797"
+      ],
+      "connections": [
+        {
+          "from_stop_id": "SNCF:OCETrainTER87214056",
+          "to_stop_id": "CG67:2089A",
+          "minimum_seconds": 1200,
+          "wait_seconds": 1920
+        }
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "trip_ids": [
+        "SNCF:OCESN830321F13472379:2600626",
+        "SNCF:OCESN020101F9933396:2600543",
+        "CG67:567:2584797"
+      ],
+      "connections": [
+        {
+          "from_stop_id": "SNCF:OCETrainTER87212027",
+          "to_stop_id": "SNCF:OCETrainTER87212027",
+          "minimum_seconds": 1200,
+          "wait_seconds": 1860
+        },
+        {
+          "from_stop_id": "SNCF:OCETrainTER87214056",
+          "to_stop_id": "CG67:2089A",
+          "minimum_seconds": 1200,
+          "wait_seconds": 1320
+        }
+      ]
+    }
+  ],
+  "unresolved_pairs": []
+}
