@@ -1,0 +1,706 @@
+{
+  "baseline_commit": "8c42ad06f0780e45ea0a52a0fff87fb786a9ca18",
+  "data40a_run": 46546743791,
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "total": 2006,
+    "documented": 779,
+    "assessed": 748
+  },
+  "expected": {
+    "total": 2006,
+    "documented": 792,
+    "assessed": 761
+  },
+  "additions": [
+    {
+      "base_id": "colmar",
+      "destination_id": "selestat",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/selestat",
+      "service_date": "2026-12-01",
+      "duration_min": 11,
+      "average_min": 12,
+      "legs": [
+        [
+          "TER 32300",
+          "Colmar",
+          "05:18",
+          "Sélestat",
+          "05:29"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "stuttgart",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/colmar/stuttgart",
+      "service_date": "2026-12-01",
+      "duration_min": 142,
+      "average_min": 194,
+      "legs": [
+        [
+          "TGV INOUI 12188 / 9898",
+          "Colmar",
+          "11:52",
+          "Strasbourg",
+          "12:24"
+        ],
+        [
+          "DB SNCF 9573",
+          "Strasbourg",
+          "12:44",
+          "Stuttgart Hbf",
+          "14:14"
+        ]
+      ],
+      "transfer_wait_min": [
+        20
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 95,
+      "average_min": 108,
+      "legs": [
+        [
+          "TER 96215",
+          "Colmar",
+          "10:23",
+          "Mulhouse",
+          "10:44"
+        ],
+        [
+          "TGV Lyria 9210",
+          "Mulhouse",
+          "10:56",
+          "Dijon",
+          "11:58"
+        ]
+      ],
+      "transfer_wait_min": [
+        12
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "annecy",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/colmar/annecy",
+      "service_date": "2026-12-02",
+      "duration_min": 398,
+      "average_min": 442,
+      "legs": [
+        [
+          "TER 96225",
+          "Colmar",
+          "16:23",
+          "Mulhouse",
+          "16:44"
+        ],
+        [
+          "DB SNCF 9580",
+          "Mulhouse",
+          "17:09",
+          "Lyon Part Dieu",
+          "19:58"
+        ],
+        [
+          "TER 17996",
+          "Lyon Part Dieu",
+          "21:08",
+          "Annecy",
+          "23:01"
+        ]
+      ],
+      "transfer_wait_min": [
+        25,
+        70
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "selestat",
+      "source_url": "https://www.sncf-connect.com/train/horaires/saverne/selestat",
+      "service_date": "2026-12-02",
+      "duration_min": 53,
+      "average_min": 73,
+      "legs": [
+        [
+          "TER 30313",
+          "Saverne",
+          "18:46",
+          "Strasbourg",
+          "19:12"
+        ],
+        [
+          "TER 96247",
+          "Strasbourg",
+          "19:21",
+          "Sélestat",
+          "19:39"
+        ]
+      ],
+      "transfer_wait_min": [
+        9
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "saverne",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/saverne",
+      "service_date": "2026-12-02",
+      "duration_min": 52,
+      "average_min": 76,
+      "legs": [
+        [
+          "TER 96200",
+          "Sélestat",
+          "06:19",
+          "Strasbourg",
+          "06:39"
+        ],
+        [
+          "TER 30300",
+          "Strasbourg",
+          "06:47",
+          "Saverne",
+          "07:11"
+        ]
+      ],
+      "transfer_wait_min": [
+        8
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "saint_louis",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/saint-louis",
+      "service_date": "2026-12-02",
+      "duration_min": 48,
+      "average_min": 50,
+      "legs": [
+        [
+          "TER 96223",
+          "Sélestat",
+          "15:12",
+          "Saint-Louis",
+          "16:00"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "karlsruhe",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/train-times/freiburg-breisgau-hbf-to-karlsruhe-hbf",
+      "service_date": null,
+      "duration_min": 60,
+      "average_min": 81,
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Karlsruhe Hbf",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "13:21",
+        "arrival_local": "14:21",
+        "duration_min": 60,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/freiburg/karlsruhe.shtml",
+        "capture_timestamp": "2026-11-24 03:00",
+        "service_date": "2026-12-08",
+        "departure_local": "13:21",
+        "arrival_local": "14:21",
+        "mode": "FLX",
+        "transfers": 0,
+        "published_route_minimum": 60
+      },
+      "notes": "As duas páginas apresentam também a mesma opção direta de 08/12, 13:21–14:21. A DB identifica FLX; não foi identificado número de serviço."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "baden_baden",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/train-times/freiburg-breisgau-hbf-to-baden-baden",
+      "service_date": null,
+      "duration_min": 43,
+      "average_min": 72,
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Baden-Baden",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "15:55",
+        "arrival_local": "16:38",
+        "duration_min": 43,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/freiburg/baden-baden.shtml",
+        "capture_timestamp": "2026-11-19 03:14",
+        "service_date": "2026-12-03",
+        "departure_local": "05:55",
+        "arrival_local": "06:38",
+        "mode": "ICE",
+        "transfers": 0,
+        "published_route_minimum": 43
+      },
+      "notes": "DB publica exemplo ICE direto 03/12 05:55–06:38; Trainline publica 08/12 15:55–16:38. Datas distintas; coincidência do mínimo, não confirmação do mesmo serviço."
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "kehl",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/offenburg-nach-kehl",
+      "service_date": null,
+      "duration_min": 17,
+      "average_min": 17,
+      "origin_station": "Offenburg",
+      "destination_station": "Kehl",
+      "service_sample": {
+        "date": null,
+        "departure_local": "06:19",
+        "arrival_local": "06:36",
+        "duration_min": 17,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf",
+        "pdf_page": 4,
+        "valid_from": "2025-12-14",
+        "valid_to": "2026-12-12",
+        "calendar": "monday_to_friday",
+        "footnote": "2",
+        "service_id": "SWE RS4 88596",
+        "departure_local": "06:19",
+        "arrival_local": "06:36",
+        "transfers": 0,
+        "duration_min": 17
+      },
+      "notes": "Trainline: resumo de rota reaberto em 30/11/2026, captura antiga (setembro), mínimo 17 min e média 17 min. Horário oficial SWEG/DB Kursbuch 719, página PDF 4, inspecionada visualmente, válido de 14/12/2025 a 12/12/2026 segundo TGO: serviço SWE RS4 88596, Offenburg 06:19–Kehl 06:36, dia útil, nota 2. Confirma uma duração publicada igual ao mínimo secundário, não o mínimo geral do operador nem a execução em uma data específica. https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf. Sem garantia de operação, retorno ou validade em 2027."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "besancon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/besancon",
+      "service_date": "2026-12-02",
+      "duration_min": 155,
+      "average_min": 175,
+      "legs": [
+        [
+          "TER 96265",
+          "Sélestat",
+          "06:11",
+          "Mulhouse",
+          "06:44"
+        ],
+        [
+          "TER 30448",
+          "Mulhouse",
+          "06:50",
+          "Belfort-Ville",
+          "07:27"
+        ],
+        [
+          "TER 95853",
+          "Belfort-Ville",
+          "07:36",
+          "Besançon Viotte",
+          "08:46"
+        ]
+      ],
+      "transfer_wait_min": [
+        6,
+        9
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "beaune",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/beaune",
+      "service_date": "2026-12-02",
+      "duration_min": 127,
+      "average_min": 149,
+      "legs": [
+        [
+          "TER 96215",
+          "Colmar",
+          "10:23",
+          "Mulhouse",
+          "10:44"
+        ],
+        [
+          "TGV Lyria 9210",
+          "Mulhouse",
+          "10:56",
+          "Dijon",
+          "11:58"
+        ],
+        [
+          "TER 93013",
+          "Dijon",
+          "12:12",
+          "Beaune",
+          "12:30"
+        ]
+      ],
+      "transfer_wait_min": [
+        12,
+        14
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/saverne/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 163,
+      "average_min": 198,
+      "legs": [
+        [
+          "TER 35023",
+          "Saverne",
+          "15:15",
+          "Strasbourg",
+          "15:41"
+        ],
+        [
+          "TER 96225",
+          "Strasbourg",
+          "15:51",
+          "Mulhouse",
+          "16:44"
+        ],
+        [
+          "TGV Lyria 9226",
+          "Mulhouse",
+          "16:56",
+          "Dijon",
+          "17:58"
+        ]
+      ],
+      "transfer_wait_min": [
+        10,
+        12
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "pairs": [
+        [
+          "selestat",
+          "lucerne"
+        ],
+        [
+          "belfort",
+          "lucerne"
+        ],
+        [
+          "nancy",
+          "lucerne"
+        ],
+        [
+          "saint_louis",
+          "lucerne"
+        ]
+      ],
+      "reason": "Endereços SNCF Connect de horários para Lucerna não acessíveis; nenhuma tabela integral verificada."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "saverne",
+          "nancy"
+        ]
+      ],
+      "reason": "Tabelas acessíveis com datas de serviço anteriores à consulta; resultados indexados recentes não correspondem necessariamente à versão aberta. Manter como candidatos a nova consulta; não alegar captura contemporânea."
+    },
+    {
+      "pairs": [
+        [
+          "belfort",
+          "annecy"
+        ]
+      ],
+      "reason": "Tabela recuperada parte de Belfort-Montbéliard TGV, não Belfort-Ville."
+    },
+    {
+      "pairs": [
+        [
+          "colmar",
+          "offenburg"
+        ],
+        [
+          "colmar",
+          "epernay"
+        ],
+        [
+          "belfort",
+          "saverne"
+        ],
+        [
+          "selestat",
+          "luxembourg"
+        ]
+      ],
+      "reason": "Tabela oficial do par não acessível; não inferir trajetos."
+    },
+    {
+      "pairs": [
+        [
+          "freiburg",
+          "offenburg"
+        ],
+        [
+          "freiburg",
+          "stuttgart"
+        ],
+        [
+          "freiburg",
+          "lorrach"
+        ]
+      ],
+      "reason": "DB vs Trainline: 29 vs 28 min, 105 vs 110 min e 49 vs 51 min respectivamente nas páginas abertas; datas das amostras diferentes. Não apresentar como mínimos corroborados."
+    },
+    {
+      "pairs": [
+        [
+          "freiburg",
+          "saarbrucken"
+        ]
+      ],
+      "reason": "DB anuncia 184 min com amostra de 01/12, Trainline aberta é antiga (embora repita 184); falta reconsulta contemporânea e detalhe de conexão."
+    },
+    {
+      "pairs": [
+        [
+          "offenburg",
+          "cologne"
+        ],
+        [
+          "offenburg",
+          "aachen"
+        ],
+        [
+          "offenburg",
+          "saarbrucken"
+        ],
+        [
+          "freiburg",
+          "trier"
+        ]
+      ],
+      "reason": "DB apresenta opções, mas algumas datas já passaram e outras carecem de revisão de conexão e modalidade; ainda não incorporadas."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "saverne",
+          "nancy"
+        ]
+      ],
+      "reason": "Versões abertas da SNCF são de outubro/novembro; snippets recentes não permitem confirmar a tabela."
+    },
+    {
+      "pairs": [
+        [
+          "offenburg",
+          "cologne"
+        ],
+        [
+          "offenburg",
+          "aachen"
+        ],
+        [
+          "offenburg",
+          "saarbrucken"
+        ]
+      ],
+      "reason": "DB com exemplos de 13–14/12, mas sem estações intermediárias das opções com transferência. Trainline para Colônia apresenta 58 min, incompatível com 154 min da DB; não promover esse resumo. DB também apresenta ICE direto de 155 min, diferente do mínimo de 154. Manter para revisão específica, sem declarar equivalência."
+    },
+    {
+      "pairs": [
+        [
+          "kehl",
+          "karlsruhe"
+        ]
+      ],
+      "reason": "Trainline 53 min, Rome2Rio apresenta 34 min em resumo ferroviário; não reconciliados."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "selestat",
+          "haguenau"
+        ],
+        [
+          "selestat",
+          "reims"
+        ],
+        [
+          "selestat",
+          "angers"
+        ]
+      ],
+      "reason": "Páginas completas abertas exibem tabelas anteriores à consulta; não confundir snippets atuais com conteúdo aberto."
+    },
+    {
+      "pairs": [
+        [
+          "saint_louis",
+          "annecy"
+        ],
+        [
+          "saint_louis",
+          "haguenau"
+        ],
+        [
+          "saverne",
+          "besancon"
+        ]
+      ],
+      "reason": "Endereços SNCF Connect inacessíveis."
+    },
+    {
+      "pairs": [
+        [
+          "colmar",
+          "rennes"
+        ]
+      ],
+      "reason": "SNCF tabela atual de 02/12 publica mínimo 280 min, com chegada Paris Est 19:05 e saída Paris Montparnasse 19:57. Transferência interestações não detalhada; manter pendente em vez de usar conexão não demonstrada."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "saverne",
+          "nancy"
+        ],
+        [
+          "selestat",
+          "haguenau"
+        ],
+        [
+          "selestat",
+          "reims"
+        ],
+        [
+          "colmar",
+          "angers"
+        ]
+      ],
+      "reason": "Novas consultas: páginas abertas apresentam tabelas de 30/10, 30/10, 03/10, 03/11 e 25/11 respectivamente; não afirmar captura atual de horário futuro a partir do índice."
+    },
+    {
+      "pairs": [
+        [
+          "saint_louis",
+          "beaune"
+        ],
+        [
+          "selestat",
+          "beaune"
+        ],
+        [
+          "saverne",
+          "annecy"
+        ],
+        [
+          "saverne",
+          "reims"
+        ]
+      ],
+      "reason": "Páginas oficiais não acessíveis."
+    }
+  ],
+  "excluded_already_covered": [
+    {
+      "base_id": "kehl",
+      "destination_id": "offenburg",
+      "baseline": {
+        "documented": true,
+        "usable": true,
+        "outcome": "up_to_60",
+        "rail_category": "reference_only",
+        "minutes": 18
+      },
+      "reason": "Confirmado no JSON original DATA40A, artefato 15439406653. A evidência suplementar não aumenta cobertura; manter registro canônico anterior e não alterar seleção.",
+      "observation": {
+        "base_id": "kehl",
+        "destination_id": "offenburg",
+        "kind": "secondary_rail_summary",
+        "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/kehl-nach-offenburg",
+        "service_date": null,
+        "duration_min": 18,
+        "average_min": 18,
+        "origin_station": "Kehl",
+        "destination_station": "Offenburg",
+        "service_sample": {
+          "date": null,
+          "departure_local": "05:58",
+          "arrival_local": "06:16",
+          "duration_min": 18,
+          "transfers": 0
+        },
+        "official_support": {
+          "source_url": "https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf",
+          "pdf_page": 1,
+          "valid_from": "2025-12-14",
+          "valid_to": "2026-12-12",
+          "calendar": "monday_to_friday",
+          "footnote": "1",
+          "service_id": "SWE RS4 87401",
+          "departure_local": "05:58",
+          "arrival_local": "06:16",
+          "transfers": 0,
+          "duration_min": 18
+        },
+        "notes": "Trainline: resumo de rota reaberto em 30/11/2026, captura antiga (setembro), mínimo 18 min e média 18 min. Horário oficial SWEG/DB Kursbuch 719, página PDF 1, inspecionada visualmente, válido de 14/12/2025 a 12/12/2026 segundo TGO: serviço SWE RS4 87401, Kehl 05:58–Offenburg 06:16, dia útil, nota 1. Confirma uma duração publicada igual ao mínimo secundário, não o mínimo geral do operador nem a execução em uma data específica. https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf. Sem garantia de operação, retorno ou validade em 2027."
+      }
+    }
+  ],
+  "correction": {
+    "failed_run": 46550326681,
+    "observed": {
+      "documented": 790,
+      "assessed": 759
+    },
+    "excluded": [
+      "kehl",
+      "offenburg"
+    ],
+    "baseline_artifact_id": 15439406653
+  },
+  "baseline_snapshot": "data40a_rec06_snapshot_2026_11.json",
+  "confirmed_result": {
+    "commit": "7d34c3a0536e61d7fe7cc378bf595846528c1330",
+    "run_id": 46552646968,
+    "job_id": 142319688995,
+    "documented": 792,
+    "assessed": 761,
+    "total": 2006,
+    "tests": 1712,
+    "failures": 0,
+    "skipped": 2
+  }
+}
