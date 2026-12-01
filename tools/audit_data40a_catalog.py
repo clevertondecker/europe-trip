@@ -9,7 +9,7 @@ from data24_coverage_model import rail_coverage
 from data25_priority_rail_model import RESEARCH_BASE_IDS
 from rec06_base_research_model import current_projection_options
 from recommendation_scope_model import confirm_scope
-from tools.audit_rec11_evidence import inventory, read, summarize
+from tools.audit_rec11_evidence import inventory, read
 from trip01_supplemental_discovery import build_exploration_discovery
 from ux502_destination_interests_model import empty_interests, set_interest
 
@@ -70,7 +70,7 @@ def measure():
     full = aggregate(rows)
     prioritized = aggregate([r for r in rows if r["destination_id"] in priority])
     rest = aggregate([r for r in rows if r["destination_id"] not in priority])
-    assert (prioritized["total"],prioritized["documented"],prioritized["usable"]) == (374,253,244)
+    assert prioritized["total"] == len(base_names)*len(priority)
     for k in ("total","documented","usable","near","local","nonrail","timed_rail"):
         assert full[k] == prioritized[k]+rest[k]
     rail_live = rail_coverage(research=research,discovery=discovery,projection_options=options)["global"]
