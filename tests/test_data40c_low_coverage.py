@@ -45,6 +45,32 @@ class Data40cLowCoverageTest(unittest.TestCase):
                     self.assertIsNone(row["average_min"])
                     self.assertFalse(row["return_verified"] or row["valid_for_2027"])
                     self.assertIsNone(row["price_range_eur"])
+                    if "published_interstation_option" in evidence:
+                        option = evidence["published_interstation_option"]
+                        self.assertFalse(option["urban_service_timed"])
+                        self.assertGreaterEqual(date.fromisoformat(option["table_date"]), date.fromisoformat(row["checked_at"]))
+                        self.assertEqual(option["admission_margin_min"], 30)
+                        self.assertEqual(option["minimum_same_station_wait_min"], 15)
+                        legs, connections = option["legs"], option["connections"]
+                        self.assertEqual(len(connections), len(legs) - 1)
+                        self.assertEqual((legs[0][1], legs[-1][3]), (row["origin_station"], row["destination_station"]))
+                        self.assertTrue(all(l[0] and minute(l[4]) > minute(l[2]) for l in legs))
+                        self.assertEqual(minute(legs[-1][4]) - minute(legs[0][2]), row["duration_min"])
+                        self.assertTrue(any("guide" in c for c in connections))
+                        for a, b, c in zip(legs, legs[1:], connections):
+                            self.assertEqual((a[3], b[1]), (c["from"], c["to"]))
+                            self.assertEqual(minute(b[2]) - minute(a[4]), c["window_min"])
+                            if a[3] != b[1]:
+                                guide = c["guide"]
+                                self.assertTrue(guide["source_url"].startswith("https://www.sncf-connect.com/aide/correspondances-depuis-"))
+                                self.assertTrue(guide["urban_lines"])
+                                self.assertGreater(guide["approx_min"], 0)
+                                self.assertEqual(c["remaining_after_approx_min"], c["window_min"] - guide["approx_min"])
+                                self.assertGreaterEqual(c["remaining_after_approx_min"], option["admission_margin_min"])
+                            else:
+                                self.assertNotIn("guide", c)
+                                self.assertGreaterEqual(c["window_min"], option["minimum_same_station_wait_min"])
+                        continue
                     published, gtfs = evidence["published_option"], evidence["gtfs_candidate"]
                     self.assertEqual(published["source_url"], row["source_url"])
                     self.assertEqual(gtfs["pair"], list(key))
