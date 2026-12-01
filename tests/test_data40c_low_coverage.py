@@ -37,6 +37,32 @@ class Data40cLowCoverageTest(unittest.TestCase):
                 row = self.live["by_pair"][key]
                 self.assertEqual(row, evidence["row"])
                 self.assertIn(key[0], self.audit["target_bases"])
+                if row["kind"] == "secondary_complete_option":
+                    self.assertEqual(row["mode"], "multimodal")
+                    self.assertEqual(row["duration_kind"], "published_option_duration")
+                    self.assertIsNone(row["service_date"])
+                    self.assertIsNone(row["service_sample"])
+                    self.assertIsNone(row["average_min"])
+                    self.assertFalse(row["return_verified"] or row["valid_for_2027"])
+                    self.assertIsNone(row["price_range_eur"])
+                    published, gtfs = evidence["published_option"], evidence["gtfs_candidate"]
+                    self.assertEqual(published["source_url"], row["source_url"])
+                    self.assertEqual(gtfs["pair"], list(key))
+                    self.assertEqual(len(gtfs["legs"]), 1)
+                    leg = gtfs["legs"][0]
+                    self.assertEqual(leg["route_type"], "3")
+                    self.assertEqual(published["route"], leg["route_short_name"])
+                    self.assertEqual(published["transfers"], 0)
+                    self.assertEqual((published["origin_stop"], published["destination_stop"]),
+                                     (row["origin_station"], row["destination_station"]))
+                    self.assertEqual((leg["origin_stop"], leg["destination_stop"]),
+                                     (row["origin_station"], row["destination_station"]))
+                    self.assertEqual(published["duration_min"], row["duration_min"])
+                    self.assertEqual(gtfs["duration_seconds"], row["duration_min"] * 60)
+                    self.assertEqual(leg["arrival_seconds"] - leg["departure_seconds"], gtfs["duration_seconds"])
+                    self.assertEqual(minute(published["arrival_local"]) + 1440 * published["arrival_day_offset"]
+                                     - minute(published["departure_local"]), row["duration_min"])
+                    continue
                 self.assertIn(row["kind"], ("official_dated_rail", "official_dated_rail_service"))
                 self.assertEqual(row["mode"], "rail")
                 if row["kind"] == "official_dated_rail_service":
@@ -85,8 +111,15 @@ class Data40cLowCoverageTest(unittest.TestCase):
                 if d not in added:
                     self.assertEqual(cell, prior["evidence"][d], (base,d))
                 else:
-                    self.assertEqual(cell["display_min"], self.additions[base,d]["row"]["duration_min"])
-                    self.assertIn(d, city["qualification"]["rail_ids"])
+                    row = self.additions[base,d]["row"]
+                    if row["mode"] == "multimodal":
+                        self.assertEqual(cell["rec06_reference"], row)
+                        self.assertEqual(city["qualification"]["integral_other_minutes"][d], row["duration_min"])
+                        self.assertIsNone(cell["fastest_min"])
+                        self.assertNotIn(d, city["qualification"]["rail_ids"])
+                    else:
+                        self.assertEqual(cell["display_min"], row["duration_min"])
+                        self.assertIn(d, city["qualification"]["rail_ids"])
             if not added:
                 self.assertEqual(city["qualification"], prior["qualification"], base)
             old_count = prior["qualification"]["assessed"]["numerator"]

@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 820,
-    "assessed": 789
+    "documented": 823,
+    "assessed": 792
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -1562,6 +1562,198 @@
       "transfer_wait_min": [
         38
       ]
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "freiburg",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 385,
+        "average_min": null,
+        "source_url": "https://pickthebus.com/bus/annecy-to-freiburg/",
+        "origin_station": "Annecy (Central Bus Station)",
+        "destination_station": "Freiburg (im Breisgau) central station",
+        "service_date": null,
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N872 (Annecy (Central Bus Station) → Freiburg (im Breisgau) central station), 385 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 18:35–01:00 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+      },
+      "published_option": {
+        "provider": "PickTheBus",
+        "source_url": "https://pickthebus.com/bus/annecy-to-freiburg/",
+        "route": "FlixBus N872",
+        "origin_stop": "Annecy (Central Bus Station)",
+        "destination_stop": "Freiburg (im Breisgau) central station",
+        "duration_min": 385,
+        "departure_local": "18:35",
+        "arrival_local": "01:00",
+        "arrival_day_offset": 1,
+        "transfers": 0
+      },
+      "gtfs_candidate": {
+        "run_id": 46648421664,
+        "job_id": 142645761386,
+        "service_date": "2026-12-02",
+        "sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "pair": [
+          "annecy",
+          "freiburg"
+        ],
+        "duration_seconds": 23100,
+        "legs": [
+          {
+            "trip_id": "N872-4-0630122026-BAC#PRA-00",
+            "route_id": "N872",
+            "route_type": "3",
+            "origin_stop_id": "dcc11362-9603-11e6-9066-549f350fcb0c",
+            "origin_stop": "Annecy (Central Bus Station)",
+            "destination_stop_id": "dcbab968-9603-11e6-9066-549f350fcb0c",
+            "destination_stop": "Freiburg (im Breisgau) central station",
+            "departure_seconds": 63300,
+            "arrival_seconds": 86400,
+            "reviewed_hub_path": [],
+            "service_id": "N872-4-0630122026-BAC#PRA",
+            "trip_short_name": null,
+            "route_short_name": "FlixBus N872",
+            "origin_stop_sequence": 6,
+            "destination_stop_sequence": 11
+          }
+        ]
+      }
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "karlsruhe",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 815,
+        "average_min": null,
+        "source_url": "https://railukraine.com/en/bus-schedule/anzhe/karlsrue",
+        "origin_station": "Angers (central bus station)",
+        "destination_station": "Karlsruhe central train station",
+        "service_date": null,
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "Rail Ukraine, tabela de FlixBus consultada pelo publicador em 01/12/2026, inclui quarta-feira. Opção direta FlixBus 1923 (Angers (central bus station) → Karlsruhe central train station), 815 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:30–09:05 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+      },
+      "published_option": {
+        "provider": "Rail Ukraine",
+        "source_url": "https://railukraine.com/en/bus-schedule/anzhe/karlsrue",
+        "route": "FlixBus 1923",
+        "origin_stop": "Angers (central bus station)",
+        "destination_stop": "Karlsruhe central train station",
+        "duration_min": 815,
+        "departure_local": "19:30",
+        "arrival_local": "09:05",
+        "arrival_day_offset": 1,
+        "transfers": 0
+      },
+      "gtfs_candidate": {
+        "run_id": 46648421664,
+        "job_id": 142645761386,
+        "service_date": "2026-12-02",
+        "sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "pair": [
+          "angers",
+          "karlsruhe"
+        ],
+        "duration_seconds": 48900,
+        "legs": [
+          {
+            "trip_id": "1923-2-1715122026-NAT#COE-00",
+            "route_id": "1923",
+            "route_type": "3",
+            "origin_stop_id": "dcc1007f-9603-11e6-9066-549f350fcb0c",
+            "origin_stop": "Angers (central bus station)",
+            "destination_stop_id": "dcbacb9f-9603-11e6-9066-549f350fcb0c",
+            "destination_stop": "Karlsruhe central train station",
+            "departure_seconds": 66600,
+            "arrival_seconds": 115500,
+            "reviewed_hub_path": [],
+            "service_id": "1923-2-1715122026-NAT#COE",
+            "trip_short_name": null,
+            "route_short_name": "FlixBus 1923",
+            "origin_stop_sequence": 2,
+            "destination_stop_sequence": 9
+          }
+        ]
+      }
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "karlsruhe",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 795,
+        "average_min": null,
+        "source_url": "https://pickthebus.com/bus/rennes-to-karlsruhe/",
+        "origin_station": "Rennes (Central bus station)",
+        "destination_station": "Karlsruhe central train station",
+        "service_date": null,
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "PickTheBus, feed FlixBus de 23/11/2026, consultado pelo publicador em 24/11; período inclui a amostra de 02/12. Opção direta FlixBus N215 (Rennes (Central bus station) → Karlsruhe central train station), 795 min; duração, linha e terminais concordam com o GTFS FlixBus amostrado em 02/12, execução 46648421664, job 142645761386. Publicação apresenta 19:15–08:30 do dia seguinte, com diferença de uma hora em ambos os relógios frente aos segundos brutos do feed; não se afirma concordância de horário local, serviço datado exato, mínimo geral, independência de fontes, operação real, retorno, preço ou 2027."
+      },
+      "published_option": {
+        "provider": "PickTheBus",
+        "source_url": "https://pickthebus.com/bus/rennes-to-karlsruhe/",
+        "route": "FlixBus N215",
+        "origin_stop": "Rennes (Central bus station)",
+        "destination_stop": "Karlsruhe central train station",
+        "duration_min": 795,
+        "departure_local": "19:15",
+        "arrival_local": "08:30",
+        "arrival_day_offset": 1,
+        "transfers": 0
+      },
+      "gtfs_candidate": {
+        "run_id": 46648421664,
+        "job_id": 142645761386,
+        "service_date": "2026-12-02",
+        "sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+        "pair": [
+          "rennes",
+          "karlsruhe"
+        ],
+        "duration_seconds": 47700,
+        "legs": [
+          {
+            "trip_id": "N215-1-1815122026-RNS#B-00",
+            "route_id": "N215",
+            "route_type": "3",
+            "origin_stop_id": "dcc0cced-9603-11e6-9066-549f350fcb0c",
+            "origin_stop": "Rennes (Central bus station)",
+            "destination_stop_id": "dcbacb9f-9603-11e6-9066-549f350fcb0c",
+            "destination_stop": "Karlsruhe central train station",
+            "departure_seconds": 65700,
+            "arrival_seconds": 113400,
+            "reviewed_hub_path": [],
+            "service_id": "N215-1-1815122026-RNS#B",
+            "trip_short_name": null,
+            "route_short_name": "FlixBus N215",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 7
+          }
+        ]
+      }
     }
   ],
   "pending": [
@@ -3951,5 +4143,59 @@
       "arrival": "09:56",
       "note": "Current dated table reproduced the original observation."
     }
-  ]
+  ],
+  "coach_recheck_2026_12_01": {
+    "run_id": 46648421664,
+    "job_id": 142645761386,
+    "admitted": [
+      [
+        "annecy",
+        "freiburg"
+      ],
+      [
+        "angers",
+        "karlsruhe"
+      ],
+      [
+        "rennes",
+        "karlsruhe"
+      ]
+    ],
+    "pending": [
+      {
+        "pair": [
+          "rennes",
+          "nancy"
+        ],
+        "reason": "Rome2Rio concorda com 565 min, mas endereço do embarque em publicação anterior diverge do ponto central do feed; identidade e horário não validados.",
+        "candidate": {
+          "pair": [
+            "rennes",
+            "nancy"
+          ],
+          "duration_seconds": 33900,
+          "legs": [
+            {
+              "trip_id": "N215-1-1815122026-RNS#B-00",
+              "route_id": "N215",
+              "route_type": "3",
+              "origin_stop_id": "dcc0cced-9603-11e6-9066-549f350fcb0c",
+              "origin_stop": "Rennes (Central bus station)",
+              "destination_stop_id": "dcc212d9-9603-11e6-9066-549f350fcb0c",
+              "destination_stop": "Nancy",
+              "departure_seconds": 65700,
+              "arrival_seconds": 99600,
+              "reviewed_hub_path": [],
+              "service_id": "N215-1-1815122026-RNS#B",
+              "trip_short_name": null,
+              "route_short_name": "FlixBus N215",
+              "origin_stop_sequence": 1,
+              "destination_stop_sequence": 5
+            }
+          ]
+        }
+      }
+    ],
+    "note": "Concordância de duração e terminais não é comprovação de serviço datado exato."
+  }
 }
