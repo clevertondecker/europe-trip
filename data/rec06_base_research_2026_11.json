@@ -5467,6 +5467,35 @@
       "capture_review": "current_table",
       "weekday_sample": "tuesday",
       "notes": "SNCF Connect, tabela de 01/12/2026 consultada no mesmo dia: mínimo 341 min, média 384 min; TGV INOUI 5332 Le Mans 08:26–Lyon Part Dieu 11:30; TER 17978 Lyon Part Dieu 12:08–Annecy 14:07. Espera 38 min. Outra opção de mesma duração envolve mudança de estação em Paris, não utilizada. Sem confirmação de operação, retorno, preço ou 2027."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "angers",
+      "mode": "rail",
+      "kind": "official_dated_rail",
+      "duration_kind": "published_day_minimum",
+      "duration_min": 37,
+      "average_min": 49,
+      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/angers",
+      "origin_station": "Le Mans",
+      "destination_station": "Angers Saint-Laud",
+      "service_date": "2026-12-02",
+      "checked_at": "2026-12-01",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "service_sample": {
+        "date": "2026-12-02",
+        "departure_local": "10:37",
+        "arrival_local": "11:14",
+        "duration_min": 37,
+        "transfers": 0
+      },
+      "capture_origin": "live",
+      "capture_review": "current_table",
+      "weekday_sample": "wednesday",
+      "notes": "SNCF Connect, tabela de 02/12/2026 recuperada em 01/12/2026: mínimo publicado 37 min, média 49 min; TGV INOUI 8973 / 8913 direto Le Mans 10:37–Angers Saint-Laud 11:14. Referência de ida; não confirma operação, retorno, preço ou 2027."
     }
   ],
   "housing": [
