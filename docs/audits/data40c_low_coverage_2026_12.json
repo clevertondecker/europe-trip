@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 801,
-    "assessed": 770
+    "documented": 804,
+    "assessed": 773
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -397,6 +397,164 @@
         ]
       ],
       "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "lausanne",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 142,
+        "average_min": 153,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lausanne",
+        "origin_station": "Annecy",
+        "destination_station": "Lausanne",
+        "service_date": "2026-12-01",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-01",
+          "departure_local": "16:44",
+          "arrival_local": "19:06",
+          "duration_min": 142,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "tuesday",
+        "notes": "Tabela SNCF Connect de 2026-12-01, consultada em 01/12/2026: mínimo 142 min, média 153 min. TER 23433 Annecy 16:44–Geneve Cornavin 18:13; CFF 47 Geneve Cornavin 18:27–Lausanne 19:06. Esperas 14 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 23433",
+          "Annecy",
+          "16:44",
+          "Geneve Cornavin",
+          "18:13"
+        ],
+        [
+          "CFF 47",
+          "Geneve Cornavin",
+          "18:27",
+          "Lausanne",
+          "19:06"
+        ]
+      ],
+      "transfer_wait_min": [
+        14
+      ]
+    },
+    {
+      "row": {
+        "base_id": "le_mans",
+        "destination_id": "saumur",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 74,
+        "average_min": 107,
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saumur",
+        "origin_station": "Le Mans",
+        "destination_station": "Saumur",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "18:32",
+          "arrival_local": "19:46",
+          "duration_min": 74,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 74 min, média 107 min. TGV INOUI vers Bruxelles 9832 Le Mans 18:32–Angers Saint-Laud 19:09; OUIGO 4076 Angers Saint-Laud 19:25–Saumur 19:46. Esperas 16 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI vers Bruxelles 9832",
+          "Le Mans",
+          "18:32",
+          "Angers Saint-Laud",
+          "19:09"
+        ],
+        [
+          "OUIGO 4076",
+          "Angers Saint-Laud",
+          "19:25",
+          "Saumur",
+          "19:46"
+        ]
+      ],
+      "transfer_wait_min": [
+        16
+      ]
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "saumur",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 136,
+        "average_min": 179,
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/saumur",
+        "origin_station": "Rennes",
+        "destination_station": "Saumur",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "17:30",
+          "arrival_local": "19:46",
+          "duration_min": 136,
+          "transfers": 2
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 01/12/2026: mínimo 136 min, média 179 min. TGV INOUI 5338 Rennes 17:30–Le Mans 18:20; TGV INOUI vers Bruxelles 9832 Le Mans 18:32–Angers Saint-Laud 19:09; OUIGO 4076 Angers Saint-Laud 19:25–Saumur 19:46. Esperas 12, 16 min. Ida indicativa, não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI 5338",
+          "Rennes",
+          "17:30",
+          "Le Mans",
+          "18:20"
+        ],
+        [
+          "TGV INOUI vers Bruxelles 9832",
+          "Le Mans",
+          "18:32",
+          "Angers Saint-Laud",
+          "19:09"
+        ],
+        [
+          "OUIGO 4076",
+          "Angers Saint-Laud",
+          "19:25",
+          "Saumur",
+          "19:46"
+        ]
+      ],
+      "transfer_wait_min": [
+        12,
+        16
+      ]
     }
   ],
   "pending": [
