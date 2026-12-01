@@ -1,4 +1,4 @@
-"""Advisory official timetable scan of the four least researched bases.
+"""Advisory official rail and coach timetable scan of the four least researched bases.
 
 No production mutation or promotion. Candidates represent dated GTFS
 journeys, not published minima, verified operation, return or 2027.
@@ -20,7 +20,7 @@ from tools.data37_gtfs_candidates import (
 )
 
 TARGET_BASES = {"annecy", "le_mans", "angers", "rennes"}
-# Railway endpoints only. Village/cable-car journeys must not be reduced to
+# Named endpoints only. Village/cable-car journeys must not be reduced to
 # the nearest railway station. Unmatched aliases remain unresolved.
 LAST_MILE = {"oeschinen", "vianden", "riquewihr", "haut_koenigsbourg"}
 
@@ -62,7 +62,6 @@ def scan(feed, day):
             "liege": ["Liège", "Liège (Guillemins)"], "bruges_be": ["Bruges", "Brugge"],
             "ghent": ["Ghent", "Gent"], "amsterdam": ["Amsterdam (Sloterdijk)"],
             "rotterdam": ["Rotterdam (Central Station)", "Rotterdam"], "karlsruhe": ["Karlsruhe (central station)", "Karlsruhe central train station"],
-            "stuttgart": ["Stuttgart (Airport Bus Terminal)"], "cologne": ["Cologne (Airport CGN)"],
             "lausanne": ["Lausanne", "Lausanne (Blécherette)"], "lucerne": ["Lucerne", "Luzern"],
             "basel": ["Basel (SBB)", "Basel SBB station"], "metz": ["Metz"],
             "dijon": ["Dijon"], "besancon": ["Besançon (Avenue du Maréchal Foch)", "Besançon"],
