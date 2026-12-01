@@ -29,3 +29,13 @@ Não execute todas as URLs sem coordenação. Se status != 200, registre e não 
 ## Bloqueio externo
 
 Política https://transitous.org/api/ consultada em 2026-12-01: protótipo leve permitido; uso automatizado ou significativo precisa de coordenação com comunidade, projeto não comercial/open source sob licença adequada, User-Agent e atribuição. Limite de 720 requisições/24h não é autorização para automação. Não contornar via staging ou servidores internos. Não há autorização documentada para coleta em lote automatizada. O DNS api.transitous.org não resolveu no ambiente do assistente, portanto nenhuma chamada de roteamento nova foi realizada. A meta de 370 resultados não locais ainda não foi atingida; a preparação geográfica remove o bloqueio de coordenadas, não o de transporte. Preservar cobertura oficial. Fonte de atribuição: https://transitous.org/sources/ e https://www.openstreetmap.org/copyright.
+
+## Executor local — teste piloto
+
+A CI 46712209469 aprovou o incremento geográfico. Inventário prioritário: 370 pares não locais preparados, 4 locais e 34 lotes de até 11; ainda nenhuma nova resposta do roteador. O executor `tools.transitous_collect` faz **uma consulta explicitamente iniciada** por padrão (Baden-Baden, até 11 destinos); usa o endpoint público, User-Agent identificável, não segue redirects, não repete requisições automaticamente, para no primeiro erro e preserva o corpo de erro. Reutiliza inspect_batch e summarize; registra corpo, URL, timestamp, status HTTP e hash; exporta plan.json, matrix.json, captures/ e ZIP. Retomar com o mesmo plano ignora capturas já validadas. Usar diretório dedicado, vazio ou de retomada, sem arquivos pessoais.
+
+```bash
+python3 -m tools.transitous_collect --query-time 2026-12-05T08:00:00+01:00 --output data42-pilot
+```
+
+Enviar data42-pilot.zip para revisão. Se o servidor rejeitar 11 destinos, interromper e investigar; não tentar lotes menores automaticamente. O teste de 11 destinos é protótipo, não autorização de coleta automática. Para coleta multi-base o executor exige referência de coordenação real com o provedor, revisão de licença e opção explícita; nenhuma autorização é presumida. Não usar --all-bases até essa etapa ser satisfeita. Executar apenas após autorização, com --limit explícito e intervalo entre requisições. Não instalar infraestrutura permanente. Testes usam mocks, sem HTTP na CI. Atribuição https://transitous.org/sources/ e https://www.openstreetmap.org/copyright. Política consultada: https://transitous.org/api/.
