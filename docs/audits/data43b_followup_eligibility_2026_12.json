@@ -1,0 +1,474 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-01",
+  "reviewed_head": "86073806defb7605e8a6d31623c05453f93f46a9",
+  "scope": "five partial candidates and fourteen operator candidate admission review",
+  "alternative_samples": [
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-02",
+      "original_service_date": "2026-12-02",
+      "status": "alternative_composed_scheduled_legs_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "duration_min": 172,
+      "rail_service_changes": 1,
+      "legs": [
+        {
+          "service": "S6 87813",
+          "from": "Lörrach Hbf",
+          "departure": "08:30",
+          "to": "Basel SBB",
+          "arrival": "08:51",
+          "sources": [
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 5,
+              "locator": "S6 87813; footnote 12 Monday–Saturday except holidays, 2 Dec Wednesday",
+              "visual_review": true
+            }
+          ]
+        },
+        {
+          "service": "IC61 615",
+          "from": "Basel SBB",
+          "departure": "09:30",
+          "to": "Interlaken West",
+          "arrival": "11:22",
+          "sources": [
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Basel SBB 09:30, Bern 10:26; no date restriction on time row",
+              "visual_review": true
+            },
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Bern 10:34, Interlaken West 11:22; footnote 17 concerns catering, not service dates",
+              "visual_review": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel SBB",
+          "wait_min": 39,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "notes": "New composition, not confirmation of historical 351-minute sample via Basel Bad Bf; scheduled through service to Basel SBB avoids that wait.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-02",
+      "original_service_date": "2026-12-02",
+      "status": "alternative_composed_scheduled_legs_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "duration_min": 372,
+      "rail_service_changes": 3,
+      "legs": [
+        {
+          "service": "TER 87157",
+          "from": "Saarbrücken Hbf",
+          "departure": "05:10",
+          "to": "Sarreguemines",
+          "arrival": "05:41",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+              "kind": "dated_operator_table",
+              "service_date": "2026-12-02",
+              "locator": "heading 02 Dec; 40–53"
+            }
+          ]
+        },
+        {
+          "service": "TER 30917",
+          "from": "Sarreguemines",
+          "departure": "06:02",
+          "to": "Strasbourg",
+          "arrival": "07:25",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+              "kind": "dated_operator_table",
+              "service_date": "2026-12-02",
+              "locator": "heading 02 Dec; 40–53"
+            }
+          ]
+        },
+        {
+          "service": "TER 96209",
+          "from": "Strasbourg",
+          "departure": "07:51",
+          "to": "Basel SBB",
+          "arrival": "09:08",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/strasbourg/bale",
+              "kind": "dated_operator_table",
+              "service_date": "2026-12-02",
+              "locator": "heading 02 Dec; 65–72"
+            }
+          ]
+        },
+        {
+          "service": "IC61 615",
+          "from": "Basel SBB",
+          "departure": "09:30",
+          "to": "Interlaken West",
+          "arrival": "11:22",
+          "sources": [
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Basel SBB 09:30, Bern 10:26; no date restriction on time row",
+              "visual_review": true
+            },
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Bern 10:34, Interlaken West 11:22; footnote 17 concerns catering, not service dates",
+              "visual_review": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "station": "Sarreguemines",
+          "wait_min": 21,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 26,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Basel SBB",
+          "wait_min": 22,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "notes": "New composition, not exact verification of historical 414-minute feed sample.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-02",
+      "original_service_date": "2026-12-05",
+      "status": "alternative_composed_scheduled_legs_not_admitted",
+      "metric": "constructed_station_to_station_elapsed",
+      "duration_min": 295,
+      "rail_service_changes": 2,
+      "legs": [
+        {
+          "service": "DB 4709",
+          "from": "Baden-Baden",
+          "departure": "06:27",
+          "to": "Offenburg",
+          "arrival": "06:54",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/baden-baden/zurich",
+              "kind": "dated_operator_table",
+              "service_date": "2026-12-02",
+              "locator": "indexed search result explicitly dated 02 Dec; full page fallback retrieved August, so not archived/reproduced"
+            }
+          ]
+        },
+        {
+          "service": "DB 273",
+          "from": "Offenburg",
+          "departure": "07:30",
+          "to": "Basel SBB",
+          "arrival": "08:48",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/baden-baden/zurich",
+              "kind": "dated_operator_table",
+              "service_date": "2026-12-02",
+              "locator": "indexed search result explicitly dated 02 Dec; full page fallback retrieved August, so not archived/reproduced"
+            }
+          ]
+        },
+        {
+          "service": "IC61 615",
+          "from": "Basel SBB",
+          "departure": "09:30",
+          "to": "Interlaken West",
+          "arrival": "11:22",
+          "sources": [
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Basel SBB 09:30, Bern 10:26; no date restriction on time row",
+              "visual_review": true
+            },
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "kind": "annual_timetable_2026",
+              "page": 2,
+              "locator": "IC61 615 Bern 10:34, Interlaken West 11:22; footnote 17 concerns catering, not service dates",
+              "visual_review": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "station": "Offenburg",
+          "wait_min": 36,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Basel SBB",
+          "wait_min": 42,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "notes": "Different weekday sample; indexed dated text supports German legs, direct page served a stale table. Not confirmation of Saturday Transitous result.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    }
+  ],
+  "remaining_partial": [
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "status": "partial_calendar_and_rail_not_same_date",
+      "source_url": "https://storage.googleapis.com/is-wp-130-prod/uploads-prod/2026/02/FH-Ligne-500-2026-web-1.pdf",
+      "page": 1,
+      "visual_review": true,
+      "observed_service_date": "2026-12-05",
+      "finding": "Orange calendar active 5 Dec, white inactive 2 Dec; six trips. Sélestat 10:25–castle 10:55 is one documented option. SNCF dated 2 Dec rail not usable with 5 Dec bus. 5 Dec rail chain not established.",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "status": "partial_bus_only",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf",
+      "page": 1,
+      "visual_review": true,
+      "observed_service_date": "2026-12-05",
+      "finding": "Trip 3478 weekend/public holiday column, Ettelbruck 06:53–Vianden Gare 07:18. CFL timetable page timed out; dated full rail chain to Ettelbruck not established. SNCF Zurich–Luxembourg full page showed 26 Nov, not 5 Dec. RGTR 181 disruption Tandel Schoul through 18 Dec noted; no operational claim.",
+      "admission": false
+    }
+  ],
+  "eligibility_review": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_urban_link_and_complete_multimodal_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "different_service_date",
+        "urban_transfer_not_timed",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_meroux_transfer_and_complete_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_urban_link_and_complete_multimodal_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "urban_transfer_not_timed",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_urban_link_and_complete_multimodal_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "urban_transfer_not_timed",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_meroux_transfer_and_complete_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "different_service_date",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_meroux_transfer_and_complete_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "different_service_date",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "proposed_next_step": "obtain_published_complete_rail_option_or_supported_contract",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match"
+      ]
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "proposed_next_step": "obtain_published_complete_rail_option_or_supported_contract",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match"
+      ]
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "proposed_next_step": "obtain_published_complete_rail_option_or_supported_contract",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match"
+      ]
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "proposed_next_step": "obtain_published_complete_rail_option_or_supported_contract",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match"
+      ]
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "proposed_next_step": "validate_urban_link_and_complete_multimodal_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "urban_transfer_not_timed"
+      ]
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "eligible_now": false,
+      "proposed_next_step": "obtain_published_complete_rail_option_or_supported_contract",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match"
+      ]
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_meroux_transfer_and_complete_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "meroux_transfer_not_validated"
+      ]
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "proposed_next_step": "validate_meroux_transfer_and_complete_option",
+      "reasons": [
+        "constructed_elapsed_not_published_minimum_or_direct_service",
+        "no_current_REC06_kind_for_unverified_composite",
+        "no_archived_source_bytes_or_complete_independent_match",
+        "meroux_transfer_not_validated"
+      ]
+    }
+  ],
+  "policy": {
+    "source": "rec06_base_research_model.py; rec11_evidence_model.py",
+    "decision": "No promotion. Existing REC06 requires supported kind/duration semantics; official_dated_rail is published_day_minimum, official_dated_rail_service denotes a service duration (REC11 direct sample requires zero transfers). REC11D official multimodal requires retained feed trips, calendar and transfer rules. REC11 classification shadows REC10 and is not a new veto. Do not invent a minimum or independent confirmation."
+  },
+  "summary": {
+    "partial_pairs_reviewed": 5,
+    "alternative_compositions": 3,
+    "remaining_without_complete_composition": 2,
+    "original_partial_candidates_exactly_confirmed": 0,
+    "operator_candidates_reviewed": 14,
+    "eligible_now": 0,
+    "promotions": 0
+  },
+  "limitations": [
+    "Compositions are newly assembled scheduled service samples, not published end-to-end itineraries; dates/annual calendars documented, no transfer guarantee or operation confirmation.",
+    "Baden-Baden alternative uses weekday 2 Dec and indexed dated search result; original Transitous 5 Dec remains unconfirmed. Raw snapshots not archived.",
+    "No new Transitous requests, no return or 2027 claims."
+  ]
+}

@@ -1,0 +1,1094 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-01",
+  "acquisition_head": "fa93010a86527998e67305fe2044dff2bb3dbc97",
+  "scope": "19 distinct missing pairs confirmed by CI 46742187698",
+  "source_method": "manual reobservation of public indexed operator pages and visual PDF tables; no archived source bytes; not independent corroboration of SNCF schedule",
+  "operator_candidates": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "observed_service_date": "2026-12-02",
+      "status": "matching_schedule_on_different_date",
+      "duration_min": 331,
+      "legs": [
+        {
+          "service": "TGV INOUI 8868",
+          "from": "Angers Saint-Laud",
+          "departure": "11:44",
+          "to": "Paris - Montparnasse - Hall 1 & 2",
+          "arrival": "13:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 58–63",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV Lyria 9215",
+          "from": "Paris - Gare De Lyon - Hall 1 & 2",
+          "departure": "14:22",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 58–63",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895022",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "17:06",
+          "to": "Belfort Ville",
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 2, service 895022, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 60,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified",
+          "documentary_status": "generic_operator_transfer_guidance",
+          "guidance_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse",
+          "metro_approx_min": 20,
+          "nominal_residual_min": 40
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 376,
+      "legs": [
+        {
+          "service": "TER 17940",
+          "from": "Annecy",
+          "departure": "05:59",
+          "to": "Lyon Part Dieu",
+          "arrival": "07:52",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 26–37",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV INOUI 9898",
+          "from": "Lyon Part Dieu",
+          "departure": "08:32",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "10:57",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 26–37",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895012",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "12:06",
+          "to": "Belfort Ville",
+          "arrival": "12:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 1, service 895012, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Lyon Part Dieu",
+          "to": "Lyon Part Dieu",
+          "wait_min": 40,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 69,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 289,
+      "legs": [
+        {
+          "service": "TGV INOUI 8868",
+          "from": "Le Mans",
+          "departure": "12:26",
+          "to": "Paris - Montparnasse - Hall 1 & 2",
+          "arrival": "13:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 73–77",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV Lyria 9215",
+          "from": "Paris - Gare De Lyon - Hall 1 & 2",
+          "departure": "14:22",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 73–77",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895022",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "17:06",
+          "to": "Belfort Ville",
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 2, service 895022, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 60,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified",
+          "documentary_status": "generic_operator_transfer_guidance",
+          "guidance_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse",
+          "metro_approx_min": 20,
+          "nominal_residual_min": 40
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 340,
+      "legs": [
+        {
+          "service": "TGV INOUI 8610 / 8710",
+          "from": "Rennes",
+          "departure": "11:35",
+          "to": "Paris - Montparnasse - Hall 1 & 2",
+          "arrival": "13:15",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 44–49",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV Lyria 9215",
+          "from": "Paris - Gare De Lyon - Hall 1 & 2",
+          "departure": "14:22",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "16:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 44–49",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895022",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "17:06",
+          "to": "Belfort Ville",
+          "arrival": "17:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 2, service 895022, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris - Gare De Lyon - Hall 1 & 2",
+          "wait_min": 67,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified",
+          "documentary_status": "generic_operator_transfer_guidance",
+          "guidance_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse",
+          "metro_approx_min": 20,
+          "nominal_residual_min": 47
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 28,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "observed_service_date": "2026-12-02",
+      "status": "matching_schedule_on_different_date",
+      "duration_min": 242,
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Luxembourg",
+          "departure": "07:13",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 26–33",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895010",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "11:06",
+          "to": "Belfort Ville",
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 1, service 895010, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "observed_service_date": "2026-12-02",
+      "status": "matching_schedule_on_different_date",
+      "duration_min": 214,
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Thionville",
+          "departure": "07:41",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 26–32",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895010",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "11:06",
+          "to": "Belfort Ville",
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 1, service 895010, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 147,
+      "legs": [
+        {
+          "service": "DB 17007",
+          "from": "Baden-Baden",
+          "departure": "07:55",
+          "to": "Offenburg",
+          "arrival": "08:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 75–88",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 87414",
+          "from": "Offenburg",
+          "departure": "08:43",
+          "to": "Strasbourg",
+          "arrival": "09:11",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 75–88",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 31706",
+          "from": "Strasbourg",
+          "departure": "09:44",
+          "to": "Obernai",
+          "arrival": "10:22",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 130–141",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Offenburg",
+          "to": "Offenburg",
+          "wait_min": 20,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 33,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 193,
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 31610",
+          "from": "Strasbourg",
+          "departure": "08:44",
+          "to": "Obernai",
+          "arrival": "09:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 108–119",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 19,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 160,
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Luxembourg",
+          "departure": "07:13",
+          "to": "Strasbourg",
+          "arrival": "08:57",
+          "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 44–48",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 31612",
+          "from": "Strasbourg",
+          "departure": "09:22",
+          "to": "Obernai",
+          "arrival": "09:53",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 122–128",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 25,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 444,
+      "legs": [
+        {
+          "service": "TER 17940",
+          "from": "Annecy",
+          "departure": "05:59",
+          "to": "Lyon Part Dieu",
+          "arrival": "07:52",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 36–49",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV INOUI 9898",
+          "from": "Lyon Part Dieu",
+          "departure": "08:32",
+          "to": "Strasbourg",
+          "arrival": "12:24",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 36–49",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 190–196",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Lyon Part Dieu",
+          "to": "Lyon Part Dieu",
+          "wait_min": 40,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 29,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 335,
+      "legs": [
+        {
+          "service": "TGV INOUI 8052",
+          "from": "Rennes",
+          "departure": "07:48",
+          "to": "Paris - Montparnasse - Hall 1 & 2",
+          "arrival": "09:46",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 40–46",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "DB SNCF 9573",
+          "from": "Paris Est",
+          "departure": "10:53",
+          "to": "Strasbourg",
+          "arrival": "12:38",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 40–46",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 190–196",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Paris - Montparnasse - Hall 1 & 2",
+          "to": "Paris Est",
+          "wait_min": 67,
+          "relation": "cross_station_not_timed",
+          "feasibility": "unverified",
+          "documentary_status": "generic_operator_transfer_guidance",
+          "guidance_url": "https://www.sncf-connect.com/aide/correspondances-depuis-gare-montparnasse",
+          "metro_approx_min": 15,
+          "nominal_residual_min": 52
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 15,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 191,
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 96213",
+          "from": "Strasbourg",
+          "departure": "08:51",
+          "to": "Colmar",
+          "arrival": "09:21",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 73–75",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 26,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 160,
+      "legs": [
+        {
+          "service": "DB SNCF 9580",
+          "from": "Baden-Baden",
+          "departure": "15:35",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "17:31",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 147–150",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895024",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "18:06",
+          "to": "Belfort Ville",
+          "arrival": "18:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 2, service 895024, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 35,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "observed_service_date": "2026-12-02",
+      "status": "scheduled_legs_reobserved_same_date",
+      "duration_min": 305,
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 69–81",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Strasbourg",
+          "departure": "09:04",
+          "to": "Belfort - Montbeliard Tgv",
+          "arrival": "10:19",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "operator_dated_table",
+          "locator": "dated heading 2026-12-02; extracted lines 73–75",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        },
+        {
+          "service": "Mobigo 895010",
+          "from": "Meroux - Belfort-Montbéliard TGV",
+          "departure": "11:06",
+          "to": "Belfort Ville",
+          "arrival": "11:15",
+          "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "observed_date": "2026-12-02",
+          "evidence_kind": "official_pdf_visual",
+          "locator": "page 1, service 895010, Meroux and Belfort Ville rows",
+          "match": "service_and_endpoint_times_match",
+          "source_snapshot_archived": false
+        }
+      ],
+      "connections": [
+        {
+          "from": "Sarreguemines",
+          "to": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Strasbourg",
+          "to": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_named_station",
+          "feasibility": "unverified",
+          "documentary_status": "same_named_station_only",
+          "guidance_url": null,
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        },
+        {
+          "from": "Belfort - Montbeliard Tgv",
+          "to": "Meroux - Belfort-Montbéliard TGV",
+          "wait_min": 47,
+          "relation": "same_site_not_same_stop",
+          "feasibility": "unverified",
+          "documentary_status": "official_colocation_statement",
+          "guidance_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+          "metro_approx_min": null,
+          "nominal_residual_min": null
+        }
+      ],
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    }
+  ],
+  "remaining_candidates": [
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "cohort": "historical",
+      "source_url": "https://network.sbb.ch/en/station/BS/target/IW",
+      "status": "partial_corridor_only",
+      "finding": "SBB lists IC61 from Basel SBB to Interlaken West; no dated full itinerary or exact historical services reobserved.",
+      "failed_full_lookup": "https://www.sncf-connect.com/train/horaires/sarrebruck/interlaken",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "cohort": "historical",
+      "source_url": "https://network.sbb.ch/en/station/BS/target/IW",
+      "status": "partial_corridor_only",
+      "finding": "SBB lists IC61 from Basel SBB to Interlaken West; historical 180-minute wait at Basel Bad Bf not independently resolved.",
+      "failed_full_lookup": "https://www.sncf-connect.com/train/horaires/lorrach/interlaken",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "cohort": "transitous",
+      "source_url": "https://network.sbb.ch/en/station/BS/target/IW",
+      "status": "partial_corridor_only",
+      "finding": "Direct IC61 corridor from Basel SBB exists; no same-date full itinerary for 2026-12-05 confirmed.",
+      "failed_full_lookup": "https://www.sncf-connect.com/train/horaires/baden-baden/interlaken",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "cohort": "transitous",
+      "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+      "status": "partial_calendar_and_last_mile",
+      "finding": "Page 1 visually checked: 2026-12-05 marked six-return-trip service; Selestat station to castle 30 minutes, departures 09:25 through 14:25 hourly. Full rail+bus connection and router match not confirmed.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "cohort": "transitous",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf",
+      "status": "partial_corridor_only",
+      "finding": "Page 1 visually checked: RGTR 181 Ettelbruck–Vianden; Saturday/Sunday/holiday example 06:53–07:18 to Vianden Gare. No full Baden-Baden itinerary or router match.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false
+    }
+  ],
+  "summary": {
+    "missing_pairs_reviewed": 19,
+    "exact_date_scheduled_legs": 11,
+    "different_date_matching_scheduled_legs": 3,
+    "partial_corridor_only": 5,
+    "full_independently_confirmed": 0,
+    "promotion_count": 0
+  },
+  "limitations": [
+    "No original candidate rewritten. Different date is a new sample, not proof of original date.",
+    "All SNCF schedule observations are from same source family, even where rows are repeated in different pages.",
+    "PDF screenshots checked visually but raw bytes not archived in repository. No source hashes invented.",
+    "No verified full urban transfer, station transfer feasibility, return, 2027 schedule, or actual operation. No new Transitous request."
+  ]
+}
