@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from destination_identity import canonical_destination_id as identity
-from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context
+from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context, unique_json_object
+from tools.transitous_quality import attach_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://api.transitous.org/api/experimental/one-to-many-intermodal"
@@ -165,7 +166,7 @@ def inspect_batch(req, raw, metadata=None):
     if metadata is not None:
         require(capture_context(raw, metadata, SOURCE) == url_context(request_url(req), SOURCE),
                 "capture URL does not match request")
-    payload = json.loads(raw)
+    payload = json.loads(raw, object_pairs_hook=unique_json_object)
     require(isinstance(payload, dict), "invalid response")
     street, transit = payload.get("street_durations"), payload.get("transit_durations")
     n = len(req["destinations"])
@@ -192,14 +193,42 @@ def inspect_batch(req, raw, metadata=None):
             "duration_semantics": "router_aggregate_unconfirmed", "results": results}
 
 
-def summarize(plan, captures, metadata=None):
+def load_captures(folder, *, errors=None):
+    """Read each file independently for audit; strict by default for other callers."""
+    captures, metadata = {}, {}
+    require(folder.is_dir() and not folder.is_symlink(), "unsafe capture directory")
+    for file in sorted(folder.glob("*.json")):
+        is_meta = file.name.endswith(".meta.json")
+        key = file.name.removesuffix(".meta.json") if is_meta else file.stem
+        try:
+            require(file.is_file() and not file.is_symlink(), "unsafe capture entry")
+            if is_meta:
+                metadata[key] = json.loads(file.read_text(encoding="utf-8"),
+                                           object_pairs_hook=unique_json_object)
+            else:
+                captures[key] = file.read_bytes()
+        except (OSError, ValueError) as exc:
+            if errors is None:
+                raise
+            errors[key] = f"{'metadata' if is_meta else 'body'} read error: {exc}"
+    for key in set(metadata) - set(captures):
+        if errors is None:
+            raise ValueError("metadata without capture")
+        errors.setdefault(key, "metadata without capture")
+    return captures, metadata
+
+
+def summarize(plan, captures, metadata=None, *, load_errors=None):
     """Mapping request_id -> raw bytes; missing capture is not missing service."""
     metadata = {} if metadata is None else metadata
-    require(set(metadata) <= set(captures), "metadata without capture")
+    load_errors = {} if load_errors is None else load_errors
+    require(set(metadata) <= set(captures) | set(load_errors), "metadata without capture")
+    require(plan.get("experimental_only") is True and all(plan.get(k) is False for k in
+            ("admission", "valid_for_2027", "return_verified")), "nonexperimental plan")
     require(plan["parameters"] == query_profile(plan["walk_minutes"]), "invalid query profile")
     reqs = {r["request_id"]: r for r in plan["requests"]}
     require(len(reqs) == len(plan["requests"]), "duplicate request")
-    require(set(captures) <= set(reqs), "capture for unknown request")
+    require(set(captures) | set(load_errors) <= set(reqs), "capture for unknown request")
     # Protect against stale or accidentally edited plans, even without captures.
     instant(plan["query_time"])
     pairs = {(r["base_id"], r["destination_id"]): r for r in plan["pairs"]}
@@ -209,6 +238,12 @@ def summarize(plan, captures, metadata=None):
     destinations = {d for _, d in pairs}
     require(len(bases) == plan["base_count"] and len(destinations) == plan["destination_count"]
             and set(pairs) == {(b, d) for b in bases for d in destinations}, "nonrectangular matrix")
+    for (base, dest), row in pairs.items():
+        local = identity(base) == identity(dest)
+        origin, target = row["origin"], row["destination"]
+        missing = origin is None or target is None or origin.get("precision") == "site"
+        expected_status = "local" if local else "missing_coordinate" if missing else "awaiting_capture"
+        require(row["status"] == expected_status, "incorrect planned pair status")
     expected = {}
     for key, req in reqs.items():
         validate_request(req)
@@ -220,19 +255,21 @@ def summarize(plan, captures, metadata=None):
             require(pair in pairs and pair not in expected, "unknown or duplicated request pair")
             row = pairs[pair]
             require(row.get("request_id") == key and row["status"] == "awaiting_capture"
-                    and same_point(row["origin"], req["origin"])
-                    and same_point(row["destination"], target), "request/pair mismatch")
+                    and row["origin"] == req["origin"]
+                    and {**row["destination"], "id": target["id"]} == target, "request/pair mismatch")
             expected[pair] = key
     require(set(expected) == {pair for pair, row in pairs.items()
                               if row["status"] == "awaiting_capture"}, "unassigned pair")
     require(all((row.get("request_id") is None and row["status"] in {"local", "missing_coordinate"})
                 or pair in expected for pair, row in pairs.items()), "unexpected pair state")
-    observed, failures = {}, {}
+    observed, failures = {}, dict(load_errors)
     for key, raw in captures.items():
+        if key in failures:
+            continue
         try:
             require(key in metadata and metadata[key] is not None, "missing capture metadata")
             observed[key] = inspect_batch(reqs[key], raw, metadata[key])
-        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             failures[key] = str(exc)
     hashes = {}
     for key, capture in observed.items():
@@ -252,10 +289,10 @@ def summarize(plan, captures, metadata=None):
                        capture_metadata=capture["capture_metadata"],
                        duplicate_capture_review=capture["capture_sha256"] in duplicate_hashes)
         rows.append(row)
-    return {**plan, "pairs": rows, "counts": dict(Counter(r["status"] for r in rows)),
+    return attach_quality({**plan, "pairs": rows, "counts": dict(Counter(r["status"] for r in rows)),
             "request_count": len(reqs), "captured_requests": len(captures),
             "valid_captures": len(observed), "invalid_captures": failures,
-            "duplicate_capture_hashes_review": duplicate_hashes}
+            "duplicate_capture_hashes_review": duplicate_hashes})
 
 
 def comparable_parameters(batch_params, detail_params):
@@ -289,25 +326,48 @@ def compare_control(req, batch, destination_id, report):
             "incomparable control: missing recorded or equivalent parameters")
     options = next(r for r in batch["results"] if r["destination_id"] == destination_id)["transit_options"]
     detailed = [r for r in report["itineraries"] if r["in_window"]]
+    # Every aggregate alternative gets an explicit exploratory comparison.
+    # Missing correspondence is not a proof of invalidity: the search horizons differ.
+    alternatives = []
+    for i, option in enumerate(options):
+        candidates = [{"detail_index": r.get("index", j),
+                       "difference_seconds": option["duration_seconds"] - r["arrival_from_query_seconds"],
+                       "transfers_match": option["transfers"] == r["transfers"]}
+                      for j, r in enumerate(detailed)]
+        matches = [c for c in candidates if abs(c["difference_seconds"]) <= 300
+                   and c["transfers_match"]]
+        alternatives.append({"batch_index": i, **option,
+                             "status": "within_5min_exploratory" if matches else
+                                       "no_correspondence_in_window" if candidates else "no_eligible_detail",
+                             "matches": matches,
+                             "closest": min(candidates, key=lambda c: (
+                                 abs(c["difference_seconds"]), not c["transfers_match"],
+                                 c["detail_index"])) if candidates else None})
+    common = {"alternative_comparisons": alternatives,
+              "alternatives_with_correspondence": sum(bool(a["matches"]) for a in alternatives),
+              "alternatives_without_correspondence": sum(not a["matches"] for a in alternatives),
+              "detail_window_minutes": report.get("window_minutes"),
+              "window_equivalence_confirmed": False,
+              "itinerary_identity_confirmed": False,
+              "duration_semantics_confirmed": False,
+              "detailed_capture_sha256": report["capture_sha256"]}
     if not options or not detailed:
-        return {"status": "no_matched_result"}
+        status = ("detail_transit_batch_empty" if not options and detailed else
+                  "batch_transit_detail_empty" if options and report.get("returned_count") == 0 else
+                  "no_matched_result")
+        return {**common, "status": status}
     best = min(options, key=lambda r: (r["duration_seconds"], r["transfers"]))
     control = min(detailed, key=lambda r: (r["arrival_from_query_seconds"], r["transfers"]))
     delta = best["duration_seconds"] - control["arrival_from_query_seconds"]
     duration_agrees = abs(delta) <= 300
     transfers_agree = best["transfers"] == control["transfers"]
-    return {"status": "within_5min_exploratory" if duration_agrees and transfers_agree
+    return {**common, "status": "within_5min_exploratory" if duration_agrees and transfers_agree
                       else "review_difference",
             "duration_within_5min": duration_agrees, "transfers_match": transfers_agree,
-            "itinerary_identity_confirmed": False,
-            "detail_window_minutes": report.get("window_minutes"),
-            "window_equivalence_confirmed": False,
             "aggregate_seconds": best["duration_seconds"],
             "detailed_arrival_from_query_seconds": control["arrival_from_query_seconds"],
             "detailed_elapsed_seconds": control["elapsed_seconds"], "difference_seconds": delta,
-            "aggregate_transfers": best["transfers"], "detailed_transfers": control["transfers"],
-            "detailed_capture_sha256": report["capture_sha256"],
-            "duration_semantics_confirmed": False}
+            "aggregate_transfers": best["transfers"], "detailed_transfers": control["transfers"]}
 
 
 def main():
@@ -344,16 +404,9 @@ def main():
     else:
         plan = read(args.plan)
         require(args.captures.is_dir(), "capture directory missing")
-        captures = {p.stem: p.read_bytes() for p in args.captures.glob("*.json")
-                    if not p.name.endswith(".meta.json")}
-        metadata = {}
-        for p in args.captures.glob("*.meta.json"):
-            key = p.name.removesuffix(".meta.json")
-            try:
-                metadata[key] = read(p)
-            except (ValueError, OSError):
-                metadata[key] = None
-        result = summarize(plan, captures, metadata)
+        errors = {}
+        captures, metadata = load_captures(args.captures, errors=errors)
+        result = summarize(plan, captures, metadata, load_errors=errors)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n",
                            encoding="utf-8")
 

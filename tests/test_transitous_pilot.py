@@ -100,5 +100,36 @@ class TransitousPilotTest(unittest.TestCase):
         self.assertEqual(report["earliest_arrival_in_window_index"], 0)
 
 
+    def two_services(self, *, same_trip=False, interline=None, transfers=0):
+        midpoint = {"lat":47.5,"lon":7.5,"name":"Middle","stopId":"m",
+                    "pickupType":"NORMAL","dropoffType":"NORMAL"}
+        first, second = copy.deepcopy(self.leg), copy.deepcopy(self.leg)
+        first.update(to=midpoint,endTime="2026-12-05T07:50:00Z",duration=1800)
+        second.update(startTime="2026-12-05T07:50:00Z",duration=1800,**{"from":midpoint})
+        if not same_trip:
+            second["tripId"] = "second-trip"
+        if interline is not None:
+            second["interlineWithPreviousLeg"] = interline
+        self.row.update(legs=[first,second],transfers=transfers)
+
+    def test_distinct_services_require_transfer(self):
+        self.two_services(transfers=0)
+        report = self.inspect()
+        self.assertEqual(report["validated_count"],0)
+        self.assertIn("transfer count inconsistent",report["rejected"][0]["reason"])
+        self.row["transfers"] = 1
+        item = self.inspect()["itineraries"][0]
+        self.assertEqual(item["transfer_count_bounds"],[1,1])
+        self.assertFalse(item["transfer_count_ambiguous"])
+
+    def test_through_service_and_ambiguous_trip_split(self):
+        self.two_services(interline=True)
+        self.assertEqual(self.inspect()["itineraries"][0]["transfer_count_bounds"],[0,0])
+        self.two_services(same_trip=True)
+        item = self.inspect()["itineraries"][0]
+        self.assertEqual(item["transfer_count_bounds"],[0,1])
+        self.assertTrue(item["transfer_count_ambiguous"])
+
+
 if __name__ == "__main__":
     unittest.main()
