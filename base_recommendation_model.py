@@ -8,7 +8,7 @@ from fractions import Fraction
 from base_recommendation_evidence_model import build_recommendation_matrix
 from recommendation_scope_model import reconcile_scope
 from recommendation_metrics import (DEFAULT_WEIGHTS, TIMED, CATEGORIES, weighted_coverage,
-                                    ratio, comparison_time_eligible)
+                                    ratio, comparison_time_eligible, planning_time_present)
 from trip01_supplemental_discovery import build_exploration_discovery
 
 POLICY_VERSION = "rec02-logistics-v1"
@@ -103,7 +103,7 @@ def evaluate_matrix(matrix, *, weights=None):
     # historical provenance (date, source, variation) must not be overwritten by overlays.
     raw_rows = {(row["base_id"], row["destination_id"]): row for row in raw.get("rows", [])}
     must = {d for d in by_id if by_id[d]["priority"] == "must_visit"}
-    known, local, missing, candidates = {}, {}, {}, {}
+    known, comparable, local, missing, candidates = {}, {}, {}, {}, {}
     for b in bases:
         for d in by_id:
             c = cells[(b,d)]
@@ -112,15 +112,18 @@ def evaluate_matrix(matrix, *, weights=None):
                     or (category in TIMED and (type(minutes) is not int or minutes <= 0))
                     or (category not in TIMED and minutes is not None)):
                 raise ValueError("Célula ferroviária inconsistente")
-        known[b] = {d for d in by_id if comparison_time_eligible(cells[(b,d)])}
+        known[b] = {d for d in by_id if planning_time_present(cells[(b,d)])}
+        comparable[b] = {d for d in known[b] if comparison_time_eligible(cells[(b,d)])}
         local[b] = {d for d in by_id if cells[(b,d)]["category"] == "local"}
         missing[b] = scope_ids - known[b] - local[b]
         n, denom = weighted_coverage(((by_id[d],cells[(b,d)]) for d in by_id), weights)
-        min_counts = {str(t): sum(cells[(b,d)]["display_min"] <= t for d in known[b])
+        min_counts = {str(t): sum(cells[(b,d)]["display_min"] <= t for d in comparable[b])
                       for t in (60,120,180)}
         candidates[b] = {"base_id": b, "base_name": names.get(b,b), "eligible": True,
                          "known_destination_ids": sorted(known[b]), "local_destination_ids": sorted(local[b]),
                          "missing_destination_ids": sorted(missing[b]),
+                         "minimum_comparable_destination_ids": sorted(comparable[b]),
+                         "planning_only_destination_ids": sorted(known[b] - comparable[b]),
                          "crosscheck_pending_ids": sorted(d for d in by_id
                              if cells[(b,d)].get("status") == "crosscheck_pending"),
                          "historical_count": sum(cells[(b,d)]["category"] == "historical" for d in by_id),
@@ -132,8 +135,8 @@ def evaluate_matrix(matrix, *, weights=None):
                          "must_visit": {"known": sorted(must & known[b]), "local": sorted(must & local[b]),
                                         "missing": sorted(must & missing[b])},
                          "minimum_oneway_within_minutes": min_counts,
-                         "weighted_minimum_oneway": {**_mean(sorted(known[b]),cells,b,by_id,weights),
-                                                     "destination_ids": sorted(known[b])},
+                         "weighted_minimum_oneway": {**_mean(sorted(comparable[b]),cells,b,by_id,weights),
+                                                     "destination_ids": sorted(comparable[b])},
                          "evidence": {d: deepcopy(cells[(b,d)]) for d in sorted(by_id)},
                          "raw_rail_evidence": {d: deepcopy(raw_rows[(b,d)]) for d in sorted(by_id)
                                                if (b,d) in raw_rows},
@@ -143,8 +146,8 @@ def evaluate_matrix(matrix, *, weights=None):
     full_groups = defaultdict(list)
     minimum_common = 1 if len(by_id) == 1 else 2
     for b in bases:
-        if not missing[b] and len(known[b]) >= minimum_common:
-            full_groups[(tuple(sorted(known[b])), tuple(sorted(local[b])))].append(b)
+        if comparable[b] | local[b] == scope_ids and len(comparable[b]) >= minimum_common:
+            full_groups[(tuple(sorted(comparable[b])), tuple(sorted(local[b])))].append(b)
     groups = []
     complete_members = set()
     full_pairs = set()
@@ -164,7 +167,7 @@ def evaluate_matrix(matrix, *, weights=None):
     for a,b in combinations(bases,2):
         if (a,b) in full_pairs:
             continue
-        ids = known[a] & known[b]
+        ids = comparable[a] & comparable[b]
         if len(ids) >= minimum_common:
             g = _comparison(ids,[a,b],cells,by_id,weights,local,False)
             conditional.append(g)
@@ -181,9 +184,10 @@ def evaluate_matrix(matrix, *, weights=None):
     # selection. Omitted mandatory destinations remain explicit; no global win.
     equivalent_frontier = defaultdict(list)
     for b in sorted(frontier - complete_members):
-        equivalent_frontier[(tuple(sorted(known[b])),tuple(sorted(local[b])))].append(b)
+        equivalent_frontier[(tuple(sorted(known[b])),tuple(sorted(local[b])),
+                             tuple(sorted(comparable[b])))].append(b)
     conditional_highlights = set()
-    for (ids,_), members in equivalent_frontier.items():
+    for (_,_,ids), members in equivalent_frontier.items():
         if len(members) >= 2 and len(ids) >= minimum_common:
             comparison = _comparison(ids,members,cells,by_id,weights,local,False)
             conditional_highlights.update(comparison["lowest_on_this_set"])
@@ -201,12 +205,13 @@ def evaluate_matrix(matrix, *, weights=None):
             # No conditional time victory is promoted to an overall highlight.
             if b in conditional_highlights:
                 c["highlight"] = True
-                c["highlight_kind"] = ("individual_complete" if not missing[b] and known[b]
+                c["highlight_kind"] = ("individual_complete" if comparable[b] | local[b] == scope_ids and comparable[b]
                                        else "local_investigation" if c["local_only"]
                                        else "conditional_investigation")
                 c["reasons"].append("fronteira_documental_do_escopo")
-                if len(known[b]) >= minimum_common and any(
+                if len(comparable[b]) >= minimum_common and any(
                         a != b and known[a] == known[b] and local[a] == local[b]
+                        and comparable[a] == comparable[b]
                         for a in frontier):
                     c["reasons"].append("menor_minimo_ponderado_no_mesmo_subconjunto")
             if not (must & missing[b]):
@@ -215,7 +220,7 @@ def evaluate_matrix(matrix, *, weights=None):
                 c["reasons"].append("imperdiveis_com_evidencia_pendente")
             if c["local_only"]:
                 c["reasons"].append("acesso_local_a_verificar")
-            if not missing[b] and b not in complete_members:
+            if comparable[b] | local[b] == scope_ids and b not in complete_members:
                 c["reasons"].append("alternativa_individual_sem_grupo_completo")
             if b in conditional_members:
                 c["reasons"].append("comparacao_condicional_disponivel")
@@ -310,7 +315,8 @@ def _explain_logistics(candidates, destinations, complete, conditional):
                 diff = Fraction(peer_mean["numerator"],peer_mean["denominator"]) - Fraction(mean["numerator"],mean["denominator"])
                 # Store only route IDs in the directed summary. The original
                 # candidate cells and REC02 groups are already authoritative.
-                same = (c["known_destination_ids"] == other["known_destination_ids"]
+                same = (c["minimum_comparable_destination_ids"] == other["minimum_comparable_destination_ids"]
+                        and c["known_destination_ids"] == other["known_destination_ids"]
                         and c["local_destination_ids"] == other["local_destination_ids"])
                 pair = {"peer_id":peer, "kind":group["kind"], "equivalent":same,
                         "destination_ids":list(ids),

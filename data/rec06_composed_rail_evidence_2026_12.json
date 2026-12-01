@@ -1,107 +1,154 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "scope": "rec06_reviewed_rail_compositions",
-  "methodology": "Retained manually normalized factual rows from operator pages opened 2026-12-01. Not raw HTML, not independent feed, not operational guarantee. Station names checked against named timetable and station pages; Luxembourg CFL station index was visible but direct open timed out. Same-name connection in Mulhouse verified as central station name, not platform-level guarantee.",
+  "methodology": "Manually retained official direct passenger option rows. First two dated tables retrieved through search index; direct open returned earlier dates, recorded separately. Third opened dated table. No raw archive, independence or operational guarantee. Editorial station identifiers are reviewed bindings, not UIC values.",
   "stations": [
     {
       "station": "Luxembourg",
       "place_id": "luxembourg_city",
-      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
-      "locator": "Dated departure named Luxembourg, service 9877; CFL station indexed at https://www.cfl.lu/en-GB/network/station/Gare-de-Luxembourg (direct open timed out).",
-      "review_status": "named_station_documented"
+      "source_url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/luxembourg-82001000",
+      "locator": "Official SNCF TER named station index, code 82001000 in URL; editorial identity, not a claim of UIC equivalence.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "lu:luxembourg-central",
+      "country": "LU",
+      "route_slug": "luxembourg"
     },
     {
       "station": "Thionville",
       "place_id": "thionville",
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/thionville",
       "locator": "Station heading; 10 Place de la Gare 57100 THIONVILLE.",
-      "review_status": "named_station_documented"
+      "review_status": "reviewed_station_binding",
+      "station_id": "fr:thionville-central",
+      "country": "FR",
+      "route_slug": "thionville"
     },
     {
       "station": "Mulhouse",
       "place_id": "mulhouse",
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/mulhouse",
       "locator": "Station heading; 14 avenue du Général Leclerc 68100 MULHOUSE. Both SNCF service rows name Mulhouse.",
-      "review_status": "named_station_documented"
+      "review_status": "reviewed_station_binding",
+      "station_id": "fr:mulhouse-ville",
+      "country": "FR",
+      "route_slug": "mulhouse"
     },
     {
       "station": "Belfort-Ville",
       "place_id": "belfort",
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/belfort",
       "locator": "Central Belfort station 6 Avenue Wilson; TER 30412 explicitly arrives Belfort-Ville, not Belfort-Montbéliard TGV.",
-      "review_status": "named_station_documented"
+      "review_status": "reviewed_station_binding",
+      "station_id": "fr:belfort-ville",
+      "country": "FR",
+      "route_slug": "belfort"
     }
   ],
   "captures": [
     {
       "id": "lux-9877",
-      "kind": "retained_factual_rows",
-      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
-      "date_heading": "Quels sont les horaires des trains Luxembourg - Belfort le Mercredi 2 décembre 2026 ?",
+      "date_heading": "Quels sont les horaires des trains Luxembourg - Mulhouse le Mercredi 2 décembre 2026 ?",
       "source_relation": "operator_same_family",
       "raw_html_archived": false,
       "service": "TGV INOUI 9877",
-      "locator": "Opened 1 Dec; heading lines 21–23, service rows 28–32; excerpt ends at intermediate Mulhouse.",
+      "locator": "Indexed dated SNCF table 2 Dec, explicit departure/arrival direct option; direct open returned 2026-11-23. Same-day longer Belfort page reobserved stop clocks, not endpoint roles.",
       "stops": [
         {
           "clock": "07:13",
           "station": "Luxembourg",
-          "service": "TGV INOUI 9877"
+          "service": "TGV INOUI 9877",
+          "role": "published_departure"
         },
         {
           "clock": "07:38",
-          "station": "Thionville"
+          "station": "Thionville",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "08:01",
-          "station": "Metz"
+          "station": "Metz",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "08:57",
-          "station": "Strasbourg"
+          "station": "Strasbourg",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "09:53",
-          "station": "Mulhouse"
+          "station": "Mulhouse",
+          "role": "published_arrival"
         }
-      ]
+      ],
+      "page_origin": "Luxembourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-11-23",
+      "direct_option": {
+        "departure": "07:13",
+        "arrival": "09:53",
+        "service": "TGV INOUI 9877",
+        "transfers": 0,
+        "duration_min": 160
+      },
+      "indexed_table_date": "2026-12-02"
     },
     {
       "id": "thion-9877",
-      "kind": "retained_factual_rows",
-      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/mulhouse",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
-      "date_heading": "Quels sont les horaires des trains Thionville - Belfort le Mercredi 2 décembre 2026 ?",
+      "date_heading": "Quels sont les horaires des trains Thionville - Mulhouse le Mercredi 2 décembre 2026 ?",
       "source_relation": "operator_same_family",
       "raw_html_archived": false,
       "service": "TGV INOUI 9877",
-      "locator": "Opened 1 Dec; heading lines 21–23, service rows 28–31; use departure 07:41, not arrival 07:38 from Luxembourg page.",
+      "locator": "Indexed dated SNCF table 2 Dec, explicit departure/arrival direct option; direct open returned 2026-11-02. Same-day longer Belfort page reobserved stop clocks, not endpoint roles.",
       "stops": [
         {
           "clock": "07:41",
           "station": "Thionville",
-          "service": "TGV INOUI 9877"
+          "service": "TGV INOUI 9877",
+          "role": "published_departure"
         },
         {
           "clock": "08:01",
-          "station": "Metz"
+          "station": "Metz",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "08:57",
-          "station": "Strasbourg"
+          "station": "Strasbourg",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "09:53",
-          "station": "Mulhouse"
+          "station": "Mulhouse",
+          "role": "published_arrival"
         }
-      ]
+      ],
+      "page_origin": "Thionville",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-11-02",
+      "direct_option": {
+        "departure": "07:41",
+        "arrival": "09:53",
+        "service": "TGV INOUI 9877",
+        "transfers": 0,
+        "duration_min": 132
+      },
+      "indexed_table_date": "2026-12-02"
     },
     {
       "id": "mul-30412",
-      "kind": "retained_factual_rows",
+      "kind": "retained_direct_passenger_option_rows",
       "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
@@ -109,34 +156,52 @@
       "source_relation": "operator_same_family",
       "raw_html_archived": false,
       "service": "TER 30412",
-      "locator": "Opened 1 Dec; heading lines 21–23, service rows 87–92.",
+      "locator": "Opened dated table 2 Dec rows 85–92, explicit departure and arrival.",
       "stops": [
         {
           "clock": "10:23",
           "station": "Mulhouse",
-          "service": "TER 30412"
+          "service": "TER 30412",
+          "role": "published_departure"
         },
         {
           "clock": "10:29",
-          "station": "Illfurth"
+          "station": "Illfurth",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "10:34",
-          "station": "Altkirch"
+          "station": "Altkirch",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "10:40",
-          "station": "Dannemarie"
+          "station": "Dannemarie",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "10:46",
-          "station": "Montreux-Vieux"
+          "station": "Montreux-Vieux",
+          "role": "intermediate_clock_unspecified"
         },
         {
           "clock": "10:56",
-          "station": "Belfort-Ville"
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
         }
-      ]
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "10:23",
+        "arrival": "10:56",
+        "service": "TER 30412",
+        "transfers": 0,
+        "duration_min": 33
+      }
     }
   ],
   "journeys": [
@@ -145,7 +210,7 @@
       "base_id": "luxembourg_city",
       "destination_id": "belfort",
       "service_date": "2026-12-02",
-      "review_status": "manual_source_rows_rechecked",
+      "review_status": "manual_direct_passenger_rows_rechecked",
       "independent_crosscheck": false,
       "operation_verified": false,
       "legs": [
@@ -155,7 +220,9 @@
           "from": "Luxembourg",
           "departure": "07:13",
           "to": "Mulhouse",
-          "arrival": "09:53"
+          "arrival": "09:53",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
         },
         {
           "capture_id": "mul-30412",
@@ -163,16 +230,19 @@
           "from": "Mulhouse",
           "departure": "10:23",
           "to": "Belfort-Ville",
-          "arrival": "10:56"
+          "arrival": "10:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
         }
       ],
       "connections": [
         {
           "station": "Mulhouse",
           "wait_min": 30,
-          "relation": "same_named_station",
+          "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
         }
       ]
     },
@@ -181,7 +251,7 @@
       "base_id": "thionville",
       "destination_id": "belfort",
       "service_date": "2026-12-02",
-      "review_status": "manual_source_rows_rechecked",
+      "review_status": "manual_direct_passenger_rows_rechecked",
       "independent_crosscheck": false,
       "operation_verified": false,
       "legs": [
@@ -191,7 +261,9 @@
           "from": "Thionville",
           "departure": "07:41",
           "to": "Mulhouse",
-          "arrival": "09:53"
+          "arrival": "09:53",
+          "from_station_id": "fr:thionville-central",
+          "to_station_id": "fr:mulhouse-ville"
         },
         {
           "capture_id": "mul-30412",
@@ -199,16 +271,19 @@
           "from": "Mulhouse",
           "departure": "10:23",
           "to": "Belfort-Ville",
-          "arrival": "10:56"
+          "arrival": "10:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
         }
       ],
       "connections": [
         {
           "station": "Mulhouse",
           "wait_min": 30,
-          "relation": "same_named_station",
+          "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
         }
       ]
     }

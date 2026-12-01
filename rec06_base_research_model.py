@@ -442,6 +442,20 @@ def complete_nonrail_reference(cell):
             or village.get("accepted_for_display") is True)
 
 
+def composed_rail_detail(row):
+    """Presentation derived from the same evidence validated by REC06."""
+    if row.get("kind") != COMPOSED_KIND:
+        return None
+    evidence = _composed_rail_evidence()
+    journey = validate_composed_rail(row,evidence)
+    captures = {c["id"]:c for c in evidence["captures"]}
+    return {**deepcopy(journey), "legs": [
+        {**deepcopy(leg), "source_url":captures[leg["capture_id"]]["source_url"],
+         "access_method":captures[leg["capture_id"]]["access_method"],
+         "opened_table_date":captures[leg["capture_id"]]["opened_table_date"]}
+        for leg in journey["legs"]]}
+
+
 def rec06_duration_label(row):
     if row.get("kind") == COMPOSED_KIND:
         return "composição datada de horários oficiais · não é mínimo · conexão não garantida"

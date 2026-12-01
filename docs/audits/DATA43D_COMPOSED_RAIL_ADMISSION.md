@@ -11,3 +11,7 @@ Base: DATA43C #320, merge b4fb0cb5820a2e8e2c6a42fb185a986877f8b9e9. Escopo: dois
 
 ## Próximo incremento
 Revisar o piloto e obter confirmação de CI, checar UX de comparação/minutos e os limites documentais. Demais candidatos exigem novas observações retidas e estações compatíveis; conexões urbanas, Meroux, ônibus e conflitos de data não pertencem a este contrato inicial.
+
+## Correções do review
+
+Presença indicativa e comparabilidade de mínimos separadas no REC02. Schema 2 exige partida/chegada explícitas de opção direta, direção e data da página, paradas intermediárias com papel indefinido e registro editorial restrito de estações. Primeiras duas tabelas de 02/12 recuperadas no índice com colunas explícitas; abertura direta retornou 23/11 e 02/11. Terceira tabela aberta em 02/12. Não afirmar captura bruta nem garantia operacional. Detalhe da interface derivado da evidência, fontes por trecho e espera nominal. Testes de mutação coordenada, integração e paridade de pares. Expansão requer revisão de novas estações/direções. CI pendente.

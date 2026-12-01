@@ -6871,7 +6871,7 @@
       "average_min": null,
       "price_range_eur": null,
       "price_scope": null,
-      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
       "origin_station": "Luxembourg",
@@ -6886,7 +6886,7 @@
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json."
+      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json. Primeiro trecho: tabela datada indexada; abertura direta retornou data anterior. Horários extremos da opção direta, sem garantia operacional."
     },
     {
       "base_id": "thionville",
@@ -6898,7 +6898,7 @@
       "average_min": null,
       "price_range_eur": null,
       "price_scope": null,
-      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/mulhouse",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
       "origin_station": "Thionville",
@@ -6913,7 +6913,7 @@
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json."
+      "notes": "Amostra composta de dois serviços oficiais datados, via Mulhouse (30 min de espera nominal). Não é mínimo publicado, itinerário integral publicado, confirmação independente, garantia de conexão, retorno ou horário de 2027. Trechos factuais retidos em rec06_composed_rail_evidence_2026_12.json. Primeiro trecho: tabela datada indexada; abertura direta retornou data anterior. Horários extremos da opção direta, sem garantia operacional."
     }
   ],
   "housing": [
