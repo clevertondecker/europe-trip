@@ -1,7 +1,7 @@
 """Offline parser/timezone regressions; no live network in normal tests."""
 import datetime as dt
 import unittest
-from tools.data40c_replay_sources import check_page, exact_sequence, local_clock
+from tools.data40c_replay_sources import check_page, exact_sequence, local_clock, duration_minutes
 
 
 class Data40cReplayTest(unittest.TestCase):
@@ -12,6 +12,11 @@ class Data40cReplayTest(unittest.TestCase):
         self.assertTrue(exact_sequence(text,legs))
         self.assertFalse(exact_sequence(text.replace("TER 12345","TER 123456"),legs))
         self.assertFalse(exact_sequence(text.replace("6h42 Annemasse","6h42 Annecy"),legs))
+
+    def test_duration_minutes(self):
+        self.assertEqual(duration_minutes("44 min"),44)
+        self.assertEqual(duration_minutes("1h05"),65)
+        self.assertIsNone(duration_minutes("4"))
 
     def test_gtfs_utc_to_local_and_next_day(self):
         day=dt.date(2026,12,2)

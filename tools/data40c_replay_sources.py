@@ -39,6 +39,15 @@ def clock(s):
     return int(match[1])*60 + int(match[2]) if match else None
 
 
+def duration_minutes(value):
+    value = norm(value)
+    parsed = clock(value)
+    if parsed is not None:
+        return parsed
+    match = re.fullmatch(r"(\d+)\s*min(?:utes?)?", value)
+    return int(match[1]) if match else None
+
+
 def exact_sequence(group, legs):
     """Verify ordered departure station, train number(s), and arrival station
     within a single summary row plus its own detail rows, never across options."""
@@ -78,10 +87,12 @@ def check_page(raw, day, legs, duration, minimum=None, average=None):
     def summary(label, value):
         if value is None:
             return True
-        pattern = re.escape(label) + r"\s+(\d{2}:\d{2})"
+        pattern = re.escape(label) + r"\s+(\d{2}:\d{2}|\d+\s*min(?:utes?)?)"
         match = re.search(pattern, body)
-        return bool(match and clock(match[1]) == value)
-    if not summary("duree du trajet le plus court", minimum) or not summary("duree moyenne d’un trajet", average) and not summary("duree moyenne d'un trajet", average):
+        return bool(match and duration_minutes(match[1]) == value)
+    if (not summary("duree du trajet le plus court", minimum)
+            or not (summary("duree moyenne d’un trajet", average)
+                    or summary("duree moyenne d'un trajet", average))):
         return {"status":"summary_not_reproduced"}
     for table in soup.find_all("table"):
         groups, current = [], None
@@ -90,7 +101,8 @@ def check_page(raw, day, legs, duration, minimum=None, average=None):
                 continue
             cells = tr.find_all(["td","th"], recursive=False)
             values = [norm(c.get_text(" ", strip=True)) for c in cells]
-            if len(values) >= 3 and all(clock(v) is not None for v in values[:3]):
+            if (len(values) >= 3 and clock(values[0]) is not None
+                    and clock(values[1]) is not None and duration_minutes(values[2]) is not None):
                 if current:
                     groups.append(current)
                 current = {"summary":values[:3], "parts":[tr.get_text(" ",strip=True)]}
@@ -99,7 +111,8 @@ def check_page(raw, day, legs, duration, minimum=None, average=None):
         if current:
             groups.append(current)
         for group in groups:
-            if list(map(clock, group["summary"])) != [clock(legs[0][2]), clock(legs[-1][4]), duration]:
+            dep, arr, length = group["summary"]
+            if [clock(dep), clock(arr), duration_minutes(length)] != [clock(legs[0][2]), clock(legs[-1][4]), duration]:
                 continue
             if exact_sequence(" ".join(group["parts"]), legs):
                 return {"status":"reproduced", "table_date":day.isoformat(),

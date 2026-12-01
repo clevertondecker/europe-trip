@@ -269,7 +269,8 @@ def _validate_connection_review(row):
             raise ValueError("Invalid REC06 connection review")
     status = review.get("status")
     if status == "published_short_connection":
-        require(row["kind"] == "official_dated_rail" and row.get("service_sample")
+        require(row["kind"] == "official_dated_rail" and row.get("capture_origin") == "live"
+                and not source_crosscheck_pending(row) and row.get("service_sample")
                 and row["service_sample"]["transfers"] > 0
                 and review.get("editorial_threshold_min") == 15
                 and type(review.get("minimum_wait_min")) is int

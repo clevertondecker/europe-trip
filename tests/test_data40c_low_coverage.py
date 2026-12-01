@@ -79,6 +79,8 @@ class Data40cLowCoverageTest(unittest.TestCase):
                             else:
                                 self.assertNotIn("guide", c)
                                 self.assertGreaterEqual(c["window_min"], option["minimum_same_station_wait_min"])
+                        self.assertEqual(row["connection_review"]["minimum_nominal_slack_min"],
+                                         min(c["remaining_after_approx_min"] for c in connections if "guide" in c))
                         continue
                     self.assertEqual(row["connection_review"]["status"], "coach_duration_only")
                     self.assertFalse(evidence["timezone_review"]["exact_dated_service_corroborated"])
@@ -151,6 +153,9 @@ class Data40cLowCoverageTest(unittest.TestCase):
                     self.assertEqual(min(alt_waits), alt["minimum_wait_min"])
                     self.assertGreaterEqual(min(alt_waits), 15)
                     self.assertEqual(minute(alternate[-1][4])-minute(alternate[0][2]), alt["duration_min"])
+                    self.assertEqual((alternate[0][2], alternate[-1][4]),
+                                     (alt["departure_local"], alt["arrival_local"]))
+                    self.assertEqual(alt["transfers"], len(alternate)-1)
                     self.assertIn("conexão curta", rec06_duration_label(row))
                 self.assertEqual(minute(legs[-1][4])-minute(legs[0][2]), row["duration_min"])
         for pending in self.audit["pending"]:
