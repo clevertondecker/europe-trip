@@ -37,9 +37,15 @@ class Data40cLowCoverageTest(unittest.TestCase):
                 row = self.live["by_pair"][key]
                 self.assertEqual(row, evidence["row"])
                 self.assertIn(key[0], self.audit["target_bases"])
-                self.assertEqual(row["kind"], "official_dated_rail")
+                self.assertIn(row["kind"], ("official_dated_rail", "official_dated_rail_service"))
                 self.assertEqual(row["mode"], "rail")
-                self.assertEqual(row["duration_kind"], "published_day_minimum")
+                if row["kind"] == "official_dated_rail_service":
+                    self.assertEqual(row["duration_kind"], "service_duration")
+                    self.assertEqual(row["source_crosscheck"]["agreement_kind"], "exact_dated_service")
+                    self.assertEqual(row["source_crosscheck"]["concordance"], "same_duration_shared_operator_feed")
+                    self.assertIsNone(row["average_min"])
+                else:
+                    self.assertEqual(row["duration_kind"], "published_day_minimum")
                 self.assertGreaterEqual(date.fromisoformat(row["service_date"]),
                                         date.fromisoformat(row["checked_at"]))
                 self.assertFalse(row["return_verified"] or row["valid_for_2027"])
