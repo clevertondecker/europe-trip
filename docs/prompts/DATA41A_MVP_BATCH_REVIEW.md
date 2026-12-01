@@ -1,105 +1,115 @@
-# DATA41A — revisão independente: coleta orientada por fontes de alto rendimento
+# DATA41A — investigação de viabilidade de coleta em escala com serviços de roteamento existentes
 
-**Status: proposta para investigação e segunda opinião. Substitui o MVP de processamento em lote originalmente apresentado no PR #316. Não implementar, alterar o catálogo ou fazer merge nesta etapa.**
+**Status: proposta para investigação e segunda opinião. Substitui a proposta source-driven anterior do PR #316. Não integrar serviços, desenvolver código permanente, alterar o catálogo ou fazer merge nesta etapa.**
 
-## Prompt
+## Prompt para revisão independente
 
-Atue como Staff Software Engineer, especialista em Python, GTFS, qualidade de dados, transporte multimodal e arquitetura pragmática. Realize uma investigação crítica e independente no repositório `clevertondecker/europe-trip`. O objetivo é acelerar a obtenção de informações confiáveis para decidir a cidade-base da viagem, e não construir uma plataforma de engenharia de dados. Não presuma que esta proposta é superior à anterior; procure evidências que possam refutá-la e considere alternativas mais simples.
+Atue como Staff Software Engineer, especialista em Python, GTFS, roteamento multimodal, qualidade de dados e arquitetura pragmática. Investigue no repositório `clevertondecker/europe-trip` se **um ou, no máximo, dois serviços de roteamento existentes conseguem resolver uma parcela substancial da coleta logística do catálogo**, com foco especial no Transitous.
+
+Não presuma que o Transitous atende aos requisitos. Ainda não foram realizados testes efetivos de seus itinerários para o catálogo neste experimento. A hipótese precisa ser validada com consultas reais, respostas observadas e compatibilidade demonstrada com os contratos existentes, antes de qualquer investimento em integração.
+
+O objetivo é continuar investigando todas as cidades-base e destinos, quando viável, sem escolher prematuramente quais bases merecem pesquisa. A finalidade continua sendo planejar a viagem, não construir uma plataforma de engenharia de dados ou um motor de roteamento próprio.
 
 ## 1. Contexto verificável
 
 - PR #315 (DATA41A), HEAD de referência `d481350e07819f4b1c90fe36d9f09998504c92c7`. [CI 46678935022](https://github.com/clevertondecker/europe-trip/actions/runs/46678935022): 1.725 testes, 3 ignorados, zero falhas.
-- Catálogo: 34 bases × 59 destinos = 2.006 pares dirigidos. Baseline antes do DATA41A: 832 utilizáveis, 863 documentados. HEAD do PR: 836 utilizáveis (41,67%), 867 documentados. Cesta de 11 prioritários: 245/374 utilizáveis, 254/374 documentados. Não confundir cobertura documental e utilizável.
-- [Coleta 46665255556](https://github.com/clevertondecker/europe-trip/actions/runs/46665255556): seis redes, duas datas (02 e 05/12/2026), 93 amostras GTFS e 33 pares distintos. Quatro novas admissões: Baden-Baden–Lyon (serviço datado corroborado pelo mesmo operador); Saarbrücken–Baden-Baden e Saarbrücken–Offenburg (mínimos históricos com suporte oficial); Esch–Trier (tabela oficial rodoviária, pesquisa complementar).
-- Três admissões pertenciam aos 33 candidatos; restam 30 (Baden-Baden 11, Saarbrücken 10, Lörrach 9, Esch zero). Quatro têm candidatos diretos. Isso indica geração de candidatos já parcialmente automatizada, mas não prova a causa da baixa conversão.
-- Meta anterior: 30/59 utilizáveis em cada uma das quatro bases. Lörrach 10, Baden-Baden 12, Esch-sur-Alzette 14, Saarbrücken 15; faltam 69 pares. Questione a utilidade de perseguir uniformemente essa meta; não a altere silenciosamente.
-- Viagem: casal em trabalho remoto durante a semana, base francesa ou região próxima, passeios em fins de semana, possibilidade de pernoite uma ou duas vezes por mês. Paris é obrigatório, mas não precisa estar a menos de três horas. A decisão deve considerar hospedagem, logística e destinos prioritários, sem inventar preferências ou declarar uma base vencedora sem evidência.
-- As 36 revalidações documentais do DATA40C permanecem um assunto separado. Não as contabilizar como novos pares nem presumir que foram formalmente encerradas.
+- Universo: 34 bases × 59 destinos = 2.006 pares dirigidos. Antes do DATA41A: 832 utilizáveis, 863 documentados; no HEAD: 836 utilizáveis (41,67%), 867 documentados. Há 1.170 pares não utilizáveis, incluindo situações distintas (ausência, disputa, insuficiência etc.); não presumir que todos sejam lacunas de roteamento ou elegíveis a novas admissões. Cesta de 11 prioritários: 245/374 utilizáveis, 254/374 documentados.
+- [Coleta 46665255556](https://github.com/clevertondecker/europe-trip/actions/runs/46665255556): seis redes, duas datas (02 e 05/12/2026), 93 amostras GTFS e 33 pares distintos. Quatro novas admissões: uma confirmação exata de serviço GTFS (Baden-Baden–Lyon), dois mínimos históricos corroborados (Saarbrücken–Baden-Baden e –Offenburg) e uma tabela rodoviária oficial complementar (Esch–Trier). Restam 30 candidatos distintos da coleta inicial (11 Baden-Baden, 10 Saarbrücken, 9 Lörrach, zero Esch); quatro possuem candidatos diretos.
+- Meta anterior de 30/59 utilizáveis em cada uma das quatro bases: Lörrach 10, Baden-Baden 12, Esch-sur-Alzette 14, Saarbrücken 15; faltam 69 pares. Não alterar essa meta silenciosamente. O piloto, porém, deve investigar potencial para todo o catálogo, e não somente esses quatro casos.
+- Viagem: casal trabalhando remotamente durante a semana, passeios de fim de semana, possibilidade de pernoite uma ou duas vezes por mês. Paris é obrigatório, mas não precisa ficar a menos de três horas. Não inventar preferências nem declarar inviabilidade com base apenas na duração.
+- As 36 revalidações documentais pendentes do DATA40C são investigação separada; não contar como novos pares ou presumir encerramento.
 
-## 2. Hipóteses concorrentes
+## 2. Hipóteses a testar
 
-H1 — **Source-Driven Data Collection:** pesquisar primeiro fontes com itinerários completos ou redes/corredores de alto rendimento e extrair os pares relevantes que já estejam semanticamente sustentados. Isso pode reduzir consultas individuais e esforço humano por admissão.
+H1 — Transitous sozinho retorna itinerários completos, reproduzíveis e suficientemente detalhados para gerar evidências qualificáveis em grande parte do catálogo com baixo esforço adicional.
 
-H2 — **Reaproveitamento dos candidatos:** a coleta existente pode ser suficiente, e melhorar a confirmação dos 30 candidatos pendentes pode produzir maior ganho com menos trabalho.
+H2 — Transitous resolve parte relevante, mas um único serviço complementar, com cobertura geográfica/modal ou proveniência de dados efetivamente distinta, resolve lacunas importantes com custo justificável.
 
-H3 — **Pesquisa orientada à decisão:** uma pesquisa pontual de lacunas importantes pode gerar mais valor para a viagem do que aumentar a cobertura geral, mesmo se produzir menos pares.
+H3 — Os roteadores existentes aceleram apenas a descoberta de candidatos; a confirmação adicional por operadores continua sendo o gargalo. Nesse caso, avaliar uso pontual para pesquisa, sem integração permanente, comparado às fontes documentais de alto rendimento.
 
-H0 — Nenhuma dessas estratégias produz ganhos materiais sob as restrições atuais de evidência e acesso; o gargalo pode ser documental e não tecnológico. Uma solução híbrida só deve ser recomendada se houver benefício demonstrável. Não usar a existência de um feed, API ou PDF como prova de aumento de cobertura.
+H0 — A cobertura, a qualidade, o acesso permitido ou os contratos atuais não permitem ganho material. Não investir em integração; recomendar a melhor alternativa demonstrável.
 
-## 3. Inspeção obrigatória do projeto
+Não confundir resultado de roteamento com evidência admissível. Um itinerário plausível, uma API que retorna HTTP 200 ou um projeto open source não demonstram por si só a viabilidade da coleta em escala.
 
-Inspecione o HEAD de referência do #315, a proposta anterior no commit `45db0f9a2ae3e314f076b1eeee28498d94a34985` do #316 e os resultados históricos pertinentes.
+## 3. Inspeção do projeto e dos contratos antes dos testes
+
+Inspecione o HEAD de referência do #315 e as propostas anteriores do #316 (commit inicial `45db0f9a2ae3e314f076b1eeee28498d94a34985`, source-driven `814e4c9c7774cfb72300227b9c3f4e1160dade1a`).
 
 Use principalmente:
-- `docs/audits/DATA37_BATCH_RESEARCH.md`, `DATA39A_DOCUMENTARY_RECOVERY.md`, `DATA39B_LAST_MILE_RESEARCH.md`, `DATA40A_CATALOG_COVERAGE.md`, `DATA40B_REGIONAL_RESEARCH.md`, `DATA40C_REVIEW.md`, `DATA41A_RESEARCH.md` e seus manifestos JSON.
+- `docs/audits/DATA37_BATCH_RESEARCH.md`, `DATA39A_DOCUMENTARY_RECOVERY.md`, `DATA39B_LAST_MILE_RESEARCH.md`, `DATA40A_CATALOG_COVERAGE.md`, `DATA40B_REGIONAL_RESEARCH.md`, `DATA40C_REVIEW.md`, `DATA41A_RESEARCH.md` e seus manifestos.
 - `docs/audits/data41a_candidates_2026_12.json`, `tools/data41a_research.py`, `tools/data41a_review.py`, `tools/data40c_replay_sources.py`, `tools/data40c_low_coverage_scan.py`, `tools/data37_gtfs_candidates.py`, `tools/data37_crossfeed_candidates.py`.
-- `tools/audit_data40a_catalog.py`, `rec06_base_research_model.py`, `base_recommendation_model.py`, `tools/audit_rec11_evidence.py` e os testes DATA37/39/40/41 e REC06/10/11.
+- `tools/audit_data40a_catalog.py`, `rec06_base_research_model.py`, `base_recommendation_model.py`, `tools/audit_rec11_evidence.py` e testes DATA37/39/40/41 e REC06/10/11.
 
-Identifique quais fontes já foram exploradas, o que os coletores e validadores realmente fazem, os bloqueios por tipo de evidência e o histórico de admissões. Calcule conversão por fonte ou método somente quando numerador, denominador e atribuição forem verificáveis; fontes compartilhadas podem contribuir para o mesmo par. Não invente histórico de horas ou produtividade. Identifique duplicações ou relatórios que não agregam valor, mas não proponha refatoração como condição para pesquisar.
+Determine quais tipos de evidência podem ser produzidos por um serviço de roteamento, quais exigem confirmações adicionais e quais não são representáveis sem alterar o contrato. Mapeie campos obrigatórios, semântica, proveniência, crosscheck, data/calendário, cobertura do percurso e diferenças entre mínimo publicado e duração de uma opção concreta. Identifique testes reutilizáveis e lacunas reais, sem criar outra infraestrutura.
 
-## 4. Pesquisa orientada por fontes reais
+## 4. Transitous primeiro — investigação real, não inventário de APIs
 
-Pesquise na internet fontes efetivamente relevantes à geografia e às lacunas do catálogo. Considere tabelas oficiais ferroviárias/rodoviárias, corredores regionais, PDFs de horários, APIs públicas de planejamento, datasets de operadores, agregadores com itinerários completos e ferramentas existentes. Verifique acesso permitido, calendário/edição, granularidade, cobertura, condições de uso, estabilidade, formato e adequação aos contratos de evidência.
+Pontos de partida: https://transitous.org/ e repositório https://github.com/public-transport/transitous. Consulte a documentação oficial e o estado atual do serviço para identificar endpoints e versões realmente suportados. Não pressupor URL, formato, parâmetros, cobertura, gratuidade, disponibilidade ou limites.
 
-Pontos de partida — pistas, não fontes aprovadas nem necessariamente inéditas:
-- DB Regio / Rheintalbahn: https://regional.bahn.de/regionen/baden-wuerttemberg/ueb/partner/rheintalbahn
-- DB Kursbuch: https://www.bahn.de/service/fahrplaene/kubu-updates
-- CFL Fiches horaires: https://www.cfl.lu/fr-fr/timetable/sheets
-- SNCF TER Grand Est: https://www.ter.sncf.com/grand-est/se-deplacer/infos-trafic/travaux
-- Horários suíços: https://www.fahrplanfelder.ch/en/
-- Open Journey Planner: https://data.opentransportdata.swiss/en/dataset/ojp2-0
+Verifique:
+- Operadores, feeds, países e modos cobertos (França, Alemanha, Luxemburgo, Suíça, Bélgica, Países Baixos e demais regiões presentes no catálogo), atualidade e horizonte de planejamento.
+- Acesso permitido para o piloto e para eventual coleta em escala; condições de uso, licença/atribuição, limites de requisições, autenticação, estabilidade, cache e retenção das respostas. Não interpretar endpoint público como autorização ilimitada de uso.
+- Identificação de estações/paradas e resolução de coordenadas, suporte a data/hora/fuso, caminhadas, ônibus, trens, conexões internacionais, transferências e destinos de última milha.
+- Campos retornados por itinerário/trecho: operador, identificador do serviço, estações, horários, duração, modo, conexão, calendário/proveniência, identificação/versão do feed quando disponível. Não presumir que todos existam na resposta.
+- Possibilidade de reproduzir e auditar um resultado: guardar parâmetros, instante da consulta, versão, payload pertinente e hash/artefato quando permitido, ressalvas e fonte original.
+- Se dados do roteador e de fontes complementares compartilham o mesmo feed, não atribuir independência; identificar corretamente a relação e o tipo de concordância segundo REC06.
 
-Não restrinja a pesquisa aos 30 candidatos nem expanda indiscriminadamente. Use a medição existente para identificar lacunas reais, destinos da cesta prioritária, bases competitivas ou insuficientemente comparadas, trajetos plausíveis de fim de semana e fontes com múltiplas oportunidades relevantes. Inclua a possibilidade de investigar lacunas em bases menos cobertas para evitar viés a favor das bases já bem pesquisadas. Não criar novo ranking, pontuação ou algoritmo de recomendação. Explique quais pares priorizou e por quê; não descartar uma base apenas pela falta de dados.
+Avalie somente o serviço complementar mais promissor se as falhas observadas do Transitous justificarem. Possíveis pistas a verificar, não integrações propostas: serviços regionais/nacionais existentes (por exemplo, OJP suíço, se acessível e adequado), APIs de operadores ou agregadores com proveniência e itinerários completos. Diferencie cobertura complementar real de mera redistribuição dos mesmos dados. Não instalar nem hospedar OpenTripPlanner, MOTIS ou outros motores próprios neste piloto. Não sugerir integrar várias APIs por precaução.
 
-Para cada fonte realmente consultada, informe URL específica, data/edição, conteúdo observado, acesso, limitações, se já foi usada, quais pares dirigidos faltantes ela pode sustentar e qual contrato REC06/10/11 seria aplicável. Distinga fonte apenas descoberta, inspecionada e capaz de sustentar uma proposta verificável.
+## 5. Piloto mínimo: consultas reais com pares do catálogo
 
-Uma tabela com N estações não significa N×(N−1) admissões: confirme o sentido, serviço, sequência, horários, calendário, embarque/desembarque, identidade de estações e conexões pertinentes. Não multiplicar combinações nem inverter o sentido sem evidência. Não transformar tempos de serviço isolados em mínimos publicados. Se a evidência exigir confirmação complementar, mantenha o par pendente.
+**Preferir zero código permanente, zero dependências, consultas manuais ou execução descartável com ferramentas já disponíveis.** Não criar scripts, arquivos, workflows ou modificar o repositório nesta revisão. Não pesquisar 2.006 pares de uma vez.
 
-## 5. Comparação crítica das estratégias
+1. Fixar o universo de lacunas no HEAD e selecionar antes das consultas uma amostra estratificada de aproximadamente 20–30 pares (ajustável ao acesso/limite real). Separar controles positivos já documentados, lacunas efetivas, pares disputados/inconclusivos e casos difíceis. Distribuir entre as quatro bases de baixa cobertura e outras bases do catálogo; incluir destinos prioritários e não prioritários, dentro e fora do raio típico de bate-volta. Não selecionar apenas trajetos fáceis ou pares próximos da fronteira.
+2. Incluir, quando constarem como pertinentes no catálogo real: Baden-Baden–Lyon (controle), Esch–Trier (controle rodoviário), Baden-Baden–Mulhouse, Baden-Baden–Colônia, Baden-Baden–Kehl, Saarbrücken–Stuttgart (diretos pendentes), Lörrach–Interlaken ou outro suíço com conexão, Esch–Basel/Metz e casos envolvendo Bélgica/Países Baixos; últimos quilômetros como Riquewihr, Haut-Koenigsbourg, Vianden ou Oeschinensee. Confirmar status, IDs e pertinência antes de incluir. Esses nomes são sugestões para estratificação, não pares faltantes pré-validados nem resultados. Registrar pares que não possam ser consultados ou não pertençam ao catálogo e motivo.
+3. Escolher datas concretas dentro do horizonte publicado pelo serviço no momento da execução, um dia útil e um sábado quando permitido; usar janelas de partida equivalentes e documentar fuso/data. Não repetir cegamente 02/05 de dezembro se estiverem no passado ou fora do horizonte. Consultas fora do horizonte não medem ausência de serviço. A viagem é em 2027, mas o piloto mede evidência observável hoje, não garante operação futura.
+4. Consultar o Transitous de fato para a amostra, respeitando os limites do serviço (concorrência e volume conservadores, timeouts, tentativas limitadas e cache). Para cada par, preservar alternativas relevantes e a sequência inteira de trechos; validar acesso aos pontos exatos e não substituir destino final por estação distante. Não contornar bloqueios, autenticação ou CAPTCHA; se não houver acesso, reportar o bloqueio como tal.
+5. Comparar a amostra de controle com evidências independentes/operador já existentes, observando equivalência de datas, horários, estações e tipo de duração. Para lacunas, verificar quais campos atendem efetivamente aos contratos e se há necessidade de nova consulta documental. Para serviços datados, exigir a confirmação que o contrato já requer. Não atribuir a qualquer roteador uma classificação de fonte oficial sem comprovação.
+6. Testar um segundo serviço apenas nos estratos ou lacunas que o Transitous não resolveu, se a documentação demonstrar que vale a pena. Medir o ganho marginal de pares elegíveis distintos, esforço e complexidade; não duplicar consultas de toda a amostra para montar uma matriz de APIs.
+7. Se houver acesso e tempo, executar uma pequena reprodução de alguns resultados para verificar estabilidade e proveniência. Não fazer carga de teste no serviço público. Estimar escala a partir das limitações reais, sem extrapolar cegamente a taxa de um estrato ao catálogo inteiro.
 
-Compare pesquisa individual, lote dos 30 candidatos GTFS existentes, coleta orientada por fontes, pesquisa orientada às lacunas decisivas e estratégia híbrida. Para cada uma, estime com premissas explícitas: potencial de admissões, esforço humano, desenvolvimento necessário, manutenção, risco de falsos positivos, dependência externa, escalabilidade e impacto na decisão da viagem.
+O piloto deve retornar uma tabela por par: IDs da base/destino, estado anterior no catálogo, serviço consultado, parâmetros/data/fuso, resultado ou erro, estações/paradas e itinerário completo, duração e tipo de evidência, operador/identificador de serviço/proveniência disponíveis, confirmação exigida e obtida, status segundo o contrato e justificativa. Classifique separadamente: controle, novo potencialmente elegível com evidência suficiente, candidato com confirmação pendente, destino incompleto, conflito, ausência de resultado, acesso indisponível. Não confundir essas categorias. Sem modificação do catálogo, elegibilidade é uma proposta a verificar no processo de admissão, não ganho confirmado.
 
-Não invente estimativas numéricas se os dados forem insuficientes. Mostre o que já pode ser feito com scripts e ferramentas disponíveis, inclusive open source, mas não sugira instalação ou integração antes de demonstrar necessidade. Questione se estamos acumulando scripts, manifestos e mecanismos de validação em proporção maior do que o valor entregue.
+Se o ambiente impedir chamadas reais, informar a limitação com precisão, mostrar o que foi possível verificar e fornecer o menor roteiro de teste reproduzível para execução autorizada. **Não inventar respostas da API, logs, datas, rotas ou taxa de sucesso. Uma investigação sem consultas efetivas não valida H1/H2.**
 
-## 6. Menor experimento possível, sem implementação
+## 6. Viabilidade de escala e decisão de investimento
 
-Proponha e, se viável na sessão de investigação, realize uma demonstração documental limitada. Orçamento inicial proposto para o experimento posterior: **até 120 minutos de esforço humano ativo**, não uma promessa de duração da IA nem autorização de trabalho assíncrono. Sugestão de distribuição:
-- 15 min: selecionar lacunas relevantes a partir da medição existente.
-- 30 min: inspecionar até três fontes promissoras e escolher a de maior rendimento demonstrável.
-- 60 min: extrair e revisar pares reais faltantes com evidência completa, incluindo confirmações exigidas pelo contrato.
-- 15 min: consolidar rendimento, limitações e recomendação.
+Usar uma amostra representativa para avaliar, com incerteza explícita:
+- Taxa de itinerários encontrados / pares consultados, separando controles e lacunas, por estrato.
+- Taxa de itinerários completos, taxa de propostas elegíveis sob REC06/REC10/REC11 / lacunas amostradas, e fração que ainda exige confirmação manual; respostas HTTP bem-sucedidas não contam como evidência.
+- Pares novos potencialmente utilizáveis por hora de esforço humano, consultas e confirmações adicionais por par; medir tempo ativo e tempo de máquina separadamente. Se não houver baseline histórica comparável, declarar isso e propor comparação prospectiva pequena com mesma dificuldade.
+- Ganho marginal do segundo serviço, descontando duplicatas e mesmas fontes subjacentes.
+- Projeção prudente do número de consultas, custo, manutenção e tempo humano para pesquisar todo o catálogo (2.006 pares), as 1.170 situações não utilizáveis e a cesta prioritária, respeitando limites, janelas e modalidades. Separar lacunas elegíveis de situações já disputadas ou que exigem outra evidência. Declarar premissas e intervalos/cenários; não afirmar cobertura global a partir de uma amostra pequena enviesada.
+- Impacto no planejamento, possibilidade de pesquisar todas as bases sem seleção prematura, limitações de última milha e cobertura geográfica desigual. Não criar novo ranking.
 
-Não gastar todo o orçamento inventariando fontes. Se nenhuma das três fontes entregar evidências aproveitáveis na inspeção inicial, registrar o bloqueio, testar a alternativa mais simples dentro do orçamento e encerrar. Não insistir em fonte bloqueada, não contornar CAPTCHA/403, não repetir consultas sem justificativa.
+Compare com pesquisa individual, reaproveitamento dos 30 candidatos, coleta documental por corredor e abordagem híbrida. Uma API que apenas gera candidatos em massa pode não melhorar a admissão, pois esse problema já foi observado no DATA41A.
 
-O entregável é uma tabela de propostas de admissão verificáveis, não um novo coletor: base/destino dirigidos, lacuna atual, URL e página/linha/serviço, edição e data, estações, partida/chegada, duração e tipo de evidência, conexões/permissões relevantes, confirmação complementar e ressalvas. Classifique cada par como elegível para proposta, pendente ou rejeitado, com justificativa. A tabela deve ser suficiente para outra pessoa reproduzir a análise.
+Orçamento inicial proposto para um experimento autorizado: até 120 minutos de esforço humano ativo, não promessa de duração da IA nem autorização de trabalho assíncrono. Sugerir divisão entre documentação, seleção da amostra, execução real e avaliação. Limitar o volume de consultas conforme política documentada; se não for possível determinar permissão/limites, restringir a demonstração a uso normal permitido e não propor operação em massa até esclarecimento.
 
-Preferir zero código permanente, zero dependências e reuso de mecanismos existentes. Nenhuma alteração de catálogo, regras, motor, workflows ou snapshots nesta revisão. Se a investigação não puder ser concluída no acesso ou tempo disponível, entregue os resultados verificáveis parciais e diga o que falta; não alegue conclusão futura.
+Defina critérios go/no-go **antes da execução**; como ponto de partida para crítica (não metas já comprovadas):
+- Sinal de valor: itinerários completos para uma maioria das lacunas testadas e proporção material de propostas efetivamente qualificáveis, em mais de um estrato, com menor esforço humano que o processo atual. Proponha limiares numéricos justificados e denominadores; não use apenas taxa de resposta.
+- Se a maioria exigir a mesma pesquisa individual complementar, o gargalo permanece; não recomendar integração só por descoberta de candidatos.
+- Se o segundo serviço não acrescentar ganho marginal material, escolher somente um.
+- Se faltarem proveniência, permissão de escala ou cobertura suficiente, recomendar uso pontual, fonte alternativa ou não integrar. Se não for possível testar, parecer inconclusivo, não aprovação.
+- Um resultado negativo é válido. Não relaxar regras para atingir metas; não ampliar o escopo automaticamente.
 
-## 7. Métricas, rendimento e critérios de parada
+## 7. Restrições de qualidade inegociáveis
 
-- Principal: pares distintos novos efetivamente utilizáveis por hora de trabalho humano ativo e por fonte consultada. Nesta fase sem alteração de catálogo, contabilizar **propostas elegíveis verificadas**, separadamente das admissões efetivas (que permanecem zero no experimento documental). Ganho efetivo só após aprovação, incorporação e projeção real/CI.
-- Secundárias: consultas únicas e tentativas por proposta elegível; tempo humano de pesquisa/revisão; tempo de máquina separado; novos pares da cesta dos 11; lacunas decisivas resolvidas; distribuição por base; bloqueios; custo de implementação e manutenção.
-- Denominador explícito: fontes realmente inspecionadas, pares faltantes distintos avaliados e tempo medido. Não contar duplicatas, pares existentes, possibilidades matemáticas, apenas documentados ou confirmações de dados antigos como novos utilizáveis. Não atribuir duas vezes um par a fontes diferentes.
-- Reportar rendimento potencial (hipótese), propostas comprovadas (evidência observada) e ganho confirmado (projeção após admissão) como métricas diferentes. Não inventar baseline histórica; se não houver comparável, proponha pequena comparação prospectiva com mesma duração, critérios e dificuldade de lacunas.
-- Sinal mínimo para considerar uma fonte de alto rendimento: demonstrar mais de um par faltante elegível com a mesma fonte/corredor, sem perda de qualidade, e verificar custo por par. Isso não prova escalabilidade. Se houver menos pares, mas alto valor decisório, justificar separadamente.
-- Não impor +10 admissões nem 50% uniforme como condição para validar a hipótese. Sugira um limiar de ganho e de produtividade fundamentado no experimento; explicite critérios go/no-go antes de recomendar código. Resultado negativo é válido.
-- Só propor automação se uma atividade repetitiva comprovadamente produtiva estiver consumindo esforço relevante, puder ser automatizada com baixo risco e tiver benefício superior ao custo de desenvolver/manter. Caso contrário, recomendar pesquisa documental ou outra fonte, sem novo código.
+Preservar REC06/REC10/REC11. Distinguir duração de opção/serviço, mínimo publicado de rota/dia, referência histórica e evidência de trajeto integral. Um resultado de planejamento não prova mínimo global, frequência, operação real, preço, retorno, garantia de conexão ou validade em setembro de 2027. Não somar mínimos de trechos, inferir equivalência de estações pelo nome, inverter pares sem evidência ou transformar última milha em chegada à estação mais próxima. Ausência de resposta não é ausência de serviço.
 
-## 8. Contratos e limites inegociáveis
+Não criar motores, bancos, microsserviços, frameworks, abstrações, coletores permanentes ou integração preventiva. Não modificar UI, orçamento, recomendação, regras, dados, workflows ou snapshots. Não propor alteração dos contratos para permitir uma API. Se alguma mudança semântica for considerada necessária, explicá-la como decisão separada com riscos, sem executá-la.
 
-Preservar REC06/REC10/REC11. Não alterar critérios, confundir mínimo de rota, mínimo de dia, opção integral ou serviço datado; não atribuir independência a fontes com feed compartilhado. Não somar mínimos de trechos; não inferir equivalência de estações por nomes; não reduzir destinos de última milha a estações próximas. Capturas antigas não confirmam data atual. Ausência de evidência não é ausência de serviço. Não inferir operação efetiva, retorno, frequência, preço, garantia de conexão ou validade em setembro de 2027 sem evidência específica.
+Qualquer futura admissão depende de review, preservação de históricos, delta exato de pares, projeção real e CI integral. O ganho confirmado continua zero nesta investigação sem alteração do catálogo.
 
-Sem OTP, bancos, microsserviços, novos frameworks, dependências, reescrita de coletores ou arquitetura genérica. Não modificar UI, orçamento, recomendação, catálogo ou critérios de qualificação. Qualquer futura admissão requer review, preservação de históricos, delta exato de pares e CI; não afrouxar asserts.
-
-## 9. Entrega da segunda opinião
+## 8. Entrega da segunda opinião
 
 Apresente:
-1. Diagnóstico fundamentado no código, manifestos e logs, com referências a caminhos/funções e execuções.
-2. Fontes concretas efetivamente inspecionadas, respectivas URLs e exemplos de pares ainda faltantes; separe descobertas teóricas de evidências verificadas.
-3. Oportunidades de reaproveitamento, fontes de melhor rendimento e lacunas de maior valor para a viagem.
-4. Comparação crítica de todas as estratégias, inclusive a original, com limitações e estimativas justificadas.
-5. Demonstração documental possível nesta sessão e proposta do menor experimento restante, com orçamento e critérios de parada.
-6. Métricas com denominadores claros, evidências, riscos de falsos positivos, viés de seleção e de overengineering.
-7. Parecer explícito: **seguir source-driven, seguir com estratégia alternativa/híbrida ou não investir em automação**. Diga qual é a próxima ação concreta de maior retorno e que evidência poderia mudar sua conclusão.
+1. Diagnóstico fundamentado no código, manifestos e logs; explique o gargalo real.
+2. Documentação e condições de uso verificadas do Transitous e, somente se justificado, de um serviço complementar. Cite URLs específicas, datas e limitações.
+3. Amostra estratificada, controles, consultas reais executadas, respostas observadas e tabela de evidências; se não executadas, declare explicitamente por quê.
+4. Compatibilidade campo a campo com os contratos atuais e quantidade de lacunas com propostas elegíveis, não apenas itinerários encontrados.
+5. Estimativa fundamentada de viabilidade para todo o catálogo, custo, esforço, restrições, limitações e incerteza. Compare com as estratégias anteriores.
+6. Parecer explícito: **usar Transitous sozinho, usar Transitous mais um serviço complementar, usar somente como ferramenta pontual de pesquisa, escolher outra abordagem ou não investir/inconclusivo**. Não escolher mais de dois serviços para eventual integração. Diga qual evidência mudaria a conclusão.
+7. Menor próximo passo concreto e critério de parada. Só recomendar código permanente se os resultados reais demonstrarem redução do gargalo de admissão; caso contrário, nenhuma implementação.
 
-Não implemente nem modifique arquivos, dados ou PRs. O usuário decidirá após comparar esta segunda opinião.
+Não implemente, não altere arquivos, dados ou PRs e não faça merge. O usuário decidirá após comparar a segunda opinião.
