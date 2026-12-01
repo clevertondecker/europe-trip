@@ -87,8 +87,19 @@ def quality_summary(rows):
     counts = Counter(r["quality"]["status"] for r in rows)
     flags = Counter(f for r in rows for f in r["quality"]["flags"])
     returned = [r for r in rows if r["status"] in {"transit_returned", "walking_only", "no_result"}]
-    return {"pair_count": len(rows), "audited_pairs": len(rows),
-            "returned_pairs_screened": len(returned),
+    control_counts = Counter(r["quality"]["control_status"] for r in rows)
+    comparisons = [r["control"]["comparison"] for r in rows
+                   if "comparison" in r.get("control", {})]
+    invalid = sum(r["status"] == "invalid_capture" for r in rows)
+    return {"pair_count": len(rows), "planned_pairs": len(rows), "classified_pairs": len(rows),
+            "pairs_with_capture_or_read_error": len(returned) + invalid,
+            "structurally_valid_pairs": len(returned), "invalid_capture_pairs": invalid,
+            "audited_pairs": len(returned), "returned_pairs_screened": len(returned),
+            "control_pairs_attempted": len(rows) - control_counts["not_checked"],
+            "control_pairs_compared": len(comparisons),
+            "control_pairs_with_correspondence": sum(c["alternatives_with_correspondence"] > 0 for c in comparisons),
+            "control_alternatives_with_correspondence": sum(c["alternatives_with_correspondence"] for c in comparisons),
+            "control_status_counts": dict(control_counts),
             "alternatives_screened": sum(len(r["quality"]["alternatives"]) for r in rows),
             "status_counts": dict(counts), "flagged_pairs_by_reason": dict(flags),
             "independently_confirmed_pairs": 0, "admitted_pairs": 0,

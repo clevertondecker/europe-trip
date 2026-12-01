@@ -1,22 +1,20 @@
 """Offline DATA43A audit of raw captures, optional detailed controls and catalog context."""
 import argparse
 import json
-from collections import Counter
 from pathlib import Path
 
-from tools.transitous_batch import (compare_control, inspect_batch, prepare_catalog,
-                                   read, summarize)
-from tools.transitous_collect import load_captures
+from tools.transitous_batch import (compare_control, inspect_batch, load_captures,
+                                   prepare_catalog, read, summarize)
 from tools.transitous_pilot import inspect_capture, require
 from tools.transitous_quality import quality_summary
 
 
-def audit(plan, captures, metadata, controls=(), catalog_rows=()):
+def audit(plan, captures, metadata, controls=(), catalog_rows=(), *, load_errors=None):
     """Controls are (request_id, destination_id, raw bytes, metadata, departure window).
     Recompute from original bytes; never trust supplied normalized reports.
     Catalog rows come from the existing DATA40A measurement and are context only.
     """
-    report = summarize(plan, captures, metadata)
+    report = summarize(plan, captures, metadata, load_errors=load_errors)
     reqs = {r["request_id"]: r for r in plan["requests"]}
     pairs = {(r["base_id"], r["destination_id"]): r for r in report["pairs"]}
     references = {}
@@ -46,28 +44,41 @@ def audit(plan, captures, metadata, controls=(), catalog_rows=()):
                                      origin=req["origin"], destination=targets[0],
                                      query_time=req["query_time"], scope=req["scope"],
                                      window_minutes=window, capture_metadata=context)
+            require(row["status"] != "invalid_capture", "invalid batch capture")
             require(request_id in captures and metadata.get(request_id) is not None,
                     "missing batch capture or metadata")
             batch = inspect_batch(req, captures[request_id], metadata[request_id])
             comparison = compare_control(req, batch, dest, detail)
             row["control"] = {"comparison": comparison, "validated_itineraries": detail["validated_count"],
                               "returned_itineraries": detail["returned_count"], "rejected": detail["rejected"],
+                              "in_window_count": detail["in_window_count"],
                               "detail_sha256": detail["capture_sha256"],
+                              "capture_metadata": detail["capture_metadata"],
+                              "query_parameters": detail["query_parameters"],
+                              "query_time": detail["query_time"], "scope": detail["scope"],
+                              "window_minutes": detail["window_minutes"],
+                              "itineraries": detail["itineraries"],
                               "source_relation": "same_router_not_independent"}
             status = comparison["status"]
-            if detail["rejected"]:
-                status = "review_partial_detail"
+            if status not in {"detail_transit_batch_empty", "batch_transit_detail_empty"}:
+                if detail["rejected"]:
+                    status = "review_partial_detail"
+                elif any(r["transfer_count_ambiguous"] for r in detail["itineraries"] if r["in_window"]):
+                    status = "review_ambiguous_transfers"
+                elif status == "within_5min_exploratory" and comparison["alternatives_without_correspondence"]:
+                    status = "review_partial_alternatives"
             row["quality"]["control_status"] = status
-            if status != "within_5min_exploratory" and row["quality"]["status"] == "plausible_unconfirmed":
+            if status in {"detail_transit_batch_empty", "batch_transit_detail_empty"} or (
+                    status != "within_5min_exploratory" and row["quality"]["status"] == "plausible_unconfirmed"):
                 row["quality"]["status"] = "review_required"
+                row["quality"]["flags"].append("control_" + status)
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             row["control"] = {"error": str(exc)}
             row["quality"]["control_status"] = "inconclusive_control"
             if row["quality"]["status"] == "plausible_unconfirmed":
                 row["quality"]["status"] = "review_required"
+                row["quality"]["flags"].append("control_inconclusive_control")
     report["quality"] = quality_summary(report["pairs"])
-    report["quality"]["control_status_counts"] = dict(Counter(
-        r["quality"]["control_status"] for r in report["pairs"]))
     report["quality"]["catalog_context_count"] = sum(r["catalog_context"] is not None for r in report["pairs"])
     return report
 
@@ -86,7 +97,8 @@ def main():
     require({k: v for k, v in plan.items() if k != "request_urls"} == expected,
             "plan differs from current canonical catalog; use matching snapshot")
     require(args.captures.is_dir(), "capture directory missing")
-    captures, metadata = load_captures(args.captures)
+    errors = {}
+    captures, metadata = load_captures(args.captures, errors=errors)
     controls = []
     if args.controls:
         for item in read(args.controls):
@@ -95,7 +107,7 @@ def main():
                              (root / item["capture"]).read_bytes(), read(root / item["metadata"]),
                              item["window_minutes"]))
     from tools.audit_data40a_catalog import measure
-    result = audit(plan, captures, metadata, controls, measure()["pairs"])
+    result = audit(plan, captures, metadata, controls, measure()["pairs"], load_errors=errors)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n",
                            encoding="utf-8")
     print(json.dumps(result["quality"], ensure_ascii=False))

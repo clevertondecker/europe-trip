@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from tools.transitous_batch import inspect_batch, prepare_catalog, request_url, summarize
+from tools.transitous_batch import inspect_batch, load_captures, prepare_catalog, request_url, summarize
 from tools.transitous_pilot import require
 
 USER_AGENT = "EuropeTripPrototype/0.1 (+https://github.com/clevertondecker/europe-trip)"
@@ -42,17 +42,6 @@ def save(path, raw):
 
 def save_json(path, value):
     save(path, (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)+"\n").encode())
-
-
-def load_captures(folder):
-    captures, metadata = {}, {}
-    for file in folder.glob("*.json"):
-        require(file.is_file() and not file.is_symlink(), "unsafe capture entry")
-        if file.name.endswith(".meta.json"):
-            metadata[file.name.removesuffix(".meta.json")] = json.loads(file.read_text())
-        else:
-            captures[file.stem] = file.read_bytes()
-    return captures, metadata
 
 
 def archive_snapshot(plan, folder):
@@ -96,8 +85,9 @@ def run(plan, folder, *, base="baden_baden", all_bases=False, coordination_refer
         require(json.loads(plan_path.read_text()) == plan, "different plan: choose another output folder")
     else:
         save_json(plan_path, plan)
-    captures, metadata = load_captures(capture_dir)
-    initial = summarize(plan, captures, metadata)
+    errors = {}
+    captures, metadata = load_captures(capture_dir, errors=errors)
+    initial = summarize(plan, captures, metadata, load_errors=errors)
     require(not initial["invalid_captures"], "invalid existing capture; inspect before retrying")
     selected = [r for r in plan["requests"] if all_bases or r["base_id"] == base]
     require(bool(selected), "no requests for selected base")

@@ -87,6 +87,9 @@ def inspect_itinerary(row, origin, destination, requested, window):
     previous_end, previous_place = start, origin
     movement = walk = transit_count = 0
     compact = []
+    previous_transit = None
+    walked_between = False
+    min_transfers = max_transfers = 0
     for leg in legs:
         a, b = instant(leg["startTime"]), instant(leg["endTime"])
         seconds = duration(leg, a, b)
@@ -103,28 +106,51 @@ def inspect_itinerary(row, origin, destination, requested, window):
                         for p in ("from", "to")), "missing stop identity")
             require(leg["from"].get("pickupType") == "NORMAL"
                     and leg["to"].get("dropoffType") == "NORMAL", "nonstandard boarding/alighting")
+            # A new boarding normally counts as a transfer. Same-trip adjacent
+            # segments are ambiguous unless continuity is explicitly declared.
+            interline = leg.get("interlineWithPreviousLeg")
+            require(interline is None or type(interline) is bool, "invalid interline marker")
+            if previous_transit is not None:
+                same_trip = (leg["agencyName"], leg["tripId"]) == (
+                    previous_transit["agencyName"], previous_transit["tripId"])
+                if interline is True and not walked_between:
+                    pass  # explicitly declared through-service (not independently confirmed)
+                elif same_trip and not walked_between:
+                    max_transfers += 1  # possible segment split or reboarding
+                else:
+                    min_transfers += 1
+                    max_transfers += 1
+            else:
+                require(interline is not True, "first transport leg marked interline")
+            previous_transit = leg
+            walked_between = False
             transit_count += 1
             movement += seconds
         else:
             walk += seconds
+            if previous_transit is not None:
+                walked_between = True
         compact.append({"mode": mode, "from": compact_place(leg["from"]),
                         "to": compact_place(leg["to"]), "startTime": leg["startTime"],
                         "endTime": leg["endTime"], "duration": seconds,
                         **{k: leg[k] for k in ("agencyName", "tripId", "routeId", "displayName",
-                                                "source", "realTime", "scheduled") if k in leg}})
+                                                "source", "realTime", "scheduled", "interlineWithPreviousLeg") if k in leg}})
         previous_end, previous_place = b, leg["to"]
     require(instant(legs[0]["startTime"]) == start and previous_end == end,
             "itinerary/leg boundary mismatch")
     require(transit_count > 0, "no public transport leg")
     transfers = row["transfers"]
-    require(type(transfers) is int and 0 <= transfers < transit_count, "invalid transfers")
+    require(type(transfers) is int and min_transfers <= transfers <= max_transfers,
+            "transfer count inconsistent with transport legs")
     in_window = requested <= start <= requested + timedelta(minutes=window)
     return {"startTime": row["startTime"], "endTime": row["endTime"],
             "elapsed_seconds": elapsed, "wait_before_departure_seconds": int((start-requested).total_seconds()),
             "arrival_from_query_seconds": int((end-requested).total_seconds()),
             "walking_seconds": walk, "transport_seconds": movement,
             "connection_wait_seconds": elapsed-walk-movement,
-            "transfers": transfers, "in_window": in_window, "legs": compact}
+            "transfers": transfers, "transfer_count_bounds": [min_transfers, max_transfers],
+            "transfer_count_ambiguous": min_transfers != max_transfers,
+            "in_window": in_window, "legs": compact}
 
 
 def inspect_capture(raw, *, base_id, destination_id, origin, destination, query_time, scope,
