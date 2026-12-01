@@ -25,15 +25,15 @@ TARGET_BASES = {"annecy", "le_mans", "angers", "rennes"}
 LAST_MILE = {"oeschinen", "vianden", "riquewihr", "haut_koenigsbourg"}
 
 
-def scope(report):
+def scope(report, target_bases=TARGET_BASES):
     return {(r["base_id"], r["destination_id"]) for r in report["pairs"]
-            if r["base_id"] in TARGET_BASES and not r["documented"] and not r["usable"]
+            if r["base_id"] in target_bases and not r["documented"] and not r["usable"]
             and r["destination_id"] not in LAST_MILE}
 
 
-def scan(feed, day):
-    baseline = measure()
-    pairs = scope(baseline)
+def scan(feed, day, *, baseline=None, target_bases=TARGET_BASES):
+    baseline = measure() if baseline is None else baseline
+    pairs = scope(baseline, target_bases)
     aliases = batch_aliases()
     aliases.update({
         "annecy": ["Annecy"], "le_mans": ["Le Mans"],
@@ -75,7 +75,7 @@ def scan(feed, day):
               "scope": sorted(pairs), "scope_size": len(pairs), "promotion_count": 0,
               "source_url": source[1], "requested_download_url": source[0],
               "commit": os.environ.get("GITHUB_SHA"), "run_id": os.environ.get("GITHUB_RUN_ID"),
-              "baseline": {b["id"]: b["usable"] for b in baseline["bases"] if b["id"] in TARGET_BASES}}
+              "baseline": {b["id"]: b["usable"] for b in baseline["bases"] if b["id"] in target_bases}}
     raw, final = download_feed(feed, source=source)
     report.update(sha256=hashlib.sha256(raw).hexdigest(), download_url=stable_final_url(final),
                   retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
