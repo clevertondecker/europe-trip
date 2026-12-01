@@ -250,3 +250,44 @@ class Data43bAcquisitionTest(unittest.TestCase):
         self.assertEqual(result["missing_without_new_operator_candidate"],1)
         with self.assertRaisesRegex(ValueError,"outside live priority scope"):
             acquisition_report(report,{("b","y")},set(),set())
+
+    def test_documentary_recheck_preserves_candidate_dates_and_scope(self):
+        audit = load("data43b_documentary_recheck_2026_12.json")
+        originals = {key(r):r for r in self.operator_rows()}
+        observed = audit["operator_candidates"]
+        self.assertEqual(len(observed),len(originals))
+        self.assertEqual({key(r) for r in observed},set(originals))
+        for r in observed:
+            original = originals[key(r)]
+            self.assertEqual(r["original_service_date"],original["service_date"])
+            self.assertEqual(r["duration_min"],original["duration_min"])
+            self.assertEqual(r["observed_service_date"],"2026-12-02")
+            expected = "scheduled_legs_reobserved_same_date" if r["original_service_date"]==r["observed_service_date"] else "matching_schedule_on_different_date"
+            self.assertEqual(r["status"],expected)
+            self.assertEqual(len(r["legs"]),len(original["legs"]))
+            for leg, old in zip(r["legs"],original["legs"]):
+                for field in ("service","from","to","departure","arrival","source_url"):
+                    self.assertEqual(leg[field],old[field])
+                self.assertEqual(leg["observed_date"],r["observed_service_date"])
+                self.assertIs(leg["source_snapshot_archived"],False)
+            self.assertEqual(len(r["connections"]),len(original["connections"]))
+            for connection, old in zip(r["connections"],original["connections"]):
+                for field in ("from","to","wait_min","relation"):
+                    self.assertEqual(connection[field],old[field])
+                self.assertEqual(connection["feasibility"],"unverified")
+                if connection["metro_approx_min"] is not None:
+                    self.assertEqual(connection["nominal_residual_min"],connection["wait_min"]-connection["metro_approx_min"])
+        remaining = audit["remaining_candidates"]
+        self.assertEqual(len(remaining),len({key(r) for r in remaining}))
+        self.assertFalse(set(originals) & {key(r) for r in remaining})
+        self.assertTrue({key(r) for r in self.manifest["recovered_historical_candidates"]} <= {key(r) for r in remaining})
+        summary = audit["summary"]
+        self.assertEqual(summary["missing_pairs_reviewed"],len(observed)+len(remaining))
+        self.assertEqual(summary["exact_date_scheduled_legs"],sum(r["original_service_date"]==r["observed_service_date"] for r in observed))
+        self.assertEqual(summary["different_date_matching_scheduled_legs"],sum(r["original_service_date"]!=r["observed_service_date"] for r in observed))
+        self.assertEqual(summary["partial_corridor_only"],len(remaining))
+        for r in observed+remaining:
+            for flag in ("admission","independently_confirmed","return_verified","valid_for_2027"):
+                self.assertIs(r[flag],False)
+        self.assertEqual(summary["full_independently_confirmed"],0)
+        self.assertEqual(summary["promotion_count"],0)
