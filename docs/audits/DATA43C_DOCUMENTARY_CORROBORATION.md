@@ -24,3 +24,21 @@ Todos os 19 pares foram revisitados e têm decisão explícita de elegibilidade.
 - Baden-Baden → Haut-Koenigsbourg: resultado de 126 min termina em Sélestat; não inclui ônibus até o castelo. Baden-Baden → Vianden: opção secundária de 346 min via Ettelbruck, sem data e com destino castelo não reconciliado; não tratar como confirmação integral de 05/12.
 
 Resultado: 19/19 revisitados; 0 elegíveis agora; 0 promoções. A CI verifica consistência, não veracidade independente dos horários. Fontes e localizadores preservados em JSON; sem snapshots brutos, sem novos requests Transitous. As datas de páginas abertas prevalecem sobre snippets. Não modificar REC06/REC10/REC11 nem o catálogo.
+
+## Incremento 3 — Belfort Ville
+
+[Registro de evidências](data43c_belfort_connections_2026_12.json). O escopo contém oito lacunas para Belfort: sete opções que terminavam na estação TGV e o corredor de Saarbrücken. O Cantão do Jura documenta a transferência física por escada/elevador entre os cais; SNCF TER confirma a proximidade do guichê (50 m, não distância entre plataformas) e alerta sobre acessibilidade. O PDF Mobigo 2026 foi conferido visualmente nas páginas 1–2: horários dos quatro serviços finais coincidem com DATA43B, com calendário diário e ressalva de obras. A fonte do Jura descreve a configuração desde 2018; não há mínimo oficial atual de transferência nem garantia operacional.
+
+Oito novas composições de 02/12/2026 chegam à estação central via Mulhouse, com conexões na mesma estação nominal e espera de pelo menos 15 min. Não são opções integralmente publicadas nem mínimos; não substituir amostra mais rápida automaticamente. 
+| Base | Alternativa | Minutos | Original (amostra anterior) |
+|---|---:|---:|---:|
+| angers | 08:48–16:01 | 433 | 331 |
+| le_mans | 09:30–16:01 | 391 | 289 |
+| annecy | 05:59–12:56 | 417 | 376 |
+| rennes | 12:00–21:00 | 540 | 340 |
+| luxembourg_city | 07:13–10:56 | 223 | 242 |
+| thionville | 07:41–10:56 | 195 | 214 |
+| saarbrucken | 06:10–10:56 | 286 | 305 |
+| baden_baden | 15:35–18:31 | 176 | 160 |
+
+Quatro opções completas publicadas foram localizadas em páginas oficiais de datas anteriores (Angers 15/09, Le Mans 10/09, Luxemburgo 01/09, Rennes 02/01). Luxemburgo coincide em horários e serviços com a composição de 02/12, mas não é confirmação da mesma data; Rennes tem numeração TER divergente. Mantidas separadamente. Não atribuir +8 à cobertura: são os mesmos pares. Sem admissão ou alteração no recomendador. 

@@ -80,3 +80,63 @@ class Data43cDocumentaryTest(unittest.TestCase):
         self.assertGreaterEqual(date.fromisoformat(caveat["through_date"]),date(2026,12,5))
         self.assertEqual(caveat["status"],"construction_notice_not_specific_service_cancellation")
         self.assertEqual(urlsplit(caveat["source_url"]).hostname,"news.sbb.ch")
+
+    def test_belfort_connection_evidence_and_alternatives(self):
+        prior = read("data43b_priority_acquisition_2026_12.json")
+        report = read("data43c_belfort_connections_2026_12.json")
+        originals = {key(r):r for r in prior["new_operator_candidates"] + prior["round2_operator_candidates"]
+                     if r["destination_id"]=="belfort"}
+        alternatives = report["alternative_samples"]
+        connections = report["original_connections"]
+        self.assertEqual(len(alternatives),len(originals))
+        self.assertEqual(len(connections),len(originals))
+        self.assertEqual({key(r) for r in alternatives},set(originals))
+        self.assertEqual({key(r) for r in connections},set(originals))
+        for r in connections:
+            old = originals[key(r)]
+            self.assertEqual(r["original_service_date"],old["service_date"])
+            self.assertEqual(r["local_service"],old["legs"][-1]["service"])
+            self.assertEqual(r["nominal_wait_min"],next(c["wait_min"] for c in old["connections"]
+                             if c["relation"]=="same_site_not_same_stop"))
+            self.assertIs(r["admission"],False)
+        physical = report["physical_transfer_evidence"]
+        self.assertIsNone(physical["official_minimum_transfer_min"])
+        self.assertIs(physical["operational_transfer_verified"],False)
+        self.assertEqual({urlsplit(s["url"]).hostname for s in physical["sources"]},
+                         {"www.jura.ch","www.ter.sncf.com","ter-fiches-horaires.sncf.fr"})
+        for r in alternatives:
+            self.assertEqual(r["status"],"alternative_composed_same_named_stations_not_admitted")
+            self.assertEqual(r["metric"],"constructed_station_to_station_elapsed")
+            self.assertEqual(r["service_date"],"2026-12-02")
+            legs = r["legs"]
+            self.assertEqual(legs[0]["from"],originals[key(r)]["legs"][0]["from"])
+            self.assertEqual(legs[-1]["to"],"Belfort-Ville")
+            self.assertEqual(legs[-1]["from"],"Mulhouse")
+            self.assertEqual(r["duration_min"],minute(legs[-1]["arrival"])-minute(legs[0]["departure"]))
+            self.assertEqual(r["rail_service_changes"],len(legs)-1)
+            self.assertEqual(len(r["connections"]),len(legs)-1)
+            for leg in legs:
+                self.assertEqual(leg["service_date"],r["service_date"])
+                self.assertGreater(minute(leg["arrival"]),minute(leg["departure"]))
+                self.assertEqual(urlsplit(leg["source_url"]).hostname,"www.sncf-connect.com")
+                self.assertTrue(leg["locator"])
+            for a,b,c in zip(legs,legs[1:],r["connections"]):
+                self.assertEqual(a["to"],b["from"])
+                self.assertEqual(c["station"],a["to"])
+                self.assertEqual(c["wait_min"],minute(b["departure"])-minute(a["arrival"]))
+                self.assertGreaterEqual(c["wait_min"],15)
+                self.assertEqual(c["feasibility"],"unverified")
+            for flag in ("admission","independently_confirmed","return_verified","valid_for_2027","raw_source_archived"):
+                self.assertIs(r[flag],False)
+        history = report["historical_complete_options"]
+        self.assertEqual(len(history),len({key(r) for r in history}))
+        self.assertTrue({key(r) for r in history} <= set(originals))
+        for r in history:
+            self.assertLess(date.fromisoformat(r["service_date"]),date(2026,12,1))
+            self.assertEqual(r["duration_min"],minute(r["arrival"])-minute(r["departure"]))
+            self.assertEqual(r["status"],"historical_published_complete_option_not_current_corroboration")
+            self.assertIs(r["admission"],False)
+            self.assertIs(r["raw_source_archived"],False)
+        self.assertEqual(report["summary"],{"pairs_reviewed":len(originals),
+            "physical_connections_supported":len(connections),"same_named_station_alternatives":len(alternatives),
+            "historical_complete_options":len(history),"eligible_now":0,"promotions":0})
