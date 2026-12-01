@@ -819,7 +819,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "angers",
+          "brussels"
+        ],
+        "duration_seconds": 15660,
+        "legs": [
+          {
+            "trip_id": "OCESN9886F1187_F:OUI:FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F::87481002:88140010:9:1101:20261212",
+            "route_id": "FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETGV INOUI-87484006",
+            "origin_stop": "Angers Saint-Laud",
+            "destination_stop_id": "StopPoint:OCETGV INOUI-88140010",
+            "destination_stop": "Bruxelles Midi",
+            "departure_seconds": 24000,
+            "arrival_seconds": 39660,
+            "reviewed_hub_path": [],
+            "service_id": "001938",
+            "trip_short_name": null,
+            "route_short_name": "003B",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 8
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -906,7 +936,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "le_mans",
+          "brussels"
+        ],
+        "duration_seconds": 12660,
+        "legs": [
+          {
+            "trip_id": "OCESN9884F1187_F:OUI:FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E::87471003:88140010:9:1101:20261212",
+            "route_id": "FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETGV INOUI-87396002",
+            "origin_stop": "Le Mans",
+            "destination_stop_id": "StopPoint:OCETGV INOUI-88140010",
+            "destination_stop": "Bruxelles Midi",
+            "departure_seconds": 27000,
+            "arrival_seconds": 39660,
+            "reviewed_hub_path": [],
+            "service_id": "000532",
+            "trip_short_name": null,
+            "route_short_name": "003C",
+            "origin_stop_sequence": 2,
+            "destination_stop_sequence": 8
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -993,7 +1053,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "rennes",
+          "brussels"
+        ],
+        "duration_seconds": 16560,
+        "legs": [
+          {
+            "trip_id": "OCESN9884F1187_F:OUI:FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E::87471003:88140010:9:1101:20261212",
+            "route_id": "FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETGV INOUI-87471003",
+            "origin_stop": "Rennes",
+            "destination_stop_id": "StopPoint:OCETGV INOUI-88140010",
+            "destination_stop": "Bruxelles Midi",
+            "departure_seconds": 23100,
+            "arrival_seconds": 39660,
+            "reviewed_hub_path": [],
+            "service_id": "000532",
+            "trip_short_name": null,
+            "route_short_name": "003C",
+            "origin_stop_sequence": 0,
+            "destination_stop_sequence": 8
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -1402,7 +1492,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "annecy",
+          "lyon"
+        ],
+        "duration_seconds": 7140,
+        "legs": [
+          {
+            "trip_id": "OCESN17942F1187_F:TER:FR:Line::6F1D7ABC-B729-498A-B3BD-DE55587C60E2::87746008:87723197:6:852:20261212",
+            "route_id": "FR:Line::6F1D7ABC-B729-498A-B3BD-DE55587C60E2:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETrain TER-87746008",
+            "origin_stop": "Annecy",
+            "destination_stop_id": "StopPoint:OCETrain TER-87723197",
+            "destination_stop": "Lyon Part Dieu",
+            "departure_seconds": 24780,
+            "arrival_seconds": 31920,
+            "reviewed_hub_path": [],
+            "service_id": "000020",
+            "trip_short_name": null,
+            "route_short_name": "K23",
+            "origin_stop_sequence": 0,
+            "destination_stop_sequence": 5
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -1489,7 +1609,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "angers",
+          "lille"
+        ],
+        "duration_seconds": 12960,
+        "legs": [
+          {
+            "trip_id": "OCESN5288F1187_F:OUI:FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F::87481002:87223263:7:1938:20261212",
+            "route_id": "FR:Line::CB8AE7F1-0F5A-4DDE-B53D-4CFE739A713F:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETGV INOUI-87484006",
+            "origin_stop": "Angers Saint-Laud",
+            "destination_stop_id": "StopPoint:OCETGV INOUI-87223263",
+            "destination_stop": "Lille Europe",
+            "departure_seconds": 57720,
+            "arrival_seconds": 70680,
+            "reviewed_hub_path": [],
+            "service_id": "002226",
+            "trip_short_name": null,
+            "route_short_name": "003B",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 6
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -1576,7 +1726,37 @@
       "transfer_wait_min": [],
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
-      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+      "rail_gtfs_candidate": {
+        "run_id": 46645210466,
+        "job_id": 142634519983,
+        "service_date": "2026-12-02",
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "pair": [
+          "rennes",
+          "lille"
+        ],
+        "duration_seconds": 13860,
+        "legs": [
+          {
+            "trip_id": "OCESN5280F1187_F:OUI:FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E::87471003:87223263:7:1551:20261211",
+            "route_id": "FR:Line::518E9B38-0951-4497-9594-67CB169CDB4E:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCETGV INOUI-87471003",
+            "origin_stop": "Rennes",
+            "destination_stop_id": "StopPoint:OCETGV INOUI-87223263",
+            "destination_stop": "Lille Europe",
+            "departure_seconds": 43200,
+            "arrival_seconds": 57060,
+            "reviewed_hub_path": [],
+            "service_id": "000638",
+            "trip_short_name": null,
+            "route_short_name": "003C",
+            "origin_stop_sequence": 0,
+            "destination_stop_sequence": 6
+          }
+        ]
+      }
     },
     {
       "row": {
@@ -1590,14 +1770,14 @@
         "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/annecy",
         "origin_station": "Le Mans",
         "destination_station": "Annecy",
-        "service_date": "2026-12-01",
+        "service_date": "2026-12-02",
         "checked_at": "2026-12-01",
         "valid_for_2027": false,
         "return_verified": false,
         "price_range_eur": null,
         "price_scope": null,
         "service_sample": {
-          "date": "2026-12-01",
+          "date": "2026-12-02",
           "departure_local": "08:26",
           "arrival_local": "14:07",
           "duration_min": 341,
@@ -1605,8 +1785,8 @@
         },
         "capture_origin": "live",
         "capture_review": "current_table",
-        "weekday_sample": "tuesday",
-        "notes": "SNCF Connect, tabela de 01/12/2026 consultada no mesmo dia: mínimo 341 min, média 384 min; TGV INOUI 5332 Le Mans 08:26–Lyon Part Dieu 11:30; TER 17978 Lyon Part Dieu 12:08–Annecy 14:07. Espera 38 min. Outra opção de mesma duração envolve mudança de estação em Paris, não utilizada. Sem confirmação de operação, retorno, preço ou 2027."
+        "weekday_sample": "wednesday",
+        "notes": "SNCF Connect, tabela de 02/12/2026 reconsultada em 01/12: mínimo 341 min, média 384 min; TGV INOUI 5332 Le Mans 08:26–Lyon Part Dieu 11:30; TER 17978 Lyon Part Dieu 12:08–Annecy 14:07. Espera 38 min. Outro trajeto com troca de estações em Paris tem mesma duração. Sem confirmação de operação, retorno, preço ou 2027."
       },
       "legs": [
         [
@@ -1626,7 +1806,19 @@
       ],
       "transfer_wait_min": [
         38
-      ]
+      ],
+      "previous_sample": {
+        "service_date": "2026-12-01",
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "08:26",
+          "arrival_local": "14:07",
+          "duration_min": 341,
+          "transfers": 1
+        },
+        "weekday_sample": "tuesday",
+        "notes": "SNCF Connect, tabela de 01/12/2026 consultada no mesmo dia: mínimo 341 min, média 384 min; TGV INOUI 5332 Le Mans 08:26–Lyon Part Dieu 11:30; TER 17978 Lyon Part Dieu 12:08–Annecy 14:07. Espera 38 min. Outra opção de mesma duração envolve mudança de estação em Paris, não utilizada. Sem confirmação de operação, retorno, preço ou 2027."
+      }
     },
     {
       "row": {
@@ -6714,6 +6906,33 @@
           ]
         ],
         "review_status": "published_minimum_and_alternative_reobserved"
+      },
+      {
+        "pair": [
+          "le_mans",
+          "annecy"
+        ],
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/annecy",
+        "table_date": "2026-12-02",
+        "minimum_min": 341,
+        "average_min": 384,
+        "minimum_legs": [
+          [
+            "TGV INOUI 5332",
+            "Le Mans",
+            "08:26",
+            "Lyon Part Dieu",
+            "11:30"
+          ],
+          [
+            "TER 17978",
+            "Lyon Part Dieu",
+            "12:08",
+            "Annecy",
+            "14:07"
+          ]
+        ],
+        "review_status": "published_minimum_reobserved"
       }
     ],
     "limitations": [
@@ -6803,6 +7022,16 @@
         "rechecked_at": "2026-12-01",
         "duration_scope": "indicative_urban_trip_not_timed"
       }
-    ]
+    ],
+    "replay": {
+      "workflow": ".github/workflows/data40c-replay.yml",
+      "status": "not_yet_executed",
+      "scopes": [
+        "62 published SNCF tables",
+        "6 exact SNCF GTFS services",
+        "3 FlixBus direct durations and agency timezone"
+      ],
+      "automatic_promotion": false
+    }
   }
 }

@@ -108,6 +108,18 @@ class Data40cLowCoverageTest(unittest.TestCase):
                     self.assertEqual(row["source_crosscheck"]["agreement_kind"], "exact_dated_service")
                     self.assertEqual(row["source_crosscheck"]["concordance"], "same_duration_shared_operator_feed")
                     self.assertIsNone(row["average_min"])
+                    candidate = evidence["rail_gtfs_candidate"]
+                    self.assertEqual(candidate["pair"], list(key))
+                    self.assertEqual(candidate["service_date"], row["service_date"])
+                    self.assertEqual(candidate["duration_seconds"], row["duration_min"] * 60)
+                    self.assertEqual(len(candidate["legs"]), 1)
+                    leg = candidate["legs"][0]
+                    self.assertEqual(leg["route_type"], "2")
+                    self.assertEqual((leg["origin_stop"], leg["destination_stop"]),
+                                     (row["origin_station"], row["destination_station"]))
+                    self.assertEqual(leg["departure_seconds"], minute(row["service_sample"]["departure_local"])*60)
+                    self.assertEqual(leg["arrival_seconds"], minute(row["service_sample"]["arrival_local"])*60)
+                    self.assertTrue(leg["trip_id"].startswith("OCESN" + evidence["legs"][0][0] + "F"))
                 else:
                     self.assertEqual(row["duration_kind"], "published_day_minimum")
                 self.assertGreaterEqual(date.fromisoformat(row["service_date"]),
