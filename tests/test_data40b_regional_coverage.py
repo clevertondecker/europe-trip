@@ -30,8 +30,19 @@ class Data40bTest(unittest.TestCase):
             ("colmar", "dijon"), ("colmar", "annecy"), ("saverne", "selestat"),
             ("selestat", "saverne"), ("selestat", "saint_louis"),
             ("freiburg", "karlsruhe"), ("freiburg", "baden_baden"),
-            ("offenburg", "kehl"), ("kehl", "offenburg"), ("selestat", "besancon")})
+            ("offenburg", "kehl"), ("selestat", "besancon"),
+            ("colmar", "beaune"), ("saverne", "dijon")})
         self.assertFalse(set(additions) & set(old["by_pair"]))
+        self.assertEqual(len(additions),len(audit["additions"]))
+        before = calculate(old)
+        baseline = pair_sets(before,ids)
+        self.assertFalse(set(additions) & baseline["documented"], "Addition already documented in canonical projection")
+        self.assertFalse(set(additions) & baseline["assessed"], "Addition already usable in canonical projection")
+        for item in audit["excluded_already_covered"]:
+            key = item["base_id"], item["destination_id"]
+            self.assertIn(key,baseline["assessed"])
+            self.assertNotIn(key,additions)
+            self.assertNotIn(key,live["by_pair"])
         for k, item in additions.items():
             row = live["by_pair"][k]
             new["by_pair"][k] = row
@@ -77,10 +88,10 @@ class Data40bTest(unittest.TestCase):
             self.assertTrue(all(a[3]==b[1] for a,b in zip(legs,legs[1:])))
             self.assertEqual([minutes(b[2])-minutes(a[4]) for a,b in zip(legs,legs[1:])],item["transfer_wait_min"])
             self.assertTrue(all(wait>0 for wait in item["transfer_wait_min"]))
-        before, after = calculate(old), calculate(new)
+        after = calculate(new)
         self.assertEqual(len(ids)*len(before), 2006)
         self.assertEqual(totals(before), {"documented":779,"assessed":748})
-        self.assertEqual(totals(after), {"documented":791,"assessed":760})
+        self.assertEqual(totals(after), {"documented":792,"assessed":761})
         a,b = pair_sets(before,ids),pair_sets(after,ids)
         for metric in ("documented","assessed"):
             self.assertEqual(b[metric]-a[metric],set(additions))
@@ -93,11 +104,11 @@ class Data40bTest(unittest.TestCase):
                     self.assertEqual(cell["display_min"],additions[base,d]["duration_min"])
                     self.assertIn(d,city["qualification"]["rail_ids"])
         self.assertEqual(before["colmar"]["qualification"]["assessed"]["numerator"],31)
-        self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],35)
-        self.assertEqual(after["saverne"]["qualification"]["assessed"]["numerator"],18)
+        self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],36)
+        self.assertEqual(after["saverne"]["qualification"]["assessed"]["numerator"],19)
         self.assertEqual(after["selestat"]["qualification"]["assessed"]["numerator"],22)
         self.assertEqual(after["freiburg"]["qualification"]["assessed"]["numerator"],25)
         self.assertEqual(after["offenburg"]["qualification"]["assessed"]["numerator"],27)
-        self.assertEqual(after["kehl"]["qualification"]["assessed"]["numerator"],24)
+        self.assertEqual(after["kehl"]["qualification"]["assessed"]["numerator"],23)
         print("DATA40B_IMPACT",json.dumps({"before":totals(before),"after":totals(after),
-            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,22],"freiburg":[23,25],"offenburg":[26,27],"kehl":[23,24]}))
+            "pairs":sorted(additions),"colmar":[31,36],"saverne":[17,19],"selestat":[19,22],"freiburg":[23,25],"offenburg":[26,27],"kehl":[23,23]}))
