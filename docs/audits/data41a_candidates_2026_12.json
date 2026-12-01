@@ -8438,11 +8438,114 @@
       "status": "non_equivalent_route_minimum_and_service"
     }
   ],
-  "admissions": [],
+  "admissions": [
+    {
+      "row": {
+        "base_id": "esch",
+        "destination_id": "trier",
+        "mode": "multimodal",
+        "kind": "official_bus_timetable",
+        "duration_kind": "service_duration",
+        "duration_min": 74,
+        "average_min": null,
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
+        "origin_station": "Esch-sur-Alzette, Porte des Sciences",
+        "destination_station": "Trier, Christophstr.",
+        "service_date": null,
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": null,
+          "departure_local": "06:04",
+          "arrival_local": "07:18",
+          "duration_min": 74,
+          "transfers": 0
+        },
+        "notes": "RGTR 306, tabela oficial edição setembro 2026, página 1, serviço 3160 em dias úteis seg–sex: Esch-sur-Alzette Porte des Sciences 06:04–Trier Christophstr. 07:18. Página oficial https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/ e operador https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html corroboram a linha, não o horário específico de forma independente. Opção rodoviária publicada entre paradas identificadas; não é mínimo geral nem serviço datado, acesso urbano, retorno, fim de semana, operação, preço e 2027 não confirmados."
+      },
+      "source_review": {
+        "page": 1,
+        "edition": "September 2026",
+        "line": "306",
+        "trip": "3160",
+        "calendar": "Monday–Friday working days",
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
+        "route_support": [
+          "https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/",
+          "https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html"
+        ],
+        "status": "official_published_timetable_route_corroborated",
+        "independent_clock_confirmation": false
+      }
+    }
+  ],
   "limitations": [
     "No Luxembourg feed candidate in either sample; inspect station inventory and cross-border feed gaps; no inference of absent service.",
     "Indexed date can differ from opened content. No exact dated corroboration from historic tables.",
     "Some candidates involve circuitous trips or long transfers; review each before admission.",
     "GTFS sources can share operator data; do not infer independence."
-  ]
+  ],
+  "review_2026_12_01": {
+    "run_id": 46667138193,
+    "page_job": {
+      "id": 142712070959,
+      "status": "failed_missing_beautifulsoup4"
+    },
+    "luxembourg_job": {
+      "id": 142712071699,
+      "status": "success",
+      "esch_stop_id": "000220402046",
+      "esch_stop_name": "Esch-sur-Alzette, Gare",
+      "scope_size": 43,
+      "active_trips": 976,
+      "matched_destination_count": 0,
+      "candidates": 0
+    },
+    "additional_checks": [
+      {
+        "pair": [
+          "baden_baden",
+          "lyon"
+        ],
+        "source_url": "https://www.sncf-connect.com/de-de/bahn/abfahrtszeiten/baden-baden/lyon",
+        "opened_table_date": "2026-10-23",
+        "sample": [
+          "9580",
+          "15:35",
+          "19:58"
+        ],
+        "status": "historical_exact_clock_not_same_date"
+      },
+      {
+        "pair": [
+          "saarbrucken",
+          "stuttgart"
+        ],
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/stuttgart.shtml",
+        "page_snapshot": "2026-11-27",
+        "route_minimum": 121,
+        "sample_date": "2026-12-11",
+        "sample": [
+          "15:10",
+          "17:11"
+        ],
+        "other_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-stuttgart",
+        "other_minimum": 131,
+        "other_sample_date": "2026-11-17",
+        "other_sample": [
+          "08:27",
+          "10:45"
+        ],
+        "status": "different_date_and_minimum_not_equivalent"
+      }
+    ]
+  },
+  "expected": {
+    "total": 2006,
+    "documented": 864,
+    "assessed": 833
+  }
 }

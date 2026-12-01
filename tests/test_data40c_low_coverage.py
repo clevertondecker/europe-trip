@@ -3,7 +3,7 @@ import json
 import unittest
 from datetime import date, time
 
-from rec06_base_research_model import load_rec06, validate_research, rec06_duration_label, _validate_connection_review
+from rec06_base_research_model import validate_research, rec06_duration_label, _validate_connection_review
 from copy import deepcopy
 from tools.audit_rec11_evidence import read
 from test_data37_reconciliation import projection_context, totals
@@ -21,7 +21,7 @@ class Data40cLowCoverageTest(unittest.TestCase):
     def setUpClass(cls):
         cls.audit = read("data40c_low_coverage_2026_12.json")
         cls.old = validate_research(read(cls.audit["baseline_snapshot"]))
-        cls.live = load_rec06()
+        cls.live = validate_research(read("data40c_rec06_snapshot_2026_12.json"))
         cls.additions = {(a["row"]["base_id"], a["row"]["destination_id"]): a
                          for a in cls.audit["additions"]}
 

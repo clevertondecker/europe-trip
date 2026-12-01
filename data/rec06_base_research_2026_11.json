@@ -6710,6 +6710,32 @@
         },
         "editorial_threshold_min": 15
       }
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "trier",
+      "mode": "multimodal",
+      "kind": "official_bus_timetable",
+      "duration_kind": "service_duration",
+      "duration_min": 74,
+      "average_min": null,
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/306.pdf?v=20260302",
+      "origin_station": "Esch-sur-Alzette, Porte des Sciences",
+      "destination_station": "Trier, Christophstr.",
+      "service_date": null,
+      "checked_at": "2026-12-01",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "service_sample": {
+        "date": null,
+        "departure_local": "06:04",
+        "arrival_local": "07:18",
+        "duration_min": 74,
+        "transfers": 0
+      },
+      "notes": "RGTR 306, tabela oficial edição setembro 2026, página 1, serviço 3160 em dias úteis seg–sex: Esch-sur-Alzette Porte des Sciences 06:04–Trier Christophstr. 07:18. Página oficial https://www.mobiliteit.lu/en/line/bus-306-rgtr-2/ e operador https://www.emile-weber.lu/fr/ligne-bus-rgtr/i/kirchberg-trier-d/n/306-new.html corroboram a linha, não o horário específico de forma independente. Opção rodoviária publicada entre paradas identificadas; não é mínimo geral nem serviço datado, acesso urbano, retorno, fim de semana, operação, preço e 2027 não confirmados."
     }
   ],
   "housing": [
