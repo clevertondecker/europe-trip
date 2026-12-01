@@ -14,3 +14,13 @@ Base: DATA43B #319, HEAD 144d9a0a98aba8d397fd4ed8ea23695f1790b67e. Escopo inicia
 Três páginas oficiais SNCF confirmam trechos até Belfort-Montbéliard TGV, não Belfort Ville. Duas páginas secundárias abertas retornaram datas antigas, apesar de snippets recentes; não qualificam como confirmação do dia. Duas consultas diretas inacessíveis. Nenhum dado promovido.
 
 Critério de encerramento do DATA43C: cada candidato recebe decisão rastreável (elegível para submissão ao contrato existente ou pendente/descartado com motivo), não apenas URL localizada. Exigir CI e revisão; zero admissões neste incremento.
+
+## Incremento 2 — revisão dos dez pares restantes
+
+Todos os 19 pares foram revisitados e têm decisão explícita de elegibilidade. A pesquisa encontrou novas confirmações parciais, não novas admissões:
+- Annecy, Le Mans, Rennes e Baden-Baden → Belfort: serviços datados reencontrados até a estação TGV, não Belfort Ville. Saarbrücken → Belfort: trechos confirmados separadamente, sem opção integral publicada.
+- Saarbrücken e Rennes → Obernai: as páginas Trainline abertas mostram março de 2026 e setembro de 2025, respectivamente. As tabelas SNCF datadas confirmam apenas os corredores intermediários; o agregador de GTFS de Strasbourg–Obernai confirma frequência, não serviço exato.
+- Saarbrücken → Interlaken West: opção secundária de 342 min em 10/11, não a amostra de 02/12. Novo aviso oficial SBB de obras West–Ost entre 19/10 e 12/12; não concluir cancelamento de todos os serviços até West. Aplicar a necessidade de verificar a operação programada aos três pares Interlaken.
+- Baden-Baden → Haut-Koenigsbourg: resultado de 126 min termina em Sélestat; não inclui ônibus até o castelo. Baden-Baden → Vianden: opção secundária de 346 min via Ettelbruck, sem data e com destino castelo não reconciliado; não tratar como confirmação integral de 05/12.
+
+Resultado: 19/19 revisitados; 0 elegíveis agora; 0 promoções. A CI verifica consistência, não veracidade independente dos horários. Fontes e localizadores preservados em JSON; sem snapshots brutos, sem novos requests Transitous. As datas de páginas abertas prevalecem sobre snippets. Não modificar REC06/REC10/REC11 nem o catálogo.

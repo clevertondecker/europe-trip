@@ -13,19 +13,19 @@
     {
       "base_id": "annecy",
       "destination_id": "belfort",
-      "status": "pending_full_option_research",
+      "status": "operator_partial_wrong_endpoint",
       "admission": false
     },
     {
       "base_id": "le_mans",
       "destination_id": "belfort",
-      "status": "pending_full_option_research",
+      "status": "operator_partial_wrong_endpoint",
       "admission": false
     },
     {
       "base_id": "rennes",
       "destination_id": "belfort",
-      "status": "pending_full_option_research",
+      "status": "operator_partial_wrong_endpoint",
       "admission": false
     },
     {
@@ -49,7 +49,7 @@
     {
       "base_id": "saarbrucken",
       "destination_id": "obernai",
-      "status": "pending_full_option_research",
+      "status": "stale_secondary_table",
       "admission": false
     },
     {
@@ -67,7 +67,7 @@
     {
       "base_id": "rennes",
       "destination_id": "obernai",
-      "status": "pending_full_option_research",
+      "status": "stale_secondary_table",
       "admission": false
     },
     {
@@ -79,19 +79,19 @@
     {
       "base_id": "baden_baden",
       "destination_id": "belfort",
-      "status": "pending_full_option_research",
+      "status": "operator_partial_wrong_endpoint",
       "admission": false
     },
     {
       "base_id": "saarbrucken",
       "destination_id": "belfort",
-      "status": "pending_full_option_research",
+      "status": "partial_corridor_not_complete",
       "admission": false
     },
     {
       "base_id": "saarbrucken",
       "destination_id": "interlaken",
-      "status": "pending_full_option_research",
+      "status": "stale_secondary_table",
       "admission": false
     },
     {
@@ -109,13 +109,13 @@
     {
       "base_id": "baden_baden",
       "destination_id": "haut_koenigsbourg",
-      "status": "pending_full_option_research",
+      "status": "partial_wrong_endpoint",
       "admission": false
     },
     {
       "base_id": "baden_baden",
       "destination_id": "vianden",
-      "status": "pending_full_option_research",
+      "status": "undated_secondary_option_endpoint_pending",
       "admission": false
     }
   ],
@@ -289,17 +289,411 @@
       "return_verified": false,
       "valid_for_2027": false,
       "raw_source_archived": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+      "notes": "Dated SNCF row reobserved; ends at Belfort-Montbéliard TGV, not Belfort Ville. Does not corroborate complete DATA43B composition.",
+      "service_date": "2026-12-02",
+      "origin_station": "Annecy",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "05:59",
+      "arrival": "10:57",
+      "duration_min": 298,
+      "transfers": 1,
+      "locator": "lines 21–37; TER 17940 and TGV 9898",
+      "source_relation": "same_operator_family",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+      "notes": "Dated SNCF row reobserved; ends at Belfort-Montbéliard TGV, not Belfort Ville. Does not corroborate complete DATA43B composition.",
+      "service_date": "2026-12-02",
+      "origin_station": "Le Mans",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "12:26",
+      "arrival": "16:38",
+      "duration_min": 252,
+      "transfers": 1,
+      "locator": "lines 72–77; TGV 8868 and Lyria 9215; Paris interstation",
+      "source_relation": "same_operator_family",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort",
+      "notes": "Dated SNCF row reobserved; ends at Belfort-Montbéliard TGV, not Belfort Ville. Does not corroborate complete DATA43B composition.",
+      "service_date": "2026-12-02",
+      "origin_station": "Rennes",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "11:35",
+      "arrival": "16:38",
+      "duration_min": 303,
+      "transfers": 1,
+      "locator": "lines 43–49; TGV 8610/8710 and Lyria 9215; Paris interstation",
+      "source_relation": "same_operator_family",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "status": "stale_secondary_table",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/saarbrucken-hbf-nach-obernai",
+      "notes": "Opened Trainline table dated 24 March, not 2 December; 13:10–16:14, 184 min, 3 changes. Undated summary 154 min is not a same-day match.",
+      "service_date": "2026-03-24",
+      "origin_station": "Saarbrücken Hbf",
+      "destination_station": "Obernai",
+      "departure": "13:10",
+      "arrival": "16:14",
+      "duration_min": 184,
+      "transfers": 3,
+      "locator": "lines 329–342",
+      "source_relation": "secondary_feed_independence_unknown",
+      "supporting_sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "scope": "first two legs only",
+          "service_date": "2026-12-02",
+          "locator": "lines 68–81; 06:10–08:25, services 87163/30921"
+        },
+        {
+          "url": "https://christmasineurope.com/trains/strasbourg-obernai",
+          "scope": "corridor-level counts computed from SNCF GTFS, not exact service",
+          "service_date": "2026-12-02",
+          "locator": "lines 45–55; 31 direct trains, minimum 29 min, calculation 11 Oct"
+        }
+      ],
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "status": "stale_secondary_table",
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/rennes-a-obernai",
+      "notes": "Opened table dated 9 September 2025, not December 2026. 07:35–12:23 is a historical option only. SNCF reobserved first two legs on 2 Dec, not complete option.",
+      "service_date": "2025-09-09",
+      "origin_station": "Rennes",
+      "destination_station": "Obernai",
+      "departure": "07:35",
+      "arrival": "12:23",
+      "duration_min": 288,
+      "transfers": 2,
+      "locator": "lines 368–378",
+      "source_relation": "secondary_feed_independence_unknown",
+      "supporting_sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "scope": "first two legs only; Paris interstation",
+          "service_date": "2026-12-02",
+          "locator": "lines 39–46; 07:48–12:38, 8052 and 9573"
+        }
+      ],
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+      "notes": "Direct train 9580 reobserved at intermediate stop Belfort-Montbéliard TGV, not Belfort Ville. Rome2Rio alternate undated option has contradictory endpoint descriptions; not qualified.",
+      "service_date": "2026-12-02",
+      "origin_station": "Baden-Baden",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "15:35",
+      "arrival": "17:31",
+      "duration_min": 116,
+      "transfers": 0,
+      "locator": "lines 146–150",
+      "source_relation": "same_operator_family",
+      "supporting_sources": [
+        {
+          "url": "https://www.rome2rio.com/s/Baden-Baden/Belfort",
+          "scope": "undated inconsistent option",
+          "locator": "lines 63, 103, 329–331; 200 min via Mulhouse but FAQ arrival Mulhouse"
+        }
+      ],
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "status": "partial_corridor_not_complete",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+      "notes": "Reobserved first two services 87163/30921 and separately train 9877 from Strasbourg to TGV station. No published complete option to Belfort Ville; Rome2Rio starts at Hellwigstr., not Hbf and is undated.",
+      "service_date": "2026-12-02",
+      "locator": "lines 68–81",
+      "source_relation": "same_operator_family",
+      "supporting_sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "scope": "Strasbourg 09:04 to TGV 10:19 only",
+          "service_date": "2026-12-02",
+          "locator": "lines 73–75"
+        },
+        {
+          "url": "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Belfort",
+          "scope": "undated different origin",
+          "locator": "lines 183–185"
+        }
+      ],
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "status": "stale_secondary_table",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/saarbrucken-hbf-nach-interlaken-west",
+      "notes": "Full secondary option 13:39–19:21 on 10 November, not the 2 December composition. Do not use as exact match; SBB construction notice requires date-specific check.",
+      "service_date": "2026-11-10",
+      "origin_station": "Saarbrücken Hbf",
+      "destination_station": "Interlaken West",
+      "departure": "13:39",
+      "arrival": "19:21",
+      "duration_min": 342,
+      "transfers": 3,
+      "locator": "lines 253–267",
+      "source_relation": "secondary_feed_independence_unknown",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "status": "partial_wrong_endpoint",
+      "source_url": "https://www.rome2rio.com/s/Baden-Baden/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+      "notes": "Opened page advertises 126 min by train but detailed itinerary ends at Sélestat; excludes bus 500 and cannot represent castle journey. Prior DATA43B confirms bus on 5 Dec only; no same-date railway chain.",
+      "locator": "lines 29–32, 47–49, 94",
+      "source_relation": "secondary_feed_independence_unknown",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "status": "undated_secondary_option_endpoint_pending",
+      "source_url": "https://static.r2r.io/s/Baden-Baden/Vianden-Castle",
+      "notes": "Opened page lists 346 min rail+bus+foot via Appenweier, Strasbourg, Luxembourg, Ettelbruck and Vianden Place Engelmann. No specific date or service identity; destination is castle, not established equivalent to catalog endpoint. Does not close 5 Dec timetable chain.",
+      "locator": "lines 29–46",
+      "published_option_duration_min": 346,
+      "source_relation": "secondary_feed_independence_unknown",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
     }
   ],
   "summary": {
     "total": 19,
-    "researched": 9,
-    "remaining_unresearched": 10,
+    "researched": 19,
+    "remaining_unresearched": 0,
     "admitted": 0
   },
   "limits": [
     "No source snapshot bytes archived. Dates in live opened pages take precedence over search index snippets.",
     "Different dates and endpoints are not interchangeable. No independent feed relationship assumed.",
     "No new Transitous calls, no official coverage change."
+  ],
+  "operational_caveats": [
+    {
+      "destination_id": "interlaken",
+      "affected_pairs": [
+        "saarbrucken",
+        "lorrach",
+        "baden_baden"
+      ],
+      "source_url": "https://news.sbb.ch/de/019d7b77-7f8f-7778-99b9-0fdf20f67f82/sbb-fahrplan-2026-was-wird-anders-was-bleibt",
+      "supporting_url": "https://search.ch/timetable/Interlaken-West",
+      "from_date": "2026-10-19",
+      "through_date": "2026-12-12",
+      "status": "construction_notice_not_specific_service_cancellation",
+      "notes": "Closure between West and Ost, IC61 and ICE affected. Does not prove that trains terminating at West are cancelled. Date-specific operator journey verification needed."
+    }
+  ],
+  "eligibility": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "reason": "full_option_not_retrieved",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "reason": "historical_date_not_equivalent",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "reason": "different_date_and_service_identity_missing",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "reason": "full_option_not_retrieved",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "eligible_now": false,
+      "reason": "historical_date_not_equivalent",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "eligible_now": false,
+      "reason": "historical_date_not_equivalent",
+      "next_action": "obtain_equivalent_full_dated_operator_option"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "destination_station_mismatch",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "eligible_now": false,
+      "reason": "no_published_complete_option",
+      "next_action": "obtain_published_option_to_belfort_ville_or_qualified_complete_multimodal"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "eligible_now": false,
+      "reason": "historical_date_not_equivalent",
+      "next_action": "verify_exact_date_and_service_with_operator_including_works"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "eligible_now": false,
+      "reason": "historical_date_not_equivalent",
+      "next_action": "verify_exact_date_and_service_with_operator_including_works"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "eligible_now": false,
+      "reason": "direct_candidate_operator_date_confirmation_missing",
+      "next_action": "verify_exact_date_and_service_with_operator_including_works"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "eligible_now": false,
+      "reason": "last_mile_missing",
+      "next_action": "obtain_same_date_complete_rail_and_bus_evidence"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "eligible_now": false,
+      "reason": "undated_option_endpoint_equivalence_pending",
+      "next_action": "obtain_same_date_complete_rail_and_bus_evidence"
+    }
   ]
 }
