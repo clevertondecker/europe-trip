@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, data41a-low-coverage-research]
 jobs:
   validate:
     runs-on: ubuntu-latest
