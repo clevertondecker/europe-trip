@@ -3,7 +3,7 @@ import json
 import unittest
 from datetime import time
 
-from rec06_base_research_model import load_rec06, validate_research
+from rec06_base_research_model import validate_research
 from evidence_validation import is_https_url
 from tools.audit_rec11_evidence import read
 from test_data37_reconciliation import projection_context, totals
@@ -25,7 +25,7 @@ class Data40bTest(unittest.TestCase):
     def setUpClass(cls):
         cls.audit = read("data40b_regional_research_2026_11.json")
         cls.old = validate_research(read(cls.audit["baseline_snapshot"]))
-        cls.live = load_rec06()
+        cls.live = validate_research(read("data40b_rec06_snapshot_2026_12.json"))
         cls.additions = {pair(row): row for row in cls.audit["additions"]}
 
     def test_overlay_preserves_all_previous_records(self):
