@@ -8,6 +8,7 @@ from tools.transitous_batch import (compare_control, inspect_batch, prepare_cata
                                    read, summarize)
 from tools.transitous_collect import load_captures
 from tools.transitous_pilot import inspect_capture, require
+from tools.transitous_quality import quality_summary
 
 
 def audit(plan, captures, metadata, controls=(), catalog_rows=()):
@@ -57,9 +58,14 @@ def audit(plan, captures, metadata, controls=(), catalog_rows=()):
             if detail["rejected"]:
                 status = "review_partial_detail"
             row["quality"]["control_status"] = status
+            if status != "within_5min_exploratory" and row["quality"]["status"] == "plausible_unconfirmed":
+                row["quality"]["status"] = "review_required"
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
             row["control"] = {"error": str(exc)}
             row["quality"]["control_status"] = "inconclusive_control"
+            if row["quality"]["status"] == "plausible_unconfirmed":
+                row["quality"]["status"] = "review_required"
+    report["quality"] = quality_summary(report["pairs"])
     report["quality"]["control_status_counts"] = dict(Counter(
         r["quality"]["control_status"] for r in report["pairs"]))
     report["quality"]["catalog_context_count"] = sum(r["catalog_context"] is not None for r in report["pairs"])

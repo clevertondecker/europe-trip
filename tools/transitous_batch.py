@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from destination_identity import canonical_destination_id as identity
-from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context
+from tools.transitous_pilot import capture_context, instant, point, require, same_point, url_context, unique_json_object
 from tools.transitous_quality import attach_quality
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,11 +158,6 @@ def validate_request(req):
     for d in destinations:
         point(d)
         require(identity(d["id"]) != identity(req["base_id"]), "local destination in request")
-
-
-def unique_json_object(items):
-    require(len(items) == len(dict(items)), "duplicate JSON key")
-    return dict(items)
 
 
 def inspect_batch(req, raw, metadata=None):

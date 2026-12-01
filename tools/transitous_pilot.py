@@ -19,6 +19,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def unique_json_object(items):
+    require(len(items) == len(dict(items)), "duplicate JSON key")
+    return dict(items)
+
+
 def instant(value):
     require(isinstance(value, str), "missing timestamp")
     result = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -135,7 +140,7 @@ def inspect_capture(raw, *, base_id, destination_id, origin, destination, query_
                 and same_point(coordinates(query_parameters.pop("toPlace")), destination)
                 and instant(query_parameters.pop("time")) == requested,
                 "detailed capture/query mismatch")
-    payload = json.loads(raw)
+    payload = json.loads(raw, object_pairs_hook=unique_json_object)
     require(same_point(payload["from"], origin) and same_point(payload["to"], destination),
             "capture/query endpoint mismatch")
     rows = payload["itineraries"]

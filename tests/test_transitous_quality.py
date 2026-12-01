@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from tools.audit_transitous_quality import audit
 from tools.transitous_batch import prepare, prepare_catalog, request_url, summarize, inspect_batch
 from tools.transitous_pilot import SOURCE
+from tools.transitous_quality import diagnose_pair
 
 
 def meta(url, raw):
@@ -103,8 +104,9 @@ class TransitousQualityTest(unittest.TestCase):
         self.assertFalse(row["quality"]["independently_confirmed"])
         self.assertFalse(row["quality"]["admission"])
         corrupt = (self.key,"b",detail+b" ",control[3],180)
-        self.assertEqual(audit(self.plan,raw,ctx,[corrupt])["pairs"][0]["quality"]["control_status"],
-                         "inconclusive_control")
+        invalid = audit(self.plan,raw,ctx,[corrupt])
+        self.assertEqual(invalid["pairs"][0]["quality"]["control_status"],"inconclusive_control")
+        self.assertEqual(invalid["quality"]["status_counts"],{"review_required":1})
 
     def test_historical_pilots_without_invented_metadata(self):
         from tools.transitous_batch import ROOT
@@ -115,6 +117,18 @@ class TransitousQualityTest(unittest.TestCase):
             batch = inspect_batch(req,raw)
             self.assertEqual(len(batch["results"]),11)
             self.assertEqual(sum(len(r["transit_options"]) for r in batch["results"]),24)
+            # Historical caller association only: run plausibility checks without
+            # inventing metadata or passing these results to the canonical matrix.
+            targets = {d["id"]:d for d in req["destinations"]}
+            quality = [diagnose_pair({**r, "origin":req["origin"],
+                                     "destination":targets[r["destination_id"]]},
+                                    req["parameters"]) for r in batch["results"]]
+            self.assertEqual(sum(len(q["alternatives"]) for q in quality),24)
+            self.assertTrue(all("missing_capture_metadata" in q["flags"] for q in quality))
+            self.assertTrue(all(not q["admission"] for q in quality))
+            vianden = next(q for r,q in zip(batch["results"],quality)
+                           if r["destination_id"]=="vianden")
+            self.assertIn("many_transfers",vianden["flags"])
             report = summarize(plan,{req["request_id"]:raw})
             self.assertEqual(report["counts"]["invalid_capture"],11)
             self.assertEqual(report["quality"]["admitted_pairs"],0)

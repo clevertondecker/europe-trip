@@ -21,3 +21,5 @@ O CLI exige plano canônico da versão do catálogo correspondente; para snapsho
 ## Aceite
 
 Todos os pares recebem estado; todas as alternativas estruturalmente válidas recebem diagnósticos; contagens fecham no denominador. Zero admissões, zero alegações de confirmação independente e validade 2027. Testes cobrem corrupção, controles, anomalias, dados históricos e portabilidade via suíte existente. CI deve confirmar a implementação.
+
+A revisão do incremento reutiliza o mesmo parser de chaves JSON únicas nos dois endpoints. Controle inconclusivo ou divergente impede estado de plausibilidade sem ressalvas (review_required, sem alterar estado original de coleta). Os testes históricos também aplicam a triagem a todas as 24 alternativas de cada lote, com associação declarada e sem promover os resultados; Vianden é sinalizado pelo número de trocas. Não há metadados retrospectivos.
