@@ -28,13 +28,31 @@ class Data40bTest(unittest.TestCase):
         additions = {(r["base_id"], r["destination_id"]): r for r in audit["additions"]}
         self.assertEqual(set(additions), {("colmar", "selestat"), ("colmar", "stuttgart"),
             ("colmar", "dijon"), ("colmar", "annecy"), ("saverne", "selestat"),
-            ("selestat", "saverne"), ("selestat", "saint_louis")})
+            ("selestat", "saverne"), ("selestat", "saint_louis"),
+            ("freiburg", "karlsruhe"), ("freiburg", "baden_baden")})
         self.assertFalse(set(additions) & set(old["by_pair"]))
         for k, item in additions.items():
             row = live["by_pair"][k]
             new["by_pair"][k] = row
             for field in ("source_url", "duration_min", "average_min", "service_date"):
                 self.assertEqual(row[field], item[field])
+            self.assertFalse(row["return_verified"] or row["valid_for_2027"])
+            if item.get("kind") == "secondary_rail_summary":
+                self.assertEqual(row["kind"], item["kind"])
+                self.assertEqual(row["duration_kind"], "published_route_minimum")
+                self.assertIsNone(row["service_date"])
+                self.assertEqual(row["service_sample"], item["service_sample"])
+                self.assertEqual(row["origin_station"], item["origin_station"])
+                self.assertEqual(row["destination_station"], item["destination_station"])
+                support = item["official_support"]
+                self.assertNotEqual(support["source_url"], row["source_url"])
+                self.assertEqual(support["published_route_minimum"], row["duration_min"])
+                for sample in (row["service_sample"], support):
+                    dep = time.fromisoformat(sample["departure_local"])
+                    arr = time.fromisoformat(sample["arrival_local"])
+                    self.assertEqual((arr.hour*60+arr.minute)-(dep.hour*60+dep.minute), row["duration_min"])
+                    self.assertEqual(sample["transfers"], 0)
+                continue
             self.assertEqual(row["kind"], "official_dated_rail")
             self.assertFalse(row["return_verified"] or row["valid_for_2027"])
             self.assertEqual(row["service_sample"]["transfers"], len(item["legs"])-1)
@@ -54,7 +72,7 @@ class Data40bTest(unittest.TestCase):
         before, after = calculate(old), calculate(new)
         self.assertEqual(len(ids)*len(before), 2006)
         self.assertEqual(totals(before), {"documented":779,"assessed":748})
-        self.assertEqual(totals(after), {"documented":786,"assessed":755})
+        self.assertEqual(totals(after), {"documented":788,"assessed":757})
         a,b = pair_sets(before,ids),pair_sets(after,ids)
         for metric in ("documented","assessed"):
             self.assertEqual(b[metric]-a[metric],set(additions))
@@ -70,5 +88,6 @@ class Data40bTest(unittest.TestCase):
         self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],35)
         self.assertEqual(after["saverne"]["qualification"]["assessed"]["numerator"],18)
         self.assertEqual(after["selestat"]["qualification"]["assessed"]["numerator"],21)
+        self.assertEqual(after["freiburg"]["qualification"]["assessed"]["numerator"],25)
         print("DATA40B_IMPACT",json.dumps({"before":totals(before),"after":totals(after),
-            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,21]}))
+            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,21],"freiburg":[23,25]}))

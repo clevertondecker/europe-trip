@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 786,
-    "assessed": 755
+    "documented": 788,
+    "assessed": 757
   },
   "additions": [
     {
@@ -191,6 +191,64 @@
         ]
       ],
       "transfer_wait_min": []
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "karlsruhe",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/train-times/freiburg-breisgau-hbf-to-karlsruhe-hbf",
+      "service_date": null,
+      "duration_min": 60,
+      "average_min": 81,
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Karlsruhe Hbf",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "13:21",
+        "arrival_local": "14:21",
+        "duration_min": 60,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/freiburg/karlsruhe.shtml",
+        "capture_timestamp": "2026-11-24 03:00",
+        "service_date": "2026-12-08",
+        "departure_local": "13:21",
+        "arrival_local": "14:21",
+        "mode": "FLX",
+        "transfers": 0,
+        "published_route_minimum": 60
+      },
+      "notes": "As duas páginas apresentam também a mesma opção direta de 08/12, 13:21–14:21. A DB identifica FLX; não foi identificado número de serviço."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "baden_baden",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/train-times/freiburg-breisgau-hbf-to-baden-baden",
+      "service_date": null,
+      "duration_min": 43,
+      "average_min": 72,
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Baden-Baden",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "15:55",
+        "arrival_local": "16:38",
+        "duration_min": 43,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.bahn.de/reisen/view/verbindung/freiburg/baden-baden.shtml",
+        "capture_timestamp": "2026-11-19 03:14",
+        "service_date": "2026-12-03",
+        "departure_local": "05:55",
+        "arrival_local": "06:38",
+        "mode": "ICE",
+        "transfers": 0,
+        "published_route_minimum": 43
+      },
+      "notes": "DB publica exemplo ICE direto 03/12 05:55–06:38; Trainline publica 08/12 15:55–16:38. Datas distintas; coincidência do mínimo, não confirmação do mesmo serviço."
     }
   ],
   "pending": [
@@ -274,6 +332,79 @@
         ]
       ],
       "reason": "Tabela oficial do par não acessível; não inferir trajetos."
+    },
+    {
+      "pairs": [
+        [
+          "freiburg",
+          "offenburg"
+        ],
+        [
+          "freiburg",
+          "stuttgart"
+        ],
+        [
+          "freiburg",
+          "lorrach"
+        ]
+      ],
+      "reason": "DB vs Trainline: 29 vs 28 min, 105 vs 110 min e 49 vs 51 min respectivamente nas páginas abertas; datas das amostras diferentes. Não apresentar como mínimos corroborados."
+    },
+    {
+      "pairs": [
+        [
+          "freiburg",
+          "saarbrucken"
+        ]
+      ],
+      "reason": "DB anuncia 184 min com amostra de 01/12, Trainline aberta é antiga (embora repita 184); falta reconsulta contemporânea e detalhe de conexão."
+    },
+    {
+      "pairs": [
+        [
+          "offenburg",
+          "cologne"
+        ],
+        [
+          "offenburg",
+          "aachen"
+        ],
+        [
+          "offenburg",
+          "saarbrucken"
+        ],
+        [
+          "freiburg",
+          "trier"
+        ]
+      ],
+      "reason": "DB apresenta opções, mas algumas datas já passaram e outras carecem de revisão de conexão e modalidade; ainda não incorporadas."
+    },
+    {
+      "pairs": [
+        [
+          "offenburg",
+          "kehl"
+        ],
+        [
+          "kehl",
+          "offenburg"
+        ]
+      ],
+      "reason": "Páginas DB específicas inacessíveis; Trainline localizada, ainda sem conferência integral."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "saverne",
+          "nancy"
+        ]
+      ],
+      "reason": "Versões abertas da SNCF são de outubro/novembro; snippets recentes não permitem confirmar a tabela."
     }
   ]
 }
