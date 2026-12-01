@@ -44,9 +44,119 @@ STATION_BINDINGS = {
     "FR",
     "belfort",
     "https://www.garesetconnexions.sncf/fr/gares-services/belfort"
+  ],
+  "Strasbourg": [
+    "fr:strasbourg-central",
+    "strasbourg",
+    "FR",
+    "strasbourg",
+    "https://www.garesetconnexions.sncf/fr/gares-services/strasbourg"
+  ],
+  "Obernai": [
+    "fr:obernai-central",
+    "obernai",
+    "FR",
+    "obernai",
+    "https://www.garesetconnexions.sncf/fr/gares-services/obernai"
+  ],
+  "Colmar": [
+    "fr:colmar-central",
+    "colmar",
+    "FR",
+    "colmar",
+    "https://www.garesetconnexions.sncf/fr/gares-services/colmar"
+  ],
+  "Annecy": [
+    "fr:annecy-central",
+    "annecy",
+    "FR",
+    "annecy",
+    "https://www.garesetconnexions.sncf/fr/gares-services/annecy"
+  ],
+  "Lyon Part Dieu": [
+    "fr:lyon-part-dieu",
+    "lyon",
+    "FR",
+    "lyon",
+    "https://www.garesetconnexions.sncf/fr/gares-services/lyon-part-dieu"
+  ],
+  "Angers Saint-Laud": [
+    "fr:angers-saint-laud",
+    "angers",
+    "FR",
+    "angers",
+    "https://www.garesetconnexions.sncf/fr/gares-services/angers-saint-laud"
+  ],
+  "Le Mans": [
+    "fr:le-mans-central",
+    "le_mans",
+    "FR",
+    "le-mans",
+    "https://www.garesetconnexions.sncf/fr/gares-services/mans"
+  ],
+  "Rennes": [
+    "fr:rennes-central",
+    "rennes",
+    "FR",
+    "rennes",
+    "https://www.garesetconnexions.sncf/fr/gares-services/rennes"
+  ],
+  "Saarbrucken Hbf": [
+    "de:saarbruecken-hbf",
+    "saarbrucken",
+    "DE",
+    "sarrebruck",
+    "https://www.bahnhof.de/saarbruecken-hbf"
+  ],
+  "Sarreguemines": [
+    "fr:sarreguemines-central",
+    "sarreguemines",
+    "FR",
+    "sarreguemines",
+    "https://www.garesetconnexions.sncf/fr/gares-services/sarreguemines"
+  ],
+  "Baden-Baden": [
+    "de:baden-baden-main",
+    "baden_baden",
+    "DE",
+    "baden-baden",
+    "https://www.bahnhof.de/baden-baden"
+  ],
+  "Karlsruhe Hbf": [
+    "de:karlsruhe-hbf",
+    "karlsruhe",
+    "DE",
+    "karlsruhe",
+    "https://www.bahnhof.de/karlsruhe-hbf"
   ]
 }
-REVIEWED_DIRECTIONS = {("Luxembourg","Mulhouse"), ("Thionville","Mulhouse"), ("Mulhouse","Belfort-Ville")}
+PAGE_NAMES = {
+  "Belfort-Ville": "Belfort",
+  "Angers Saint-Laud": "Angers",
+  "Lyon Part Dieu": "Lyon",
+  "Saarbrucken Hbf": "Sarrebruck",
+  "Karlsruhe Hbf": "Karlsruhe"
+}
+REVIEWED_DIRECTIONS = {
+    ("Luxembourg", "Mulhouse"),
+    ("Thionville", "Mulhouse"),
+    ("Mulhouse", "Belfort-Ville"),
+    ("Luxembourg", "Strasbourg"),
+    ("Thionville", "Strasbourg"),
+    ("Strasbourg", "Obernai"),
+    ("Saarbrucken Hbf", "Sarreguemines"),
+    ("Sarreguemines", "Strasbourg"),
+    ("Strasbourg", "Colmar"),
+    ("Strasbourg", "Mulhouse"),
+    ("Annecy", "Lyon Part Dieu"),
+    ("Lyon Part Dieu", "Strasbourg"),
+    ("Lyon Part Dieu", "Mulhouse"),
+    ("Angers Saint-Laud", "Strasbourg"),
+    ("Le Mans", "Strasbourg"),
+    ("Rennes", "Le Mans"),
+    ("Baden-Baden", "Strasbourg"),
+    ("Karlsruhe Hbf", "Strasbourg")
+}
 
 
 def require(condition):
@@ -83,8 +193,9 @@ def _validate_capture(capture, day, checked_at):
     origin, destination = capture["page_origin"], capture["page_destination"]
     require((origin,destination) in REVIEWED_DIRECTIONS)
     require(u.path == "/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3])
-    page_destination = "Belfort" if destination=="Belfort-Ville" else destination
-    expected = f"Quels sont les horaires des trains {origin} - {page_destination} le {heading} ?"
+    page_origin = PAGE_NAMES.get(origin, origin)
+    page_destination = PAGE_NAMES.get(destination, destination)
+    expected = f"Quels sont les horaires des trains {page_origin} - {page_destination} le {heading} ?"
     require(capture["date_heading"].casefold()==expected.casefold())
     if capture["access_method"]=="indexed_dated_table":
         require(parse_iso_date(capture["opened_table_date"]) != day
@@ -94,7 +205,8 @@ def _validate_capture(capture, day, checked_at):
                 and capture["opened_table_date"]==day.isoformat()
                 and "indexed_table_date" not in capture)
     service = capture["service"]
-    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER "))
+    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER ", "TRAIN NOMAD ",
+                                                       "DB SNCF Voyageurs en coopération "))
             and service.split()[-1].isdigit())
     # Only a contiguous stop excerpt of a single service; intermediate stops
     # preserve the order. Never infer an onward connection from adjacent rows.
