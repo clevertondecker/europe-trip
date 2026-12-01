@@ -1,7 +1,6 @@
 """REC11E: bounded recovery against the actual REC10 projection."""
 import json
 import unittest
-from copy import deepcopy
 from datetime import time
 
 from rec06_base_research_model import load_rec06
@@ -23,6 +22,10 @@ class Rec11eRecoveryTest(unittest.TestCase):
         old["by_pair"].update({key: live["by_pair"][key] for key in REC11D_KEYS})
         decisions = {(r["base_id"], r["destination_id"]): r for r in manifest["decisions"]}
         self.assertEqual(len(decisions), len(manifest["decisions"]))
+        self.assertEqual(len(decisions), 22)
+        self.assertTrue(all(r["status"] in ("reviewed_pending", "promoted_new_dated_minimum")
+                            and r["reason"] and r["source_url"] and r["access"]
+                            for r in decisions.values()))
         changes = {k:r for k,r in decisions.items() if r["status"] == "promoted_new_dated_minimum"}
         self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg")})
         self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
@@ -45,10 +48,14 @@ class Rec11eRecoveryTest(unittest.TestCase):
             sample = row["service_sample"]
             self.assertEqual((legs[0][2],legs[-1][4]),(sample["departure_local"],sample["arrival_local"]))
             self.assertEqual(len(legs)-1,sample["transfers"])
+            self.assertEqual(legs[0][1], row["origin_station"])
+            self.assertEqual(legs[-1][3], row["destination_station"])
+            self.assertTrue(all(leg[0] for leg in legs))
             def minute(clock):
                 t = time.fromisoformat(clock)
                 return t.hour*60+t.minute
             self.assertEqual(minute(legs[-1][4])-minute(legs[0][2]),row["duration_min"])
+            self.assertTrue(all(minute(leg[4]) > minute(leg[2]) for leg in legs))
             self.assertTrue(all(a[3] == b[1] for a,b in zip(legs,legs[1:])))
             self.assertEqual([minute(b[2])-minute(a[4]) for a,b in zip(legs,legs[1:])],
                              decision["transfer_wait_min"])
@@ -68,6 +75,10 @@ class Rec11eRecoveryTest(unittest.TestCase):
             self.assertEqual(totals(before), {"documented":252,"assessed":241})
             self.assertEqual(totals(after), manifest["expected_totals"])
             a,b = pair_sets(before,ids),pair_sets(after,ids)
+            blocked = {(base,d): band for base,city in before.items()
+                       for band in ("disputed", "inconclusive", "partial")
+                       for d in city["qualification"]["practical_bands"][band]}
+            self.assertEqual(blocked, {key:r["previous_outcome"] for key,r in decisions.items()})
             self.assertEqual(b["assessed"]-a["assessed"],set(changes))
             self.assertFalse(a["assessed"]-b["assessed"])
             self.assertEqual(a["documented"],b["documented"])
