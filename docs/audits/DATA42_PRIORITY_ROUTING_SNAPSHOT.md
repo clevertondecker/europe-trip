@@ -39,3 +39,25 @@ python3 -m tools.transitous_collect --query-time 2026-12-05T08:00:00+01:00 --out
 ```
 
 Enviar data42-pilot.zip para revisão. Se o servidor rejeitar 11 destinos, interromper e investigar; não tentar lotes menores automaticamente. O teste de 11 destinos é protótipo, não autorização de coleta automática. Para coleta multi-base o executor exige referência de coordenação real com o provedor, revisão de licença e opção explícita; nenhuma autorização é presumida. Não usar --all-bases até essa etapa ser satisfeita. Executar apenas após autorização, com --limit explícito e intervalo entre requisições. Não instalar infraestrutura permanente. Testes usam mocks, sem HTTP na CI. Atribuição https://transitous.org/sources/ e https://www.openstreetmap.org/copyright. Política consultada: https://transitous.org/api/.
+
+## Resultado real do piloto manual de 11 destinos
+
+O usuário enviou `data42-pilot.json`, produzido em seu Mac a partir do comando manual proposto na conversa. Corpo original preservado em [data42_pilot_baden_baden_11_raw.json](data42_pilot_baden_baden_11_raw.json); 930 bytes, SHA-256 `b07a19b8b6b32d415066c5d62a56b5abe1e4a59f9c2d4ba9bae077575c31d902`. A data/hora exata de captura e código HTTP não foram fornecidos; não preencher retrospectivamente. A ordem e o contexto são os do comando fornecido ao usuário, não ecoados pela API. Sem metadados completos, não importar como captura homogênea do coletor.
+
+Contexto declarado: Baden-Baden (48.7606;8.2398), 2026-12-05T08:00:00+01:00, `transitModes=TRANSIT`, `preTransitModes=WALK`, `postTransitModes=WALK`, sem os demais parâmetros explícitos do perfil DATA41B. Endpoint experimental one-to-many. 11/11 posições de destino retornadas, 24 alternativas de transporte, 11 objetos de street_duration vazios. Todas as durações finitas, inteiras em segundos e não negativas; transferências inteiras não negativas. Não inferir ausência de caminhada. Alternativas na ordem original, minutos agregados / transferências:
+
+| Destino | Coordenadas | Alternativas |
+| --- | --- | --- |
+| basel | 47.5596;7.5886 | 191 min / 1; 171 min / 2 |
+| belfort | 47.6377;6.8629 | 619 min / 2; 369 min / 3; 253 min / 4 |
+| colmar | 48.0794;7.3585 | 259 min / 2; 155 min / 3 |
+| freiburg | 47.999;7.8421 | 127 min / 1 |
+| haut_koenigsbourg | 48.249383;7.343524 | 304 min / 3; 184 min / 4 |
+| interlaken | 46.6863;7.8632 | 338 min / 1; 335 min / 2; 309 min / 3; 305 min / 4 |
+| obernai | 48.4627;7.4816 | 439 min / 2; 144 min / 3 |
+| paris | 48.8566;2.3522 | 294 min / 3 |
+| riquewihr | 48.16672;7.29707 | 284 min / 3; 187 min / 4 |
+| strasbourg | 48.5734;7.7521 | 902 min / 1; 107 min / 2; 105 min / 3 |
+| vianden | 49.935035;6.202722 | 444 min / 4; 332 min / 6 |
+
+O limite de 11 destinos foi empiricamente demonstrado para uma consulta com os parâmetros simplificados. Não prova capacidade geral do servidor, equivalência de perfil, operação futura, tempos porta a porta ou identidade de itinerário. Strasbourg, por exemplo, tem 105 min / 3 trocas, 107 min / 2 e 902 min / 1; não presumir que sejam serviços equivalentes. Próxima prova: um único lote no perfil explícito DATA41B com metadados e controles detalhados. A matriz oficial continua sem admissões novas e a coordenação para uso automatizado segue pendente.
