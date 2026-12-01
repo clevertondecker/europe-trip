@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-01",
+  "parent_data43b": "144d9a0a98aba8d397fd4ed8ea23695f1790b67e",
+  "scope": "DATA43B 19 distinct priority gaps",
+  "queue": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "admission": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "admission": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "status": "source_unavailable",
+      "admission": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "status": "different_date_secondary_option",
+      "admission": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "status": "source_unavailable",
+      "admission": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "status": "stale_secondary_table",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "status": "stale_secondary_table",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "status": "dated_secondary_direct_candidate",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "status": "pending_full_option_research",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "status": "pending_full_option_research",
+      "admission": false
+    }
+  ],
+  "checks": [
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "status": "dated_secondary_direct_candidate",
+      "source_url": "https://pickthetrain.com/trains/baden-baden-to-interlaken/",
+      "source_date": "2026-11-23",
+      "service_date": "2026-12-05",
+      "origin_station": "Baden-Baden",
+      "destination_station": "Interlaken West",
+      "service": "ICE 101",
+      "departure": "09:20",
+      "arrival": "13:22",
+      "duration_min": 242,
+      "transfers": 0,
+      "locator": "direct train table ICE 101; daily until 11 Dec",
+      "source_relation": "secondary_declares_operator_open_data",
+      "notes": "New dated alternative, not exact Transitous match. ICE 107 (213 min) explicitly excludes 2 and 5 Dec. Official station PDF was inaccessible on open; search snippet alone is not visually verified. Need operator confirmation and endpoint review.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "status": "different_date_secondary_option",
+      "source_url": "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
+      "service_date": "2026-12-01",
+      "origin_station": "Luxembourg",
+      "destination_station": "Obernai",
+      "departure": "11:15",
+      "arrival": "13:54",
+      "duration_min": 159,
+      "transfers": 1,
+      "locator": "dated departures 1 Dec, row 11:15",
+      "source_relation": "secondary_feed_independence_unknown",
+      "notes": "Complete published option for different date and times from DATA43B (2 Dec 07:13–09:53). No service identities in table. Not exact corroboration.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+      "service_date": "2026-12-02",
+      "origin_station": "Angers Saint-Laud",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "11:44",
+      "arrival": "16:38",
+      "duration_min": 294,
+      "transfers": 1,
+      "locator": "dated table row 11:44; 8868 and 9215",
+      "source_relation": "same_operator_family",
+      "notes": "Matches first two legs; does not reach Belfort Ville. Interstation Paris transfer not independently timed.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+      "service_date": "2026-12-02",
+      "origin_station": "Luxembourg",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "07:13",
+      "arrival": "10:19",
+      "duration_min": 186,
+      "transfers": 0,
+      "locator": "dated table row 07:13, TGV 9877",
+      "source_relation": "same_operator_family",
+      "notes": "Matches first leg only; not city station.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "status": "operator_partial_wrong_endpoint",
+      "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+      "service_date": "2026-12-02",
+      "origin_station": "Thionville",
+      "destination_station": "Belfort - Montbeliard Tgv",
+      "departure": "07:41",
+      "arrival": "10:19",
+      "duration_min": 158,
+      "transfers": 0,
+      "locator": "dated table row 07:41, TGV 9877",
+      "source_relation": "same_operator_family",
+      "notes": "Matches first leg only; not city station.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "status": "stale_secondary_table",
+      "source_url": "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Colmar",
+      "service_date": "2026-09-16",
+      "source_relation": "secondary_feed_independence_unknown",
+      "locator": "open returned September 14–20 rather than indexed December date",
+      "notes": "Reject as dated December corroboration; different origin naming and route. Direct SNCF URL inaccessible.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "status": "stale_secondary_table",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/lorrach-hbf-nach-interlaken-west",
+      "service_date": "2025-10-07",
+      "source_relation": "secondary_feed_independence_unknown",
+      "locator": "dated table 7 Oct 2025",
+      "notes": "Do not equate route summary minimum with December service. Current search snippet differs from opened table.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "status": "source_unavailable",
+      "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/obernai",
+      "notes": "Direct full pair URL inaccessible; not evidence of no service.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "status": "source_unavailable",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/obernai",
+      "notes": "Direct full pair URL inaccessible; not evidence of no service.",
+      "checked_at": "2026-12-01",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "researched": 9,
+    "remaining_unresearched": 10,
+    "admitted": 0
+  },
+  "limits": [
+    "No source snapshot bytes archived. Dates in live opened pages take precedence over search index snippets.",
+    "Different dates and endpoints are not interchangeable. No independent feed relationship assumed.",
+    "No new Transitous calls, no official coverage change."
+  ]
+}
