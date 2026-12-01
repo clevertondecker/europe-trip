@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 809,
-    "assessed": 778
+    "documented": 817,
+    "assessed": 786
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -910,6 +910,517 @@
       "gtfs_run": 46645210466,
       "gtfs_job": 142634519983,
       "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "lille",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 328,
+        "average_min": 379,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lille",
+        "origin_station": "Annecy",
+        "destination_station": "Lille Europe",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "05:59",
+          "arrival_local": "11:27",
+          "duration_min": 328,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 328 min e média 379 min. TER 17940 Annecy 05:59–Lyon Part Dieu 07:52; TGV INOUI 9854 / 12554 Lyon Part Dieu 08:27–Lille Europe 11:27. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 17940",
+          "Annecy",
+          "05:59",
+          "Lyon Part Dieu",
+          "07:52"
+        ],
+        [
+          "TGV INOUI 9854 / 12554",
+          "Lyon Part Dieu",
+          "08:27",
+          "Lille Europe",
+          "11:27"
+        ]
+      ],
+      "transfer_wait_min": [
+        35
+      ]
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "mulhouse",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 322,
+        "average_min": 399,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/mulhouse",
+        "origin_station": "Annecy",
+        "destination_station": "Mulhouse",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "05:59",
+          "arrival_local": "11:21",
+          "duration_min": 322,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 322 min e média 399 min. TER 17940 Annecy 05:59–Lyon Part Dieu 07:52; TGV INOUI 9898 Lyon Part Dieu 08:32–Mulhouse 11:21. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 17940",
+          "Annecy",
+          "05:59",
+          "Lyon Part Dieu",
+          "07:52"
+        ],
+        [
+          "TGV INOUI 9898",
+          "Lyon Part Dieu",
+          "08:32",
+          "Mulhouse",
+          "11:21"
+        ]
+      ],
+      "transfer_wait_min": [
+        40
+      ]
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "le_mans",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 336,
+        "average_min": 374,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/le-mans",
+        "origin_station": "Annecy",
+        "destination_station": "Le Mans",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "13:53",
+          "arrival_local": "19:29",
+          "duration_min": 336,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 336 min e média 374 min. TER 17954 Annecy 13:53–Lyon Part Dieu 15:52; TGV INOUI 5386 Lyon Part Dieu 16:30–Le Mans 19:29. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 17954",
+          "Annecy",
+          "13:53",
+          "Lyon Part Dieu",
+          "15:52"
+        ],
+        [
+          "TGV INOUI 5386",
+          "Lyon Part Dieu",
+          "16:30",
+          "Le Mans",
+          "19:29"
+        ]
+      ],
+      "transfer_wait_min": [
+        38
+      ]
+    },
+    {
+      "row": {
+        "base_id": "le_mans",
+        "destination_id": "saint_malo",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 112,
+        "average_min": 143,
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/saint-malo",
+        "origin_station": "Le Mans",
+        "destination_station": "Saint-Malo",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "08:37",
+          "arrival_local": "10:29",
+          "duration_min": 112,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 112 min e média 143 min. TGV INOUI 8603 Le Mans 08:37–Rennes 09:25; TER 54327 Rennes 09:35–Saint-Malo 10:29. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI 8603",
+          "Le Mans",
+          "08:37",
+          "Rennes",
+          "09:25"
+        ],
+        [
+          "TER 54327",
+          "Rennes",
+          "09:35",
+          "Saint-Malo",
+          "10:29"
+        ]
+      ],
+      "transfer_wait_min": [
+        10
+      ]
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "saint_malo",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 153,
+        "average_min": 188,
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/saint-malo",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Saint-Malo",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "18:28",
+          "arrival_local": "21:01",
+          "duration_min": 153,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 2026-12-02, consultada em 2026-12-01: mínimo 153 min e média 188 min. TER 57724 Angers Saint-Laud 18:28–Laval 19:21; TGV INOUI 8093 Laval 19:30–Saint-Malo 21:01. Conexões publicadas, não garantia operacional, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 57724",
+          "Angers Saint-Laud",
+          "18:28",
+          "Laval",
+          "19:21"
+        ],
+        [
+          "TGV INOUI 8093",
+          "Laval",
+          "19:30",
+          "Saint-Malo",
+          "21:01"
+        ]
+      ],
+      "transfer_wait_min": [
+        9
+      ]
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "lyon",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 119,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Annecy",
+        "destination_station": "Lyon Part Dieu",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "06:53",
+          "arrival_local": "08:52",
+          "duration_min": 119,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Annecy",
+              "destination_station": "Lyon Part Dieu",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 119,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:53",
+              "arrival_local": "08:52",
+              "transfers": 0,
+              "service_id": "17942",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Annecy",
+              "destination_station": "Lyon Part Dieu",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 119,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "06:53",
+              "arrival_local": "08:52",
+              "transfers": 0,
+              "service_id": "17942",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lyon",
+              "provider": "SNCF Connect",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        },
+        "notes": "SNCF GTFS, execução 46645210466, job 142634519983, e tabela SNCF Connect de 2026-12-02: serviço direto 17942, 06:53–08:52, 119 min. Mesma programação do operador; não é mínimo geral nem confirmação independente, de operação, retorno ou 2027."
+      },
+      "legs": [
+        [
+          "17942",
+          "Annecy",
+          "06:53",
+          "Lyon Part Dieu",
+          "08:52"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "lille",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 216,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Lille Europe",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "16:02",
+          "arrival_local": "19:38",
+          "duration_min": 216,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Lille Europe",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 216,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "16:02",
+              "arrival_local": "19:38",
+              "transfers": 0,
+              "service_id": "5288",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Angers Saint-Laud",
+              "destination_station": "Lille Europe",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 216,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "16:02",
+              "arrival_local": "19:38",
+              "transfers": 0,
+              "service_id": "5288",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://www.sncf-connect.com/train/horaires/angers/lille",
+              "provider": "SNCF Connect",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        },
+        "notes": "SNCF GTFS, execução 46645210466, job 142634519983, e tabela SNCF Connect de 2026-12-02: serviço direto 5288, 16:02–19:38, 216 min. Mesma programação do operador; não é mínimo geral nem confirmação independente, de operação, retorno ou 2027."
+      },
+      "legs": [
+        [
+          "5288",
+          "Angers Saint-Laud",
+          "16:02",
+          "Lille Europe",
+          "19:38"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "lille",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 231,
+        "average_min": null,
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "origin_station": "Rennes",
+        "destination_station": "Lille Europe",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "12:00",
+          "arrival_local": "15:51",
+          "duration_min": 231,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "mode": "rail",
+              "origin_station": "Rennes",
+              "destination_station": "Lille Europe",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 231,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "12:00",
+              "arrival_local": "15:51",
+              "transfers": 0,
+              "service_id": "5280",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+              "provider": "SNCF GTFS",
+              "feed_relation": "operator"
+            },
+            {
+              "mode": "rail",
+              "origin_station": "Rennes",
+              "destination_station": "Lille Europe",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 231,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-02",
+              "departure_local": "12:00",
+              "arrival_local": "15:51",
+              "transfers": 0,
+              "service_id": "5280",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "checked_at": "2026-12-01",
+              "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lille",
+              "provider": "SNCF Connect",
+              "feed_relation": "same_operator_feed"
+            }
+          ],
+          "checked_at": "2026-12-01"
+        },
+        "notes": "SNCF GTFS, execução 46645210466, job 142634519983, e tabela SNCF Connect de 2026-12-02: serviço direto 5280, 12:00–15:51, 231 min. Mesma programação do operador; não é mínimo geral nem confirmação independente, de operação, retorno ou 2027."
+      },
+      "legs": [
+        [
+          "5280",
+          "Rennes",
+          "12:00",
+          "Lille Europe",
+          "15:51"
+        ]
+      ],
+      "transfer_wait_min": [],
+      "gtfs_run": 46645210466,
+      "gtfs_job": 142634519983,
+      "gtfs_sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72"
     }
   ],
   "pending": [
@@ -920,30 +1431,6 @@
       "service_date": "2026-11-29",
       "duration_min": 37,
       "reason": "Tabela anterior à consulta; precisa de reconsulta atual."
-    },
-    {
-      "base_id": "annecy",
-      "destination_id": "lyon",
-      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lyon",
-      "service_date": "2026-12-02",
-      "duration_min": 112,
-      "reason": "Mínimo inclui TER rodoviário (Gare Routiere); não classificar como mínimo ferroviário."
-    },
-    {
-      "base_id": "rennes",
-      "destination_id": "lille",
-      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lille",
-      "service_date": "2026-12-02",
-      "duration_min": 215,
-      "reason": "Mínimo publicado com conexão de 6 minutos em CDG; aguarda revisão de margem e identidade."
-    },
-    {
-      "base_id": "angers",
-      "destination_id": "lille",
-      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/angers/lille",
-      "service_date": "2026-12-02",
-      "duration_min": 214,
-      "reason": "Mínimo exige troca Montparnasse–Paris Nord; direto 216 min. Não confundir amostra com mínimo."
     },
     {
       "base_id": "annecy",
@@ -983,6 +1470,30 @@
       "destination_id": "besancon",
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
       "reason": "Captura histórica; reconsultar estações e pernas."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "lyon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/lyon",
+      "service_date": "2026-12-02",
+      "duration_min": 112,
+      "reason": "Mínimo inclui TER rodoviário (Gare Routiere); não classificar como mínimo ferroviário."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "lille",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lille",
+      "service_date": "2026-12-02",
+      "duration_min": 215,
+      "reason": "Mínimo publicado com conexão de 6 minutos em CDG; aguarda revisão de margem e identidade."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "lille",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/angers/lille",
+      "service_date": "2026-12-02",
+      "duration_min": 214,
+      "reason": "Mínimo exige troca Montparnasse–Paris Nord; direto 216 min. Não confundir amostra com mínimo."
     }
   ],
   "advisory_scan": {
@@ -1055,7 +1566,7 @@
       }
     ],
     "distinct_candidate_pairs": 92,
-    "remaining_candidate_pairs": 88,
+    "remaining_candidate_pairs": 80,
     "notes": "Candidates are scheduled rail journey samples, not published day minima, not confirmed operations or 2027. No automatic promotion. Per-pair raw journey traces retained in workflow artifacts and logs.",
     "pending_pairs": [
       {
@@ -1330,42 +1841,6 @@
       {
         "pair": [
           "angers",
-          "lille"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 296,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 340,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 201,
-            "legs": 1
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 216,
-            "legs": 1
-          }
-        ]
-      },
-      {
-        "pair": [
-          "angers",
           "luxembourg"
         ],
         "observations": [
@@ -1569,28 +2044,6 @@
             "feed": "swiss",
             "date": "2026-12-05",
             "duration_min": 372,
-            "legs": 2
-          }
-        ]
-      },
-      {
-        "pair": [
-          "angers",
-          "saint_malo"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 183,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 181,
             "legs": 2
           }
         ]
@@ -1881,78 +2334,6 @@
       {
         "pair": [
           "annecy",
-          "le_mans"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 336,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 336,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 605,
-            "legs": 3
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 605,
-            "legs": 3
-          }
-        ]
-      },
-      {
-        "pair": [
-          "annecy",
-          "lille"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 365,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 372,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 576,
-            "legs": 3
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 569,
-            "legs": 3
-          }
-        ]
-      },
-      {
-        "pair": [
-          "annecy",
           "lucerne"
         ],
         "observations": [
@@ -1977,42 +2358,6 @@
             "date": "2026-12-05",
             "duration_min": 680,
             "legs": 3
-          }
-        ]
-      },
-      {
-        "pair": [
-          "annecy",
-          "lyon"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 119,
-            "legs": 1
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 119,
-            "legs": 1
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 119,
-            "legs": 1
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 119,
-            "legs": 1
           }
         ]
       },
@@ -2048,42 +2393,6 @@
             "feed": "sncf",
             "date": "2026-12-02",
             "duration_min": 633,
-            "legs": 3
-          }
-        ]
-      },
-      {
-        "pair": [
-          "annecy",
-          "mulhouse"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 379,
-            "legs": 3
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 357,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 442,
-            "legs": 3
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 452,
             "legs": 3
           }
         ]
@@ -2854,28 +3163,6 @@
       {
         "pair": [
           "le_mans",
-          "saint_malo"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 130,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 130,
-            "legs": 2
-          }
-        ]
-      },
-      {
-        "pair": [
-          "le_mans",
           "saverne"
         ],
         "observations": [
@@ -3196,42 +3483,6 @@
             "date": "2026-12-05",
             "duration_min": 374,
             "legs": 2
-          }
-        ]
-      },
-      {
-        "pair": [
-          "rennes",
-          "lille"
-        ],
-        "observations": [
-          {
-            "job_id": 142634519111,
-            "feed": "swiss",
-            "date": "2026-12-02",
-            "duration_min": 355,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519609,
-            "feed": "swiss",
-            "date": "2026-12-05",
-            "duration_min": 362,
-            "legs": 2
-          },
-          {
-            "job_id": 142634519737,
-            "feed": "sncf",
-            "date": "2026-12-05",
-            "duration_min": 232,
-            "legs": 1
-          },
-          {
-            "job_id": 142634519983,
-            "feed": "sncf",
-            "date": "2026-12-02",
-            "duration_min": 231,
-            "legs": 1
           }
         ]
       },
