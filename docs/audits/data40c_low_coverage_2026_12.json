@@ -984,5 +984,2541 @@
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
       "reason": "Captura histórica; reconsultar estações e pernas."
     }
-  ]
+  ],
+  "advisory_scan": {
+    "run_id": 46645210466,
+    "commit": "bec4551210aa65c9a6423283dbdf05de5d4a2dda",
+    "scans": [
+      {
+        "job_id": 142634519111,
+        "feed": "swiss",
+        "service_date": "2026-12-02",
+        "scope_size": 182,
+        "candidate_pairs": 72,
+        "promotion_count": 0,
+        "sha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+        "status": "candidate_scan",
+        "baseline": {
+          "angers": 9,
+          "annecy": 8,
+          "le_mans": 9,
+          "rennes": 12
+        }
+      },
+      {
+        "job_id": 142634519609,
+        "feed": "swiss",
+        "service_date": "2026-12-05",
+        "scope_size": 182,
+        "candidate_pairs": 66,
+        "promotion_count": 0,
+        "sha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+        "status": "candidate_scan",
+        "baseline": {
+          "angers": 9,
+          "annecy": 8,
+          "le_mans": 9,
+          "rennes": 12
+        }
+      },
+      {
+        "job_id": 142634519737,
+        "feed": "sncf",
+        "service_date": "2026-12-05",
+        "scope_size": 182,
+        "candidate_pairs": 60,
+        "promotion_count": 0,
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "status": "candidate_scan",
+        "baseline": {
+          "angers": 9,
+          "annecy": 8,
+          "le_mans": 9,
+          "rennes": 12
+        }
+      },
+      {
+        "job_id": 142634519983,
+        "feed": "sncf",
+        "service_date": "2026-12-02",
+        "scope_size": 182,
+        "candidate_pairs": 63,
+        "promotion_count": 0,
+        "sha256": "021dd11357aaa049e460dc4a8e48433c1293131b8eeaf3e145e0c821b8931b72",
+        "status": "candidate_scan",
+        "baseline": {
+          "angers": 9,
+          "annecy": 8,
+          "le_mans": 9,
+          "rennes": 12
+        }
+      }
+    ],
+    "distinct_candidate_pairs": 92,
+    "remaining_candidate_pairs": 88,
+    "notes": "Candidates are scheduled rail journey samples, not published day minima, not confirmed operations or 2027. No automatic promotion. Per-pair raw journey traces retained in workflow artifacts and logs.",
+    "pending_pairs": [
+      {
+        "pair": [
+          "angers",
+          "annecy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 454,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 442,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "arras"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 248,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 307,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 291,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 248,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "beaune"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 346,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 346,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 451,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 451,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "belfort"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 433,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 429,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "besancon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 455,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 455,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 518,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "dijon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 367,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 367,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 374,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 374,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "dinan"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 263,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 214,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "epernay"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 335,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 425,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "freiburg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 698,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 698,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "haguenau"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 329,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 329,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "lille"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 296,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 340,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 201,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 216,
+            "legs": 1
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "luxembourg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 485,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 425,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "metz"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 322,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 381,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 381,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 322,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "mulhouse"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 337,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 349,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 349,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 337,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "nancy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 382,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 416,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 360,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 416,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "offenburg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 651,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 651,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "reims"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 244,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 274,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 566,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 416,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "saint_louis"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 372,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 372,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "saint_malo"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 183,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 181,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "saverne"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 350,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 325,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 793,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "selestat"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 321,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 321,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 378,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 378,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "angers",
+          "thionville"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 566,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 459,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 400,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "angers"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 397,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 397,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 601,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 601,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "arras"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 387,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 384,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "beaune"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 239,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 240,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 240,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 239,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "belfort"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 391,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 391,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 391,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 391,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "brussels"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 629,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 614,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "epernay"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 774,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "haguenau"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 605,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 478,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "le_mans"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 336,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 336,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 605,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 605,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "lille"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 365,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 372,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 576,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 569,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "lucerne"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 377,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "luxembourg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 680,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "lyon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 119,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 119,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 119,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 119,
+            "legs": 1
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "metz"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 520,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 520,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 633,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 633,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "mulhouse"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 379,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 357,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 442,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 452,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "nancy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 517,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 517,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 517,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 517,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "obernai"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 621,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 486,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "reims"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 653,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 653,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "rennes"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 398,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 398,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 667,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 667,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "saint_louis"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 511,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 409,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "saumur"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 576,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 576,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "saverne"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 588,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 471,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "selestat"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 528,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 418,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "annecy",
+          "thionville"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 655,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "angers"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 37,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 37,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 37,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 37,
+            "legs": 1
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "annecy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 341,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 333,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 782,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 790,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "arras"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 206,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 265,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 265,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 206,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "beaune"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 321,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 321,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 403,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 427,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "belfort"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 391,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 387,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "besancon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 433,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 453,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 476,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "dijon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 340,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 340,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 369,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 369,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "dinan"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 270,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "epernay"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 293,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 383,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "freiburg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 445,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 445,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "haguenau"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 287,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 287,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "luxembourg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 412,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 383,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "metz"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 280,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 339,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 339,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 280,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "mulhouse"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 295,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 307,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 307,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 295,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "nancy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 340,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 287,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 287,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 283,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "obernai"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 317,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 301,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "offenburg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 398,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 398,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "reims"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 202,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 211,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 524,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 374,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "saint_louis"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 330,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 330,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "saint_malo"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 130,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 130,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "saverne"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 308,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 283,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 751,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "selestat"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 279,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 279,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 336,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 336,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "le_mans",
+          "thionville"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 524,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 387,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 358,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "annecy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 396,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 387,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 836,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 845,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "arras"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 385,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 375,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 346,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 368,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "beaune"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 381,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 381,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 537,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 529,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "belfort"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 759,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 593,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "besancon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 493,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 509,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 715,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "dijon"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 400,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 400,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 429,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 429,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "epernay"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 736,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "haguenau"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 406,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 374,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "lille"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 355,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 362,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 232,
+            "legs": 1
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 231,
+            "legs": 1
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "luxembourg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 466,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "metz"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 459,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 442,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 419,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 419,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "mulhouse"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 414,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 417,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 417,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 397,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "nancy"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 395,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 341,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 341,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 344,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "obernai"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 387,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 355,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "offenburg"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 459,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 459,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "reims"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 265,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 265,
+            "legs": 2
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "saint_louis"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 449,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 440,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "saverne"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 394,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 393,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "selestat"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519111,
+            "feed": "swiss",
+            "date": "2026-12-02",
+            "duration_min": 398,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519609,
+            "feed": "swiss",
+            "date": "2026-12-05",
+            "duration_min": 388,
+            "legs": 2
+          },
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 515,
+            "legs": 3
+          },
+          {
+            "job_id": 142634519983,
+            "feed": "sncf",
+            "date": "2026-12-02",
+            "duration_min": 515,
+            "legs": 3
+          }
+        ]
+      },
+      {
+        "pair": [
+          "rennes",
+          "thionville"
+        ],
+        "observations": [
+          {
+            "job_id": 142634519737,
+            "feed": "sncf",
+            "date": "2026-12-05",
+            "duration_min": 441,
+            "legs": 2
+          }
+        ]
+      }
+    ]
+  }
 }
