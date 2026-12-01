@@ -125,7 +125,7 @@ def replay_pages(manifest, out):
     for entry in manifest["additions"]:
         row = entry["row"]
         option = entry.get("published_interstation_option")
-        if not option and row["kind"] != "official_dated_rail":
+        if not option and row["kind"] not in ("official_dated_rail", "official_dated_rail_service"):
             continue
         pair = row["base_id"], row["destination_id"]
         record = {"pair":pair, "source_url":row["source_url"]}
@@ -147,7 +147,7 @@ def replay_pages(manifest, out):
             record["artifact_file"] = path.name
             day = dt.date.fromisoformat(option["table_date"] if option else row["service_date"])
             record.update(check_page(raw, day, option["legs"] if option else entry["legs"],
-                                     row["duration_min"], None if option else row["duration_min"],
+                                     row["duration_min"], row["duration_min"] if row["kind"] == "official_dated_rail" and not option else None,
                                      None if option else row["average_min"]))
             if entry.get("connection_alternative"):
                 alt = row["connection_review"]["alternative"]
