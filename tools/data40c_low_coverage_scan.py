@@ -49,6 +49,28 @@ def scan(feed, day):
         "amsterdam": ["Amsterdam Centraal"], "rotterdam": ["Rotterdam Centraal"],
         "stuttgart": ["Stuttgart Hbf"], "cologne": ["Köln Hbf"],
     })
+    if feed == "flix":
+        # Advisory stop names from FlixBus city pages; no automatic admission.
+        for ident, names in {
+            "annecy": ["Annecy (Central Bus Station)", "Annecy (Bus station near the SNCF Station)"],
+            "le_mans": ["Le Mans (Université)", "Le Mans (University)"],
+            "angers": ["Angers (bus station near the SNCF Station)", "Angers (Central Bus Station)"],
+            "rennes": ["Rennes (Central bus station near the SNCF Station)", "Rennes (Central Bus Station)"],
+            "brussels": ["Brussels (Midi / Zuid)", "Brussels (South Station)", "Brussels-North train station"],
+            "luxembourg": ["Luxembourg, P+R Bouillon", "Luxembourg (P+R Bouillon)", "Luxembourg"],
+            "freiburg": ["Freiburg (im Breisgau) central station", "Freiburg (Breisgau) Hauptbahnhof"],
+            "liege": ["Liège", "Liège (Guillemins)"], "bruges_be": ["Bruges", "Brugge"],
+            "ghent": ["Ghent", "Gent"], "amsterdam": ["Amsterdam (Sloterdijk)"],
+            "rotterdam": ["Rotterdam (Central Station)", "Rotterdam"], "karlsruhe": ["Karlsruhe (central station)", "Karlsruhe central train station"],
+            "stuttgart": ["Stuttgart (Airport Bus Terminal)"], "cologne": ["Cologne (Airport CGN)"],
+            "lausanne": ["Lausanne", "Lausanne (Blécherette)"], "lucerne": ["Lucerne", "Luzern"],
+            "basel": ["Basel (SBB)", "Basel SBB station"], "metz": ["Metz"],
+            "dijon": ["Dijon"], "besancon": ["Besançon (Avenue du Maréchal Foch)", "Besançon"],
+            "lille": ["Lille"], "belfort": ["Belfort (bus station)"],
+            "nancy": ["Nancy"], "mulhouse": ["Mulhouse"], "offenburg": ["Offenburg"],
+            "trier": ["Trier"], "saarbrucken": ["Saarbrücken"],
+        }.items():
+            aliases.setdefault(ident, []).extend(names)
     source = dated_feed_source(feed, day)
     report = {"schema_version": 1, "feed": feed, "service_date": day.isoformat(),
               "scope": sorted(pairs), "scope_size": len(pairs), "promotion_count": 0,
@@ -65,10 +87,14 @@ def scan(feed, day):
         reviewed = reviewed_endpoint_matches(feed, stops)
         report.update(calendar=calendar, station_inventory=station_inventory(z, aliases, pairs, reviewed))
         if calendar["date_covered"] and calendar["active_services"]:
-            candidates, stats = collect(z, day, pairs, 2, rail_only=True,
+            candidates, stats = collect(z, day, pairs, 0 if feed == "flix" else 2, rail_only=feed != "flix",
                 endpoint_aliases=aliases, public_only=True, include_metadata=True,
                 endpoint_filter=batch_endpoint_allowed, station_matches=reviewed,
                 transfer_links=reviewed_transfer_links(z, feed, stops))
+            if feed == "flix":
+                candidates = [c for c in candidates if len(c["legs"]) == 1 and
+                              (c["legs"][0]["route_type"] == "3" or
+                               200 <= int(c["legs"][0]["route_type"]) <= 209)]
             report.update(status="candidate_scan", candidates=candidates, stats=stats)
         else:
             report.update(status="inconclusive_calendar", candidates=[])
@@ -80,7 +106,7 @@ def scan(feed, day):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--feed", choices=["sncf", "swiss"], required=True)
+    p.add_argument("--feed", choices=["sncf", "swiss", "flix"], required=True)
     p.add_argument("--day", type=dt.date.fromisoformat, required=True)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
