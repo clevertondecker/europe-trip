@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 804,
-    "assessed": 773
+    "documented": 805,
+    "assessed": 774
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -555,6 +555,56 @@
         12,
         16
       ]
+    },
+    {
+      "row": {
+        "base_id": "annecy",
+        "destination_id": "besancon",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 250,
+        "average_min": 305,
+        "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
+        "origin_station": "Annecy",
+        "destination_station": "Besancon Viotte",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "05:59",
+          "arrival_local": "10:09",
+          "duration_min": 250,
+          "transfers": 1
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "SNCF Connect, tabela de 02/12/2026 consultada em 01/12: mínimo 250 min, média 305 min. TER 17940 Annecy 05:59–Amberieu-En-Bugey 07:26; TER 95802 Amberieu-En-Bugey 07:59–Besancon Viotte 10:09. Espera 33 min. Ida indicativa, retorno, operação, preço e 2027 não confirmados."
+      },
+      "legs": [
+        [
+          "TER 17940",
+          "Annecy",
+          "05:59",
+          "Amberieu-En-Bugey",
+          "07:26"
+        ],
+        [
+          "TER 95802",
+          "Amberieu-En-Bugey",
+          "07:59",
+          "Besancon Viotte",
+          "10:09"
+        ]
+      ],
+      "transfer_wait_min": [
+        33
+      ]
     }
   ],
   "pending": [
@@ -590,12 +640,6 @@
       "service_date": "2026-12-02",
       "duration_min": 215,
       "reason": "Mínimo publicado com conexão de 6 minutos em CDG; aguarda revisão de margem e identidade."
-    },
-    {
-      "base_id": "annecy",
-      "destination_id": "besancon",
-      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
-      "reason": "Captura histórica; reconsultar estações e pernas."
     },
     {
       "base_id": "angers",
@@ -637,6 +681,12 @@
       "source_url": "https://www.sncf-connect.com/train/horaires/angers/rennes",
       "service_date": "2026-11-28",
       "reason": "Tabela histórica; não promover."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "besancon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
+      "reason": "Captura histórica; reconsultar estações e pernas."
     }
   ]
 }
