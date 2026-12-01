@@ -1,0 +1,131 @@
+{
+  "baseline_commit": "8c42ad06f0780e45ea0a52a0fff87fb786a9ca18",
+  "data40a_run": 46546743791,
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "total": 2006,
+    "documented": 779,
+    "assessed": 748
+  },
+  "expected": {
+    "total": 2006,
+    "documented": 781,
+    "assessed": 750
+  },
+  "additions": [
+    {
+      "base_id": "colmar",
+      "destination_id": "selestat",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/selestat",
+      "service_date": "2026-12-01",
+      "duration_min": 11,
+      "average_min": 12,
+      "legs": [
+        [
+          "TER 32300",
+          "Colmar",
+          "05:18",
+          "Sélestat",
+          "05:29"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "stuttgart",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/colmar/stuttgart",
+      "service_date": "2026-12-01",
+      "duration_min": 142,
+      "average_min": 194,
+      "legs": [
+        [
+          "TGV INOUI 12188 / 9898",
+          "Colmar",
+          "11:52",
+          "Strasbourg",
+          "12:24"
+        ],
+        [
+          "DB SNCF 9573",
+          "Strasbourg",
+          "12:44",
+          "Stuttgart Hbf",
+          "14:14"
+        ]
+      ],
+      "transfer_wait_min": [
+        20
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "pairs": [
+        [
+          "selestat",
+          "lucerne"
+        ],
+        [
+          "belfort",
+          "lucerne"
+        ],
+        [
+          "nancy",
+          "lucerne"
+        ],
+        [
+          "saint_louis",
+          "lucerne"
+        ]
+      ],
+      "reason": "Endereços SNCF Connect de horários para Lucerna não acessíveis; nenhuma tabela integral verificada."
+    },
+    {
+      "pairs": [
+        [
+          "colmar",
+          "dijon"
+        ],
+        [
+          "colmar",
+          "annecy"
+        ],
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "selestat",
+          "besancon"
+        ],
+        [
+          "selestat",
+          "saint_louis"
+        ],
+        [
+          "selestat",
+          "saverne"
+        ],
+        [
+          "saverne",
+          "selestat"
+        ],
+        [
+          "saverne",
+          "nancy"
+        ]
+      ],
+      "reason": "Tabelas acessíveis com datas de serviço anteriores à consulta; resultados indexados recentes não correspondem necessariamente à versão aberta. Manter como candidatos a nova consulta; não alegar captura contemporânea."
+    },
+    {
+      "pairs": [
+        [
+          "belfort",
+          "annecy"
+        ]
+      ],
+      "reason": "Tabela recuperada parte de Belfort-Montbéliard TGV, não Belfort-Ville."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# DATA40B — primeira expansão regional do catálogo
+
+Baseline DATA40A (REC11E): 748/2006 utilizáveis, 779/2006 documentados. A primeira rodada é incremental, sem alterar contratos, critérios, UI ou orçamento. Dois pares antes unknown no catálogo: Colmar–Sélestat 11 min (TER 32300, 05:18–05:29) e Colmar–Stuttgart Hbf 142 min (11:52–14:14, TGV/DB SNCF via Strasbourg, espera 20 min). Tabelas oficiais SNCF Connect de 01/12/2026 consultadas em 30/11. Manifesto contém URLs, serviços e horários. Minima datados, não confirmação de operação em 2027. Ganho esperado de 2 pares (750/2006), Colmar 31→33/59; cesta prioritária inalterada. CI ainda precisa comprovar a projeção.
+
+Consultas suíças não devolveram itinerários integrais suficientes; páginas antigas da SNCF e estações periféricas não promovidas. A expansão seguinte deve priorizar Interlaken, Lucerna, Wengen, Lauterbrunnen e Oeschinensee nas bases Colmar, Freiburg, Belfort, Offenburg, Saint-Louis, Sélestat, Kehl, Saverne e Baden-Baden. Usar horários integrais da SBB ou feed oficial, verificar estações, calendário, acesso e conexões; para Oeschinensee distinguir Kandersteg, teleférico e acesso final. Não somar mínimos de trechos independentes. Não confundir baixa cobertura com baixa compatibilidade logística.
+
+O teste REC11E é restrito à cesta que ele mede; o teste DATA40B reconstrói a baseline anterior e compara os novos pares no catálogo inteiro. Sem novo motor.

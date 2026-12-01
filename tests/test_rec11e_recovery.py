@@ -28,8 +28,9 @@ class Rec11eRecoveryTest(unittest.TestCase):
                             for r in decisions.values()))
         changes = {k:r for k,r in decisions.items() if r["status"].startswith("promoted_")}
         self.assertEqual(set(changes), {("annecy","basel"),("annecy","strasbourg"),("freiburg","obernai")})
-        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes},
-                         {k:v for k,v in old["by_pair"].items() if k not in changes})
+        # REC11E measures the 11-destination basket, not later catalog expansions.
+        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in changes and k[1] in ids},
+                         {k:v for k,v in old["by_pair"].items() if k not in changes and k[1] in ids})
         self.assertEqual(live["housing"], old["housing"])
         self.assertEqual(live["urban"], old["urban"])
         for key, decision in changes.items():

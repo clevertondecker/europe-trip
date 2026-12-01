@@ -4087,6 +4087,64 @@
         "duration_min": 131,
         "transfers": 2
       }
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "selestat",
+      "mode": "rail",
+      "duration_min": 11,
+      "average_min": 12,
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/selestat",
+      "origin_station": "Colmar",
+      "destination_station": "Sélestat",
+      "service_date": "2026-12-01",
+      "kind": "official_dated_rail",
+      "notes": "SNCF Connect, tabela de terça-feira 01/12/2026, consultada em 30/11/2026: mínimo publicado 11 min, média publicada 12 min. Amostra TER 32300 Colmar 05:18–Sélestat 05:29. Referência indicativa de ida em dia útil; não extrapolar para fim de semana. Retorno e validade em 2027 não confirmados.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_day_minimum",
+      "service_sample": {
+        "date": "2026-12-01",
+        "departure_local": "05:18",
+        "arrival_local": "05:29",
+        "duration_min": 11,
+        "transfers": 0
+      },
+      "weekday_sample": "tuesday",
+      "capture_origin": "live",
+      "capture_review": "current_table"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "stuttgart",
+      "mode": "rail",
+      "duration_min": 142,
+      "average_min": 194,
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/colmar/stuttgart",
+      "origin_station": "Colmar",
+      "destination_station": "Stuttgart Hbf",
+      "service_date": "2026-12-01",
+      "kind": "official_dated_rail",
+      "notes": "SNCF Connect, tabela de terça-feira 01/12/2026, consultada em 30/11/2026: mínimo publicado 142 min, média publicada 194 min. Amostra TGV INOUI 12188 / 9898 Colmar 11:52–Strasbourg 12:24; DB SNCF 9573 Strasbourg 12:44–Stuttgart Hbf 14:14. Conexão publicada de 20 min em Strasbourg, sem garantia operacional. Referência indicativa de ida em dia útil; não extrapolar para fim de semana. Retorno e validade em 2027 não confirmados.",
+      "checked_at": "2026-11-30",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_day_minimum",
+      "service_sample": {
+        "date": "2026-12-01",
+        "departure_local": "11:52",
+        "arrival_local": "14:14",
+        "duration_min": 142,
+        "transfers": 1
+      },
+      "weekday_sample": "tuesday",
+      "capture_origin": "live",
+      "capture_review": "current_table"
     }
   ],
   "housing": [
