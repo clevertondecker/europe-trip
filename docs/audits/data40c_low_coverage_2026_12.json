@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 796,
-    "assessed": 765
+    "documented": 801,
+    "assessed": 770
   },
   "checked_at": "2026-12-01",
   "target_bases": {
@@ -192,6 +192,211 @@
         ]
       ],
       "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "rennes",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 92,
+        "average_min": 115,
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/rennes",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Rennes",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "06:28",
+          "arrival_local": "08:00",
+          "duration_min": 92,
+          "transfers": 0
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 02/12/2026 consultada em 01/12: mínimo 92 min, média 115 min; TER 57700, Angers Saint-Laud 06:28–Rennes 08:00, direto. Referência indicativa; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 57700",
+          "Angers Saint-Laud",
+          "06:28",
+          "Rennes",
+          "08:00"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "angers",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 87,
+        "average_min": 121,
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/angers",
+        "origin_station": "Rennes",
+        "destination_station": "Angers Saint-Laud",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "09:05",
+          "arrival_local": "10:32",
+          "duration_min": 87,
+          "transfers": 0
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 02/12/2026 consultada em 01/12: mínimo 87 min, média 121 min; TER 57757, Rennes 09:05–Angers Saint-Laud 10:32, direto. Referência indicativa; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TER 57757",
+          "Rennes",
+          "09:05",
+          "Angers Saint-Laud",
+          "10:32"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "angers",
+        "destination_id": "lyon",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 226,
+        "average_min": 287,
+        "source_url": "https://www.sncf-connect.com/train/horaires/angers/lyon",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Lyon Part Dieu",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "17:44",
+          "arrival_local": "21:30",
+          "duration_min": 226,
+          "transfers": 0
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 02/12/2026 consultada em 01/12: mínimo 226 min, média 287 min; TGV INOUI 5320, Angers Saint-Laud 17:44–Lyon Part Dieu 21:30, direto. Referência indicativa; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI 5320",
+          "Angers Saint-Laud",
+          "17:44",
+          "Lyon Part Dieu",
+          "21:30"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "le_mans",
+        "destination_id": "lyon",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 179,
+        "average_min": 246,
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/lyon",
+        "origin_station": "Le Mans",
+        "destination_station": "Lyon Part Dieu",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "13:31",
+          "arrival_local": "16:30",
+          "duration_min": 179,
+          "transfers": 0
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 02/12/2026 consultada em 01/12: mínimo 179 min, média 246 min; TGV INOUI 5336, Le Mans 13:31–Lyon Part Dieu 16:30, direto. Referência indicativa; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI 5336",
+          "Le Mans",
+          "13:31",
+          "Lyon Part Dieu",
+          "16:30"
+        ]
+      ],
+      "transfer_wait_min": []
+    },
+    {
+      "row": {
+        "base_id": "rennes",
+        "destination_id": "lyon",
+        "mode": "rail",
+        "kind": "official_dated_rail",
+        "duration_kind": "published_day_minimum",
+        "duration_min": 239,
+        "average_min": 273,
+        "source_url": "https://www.sncf-connect.com/train/horaires/rennes/lyon",
+        "origin_station": "Rennes",
+        "destination_station": "Lyon Part Dieu",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": {
+          "date": "2026-12-02",
+          "departure_local": "07:31",
+          "arrival_local": "11:30",
+          "duration_min": 239,
+          "transfers": 0
+        },
+        "capture_origin": "live",
+        "capture_review": "current_table",
+        "weekday_sample": "wednesday",
+        "notes": "Tabela SNCF Connect de 02/12/2026 consultada em 01/12: mínimo 239 min, média 273 min; TGV INOUI 5332, Rennes 07:31–Lyon Part Dieu 11:30, direto. Referência indicativa; não confirma operação, retorno, preço ou 2027."
+      },
+      "legs": [
+        [
+          "TGV INOUI 5332",
+          "Rennes",
+          "07:31",
+          "Lyon Part Dieu",
+          "11:30"
+        ]
+      ],
+      "transfer_wait_min": []
     }
   ],
   "pending": [
@@ -229,17 +434,51 @@
       "reason": "Mínimo publicado com conexão de 6 minutos em CDG; aguarda revisão de margem e identidade."
     },
     {
+      "base_id": "annecy",
+      "destination_id": "besancon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
+      "reason": "Captura histórica; reconsultar estações e pernas."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "lille",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/angers/lille",
+      "service_date": "2026-12-02",
+      "duration_min": 214,
+      "reason": "Mínimo exige troca Montparnasse–Paris Nord; direto 216 min. Não confundir amostra com mínimo."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "beaune",
+      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/beaune",
+      "service_date": "2026-12-02",
+      "duration_min": 232,
+      "reason": "Mínimo inclui ônibus para Lyon Gare Routiere; opção ferroviária 237 min não equivale ao mínimo publicado."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "dinan",
+      "source_url": "https://www.sncf-connect.com/train/horaires/angers/dinan",
+      "service_date": "2026-12-02",
+      "duration_min": 162,
+      "reason": "Conexões de 9 e 6 minutos, pendente revisão; não garantir viabilidade."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "dinan",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/dinan",
+      "service_date": "2026-12-01",
+      "duration_min": 54,
+      "reason": "Conexão de 5 minutos em Dol-de-Bretagne, pendente revisão."
+    }
+  ],
+  "resolved_previous_pending": [
+    {
       "base_id": "angers",
       "destination_id": "rennes",
       "source_url": "https://www.sncf-connect.com/train/horaires/angers/rennes",
       "service_date": "2026-11-28",
       "reason": "Tabela histórica; não promover."
-    },
-    {
-      "base_id": "annecy",
-      "destination_id": "besancon",
-      "source_url": "https://www.sncf-connect.com/train/horaires/annecy/besancon",
-      "reason": "Captura histórica; reconsultar estações e pernas."
     }
   ]
 }
