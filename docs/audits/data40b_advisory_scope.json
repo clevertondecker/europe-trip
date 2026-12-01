@@ -1,0 +1,804 @@
+{
+  "schema_version": 1,
+  "baseline_artifact": 15439406653,
+  "baseline_commit": "8c42ad06f0780e45ea0a52a0fff87fb786a9ca18",
+  "data40b_head": "7d34c3a0536e61d7fe7cc378bf595846528c1330",
+  "purpose": "advisory only; no automatic promotions",
+  "scope": [
+    [
+      "baden_baden",
+      "aachen"
+    ],
+    [
+      "baden_baden",
+      "belfort"
+    ],
+    [
+      "baden_baden",
+      "besancon"
+    ],
+    [
+      "baden_baden",
+      "cologne"
+    ],
+    [
+      "baden_baden",
+      "dijon"
+    ],
+    [
+      "baden_baden",
+      "haguenau"
+    ],
+    [
+      "baden_baden",
+      "kehl"
+    ],
+    [
+      "baden_baden",
+      "lausanne"
+    ],
+    [
+      "baden_baden",
+      "lauterbrunnen"
+    ],
+    [
+      "baden_baden",
+      "lorrach"
+    ],
+    [
+      "baden_baden",
+      "lucerne"
+    ],
+    [
+      "baden_baden",
+      "luxembourg"
+    ],
+    [
+      "baden_baden",
+      "metz"
+    ],
+    [
+      "baden_baden",
+      "nancy"
+    ],
+    [
+      "baden_baden",
+      "obernai"
+    ],
+    [
+      "baden_baden",
+      "reims"
+    ],
+    [
+      "baden_baden",
+      "saarbrucken"
+    ],
+    [
+      "baden_baden",
+      "saint_louis"
+    ],
+    [
+      "baden_baden",
+      "saverne"
+    ],
+    [
+      "baden_baden",
+      "selestat"
+    ],
+    [
+      "baden_baden",
+      "thionville"
+    ],
+    [
+      "baden_baden",
+      "trier"
+    ],
+    [
+      "baden_baden",
+      "vianden"
+    ],
+    [
+      "baden_baden",
+      "wengen"
+    ],
+    [
+      "belfort",
+      "aachen"
+    ],
+    [
+      "belfort",
+      "baden_baden"
+    ],
+    [
+      "belfort",
+      "cologne"
+    ],
+    [
+      "belfort",
+      "karlsruhe"
+    ],
+    [
+      "belfort",
+      "kehl"
+    ],
+    [
+      "belfort",
+      "lauterbrunnen"
+    ],
+    [
+      "belfort",
+      "lorrach"
+    ],
+    [
+      "belfort",
+      "lucerne"
+    ],
+    [
+      "belfort",
+      "luxembourg"
+    ],
+    [
+      "belfort",
+      "offenburg"
+    ],
+    [
+      "belfort",
+      "saarbrucken"
+    ],
+    [
+      "belfort",
+      "saverne"
+    ],
+    [
+      "belfort",
+      "stuttgart"
+    ],
+    [
+      "belfort",
+      "thionville"
+    ],
+    [
+      "belfort",
+      "trier"
+    ],
+    [
+      "belfort",
+      "vianden"
+    ],
+    [
+      "belfort",
+      "wengen"
+    ],
+    [
+      "colmar",
+      "aachen"
+    ],
+    [
+      "colmar",
+      "cologne"
+    ],
+    [
+      "colmar",
+      "kehl"
+    ],
+    [
+      "colmar",
+      "lauterbrunnen"
+    ],
+    [
+      "colmar",
+      "lorrach"
+    ],
+    [
+      "colmar",
+      "offenburg"
+    ],
+    [
+      "colmar",
+      "saarbrucken"
+    ],
+    [
+      "colmar",
+      "trier"
+    ],
+    [
+      "colmar",
+      "wengen"
+    ],
+    [
+      "freiburg",
+      "haguenau"
+    ],
+    [
+      "freiburg",
+      "kehl"
+    ],
+    [
+      "freiburg",
+      "lauterbrunnen"
+    ],
+    [
+      "freiburg",
+      "lorrach"
+    ],
+    [
+      "freiburg",
+      "lucerne"
+    ],
+    [
+      "freiburg",
+      "luxembourg"
+    ],
+    [
+      "freiburg",
+      "offenburg"
+    ],
+    [
+      "freiburg",
+      "reims"
+    ],
+    [
+      "freiburg",
+      "saarbrucken"
+    ],
+    [
+      "freiburg",
+      "saint_louis"
+    ],
+    [
+      "freiburg",
+      "saverne"
+    ],
+    [
+      "freiburg",
+      "selestat"
+    ],
+    [
+      "freiburg",
+      "stuttgart"
+    ],
+    [
+      "freiburg",
+      "thionville"
+    ],
+    [
+      "freiburg",
+      "trier"
+    ],
+    [
+      "freiburg",
+      "wengen"
+    ],
+    [
+      "kehl",
+      "aachen"
+    ],
+    [
+      "kehl",
+      "besancon"
+    ],
+    [
+      "kehl",
+      "cologne"
+    ],
+    [
+      "kehl",
+      "dijon"
+    ],
+    [
+      "kehl",
+      "haguenau"
+    ],
+    [
+      "kehl",
+      "karlsruhe"
+    ],
+    [
+      "kehl",
+      "lauterbrunnen"
+    ],
+    [
+      "kehl",
+      "lorrach"
+    ],
+    [
+      "kehl",
+      "lucerne"
+    ],
+    [
+      "kehl",
+      "luxembourg"
+    ],
+    [
+      "kehl",
+      "reims"
+    ],
+    [
+      "kehl",
+      "saarbrucken"
+    ],
+    [
+      "kehl",
+      "saint_louis"
+    ],
+    [
+      "kehl",
+      "saverne"
+    ],
+    [
+      "kehl",
+      "selestat"
+    ],
+    [
+      "kehl",
+      "thionville"
+    ],
+    [
+      "kehl",
+      "trier"
+    ],
+    [
+      "kehl",
+      "vianden"
+    ],
+    [
+      "kehl",
+      "wengen"
+    ],
+    [
+      "lille",
+      "lauterbrunnen"
+    ],
+    [
+      "lille",
+      "lorrach"
+    ],
+    [
+      "metz",
+      "lauterbrunnen"
+    ],
+    [
+      "metz",
+      "lorrach"
+    ],
+    [
+      "nancy",
+      "lauterbrunnen"
+    ],
+    [
+      "nancy",
+      "lorrach"
+    ],
+    [
+      "nancy",
+      "lucerne"
+    ],
+    [
+      "offenburg",
+      "aachen"
+    ],
+    [
+      "offenburg",
+      "belfort"
+    ],
+    [
+      "offenburg",
+      "besancon"
+    ],
+    [
+      "offenburg",
+      "cologne"
+    ],
+    [
+      "offenburg",
+      "haguenau"
+    ],
+    [
+      "offenburg",
+      "lauterbrunnen"
+    ],
+    [
+      "offenburg",
+      "lorrach"
+    ],
+    [
+      "offenburg",
+      "lucerne"
+    ],
+    [
+      "offenburg",
+      "reims"
+    ],
+    [
+      "offenburg",
+      "saarbrucken"
+    ],
+    [
+      "offenburg",
+      "saint_louis"
+    ],
+    [
+      "offenburg",
+      "saverne"
+    ],
+    [
+      "offenburg",
+      "selestat"
+    ],
+    [
+      "offenburg",
+      "thionville"
+    ],
+    [
+      "offenburg",
+      "trier"
+    ],
+    [
+      "offenburg",
+      "vianden"
+    ],
+    [
+      "offenburg",
+      "wengen"
+    ],
+    [
+      "saint_louis",
+      "aachen"
+    ],
+    [
+      "saint_louis",
+      "baden_baden"
+    ],
+    [
+      "saint_louis",
+      "cologne"
+    ],
+    [
+      "saint_louis",
+      "haguenau"
+    ],
+    [
+      "saint_louis",
+      "karlsruhe"
+    ],
+    [
+      "saint_louis",
+      "kehl"
+    ],
+    [
+      "saint_louis",
+      "lauterbrunnen"
+    ],
+    [
+      "saint_louis",
+      "lorrach"
+    ],
+    [
+      "saint_louis",
+      "lucerne"
+    ],
+    [
+      "saint_louis",
+      "offenburg"
+    ],
+    [
+      "saint_louis",
+      "saarbrucken"
+    ],
+    [
+      "saint_louis",
+      "stuttgart"
+    ],
+    [
+      "saint_louis",
+      "thionville"
+    ],
+    [
+      "saint_louis",
+      "trier"
+    ],
+    [
+      "saint_louis",
+      "vianden"
+    ],
+    [
+      "saint_louis",
+      "wengen"
+    ],
+    [
+      "saverne",
+      "aachen"
+    ],
+    [
+      "saverne",
+      "baden_baden"
+    ],
+    [
+      "saverne",
+      "besancon"
+    ],
+    [
+      "saverne",
+      "cologne"
+    ],
+    [
+      "saverne",
+      "interlaken"
+    ],
+    [
+      "saverne",
+      "karlsruhe"
+    ],
+    [
+      "saverne",
+      "kehl"
+    ],
+    [
+      "saverne",
+      "lausanne"
+    ],
+    [
+      "saverne",
+      "lauterbrunnen"
+    ],
+    [
+      "saverne",
+      "lorrach"
+    ],
+    [
+      "saverne",
+      "lucerne"
+    ],
+    [
+      "saverne",
+      "luxembourg"
+    ],
+    [
+      "saverne",
+      "nancy"
+    ],
+    [
+      "saverne",
+      "offenburg"
+    ],
+    [
+      "saverne",
+      "reims"
+    ],
+    [
+      "saverne",
+      "saarbrucken"
+    ],
+    [
+      "saverne",
+      "stuttgart"
+    ],
+    [
+      "saverne",
+      "thionville"
+    ],
+    [
+      "saverne",
+      "trier"
+    ],
+    [
+      "saverne",
+      "vianden"
+    ],
+    [
+      "saverne",
+      "wengen"
+    ],
+    [
+      "selestat",
+      "aachen"
+    ],
+    [
+      "selestat",
+      "baden_baden"
+    ],
+    [
+      "selestat",
+      "cologne"
+    ],
+    [
+      "selestat",
+      "haguenau"
+    ],
+    [
+      "selestat",
+      "karlsruhe"
+    ],
+    [
+      "selestat",
+      "kehl"
+    ],
+    [
+      "selestat",
+      "lauterbrunnen"
+    ],
+    [
+      "selestat",
+      "lorrach"
+    ],
+    [
+      "selestat",
+      "lucerne"
+    ],
+    [
+      "selestat",
+      "luxembourg"
+    ],
+    [
+      "selestat",
+      "metz"
+    ],
+    [
+      "selestat",
+      "offenburg"
+    ],
+    [
+      "selestat",
+      "reims"
+    ],
+    [
+      "selestat",
+      "saarbrucken"
+    ],
+    [
+      "selestat",
+      "thionville"
+    ],
+    [
+      "selestat",
+      "trier"
+    ],
+    [
+      "selestat",
+      "vianden"
+    ],
+    [
+      "selestat",
+      "wengen"
+    ],
+    [
+      "strasbourg",
+      "lauterbrunnen"
+    ],
+    [
+      "strasbourg",
+      "lorrach"
+    ]
+  ],
+  "excluded": "Oeschinensee: no equivalence with Kandersteg station; scope restricted to unknown pairs and excludes DATA40B additions",
+  "web_rechecks": [
+    {
+      "pair": [
+        "selestat",
+        "metz"
+      ],
+      "url": "https://www.sncf-connect.com/train/horaires/selestat/metz",
+      "table_date": "2026-10-30",
+      "min": 80,
+      "status": "historical_table_only"
+    },
+    {
+      "pair": [
+        "saverne",
+        "nancy"
+      ],
+      "url": "https://www.sncf-connect.com/train/horaires/saverne/nancy",
+      "table_date": "2026-10-30",
+      "min": 59,
+      "status": "historical_table_only",
+      "note": "journey summary alternate 91 min on old capture"
+    },
+    {
+      "pair": [
+        "selestat",
+        "haguenau"
+      ],
+      "url": "https://www.sncf-connect.com/train/horaires/selestat/haguenau",
+      "table_date": "2026-10-03",
+      "min": 60,
+      "status": "historical_table_only"
+    },
+    {
+      "pair": [
+        "freiburg",
+        "lucerne"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/freiburg/luzern.shtml",
+      "service_date": "2026-12-07",
+      "departure": "10:16",
+      "arrival": "12:05",
+      "min": 109,
+      "transfers": 1,
+      "alternate_url": "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-lucerne",
+      "alternate_min": 110,
+      "status": "pending_station_transfer_and_comparable_source"
+    },
+    {
+      "pair": [
+        "offenburg",
+        "lucerne"
+      ],
+      "url": "https://www.thetrainline.com/train-times/offenburg-to-lucerne",
+      "min": 144,
+      "service_date": "2026-12-08",
+      "example_duration": 152,
+      "alternate_url": "https://www.bahn.de/reisen/view/verbindung/offenburg/luzern.shtml",
+      "alternate_min": 148,
+      "status": "pending_same_date_complete_legs"
+    },
+    {
+      "pair": [
+        "freiburg",
+        "lorrach"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/freiburg/loerrach.shtml",
+      "service_date": "2026-12-07",
+      "departure": "16:39",
+      "arrival": "17:27",
+      "min": 48,
+      "transfers": 1,
+      "alternate_url": "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-lorrach-hbf",
+      "alternate_min": 51,
+      "status": "pending_station_transfer"
+    },
+    {
+      "pair": [
+        "offenburg",
+        "lorrach"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/offenburg/loerrach.shtml",
+      "service_date": "2026-09-15",
+      "min": 85,
+      "alternate_url": "https://www.thetrainline.com/de/bahn-fahrplan/offenburg-nach-lorrach-hbf",
+      "alternate_min": 85,
+      "status": "matching_historical_minima_only"
+    },
+    {
+      "pair": [
+        "offenburg",
+        "aachen"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/offenburg/aachen.shtml",
+      "service_date": "2026-12-14",
+      "departure": "18:32",
+      "arrival": "22:09",
+      "min": 217,
+      "transfers": 1,
+      "status": "pending_intermediate_station"
+    },
+    {
+      "pair": [
+        "offenburg",
+        "cologne"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/offenburg/koeln.shtml",
+      "service_date": "2026-12-14",
+      "departure": "18:32",
+      "arrival": "21:07",
+      "example_duration": 155,
+      "transfers": 0,
+      "min": 154,
+      "status": "pending_exact_service_id_and_corroboration"
+    },
+    {
+      "pair": [
+        "offenburg",
+        "saarbrucken"
+      ],
+      "url": "https://www.bahn.de/reisen/view/verbindung/offenburg/saarbruecken.shtml",
+      "service_date": "2026-12-13",
+      "departure": "08:28",
+      "arrival": "10:59",
+      "min": 151,
+      "transfers": 1,
+      "alternate_url": "https://www.thetrainline.com/train-times/offenburg-to-saarbrucken-hbf",
+      "alternate_min": 156,
+      "status": "pending_transfer_and_comparable_source"
+    }
+  ]
+}
