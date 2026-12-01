@@ -1,0 +1,41 @@
+name: DATA40B raw evidence audit
+on:
+  push:
+    branches: [data40b-advisory-batch]
+    paths: ['tools/data40b_raw_evidence_audit.py', '.github/workflows/data40b-raw-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [swiss, fluo_integrated, germany_long, germany_regional]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: data40b-advisory-${{ matrix.feed }}
+          run-id: 46553604823
+          github-token: ${{ github.token }}
+          path: advisory
+      - uses: actions/download-artifact@v4
+        with:
+          name: data40a-catalog-coverage
+          run-id: 46546743791
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Verify candidate rows against identical raw GTFS snapshot
+        run: python -m tools.data40b_raw_evidence_audit --report advisory/data40b-advisory.json --baseline baseline/data40a-catalog-coverage.json --output raw-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data40b-raw-audit-${{ matrix.feed }}
+          path: raw-audit.json
+          if-no-files-found: error
