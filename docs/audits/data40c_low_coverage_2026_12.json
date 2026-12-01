@@ -1566,14 +1566,6 @@
   ],
   "pending": [
     {
-      "base_id": "le_mans",
-      "destination_id": "angers",
-      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/angers",
-      "service_date": "2026-11-29",
-      "duration_min": 37,
-      "reason": "Tabela anterior à consulta; precisa de reconsulta atual."
-    },
-    {
       "base_id": "annecy",
       "destination_id": "beaune",
       "source_url": "https://www.sncf-connect.com/train/horaires/annecy/beaune",
@@ -1596,6 +1588,62 @@
       "service_date": "2026-12-01",
       "duration_min": 54,
       "reason": "Conexão de 5 minutos em Dol-de-Bretagne, pendente revisão."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "annecy",
+      "source_url": "https://www.sncf-connect.com/train/horaires/angers/annecy",
+      "service_date": "2026-12-02",
+      "duration_min": 390,
+      "reason": "Published minimum not admitted: bus_leg. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/angers/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 248,
+      "reason": "Published minimum not admitted: cross_station_paris. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 210,
+      "reason": "Published minimum not admitted: cross_station_paris. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 233,
+      "reason": "Published minimum not admitted: cross_station_paris. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "annecy",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/annecy",
+      "service_date": "2026-12-02",
+      "duration_min": 384,
+      "reason": "Published minimum not admitted: bus_and_cross_station_paris. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "arras",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/arras",
+      "service_date": "2026-12-02",
+      "duration_min": 218,
+      "reason": "Published minimum not admitted: cross_station_paris. Do not treat a longer rail itinerary as the minimum."
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "nancy",
+      "source_url": "https://www.sncf-connect.com/train/horaires/rennes/nancy",
+      "service_date": "2026-12-02",
+      "duration_min": 241,
+      "reason": "Published minimum not admitted: cross_station_paris. Do not treat a longer rail itinerary as the minimum."
     }
   ],
   "resolved_previous_pending": [
@@ -1635,6 +1683,14 @@
       "service_date": "2026-12-02",
       "duration_min": 214,
       "reason": "Mínimo exige troca Montparnasse–Paris Nord; direto 216 min. Não confundir amostra com mínimo."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "angers",
+      "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/angers",
+      "service_date": "2026-11-29",
+      "duration_min": 37,
+      "reason": "Tabela anterior à consulta; precisa de reconsulta atual."
     }
   ],
   "advisory_scan": {
@@ -3881,6 +3937,19 @@
       "service_date": "2026-11-30",
       "duration_min": 38,
       "note": "cached previous date; earlier Dec 2 observation not reproduced here"
+    },
+    {
+      "pair": [
+        "angers",
+        "le_mans"
+      ],
+      "source_url": "https://www.sncf-connect.com/train/horaires/angers/le-mans",
+      "service_date": "2026-12-02",
+      "duration_min": 38,
+      "service_id": "7624",
+      "departure": "09:18",
+      "arrival": "09:56",
+      "note": "Current dated table reproduced the original observation."
     }
   ]
 }
