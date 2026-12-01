@@ -15,3 +15,5 @@ Revisar o piloto e obter confirmação de CI, checar UX de comparação/minutos 
 ## Correções do review
 
 Presença indicativa e comparabilidade de mínimos separadas no REC02. Schema 2 exige partida/chegada explícitas de opção direta, direção e data da página, paradas intermediárias com papel indefinido e registro editorial restrito de estações. Primeiras duas tabelas de 02/12 recuperadas no índice com colunas explícitas; abertura direta retornou 23/11 e 02/11. Terceira tabela aberta em 02/12. Não afirmar captura bruta nem garantia operacional. Detalhe da interface derivado da evidência, fontes por trecho e espera nominal. Testes de mutação coordenada, integração e paridade de pares. Expansão requer revisão de novas estações/direções. CI pendente.
+
+CI do HEAD inicial confirmou +2 utilizáveis (245→247 prioritários; 836→838 global), porém falhou no teste DATA41A, que pressupunha que o catálogo live jamais teria adições posteriores. A regressão histórica agora mede apenas DATA40C + admissões DATA41A e continua verificando preservação exata dos registros originais. Nova CI deve confirmar as correções e a medição novamente.

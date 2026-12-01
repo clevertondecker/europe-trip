@@ -13,10 +13,15 @@ class Data41aAdmissionsTest(unittest.TestCase):
         live=load_rec06()
         additions={(a["row"]["base_id"],a["row"]["destination_id"]):a for a in audit["admissions"]}
         self.assertEqual(len(additions),len(audit["admissions"]))
-        self.assertEqual(set(live["by_pair"])-set(old["by_pair"]),set(additions))
-        self.assertEqual({k:v for k,v in live["by_pair"].items() if k not in additions},old["by_pair"])
+        # Freeze this historical round, not all future live admissions.
+        # Every original DATA40C and DATA41A row must still be preserved.
+        self.assertFalse(set(old["by_pair"]) & set(additions))
+        expected_keys=set(old["by_pair"]) | set(additions)
+        self.assertTrue(expected_keys <= set(live["by_pair"]))
+        self.assertEqual({k:live["by_pair"][k] for k in old["by_pair"]},old["by_pair"])
         for field in ("housing","urban"):
             self.assertEqual(live[field],old[field])
+        round_overlay={**live,"by_pair":{k:live["by_pair"][k] for k in expected_keys}}
         for key,a in additions.items():
             row=a["row"]
             self.assertEqual(live["by_pair"][key],row)
@@ -65,7 +70,7 @@ class Data41aAdmissionsTest(unittest.TestCase):
             self.assertFalse(row["return_verified"] or row["valid_for_2027"])
         ids=[d["id"] for d in build_exploration_discovery()["destinations"]]
         calculate,*_=projection_context(ids)
-        before,after=pair_sets(calculate(old),ids),pair_sets(calculate(live),ids)
+        before,after=pair_sets(calculate(old),ids),pair_sets(calculate(round_overlay),ids)
         for metric,target in (("documented","documented"),("assessed","usable")):
             self.assertEqual(after[metric]-before[metric],set(additions))
             self.assertFalse(before[metric]-after[metric])
