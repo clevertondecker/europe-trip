@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 781,
-    "assessed": 750
+    "documented": 786,
+    "assessed": 755
   },
   "additions": [
     {
@@ -57,6 +57,140 @@
       "transfer_wait_min": [
         20
       ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "dijon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/dijon",
+      "service_date": "2026-12-02",
+      "duration_min": 95,
+      "average_min": 108,
+      "legs": [
+        [
+          "TER 96215",
+          "Colmar",
+          "10:23",
+          "Mulhouse",
+          "10:44"
+        ],
+        [
+          "TGV Lyria 9210",
+          "Mulhouse",
+          "10:56",
+          "Dijon",
+          "11:58"
+        ]
+      ],
+      "transfer_wait_min": [
+        12
+      ]
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "annecy",
+      "source_url": "https://www.sncf-connect.com/en-en/train/timetables/colmar/annecy",
+      "service_date": "2026-12-02",
+      "duration_min": 398,
+      "average_min": 442,
+      "legs": [
+        [
+          "TER 96225",
+          "Colmar",
+          "16:23",
+          "Mulhouse",
+          "16:44"
+        ],
+        [
+          "DB SNCF 9580",
+          "Mulhouse",
+          "17:09",
+          "Lyon Part Dieu",
+          "19:58"
+        ],
+        [
+          "TER 17996",
+          "Lyon Part Dieu",
+          "21:08",
+          "Annecy",
+          "23:01"
+        ]
+      ],
+      "transfer_wait_min": [
+        25,
+        70
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "selestat",
+      "source_url": "https://www.sncf-connect.com/train/horaires/saverne/selestat",
+      "service_date": "2026-12-02",
+      "duration_min": 53,
+      "average_min": 73,
+      "legs": [
+        [
+          "TER 30313",
+          "Saverne",
+          "18:46",
+          "Strasbourg",
+          "19:12"
+        ],
+        [
+          "TER 96247",
+          "Strasbourg",
+          "19:21",
+          "Sélestat",
+          "19:39"
+        ]
+      ],
+      "transfer_wait_min": [
+        9
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "saverne",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/saverne",
+      "service_date": "2026-12-02",
+      "duration_min": 52,
+      "average_min": 76,
+      "legs": [
+        [
+          "TER 96200",
+          "Sélestat",
+          "06:19",
+          "Strasbourg",
+          "06:39"
+        ],
+        [
+          "TER 30300",
+          "Strasbourg",
+          "06:47",
+          "Saverne",
+          "07:11"
+        ]
+      ],
+      "transfer_wait_min": [
+        8
+      ]
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "saint_louis",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/saint-louis",
+      "service_date": "2026-12-02",
+      "duration_min": 48,
+      "average_min": 50,
+      "legs": [
+        [
+          "TER 96223",
+          "Sélestat",
+          "15:12",
+          "Saint-Louis",
+          "16:00"
+        ]
+      ],
+      "transfer_wait_min": []
     }
   ],
   "pending": [
@@ -84,32 +218,12 @@
     {
       "pairs": [
         [
-          "colmar",
-          "dijon"
-        ],
-        [
-          "colmar",
-          "annecy"
-        ],
-        [
           "selestat",
           "metz"
         ],
         [
           "selestat",
           "besancon"
-        ],
-        [
-          "selestat",
-          "saint_louis"
-        ],
-        [
-          "selestat",
-          "saverne"
-        ],
-        [
-          "saverne",
-          "selestat"
         ],
         [
           "saverne",
@@ -126,6 +240,40 @@
         ]
       ],
       "reason": "Tabela recuperada parte de Belfort-Montbéliard TGV, não Belfort-Ville."
+    },
+    {
+      "pairs": [
+        [
+          "colmar",
+          "beaune"
+        ],
+        [
+          "saverne",
+          "dijon"
+        ]
+      ],
+      "reason": "Página aberta com tabela de 01/11 ou 13/09/2026; não tratar como captura contemporânea."
+    },
+    {
+      "pairs": [
+        [
+          "colmar",
+          "offenburg"
+        ],
+        [
+          "colmar",
+          "epernay"
+        ],
+        [
+          "belfort",
+          "saverne"
+        ],
+        [
+          "selestat",
+          "luxembourg"
+        ]
+      ],
+      "reason": "Tabela oficial do par não acessível; não inferir trajetos."
     }
   ]
 }

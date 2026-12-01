@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from datetime import time
 
 from rec06_base_research_model import load_rec06
 from tools.audit_rec11_evidence import read, frozen_overlay
@@ -25,7 +26,9 @@ class Data40bTest(unittest.TestCase):
         old["by_pair"].update({k: live["by_pair"][k] for k in historical_changes})
         new = deepcopy(old)
         additions = {(r["base_id"], r["destination_id"]): r for r in audit["additions"]}
-        self.assertEqual(set(additions), {("colmar", "selestat"), ("colmar", "stuttgart")})
+        self.assertEqual(set(additions), {("colmar", "selestat"), ("colmar", "stuttgart"),
+            ("colmar", "dijon"), ("colmar", "annecy"), ("saverne", "selestat"),
+            ("selestat", "saverne"), ("selestat", "saint_louis")})
         self.assertFalse(set(additions) & set(old["by_pair"]))
         for k, item in additions.items():
             row = live["by_pair"][k]
@@ -37,10 +40,21 @@ class Data40bTest(unittest.TestCase):
             self.assertEqual(row["service_sample"]["transfers"], len(item["legs"])-1)
             self.assertEqual(row["service_sample"]["departure_local"], item["legs"][0][2])
             self.assertEqual(row["service_sample"]["arrival_local"], item["legs"][-1][4])
+            self.assertEqual(row["origin_station"], item["legs"][0][1])
+            self.assertEqual(row["destination_station"], item["legs"][-1][3])
+            def minutes(clock):
+                value = time.fromisoformat(clock)
+                return value.hour*60+value.minute
+            legs = item["legs"]
+            self.assertTrue(all(leg[0] and minutes(leg[4]) > minutes(leg[2]) for leg in legs))
+            self.assertEqual(minutes(legs[-1][4])-minutes(legs[0][2]), row["duration_min"])
+            self.assertTrue(all(a[3]==b[1] for a,b in zip(legs,legs[1:])))
+            self.assertEqual([minutes(b[2])-minutes(a[4]) for a,b in zip(legs,legs[1:])],item["transfer_wait_min"])
+            self.assertTrue(all(wait>0 for wait in item["transfer_wait_min"]))
         before, after = calculate(old), calculate(new)
         self.assertEqual(len(ids)*len(before), 2006)
         self.assertEqual(totals(before), {"documented":779,"assessed":748})
-        self.assertEqual(totals(after), {"documented":781,"assessed":750})
+        self.assertEqual(totals(after), {"documented":786,"assessed":755})
         a,b = pair_sets(before,ids),pair_sets(after,ids)
         for metric in ("documented","assessed"):
             self.assertEqual(b[metric]-a[metric],set(additions))
@@ -53,6 +67,8 @@ class Data40bTest(unittest.TestCase):
                     self.assertEqual(cell["display_min"],additions[base,d]["duration_min"])
                     self.assertIn(d,city["qualification"]["rail_ids"])
         self.assertEqual(before["colmar"]["qualification"]["assessed"]["numerator"],31)
-        self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],33)
+        self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],35)
+        self.assertEqual(after["saverne"]["qualification"]["assessed"]["numerator"],18)
+        self.assertEqual(after["selestat"]["qualification"]["assessed"]["numerator"],21)
         print("DATA40B_IMPACT",json.dumps({"before":totals(before),"after":totals(after),
-            "pairs":sorted(additions),"colmar":[31,33]}))
+            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,21]}))

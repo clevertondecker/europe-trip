@@ -5,3 +5,7 @@ Baseline DATA40A (REC11E): 748/2006 utilizáveis, 779/2006 documentados. A prime
 Consultas suíças não devolveram itinerários integrais suficientes; páginas antigas da SNCF e estações periféricas não promovidas. A expansão seguinte deve priorizar Interlaken, Lucerna, Wengen, Lauterbrunnen e Oeschinensee nas bases Colmar, Freiburg, Belfort, Offenburg, Saint-Louis, Sélestat, Kehl, Saverne e Baden-Baden. Usar horários integrais da SBB ou feed oficial, verificar estações, calendário, acesso e conexões; para Oeschinensee distinguir Kandersteg, teleférico e acesso final. Não somar mínimos de trechos independentes. Não confundir baixa cobertura com baixa compatibilidade logística.
 
 O teste REC11E é restrito à cesta que ele mede; o teste DATA40B reconstrói a baseline anterior e compara os novos pares no catálogo inteiro. Sem novo motor.
+
+## Segunda rodada — cinco novos pares
+
+Reabertura das fontes SNCF revelou tabelas de 02/12/2026: Colmar→Dijon (95 min), Colmar→Annecy (398 min), Saverne→Sélestat (53 min), Sélestat→Saverne (52 min) e Sélestat→Saint-Louis (48 min). Os cinco pares estavam unknown no artefato DATA40A; os dois anteriores também foram reabertos e conferidos na tabela de 01/12. O manifesto retém as pernas integrais, datas e margens; nenhuma inferência de rota inversa. Resultado acumulado esperado: 755/2006 utilizáveis e 786 documentados (+7), Colmar 35/59, Saverne 18/59, Sélestat 21/59. Permanecem pendentes as páginas desatualizadas ou inacessíveis e a pesquisa dos Alpes suíços. CI do novo HEAD necessário para confirmar o ganho.
