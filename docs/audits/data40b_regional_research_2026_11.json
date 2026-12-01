@@ -9,8 +9,8 @@
   },
   "expected": {
     "total": 2006,
-    "documented": 788,
-    "assessed": 757
+    "documented": 791,
+    "assessed": 760
   },
   "additions": [
     {
@@ -249,6 +249,105 @@
         "published_route_minimum": 43
       },
       "notes": "DB publica exemplo ICE direto 03/12 05:55–06:38; Trainline publica 08/12 15:55–16:38. Datas distintas; coincidência do mínimo, não confirmação do mesmo serviço."
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "kehl",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/offenburg-nach-kehl",
+      "service_date": null,
+      "duration_min": 17,
+      "average_min": 17,
+      "origin_station": "Offenburg",
+      "destination_station": "Kehl",
+      "service_sample": {
+        "date": null,
+        "departure_local": "06:19",
+        "arrival_local": "06:36",
+        "duration_min": 17,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf",
+        "pdf_page": 4,
+        "valid_from": "2025-12-14",
+        "valid_to": "2026-12-12",
+        "calendar": "monday_to_friday",
+        "footnote": "2",
+        "service_id": "SWE RS4 88596",
+        "departure_local": "06:19",
+        "arrival_local": "06:36",
+        "transfers": 0,
+        "duration_min": 17
+      },
+      "notes": "Trainline: resumo de rota reaberto em 30/11/2026, captura antiga (setembro), mínimo 17 min e média 17 min. Horário oficial SWEG/DB Kursbuch 719, página PDF 4, inspecionada visualmente, válido de 14/12/2025 a 12/12/2026 segundo TGO: serviço SWE RS4 88596, Offenburg 06:19–Kehl 06:36, dia útil, nota 2. Confirma uma duração publicada igual ao mínimo secundário, não o mínimo geral do operador nem a execução em uma data específica. https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf. Sem garantia de operação, retorno ou validade em 2027."
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "offenburg",
+      "kind": "secondary_rail_summary",
+      "source_url": "https://www.thetrainline.com/de/bahn-fahrplan/kehl-nach-offenburg",
+      "service_date": null,
+      "duration_min": 18,
+      "average_min": 18,
+      "origin_station": "Kehl",
+      "destination_station": "Offenburg",
+      "service_sample": {
+        "date": null,
+        "departure_local": "05:58",
+        "arrival_local": "06:16",
+        "duration_min": 18,
+        "transfers": 0
+      },
+      "official_support": {
+        "source_url": "https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf",
+        "pdf_page": 1,
+        "valid_from": "2025-12-14",
+        "valid_to": "2026-12-12",
+        "calendar": "monday_to_friday",
+        "footnote": "1",
+        "service_id": "SWE RS4 87401",
+        "departure_local": "05:58",
+        "arrival_local": "06:16",
+        "transfers": 0,
+        "duration_min": 18
+      },
+      "notes": "Trainline: resumo de rota reaberto em 30/11/2026, captura antiga (setembro), mínimo 18 min e média 18 min. Horário oficial SWEG/DB Kursbuch 719, página PDF 1, inspecionada visualmente, válido de 14/12/2025 a 12/12/2026 segundo TGO: serviço SWE RS4 87401, Kehl 05:58–Offenburg 06:16, dia útil, nota 1. Confirma uma duração publicada igual ao mínimo secundário, não o mínimo geral do operador nem a execução em uma data específica. https://www.ortenaulinie.de/site/Ortenaulinie-2022/get/documents_E1957469390/ortenaulinie/Dateien/Download/Kursbuch_719_Offenburg-Strasbourg_2026.pdf. Sem garantia de operação, retorno ou validade em 2027."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "besancon",
+      "source_url": "https://www.sncf-connect.com/train/horaires/selestat/besancon",
+      "service_date": "2026-12-02",
+      "duration_min": 155,
+      "average_min": 175,
+      "legs": [
+        [
+          "TER 96265",
+          "Sélestat",
+          "06:11",
+          "Mulhouse",
+          "06:44"
+        ],
+        [
+          "TER 30448",
+          "Mulhouse",
+          "06:50",
+          "Belfort-Ville",
+          "07:27"
+        ],
+        [
+          "TER 95853",
+          "Belfort-Ville",
+          "07:36",
+          "Besançon Viotte",
+          "08:46"
+        ]
+      ],
+      "transfer_wait_min": [
+        6,
+        9
+      ]
     }
   ],
   "pending": [
@@ -278,10 +377,6 @@
         [
           "selestat",
           "metz"
-        ],
-        [
-          "selestat",
-          "besancon"
         ],
         [
           "saverne",
@@ -383,19 +478,6 @@
     {
       "pairs": [
         [
-          "offenburg",
-          "kehl"
-        ],
-        [
-          "kehl",
-          "offenburg"
-        ]
-      ],
-      "reason": "Páginas DB específicas inacessíveis; Trainline localizada, ainda sem conferência integral."
-    },
-    {
-      "pairs": [
-        [
           "selestat",
           "metz"
         ],
@@ -405,6 +487,70 @@
         ]
       ],
       "reason": "Versões abertas da SNCF são de outubro/novembro; snippets recentes não permitem confirmar a tabela."
+    },
+    {
+      "pairs": [
+        [
+          "offenburg",
+          "cologne"
+        ],
+        [
+          "offenburg",
+          "aachen"
+        ],
+        [
+          "offenburg",
+          "saarbrucken"
+        ]
+      ],
+      "reason": "DB com exemplos de 13–14/12, mas sem estações intermediárias das opções com transferência. Trainline para Colônia apresenta 58 min, incompatível com 154 min da DB; não promover esse resumo. DB também apresenta ICE direto de 155 min, diferente do mínimo de 154. Manter para revisão específica, sem declarar equivalência."
+    },
+    {
+      "pairs": [
+        [
+          "kehl",
+          "karlsruhe"
+        ]
+      ],
+      "reason": "Trainline 53 min, Rome2Rio apresenta 34 min em resumo ferroviário; não reconciliados."
+    },
+    {
+      "pairs": [
+        [
+          "selestat",
+          "metz"
+        ],
+        [
+          "selestat",
+          "haguenau"
+        ],
+        [
+          "selestat",
+          "reims"
+        ],
+        [
+          "selestat",
+          "angers"
+        ]
+      ],
+      "reason": "Páginas completas abertas exibem tabelas anteriores à consulta; não confundir snippets atuais com conteúdo aberto."
+    },
+    {
+      "pairs": [
+        [
+          "saint_louis",
+          "annecy"
+        ],
+        [
+          "saint_louis",
+          "haguenau"
+        ],
+        [
+          "saverne",
+          "besancon"
+        ]
+      ],
+      "reason": "Endereços SNCF Connect inacessíveis."
     }
   ]
 }

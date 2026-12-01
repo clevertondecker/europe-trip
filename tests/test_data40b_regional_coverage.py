@@ -29,7 +29,8 @@ class Data40bTest(unittest.TestCase):
         self.assertEqual(set(additions), {("colmar", "selestat"), ("colmar", "stuttgart"),
             ("colmar", "dijon"), ("colmar", "annecy"), ("saverne", "selestat"),
             ("selestat", "saverne"), ("selestat", "saint_louis"),
-            ("freiburg", "karlsruhe"), ("freiburg", "baden_baden")})
+            ("freiburg", "karlsruhe"), ("freiburg", "baden_baden"),
+            ("offenburg", "kehl"), ("kehl", "offenburg"), ("selestat", "besancon")})
         self.assertFalse(set(additions) & set(old["by_pair"]))
         for k, item in additions.items():
             row = live["by_pair"][k]
@@ -46,7 +47,14 @@ class Data40bTest(unittest.TestCase):
                 self.assertEqual(row["destination_station"], item["destination_station"])
                 support = item["official_support"]
                 self.assertNotEqual(support["source_url"], row["source_url"])
-                self.assertEqual(support["published_route_minimum"], row["duration_min"])
+                if "published_route_minimum" in support:
+                    self.assertEqual(support["published_route_minimum"], row["duration_min"])
+                else:
+                    self.assertEqual(support["duration_min"], row["duration_min"])
+                    self.assertIsNone(row["service_sample"]["date"])
+                    self.assertLessEqual(support["valid_from"], row["checked_at"])
+                    self.assertLessEqual(row["checked_at"], support["valid_to"])
+                    self.assertTrue(support["service_id"] and support["pdf_page"])
                 for sample in (row["service_sample"], support):
                     dep = time.fromisoformat(sample["departure_local"])
                     arr = time.fromisoformat(sample["arrival_local"])
@@ -72,7 +80,7 @@ class Data40bTest(unittest.TestCase):
         before, after = calculate(old), calculate(new)
         self.assertEqual(len(ids)*len(before), 2006)
         self.assertEqual(totals(before), {"documented":779,"assessed":748})
-        self.assertEqual(totals(after), {"documented":788,"assessed":757})
+        self.assertEqual(totals(after), {"documented":791,"assessed":760})
         a,b = pair_sets(before,ids),pair_sets(after,ids)
         for metric in ("documented","assessed"):
             self.assertEqual(b[metric]-a[metric],set(additions))
@@ -87,7 +95,9 @@ class Data40bTest(unittest.TestCase):
         self.assertEqual(before["colmar"]["qualification"]["assessed"]["numerator"],31)
         self.assertEqual(after["colmar"]["qualification"]["assessed"]["numerator"],35)
         self.assertEqual(after["saverne"]["qualification"]["assessed"]["numerator"],18)
-        self.assertEqual(after["selestat"]["qualification"]["assessed"]["numerator"],21)
+        self.assertEqual(after["selestat"]["qualification"]["assessed"]["numerator"],22)
         self.assertEqual(after["freiburg"]["qualification"]["assessed"]["numerator"],25)
+        self.assertEqual(after["offenburg"]["qualification"]["assessed"]["numerator"],27)
+        self.assertEqual(after["kehl"]["qualification"]["assessed"]["numerator"],24)
         print("DATA40B_IMPACT",json.dumps({"before":totals(before),"after":totals(after),
-            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,21],"freiburg":[23,25]}))
+            "pairs":sorted(additions),"colmar":[31,35],"saverne":[17,18],"selestat":[19,22],"freiburg":[23,25],"offenburg":[26,27],"kehl":[23,24]}))
