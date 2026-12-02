@@ -2,7 +2,7 @@
   "schema_version": 1,
   "checked_at": "2026-12-02",
   "baseline_head": "be68d0a707cf97ff80437240e7fe74d451b64854",
-  "scope": "first uniform screening research increment; independent of draft DATA46B; no transport admission",
+  "scope": "uniform screening research increment; reconciled Lille and additional Angers/Dijon leads; no transport admission",
   "housing_admissions": [
     {
       "record": {
@@ -10,8 +10,8 @@
         "name": "Duplex w terrace, 5' Lille station",
         "size_m2": 72,
         "advertised_capacity": 2,
-        "monthly_eur_incl_charges": 1350,
-        "deposit_eur": 500,
+        "monthly_eur_incl_charges": 1800,
+        "deposit_eur": 800,
         "cleaning_eur": 90,
         "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
         "minimum_months": 1,
@@ -32,14 +32,97 @@
         "short_stay_surcharge_eur_month": null,
         "short_stay_threshold_months": null,
         "advertised_internet": "included",
-        "remote_work_note": "DATA46C: anúncio individual 43028 (cache de um mês), imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo de 1 a 3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos simultâneos. Acesso de metrô anunciado pelo proprietário, não verificado. Confirmar disponibilidade e taxas para 2027, contrato, ruído, segunda mesa e estabilidade da conexão.",
+        "remote_work_note": "DATA46C revisão: ficha individual 43028 reaberta em 02/12/2026 (cache de hoje); aluguel 1600 + 200 de encargos, caução 800, limpeza 90. Observação anterior em cache de um mês (1350/500) preservada apenas na auditoria, não é oferta reproduzida. Imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo 1–3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos. Confirmar disponibilidade, taxas, contrato, ruído, segunda mesa e conexão para 2027.",
         "internet_speed_mbps": null,
         "remote_work_suitability": "unverified"
       },
-      "source_locator": "Opened full provider listing 43028, cached last month: description and internet lines 34–54, full apartment/capacity/size/bedrooms lines 57–105, price/deposit/cleaning and min/max stay lines 118–153. Max stay 3 months covers reference 59 nights.",
+      "source_locator": "Provider listing 43028, cache today, lines 34–56, 63–89, 118–153; monthly base 1600 + charges 200.",
       "private_entire_unit_advertised": true,
       "furnished_advertised": true,
       "maximum_months": 3,
+      "independent_verification": false,
+      "availability_2027": false,
+      "workspaces_verified": false
+    },
+    {
+      "record": {
+        "base_id": "angers",
+        "name": "T1bis in new residence",
+        "size_m2": 27,
+        "advertised_capacity": 2,
+        "monthly_eur_incl_charges": 900,
+        "deposit_eur": 500,
+        "cleaning_eur": 0,
+        "source_url": "https://www.morningcroissant.com/apts/t1bis-in-new-residence-38904",
+        "bedrooms": 0,
+        "utilities_included": [
+          "water",
+          "electricity",
+          "heating",
+          "internet"
+        ],
+        "utilities_excluded": [
+          "parking"
+        ],
+        "remote_work_note": "DATA46C: ficha 38904, reaberta 02/12/2026 (cache de hoje); estúdio inteiro mobiliado para dois, prazo 1 mês–1 ano, internet e sala compartilhada de coworking anunciadas. Fotos de unidade modelo; sofá-cama e espaço de 27 m² exigem avaliar duas estações de trabalho, acesso/horário do coworking e velocidade. Limpeza publicada 0; outras taxas e disponibilidade não confirmadas para 2027.",
+        "minimum_months": 1,
+        "checked_at": "2026-12-02",
+        "availability_2027_confirmed": false,
+        "internet_verified": false,
+        "quote_total_eur": null,
+        "all_fees_verified": false,
+        "short_stay_surcharge_eur_month": null,
+        "short_stay_threshold_months": null,
+        "advertised_internet": "included",
+        "internet_speed_mbps": null,
+        "remote_work_suitability": "unverified"
+      },
+      "source_locator": "Provider listing 38904, cache today, lines 35–55, 62–88, 102–139; monthly 900, deposit 500, cleaning 0.",
+      "private_entire_unit_advertised": true,
+      "furnished_advertised": true,
+      "maximum_months": 12,
+      "independent_verification": false,
+      "availability_2027": false,
+      "workspaces_verified": false
+    },
+    {
+      "record": {
+        "base_id": "dijon",
+        "name": "T3 flat - Free parking",
+        "size_m2": 57,
+        "advertised_capacity": 6,
+        "monthly_eur_incl_charges": 1300,
+        "deposit_eur": 1250,
+        "cleaning_eur": null,
+        "source_url": "https://www.morningcroissant.com/apts/t3-flat-free-parking-45120",
+        "bedrooms": 2,
+        "utilities_included": [
+          "water",
+          "electricity",
+          "heating",
+          "internet",
+          "parking"
+        ],
+        "utilities_excluded": [
+          "individual_gas"
+        ],
+        "remote_work_note": "DATA46C: ficha individual 45120, reaberta 02/12/2026 (cache de 3 meses); imóvel inteiro mobiliado, capacidade até seis, 57 m² e dois quartos, prazo de 1–6 meses. Aluguel 1050 + 250; gás individual excluído, limpeza não publicada. Internet incluída e sala descrita para teletrabalho; velocidade e duas mesas não verificadas. Referência histórica, não cotação atual ou de 2027.",
+        "minimum_months": 1,
+        "checked_at": "2026-12-02",
+        "availability_2027_confirmed": false,
+        "internet_verified": false,
+        "quote_total_eur": null,
+        "all_fees_verified": false,
+        "short_stay_surcharge_eur_month": null,
+        "short_stay_threshold_months": null,
+        "advertised_internet": "included",
+        "internet_speed_mbps": null,
+        "remote_work_suitability": "unverified"
+      },
+      "source_locator": "Provider listing 45120, cache 3 months, lines 35–62, 69–95, 118–154; 1050 + 250, deposit 1250; cleaning not shown.",
+      "private_entire_unit_advertised": true,
+      "furnished_advertised": true,
+      "maximum_months": 6,
       "independent_verification": false,
       "availability_2027": false,
       "workspaces_verified": false
@@ -96,10 +179,76 @@
       "url": "https://www.morningcroissant.com/apts/1br-flat-fully-furnished-46381",
       "locator": "today, 35–48, 77–173",
       "finding": "43 m² furnished entire unit for two, EUR 1466/month, deposit 1356, cleaning 50, min 1 month max 1 year. 5G SIM only for everyday use, provider recommends own subscription for frequent calls. Keep price lead separate until remote screening can preserve explicit limitation."
+    },
+    {
+      "base_id": "dijon",
+      "dimension": "housing",
+      "status": "rejected",
+      "url": "https://www.morningcroissant.com/apts/furnished-flat-in-heart-of-dijon-46516",
+      "finding": "€890, entire unit for two, but minimum six months; not applicable to 59 nights."
+    },
+    {
+      "base_id": "dijon",
+      "dimension": "housing",
+      "status": "rejected",
+      "url": "https://www.morningcroissant.com/apts/fully-equipped-studio-in-residence-43959",
+      "finding": "Provider advertises only one guest despite workspace and fibre."
     }
   ],
   "limitations": [
-    "No new confirmed booking, no guaranteed 2027 price or internet speed. Listing access and workspaces not independently verified.",
-    "No new usable transport pairs claimed. No completion of city baseline claimed: Lille daily costs still pending; other cities remain in uniform queue."
+    "No verified booking, total price, internet speed or two workspaces. Dijon capture is 3 months old; no independently confirmed price.",
+    "No transport admission. Minimum baseline impact is limited to accommodation and remote-work reference leads, not actual work readiness."
+  ],
+  "price_reconciliations": [
+    {
+      "base_id": "lille",
+      "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
+      "previous_observation": {
+        "record": {
+          "base_id": "lille",
+          "name": "Duplex w terrace, 5' Lille station",
+          "size_m2": 72,
+          "advertised_capacity": 2,
+          "monthly_eur_incl_charges": 1350,
+          "deposit_eur": 500,
+          "cleaning_eur": 90,
+          "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
+          "minimum_months": 1,
+          "checked_at": "2026-12-02",
+          "availability_2027_confirmed": false,
+          "internet_verified": false,
+          "quote_total_eur": null,
+          "all_fees_verified": false,
+          "bedrooms": 2,
+          "utilities_included": [
+            "water",
+            "electricity",
+            "individual_gas",
+            "heating",
+            "internet"
+          ],
+          "utilities_excluded": [],
+          "short_stay_surcharge_eur_month": null,
+          "short_stay_threshold_months": null,
+          "advertised_internet": "included",
+          "remote_work_note": "DATA46C: anúncio individual 43028 (cache de um mês), imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo de 1 a 3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos simultâneos. Acesso de metrô anunciado pelo proprietário, não verificado. Confirmar disponibilidade e taxas para 2027, contrato, ruído, segunda mesa e estabilidade da conexão.",
+          "internet_speed_mbps": null,
+          "remote_work_suitability": "unverified"
+        },
+        "cache_age": "one month (previous PR capture)",
+        "retrieved_at": "2026-12-02",
+        "status": "superseded_not_reproduced"
+      },
+      "selected_observation": {
+        "monthly_eur_incl_charges": 1800,
+        "base_rent_eur": 1600,
+        "monthly_charges_eur": 200,
+        "deposit_eur": 800,
+        "cleaning_eur": 90,
+        "cache_age": "today",
+        "retrieved_at": "2026-12-02"
+      },
+      "decision": "Prefer most recent reproduced provider page. No inference about the exact effective date of the price change or 2027 availability."
+    }
   ]
 }
