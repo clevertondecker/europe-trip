@@ -174,6 +174,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.audit_must_visit and not args.candidate_audit:
         parser.error("--audit-must-visit requires --candidate-audit")
+    if args.candidate_audit and args.research_opportunities:
+        parser.error("Run DATA46B uniform screening separately from DATA45B selective research")
     report = (measure(include_diagnostics=True, include_candidate_audit=True,
                       audit_must_visit=args.audit_must_visit,
                       audit_preferred_bases=args.prefer_base)
