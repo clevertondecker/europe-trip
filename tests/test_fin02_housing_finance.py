@@ -6,7 +6,8 @@ from data26a_housing_evidence_model import project_housing_evidence
 from rec06_base_research_model import load_rec06
 from housing_assisted_model import REQUIRED
 from quote_research_model import new_quote
-from housing_finance_model import housing_finance_options, housing_finance_hypothesis, evidence_token
+from housing_finance_model import (housing_finance_options, housing_finance_hypothesis,
+    evidence_token, rec06_monthly_terms)
 from unified_budget import scenario_total,resolve_french_budget
 from data_model import load_data,get_scenario
 
@@ -115,6 +116,27 @@ class Fin02Tests(unittest.TestCase):
         self.assertFalse(h["complete_expense"])
         short={"checkin":"2027-09-25","checkout":"2027-10-02","nights":7,"travelers":2}
         self.assertTrue(all(not x["applicable"] for x in self.rows(window=short) if x["kind"]=="historical_rec06"))
+
+    def test_stay_maximum_calendar_boundary_and_finance_rejection(self):
+        lille=next(x for x in self.rec06["housing"] if x["base_id"]=="lille")
+        self.assertEqual(lille["maximum_months"],3)
+        self.assertTrue(rec06_monthly_terms(lille,WINDOW)["applicable"])
+        # Calendar months, not 90 fixed nights.
+        exact={"checkin":"2027-08-31","checkout":"2027-11-30","nights":91,"travelers":2}
+        beyond={**exact,"checkout":"2027-12-01","nights":92}
+        self.assertTrue(rec06_monthly_terms(lille,exact)["maximum_met"])
+        self.assertFalse(rec06_monthly_terms(lille,beyond)["maximum_met"])
+        row=next(x for x in self.rows(window=exact) if x["kind"]=="historical_rec06" and x["base_id"]=="lille")
+        self.assertTrue(row["applicable"])
+        self.assertIn("máxima anunciada: 3",row["contract_terms"])
+        rejected=next(x for x in self.rows(window=beyond) if x["kind"]=="historical_rec06" and x["base_id"]=="lille")
+        self.assertFalse(rejected["applicable"])
+        self.assertIn("Janela superior à estadia máxima anunciada.",rejected["limitations"])
+        with self.assertRaises(ValueError):
+            housing_finance_hypothesis(rejected,beyond,eur_fx=6,chf_fx=7)
+        unknown={k:v for k,v in lille.items() if k!="maximum_months"}
+        self.assertIsNone(rec06_monthly_terms(unknown,beyond)["maximum_met"])
+        self.assertTrue(rec06_monthly_terms(unknown,beyond)["applicable"])
 
     def test_supplement_unknown_costs_and_cap_fee_reconciliation(self):
         from housing_finance_model import missing_supplement_fields,housing_reconciliation_limit

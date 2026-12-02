@@ -23,7 +23,8 @@ class Data46cUniformResearchTest(unittest.TestCase):
         self.assertEqual({a["record"]["base_id"] for a in audit["housing_admissions"]}, set(expected))
         for item in audit["housing_admissions"]:
             row = item["record"]
-            self.assertEqual(live[row["base_id"], row["source_url"]], row)
+            self.assertEqual(live[row["base_id"], row["source_url"]],
+                             {**row, "maximum_months": item["maximum_months"]})
             self.assertTrue(item["private_entire_unit_advertised"])
             self.assertTrue(item["furnished_advertised"])
             self.assertFalse(item["independent_verification"])
@@ -33,7 +34,8 @@ class Data46cUniformResearchTest(unittest.TestCase):
             self.assertFalse(row["all_fees_verified"])
             self.assertIsNone(row["quote_total_eur"])
             self.assertGreaterEqual(row["advertised_capacity"], 2)
-            terms = rec06_monthly_terms(row, housing_window())
+            terms = rec06_monthly_terms(live[row["base_id"], row["source_url"]], housing_window())
+            self.assertTrue(terms["maximum_met"])
             self.assertTrue(terms["applicable"])
             monthly, deposit, maximum = expected[row["base_id"]]
             self.assertEqual(terms["monthly"], monthly)

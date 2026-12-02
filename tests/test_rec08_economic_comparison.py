@@ -42,6 +42,27 @@ class EconomicTests(unittest.TestCase):
         self.assertEqual(c["colmar"]["urban"]["hypothetical_couple_eur"],204)
         self.assertIsNone(c["belfort"]["urban"]["hypothetical_couple_eur"])
         self.assertFalse(result["applied_to_official_budget"])
+    def test_outside_maximum_does_not_reappear_as_historical_alias(self):
+        from rec08_economic_comparison_model import _housing, planning_references
+        from tools.candidate_coverage_audit import stay_reference_context
+        from housing_finance_model import listing_key
+        city=deepcopy(next(c for c in self.research["cities"] if c["id"]=="lille"))
+        listing=next(x for x in self.sources["rec06"]["housing"] if x["base_id"]=="lille")
+        alias="https://www.morningcroissant.fr/appartement/duplex-43028"
+        city["housing_offers"]=[{**city["housing_offers"][0],"listing_url":alias,
+            "two_adults_confirmed":True,"short_stay_56_to_60_nights_confirmed":True}]
+        basket={**comparison_basket(["paris"]),"checkin":"2027-08-31",
+                "checkout":"2027-12-01","nights":92}
+        h=_housing("lille",city,basket,self.sources)
+        row={"base_id":"lille","housing":h}
+        self.assertFalse(h["rec06_listings"][0]["housing_monthly_terms"]["applicable"])
+        self.assertFalse(any(listing_key(x["source_url"])==listing_key(listing["source_url"])
+                             for x in planning_references(row,basket)))
+        ctx=stay_reference_context(row,basket,None)
+        self.assertEqual(ctx["housing_price_reference_count"],0)
+        self.assertFalse(ctx["remote_work_context_available"])
+        self.assertFalse(h["booking_confirmed"])
+
     def test_local_zero_is_only_intercity(self):
         row=self.project(["colmar"],["colmar"])["cities"]["colmar"]
         self.assertEqual(row["documented_ranges_brl"]["intercity"],[0,0])

@@ -32,15 +32,17 @@ def listing_key(url):
     return host+p.path.rstrip("/") + ("?"+p.query if p.query else "")
 
 def rec06_monthly_terms(row,window):
-    """One policy for minimum stay and documented short-stay surcharge."""
+    """One policy for documented stay bounds and short-stay surcharge."""
     from rec08_economic_comparison_model import _add_months
     start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
     minimum=end>=_add_months(start,row["minimum_months"])
+    maximum_months=row.get("maximum_months")
+    maximum=None if maximum_months is None else end<=_add_months(start,maximum_months)
     surcharge=row.get("short_stay_surcharge_eur_month")
     threshold=row.get("short_stay_threshold_months")
     applies=surcharge is not None and threshold is not None and end<_add_months(start,threshold)
-    return {"applicable":minimum and (surcharge is None or threshold is not None),
-            "minimum_met":minimum,"surcharge_applies":applies,
+    return {"applicable":minimum and maximum is not False and (surcharge is None or threshold is not None),
+            "minimum_met":minimum,"maximum_met":maximum,"surcharge_applies":applies,
             "monthly":round(row["monthly_eur_incl_charges"]+(surcharge if applies else 0),2)}
 
 def structured_price_eligible(record):
@@ -90,6 +92,14 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
             notes.append(f"Sobretaxa mensal anunciada de €{surcharge} já incluída na referência.")
         if not minimum:
             notes.append("Janela inferior à estadia mínima anunciada.")
+        maximum_months=x.get("maximum_months")
+        if terms["maximum_met"] is False:
+            notes.append("Janela superior à estadia máxima anunciada.")
+        elif maximum_months is None:
+            notes.append("Estadia máxima não documentada; confirmar condições.")
+        contract=f'Estadia mínima anunciada: {x["minimum_months"]} mês(es).'
+        if maximum_months is not None:
+            contract+=f" Estadia máxima anunciada: {maximum_months} mês(es)."
         if not known_surcharge:
             notes.append("Aplicabilidade da sobretaxa desconhecida.")
         if x.get("cleaning_eur") is not None:
@@ -99,7 +109,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                          amount=monthly,unit="month",components={"cleaning_fee":x.get("cleaning_eur")},
                          deposit=x.get("deposit_eur"),applicable=terms["applicable"],
                           utilities_included=x["utilities_included"],utilities_excluded=x["utilities_excluded"],
-                         limitations=notes,contract_terms=f'Estadia mínima anunciada: {x["minimum_months"]} mês(es).'))
+                         limitations=notes,contract_terms=contract))
     for base,city in cities.items():
         for x in city["housing_offers"]:
             direct=x.get("listing_url")

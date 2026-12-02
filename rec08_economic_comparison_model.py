@@ -414,6 +414,9 @@ def planning_references(row,basket):
     window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
+        # A more precise REC06 record supersedes its older alias even when
+        # its terms rule it out for the current stay.
+        seen.add(listing_key(x["source_url"]))
         terms=x.get("housing_monthly_terms")
         if terms is not None and not terms["applicable"]:
             continue
@@ -422,7 +425,6 @@ def planning_references(row,basket):
             if x["short_stay_surcharge_eur_month"] is not None:
                 continue  # unresolved short-stay applicability
             monthly=x["monthly_eur_incl_charges"]
-        seen.add(listing_key(x["source_url"]))
         options.append({"name":x["name"],"monthly_eur":monthly,
                         "amount_eur":round(monthly_stay_amount(monthly,nights),2),"source_url":x["source_url"],
                         "finance_id":"historical_rec06:"+str(listing_key(x["source_url"])),"finance_window":window,

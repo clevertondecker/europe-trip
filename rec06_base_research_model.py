@@ -401,6 +401,9 @@ def validate_research(data):
                 or set(row["utilities_included"]) & set(row["utilities_excluded"])
                 or not row["remote_work_note"] or type(row["minimum_months"]) is not int
                 or row["minimum_months"] < 1
+                or (row.get("maximum_months") is not None and
+                    (type(row["maximum_months"]) is not int
+                     or row["maximum_months"] < row["minimum_months"]))
                 or (row["short_stay_surcharge_eur_month"] is not None
                     and (row["short_stay_surcharge_eur_month"] <= 0
                          or row["short_stay_threshold_months"] <= row["minimum_months"]))):
