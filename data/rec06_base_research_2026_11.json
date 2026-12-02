@@ -8453,6 +8453,102 @@
       "utilities_excluded": [],
       "advertised_internet": "included",
       "remote_work_note": "Ficha francesa em cache (2 meses); aluguel 1637 + 99 = 1736, catálogo mais recente reproduz 1736. Taxa de séjour sazonal extra e variavel; demais encargos e adequação de mesa/conexão pendentes. Não é preço de 2027."
+    },
+    {
+      "base_id": "lille",
+      "name": "Duplex w terrace, 5' Lille station",
+      "size_m2": 72,
+      "advertised_capacity": 2,
+      "monthly_eur_incl_charges": 1800,
+      "deposit_eur": 800,
+      "cleaning_eur": 90,
+      "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
+      "minimum_months": 1,
+      "checked_at": "2026-12-02",
+      "availability_2027_confirmed": false,
+      "internet_verified": false,
+      "quote_total_eur": null,
+      "all_fees_verified": false,
+      "bedrooms": 2,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "individual_gas",
+        "heating",
+        "internet"
+      ],
+      "utilities_excluded": [],
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "remote_work_note": "DATA46C revisão: ficha individual 43028 reaberta em 02/12/2026 (cache de hoje); aluguel 1600 + 200 de encargos, caução 800, limpeza 90. Observação anterior em cache de um mês (1350/500) preservada apenas na auditoria, não é oferta reproduzida. Imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo 1–3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos. Confirmar disponibilidade, taxas, contrato, ruído, segunda mesa e conexão para 2027.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
+    },
+    {
+      "base_id": "angers",
+      "name": "T1bis in new residence",
+      "size_m2": 27,
+      "advertised_capacity": 2,
+      "monthly_eur_incl_charges": 900,
+      "deposit_eur": 500,
+      "cleaning_eur": 0,
+      "source_url": "https://www.morningcroissant.com/apts/t1bis-in-new-residence-38904",
+      "bedrooms": 0,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "heating",
+        "internet"
+      ],
+      "utilities_excluded": [
+        "parking"
+      ],
+      "remote_work_note": "DATA46C: ficha 38904, reaberta 02/12/2026 (cache de hoje); estúdio inteiro mobiliado para dois, prazo 1 mês–1 ano, internet e sala compartilhada de coworking anunciadas. Fotos de unidade modelo; sofá-cama e espaço de 27 m² exigem avaliar duas estações de trabalho, acesso/horário do coworking e velocidade. Limpeza publicada 0; outras taxas e disponibilidade não confirmadas para 2027.",
+      "minimum_months": 1,
+      "checked_at": "2026-12-02",
+      "availability_2027_confirmed": false,
+      "internet_verified": false,
+      "quote_total_eur": null,
+      "all_fees_verified": false,
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
+    },
+    {
+      "base_id": "dijon",
+      "name": "T3 flat - Free parking",
+      "size_m2": 57,
+      "advertised_capacity": 6,
+      "monthly_eur_incl_charges": 1300,
+      "deposit_eur": 1250,
+      "cleaning_eur": null,
+      "source_url": "https://www.morningcroissant.com/apts/t3-flat-free-parking-45120",
+      "bedrooms": 2,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "heating",
+        "internet",
+        "parking"
+      ],
+      "utilities_excluded": [
+        "individual_gas"
+      ],
+      "remote_work_note": "DATA46C: ficha individual 45120, reaberta 02/12/2026 (cache de 3 meses); imóvel inteiro mobiliado, capacidade até seis, 57 m² e dois quartos, prazo de 1–6 meses. Aluguel 1050 + 250; gás individual excluído, limpeza não publicada. Internet incluída e sala descrita para teletrabalho; velocidade e duas mesas não verificadas. Referência histórica, não cotação atual ou de 2027.",
+      "minimum_months": 1,
+      "checked_at": "2026-12-02",
+      "availability_2027_confirmed": false,
+      "internet_verified": false,
+      "quote_total_eur": null,
+      "all_fees_verified": false,
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     }
   ],
   "urban": [
