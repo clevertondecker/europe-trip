@@ -5,6 +5,7 @@ from fractions import Fraction
 from rec08_economic_comparison_model import (load_economic_sources, project_economics,
                                            planning_references)
 from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
+from evidence_validation import is_https_url
 
 
 # Editorial common screening basket, chosen by trip geography and interests,
@@ -23,7 +24,8 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
     bases = set(candidates)
     preferred = set(preferred_bases)
     core = set(core_destinations) | set(must_visit_ids)
-    if not core or not core <= ids:
+    if (not core_destinations or len(set(core_destinations)) != len(core_destinations)
+            or len(set(must_visit_ids)) != len(must_visit_ids) or not core <= ids):
         raise ValueError("Minimum screening basket must be within audit scope")
     if (not ids or not bases or set(profiles) != bases or set(economics) != bases
             or len(preferred) != len(preferred_bases) or not preferred <= bases):
@@ -142,8 +144,11 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             "economics_and_stay": economic,
             "operationally_confirmed": False,
         })
+    all_screened = all(r["minimum_screening"]["ready_for_deeper_comparison"] for r in rows)
     return {
         "scope": sorted(ids), "base_count": len(rows), "previously_preferred": sorted(preferred),
+        "research_phase": "deeper_comparison" if all_screened else "uniform_baseline_research",
+        "selective_deepening_allowed": all_screened,
         "minimum_screening": {
             "core_destination_ids": sorted(core),
             "core_pairs_total": len(core) * len(rows),
@@ -152,10 +157,11 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
                 if r["minimum_screening"]["ready_for_deeper_comparison"]],
             "baseline_pending_ids": [r["base_id"] for r in rows
                 if not r["minimum_screening"]["ready_for_deeper_comparison"]],
-            "all_candidates_screened": all(r["minimum_screening"]["ready_for_deeper_comparison"] for r in rows),
+            "all_candidates_screened": all_screened,
             "research_tasks": [
-                {"base_id": r["base_id"], "destination_id": d, "kind": "core_route"}
-                for r in rows for d in r["minimum_screening"]["missing_core_destination_ids"]
+                {"base_id": r["base_id"], "destination_id": g["destination_id"],
+                 "kind": "core_route", "outcome": g["outcome"], "must_visit": g["must_visit"]}
+                for r in rows for g in r["gaps"] if g["destination_id"] in core
             ] + [
                 {"base_id": r["base_id"], "kind": kind}
                 for r in rows for kind in r["minimum_screening"]["missing_reference_dimensions"]
@@ -164,7 +170,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
         "signals": dict(Counter(r["editorial_signal"] for r in rows)),
         "unresolved_pairs": sum(len(r["gaps"]) for r in rows),
         "alternative_ids_with_positive_signal": [r["base_id"] for r in rows
-            if not r["previously_preferred"] and r["editorial_signal"] in
+            if all_screened and not r["previously_preferred"] and r["editorial_signal"] in
             ("competitive_logistics", "potentially_competitive")],
         "research_groups": {
             "route_gaps_could_change_qualification": [r["base_id"] for r in rows
@@ -187,6 +193,58 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
             "No candidate is excluded. Return, frequency, exact station access and operation remain unconfirmed.",
         ],
+    }
+
+
+def stay_reference_context(row, basket, coworking):
+    """Minimum actionable references; retain weaker/negative context separately.
+
+    REC08 owns the stay terms and price calculation. Historical references
+    do not prove availability, equivalent costs or suitability for two workers.
+    """
+    h = row["housing"]
+    prices = planning_references(row, basket)
+    # A catalogue snapshot without an individual source or confirmed
+    # two-adult/short-stay conditions is useful context, not a minimum lead.
+    individual_urls = {x["source_url"] for x in h["rec06_listings"]
+                       if x["housing_monthly_terms"]["applicable"]}
+    individual_urls.update(x["listing_url"] for x in h["historical_offers"]
+                           if is_https_url(x.get("listing_url"))
+                           and x.get("two_adults_confirmed") is True
+                           and x.get("short_stay_56_to_60_nights_confirmed") is True)
+    eligible = [x for x in prices if x["source_url"] in individual_urls]
+    quotes = h["same_window_observations"]
+    # Only affirmative advertised access counts as a plausible lead.
+    work = [x["source_url"] for x in h["rec06_listings"]
+            if x["housing_monthly_terms"]["applicable"]
+            and x.get("advertised_internet") == "included"
+            and x.get("remote_work_note")]
+    work.extend(x["source_url"] for x in quotes
+                if all(x["amenities"].get(k) is True for k in
+                       ("internet_verified", "work_space_verified")))
+    # A directory with unknown opening hours or explicitly incompatible hours
+    # cannot complete this requirement. Preserve it in the report as context.
+    coworking_lead = bool(coworking and coworking.get("schedule")
+                         and coworking.get("late_work_compatible") is not False
+                         and is_https_url(coworking.get("source_url")))
+    if coworking_lead:
+        work.append(coworking["source_url"])
+    return {
+        "housing_price_reference_count": len(eligible) + len(quotes),
+        "housing_price_reference_examples": [
+            {"source_url": x["source_url"], "monthly_eur": x["monthly_eur"], "basis": x["basis"]}
+            for x in eligible] + [
+            {"source_url": x["source_url"], "expense_brl": x["expense_brl"],
+             "checked_at": x["checked_at"], "basis": "same_window_documentary_observation"}
+            for x in quotes],
+        "historical_price_context_count": len(prices),
+        "remote_work_context_available": bool(work),
+        "remote_work_context_sources": sorted(set(work)),
+        "remote_work_negative_or_unresolved": [
+            {"source_url": x["source_url"], "advertised_internet": x["advertised_internet"],
+             "note": x["remote_work_note"]}
+            for x in h["rec06_listings"] if x.get("advertised_internet") != "included"],
+        "coworking_reference": coworking,
     }
 
 
@@ -213,17 +271,8 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             raise ValueError("Different economic baskets")
         row = projection["cities"][base]
         h = row["housing"]
-        price_references = planning_references(row, projection["basket"])
-        work_context = [x["source_url"] for x in h["rec06_listings"]
-                        if x.get("advertised_internet") not in (None, "", "unknown", "not_stated")
-                        and x.get("remote_work_note")]
         economics[base] = {
-            "housing_price_reference_count": len(price_references) + len(h["same_window_observations"]),
-            "housing_price_reference_examples": [{"source_url": x["source_url"],
-                "monthly_eur": x["monthly_eur"], "basis": x["basis"]}
-                for x in price_references[:3]],
-            "remote_work_context_available": bool(coworking.get(base) or work_context),
-            "remote_work_context_sources": work_context,
+            **stay_reference_context(row, projection["basket"], coworking.get(base)),
             "documented_ranges_brl": row["documented_ranges_brl"],
             "complete_cost_range_brl": row["complete_cost_range_brl"],
             "missing_components": row["missing_components"],
@@ -234,7 +283,6 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "same_window_observation_count": len(h["same_window_observations"]),
             "work_ready_expense_range_brl": h["work_ready_expense_range_brl"],
             "dining_reference": row["dining_reference"],
-            "coworking_reference": coworking.get(base),
             "two_person_remote_work_verified": False,
             "booking_confirmed": h["booking_confirmed"],
         }
