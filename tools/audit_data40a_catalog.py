@@ -149,11 +149,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prefer-base", action="append", default=[])
     parser.add_argument("--prefer-destination", action="append", default=[])
+    parser.add_argument("--research-opportunities", action="store_true",
+                        help="include offline DATA45B research advice")
     args = parser.parse_args()
     report = measure(include_diagnostics=True)
     gaps = priority_gap_inventory(report, preferred_bases=args.prefer_base,
                                   preferred_destinations=args.prefer_destination)
     Path("data40a-catalog-coverage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if args.research_opportunities:
+        from rec06_base_research_model import load_rec06
+        from tools.research_opportunities import research_report
+        advice = research_report(gaps, load_rec06()["by_pair"])
+        Path("data45b-research-opportunities.json").write_text(
+            json.dumps(advice, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("DATA45B_RESEARCH", json.dumps(advice["summary"], ensure_ascii=False))
     print("DATA44C_PRIORITY_GAPS", json.dumps(gaps, ensure_ascii=False))
     print("DATA40A_GLOBAL",json.dumps({k:v for k,v in report.items() if k not in ("bases","destinations","pairs")},ensure_ascii=False))
     for b in report["bases"]:

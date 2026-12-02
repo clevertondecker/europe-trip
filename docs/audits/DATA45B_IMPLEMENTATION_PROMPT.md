@@ -1,6 +1,6 @@
 # DATA45B — Pesquisa direcionada por evidências (escopo revisado)
 
-**Status:** proposta documental em draft, aguardando aprovação. Substitui o escopo original do commit af0da1d. Nenhuma implementação definitiva, coleta externa ou admissão foi iniciada.
+**Status:** escopo reduzido aprovado; implementação offline iniciada, CI pendente. Nenhuma coleta externa ou admissão.
 
 ## 1. Decisão do review
 
@@ -133,6 +133,16 @@ Atue como Staff Software Engineer. Implemente somente uma extensão consultiva d
 - Não alterar dados, catálogo, REC06/10/11, aplicação, comparabilidade, qualificação ou regras de recomendação. Cobertura esperada 300/374 e 891/2006 na mesma baseline; nenhuma nova admissão.
 - Testes e CI verdes; paridade de projeções. Sem infraestrutura adicional ou função sem consumidor concreto.
 - Relatório com decisão das cinco próximas pesquisas, evidências, esforço esperado qualitativo e limites; nenhuma economia de tempo inventada.
-- Preservar o PR #325 em draft até autorização. Não implementar definitivamente ou mergear sem aprovação do escopo.
+- Preservar o PR #325 em draft durante validação. Não mergear sem autorização explícita.
 
 Postergar DATA45C (composição automática), taxonomia de conflitos, cache, migração de registros editoriais e coleta em escala até necessidade demonstrada. O próximo passo após aprovação é uma implementação mínima, ou uma rodada direta se o relatório já responder à decisão.
+
+## 6. Implementação inicial
+
+Um helper consultivo (`tools/research_opportunities.py`) e uma opção no CLI existente, sem alteração em módulos produtivos. O helper utiliza `composed_rail_detail()`, não `_validate_capture()` isoladamente; somente capturas referenciadas entram nas oportunidades. Blocos são fatias contíguas de composições, máximo três pernas; uma junção de até quatro, mesma estação/data, serviços distintos, sem ciclo e espera editorial. Uma hipótese de trecho adicional exige âncora direcional e janela de relógio, não é um serviço comprovado. Contextos multimodais mostram as duas referências sem somar durações ou identificar estações por nomes aproximados. A fila mantém a ordem DATA44C; conflitos sugerem reconciliação, preferências são explícitas, sem score. A lista de revisão das referências das bases preferidas é contexto, não uma afirmação da referência selecionada pelo motor.
+
+```bash
+python -m tools.audit_data40a_catalog --research-opportunities --prefer-base mulhouse --prefer-base colmar --prefer-base freiburg --prefer-base belfort
+```
+
+Saída adicional: `data45b-research-opportunities.json`. Relatório padrão e contrato de measure() preservados. Teste de integração imprime DATA45B_RESEARCH, DATA45B_OPPORTUNITIES e DATA45B_LOCAL_CONTEXT. A prova de conceito histórica acima inclui as duas capturas não referenciadas; a implementação não as usa. Resultados definitivos dependem da CI; sem alegar economia de tempo ou ganho de cobertura.
