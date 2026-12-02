@@ -124,6 +124,34 @@ STATION_BINDINGS = {
     "DE",
     "karlsruhe",
     "https://www.bahnhof.de/karlsruhe-hbf"
+  ],
+  "Lörrach Hbf": [
+    "de:loerrach-hbf",
+    "lorrach",
+    "DE",
+    "loerrach",
+    "https://db.info/loerrach-hbf"
+  ],
+  "Basel Sbb": [
+    "ch:basel-sbb",
+    "basel",
+    "CH",
+    "bale",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/basel-sbb-station.html"
+  ],
+  "Interlaken West": [
+    "ch:interlaken-west",
+    "interlaken",
+    "CH",
+    "interlaken",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/station.7493.interlaken-west.html"
+  ],
+  "Saverne": [
+    "fr:saverne-central",
+    "saverne",
+    "FR",
+    "saverne",
+    "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
   ]
 }
 PAGE_NAMES = {
@@ -131,26 +159,8 @@ PAGE_NAMES = {
   "Angers Saint-Laud": "Angers",
   "Lyon Part Dieu": "Lyon",
   "Saarbrucken Hbf": "Sarrebruck",
-  "Karlsruhe Hbf": "Karlsruhe"
-}
-REVIEWED_DIRECTIONS = {
-    ("Luxembourg", "Mulhouse"),
-    ("Thionville", "Mulhouse"),
-    ("Mulhouse", "Belfort-Ville"),
-    ("Luxembourg", "Strasbourg"),
-    ("Thionville", "Strasbourg"),
-    ("Strasbourg", "Obernai"),
-    ("Strasbourg", "Colmar"),
-    ("Strasbourg", "Mulhouse"),
-    ("Annecy", "Lyon Part Dieu"),
-    ("Lyon Part Dieu", "Strasbourg"),
-    ("Lyon Part Dieu", "Mulhouse"),
-    ("Angers Saint-Laud", "Strasbourg"),
-    ("Le Mans", "Strasbourg"),
-    ("Rennes", "Le Mans"),
-    ("Baden-Baden", "Strasbourg"),
-    ("Karlsruhe Hbf", "Strasbourg"),
-    ("Saarbrucken Hbf", "Strasbourg")
+  "Karlsruhe Hbf": "Karlsruhe",
+  "Basel Sbb": "Bâle"
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
@@ -183,75 +193,21 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 31710", "Strasbourg", "Obernai"),
     ("TER 96219", "Strasbourg", "Colmar"),
     ("TER 96219", "Strasbourg", "Mulhouse"),
-    ("TER 30418", "Mulhouse", "Belfort-Ville")
-}
-
-
-
-# DATA44B: reviewed station identities and annual timetable cells. Exact-date
-# pilot only; never infer operation or independent verification from a PDF.
-STATION_BINDINGS.update({
-  "Lörrach Hbf": [
-    "de:loerrach-hbf",
-    "lorrach",
-    "DE",
-    "loerrach",
-    "https://db.info/loerrach-hbf"
-  ],
-  "Basel Sbb": [
-    "ch:basel-sbb",
-    "basel",
-    "CH",
-    "bale",
-    "https://www.sbb.ch/en/travel-information/stations/find-station/basel-sbb-station.html"
-  ],
-  "Interlaken West": [
-    "ch:interlaken-west",
-    "interlaken",
-    "CH",
-    "interlaken",
-    "https://www.sbb.ch/en/travel-information/stations/find-station/station.7493.interlaken-west.html"
-  ],
-  "Saverne": [
-    "fr:saverne-central",
-    "saverne",
-    "FR",
-    "saverne",
-    "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
-  ]
-})
-PAGE_NAMES.update({"Basel Sbb": "Bâle"})
-REVIEWED_DIRECTIONS.update({("Basel Sbb", "Mulhouse"),
-    ("Mulhouse", "Belfort-Ville"),
-    ("Basel Sbb", "Strasbourg"),
-    ("Strasbourg", "Obernai"),
-    ("Luxembourg", "Strasbourg"),
-    ("Thionville", "Strasbourg"),
-    ("Saarbrucken Hbf", "Strasbourg"),
-    ("Saverne", "Strasbourg"),
-    ("Strasbourg", "Basel Sbb"),
-    ("Angers Saint-Laud", "Strasbourg"),
-    ("Le Mans", "Strasbourg"),
-    ("Rennes", "Le Mans"),
-    ("Annecy", "Lyon Part Dieu"),
-    ("Lyon Part Dieu", "Strasbourg")})
-REVIEWED_RAIL_SERVICES.update({("TER 96218", "Basel Sbb", "Mulhouse"),
-    ("TER 30412", "Mulhouse", "Belfort-Ville"),
+    ("TER 30418", "Mulhouse", "Belfort-Ville"),
+    ("TER 96218", "Basel Sbb", "Mulhouse"),
     ("TER 96218", "Basel Sbb", "Strasbourg"),
     ("TER 31616", "Strasbourg", "Obernai"),
-    ("TGV INOUI 9877", "Luxembourg", "Strasbourg"),
-    ("TGV INOUI 9877", "Thionville", "Strasbourg"),
-    ("TER 86381", "Saarbrucken Hbf", "Strasbourg"),
     ("TER 30111", "Saverne", "Strasbourg"),
     ("TER 96209", "Strasbourg", "Basel Sbb"),
     ("TER 96215", "Strasbourg", "Basel Sbb"),
     ("TER 96219", "Strasbourg", "Basel Sbb"),
     ("TER 96221", "Strasbourg", "Basel Sbb"),
     ("TGV INOUI 5482 - TGV INOUI 5484", "Angers Saint-Laud", "Strasbourg"),
-    ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg"),
-    ("TGV INOUI 8052", "Rennes", "Le Mans"),
-    ("TER 17940", "Annecy", "Lyon Part Dieu"),
-    ("TGV INOUI 9898", "Lyon Part Dieu", "Strasbourg")})
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg")
+}
+# A direction is reviewed only when at least one exact service binding exists.
+REVIEWED_DIRECTIONS = {(origin, destination) for _, origin, destination in REVIEWED_RAIL_SERVICES}
+
 # DATA44B: reviewed factual cells are versioned separately from executable policy.
 # This reference is curated against official PDF tables; never derive it from
 # candidate captures at runtime, which would make the equality check circular.
