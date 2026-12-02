@@ -15,7 +15,8 @@ from trip01_supplemental_discovery import build_exploration_discovery
 from ux502_destination_interests_model import empty_interests, set_interest
 
 
-def measure(*, include_diagnostics=False):
+def measure(*, include_diagnostics=False, include_candidate_audit=False,
+            audit_must_visit=(), audit_preferred_bases=()):
     discovery = build_exploration_discovery()
     research = load_research(include_candidates=True)
     names = {d["id"]: d["name"] for d in discovery["destinations"]}
@@ -26,10 +27,10 @@ def measure(*, include_diagnostics=False):
     assert set(priority) <= set(ids)
     options = current_projection_options()
 
-    def project(scope_ids):
+    def project(scope_ids, must_visit=()):
         wishes = empty_interests()
         for d in scope_ids:
-            wishes = set_interest(wishes, d, "interested", discovery)
+            wishes = set_interest(wishes, d, "must_visit" if d in must_visit else "interested", discovery)
         result = recommend_bases(wishes, confirm_scope(wishes, scope_ids, discovery),
                                  discovery=discovery, research=research,
                                  projection_options=options)
@@ -94,11 +95,25 @@ def measure(*, include_diagnostics=False):
                                "missing_bases":[r["base_id"] for r in subset if not r["usable"]]})
     priority_bases = aggregate([r for r in rows if r["base_id"] in RESEARCH_BASE_IDS])
     assert sum(b["usable"] for b in by_base) == sum(d["usable"] for d in by_destination) == full["usable"]
-    return {"global":full,"priority_destinations":prioritized,"other_destinations":rest,
+    report = {"global":full,"priority_destinations":prioritized,"other_destinations":rest,
             "five_research_bases":priority_bases,"rail_documentary_live":rail_live,
             "rail_documentary_without_rec06":rail_default,
             "base_count":len(cities),"destination_count":len(ids),
             "bases":by_base,"destinations":by_destination,"pairs":rows}
+    if include_candidate_audit:
+        from tools.candidate_coverage_audit import audit_candidates
+        if (len(set(audit_must_visit)) != len(audit_must_visit)
+                or not set(audit_must_visit) <= set(priority)):
+            raise ValueError("Invalid DATA46B mandatory destinations")
+        assessed = project(priority, audit_must_visit) if audit_must_visit else basket
+        audit = audit_candidates(assessed, priority, research,
+                                 preferred_bases=audit_preferred_bases,
+                                 rec06_overlay=options.get("rec06_overlay"))
+        audit["must_visit_ids"] = sorted(audit_must_visit)
+        if audit["unresolved_pairs"] != prioritized["total"] - prioritized["usable"]:
+            raise ValueError("DATA46B and DATA40A coverage mismatch")
+        report["candidate_audit"] = audit
+    return report
 
 
 def priority_gap_inventory(report, *, preferred_bases=(), preferred_destinations=()):
@@ -151,8 +166,26 @@ def main(argv=None):
     parser.add_argument("--prefer-destination", action="append", default=[])
     parser.add_argument("--research-opportunities", action="store_true",
                         help="include offline DATA45B research advice")
+    parser.add_argument("--candidate-audit", action="store_true",
+                        help="include DATA46B audit of all candidate bases")
+    parser.add_argument("--audit-must-visit", action="append", default=[],
+                        help="explicit mandatory destination within the priority basket")
     args = parser.parse_args(argv)
-    report = measure(include_diagnostics=True)
+    if args.audit_must_visit and not args.candidate_audit:
+        parser.error("--audit-must-visit requires --candidate-audit")
+    report = (measure(include_diagnostics=True, include_candidate_audit=True,
+                      audit_must_visit=args.audit_must_visit,
+                      audit_preferred_bases=args.prefer_base)
+              if args.candidate_audit else measure(include_diagnostics=True))
+    audit = report.pop("candidate_audit", None)
+    if audit is not None:
+        Path("data46b-candidate-audit.json").write_text(
+            json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("DATA46B_SUMMARY", json.dumps({k: v for k, v in audit.items() if k != "bases"},
+                                           ensure_ascii=False))
+        for row in audit["bases"]:
+            print("DATA46B_BASE", json.dumps({k: v for k, v in row.items()
+                                               if k != "comparisons"}, ensure_ascii=False))
     gaps = priority_gap_inventory(report, preferred_bases=args.prefer_base,
                                   preferred_destinations=args.prefer_destination)
     Path("data40a-catalog-coverage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
