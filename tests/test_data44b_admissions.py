@@ -6,6 +6,7 @@ from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
 from rec06_composed_rail import validate_composed_rail, _validate_annual_reference
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
+    data46a_historical_pairs,
 )
 
 RAIL_KEYS = {
@@ -40,7 +41,8 @@ class Data44bAdmissionsTest(unittest.TestCase):
         historical = [row for row in raw["routes"] if (row["base_id"], row["destination_id"]) not in KEYS]
         # Independent snapshot of DATA44A main; allow subsequent additive rounds.
         baseline = json.loads(DATA.with_name("data44b_historical_routes.json").read_text(encoding="utf-8"))
-        actual = {(row["base_id"], row["destination_id"]): row for row in historical}
+        actual = data46a_historical_pairs(self, {
+            (row["base_id"], row["destination_id"]): row for row in historical})
         for row in baseline["routes"]:
             self.assertEqual(actual.get((row["base_id"], row["destination_id"])), row)
 

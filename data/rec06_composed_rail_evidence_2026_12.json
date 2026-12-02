@@ -3715,6 +3715,120 @@
         "transfers": 0,
         "duration_min": 68
       }
+    },
+    {
+      "id": "data46a-bel-mul-30409",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Belfort - Mulhouse le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30409",
+      "locator": "Opened 3 Dec 2026 direct timetable, heading lines 21–23, rows 70–80. Explicit direct passenger endpoints.",
+      "stops": [
+        {
+          "clock": "07:33",
+          "station": "Belfort-Ville",
+          "service": "TER 30409",
+          "role": "published_departure"
+        },
+        {
+          "clock": "07:40",
+          "station": "Petit-Croix",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:42",
+          "station": "Montreux-Vieux",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:48",
+          "station": "Dannemarie",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:54",
+          "station": "Altkirch",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:57",
+          "station": "Walheim",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "08:00",
+          "station": "Illfurth",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "08:03",
+          "station": "Zillisheim",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "08:09",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Belfort-Ville",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "07:33",
+        "arrival": "08:09",
+        "service": "TER 30409",
+        "transfers": 0,
+        "duration_min": 36
+      }
+    },
+    {
+      "id": "data46a-mul-bas-96209",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/bale",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Bâle le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96209",
+      "locator": "Opened 3 Dec 2026 direct timetable, heading lines 21–23, rows 126–130. Explicit direct passenger endpoints.",
+      "stops": [
+        {
+          "clock": "08:46",
+          "station": "Mulhouse",
+          "service": "TER 96209",
+          "role": "published_departure"
+        },
+        {
+          "clock": "09:00",
+          "station": "Saint-Louis",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "09:08",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:46",
+        "arrival": "09:08",
+        "service": "TER 96209",
+        "transfers": 0,
+        "duration_min": 22
+      }
     }
   ],
   "journeys": [
@@ -5649,6 +5763,65 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "belfort-interlaken-2026-12-03",
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data46a-bel-mul-30409",
+          "service": "TER 30409",
+          "from": "Belfort-Ville",
+          "departure": "07:33",
+          "to": "Mulhouse",
+          "arrival": "08:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data46a-mul-bas-96209",
+          "service": "TER 96209",
+          "from": "Mulhouse",
+          "departure": "08:46",
+          "to": "Basel Sbb",
+          "arrival": "09:08",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data44b-ic61-615",
+          "service": "IC61 615",
+          "from": "Basel Sbb",
+          "departure": "09:30",
+          "to": "Interlaken West",
+          "arrival": "11:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 37,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
         }
       ]
     }

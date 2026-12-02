@@ -10,6 +10,22 @@ from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION
 from tools.audit_data40a_catalog import measure
 
 
+def data46a_historical_pairs(test, live_pairs):
+    """Restore only the explicitly reviewed DATA46A replacement."""
+    entries = read("data46a_decision_research_2026_12.json")["admissions"]
+    test.assertEqual(len(entries), 1)
+    entry = entries[0]
+    key = ("belfort", "interlaken")
+    original, record = entry["original"], entry["record"]
+    for row in (original, record):
+        test.assertEqual((row["base_id"], row["destination_id"]), key)
+    test.assertEqual(original["kind"], "secondary_route_summary")
+    test.assertEqual(original["mode"], "noncomparable")
+    test.assertEqual(record["kind"], COMPOSED_KIND)
+    test.assertEqual(live_pairs[key], record)
+    return {**live_pairs, key: original}
+
+
 def assert_priority_delta_and_preservation(self, rail_keys, secondary_keys, label, unchanged_keys=()):
     self.assertFalse(rail_keys & secondary_keys)
     keys = rail_keys | secondary_keys
@@ -52,13 +68,19 @@ def assert_priority_delta_and_preservation(self, rail_keys, secondary_keys, labe
           "global_after":after["global"],"gains":sorted(keys)},ensure_ascii=False))
     return before, after
 
-def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_keys, *, impact_label=None):
+def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_keys, *, impact_label=None, original_rows=None):
     self.assertFalse(rail_keys & secondary_keys)
     keys = rail_keys | secondary_keys
     live=load_rec06()
     before=copy.deepcopy(live)
+    original_rows = original_rows or {}
+    self.assertTrue(set(original_rows) <= keys)
     for k in keys:
-        del before["by_pair"][k]
+        if k in original_rows:
+            self.assertEqual(k, (original_rows[k]["base_id"], original_rows[k]["destination_id"]))
+            before["by_pair"][k] = original_rows[k]
+        else:
+            del before["by_pair"][k]
     ids=read("data39a_documentary_recovery_2026_11.json")["scope"]
     _, wishes, scope, discovery, research=projection_context(ids)
     def project(overlay):
