@@ -51,7 +51,8 @@ def render_economic_comparison(result,names=None):
                    "Jantar para dois (€), referência":row["dining_reference"]["amount_eur_two"] if row["dining_reference"] else None,
                    "Destinos sem custo interurbano completo":len(row["intercity"]["missing_destination_ids"])}
                   for row in result["cities"].values()],hide_index=True,width="stretch")
-    st.caption("Referências unitárias de 2026 com condições heterogêneas; não são totais comparáveis.")
+    st.caption("Referências unitárias históricas de 2026, inclusive anúncios não aplicáveis à janela; "
+               "não são totais comparáveis.")
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
             st.markdown("**"+row["name"]+"**")
@@ -80,6 +81,11 @@ def render_economic_comparison(result,names=None):
                          + f' · caução €{_amount(x["deposit_eur"])} · limpeza €{_amount(x["cleaning_eur"])}')
                 st.caption(f'{x["size_m2"]} m² · {x["bedrooms"]} quarto(s) · internet {x["advertised_internet"]}; '
                            'velocidade não verificada. '+x["remote_work_note"])
+                maximum=x.get("maximum_months")
+                terms=x["housing_monthly_terms"]
+                st.caption(f'Estadia mínima: {x["minimum_months"]} mês(es) · '
+                           +(f"máxima: {maximum} mês(es)" if maximum is not None else "máxima não documentada")
+                           + (" · Não aplicável à janela selecionada." if not terms["applicable"] else "."))
                 st.caption("Contas incluídas: "+(", ".join(x["utilities_included"]) or "não listadas")+
                            " · excluídas: "+(", ".join(x["utilities_excluded"]) or "nenhuma listada")
                            +"; demais taxas e 2027 não confirmados.")

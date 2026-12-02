@@ -94,6 +94,23 @@ class Rec06Tests(unittest.TestCase):
         self.assertFalse(complete_nonrail_reference({"category":"local"}))
         self.assertFalse(complete_nonrail_reference({"category":"no_time","rec06_reference":{"mode":"noncomparable"}}))
 
+    def test_invalid_housing_maximum_rejected(self):
+        import json
+        from pathlib import Path
+        from copy import deepcopy
+        from rec06_base_research_model import validate_research
+        raw=json.loads((Path(__file__).resolve().parents[1]/"data"/"rec06_base_research_2026_11.json").read_text(encoding="utf-8"))
+        for invalid in (0, -1, True, 2.5, "3"):
+            broken=deepcopy(raw)
+            broken["housing"][0]["maximum_months"]=invalid
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_research(broken)
+        broken=deepcopy(raw)
+        broken["housing"][0]["minimum_months"]=2
+        broken["housing"][0]["maximum_months"]=1
+        with self.assertRaises(ValueError):
+            validate_research(broken)
+
     def test_housing_conditions_and_route_provenance(self):
         data = load_rec06()
         alsace = next(x for x in data["housing"] if x["name"] == "Alsace Chic")

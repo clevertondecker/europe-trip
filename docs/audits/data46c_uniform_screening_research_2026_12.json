@@ -255,7 +255,7 @@
     "baseline_data46b_head": "a9da0551c6e719130dbc794e8ec12a0cb432b004",
     "baseline_ci_run": 46968481941,
     "baseline_job": 143776086529,
-    "status": "integrated_regression_added_ci_pending",
+    "status": "confirmed_by_integrated_ci",
     "before": {
       "core_route": 35,
       "housing_price_reference": 28,
@@ -277,7 +277,59 @@
       "angers",
       "dijon"
     ],
-    "note": "All three had both housing and work context missing in DATA46B CI. REC08 parity and integrated DATA46B regression compare actual live overlay with just this round's three housing rows removed, preserve all other cities and route coverage, and emit before/after tasks. No booking or work readiness is confirmed. CI pending.",
-    "integrated_main": "92a00bd14adf47f0efaebe61cac133a9f5af8692"
+    "note": "CI DATA46C_SCREENING_IMPACT confirmed 121 → 115 and 3/34 complete; only three housing and three remote-work reference tasks resolved. No route improvement, verified booking or work readiness. Original admissions remain unchanged as historical observations.",
+    "integrated_main": "92a00bd14adf47f0efaebe61cac133a9f5af8692",
+    "confirmed_after": {
+      "core_route": 35,
+      "housing_price_reference": 25,
+      "city_specific_daily_cost_reference": 30,
+      "remote_work_context": 25,
+      "total": 115,
+      "baseline_complete": 3
+    },
+    "confirmed_ci": {
+      "run_id": 46972707750,
+      "job_id": 143791546561,
+      "head": "3c74dfa70227061fb162d8c33bf510880a0cc06f",
+      "merged_commit": "7400aa2d87bafa56164d8fa5aeb3aaa32e584496",
+      "tests_run": 1833,
+      "skipped": 3,
+      "conclusion": "success",
+      "removed_tasks": [
+        {
+          "base_id": "angers",
+          "kind": "housing_price_reference"
+        },
+        {
+          "base_id": "angers",
+          "kind": "remote_work_context"
+        },
+        {
+          "base_id": "dijon",
+          "kind": "housing_price_reference"
+        },
+        {
+          "base_id": "dijon",
+          "kind": "remote_work_context"
+        },
+        {
+          "base_id": "lille",
+          "kind": "housing_price_reference"
+        },
+        {
+          "base_id": "lille",
+          "kind": "remote_work_context"
+        }
+      ]
+    }
+  },
+  "followup": {
+    "scope": "Promote the already documented maximum stay into the active REC06 contract; keep original captured records unchanged.",
+    "maximum_months_by_base": {
+      "lille": 3,
+      "angers": 12,
+      "dijon": 6
+    },
+    "note": "No new external evidence; no change in current 59-night applicability. Unknown maxima in older listings remain unknown, not unlimited verified stays."
   }
 }
