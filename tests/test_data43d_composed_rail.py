@@ -34,7 +34,7 @@ class Data43dCompositionTest(unittest.TestCase):
     def test_rejects_bad_evidence_and_false_claims(self):
         row = next(r for r in self.rows if r["base_id"]=="luxembourg_city")
         def journey(e):
-            return next(j for j in e["journeys"] if j["base_id"]=="luxembourg_city")
+            return next(j for j in e["journeys"] if j["id"]==row["composition_id"])
         mutations = [
             lambda r,e:r.update(duration_min=200),
             lambda r,e:r.update(duration_kind="published_day_minimum"),
@@ -52,12 +52,12 @@ class Data43dCompositionTest(unittest.TestCase):
             lambda r,e:e["captures"][0].update(date_heading="le Mercredi 3 décembre 2026 ?"),
             lambda r,e:e["captures"][0].update(source_url="https://www.sncf-connect.com.evil.test/train/horaires/luxembourg/belfort"),
             lambda r,e:e["captures"][0]["stops"][-1].update(station="Mulhouse-Dornach"),
-            lambda r,e:e["stations"][-1].update(place_id="mulhouse"),
+            lambda r,e:next(s for s in e["stations"] if s["station"]=="Belfort-Ville").update(place_id="mulhouse"),
             lambda r,e:e["journeys"].append(copy.deepcopy(journey(e))),
             lambda r,e:e["captures"][0]["stops"][0].update(role="published_arrival"),
             lambda r,e:e["captures"][0]["stops"][-1].update(role="intermediate_clock_unspecified"),
             lambda r,e:e["captures"][0].update(page_destination="Belfort-Ville"),
-            lambda r,e:e["stations"][2].update(station_id="fr:mulhouse-dornach"),
+            lambda r,e:next(s for s in e["stations"] if s["station"]=="Mulhouse").update(station_id="fr:mulhouse-dornach"),
             lambda r,e:journey(e)["connections"][0].update(station_id="fr:mulhouse-dornach"),
             lambda r,e:e["captures"][0].update(opened_table_date="2026-12-02"),
         ]
