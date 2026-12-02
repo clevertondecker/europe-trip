@@ -175,6 +175,12 @@ class CandidateAuditTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             screen(candidates, ids[:-1], profiles, economics)
 
+    def test_cli_rejects_mixing_uniform_and_selective_queues(self):
+        with patch("tools.audit_data40a_catalog.measure") as mock, \
+                patch("sys.stderr", new=StringIO()), self.assertRaises(SystemExit):
+            main(["--candidate-audit", "--research-opportunities"])
+        mock.assert_not_called()
+
     def test_cli_opt_in_preserves_default_file(self):
         measured = {"bases": [], "destinations": [], "pairs": []}
         audit = {"bases": [], "signals": {}}
