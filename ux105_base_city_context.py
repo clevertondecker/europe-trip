@@ -112,6 +112,17 @@ def render_rec06_route_detail(row):
             st.markdown("[Fonte do trecho](" + leg["source_url"] + ")")
             if leg["access_method"]=="indexed_dated_table":
                 st.caption("Tabela datada indexada; abertura direta retornou "+leg["opened_table_date"]+".")
+            elif leg["access_method"]=="official_annual_timetable":
+                st.caption("Tabela anual oficial · calendário revisado para a data da amostra; operação não confirmada.")
+                for section in leg["annual_sections"]:
+                    st.markdown("[Tabela do trecho, p. "+str(section["page"])+"]("
+                                +section["source_url"]+"#page="+str(section["page"])+")")
+                for page in leg["annual_calendar_pages"]:
+                    st.markdown("[Calendário/legenda, p. "+str(page["page"])+"]("
+                                +page["source_url"]+"#page="+str(page["page"])+")")
+                st.caption(leg["operation_context"])
+                if leg.get("operation_notice_url"):
+                    st.markdown("[Aviso oficial de obras]("+leg["operation_notice_url"]+")")
         for link in composition["connections"]:
             st.caption(f'{link["station"]}: {link["wait_min"]} min de espera nominal; conexão não garantida.')
     connection = row.get("connection_review") or {}

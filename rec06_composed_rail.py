@@ -4,6 +4,9 @@ A retained factual excerpt is a manually transcribed source observation, not raw
 HTML, an independent source, or proof of operation. No network access on load.
 """
 from datetime import time
+from functools import lru_cache
+from pathlib import Path
+import json
 from urllib.parse import urlsplit
 from evidence_validation import is_https_url, parse_iso_date
 
@@ -121,6 +124,34 @@ STATION_BINDINGS = {
     "DE",
     "karlsruhe",
     "https://www.bahnhof.de/karlsruhe-hbf"
+  ],
+  "Lörrach Hbf": [
+    "de:loerrach-hbf",
+    "lorrach",
+    "DE",
+    "loerrach",
+    "https://db.info/loerrach-hbf"
+  ],
+  "Basel Sbb": [
+    "ch:basel-sbb",
+    "basel",
+    "CH",
+    "bale",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/basel-sbb-station.html"
+  ],
+  "Interlaken West": [
+    "ch:interlaken-west",
+    "interlaken",
+    "CH",
+    "interlaken",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/station.7493.interlaken-west.html"
+  ],
+  "Saverne": [
+    "fr:saverne-central",
+    "saverne",
+    "FR",
+    "saverne",
+    "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
   ]
 }
 PAGE_NAMES = {
@@ -128,26 +159,8 @@ PAGE_NAMES = {
   "Angers Saint-Laud": "Angers",
   "Lyon Part Dieu": "Lyon",
   "Saarbrucken Hbf": "Sarrebruck",
-  "Karlsruhe Hbf": "Karlsruhe"
-}
-REVIEWED_DIRECTIONS = {
-    ("Luxembourg", "Mulhouse"),
-    ("Thionville", "Mulhouse"),
-    ("Mulhouse", "Belfort-Ville"),
-    ("Luxembourg", "Strasbourg"),
-    ("Thionville", "Strasbourg"),
-    ("Strasbourg", "Obernai"),
-    ("Strasbourg", "Colmar"),
-    ("Strasbourg", "Mulhouse"),
-    ("Annecy", "Lyon Part Dieu"),
-    ("Lyon Part Dieu", "Strasbourg"),
-    ("Lyon Part Dieu", "Mulhouse"),
-    ("Angers Saint-Laud", "Strasbourg"),
-    ("Le Mans", "Strasbourg"),
-    ("Rennes", "Le Mans"),
-    ("Baden-Baden", "Strasbourg"),
-    ("Karlsruhe Hbf", "Strasbourg"),
-    ("Saarbrucken Hbf", "Strasbourg")
+  "Karlsruhe Hbf": "Karlsruhe",
+  "Basel Sbb": "Bâle"
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
@@ -180,8 +193,132 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 31710", "Strasbourg", "Obernai"),
     ("TER 96219", "Strasbourg", "Colmar"),
     ("TER 96219", "Strasbourg", "Mulhouse"),
-    ("TER 30418", "Mulhouse", "Belfort-Ville")
+    ("TER 30418", "Mulhouse", "Belfort-Ville"),
+    ("TER 96218", "Basel Sbb", "Mulhouse"),
+    ("TER 96218", "Basel Sbb", "Strasbourg"),
+    ("TER 31616", "Strasbourg", "Obernai"),
+    ("TER 30111", "Saverne", "Strasbourg"),
+    ("TER 96209", "Strasbourg", "Basel Sbb"),
+    ("TER 96215", "Strasbourg", "Basel Sbb"),
+    ("TER 96219", "Strasbourg", "Basel Sbb"),
+    ("TER 96221", "Strasbourg", "Basel Sbb"),
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Angers Saint-Laud", "Strasbourg"),
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg")
 }
+# A direction is reviewed only when at least one exact service binding exists.
+REVIEWED_DIRECTIONS = {(origin, destination) for _, origin, destination in REVIEWED_RAIL_SERVICES}
+
+# DATA44B: reviewed factual cells are versioned separately from executable policy.
+# This reference is curated against official PDF tables; never derive it from
+# candidate captures at runtime, which would make the equality check circular.
+_ANNUAL_REFERENCE = Path(__file__).resolve().parent / "data" / "rec06_reviewed_annual_rail_2026_12.json"
+
+
+@lru_cache(maxsize=1)
+def _annual_reference():
+    reference = json.loads(_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    return reference
+
+
+def _validate_annual_reference(reference):
+    """Validate the independently reviewed source registry before using any entry."""
+    try:
+        require(type(reference["schema_version"]) is int and reference["schema_version"] == 1
+                and reference["scope"] == "reviewed_annual_rail_cells")
+        cal = reference["calendar"]
+        day = parse_iso_date(cal["reviewed_service_date"])
+        require(type(cal["weekday"]) is int and day.weekday() == cal["weekday"]
+                and parse_iso_date(cal["valid_from"]) <= day <= parse_iso_date(cal["valid_until"])
+                and is_https_url(cal["calendar_source_url"]))
+        services = reference["services"]
+        require(isinstance(services, dict) and bool(services))
+        for service, reviewed in services.items():
+            require(isinstance(service, str) and service.strip()
+                    and reviewed["origin"] in STATION_BINDINGS
+                    and reviewed["destination"] in STATION_BINDINGS
+                    and reviewed["calendar_note"].strip()
+                    and reviewed["operation_context"].strip())
+            sections, pages = reviewed["sections"], reviewed["calendar_pages"]
+            require(isinstance(sections, list) and bool(sections)
+                    and isinstance(pages, list) and bool(pages))
+            for page in sections + pages:
+                require(type(page["page"]) is int and page["page"] > 0
+                        and is_https_url(page["source_url"]))
+            for section in sections:
+                require(section["service"] == service
+                        and section["from"].strip() and section["to"].strip()
+                        and minute(section["departure"]) < minute(section["arrival"]))
+            for left, right in zip(sections, sections[1:]):
+                require(left["to"] == right["from"]
+                        and minute(left["arrival"]) <= minute(right["departure"]))
+            alias = {"Basel SBB": "Basel Sbb"}
+            require(alias.get(sections[0]["from"], sections[0]["from"]) == reviewed["origin"]
+                    and alias.get(sections[-1]["to"], sections[-1]["to"]) == reviewed["destination"])
+            if "operation_notice_url" in reviewed:
+                require(is_https_url(reviewed["operation_notice_url"]))
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("Invalid REC06 annual rail reference") from exc
+
+
+def _validate_annual_capture(capture, day, checked_at):
+    """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
+    reference = _annual_reference()
+    require(capture.get("service") in reference["services"])
+    reviewed = reference["services"][capture["service"]]
+    sections = capture["annual_sections"]
+    require(capture["service_date"] == day.isoformat()
+            and parse_iso_date(capture["checked_at"]) <= checked_at
+            and capture["source_relation"] == "official_annual_timetable"
+            and capture["raw_source_archived"] is False
+            and capture["access_method"] == "official_annual_timetable"
+            and capture["passenger_option"] == "published_direct_passenger_option"
+            and not any(k in capture for k in ("opened_table_date", "indexed_table_date",
+                                                "date_heading", "supporting_observations",
+                                                "recheck", "rail_mode_evidence"))
+            and capture["locator"].strip())
+    calendar = capture["annual_calendar"]
+    require(calendar == reference["calendar"]
+            and type(calendar["weekday"]) is int
+            and parse_iso_date(calendar["valid_from"]) <= day <= parse_iso_date(calendar["valid_until"])
+            and day.isoformat() == calendar["reviewed_service_date"]
+            and day.weekday() == calendar["weekday"])
+    require(sections == reviewed["sections"]
+            and capture["annual_calendar_pages"] == reviewed["calendar_pages"]
+            and capture["calendar_note"] == reviewed["calendar_note"]
+            and capture["operation_context"] == reviewed["operation_context"]
+            and capture.get("operation_notice_url") == reviewed.get("operation_notice_url")
+            and capture["source_url"] == sections[0]["source_url"]
+            and is_https_url(capture["source_url"]))
+    require(capture["page_origin"] == reviewed["origin"]
+            and capture["page_destination"] == reviewed["destination"])
+    # Continuity through Bern is one numbered train, not a transfer.
+    for page in [*sections, *capture["annual_calendar_pages"]]:
+        require(type(page["page"]) is int and page["page"] > 0
+                and is_https_url(page["source_url"]))
+    for section in sections:
+        require(section["service"] == capture["service"]
+                and minute(section["departure"]) < minute(section["arrival"]))
+    for left, right in zip(sections, sections[1:]):
+        require(left["to"] == right["from"]
+                and minute(left["arrival"]) <= minute(right["departure"]))
+    # Swiss source spells Basel SBB; SNCF's Basel Sbb is the same station.
+    alias = {"Basel SBB": "Basel Sbb"}
+    first, last = sections[0], sections[-1]
+    departure, arrival = first["departure"], last["arrival"]
+    require(alias.get(first["from"], first["from"]) == reviewed["origin"]
+            and alias.get(last["to"], last["to"]) == reviewed["destination"])
+    stops = capture["stops"]
+    require(stops == [{"clock": departure, "station": reviewed["origin"],
+                       "role": "published_departure", "service": capture["service"]},
+                      {"clock": arrival, "station": reviewed["destination"],
+                       "role": "published_arrival"}])
+    require(type(capture["direct_option"]["transfers"]) is int
+            and type(capture["direct_option"]["duration_min"]) is int)
+    require(capture["direct_option"] == {"departure": departure, "arrival": arrival,
+                                        "service": capture["service"], "transfers": 0,
+                                        "duration_min": minute(arrival)-minute(departure)})
+    return stops
 
 
 def require(condition):
@@ -233,8 +370,9 @@ def _validate_context(capture, day, checked_at):
 
 
 def _validate_capture(capture, day, checked_at):
-    # First increment intentionally supports one official, dated table family.
-    # Other providers need explicit capture semantics, not a domain guess.
+    if capture.get("kind") == "retained_official_annual_rail_rows":
+        return _validate_annual_capture(capture, day, checked_at)
+    # Preserve the original fail-closed SNCF dated-table contract.
     u = urlsplit(capture["source_url"])
     require(is_https_url(capture["source_url"]) and u.netloc=="www.sncf-connect.com"
             and u.path.startswith("/train/horaires/") and not u.query and not u.fragment)
