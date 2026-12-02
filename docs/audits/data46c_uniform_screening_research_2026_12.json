@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-02",
+  "baseline_head": "be68d0a707cf97ff80437240e7fe74d451b64854",
+  "scope": "first uniform screening research increment; independent of draft DATA46B; no transport admission",
+  "housing_admissions": [
+    {
+      "record": {
+        "base_id": "lille",
+        "name": "Duplex w terrace, 5' Lille station",
+        "size_m2": 72,
+        "advertised_capacity": 2,
+        "monthly_eur_incl_charges": 1350,
+        "deposit_eur": 500,
+        "cleaning_eur": 90,
+        "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
+        "minimum_months": 1,
+        "checked_at": "2026-12-02",
+        "availability_2027_confirmed": false,
+        "internet_verified": false,
+        "quote_total_eur": null,
+        "all_fees_verified": false,
+        "bedrooms": 2,
+        "utilities_included": [
+          "water",
+          "electricity",
+          "gas",
+          "heating",
+          "internet"
+        ],
+        "utilities_excluded": [],
+        "short_stay_surcharge_eur_month": null,
+        "short_stay_threshold_months": null,
+        "advertised_internet": "included",
+        "remote_work_note": "DATA46C: anúncio individual 43028 (cache de um mês), imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo de 1 a 3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos simultâneos. Acesso de metrô anunciado pelo proprietário, não verificado. Confirmar disponibilidade e taxas para 2027, contrato, ruído, segunda mesa e estabilidade da conexão.",
+        "internet_speed_mbps": null,
+        "remote_work_suitability": "unverified"
+      },
+      "source_locator": "Opened full provider listing 43028, cached last month: description and internet lines 34–54, full apartment/capacity/size/bedrooms lines 57–105, price/deposit/cleaning and min/max stay lines 118–153. Max stay 3 months covers reference 59 nights.",
+      "private_entire_unit_advertised": true,
+      "furnished_advertised": true,
+      "maximum_months": 3,
+      "independent_verification": false,
+      "availability_2027": false,
+      "workspaces_verified": false
+    }
+  ],
+  "pending": [
+    {
+      "base_id": "thionville",
+      "destination_id": "vianden",
+      "status": "not_admitted",
+      "observations": [
+        {
+          "url": "https://www.rome2rio.com/s/Thionville/Vianden",
+          "cache": "direct open 5 months old; 107 min option via Ettelbruck Prince Henri; index 2 months old 104 min via Gare routière",
+          "locator": "33, 72–78"
+        },
+        {
+          "url": "https://www.rome2rio.com/fr/s/Thionville/Vianden",
+          "cache": "direct open 3 months old; 107 min via Ettelbruck Gare routière; index last month 104 min",
+          "locator": "29, 69–74"
+        },
+        {
+          "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+          "locator": "current operator line 181 and disruptions AP2026/1024 and Diekirch; 19–58"
+        }
+      ],
+      "decision": "Preserve DATA44B rejection: inconsistent cache/transfer stops and no dated complete option. Do not promote either duration."
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg",
+      "status": "not_admitted",
+      "url": "https://www.rome2rio.com/s/Namur/Freiburg-im-Breisgau",
+      "finding": "396 min train shown as average, 480 min bus via Saarbrücken; search index last month. No reviewed published rail minimum or dated sample. Do not replace faster train indication with slower bus solely to gain coverage."
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "interlaken",
+      "status": "not_admitted",
+      "url": "https://www.rome2rio.com/s/Namur/Interlaken",
+      "finding": "582 min mixed train/bus summary; missing Luxembourg–Thionville leg in option header and historical aggregate, no complete dated chain. Not a rail minimum."
+    },
+    {
+      "base_id": "thionville",
+      "dimension": "housing",
+      "status": "rejected",
+      "url": "https://www.morningcroissant.com/apts/shared-flat-thionville-44213",
+      "finding": "Private room/shared facilities, advertised capacity describes shared apartment; not a private unit for two."
+    },
+    {
+      "base_id": "reims",
+      "dimension": "housing_and_remote_work",
+      "status": "price_lead_not_admitted",
+      "url": "https://www.morningcroissant.com/apts/1br-flat-fully-furnished-46381",
+      "locator": "today, 35–48, 77–173",
+      "finding": "43 m² furnished entire unit for two, EUR 1466/month, deposit 1356, cleaning 50, min 1 month max 1 year. 5G SIM only for everyday use, provider recommends own subscription for frequent calls. Keep price lead separate until remote screening can preserve explicit limitation."
+    }
+  ],
+  "limitations": [
+    "No new confirmed booking, no guaranteed 2027 price or internet speed. Listing access and workspaces not independently verified.",
+    "No new usable transport pairs claimed. No completion of city baseline claimed: Lille daily costs still pending; other cities remain in uniform queue."
+  ]
+}
