@@ -98,9 +98,40 @@ def measure():
             "bases":by_base,"destinations":by_destination,"pairs":rows}
 
 
+def priority_gap_inventory(report):
+    """Research worklist from the measured REC10/REC11 selection, not REC06 absence.
+
+    Documented but unusable pairs remain visible for reconciliation. The queue
+    is advisory, not a new recommendation or automatic admission policy.
+    """
+    priority = {d["id"] for d in report["destinations"] if d["priority"]}
+    bases = {b["id"]: b for b in report["bases"]}
+    rows = [r for r in report["pairs"] if r["destination_id"] in priority]
+    total = len(rows)
+    if total != len(bases) * len(priority) or len({
+        (r["base_id"], r["destination_id"]) for r in rows
+    }) != total or { (r["base_id"], r["destination_id"]) for r in rows } != {
+        (b, d) for b in bases for d in priority
+    }:
+        raise ValueError("incomplete priority inventory")
+    usable = sum(r["usable"] for r in rows)
+    if (total, usable) != (report["priority_destinations"]["total"],
+                           report["priority_destinations"]["usable"]):
+        raise ValueError("priority coverage mismatch")
+    gaps = sorted((r for r in rows if not r["usable"]),
+                  key=lambda r: (r["documented"], bases[r["base_id"]]["priority_usable"],
+                                 r["base_id"], r["destination_id"]))
+    goal = (4 * total + 4) // 5
+    return {"total": total, "usable": usable, "missing": len(gaps),
+            "goal_80_percent": goal, "remaining_to_goal": max(0, goal - usable),
+            "by_outcome": dict(Counter(r["outcome"] for r in gaps)),
+            "gaps": gaps}
+
+
 if __name__ == "__main__":
     report = measure()
     Path("data40a-catalog-coverage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("DATA44C_PRIORITY_GAPS", json.dumps(priority_gap_inventory(report), ensure_ascii=False))
     print("DATA40A_GLOBAL",json.dumps({k:v for k,v in report.items() if k not in ("bases","destinations","pairs")},ensure_ascii=False))
     for b in report["bases"]:
         print("DATA40A_BASE",json.dumps(b,ensure_ascii=False))

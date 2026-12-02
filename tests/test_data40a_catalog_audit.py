@@ -3,7 +3,7 @@ import json
 import unittest
 
 from rec06_base_research_model import load_rec06, validate_research
-from tools.audit_data40a_catalog import measure
+from tools.audit_data40a_catalog import measure, priority_gap_inventory
 from tools.audit_rec11_evidence import read
 
 
@@ -33,7 +33,40 @@ class Data40aCatalogAuditTest(unittest.TestCase):
         if set(load_rec06()["by_pair"]) == expected_keys and full["total"] == expected["total"]:
             self.assertEqual(full["documented"], expected["documented"])
             self.assertEqual(full["usable"], expected["assessed"])
+        gaps = priority_gap_inventory(report)
+        self.assertEqual(gaps["missing"], gaps["total"] - gaps["usable"])
+        self.assertEqual(sum(gaps["by_outcome"].values()), gaps["missing"])
+        self.assertTrue(all(not r["usable"] for r in gaps["gaps"]))
+        print("DATA44C_PRIORITY_GAPS", json.dumps(gaps, ensure_ascii=False, sort_keys=True))
         print("DATA40A_REVALIDATION", json.dumps({
             "global": full, "priority": report["priority_destinations"],
             "other": report["other_destinations"],
         }, sort_keys=True))
+
+    def test_priority_gap_inventory_includes_documented_unusable_not_usable(self):
+        report = {
+            "bases": [{"id": "a", "priority_usable": 1}, {"id": "b", "priority_usable": 0}],
+            "destinations": [{"id": "p", "priority": True}, {"id": "q", "priority": True},
+                             {"id": "z", "priority": False}],
+            "priority_destinations": {"total": 4, "usable": 1},
+            "pairs": [
+                {"base_id": b, "destination_id": d, "usable": u,
+                 "documented": doc, "outcome": outcome}
+                for b, d, u, doc, outcome in (
+                    ("a", "p", True, True, "nonrail"),
+                    ("a", "q", False, True, "disputed"),
+                    ("b", "p", False, False, "unknown"),
+                    ("b", "q", False, False, "unknown"),
+                    ("b", "z", False, False, "unknown"),
+                )
+            ],
+        }
+        result = priority_gap_inventory(report)
+        self.assertEqual(result["goal_80_percent"], 4)
+        self.assertEqual(result["remaining_to_goal"], 3)
+        self.assertEqual([(r["base_id"], r["destination_id"]) for r in result["gaps"]],
+                         [("b", "p"), ("b", "q"), ("a", "q")])
+        self.assertEqual(result["by_outcome"], {"unknown": 2, "disputed": 1})
+        report["pairs"].pop(2)
+        with self.assertRaises(ValueError):
+            priority_gap_inventory(report)
