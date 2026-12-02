@@ -25,3 +25,7 @@ Historical REC06 routes checked against main 8ef3eb97. Thionville–Vianden with
 ## Final candidate
 
 Nancy–Riquewihr: 185 min published complete train/bus option, matching French and English Rome2Rio versions; official Fluo 816 forward endpoints confirmed, Christmas restrictions noted. No dated service or independent duration confirmation. Candidate added under existing contract; exact delta and REC10 parity tests must prove gain. 20 proposed, not yet confirmed.
+
+## CI correction — Nancy–Riquewihr
+
+CI 46902888825 ran 1797 tests (1 failure, 3 skips). Nancy–Riquewihr did not change the actual coverage row. Remove active record, preserve full rejected documentary evidence, preserve exact delta and existing selection semantics. CI DATA44A log on that HEAD reported 281/374 and 872/2006 actual usable with DATA44B present. Target remains 20; 19 gains retained. Next candidate must be selected from full inventory of unusable priority pairs, not absence from REC06.

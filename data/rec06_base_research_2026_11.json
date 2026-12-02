@@ -7776,26 +7776,6 @@
       "price_scope": null,
       "service_sample": null,
       "notes": "DATA44B: Ônibus via Luxemburgo e Ettelbruck; 6h03 da opção rodoviária integral. Parada inicial publicada apenas como Mulhouse; não usar 4h07 do resumo ferroviário até Ettelbruck. Referência secundária de opção integral publicada, sem data de serviço; fonte consultada em 02/12/2026 (crawled 3 days ago). Corredor final Ettelbruck–Vianden documentado pelo RGTR; atenção às obras, sem confirmar operação da opção. Não é mínimo, horário operacional, retorno ou validade em 2027."
-    },
-    {
-      "base_id": "nancy",
-      "destination_id": "riquewihr",
-      "mode": "multimodal",
-      "kind": "secondary_complete_option",
-      "duration_kind": "published_option_duration",
-      "duration_min": 185,
-      "average_min": null,
-      "source_url": "https://www.rome2rio.com/fr/s/Nancy/Riquewihr",
-      "origin_station": "Nancy",
-      "destination_station": "Riquewihr - Poste",
-      "service_date": null,
-      "checked_at": "2026-12-02",
-      "valid_for_2027": false,
-      "return_verified": false,
-      "price_range_eur": null,
-      "price_scope": null,
-      "service_sample": null,
-      "notes": "DATA44B: opção integral publicada de trem TGV Nancy–Colmar e ônibus 816 Colmar Gare SNCF–Riquewihr Poste, 3h05 incluindo transferências. Versões francesa e inglesa concordam na opção e duração; também exibem duração média igual, sem amostra datada. Resultados indexados e páginas abertas com idades de cache diferentes. Fluo confirma o corredor final na direção correta; restrições temporárias de Natal em alguns serviços. Não é mínimo, operação confirmada, retorno, validade 2027 ou confirmação independente."
     }
   ],
   "housing": [

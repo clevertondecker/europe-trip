@@ -7,9 +7,9 @@
     "global_total": 2006
   },
   "target_new": 20,
-  "proposed_new": 20,
-  "projected_priority_usable": 282,
-  "projected_global_usable": 873,
+  "proposed_new": 19,
+  "projected_priority_usable": 281,
+  "projected_global_usable": 872,
   "service_date": "2026-12-03",
   "checked_at": "2026-12-02",
   "admissions": [
@@ -197,6 +197,9 @@
     },
     {
       "reason": "Thionville–Vianden remains documentary only until conflicting transfer stops are reconciled."
+    },
+    {
+      "reason": "Nancy–Riquewihr already represented in actual coverage; excluded from active admission cohort. Identify next candidate using full REC10/REC11 inventory, not absence from REC06."
     }
   ],
   "limitations": [
@@ -380,6 +383,51 @@
         "independent_duration_confirmed": false,
         "operation_verified": false
       }
+    },
+    {
+      "reason": "CI 46902888825: Nancy–Riquewihr did not change the actual coverage row. Retain documentary evidence only; no new usable pair counted, no precedence changes.",
+      "record": {
+        "base_id": "nancy",
+        "destination_id": "riquewihr",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 185,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/fr/s/Nancy/Riquewihr",
+        "origin_station": "Nancy",
+        "destination_station": "Riquewihr - Poste",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44B: opção integral publicada de trem TGV Nancy–Colmar e ônibus 816 Colmar Gare SNCF–Riquewihr Poste, 3h05 incluindo transferências. Versões francesa e inglesa concordam na opção e duração; também exibem duração média igual, sem amostra datada. Resultados indexados e páginas abertas com idades de cache diferentes. Fluo confirma o corredor final na direção correta; restrições temporárias de Natal em alguns serviços. Não é mínimo, operação confirmada, retorno, validade 2027 ou confirmação independente."
+      },
+      "secondary_evidence": {
+        "base_id": "nancy",
+        "destination_id": "riquewihr",
+        "kind": "secondary_complete_option",
+        "duration_min": 185,
+        "source_url": "https://www.rome2rio.com/fr/s/Nancy/Riquewihr",
+        "locator": "French page option 1 line 29 and FAQ lines 59–66; English option 1 line 29 and FAQ 72–79. Both show 185 min including transfers; other English option 214 min via Strasbourg not selected.",
+        "source_cache_age": "French index today, opened page 2 months; English index 2 weeks, opened page last month",
+        "origin_station": "Nancy",
+        "destination_station": "Riquewihr - Poste",
+        "service_date": null,
+        "chain": [
+          "Nancy",
+          "Colmar",
+          "COLMAR - Gare SNCF",
+          "Riquewihr - Poste"
+        ],
+        "official_context_id": "fluo_816_nancy",
+        "independent_duration_confirmed": false,
+        "operation_verified": false,
+        "same_provider_recheck_url": "https://www.rome2rio.com/s/Nancy/Riquewihr"
+      }
     }
   ],
   "secondary_admissions": [
@@ -557,28 +605,6 @@
       "independent_duration_confirmed": false,
       "operation_verified": false,
       "official_context_id": "rgtr_180"
-    },
-    {
-      "base_id": "nancy",
-      "destination_id": "riquewihr",
-      "kind": "secondary_complete_option",
-      "duration_min": 185,
-      "source_url": "https://www.rome2rio.com/fr/s/Nancy/Riquewihr",
-      "locator": "French page option 1 line 29 and FAQ lines 59–66; English option 1 line 29 and FAQ 72–79. Both show 185 min including transfers; other English option 214 min via Strasbourg not selected.",
-      "source_cache_age": "French index today, opened page 2 months; English index 2 weeks, opened page last month",
-      "origin_station": "Nancy",
-      "destination_station": "Riquewihr - Poste",
-      "service_date": null,
-      "chain": [
-        "Nancy",
-        "Colmar",
-        "COLMAR - Gare SNCF",
-        "Riquewihr - Poste"
-      ],
-      "official_context_id": "fluo_816_nancy",
-      "independent_duration_confirmed": false,
-      "operation_verified": false,
-      "same_provider_recheck_url": "https://www.rome2rio.com/s/Nancy/Riquewihr"
     }
   ],
   "official_contexts": {

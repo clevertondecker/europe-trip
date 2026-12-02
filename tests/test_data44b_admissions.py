@@ -22,7 +22,6 @@ RAIL_KEYS = {
     ("annecy", "interlaken"),
 }
 SECONDARY_KEYS = {
-    ("nancy", "riquewihr"),
     ("dijon", "riquewihr"),
     ("besancon", "riquewihr"),
     ("luxembourg_city", "riquewihr"),
@@ -46,7 +45,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
             self.assertEqual(actual.get((row["base_id"], row["destination_id"])), row)
 
     def test_priority_delta_and_preservation(self):
-        assert_priority_delta_and_preservation(self, RAIL_KEYS, SECONDARY_KEYS, "DATA44B_COVERAGE", unchanged_keys=(("nancy","interlaken"),))
+        assert_priority_delta_and_preservation(self, RAIL_KEYS, SECONDARY_KEYS, "DATA44B_COVERAGE", unchanged_keys=(("nancy","interlaken"),("nancy","riquewihr")))
 
     def test_real_minimum_comparison_and_projection_parity(self):
         assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS)
@@ -111,6 +110,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
         self.assertEqual({(r["base_id"],r["destination_id"]) for r in refs},SECONDARY_KEYS)
         self.assertEqual(len(refs),len(SECONDARY_KEYS))
         self.assertNotIn(("nancy","interlaken"),live)
+        self.assertNotIn(("nancy","riquewihr"),live)
         self.assertNotIn(("thionville","vianden"),live)
         for entry in refs:
             row=live[entry["base_id"],entry["destination_id"]]
