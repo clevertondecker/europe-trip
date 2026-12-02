@@ -22,6 +22,7 @@ RAIL_KEYS = {
     ("annecy", "interlaken"),
 }
 SECONDARY_KEYS = {
+    ("nancy", "riquewihr"),
     ("dijon", "riquewihr"),
     ("besancon", "riquewihr"),
     ("luxembourg_city", "riquewihr"),

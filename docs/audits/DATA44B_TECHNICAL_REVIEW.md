@@ -21,3 +21,7 @@ Consolidado o registro de estações e serviços em uma única definição (as e
 ## Follow-up review
 
 Historical REC06 routes checked against main 8ef3eb97. Thionville–Vianden withdrawn from active data pending reconciliation; 19 proposed gains, 281/374 priority and 872/2006 global, not measured until CI. Shared corridor contexts consolidated in the manifest. Annual registry structural checks and REC10 qualification invariants added. Target remains 20; one additional independently supported option is needed. No merge until CI and evidence review.
+
+## Final candidate
+
+Nancy–Riquewihr: 185 min published complete train/bus option, matching French and English Rome2Rio versions; official Fluo 816 forward endpoints confirmed, Christmas restrictions noted. No dated service or independent duration confirmation. Candidate added under existing contract; exact delta and REC10 parity tests must prove gain. 20 proposed, not yet confirmed.

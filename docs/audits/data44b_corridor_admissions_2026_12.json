@@ -7,9 +7,9 @@
     "global_total": 2006
   },
   "target_new": 20,
-  "proposed_new": 19,
-  "projected_priority_usable": 281,
-  "projected_global_usable": 872,
+  "proposed_new": 20,
+  "projected_priority_usable": 282,
+  "projected_global_usable": 873,
   "service_date": "2026-12-03",
   "checked_at": "2026-12-02",
   "admissions": [
@@ -196,7 +196,7 @@
       "reason": "Secondary full options are undated and not independent duration confirmations; no conversion to railway minima; source cache age and route context recorded."
     },
     {
-      "reason": "Thionville–Vianden remains documentary only until conflicting transfer stops are reconciled; one additional pair needed for target."
+      "reason": "Thionville–Vianden remains documentary only until conflicting transfer stops are reconciled."
     }
   ],
   "limitations": [
@@ -557,6 +557,28 @@
       "independent_duration_confirmed": false,
       "operation_verified": false,
       "official_context_id": "rgtr_180"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 185,
+      "source_url": "https://www.rome2rio.com/fr/s/Nancy/Riquewihr",
+      "locator": "French page option 1 line 29 and FAQ lines 59–66; English option 1 line 29 and FAQ 72–79. Both show 185 min including transfers; other English option 214 min via Strasbourg not selected.",
+      "source_cache_age": "French index today, opened page 2 months; English index 2 weeks, opened page last month",
+      "origin_station": "Nancy",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Nancy",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context_id": "fluo_816_nancy",
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "same_provider_recheck_url": "https://www.rome2rio.com/s/Nancy/Riquewihr"
     }
   ],
   "official_contexts": {
@@ -569,6 +591,11 @@
       "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
       "scope": "last_leg_corridor_context_only",
       "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+    },
+    "fluo_816_nancy": {
+      "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "2 Dec 2026 forward direction Ribeauvillé, rows Colmar Gare SNCF and Riquewihr Poste, 28 min nominal. Official Christmas disruption https://transport.data.gouv.fr/resources/83713?locale=fr restricts selected services 27 Nov–20 Dec. Does not validate the full option."
     }
   }
 }
