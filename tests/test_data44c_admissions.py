@@ -9,17 +9,11 @@ from composed_admission_assertions import (
 
 SECONDARY_KEYS = {
     ("saarbrucken", "vianden"),
-    ("thionville", "riquewihr"),
     ("reims", "vianden"),
-    ("reims", "riquewihr"),
     ("trier", "colmar"),
-    ("offenburg", "belfort"),
     ("namur", "basel"),
     ("esch", "basel"),
     ("haguenau", "freiburg"),
-    ("besancon", "obernai"),
-    ("reims", "freiburg"),
-    ("liege", "freiburg"),
     ("trier", "belfort"),
     ("liege", "belfort"),
     ("esch", "colmar"),
@@ -28,13 +22,22 @@ SECONDARY_KEYS = {
     ("trier", "obernai"),
     ("le_mans", "freiburg"),
 }
+WITHDRAWN_KEYS = {
+    ("thionville", "riquewihr"),
+    ("reims", "riquewihr"),
+    ("offenburg", "belfort"),
+    ("besancon", "obernai"),
+    ("reims", "freiburg"),
+    ("liege", "freiburg"),
+}
 
 class Data44cAdmissionsTest(unittest.TestCase):
     def test_priority_delta_and_preservation(self):
-        assert_priority_delta_and_preservation(self, set(), SECONDARY_KEYS, "DATA44C_COVERAGE")
+        assert_priority_delta_and_preservation(self, set(), SECONDARY_KEYS, "DATA44C_COVERAGE", unchanged_keys=WITHDRAWN_KEYS)
 
     def test_minimum_comparison_and_projection_parity(self):
-        assert_minimum_comparison_and_projection_parity(self, set(), SECONDARY_KEYS)
+        assert_minimum_comparison_and_projection_parity(self, set(), SECONDARY_KEYS,
+                                                         impact_label="DATA44C_BASE_IMPACT")
 
     def test_manifest_matches_active_records(self):
         manifest = json.loads((Path(__file__).resolve().parents[1] /
@@ -43,6 +46,20 @@ class Data44cAdmissionsTest(unittest.TestCase):
         self.assertEqual(len(entries), len(SECONDARY_KEYS))
         self.assertEqual({(e["base_id"], e["destination_id"]) for e in entries}, SECONDARY_KEYS)
         live = load_rec06()["by_pair"]
+        self.assertEqual(manifest["proposed_new"], len(SECONDARY_KEYS))
+        withdrawn = manifest["review"]["withdrawn"]
+        self.assertEqual({(e["entry"]["base_id"], e["entry"]["destination_id"]) for e in withdrawn},
+                         WITHDRAWN_KEYS)
+        self.assertFalse(WITHDRAWN_KEYS & live.keys())
+        self.assertFalse(WITHDRAWN_KEYS & SECONDARY_KEYS)
+        for item in withdrawn:
+            self.assertEqual(item["entry"]["duration_min"], item["record"]["duration_min"])
+            self.assertTrue(item["reason"])
+            self.assertTrue(item["recheck"]["url"])
+        for item in manifest["review"]["revised"]:
+            previous = item["record"]
+            self.assertEqual(item["entry"]["duration_min"], previous["duration_min"])
+            self.assertIn((previous["base_id"], previous["destination_id"]), SECONDARY_KEYS)
         for entry in entries:
             key = entry["base_id"], entry["destination_id"]
             row = live[key]
