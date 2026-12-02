@@ -80,6 +80,10 @@ def _endpoint_stations(details):
 def _missing_segment(block, corridor, side, singles):
     """A known directional corridor is a research anchor, not a missing service."""
     before = side == "before"
+    station_ids = {block["legs"][0]["from_station_id"],
+                   *(leg["to_station_id"] for leg in block["legs"])}
+    if (corridor[0] if before else corridor[1]) in station_ids:
+        return None
     cutoff = (_departure(block) - MINIMUM_EDITORIAL_WAIT if before
               else _arrival(block) + MINIMUM_EDITORIAL_WAIT)
     if not 0 <= cutoff < 1440:
@@ -113,19 +117,22 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
             anchors[a, b].append(_reference(row))
 
     gaps, opportunities = [], {}
+    seen = set()
     preferred = set(gap_inventory["preferred_bases"])
     # Official local bus references and preferred-base complete nonrail
     # references provide context only: no endpoint equivalence or sum of times.
     tails = [row for row in by_pair.values()
-             if row["kind"] == "official_bus_timetable"
-             or (row["kind"] == "secondary_complete_option" and row["base_id"] in preferred
-                 and row["destination_id"] not in station)]
+             if not source_crosscheck_pending(row)
+             and (row["kind"] == "official_bus_timetable"
+                  or (row["kind"] == "secondary_complete_option" and row["base_id"] in preferred
+                      and row["destination_id"] not in station))]
     tails.sort(key=_pair)
     local = {}
     for gap in gap_inventory["gaps"]:
         key = _pair(gap)
-        if gap["usable"] or key in {_pair(g) for g in gaps}:
+        if gap["usable"] or key in seen:
             raise ValueError("expected unique unusable priority pairs")
+        seen.add(key)
         a, b = (station.get(place) for place in key)
         left, right = outgoing.get(a, []), incoming.get(b, [])
         direct = [x for x in left if _destination(x) == b and len(x["legs"]) == 1]
@@ -160,24 +167,30 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
                 continue
             prefix = by_pair.get((key[0], hub))
             if (prefix is None or prefix["mode"] == "noncomparable"
-                    or source_crosscheck_pending(prefix) or source_crosscheck_pending(tail)):
+                    or source_crosscheck_pending(prefix)):
                 continue
             context = {"prefix": _reference(prefix), "tail": _reference(tail)}
             contexts.append(context)
             local.setdefault((hub, key[1]), {"tail": _reference(tail), "pairs": []})["pairs"].append(list(key))
         if gap["outcome"] == "disputed":
             strategy = "reconcile_existing_reference"
+            reason = "Existing REC11 dispute requires documentary reconciliation."
         elif not b and (contexts or any(t["destination_id"] == key[1] for t in tails)):
             strategy = "research_last_mile_or_complete_multimodal"
+            reason = "No reviewed rail endpoint; retained nonrail reference needs calendar and access review."
         elif key[0] in preferred:
             strategy = "research_complete_pair"
+            reason = "Explicit preferred base; compare complete options and return before optimizing reuse."
         elif combinations:
             strategy = "review_known_combination_or_complete_pair"
+            reason = "Retained observations offer a diagnostic combination, not a representative minimum."
         elif missing_keys:
             strategy = "investigate_missing_segment_or_complete_pair"
+            reason = "Known directional anchor and required clock window; compare with complete search."
         else:
             strategy = "research_complete_pair"
-        gaps.append({**gap, "strategy": strategy, "origin_station_id": a, "destination_station_id": b,
+            reason = "Insufficient matched observations; use full search or defer if low decision value."
+        gaps.append({**gap, "strategy": strategy, "research_reason": reason, "origin_station_id": a, "destination_station_id": b,
                      "has_origin_evidence": bool(left), "has_destination_evidence": bool(right),
                      "direct_observations": direct, "best_plausible_join": best,
                      "missing_corridors": [list(k) for k in sorted(missing_keys)],
@@ -192,9 +205,9 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
     unique = {tuple(p["pair"]) for g in groups for p in g["pairs"]}
     new = {tuple(p["pair"]) for g in groups for p in g["pairs"] if not p["already_has_combination"]}
     counts = Counter(l["capture_id"] for j in details for l in j["legs"])
+    gap_destinations = {g["destination_id"] for g in gaps}
     quality = [_reference(row) for key, row in sorted(by_pair.items())
-               if key[0] in preferred and key[1] in {g["destination_id"] for g in gaps}
-               and key not in {_pair(g) for g in gaps}]
+               if key[0] in preferred and key[1] in gap_destinations and key not in seen]
     return {
         "summary": {"gaps": len(gaps), "referenced_captures": len(counts),
                     "capture_references": sum(counts.values()),
@@ -213,5 +226,6 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
             "One join between retained blocks, at most four legs; editorial wait is not an operator guarantee.",
             "Known anchors and local references do not prove a service, same-date connection or endpoint equivalence.",
             "No routing minimum, return, 2027 operation, independent corroboration or new admission.",
+            "Preferred-base reference review covers destinations with at least one current gap; not a selected-reference report.",
             "Research priority follows the existing gap order; defer low-value work by editorial decision."
         ]}

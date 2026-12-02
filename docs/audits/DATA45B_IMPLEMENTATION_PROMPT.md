@@ -146,3 +146,7 @@ python -m tools.audit_data40a_catalog --research-opportunities --prefer-base mul
 ```
 
 Saída adicional: `data45b-research-opportunities.json`. Relatório padrão e contrato de measure() preservados. Teste de integração imprime DATA45B_RESEARCH, DATA45B_OPPORTUNITIES e DATA45B_LOCAL_CONTEXT. A prova de conceito histórica acima inclui as duas capturas não referenciadas; a implementação não as usa. Resultados definitivos dependem da CI; sem alegar economia de tempo ou ganho de cobertura.
+
+### Review estático do primeiro incremento
+
+Hipóteses que voltariam a uma estação já percorrida foram bloqueadas. Motivos das estratégias estão explícitos por gap; referências com crosscheck pendente não servem de contexto de reutilização. A revisão de bases preferidas é limitada aos destinos que têm pelo menos uma lacuna no catálogo, e não afirma seleção do motor. Testes adicionais exercitam uma hipótese partilhada por dois pares, direção, data, relógio, ciclos e deduplicação. CI ainda pendente.

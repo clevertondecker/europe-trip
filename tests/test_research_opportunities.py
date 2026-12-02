@@ -5,7 +5,8 @@ import unittest
 
 from rec06_base_research_model import load_rec06
 from tools.audit_data40a_catalog import measure, priority_gap_inventory
-from tools.research_opportunities import _blocks, _endpoint_stations, _join, research_report
+from tools.research_opportunities import (_blocks, _endpoint_stations, _join,
+                                           _missing_segment, research_report)
 
 
 def leg(capture, origin, destination, departure, arrival, service=None):
@@ -57,6 +58,49 @@ class ResearchOpportunityTest(unittest.TestCase):
                           leg("b", "fr:champagne-ardenne-tgv", "fr:strasbourg-central", "08:30", "10:00")),
                   "base_id": "reims", "destination_id": "strasbourg"}
         self.assertEqual(_endpoint_stations([detail])["reims"], "fr:reims-central")
+
+    def test_missing_segment_respects_date_clock_and_direction(self):
+        left = block(leg("a", "A", "B", "08:00", "09:00"))
+        candidate = block(leg("b", "B", "C", "09:14", "10:00"))
+        result = _missing_segment(left, ("B", "C"), "after", [candidate])
+        self.assertEqual(result["clock"], "09:15")
+        self.assertEqual(result["condition"], "departure_at_or_after")
+        valid = block(leg("b", "B", "C", "09:15", "10:00"))
+        self.assertIsNone(_missing_segment(left, ("B", "C"), "after", [valid]))
+        self.assertIsNotNone(_missing_segment(left, ("B", "C"), "after",
+                             [{**valid, "service_date": "2026-12-02"}]))
+        self.assertIsNone(_missing_segment(left, ("B", "A"), "after", []))
+        self.assertEqual(_missing_segment(valid, ("A", "B"), "before", [])["clock"], "09:00")
+
+    def test_groups_share_one_missing_segment_without_double_counting(self):
+        origins = [("angers", "fr:angers-saint-laud"), ("thionville", "fr:thionville-central")]
+        hub, final = "fr:strasbourg-central", "de:freiburg-breisgau-hbf"
+        from rec06_composed_rail import COMPOSED_KIND
+        details = {}
+        catalog = {}
+        for base, origin in origins:
+            key = (base, "obernai")
+            catalog[key] = {"kind": COMPOSED_KIND, "mode": "rail", "base_id": base,
+                            "destination_id": "obernai"}
+            details[key] = {**block(leg(base, origin, hub, "08:00", "09:00"),
+                                     leg("tail", hub, "fr:obernai-central", "09:30", "10:00")),
+                            "base_id": base, "destination_id": "obernai"}
+        key = ("haguenau", "freiburg")
+        catalog[key] = {"kind": COMPOSED_KIND, "mode": "rail", "base_id": key[0], "destination_id": key[1]}
+        details[key] = {**block(leg("hag", "fr:haguenau-central", hub, "07:00", "07:30"),
+                                 leg("anchor", hub, final, "08:00", "09:00"), date="2026-12-02"),
+                        "base_id": key[0], "destination_id": key[1]}
+        inv = {"gaps": [{"base_id": base, "destination_id": "freiburg", "usable": False,
+                         "outcome": "unknown"} for base, _ in origins],
+               "preferred_bases": [], "preferred_destinations": []}
+        report = research_report(inv, catalog, detail=lambda row: details[(row["base_id"], row["destination_id"])])
+        groups = report["missing_segment_opportunities"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["potential_pairs"], 2)
+        self.assertEqual(groups[0]["service_date"], "2026-12-03")
+        self.assertEqual(report["summary"]["potential_unique_pairs"], 2)
+        self.assertEqual(report["summary"]["confirmed_gains"], 0)
+        self.assertTrue(all(g["best_plausible_join"] is None for g in report["gaps"]))
 
     def test_empty_and_invalid_gap_inventory(self):
         inv = {"gaps": [], "preferred_bases": [], "preferred_destinations": []}
