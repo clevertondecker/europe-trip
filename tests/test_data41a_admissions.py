@@ -21,9 +21,15 @@ class Data41aAdmissionsTest(unittest.TestCase):
         expected_keys=set(old["by_pair"]) | set(additions)
         self.assertTrue(expected_keys <= set(live["by_pair"]))
         self.assertEqual({k:live["by_pair"][k] for k in old["by_pair"]},old["by_pair"])
-        for field in ("housing","urban"):
-            self.assertEqual(live[field],old[field])
-        round_overlay={**live,"by_pair":{k:live["by_pair"][k] for k in expected_keys}}
+        # Later housing research is additive and must not rewrite old evidence.
+        def housing_by_key(rows):
+            return {(r["base_id"], r["source_url"]): r for r in rows}
+        historic_housing = housing_by_key(old["housing"])
+        live_housing = housing_by_key(live["housing"])
+        self.assertEqual({k: live_housing[k] for k in historic_housing}, historic_housing)
+        self.assertEqual(live["urban"],old["urban"])
+        round_overlay={**live,"housing":old["housing"],
+                       "by_pair":{k:live["by_pair"][k] for k in expected_keys}}
         for key,a in additions.items():
             row=a["row"]
             self.assertEqual(live["by_pair"][key],row)
