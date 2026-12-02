@@ -1,5 +1,6 @@
 """DATA45B: offline research advice, not routing, qualification or admission."""
 from collections import Counter, defaultdict
+from copy import deepcopy
 
 from rec06_base_research_model import composed_rail_detail, source_crosscheck_pending
 from rec06_composed_rail import COMPOSED_KIND, MINIMUM_EDITORIAL_WAIT, STATION_BINDINGS, minute
@@ -10,9 +11,9 @@ def _pair(row):
 
 
 def _reference(row):
-    return {k: row[k] for k in ("base_id", "destination_id", "kind", "source_url",
-                                "origin_station", "destination_station", "service_date",
-                                "duration_min", "return_verified", "valid_for_2027")}
+    # Keep the original documentary qualifiers rather than constructing a new
+    # reference schema. Optional reviews and service samples remain intact.
+    return deepcopy(row)
 
 
 def _blocks(details):
@@ -63,16 +64,18 @@ def _join(left, right):
             "elapsed_min": _arrival(right) - _departure(left)}
 
 
-def _endpoint_stations(details):
-    # A place may have several reviewed stations. For ambiguous places, only
-    # use a unique outer endpoint already established by a validated journey.
+def _endpoint_stations(details, *, origin):
+    # A reviewed origin does not establish the destination station (or vice
+    # versa) for a place with several distinct stations.
     stations = defaultdict(set)
     outer = defaultdict(set)
     for binding in STATION_BINDINGS.values():
         stations[binding[1]].add(binding[0])
     for j in details:
-        outer[j["base_id"]].add(j["legs"][0]["from_station_id"])
-        outer[j["destination_id"]].add(j["legs"][-1]["to_station_id"])
+        if origin:
+            outer[j["base_id"]].add(j["legs"][0]["from_station_id"])
+        else:
+            outer[j["destination_id"]].add(j["legs"][-1]["to_station_id"])
     return {place: next(iter(ids if len(ids) == 1 else outer[place]))
             for place, ids in stations.items() if len(ids) == 1 or len(outer[place]) == 1}
 
@@ -96,12 +99,71 @@ def _missing_segment(block, corridor, side, singles):
             "clock": f"{cutoff // 60:02d}:{cutoff % 60:02d}"}
 
 
-def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
+def _multimodal_context(prefix, tail):
+    # Even identical labels do not prove a shared physical stop. Never turn
+    # a city-level reference or a same-date sample into a confirmed transfer.
+    dates = prefix.get("service_date"), tail.get("service_date")
+    return {"prefix": _reference(prefix), "tail": _reference(tail),
+            "endpoint_labels_match": prefix["destination_station"] == tail["origin_station"],
+            "same_explicit_service_date": bool(dates[0] and dates[0] == dates[1]),
+            "connection_verified": False,
+            "required_checks": ["exact_transfer_stop_and_access", "service_calendar_and_clock",
+                                "complete_outbound_option", "return_option"]}
+
+
+def _next_actions(gaps, groups, local_groups, preferred):
+    """First five distinct research tasks in the existing gap order.
+
+    Grouping is advisory. A shared investigation never closes other gaps,
+    and disputes/preferred-base pairs still receive individual review.
+    """
+    rail = {(g["from_station_id"], g["to_station_id"], g["service_date"]): g for g in groups}
+    local = {_pair(g["tail"]): g for g in local_groups}
+    actions = {}
+    for gap in gaps:
+        pair = _pair(gap)
+        strategy = gap["strategy"]
+        key = ("pair", *pair)
+        action = {"pair": list(pair), "strategy": strategy, "reason": gap["research_reason"],
+                  "existing_rec06": gap["existing_rec06"], "diagnostic_flags": gap.get("diagnostic_flags", []),
+                  "required_checks": ["complete_named_endpoints", "service_calendar_and_clock", "return_option"],
+                  "known_combination": gap["best_plausible_join"]}
+        # Only group genuinely shared contexts; prefer an official bus
+        # timetable over an arbitrary chain of complete secondary references.
+        if gap["outcome"] != "disputed" and pair[0] not in preferred:
+            for context in gap["multimodal_contexts"]:
+                tail = context["tail"]
+                group = local[_pair(tail)]
+                if tail["kind"] == "official_bus_timetable" and len(group["pairs"]) > 1:
+                    key = ("last_mile", *_pair(tail))
+                    action.update(strategy="review_shared_last_mile", evidence=context,
+                                  reason="Shared published bus reference; investigate calendar and transfer access.",
+                                  related_pairs=group["pairs"], required_checks=context["required_checks"])
+                    break
+            else:
+                if strategy == "investigate_missing_segment_or_complete_pair":
+                    for corridor in gap["missing_corridors"]:
+                        group = rail[tuple(corridor)]
+                        if group["potential_pairs"] > 1:
+                            key = ("segment", *corridor)
+                            action.update(strategy="research_shared_rail_segment", evidence=group,
+                                          reason="Shared directional hypothesis; compare with complete pair search.",
+                                          related_pairs=[p["pair"] for p in group["pairs"]])
+                            break
+        if key not in actions:
+            actions[key] = action
+        if len(actions) == 5:
+            break
+    return list(actions.values())
+
+
+def research_report(gap_inventory, by_pair, *, priority_pairs=(), detail=composed_rail_detail):
     """Use the existing ordered gap inventory, never invent coverage or rank bases."""
     details = [detail(row) for _, row in sorted(by_pair.items()) if row["kind"] == COMPOSED_KIND]
     blocks = _blocks(details)
     singles = [b for b in blocks if len(b["legs"]) == 1]
-    station = _endpoint_stations(details)
+    origins = _endpoint_stations(details, origin=True)
+    destinations = _endpoint_stations(details, origin=False)
     names = {v[0]: name for name, v in STATION_BINDINGS.items()}
     outgoing, incoming, anchors = defaultdict(list), defaultdict(list), defaultdict(list)
     for block in blocks:
@@ -110,7 +172,7 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
     for b in singles:
         anchors[(_origin(b), _destination(b))].append(b)
     for (base, dest), row in sorted(by_pair.items()):
-        a, b = station.get(base), station.get(dest)
+        a, b = origins.get(base), destinations.get(dest)
         if (a and b and row["kind"] != COMPOSED_KIND and row["mode"] == "rail"
                 and row["origin_station"] == names[a] and row["destination_station"] == names[b]
                 and not source_crosscheck_pending(row)):
@@ -119,21 +181,21 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
     gaps, opportunities = [], {}
     seen = set()
     preferred = set(gap_inventory["preferred_bases"])
-    # Official local bus references and preferred-base complete nonrail
-    # references provide context only: no endpoint equivalence or sum of times.
+    # Evidence availability is independent of editorial preferences.
+    # Complete nonrail options are context, not verified last-mile services.
     tails = [row for row in by_pair.values()
              if not source_crosscheck_pending(row)
              and (row["kind"] == "official_bus_timetable"
-                  or (row["kind"] == "secondary_complete_option" and row["base_id"] in preferred
-                      and row["destination_id"] not in station))]
-    tails.sort(key=_pair)
+                  or (row["kind"] == "secondary_complete_option"
+                      and row["destination_id"] not in destinations))]
+    tails.sort(key=lambda row: (row["kind"] != "official_bus_timetable", _pair(row)))
     local = {}
     for gap in gap_inventory["gaps"]:
         key = _pair(gap)
         if gap["usable"] or key in seen:
             raise ValueError("expected unique unusable priority pairs")
         seen.add(key)
-        a, b = (station.get(place) for place in key)
+        a, b = origins.get(key[0]), destinations.get(key[1])
         left, right = outgoing.get(a, []), incoming.get(b, [])
         direct = [x for x in left if _destination(x) == b and len(x["legs"]) == 1]
         joins = [j for x in left for y in right if (j := _join(x, y)) is not None]
@@ -169,18 +231,18 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
             if (prefix is None or prefix["mode"] == "noncomparable"
                     or source_crosscheck_pending(prefix)):
                 continue
-            context = {"prefix": _reference(prefix), "tail": _reference(tail)}
+            context = _multimodal_context(prefix, tail)
             contexts.append(context)
             local.setdefault((hub, key[1]), {"tail": _reference(tail), "pairs": []})["pairs"].append(list(key))
         if gap["outcome"] == "disputed":
             strategy = "reconcile_existing_reference"
             reason = "Existing REC11 dispute requires documentary reconciliation."
-        elif not b and (contexts or any(t["destination_id"] == key[1] for t in tails)):
-            strategy = "research_last_mile_or_complete_multimodal"
-            reason = "No reviewed rail endpoint; retained nonrail reference needs calendar and access review."
         elif key[0] in preferred:
             strategy = "research_complete_pair"
             reason = "Explicit preferred base; compare complete options and return before optimizing reuse."
+        elif not b and (contexts or any(t["destination_id"] == key[1] for t in tails)):
+            strategy = "research_last_mile_or_complete_multimodal"
+            reason = "No reviewed rail endpoint; retained nonrail reference needs calendar and access review."
         elif combinations:
             strategy = "review_known_combination_or_complete_pair"
             reason = "Retained observations offer a diagnostic combination, not a representative minimum."
@@ -205,9 +267,12 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
     unique = {tuple(p["pair"]) for g in groups for p in g["pairs"]}
     new = {tuple(p["pair"]) for g in groups for p in g["pairs"] if not p["already_has_combination"]}
     counts = Counter(l["capture_id"] for j in details for l in j["legs"])
-    gap_destinations = {g["destination_id"] for g in gaps}
-    quality = [_reference(row) for key, row in sorted(by_pair.items())
-               if key[0] in preferred and key[1] in gap_destinations and key not in seen]
+    # Use measured usable pairs across the whole priority basket, including
+    # destinations with no gaps. A REC06 reference is not necessarily selected.
+    quality = [{**row, "existing_rec06": _reference(by_pair[_pair(row)]) if _pair(row) in by_pair else None,
+                "required_checks": ["representative_weekend_option", "return_option", "exact_endpoints"]}
+               for row in priority_pairs if row["base_id"] in preferred and row["usable"]]
+    local_groups = list(local.values())
     return {
         "summary": {"gaps": len(gaps), "referenced_captures": len(counts),
                     "capture_references": sum(counts.values()),
@@ -220,12 +285,14 @@ def research_report(gap_inventory, by_pair, *, detail=composed_rail_detail):
         "preferred_bases": gap_inventory["preferred_bases"],
         "preferred_destinations": gap_inventory["preferred_destinations"],
         "gaps": gaps, "missing_segment_opportunities": groups,
-        "multimodal_context_groups": list(local.values()), "preferred_base_reference_review": quality,
+        "multimodal_context_groups": local_groups, "preferred_base_reference_review": quality,
+        "next_actions": _next_actions(gaps, groups, local_groups, preferred),
         "limitations": [
             "Only captures referenced by validated REC06 compositions; unreferenced captures excluded.",
             "One join between retained blocks, at most four legs; editorial wait is not an operator guarantee.",
             "Known anchors and local references do not prove a service, same-date connection or endpoint equivalence.",
+            "Shared research may help other pairs but never closes them; next_actions follows the existing gap order.",
             "No routing minimum, return, 2027 operation, independent corroboration or new admission.",
-            "Preferred-base reference review covers destinations with at least one current gap; not a selected-reference report.",
+            "Preferred-base review covers measured usable priority pairs; attached REC06 is not necessarily selected.",
             "Research priority follows the existing gap order; defer low-value work by editorial decision."
         ]}

@@ -149,4 +149,13 @@ Saída adicional: `data45b-research-opportunities.json`. Relatório padrão e co
 
 ### Review estático do primeiro incremento
 
-Hipóteses que voltariam a uma estação já percorrida foram bloqueadas. Motivos das estratégias estão explícitos por gap; referências com crosscheck pendente não servem de contexto de reutilização. A revisão de bases preferidas é limitada aos destinos que têm pelo menos uma lacuna no catálogo, e não afirma seleção do motor. Testes adicionais exercitam uma hipótese partilhada por dois pares, direção, data, relógio, ciclos e deduplicação. CI ainda pendente.
+Hipóteses que voltariam a uma estação já percorrida foram bloqueadas. Motivos das estratégias estão explícitos por gap; referências com crosscheck pendente não servem de contexto de reutilização. Na primeira versão, a revisão de bases preferidas era limitada aos destinos com lacunas; corrigido abaixo. Testes adicionais exercitam uma hipótese partilhada por dois pares, direção, data, relógio, ciclos e deduplicação. CI ainda pendente.
+
+### Correções do review do HEAD 21b3289
+
+- A seleção de referências multimodais não depende mais das preferências; todas as referências integrais secundárias pertinentes e tabelas oficiais são contexto, sem sugerir transferência válida. Preservar integralmente a linha REC06, inclusive notas, datas, amostra, duração e revisões.
+- Resolver estações de origem e destino separadamente; não transportar um vínculo de origem para o papel de destino em cidades com múltiplas estações.
+- Contextos multimodais explicitam coincidência textual e data explícita, mas nenhuma conexão verificada; não somar tempos nem inferir equivalência física. Excluir referências com confirmação pendente.
+- `next_actions` contém até cinco ações distintas na ordem do inventário existente. Pares preferidos/disputados recebem pesquisa individual; uma ação compartilhada pode apontar vários pares como contexto, nunca como fechamento de lacunas. Agrupar só quando houver referência oficial de ônibus compartilhada ou hipótese ferroviária compartilhada sem combinação conhecida. Não criar score nem reordenar prioridades. As ações de qualidade ficam separadas, para não substituir a fila de lacunas.
+- A revisão de qualidade utiliza todos os pares prioritários utilizáveis medidos das bases preferidas, inclusive destinos totalmente cobertos e sem linha REC06. O campo existing_rec06 é contexto, não necessariamente referência selecionada.
+- CLI extraído para main(argv=None), com teste de saída padrão, opt-in e uma chamada de measure. Novos testes para datas e extremos multimodais, preservação da proveniência, independência das preferências, ausência de crosscheck, estações por papel e destinos cobertos. CI final pendente.
