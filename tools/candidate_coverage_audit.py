@@ -56,11 +56,14 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
                 "peer_weighted_minimum": pair["peer_weighted_minimum"],
                 "difference_min": pair["difference_min"],
                 "broad_scope": Fraction(len(common), n) >= RECOMMENDED_COVERAGE,
+                "rec10_usable_on_both": (common <= set(q["rail_ids"])
+                    and common <= set(candidates[peer]["qualification"]["rail_ids"])),
             })
         if len({p["peer_id"] for p in comparisons}) != len(comparisons):
             raise ValueError("Duplicate REC02 peers")
         # A conditional win is context, not sufficient qualification by itself.
-        broad_favorable = any(p["broad_scope"] and not p["must_visit_omitted"]
+        broad_favorable = any(p["broad_scope"] and p["rec10_usable_on_both"]
+                              and not p["must_visit_omitted"]
                               and p["outcome"] in ("win", "tie") for p in comparisons)
         if robust_long_majority:
             signal = "documented_logistics_disadvantage"
@@ -113,6 +116,16 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
         "alternative_ids_with_positive_signal": [r["base_id"] for r in rows
             if not r["previously_preferred"] and r["editorial_signal"] in
             ("competitive_logistics", "potentially_competitive")],
+        "research_groups": {
+            "route_gaps_could_change_qualification": [r["base_id"] for r in rows
+                if r["sensitivity"]["could_change_recommended_proximity_or_coverage"]],
+            "mandatory_gaps": [r["base_id"] for r in rows if r["must_pending_ids"]],
+            "other_route_gaps": [r["base_id"] for r in rows if r["gaps"]
+                and not r["sensitivity"]["could_change_recommended_proximity_or_coverage"]],
+            "cost_or_stay_pending": [r["base_id"] for r in rows
+                if r["economics_and_stay"]["missing_components"]
+                or not r["economics_and_stay"]["two_person_remote_work_verified"]],
+        },
         "bases": rows, "global_ranking": False, "finalists_selected": False,
         "official_plan_modified": False,
         "limitations": [
