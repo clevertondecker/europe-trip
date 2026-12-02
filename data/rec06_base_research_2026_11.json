@@ -8453,6 +8453,37 @@
       "utilities_excluded": [],
       "advertised_internet": "included",
       "remote_work_note": "Ficha francesa em cache (2 meses); aluguel 1637 + 99 = 1736, catálogo mais recente reproduz 1736. Taxa de séjour sazonal extra e variavel; demais encargos e adequação de mesa/conexão pendentes. Não é preço de 2027."
+    },
+    {
+      "base_id": "lille",
+      "name": "Duplex w terrace, 5' Lille station",
+      "size_m2": 72,
+      "advertised_capacity": 2,
+      "monthly_eur_incl_charges": 1350,
+      "deposit_eur": 500,
+      "cleaning_eur": 90,
+      "source_url": "https://www.morningcroissant.com/apts/duplex-w-terrace-5-lille-station-43028",
+      "minimum_months": 1,
+      "checked_at": "2026-12-02",
+      "availability_2027_confirmed": false,
+      "internet_verified": false,
+      "quote_total_eur": null,
+      "all_fees_verified": false,
+      "bedrooms": 2,
+      "utilities_included": [
+        "water",
+        "electricity",
+        "gas",
+        "heating",
+        "internet"
+      ],
+      "utilities_excluded": [],
+      "short_stay_surcharge_eur_month": null,
+      "short_stay_threshold_months": null,
+      "advertised_internet": "included",
+      "remote_work_note": "DATA46C: anúncio individual 43028 (cache de um mês), imóvel inteiro mobiliado para dois, 72 m², dois quartos, prazo de 1 a 3 meses; anuncia espaço de trabalho e Wi-Fi de alta velocidade, não mede velocidade nem confirma dois postos simultâneos. Acesso de metrô anunciado pelo proprietário, não verificado. Confirmar disponibilidade e taxas para 2027, contrato, ruído, segunda mesa e estabilidade da conexão.",
+      "internet_speed_mbps": null,
+      "remote_work_suitability": "unverified"
     }
   ],
   "urban": [
