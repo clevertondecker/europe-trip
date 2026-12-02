@@ -85,8 +85,172 @@
     }
   ],
   "limitations": [
-    "Weekday sample only; return, weekend and 2027 validity not verified.",
+    "Interlaken return and Riquewihr weekend samples now documented for editorial review only; no operational or 2027 confirmation and no REC06 return flag changed.",
     "No claim of measured research time savings: two newly reviewed direct rows, one existing annual capture reused.",
     "No new routing logic; two exact reviewed service bindings added to existing validator."
-  ]
+  ],
+  "integrated_main": "fd5e6d1990623ee084748d6b71cec965efcb1181",
+  "followup_research": {
+    "checked_at": "2026-12-02",
+    "scope": "editorial evidence only; no new admission or change to return_verified; same-day arithmetic is not operational confirmation",
+    "interlaken_return": {
+      "date": "2026-12-03",
+      "status": "documented_schedule_composition_not_operationally_confirmed",
+      "legs": [
+        {
+          "from": "Interlaken West",
+          "to": "Basel SBB",
+          "service": "IC61 628",
+          "departure": "16:34",
+          "arrival": "18:29",
+          "sources": [
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "page": 9,
+              "locator": "IC61 628, West departure 16:34, Bern arrival 17:25 and departure 17:33; footnote 17 bicycle restriction not calendar of train"
+            },
+            {
+              "url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "page": 14,
+              "locator": "IC61 628, Bern 17:33, Basel arrival 18:29; footnote 20 bicycle restriction, checked legend pages 17–18"
+            }
+          ]
+        },
+        {
+          "from": "Basel SBB",
+          "to": "Mulhouse",
+          "service": "TER 96272",
+          "departure": "18:51",
+          "arrival": "19:13",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+              "locator": "3 Dec 2026 table lines 305–309"
+            }
+          ]
+        },
+        {
+          "from": "Mulhouse",
+          "to": "Belfort-Ville",
+          "service": "TER 30432",
+          "departure": "19:30",
+          "arrival": "20:10",
+          "sources": [
+            {
+              "url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+              "locator": "3 Dec 2026 table lines 183–193"
+            }
+          ]
+        }
+      ],
+      "connection_minutes": [
+        22,
+        17
+      ],
+      "duration_min": 216,
+      "onsite_minutes": 312,
+      "round_trip_travel_minutes": 445,
+      "limitations": [
+        "Swiss annual timetable is not a live dated planner; BLS works between West and Ost, operation not verified.",
+        "Secondary source https://spickme.ch/station/interlaken-west reports IC61 changes 5–6 December (terminates Bern); weekend itinerary not confirmed.",
+        "No return or calendar flag promoted in REC06."
+      ]
+    },
+    "riquewihr_weekend": {
+      "date": "2026-12-06",
+      "status": "secondary_dated_both_directions_official_corridor_context",
+      "outbound": {
+        "from": "COLMAR - Gare SNCF",
+        "to": "RIQUEWIHR - Poste",
+        "departure": "10:00",
+        "arrival": "10:26",
+        "duration_min": 26,
+        "url": "https://www.rome2rio.com/fr/Bus/Gare-de-Colmar/Riquewihr-Poste",
+        "locator": "Sunday rows 138–154"
+      },
+      "return": {
+        "from": "RIQUEWIHR - Poste",
+        "to": "COLMAR - Gare SNCF",
+        "departure": "17:43",
+        "arrival": "18:10",
+        "duration_min": 27,
+        "url": "https://www.rome2rio.com/fr/Bus/Riquewihr-Poste/Gare-de-Colmar",
+        "locator": "Sunday rows 138–154"
+      },
+      "onsite_minutes": 437,
+      "official_context": [
+        {
+          "url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+          "scope": "regular line 816; displayed timetable is not Sunday confirmation"
+        },
+        {
+          "url": "https://www.noel-colmar.com/fr/ribeauville-riquewihr/pratique",
+          "scope": "Christmas-season shuttle lines 1/2 Fri–Sun Nov 27–Dec 20, distinct from line 816"
+        },
+        {
+          "url": "https://transport.data.gouv.fr/resources/83713",
+          "scope": "Nov 27–Dec 20 restrictions on selected 816 departures; do not infer unrestricted services from generic secondary schedule"
+        }
+      ],
+      "limitations": [
+        "No independent verification of Sunday clocks by operator; not 2027; no new pair counted."
+      ]
+    },
+    "castle_shuttle": {
+      "status": "official_seasonal_calendar_and_sample",
+      "url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+      "page": 1,
+      "calendar_note": "Color-coded service days only; winter timetable Nov 7 2026–Jan 3 2027; Dec 5 and 6 orange, Dec 3 uncolored (no service).",
+      "sample_date": "2026-12-05",
+      "outbound": {
+        "from": "Sélestat Gare SNCF",
+        "to": "Haut-Koenigsbourg Château",
+        "departure": "09:25",
+        "arrival": "09:55",
+        "duration_min": 30
+      },
+      "return": {
+        "from": "Haut-Koenigsbourg Château",
+        "to": "Sélestat Gare SNCF",
+        "departure": "15:35",
+        "arrival": "16:05",
+        "duration_min": 30
+      },
+      "limitations": [
+        "Last-mile only; no connection to rail from a candidate base asserted.",
+        "No September 2027 schedule inferred."
+      ]
+    },
+    "vianden": {
+      "status": "partial_context_only",
+      "sources": [
+        {
+          "url": "https://www.sncf-connect.com/train/trajet/belfort/luxembourg",
+          "locator": "3 Dec 2026, TGV INOUI 9898, 10:59 Belfort-Montbeliard TGV to 14:15 Luxembourg, direct 196 min; peripheral origin, not Belfort-Ville."
+        },
+        {
+          "url": "https://www.garesetconnexions.sncf/fr/gares-services/belfort/intermodalites/gare",
+          "locator": "Optymo line 3 corridor to Gare TGV; no matched departure."
+        },
+        {
+          "url": "https://www.visit-vianden.lu/en/faq/",
+          "locator": "Rail to Ettelbruck/Diekirch/Clervaux and bus access."
+        },
+        {
+          "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+          "locator": "Official route with Tandel stop removal Nov 2–Dec 18 and Diekirch diversion."
+        },
+        {
+          "url": "https://www.rome2rio.com/s/Gare/Vianden",
+          "locator": "Secondary 67 min Luxembourg–Vianden via Ettelbruck; undated, not connected to TGV."
+        }
+      ],
+      "rejected": [
+        "https://www.rome2rio.com/fr/s/Belfort/Vianden",
+        "https://www.rome2rio.com/de/s/Belfort/Vianden",
+        "https://www.rome2rio.com/s/Belfort-Montb%C3%A9liard-TGV/Vianden"
+      ],
+      "reason": "No integral option or compatible dated connector chain; do not sum partial durations or extend multimodal GTFS contract."
+    }
+  }
 }
