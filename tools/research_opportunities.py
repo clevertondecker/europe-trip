@@ -273,6 +273,12 @@ def research_report(gap_inventory, by_pair, *, priority_pairs=(), detail=compose
                 "required_checks": ["representative_weekend_option", "return_option", "exact_endpoints"]}
                for row in priority_pairs if row["base_id"] in preferred and row["usable"]]
     local_groups = list(local.values())
+    # Retain destination context even if no prefix is documented (e.g. Vianden).
+    destination_context = defaultdict(list)
+    gap_destinations = {g["destination_id"] for g in gaps}
+    for tail in tails:
+        if tail["destination_id"] in gap_destinations:
+            destination_context[tail["destination_id"]].append(_reference(tail))
     return {
         "summary": {"gaps": len(gaps), "referenced_captures": len(counts),
                     "capture_references": sum(counts.values()),
@@ -287,10 +293,12 @@ def research_report(gap_inventory, by_pair, *, priority_pairs=(), detail=compose
         "gaps": gaps, "missing_segment_opportunities": groups,
         "multimodal_context_groups": local_groups, "preferred_base_reference_review": quality,
         "next_actions": _next_actions(gaps, groups, local_groups, preferred),
+        "nonrail_destination_references": dict(destination_context),
         "limitations": [
             "Only captures referenced by validated REC06 compositions; unreferenced captures excluded.",
             "One join between retained blocks, at most four legs; editorial wait is not an operator guarantee.",
             "Known anchors and local references do not prove a service, same-date connection or endpoint equivalence.",
+            "Nonrail destination references are documentary context even when no matching prefix exists."
             "Shared research may help other pairs but never closes them; next_actions follows the existing gap order.",
             "No routing minimum, return, 2027 operation, independent corroboration or new admission.",
             "Preferred-base review covers measured usable priority pairs; attached REC06 is not necessarily selected.",

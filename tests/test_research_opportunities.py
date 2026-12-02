@@ -101,9 +101,15 @@ class ResearchOpportunityTest(unittest.TestCase):
                "preferred_bases": [], "preferred_destinations": []}
         report = research_report(inv, catalog, detail=lambda row: details[(row["base_id"], row["destination_id"])])
         groups = report["missing_segment_opportunities"]
-        self.assertEqual(len(groups), 1)
-        self.assertEqual(groups[0]["potential_pairs"], 2)
-        self.assertEqual(groups[0]["service_date"], "2026-12-03")
+        by_corridor = {(g["from_station_id"], g["to_station_id"], g["service_date"]): g
+                       for g in groups}
+        # The other date also exposes two distinct missing feeder hypotheses.
+        # They are not additional affected pairs.
+        expected = {(hub, final, "2026-12-03"),
+                    *((origin, hub, "2026-12-02") for _, origin in origins)}
+        self.assertEqual(set(by_corridor), expected)
+        self.assertEqual(by_corridor[hub, final, "2026-12-03"]["potential_pairs"], 2)
+        self.assertEqual(sum(g["potential_pairs"] for g in groups), 4)
         self.assertEqual(report["summary"]["potential_unique_pairs"], 2)
         self.assertEqual(report["summary"]["confirmed_gains"], 0)
         self.assertTrue(all(g["best_plausible_join"] is None for g in report["gaps"]))
@@ -142,10 +148,15 @@ class ResearchOpportunityTest(unittest.TestCase):
         self.assertEqual(first["gaps"][0]["multimodal_contexts"], second["gaps"][0]["multimodal_contexts"])
         self.assertEqual(second["next_actions"][0]["strategy"], "research_complete_pair")
         self.assertTrue(second["gaps"][0]["multimodal_contexts"])
+        self.assertEqual(first["nonrail_destination_references"], second["nonrail_destination_references"])
+        only_tail = research_report(inv, {("luxembourg_city", "vianden"): tail})
+        self.assertFalse(only_tail["multimodal_context_groups"])
+        self.assertEqual(only_tail["nonrail_destination_references"]["vianden"], [tail])
         pending = {**tail, "source_crosscheck": {"status": "disputed"}}
         report = research_report(inv, {**catalog, ("luxembourg_city", "vianden"): pending})
         self.assertFalse(report["multimodal_context_groups"])
         self.assertFalse(report["gaps"][0]["multimodal_contexts"])
+        self.assertNotIn("vianden", report["nonrail_destination_references"])
 
     def test_preferred_quality_includes_fully_covered_destinations(self):
         inv = {"gaps": [], "preferred_bases": ["mulhouse"], "preferred_destinations": []}
@@ -225,8 +236,9 @@ class LiveResearchOpportunityTest(unittest.TestCase):
         self.assertEqual(advice["summary"]["referenced_captures"], len(used))
         self.assertEqual(advice, research_report(inv, catalog, priority_pairs=rows))
         self.assertLessEqual(len(advice["next_actions"]), 5)
-        self.assertEqual([tuple(a["pair"]) for a in advice["next_actions"][:2]],
-                         [(g["base_id"], g["destination_id"]) for g in inv["gaps"][:2]])
+        preferred_gaps = [g for g in inv["gaps"] if g["base_id"] in inv["preferred_bases"]][:5]
+        self.assertEqual([tuple(a["pair"]) for a in advice["next_actions"][:len(preferred_gaps)]],
+                         [(g["base_id"], g["destination_id"]) for g in preferred_gaps])
         self.assertEqual({keys for keys in [(g["base_id"], g["destination_id"]) for g in advice["preferred_base_reference_review"]]},
                          {(row["base_id"], row["destination_id"]) for row in rows
                           if row["base_id"] in inv["preferred_bases"] and row["usable"]})
