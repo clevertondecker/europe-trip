@@ -11,7 +11,7 @@
     "global_total": 2006
   },
   "target_new": 19,
-  "proposed_new": 13,
+  "proposed_new": 17,
   "official_contexts": {
     "rgtr_181": {
       "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
@@ -1560,5 +1560,172 @@
         "checked_at": "2026-12-02"
       }
     ]
+  },
+  "rail_admissions": [
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "composition_id": "offenburg-belfort-2026-12-03",
+      "duration_min": 171,
+      "baseline_gap": {
+        "base_id": "offenburg",
+        "destination_id": "belfort",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-off-str-87412",
+        "data44c-str-mul-96213",
+        "data44b-mul-bel"
+      ],
+      "connection_minutes": [
+        17,
+        39
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "composition_id": "haguenau-interlaken-2026-12-03",
+      "duration_min": 255,
+      "baseline_gap": {
+        "base_id": "haguenau",
+        "destination_id": "interlaken",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-hag-str-32903",
+        "data44b-str-bas-96209",
+        "data44b-ic61-615"
+      ],
+      "connection_minutes": [
+        22,
+        22
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "composition_id": "reims-belfort-2026-12-03",
+      "duration_min": 291,
+      "baseline_gap": {
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-rei-tgv-39708",
+        "data44c-tgv-str-2407",
+        "data44c-str-mul-96249",
+        "data44c-mul-bel-30414"
+      ],
+      "connection_minutes": [
+        24,
+        22,
+        66
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "interlaken",
+      "composition_id": "reims-interlaken-2026-12-03",
+      "duration_min": 376,
+      "baseline_gap": {
+        "base_id": "reims",
+        "destination_id": "interlaken",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-rei-tgv-39656",
+        "data44c-tgv-str-5482",
+        "data44b-str-bas-96221",
+        "data44b-ic61-627"
+      ],
+      "connection_minutes": [
+        37,
+        39,
+        22
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
+    }
+  ],
+  "recovery": {
+    "reviewed_at": "2026-12-02",
+    "source_policy": "official dated direct SNCF passenger options; existing reviewed Swiss annual captures reused; no new threshold or minimum claim",
+    "mode_context": [
+      {
+        "service": "TER 87412",
+        "url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/offenburg-80143099?selectedLine=panel-current-07%3A50-Paris+Est-9532",
+        "locator": "3 Dec departure 08:05, Train Fluo 87412, lines 120–124; same operator family; no operation claim"
+      },
+      {
+        "service": "TER 87412",
+        "url": "https://vm.baden-wuerttemberg.de/de/mobilitaet-verkehr/bahn-und-bus/oepnv-angebot-fuer-reisende/bahnnetze-in-baden-wuerttemberg/netz-8b-europabahn",
+        "locator": "RS4 Offenburg–Kehl–Strasbourg railway corridor"
+      },
+      {
+        "service": "TER 32903",
+        "url": "https://www.ter.sncf.com/grand-est/trajet-haguenau-strasbourg",
+        "locator": "Official TER railway corridor; exact dated numbered train and endpoints from SNCF Connect"
+      }
+    ],
+    "recovered_withdrawn": [
+      [
+        "offenburg",
+        "belfort"
+      ]
+    ],
+    "rejected": [
+      {
+        "pair": [
+          "besancon",
+          "obernai"
+        ],
+        "reason": "Besancon–Dijon opened table 2 Dec, Dijon–Strasbourg opened table 3 Dec; do not mix dates. Other published connections 5–10 min below existing 15-min editorial threshold."
+      }
+    ],
+    "remaining_target": 2
   }
 }

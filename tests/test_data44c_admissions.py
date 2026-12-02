@@ -22,6 +22,12 @@ SECONDARY_KEYS = {
     ("trier", "obernai"),
     ("le_mans", "freiburg"),
 }
+RAIL_KEYS = {
+    ("offenburg", "belfort"),
+    ("haguenau", "interlaken"),
+    ("reims", "belfort"),
+    ("reims", "interlaken"),
+}
 WITHDRAWN_KEYS = {
     ("thionville", "riquewihr"),
     ("reims", "riquewihr"),
@@ -33,10 +39,10 @@ WITHDRAWN_KEYS = {
 
 class Data44cAdmissionsTest(unittest.TestCase):
     def test_priority_delta_and_preservation(self):
-        assert_priority_delta_and_preservation(self, set(), SECONDARY_KEYS, "DATA44C_COVERAGE", unchanged_keys=WITHDRAWN_KEYS)
+        assert_priority_delta_and_preservation(self, RAIL_KEYS, SECONDARY_KEYS, "DATA44C_COVERAGE", unchanged_keys=WITHDRAWN_KEYS - RAIL_KEYS)
 
     def test_minimum_comparison_and_projection_parity(self):
-        assert_minimum_comparison_and_projection_parity(self, set(), SECONDARY_KEYS,
+        assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS,
                                                          impact_label="DATA44C_BASE_IMPACT")
 
     def test_manifest_matches_active_records(self):
@@ -46,11 +52,11 @@ class Data44cAdmissionsTest(unittest.TestCase):
         self.assertEqual(len(entries), len(SECONDARY_KEYS))
         self.assertEqual({(e["base_id"], e["destination_id"]) for e in entries}, SECONDARY_KEYS)
         live = load_rec06()["by_pair"]
-        self.assertEqual(manifest["proposed_new"], len(SECONDARY_KEYS))
+        self.assertEqual(manifest["proposed_new"], len(SECONDARY_KEYS | RAIL_KEYS))
         withdrawn = manifest["review"]["withdrawn"]
         self.assertEqual({(e["entry"]["base_id"], e["entry"]["destination_id"]) for e in withdrawn},
                          WITHDRAWN_KEYS)
-        self.assertFalse(WITHDRAWN_KEYS & live.keys())
+        self.assertFalse((WITHDRAWN_KEYS - RAIL_KEYS) & live.keys())
         self.assertFalse(WITHDRAWN_KEYS & SECONDARY_KEYS)
         for item in withdrawn:
             self.assertEqual(item["entry"]["duration_min"], item["record"]["duration_min"])
@@ -60,6 +66,18 @@ class Data44cAdmissionsTest(unittest.TestCase):
             previous = item["record"]
             self.assertEqual(item["entry"]["duration_min"], previous["duration_min"])
             self.assertIn((previous["base_id"], previous["destination_id"]), SECONDARY_KEYS)
+        rails = manifest["rail_admissions"]
+        self.assertEqual(len(rails), len(RAIL_KEYS))
+        self.assertEqual({(r["base_id"], r["destination_id"]) for r in rails}, RAIL_KEYS)
+        for r in rails:
+            k = r["base_id"], r["destination_id"]
+            self.assertEqual(r["baseline_gap"]["outcome"], "unknown")
+            self.assertFalse(r["baseline_gap"]["usable"])
+            self.assertEqual(live[k]["composition_id"], r["composition_id"])
+            self.assertEqual(live[k]["duration_min"], r["duration_min"])
+            self.assertTrue(all(w >= 15 for w in r["connection_minutes"]))
+            self.assertFalse(r["operation_verified"])
+            self.assertFalse(r["independent_duration_confirmed"])
         for entry in entries:
             key = entry["base_id"], entry["destination_id"]
             row = live[key]

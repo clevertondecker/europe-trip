@@ -152,9 +152,15 @@ STATION_BINDINGS = {
     "FR",
     "saverne",
     "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
-  ]
+  ],
+  "Offenburg": ["de:offenburg-main","offenburg","DE","offenbourg","https://www.bahnhof.de/offenburg"],
+  "Haguenau": ["fr:haguenau-central","haguenau","FR","haguenau","https://www.garesetconnexions.sncf/fr/gares-services/haguenau"],
+  "Reims": ["fr:reims-central","reims","FR","reims","https://www.garesetconnexions.sncf/fr/gares-services/reims"],
+  "Champagne-Ardenne Tgv": ["fr:champagne-ardenne-tgv","reims","FR","bezannes","https://www.garesetconnexions.sncf/fr/gares-services/champagne-ardenne-tgv"]
 }
 PAGE_NAMES = {
+  "Offenburg": "Offenbourg",
+  "Champagne-Ardenne Tgv": "Bezannes",
   "Belfort-Ville": "Belfort",
   "Angers Saint-Laud": "Angers",
   "Lyon Part Dieu": "Lyon",
@@ -164,6 +170,14 @@ PAGE_NAMES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 87412", "Offenburg", "Strasbourg"),
+    ("TER 96213", "Strasbourg", "Mulhouse"),
+    ("TER 32903", "Haguenau", "Strasbourg"),
+    ("TER 39708", "Reims", "Champagne-Ardenne Tgv"),
+    ("TGV INOUI 2407", "Champagne-Ardenne Tgv", "Strasbourg"),
+    ("TER 96249", "Strasbourg", "Mulhouse"),
+    ("TER 39656", "Reims", "Champagne-Ardenne Tgv"),
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Champagne-Ardenne Tgv", "Strasbourg"),
     ("TGV INOUI 9877", "Luxembourg", "Mulhouse"),
     ("TGV INOUI 9877", "Thionville", "Mulhouse"),
     ("TER 30412", "Mulhouse", "Belfort-Ville"),
@@ -386,9 +400,15 @@ def _validate_capture(capture, day, checked_at):
     heading = f"{_DAYS[day.weekday()]} {day.day} {_MONTHS[day.month-1]} {day.year}"
     origin, destination = capture["page_origin"], capture["page_destination"]
     require((origin,destination) in REVIEWED_DIRECTIONS)
-    require(u.path == "/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3])
+    expected_path = "/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3]
+    # SNCF uses a station-specific destination slug for this feeder, not Bezannes.
+    if (origin, destination) == ("Reims", "Champagne-Ardenne Tgv"):
+        expected_path = "/train/horaires/reims/champagne-ardenne-tgv"
+    require(u.path == expected_path)
     page_origin = PAGE_NAMES.get(origin, origin)
     page_destination = PAGE_NAMES.get(destination, destination)
+    if (origin, destination) == ("Reims", "Champagne-Ardenne Tgv"):
+        page_destination = "Champagne-Ardenne TGV"
     expected = f"Quels sont les horaires des trains {page_origin} - {page_destination} le {heading} ?"
     require(capture["date_heading"].casefold()==expected.casefold())
     if capture["access_method"]=="indexed_dated_table":
