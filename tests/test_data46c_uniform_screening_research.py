@@ -1,5 +1,7 @@
 """DATA46C: source-backed housing increment, not a confirmed quote."""
 import unittest
+import json
+from collections import Counter
 from copy import deepcopy
 from rec06_base_research_model import load_rec06
 from tools.audit_rec11_evidence import read
@@ -7,6 +9,11 @@ from base_research_expanded_model import load_research
 from rec08_economic_comparison_model import (housing_window, load_economic_sources,
     project_economics, planning_references)
 from housing_finance_model import rec06_monthly_terms
+from base_recommendation_model import recommend_bases
+from recommendation_scope_model import confirm_scope
+from trip01_supplemental_discovery import build_exploration_discovery
+from ux502_destination_interests_model import empty_interests, set_interest
+from tools.candidate_coverage_audit import audit_candidates
 
 class Data46cUniformResearchTest(unittest.TestCase):
     def test_reviewed_housing_observation(self):
@@ -89,3 +96,61 @@ class Data46cUniformResearchTest(unittest.TestCase):
         self.assertEqual(changed, set(by_base))
         self.assertEqual(live, preserved)
         print("DATA46C_REC08_IMPACT", sorted(changed), "historical leads only; no documented totals")
+
+    def test_integrated_uniform_screening_delta(self):
+        manifest = read("data46c_uniform_screening_research_2026_12.json")
+        admitted = {a["record"]["source_url"]: a["record"] for a in manifest["housing_admissions"]}
+        affected = {r["base_id"] for r in admitted.values()}
+        live = load_rec06()
+        before = {**live, "housing": [r for r in live["housing"] if r["source_url"] not in admitted]}
+        ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
+        discovery = build_exploration_discovery()
+        research = load_research(include_candidates=True)
+        wishes = empty_interests()
+        for d in ids:
+            wishes = set_interest(wishes, d, "must_visit" if d == "paris" else "interested", discovery)
+        recommendation = recommend_bases(wishes, confirm_scope(wishes, ids, discovery),
+            discovery=discovery, research=research, projection_options={"rec06_overlay": live})
+        candidates = {c["base_id"]: c for c in recommendation["candidates"]}
+        def calculate(overlay):
+            return audit_candidates(candidates, ids, research, rec06_overlay=overlay,
+                must_visit_ids=("paris",))
+        old, new = calculate(before), calculate(live)
+        a = old["minimum_screening"]
+        b = new["minimum_screening"]
+        def tasks(screen):
+            return {(t["base_id"], t["kind"], t.get("destination_id")) for t in screen["research_tasks"]}
+        old_tasks, new_tasks = tasks(a), tasks(b)
+        self.assertEqual(len(old_tasks), len(a["research_tasks"]))
+        self.assertEqual(len(new_tasks), len(b["research_tasks"]))
+        self.assertFalse(new_tasks - old_tasks)
+        allowed = {(base, kind, None) for base in affected
+                   for kind in ("housing_price_reference", "remote_work_context")}
+        self.assertEqual(old_tasks - new_tasks, allowed & old_tasks)
+        self.assertEqual(a["core_pairs_total"], b["core_pairs_total"])
+        self.assertEqual(a["core_pairs_missing"], b["core_pairs_missing"])
+        self.assertEqual(old["unresolved_pairs"], new["unresolved_pairs"])
+        self.assertEqual(old["scope"], new["scope"])
+        self.assertEqual(old["economic_basket"], new["economic_basket"])
+        for x, y in zip(old["bases"], new["bases"]):
+            self.assertEqual(x["base_id"], y["base_id"])
+            if x["base_id"] not in affected:
+                self.assertEqual(x, y)
+            else:
+                for k in ("rec10_category", "gaps", "comparisons", "observed_logistics_signal"):
+                    self.assertEqual(x[k], y[k])
+                self.assertFalse(y["economics_and_stay"]["two_person_remote_work_verified"])
+                self.assertFalse(y["economics_and_stay"]["booking_confirmed"])
+        def counts(screen):
+            result = dict(Counter(t["kind"] for t in screen["research_tasks"]))
+            return {**result, "total": len(screen["research_tasks"]),
+                    "baseline_complete": len(screen["baseline_complete_ids"])}
+        baseline = manifest["screening_impact"]
+        old_counts, new_counts = counts(a), counts(b)
+        if old_counts == baseline["before"]:
+            self.assertEqual(new_counts, baseline["expected_after"])
+        print("DATA46C_SCREENING_IMPACT", json.dumps({
+            "before": old_counts, "after": new_counts,
+            "removed_tasks": sorted(old_tasks - new_tasks),
+            "selective_deepening_allowed": new["selective_deepening_allowed"],
+        }, ensure_ascii=False, sort_keys=True))
