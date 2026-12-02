@@ -181,6 +181,8 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 30409", "Belfort-Ville", "Mulhouse"),
+    ("TER 96209", "Mulhouse", "Basel Sbb"),
     ("TER 94206", "Besancon Viotte", "Dijon"),
     ("TGV INOUI 9898", "Dijon", "Strasbourg"),
     ("TER 39738", "Reims", "Champagne-Ardenne Tgv"),

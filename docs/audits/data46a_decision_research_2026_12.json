@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-02",
+  "baseline_head": "328bec1f24f1b727692875c07f71d8195fb98c85",
+  "baseline": {
+    "priority_usable": 300,
+    "priority_total": 374,
+    "global_usable": 891,
+    "global_total": 2006
+  },
+  "admissions": [
+    {
+      "original": {
+        "base_id": "belfort",
+        "destination_id": "interlaken",
+        "mode": "noncomparable",
+        "duration_min": 184,
+        "average_min": 242,
+        "source_url": "https://www.rome2rio.com/Train/Belfort/Interlaken",
+        "origin_station": "Belfort",
+        "destination_station": "Interlaken West",
+        "service_date": null,
+        "kind": "secondary_route_summary",
+        "notes": "Resumo chega a Interlaken West, não Ost; não comparar com mínimos de Ost. Origem Belfort-Ville/TGV a confirmar.",
+        "checked_at": "2026-11-28",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "inconclusive_summary",
+        "service_sample": null
+      },
+      "record": {
+        "base_id": "belfort",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 229,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "checked_at": "2026-12-02",
+        "service_date": "2026-12-03",
+        "origin_station": "Belfort-Ville",
+        "destination_station": "Interlaken West",
+        "composition_id": "belfort-interlaken-2026-12-03",
+        "service_sample": {
+          "date": "2026-12-03",
+          "departure_local": "07:33",
+          "arrival_local": "11:22",
+          "duration_min": 229,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA46A: amostra composta datada via Mulhouse e Basel Sbb, esperas nominais 37/22 min; IC61 615 reaproveitado de DATA44B. Chegada West (obras BLS até 12/12/2026), não Ost. Substitui resumo inconclusivo de 184 min, preservado no manifesto DATA46A. Não é mínimo, garantia de operação/conexão, retorno, fim de semana ou horário de 2027; sem confirmação independente ou arquivo bruto."
+      },
+      "capture_ids": [
+        "data46a-bel-mul-30409",
+        "data46a-mul-bas-96209",
+        "data44b-ic61-615"
+      ],
+      "connection_minutes": [
+        37,
+        22
+      ],
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "decision": "Replace ambiguous city-origin summary with a dated central-station composition; not a like-for-like minimum comparison."
+    }
+  ],
+  "pending": [
+    {
+      "base_id": "belfort",
+      "destination_id": "vianden",
+      "outcome": "unknown",
+      "reason": "Direct Rome2Rio pair URL inaccessible in EN/DE; no complete public transport reference confirmed. Vianden tourism FAQ only verifies last-mile corridor from Ettelbruck/Diekirch/Clervaux.",
+      "attempted_urls": [
+        "https://www.rome2rio.com/s/Belfort/Vianden",
+        "https://www.rome2rio.com/de/s/Belfort/Vianden"
+      ],
+      "context_url": "https://www.visit-vianden.lu/en/faq/"
+    }
+  ],
+  "limitations": [
+    "Weekday sample only; return, weekend and 2027 validity not verified.",
+    "No claim of measured research time savings: two newly reviewed direct rows, one existing annual capture reused.",
+    "No new routing logic; two exact reviewed service bindings added to existing validator."
+  ]
+}
