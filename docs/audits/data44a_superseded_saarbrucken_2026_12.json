@@ -13,27 +13,45 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-str-86381",
-          "service": "TER 86381",
+          "capture_id": "saar-sar-87159",
+          "service": "TER 87159",
           "from": "Saarbrucken Hbf",
-          "to": "Strasbourg",
-          "departure": "09:39",
-          "arrival": "11:25",
+          "departure": "05:40",
+          "to": "Sarreguemines",
+          "arrival": "06:10",
           "from_station_id": "de:saarbruecken-hbf",
+          "to_station_id": "fr:sarreguemines-central"
+        },
+        {
+          "capture_id": "sar-str-30919",
+          "service": "TER 30919",
+          "from": "Sarreguemines",
+          "departure": "06:32",
+          "to": "Strasbourg",
+          "arrival": "07:55",
+          "from_station_id": "fr:sarreguemines-central",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-ob-31710",
-          "service": "TER 31710",
+          "capture_id": "str-ob-31608",
+          "service": "TER 31608",
           "from": "Strasbourg",
+          "departure": "08:13",
           "to": "Obernai",
-          "departure": "11:43",
-          "arrival": "12:13",
+          "arrival": "08:52",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:obernai-central"
         }
       ],
       "connections": [
+        {
+          "station": "Sarreguemines",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:sarreguemines-central"
+        },
         {
           "station": "Strasbourg",
           "wait_min": 18,
@@ -54,30 +72,48 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-str-86381",
-          "service": "TER 86381",
+          "capture_id": "saar-sar-87159",
+          "service": "TER 87159",
           "from": "Saarbrucken Hbf",
-          "to": "Strasbourg",
-          "departure": "09:39",
-          "arrival": "11:25",
+          "departure": "05:40",
+          "to": "Sarreguemines",
+          "arrival": "06:10",
           "from_station_id": "de:saarbruecken-hbf",
+          "to_station_id": "fr:sarreguemines-central"
+        },
+        {
+          "capture_id": "sar-str-30919",
+          "service": "TER 30919",
+          "from": "Sarreguemines",
+          "departure": "06:32",
+          "to": "Strasbourg",
+          "arrival": "07:55",
+          "from_station_id": "fr:sarreguemines-central",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-col-96219",
-          "service": "TER 96219",
+          "capture_id": "str-col-96213",
+          "service": "TER 96213",
           "from": "Strasbourg",
+          "departure": "08:51",
           "to": "Colmar",
-          "departure": "11:51",
-          "arrival": "12:21",
+          "arrival": "09:21",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:colmar-central"
         }
       ],
       "connections": [
         {
+          "station": "Sarreguemines",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:sarreguemines-central"
+        },
+        {
           "station": "Strasbourg",
-          "wait_min": 26,
+          "wait_min": 56,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
@@ -95,40 +131,58 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-str-86381",
-          "service": "TER 86381",
+          "capture_id": "saar-sar-87159",
+          "service": "TER 87159",
           "from": "Saarbrucken Hbf",
-          "to": "Strasbourg",
-          "departure": "09:39",
-          "arrival": "11:25",
+          "departure": "05:40",
+          "to": "Sarreguemines",
+          "arrival": "06:10",
           "from_station_id": "de:saarbruecken-hbf",
+          "to_station_id": "fr:sarreguemines-central"
+        },
+        {
+          "capture_id": "sar-str-30919",
+          "service": "TER 30919",
+          "from": "Sarreguemines",
+          "departure": "06:32",
+          "to": "Strasbourg",
+          "arrival": "07:55",
+          "from_station_id": "fr:sarreguemines-central",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-mul-96219",
-          "service": "TER 96219",
+          "capture_id": "str-mul-9877",
+          "service": "TGV INOUI 9877",
           "from": "Strasbourg",
+          "departure": "09:04",
           "to": "Mulhouse",
-          "departure": "11:51",
-          "arrival": "12:44",
+          "arrival": "09:53",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:mulhouse-ville"
         },
         {
-          "capture_id": "mul-belf-30418",
-          "service": "TER 30418",
+          "capture_id": "mul-30412",
+          "service": "TER 30412",
           "from": "Mulhouse",
+          "departure": "10:23",
           "to": "Belfort-Ville",
-          "departure": "13:10",
-          "arrival": "13:43",
+          "arrival": "10:56",
           "from_station_id": "fr:mulhouse-ville",
           "to_station_id": "fr:belfort-ville"
         }
       ],
       "connections": [
         {
+          "station": "Sarreguemines",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:sarreguemines-central"
+        },
+        {
           "station": "Strasbourg",
-          "wait_min": 26,
+          "wait_min": 69,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
@@ -136,7 +190,7 @@
         },
         {
           "station": "Mulhouse",
-          "wait_min": 26,
+          "wait_min": 30,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
