@@ -226,7 +226,8 @@
       "sources": [
         {
           "url": "https://www.sncf-connect.com/train/trajet/belfort/luxembourg",
-          "locator": "3 Dec 2026, TGV INOUI 9898, 10:59 Belfort-Montbeliard TGV to 14:15 Luxembourg, direct 196 min; peripheral origin, not Belfort-Ville."
+          "locator": "Search index associated 3 Dec 2026 with TGV INOUI 9898, 10:59 Belfort-Montbeliard TGV to 14:15 Luxembourg (196 min). Direct opens returned September/October dates; not a reproduced 3 Dec observation. Peripheral origin, not Belfort-Ville.",
+          "capture_status": "indexed_date_not_reproduced"
         },
         {
           "url": "https://www.garesetconnexions.sncf/fr/gares-services/belfort/intermodalites/gare",
@@ -272,7 +273,8 @@
             "arrival": "14:15",
             "service": "TGV INOUI 9898",
             "source_url": "https://www.sncf-connect.com/train/trajet/belfort/luxembourg",
-            "locator": "Search index matched 3 Dec heading and 10:59 departure. Direct open showed 17 Sep 2026, rows 440–447. Alternate direct timetable opened 16 Oct 2026. Historical clocks not promoted to 3 Dec evidence."
+            "locator": "Search index matched 3 Dec heading and 10:59 departure. Direct open showed 17 Sep 2026, rows 440–447. Alternate direct timetable opened 16 Oct 2026. Historical clocks not promoted to 3 Dec evidence.",
+            "capture_status": "indexed_date_not_reproduced"
           },
           {
             "from": "Luxembourg",
@@ -336,5 +338,14 @@
         "decision": "Keep Belfort–Vianden unknown in active REC06. Preserve hypothesis only for further verification; no duration in recommendation, no count increase, no operation/return/2027 flags."
       }
     }
+  },
+  "review": {
+    "head": "7d904c378f607e62ce500e2cd4961026b3feb458",
+    "changes": [
+      "Historical tests reconstruct the explicitly superseded row and compare it to the original snapshots; DATA41A historical projection uses the reconstructed overlay.",
+      "REC10 minimum comparison and grouping parity tested against original row, not deletion.",
+      "Editorial return, Sunday and seasonal clock arithmetic tested; Vianden remains a non-admitted hypothesis without globally forbidding future admissions.",
+      "Clarified date provenance and PR scope."
+    ]
   }
 }
