@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
-from rec06_composed_rail import validate_composed_rail
+from rec06_composed_rail import validate_composed_rail, _validate_annual_reference
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
 )
@@ -30,17 +30,42 @@ SECONDARY_KEYS = {
     ("liege", "riquewihr"),
     ("karlsruhe", "vianden"),
     ("mulhouse", "vianden"),
-    ("thionville", "vianden"),
 }
 KEYS = RAIL_KEYS | SECONDARY_KEYS
 
 
 class Data44bAdmissionsTest(unittest.TestCase):
+    def test_historical_routes_preserved(self):
+        raw = json.loads(DATA.read_text(encoding="utf-8"))
+        historical = [row for row in raw["routes"] if (row["base_id"], row["destination_id"]) not in KEYS]
+        # Independent snapshot of DATA44A main; allow subsequent additive rounds.
+        baseline = json.loads(DATA.with_name("data44b_historical_routes.json").read_text(encoding="utf-8"))
+        actual = {(row["base_id"], row["destination_id"]): row for row in historical}
+        for row in baseline["routes"]:
+            self.assertEqual(actual.get((row["base_id"], row["destination_id"])), row)
+
     def test_priority_delta_and_preservation(self):
         assert_priority_delta_and_preservation(self, RAIL_KEYS, SECONDARY_KEYS, "DATA44B_COVERAGE", unchanged_keys=(("nancy","interlaken"),))
 
     def test_real_minimum_comparison_and_projection_parity(self):
         assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS)
+
+    def test_annual_registry_rejects_malformed_data(self):
+        reference = json.loads(DATA.with_name("rec06_reviewed_annual_rail_2026_12.json").read_text(encoding="utf-8"))
+        _validate_annual_reference(reference)
+        mutations = [
+            lambda ref: ref.pop("calendar"),
+            lambda ref: ref.update(schema_version=True),
+            lambda ref: ref["calendar"].update(weekday=True),
+            lambda ref: ref.update(services={}),
+            lambda ref: ref["services"]["IC61 615"].update(sections=[]),
+            lambda ref: ref["services"]["IC61 615"]["sections"][0].update(page=True),
+        ]
+        for mutate in mutations:
+            bad = copy.deepcopy(reference)
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                _validate_annual_reference(bad)
 
     def test_annual_capture_is_date_and_cell_specific(self):
         evidence=json.loads(DATA.with_name("rec06_composed_rail_evidence_2026_12.json").read_text(encoding="utf-8"))
@@ -53,6 +78,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
         self.assertIsNone(detail["legs"][1]["opened_table_date"])
         self.assertTrue(detail["legs"][1]["operation_notice_url"].startswith("https://www.bls.ch/"))
         mutations=[
+            lambda cap: cap.update(service="UNKNOWN"),
             lambda cap: cap["annual_calendar"].update(reviewed_service_date="2026-12-04"),
             lambda cap: cap["annual_calendar"].update(valid_until="2027-12-31"),
             lambda cap: cap["annual_sections"][1].update(service="IC61 619"),
@@ -84,10 +110,11 @@ class Data44bAdmissionsTest(unittest.TestCase):
         self.assertEqual({(r["base_id"],r["destination_id"]) for r in refs},SECONDARY_KEYS)
         self.assertEqual(len(refs),len(SECONDARY_KEYS))
         self.assertNotIn(("nancy","interlaken"),live)
+        self.assertNotIn(("thionville","vianden"),live)
         for entry in refs:
             row=live[entry["base_id"],entry["destination_id"]]
             for field in ("source_url","duration_min","origin_station","destination_station","service_date","kind"):
                 self.assertEqual(row[field],entry[field])
-            self.assertEqual(entry["official_context"]["scope"],"last_leg_corridor_context_only")
+            self.assertEqual(manifest["official_contexts"][entry["official_context_id"]]["scope"],"last_leg_corridor_context_only")
             self.assertFalse(entry["independent_duration_confirmed"])
             self.assertFalse(entry["operation_verified"])

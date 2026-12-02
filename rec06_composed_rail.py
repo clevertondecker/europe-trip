@@ -217,14 +217,54 @@ _ANNUAL_REFERENCE = Path(__file__).resolve().parent / "data" / "rec06_reviewed_a
 @lru_cache(maxsize=1)
 def _annual_reference():
     reference = json.loads(_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
-    require(reference["schema_version"] == 1 and
-            reference["scope"] == "reviewed_annual_rail_cells")
+    _validate_annual_reference(reference)
     return reference
+
+
+def _validate_annual_reference(reference):
+    """Validate the independently reviewed source registry before using any entry."""
+    try:
+        require(type(reference["schema_version"]) is int and reference["schema_version"] == 1
+                and reference["scope"] == "reviewed_annual_rail_cells")
+        cal = reference["calendar"]
+        day = parse_iso_date(cal["reviewed_service_date"])
+        require(type(cal["weekday"]) is int and day.weekday() == cal["weekday"]
+                and parse_iso_date(cal["valid_from"]) <= day <= parse_iso_date(cal["valid_until"])
+                and is_https_url(cal["calendar_source_url"]))
+        services = reference["services"]
+        require(isinstance(services, dict) and bool(services))
+        for service, reviewed in services.items():
+            require(isinstance(service, str) and service.strip()
+                    and reviewed["origin"] in STATION_BINDINGS
+                    and reviewed["destination"] in STATION_BINDINGS
+                    and reviewed["calendar_note"].strip()
+                    and reviewed["operation_context"].strip())
+            sections, pages = reviewed["sections"], reviewed["calendar_pages"]
+            require(isinstance(sections, list) and bool(sections)
+                    and isinstance(pages, list) and bool(pages))
+            for page in sections + pages:
+                require(type(page["page"]) is int and page["page"] > 0
+                        and is_https_url(page["source_url"]))
+            for section in sections:
+                require(section["service"] == service
+                        and section["from"].strip() and section["to"].strip()
+                        and minute(section["departure"]) < minute(section["arrival"]))
+            for left, right in zip(sections, sections[1:]):
+                require(left["to"] == right["from"]
+                        and minute(left["arrival"]) <= minute(right["departure"]))
+            alias = {"Basel SBB": "Basel Sbb"}
+            require(alias.get(sections[0]["from"], sections[0]["from"]) == reviewed["origin"]
+                    and alias.get(sections[-1]["to"], sections[-1]["to"]) == reviewed["destination"])
+            if "operation_notice_url" in reviewed:
+                require(is_https_url(reviewed["operation_notice_url"]))
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("Invalid REC06 annual rail reference") from exc
 
 
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
     reference = _annual_reference()
+    require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]
     sections = capture["annual_sections"]
     require(capture["service_date"] == day.isoformat()

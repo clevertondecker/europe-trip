@@ -17,3 +17,7 @@ HEAD anterior 5997ecc019ae058d643a1ad8494743abb4c97619; CI 46879781648 falhou em
 ## Revisão adicional de manutenção
 
 Consolidado o registro de estações e serviços em uma única definição (as entradas da rodada anterior são preservadas); direções derivadas das triplas de serviços. Verificação independente da equivalência dos conjuntos antes/depois. Eliminada a duplicação das asserções de delta e paridade DATA44A/DATA44B em helper exclusivo de testes, preservando testes específicos e logs de cada rodada. Ainda há expansão editorial do registro de serviços, intencionalmente fail-closed; uma futura extração para dados versionados pode ser avaliada quando houver escala suficiente. Nenhuma alteração no catálogo nem em regras de recomendação nesta correção.
+
+## Follow-up review
+
+Historical REC06 routes checked against main 8ef3eb97. Thionville–Vianden withdrawn from active data pending reconciliation; 19 proposed gains, 281/374 priority and 872/2006 global, not measured until CI. Shared corridor contexts consolidated in the manifest. Annual registry structural checks and REC10 qualification invariants added. Target remains 20; one additional independently supported option is needed. No merge until CI and evidence review.

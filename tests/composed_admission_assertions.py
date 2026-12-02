@@ -75,6 +75,17 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
     self.assertEqual(set(a),set(b))
     for base,c in a.items():
         prev=b[base]
+        q=c["qualification"]
+        self.assertIs(q["operationally_confirmed"], False)
+        if not any(k[0] == base for k in keys):
+            self.assertEqual(q,prev["qualification"])
+        if q["category"] == "recommended":
+            self.assertGreaterEqual(q["assessed"]["value"],0.8)
+            self.assertGreaterEqual(q["assessed_weighted"]["value"],0.8)
+            self.assertFalse(q["must_pending_ids"])
+            self.assertTrue(q["favorable_signal"])
+            self.assertFalse(q["unfavorable_signal"])
+            self.assertGreaterEqual(q["near_scope"]["value"],0.5)
         for field in ("weighted_minimum_oneway","minimum_comparable_destination_ids",
                       "raw_rail_evidence"):
             self.assertEqual(c[field],prev[field],(base,field))

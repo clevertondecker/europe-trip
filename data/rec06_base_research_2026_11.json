@@ -7776,26 +7776,6 @@
       "price_scope": null,
       "service_sample": null,
       "notes": "DATA44B: Ônibus via Luxemburgo e Ettelbruck; 6h03 da opção rodoviária integral. Parada inicial publicada apenas como Mulhouse; não usar 4h07 do resumo ferroviário até Ettelbruck. Referência secundária de opção integral publicada, sem data de serviço; fonte consultada em 02/12/2026 (crawled 3 days ago). Corredor final Ettelbruck–Vianden documentado pelo RGTR; atenção às obras, sem confirmar operação da opção. Não é mínimo, horário operacional, retorno ou validade em 2027."
-    },
-    {
-      "base_id": "thionville",
-      "destination_id": "vianden",
-      "mode": "multimodal",
-      "kind": "secondary_complete_option",
-      "duration_kind": "published_option_duration",
-      "duration_min": 161,
-      "average_min": null,
-      "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
-      "origin_station": "Thionville, Foch Kiosque",
-      "destination_station": "Vianden, Gemeng",
-      "service_date": null,
-      "checked_at": "2026-12-02",
-      "valid_for_2027": false,
-      "return_verified": false,
-      "price_range_eur": null,
-      "price_scope": null,
-      "service_sample": null,
-      "notes": "DATA44B: Opção de ônibus 2h41 publicada na página histórica; versões diferem no ponto de conexão em Luxemburgo. Rota indicativa, sem validação da combinação de serviços atual. Referência secundária de opção integral publicada, sem data de serviço; fonte consultada em 02/12/2026 (crawled 5 months ago). Corredor final Ettelbruck–Vianden documentado pelo RGTR; atenção às obras, sem confirmar operação da opção. Não é mínimo, horário operacional, retorno ou validade em 2027."
     }
   ],
   "housing": [

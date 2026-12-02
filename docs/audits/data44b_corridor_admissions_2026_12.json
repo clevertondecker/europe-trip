@@ -7,9 +7,9 @@
     "global_total": 2006
   },
   "target_new": 20,
-  "proposed_new": 20,
-  "projected_priority_usable": 282,
-  "projected_global_usable": 873,
+  "proposed_new": 19,
+  "projected_priority_usable": 281,
+  "projected_global_usable": 872,
   "service_date": "2026-12-03",
   "checked_at": "2026-12-02",
   "admissions": [
@@ -194,6 +194,9 @@
     },
     {
       "reason": "Secondary full options are undated and not independent duration confirmations; no conversion to railway minima; source cache age and route context recorded."
+    },
+    {
+      "reason": "Thionville–Vianden remains documentary only until conflicting transfer stops are reconciled; one additional pair needed for target."
     }
   ],
   "limitations": [
@@ -328,6 +331,55 @@
           }
         }
       ]
+    },
+    {
+      "reason": "Review: five-month-old cache and conflicting Luxembourg transfer stops; exact complete option not reconciled. Retained for documentary research only, excluded from active REC06.",
+      "record": {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 161,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
+        "origin_station": "Thionville, Foch Kiosque",
+        "destination_station": "Vianden, Gemeng",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44B: Opção de ônibus 2h41 publicada na página histórica; versões diferem no ponto de conexão em Luxemburgo. Rota indicativa, sem validação da combinação de serviços atual. Referência secundária de opção integral publicada, sem data de serviço; fonte consultada em 02/12/2026 (crawled 5 months ago). Corredor final Ettelbruck–Vianden documentado pelo RGTR; atenção às obras, sem confirmar operação da opção. Não é mínimo, horário operacional, retorno ou validade em 2027."
+      },
+      "secondary_evidence": {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "kind": "secondary_complete_option",
+        "duration_min": 161,
+        "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
+        "locator": "Option 2 line 34; full bus chain lines 61 and 107; cached page 5 months old, variations between sections on Luxembourg bus stop.",
+        "source_cache_age": "crawled 5 months ago",
+        "origin_station": "Thionville, Foch Kiosque",
+        "destination_station": "Vianden, Gemeng",
+        "service_date": null,
+        "chain": [
+          "Thionville, Foch Kiosque",
+          "Gasperich, Cloche d'Or",
+          "Luxembourg, Gare Rocade",
+          "Ettelbruck, Prince Henri",
+          "Vianden, Gemeng"
+        ],
+        "official_context": {
+          "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
+          "scope": "last_leg_corridor_context_only",
+          "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+        },
+        "independent_duration_confirmed": false,
+        "operation_verified": false
+      }
     }
   ],
   "secondary_admissions": [
@@ -348,13 +400,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "besancon",
@@ -375,13 +423,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "luxembourg_city",
@@ -400,13 +444,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "saarbrucken",
@@ -426,13 +466,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "annecy",
@@ -452,13 +488,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "liege",
@@ -477,13 +509,9 @@
         "COLMAR - Gare SNCF",
         "Riquewihr - Poste"
       ],
-      "official_context": {
-        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "fluo_816"
     },
     {
       "base_id": "karlsruhe",
@@ -505,13 +533,9 @@
         "Ettelbruck, Gare routière",
         "Vianden, Gemeng"
       ],
-      "official_context": {
-        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "rgtr_180"
     },
     {
       "base_id": "mulhouse",
@@ -530,39 +554,21 @@
         "Ettelbruck, Gare routière",
         "Vianden, Gemeng"
       ],
-      "official_context": {
-        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
-      },
       "independent_duration_confirmed": false,
-      "operation_verified": false
-    },
-    {
-      "base_id": "thionville",
-      "destination_id": "vianden",
-      "kind": "secondary_complete_option",
-      "duration_min": 161,
-      "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
-      "locator": "Option 2 line 34; full bus chain lines 61 and 107; cached page 5 months old, variations between sections on Luxembourg bus stop.",
-      "source_cache_age": "crawled 5 months ago",
-      "origin_station": "Thionville, Foch Kiosque",
-      "destination_station": "Vianden, Gemeng",
-      "service_date": null,
-      "chain": [
-        "Thionville, Foch Kiosque",
-        "Gasperich, Cloche d'Or",
-        "Luxembourg, Gare Rocade",
-        "Ettelbruck, Prince Henri",
-        "Vianden, Gemeng"
-      ],
-      "official_context": {
-        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
-        "scope": "last_leg_corridor_context_only",
-        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
-      },
-      "independent_duration_confirmed": false,
-      "operation_verified": false
+      "operation_verified": false,
+      "official_context_id": "rgtr_180"
     }
-  ]
+  ],
+  "official_contexts": {
+    "fluo_816": {
+      "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+    },
+    "rgtr_180": {
+      "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+    }
+  }
 }
