@@ -12,3 +12,8 @@ Cobertura efetiva: 281/374 prioritários, 872/2006 globais. Meta: 300/374 (80% a
 
 ## Estado inicial
 Nenhuma admissão nesta etapa. Inventário será produzido pelo motor real no teste existente; 93 lacunas esperadas (75 unknown, 8 inconclusive, 9 disputed, 1 partial), 19 necessárias para a meta. Nancy–Riquewihr e Nancy–Interlaken não devem ser tratados como novas lacunas apenas por ausência no REC06. Não houve novas consultas Transitous nem afirmações sobre operação/retorno/2027.
+
+## Correções do review
+- Diagnósticos REC11 opt-in na auditoria (measure(include_diagnostics=True)); consumidores anteriores e testes de delta mantêm o contrato original.
+- Fila editorial aceita prioridades explícitas de bases e destinos, mantendo todas as lacunas. CI prioriza Mulhouse, Colmar, Freiburg e Belfort; CLI: python -m tools.audit_data40a_catalog --prefer-base mulhouse --prefer-base colmar --prefer-base freiburg --prefer-base belfort.
+- Testes de duplicidade, contagem global/por base, diagnóstico preservado, preferências inválidas e meta atingida. O check validate do HEAD inicial apareceu diretamente em check-runs (46926906795); não modificar workflows.
