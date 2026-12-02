@@ -452,7 +452,12 @@ def composed_rail_detail(row):
     return {**deepcopy(journey), "legs": [
         {**deepcopy(leg), "source_url":captures[leg["capture_id"]]["source_url"],
          "access_method":captures[leg["capture_id"]]["access_method"],
-         "opened_table_date":captures[leg["capture_id"]]["opened_table_date"]}
+         "opened_table_date":captures[leg["capture_id"]].get("opened_table_date"),
+         **({k:deepcopy(captures[leg["capture_id"]][k])
+             for k in ("annual_sections", "annual_calendar_pages", "annual_calendar",
+                       "calendar_note", "operation_context", "operation_notice_url")
+             if k in captures[leg["capture_id"]]} if
+            captures[leg["capture_id"]]["access_method"]=="official_annual_timetable" else {})}
         for leg in journey["legs"]]}
 
 

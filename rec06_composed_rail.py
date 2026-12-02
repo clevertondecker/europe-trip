@@ -184,6 +184,350 @@ REVIEWED_RAIL_SERVICES = {
 }
 
 
+
+# DATA44B: reviewed station identities and annual timetable cells. Exact-date
+# pilot only; never infer operation or independent verification from a PDF.
+STATION_BINDINGS.update({
+  "Lörrach Hbf": [
+    "de:loerrach-hbf",
+    "lorrach",
+    "DE",
+    "loerrach",
+    "https://db.info/loerrach-hbf"
+  ],
+  "Basel Sbb": [
+    "ch:basel-sbb",
+    "basel",
+    "CH",
+    "bale",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/basel-sbb-station.html"
+  ],
+  "Interlaken West": [
+    "ch:interlaken-west",
+    "interlaken",
+    "CH",
+    "interlaken",
+    "https://www.sbb.ch/en/travel-information/stations/find-station/station.7493.interlaken-west.html"
+  ],
+  "Saverne": [
+    "fr:saverne-central",
+    "saverne",
+    "FR",
+    "saverne",
+    "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
+  ],
+  "Nancy": [
+    "fr:nancy-central",
+    "nancy",
+    "FR",
+    "nancy",
+    "https://www.garesetconnexions.sncf/fr/gares-services/nancy"
+  ]
+})
+PAGE_NAMES.update({"Basel Sbb": "Bâle"})
+REVIEWED_DIRECTIONS.update({("Basel Sbb", "Mulhouse"),
+    ("Mulhouse", "Belfort-Ville"),
+    ("Basel Sbb", "Strasbourg"),
+    ("Strasbourg", "Obernai"),
+    ("Luxembourg", "Strasbourg"),
+    ("Thionville", "Strasbourg"),
+    ("Saarbrucken Hbf", "Strasbourg"),
+    ("Saverne", "Strasbourg"),
+    ("Nancy", "Strasbourg"),
+    ("Strasbourg", "Basel Sbb"),
+    ("Angers Saint-Laud", "Strasbourg"),
+    ("Le Mans", "Strasbourg"),
+    ("Rennes", "Le Mans"),
+    ("Annecy", "Lyon Part Dieu"),
+    ("Lyon Part Dieu", "Strasbourg")})
+REVIEWED_RAIL_SERVICES.update({("TER 96218", "Basel Sbb", "Mulhouse"),
+    ("TER 30412", "Mulhouse", "Belfort-Ville"),
+    ("TER 96218", "Basel Sbb", "Strasbourg"),
+    ("TER 31616", "Strasbourg", "Obernai"),
+    ("TGV INOUI 9877", "Luxembourg", "Strasbourg"),
+    ("TGV INOUI 9877", "Thionville", "Strasbourg"),
+    ("TER 86381", "Saarbrucken Hbf", "Strasbourg"),
+    ("TER 30111", "Saverne", "Strasbourg"),
+    ("TER 35013", "Nancy", "Strasbourg"),
+    ("TER 96209", "Strasbourg", "Basel Sbb"),
+    ("TER 96215", "Strasbourg", "Basel Sbb"),
+    ("TER 96219", "Strasbourg", "Basel Sbb"),
+    ("TER 96221", "Strasbourg", "Basel Sbb"),
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Angers Saint-Laud", "Strasbourg"),
+    ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg"),
+    ("TGV INOUI 8052", "Rennes", "Le Mans"),
+    ("TER 17940", "Annecy", "Lyon Part Dieu"),
+    ("TGV INOUI 9898", "Lyon Part Dieu", "Strasbourg")})
+_ANNUAL_CALENDAR = {
+  "valid_from": "2025-12-14",
+  "valid_until": "2026-12-12",
+  "reviewed_service_date": "2026-12-03",
+  "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+  "weekday": 3
+}
+_ANNUAL_RAIL = {
+  "S6 87813": {
+    "origin": "Lörrach Hbf",
+    "destination": "Basel Sbb",
+    "sections": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
+        "page": 5,
+        "service": "S6 87813",
+        "from": "Lörrach Hbf",
+        "to": "Basel SBB",
+        "departure": "08:30",
+        "arrival": "08:51"
+      }
+    ],
+    "calendar_pages": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
+        "page": 5
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
+        "page": 9
+      }
+    ],
+    "calendar_note": "Footnote 12: Monday–Saturday except listed public holidays. 3 December 2026 is Thursday and is not a listed exception.",
+    "operation_context": "Annual published S-Bahn passenger service; not a live operation check."
+  },
+  "IC61 615": {
+    "origin": "Basel Sbb",
+    "destination": "Interlaken West",
+    "sections": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 2,
+        "service": "IC61 615",
+        "from": "Basel SBB",
+        "to": "Bern",
+        "departure": "09:30",
+        "arrival": "10:26"
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 2,
+        "service": "IC61 615",
+        "from": "Bern",
+        "to": "Interlaken West",
+        "departure": "10:34",
+        "arrival": "11:22"
+      }
+    ],
+    "calendar_pages": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 17
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 18
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 12
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 13
+      }
+    ],
+    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
+    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+  },
+  "IC61 619": {
+    "origin": "Basel Sbb",
+    "destination": "Interlaken West",
+    "sections": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 3,
+        "service": "IC61 619",
+        "from": "Basel SBB",
+        "to": "Bern",
+        "departure": "11:30",
+        "arrival": "12:26"
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 3,
+        "service": "IC61 619",
+        "from": "Bern",
+        "to": "Interlaken West",
+        "departure": "12:34",
+        "arrival": "13:22"
+      }
+    ],
+    "calendar_pages": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 17
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 18
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 12
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 13
+      }
+    ],
+    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
+    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+  },
+  "IC61 623": {
+    "origin": "Basel Sbb",
+    "destination": "Interlaken West",
+    "sections": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 4,
+        "service": "IC61 623",
+        "from": "Basel SBB",
+        "to": "Bern",
+        "departure": "13:30",
+        "arrival": "14:26"
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 4,
+        "service": "IC61 623",
+        "from": "Bern",
+        "to": "Interlaken West",
+        "departure": "14:34",
+        "arrival": "15:22"
+      }
+    ],
+    "calendar_pages": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 17
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 18
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 12
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 13
+      }
+    ],
+    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
+    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+  },
+  "IC61 627": {
+    "origin": "Basel Sbb",
+    "destination": "Interlaken West",
+    "sections": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 5,
+        "service": "IC61 627",
+        "from": "Basel SBB",
+        "to": "Bern",
+        "departure": "15:30",
+        "arrival": "16:26"
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 4,
+        "service": "IC61 627",
+        "from": "Bern",
+        "to": "Interlaken West",
+        "departure": "16:34",
+        "arrival": "17:22"
+      }
+    ],
+    "calendar_pages": [
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 17
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "page": 18
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 12
+      },
+      {
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "page": 13
+      }
+    ],
+    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
+    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+  }
+}
+
+
+def _validate_annual_capture(capture, day, checked_at):
+    """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
+    reviewed = _ANNUAL_RAIL[capture["service"]]
+    sections = capture["annual_sections"]
+    require(capture["service_date"] == day.isoformat()
+            and parse_iso_date(capture["checked_at"]) <= checked_at
+            and capture["source_relation"] == "official_annual_timetable"
+            and capture["raw_source_archived"] is False
+            and capture["access_method"] == "official_annual_timetable"
+            and capture["passenger_option"] == "published_direct_passenger_option"
+            and not any(k in capture for k in ("opened_table_date", "indexed_table_date",
+                                                "date_heading", "supporting_observations",
+                                                "recheck", "rail_mode_evidence"))
+            and capture["locator"].strip())
+    calendar = capture["annual_calendar"]
+    require(calendar == _ANNUAL_CALENDAR
+            and parse_iso_date(calendar["valid_from"]) <= day <= parse_iso_date(calendar["valid_until"])
+            and day.isoformat() == calendar["reviewed_service_date"]
+            and day.weekday() == calendar["weekday"])
+    require(sections == reviewed["sections"]
+            and capture["annual_calendar_pages"] == reviewed["calendar_pages"]
+            and capture["calendar_note"] == reviewed["calendar_note"]
+            and capture["operation_context"] == reviewed["operation_context"]
+            and capture.get("operation_notice_url") == reviewed.get("operation_notice_url")
+            and capture["source_url"] == sections[0]["source_url"]
+            and is_https_url(capture["source_url"]))
+    require(capture["page_origin"] == reviewed["origin"]
+            and capture["page_destination"] == reviewed["destination"])
+    # Continuity through Bern is one numbered train, not a transfer.
+    for section in sections:
+        require(section["service"] == capture["service"]
+                and minute(section["departure"]) < minute(section["arrival"]))
+    for left, right in zip(sections, sections[1:]):
+        require(left["to"] == right["from"]
+                and minute(left["arrival"]) <= minute(right["departure"]))
+    # Swiss source spells Basel SBB; SNCF's Basel Sbb is the same station.
+    alias = {"Basel SBB": "Basel Sbb"}
+    first, last = sections[0], sections[-1]
+    departure, arrival = first["departure"], last["arrival"]
+    require(alias.get(first["from"], first["from"]) == reviewed["origin"]
+            and alias.get(last["to"], last["to"]) == reviewed["destination"])
+    stops = capture["stops"]
+    require(stops == [{"clock": departure, "station": reviewed["origin"],
+                       "role": "published_departure", "service": capture["service"]},
+                      {"clock": arrival, "station": reviewed["destination"],
+                       "role": "published_arrival"}])
+    require(capture["direct_option"] == {"departure": departure, "arrival": arrival,
+                                        "service": capture["service"], "transfers": 0,
+                                        "duration_min": minute(arrival)-minute(departure)})
+    return stops
+
+
 def require(condition):
     if not condition:
         raise ValueError("Invalid REC06 composed rail evidence")
@@ -233,8 +577,9 @@ def _validate_context(capture, day, checked_at):
 
 
 def _validate_capture(capture, day, checked_at):
-    # First increment intentionally supports one official, dated table family.
-    # Other providers need explicit capture semantics, not a domain guess.
+    if capture.get("kind") == "retained_official_annual_rail_rows":
+        return _validate_annual_capture(capture, day, checked_at)
+    # Preserve the original fail-closed SNCF dated-table contract.
     u = urlsplit(capture["source_url"])
     require(is_https_url(capture["source_url"]) and u.netloc=="www.sncf-connect.com"
             and u.path.startswith("/train/horaires/") and not u.query and not u.fragment)

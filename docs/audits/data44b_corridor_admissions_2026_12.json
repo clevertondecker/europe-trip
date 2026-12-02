@@ -1,0 +1,215 @@
+{
+  "scope": "DATA44B first batch; proposal until CI",
+  "baseline": {
+    "priority_usable": 262,
+    "priority_total": 374,
+    "global_usable": 853,
+    "global_total": 2006
+  },
+  "target_new": 20,
+  "proposed_new": 12,
+  "projected_priority_usable": 274,
+  "projected_global_usable": 865,
+  "service_date": "2026-12-03",
+  "checked_at": "2026-12-02",
+  "admissions": [
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "duration_min": 172,
+      "transfers": 1,
+      "waits": [
+        39
+      ],
+      "capture_ids": [
+        "data44b-s6-87813",
+        "data44b-ic61-615"
+      ]
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "belfort",
+      "duration_min": 146,
+      "transfers": 2,
+      "waits": [
+        30,
+        40
+      ],
+      "capture_ids": [
+        "data44b-s6-87813",
+        "data44b-bas-mul",
+        "data44b-mul-bel"
+      ]
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "obernai",
+      "duration_min": 194,
+      "transfers": 2,
+      "waits": [
+        30,
+        32
+      ],
+      "capture_ids": [
+        "data44b-s6-87813",
+        "data44b-bas-str",
+        "data44b-str-ob"
+      ]
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken",
+      "duration_min": 369,
+      "transfers": 2,
+      "waits": [
+        54,
+        22
+      ],
+      "capture_ids": [
+        "data44b-lux-str",
+        "data44b-str-bas-96215",
+        "data44b-ic61-619"
+      ]
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken",
+      "duration_min": 341,
+      "transfers": 2,
+      "waits": [
+        54,
+        22
+      ],
+      "capture_ids": [
+        "data44b-thi-str",
+        "data44b-str-bas-96215",
+        "data44b-ic61-619"
+      ]
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "duration_min": 343,
+      "transfers": 2,
+      "waits": [
+        26,
+        22
+      ],
+      "capture_ids": [
+        "data44b-saar-str",
+        "data44b-str-bas-96219",
+        "data44b-ic61-623"
+      ]
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken",
+      "duration_min": 283,
+      "transfers": 2,
+      "waits": [
+        44,
+        22
+      ],
+      "capture_ids": [
+        "data44b-sav-str",
+        "data44b-str-bas-96209",
+        "data44b-ic61-615"
+      ]
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "duration_min": 370,
+      "transfers": 2,
+      "waits": [
+        72,
+        22
+      ],
+      "capture_ids": [
+        "data44b-nan-str",
+        "data44b-str-bas-96215",
+        "data44b-ic61-619"
+      ]
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken",
+      "duration_min": 514,
+      "transfers": 2,
+      "waits": [
+        39,
+        22
+      ],
+      "capture_ids": [
+        "data44b-ang-str",
+        "data44b-str-bas-96221",
+        "data44b-ic61-627"
+      ]
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken",
+      "duration_min": 472,
+      "transfers": 2,
+      "waits": [
+        39,
+        22
+      ],
+      "capture_ids": [
+        "data44b-lem-str",
+        "data44b-str-bas-96221",
+        "data44b-ic61-627"
+      ]
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "interlaken",
+      "duration_min": 574,
+      "transfers": 3,
+      "waits": [
+        45,
+        39,
+        22
+      ],
+      "capture_ids": [
+        "data44b-ren-lem",
+        "data44b-lem-str",
+        "data44b-str-bas-96221",
+        "data44b-ic61-627"
+      ]
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "interlaken",
+      "duration_min": 683,
+      "transfers": 3,
+      "waits": [
+        40,
+        87,
+        22
+      ],
+      "capture_ids": [
+        "data44b-ann-lyo",
+        "data44b-lyo-str",
+        "data44b-str-bas-96221",
+        "data44b-ic61-627"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "reason": "Remaining target; research incomplete; no admission for Vianden/Riquewihr/Haut-Koenigsbourg without verified final leg and integral contract."
+    },
+    {
+      "reason": "Existing secondary rows require separate explicit reconciliation, not silent overwrite."
+    },
+    {
+      "reason": "Annual Swiss times are published schedule observations; BLS works terminate trains at Interlaken West, not Ost. No return or 2027 operation proof.",
+      "source_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    }
+  ],
+  "limitations": [
+    "Manual factual transcription, not archived raw PDF/HTML or independent confirmation.",
+    "Long routes are indicative alternatives, not minima."
+  ]
+}
