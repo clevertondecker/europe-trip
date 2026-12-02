@@ -18,6 +18,15 @@ SECONDARY_KEYS = {
     ("esch", "basel"),
     ("haguenau", "freiburg"),
     ("besancon", "obernai"),
+    ("reims", "freiburg"),
+    ("liege", "freiburg"),
+    ("trier", "belfort"),
+    ("liege", "belfort"),
+    ("esch", "colmar"),
+    ("esch", "freiburg"),
+    ("liege", "obernai"),
+    ("trier", "obernai"),
+    ("le_mans", "freiburg"),
 }
 
 class Data44cAdmissionsTest(unittest.TestCase):

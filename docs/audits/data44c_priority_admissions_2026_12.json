@@ -11,7 +11,7 @@
     "global_total": 2006
   },
   "target_new": 19,
-  "proposed_new": 10,
+  "proposed_new": 19,
   "official_contexts": {
     "rgtr_181": {
       "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
@@ -47,6 +47,16 @@
       "url": "https://services.fluo.grandest.fr/fr/schedules/line/16544",
       "scope": "last_leg_corridor_context_only",
       "locator": "Opened 2 Dec, direction Mont Sainte-Odile, lines 34–35 and 54 show Les Halles Square Strasbourg and Freppel - Gare Obernai."
+    },
+    "flix_strasbourg_belfort": {
+      "url": "https://www.flixbus.fr/voyages-car/strasbourg-belfort",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Official city-pair route page indexed two months ago; does not confirm end-to-end duration or actual stop."
+    },
+    "flix_colmar_belfort": {
+      "url": "https://global.flixbus.com/bus-routes/bus-colmar-belfort",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Official city-pair route page indexed last month; not dated trip proof."
     }
   },
   "admissions": [
@@ -403,6 +413,316 @@
         "rail_category": "no_time",
         "usable": false
       }
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "duration_min": 464,
+      "source_url": "https://www.rome2rio.com/s/Reims/Freiburg-im-Breisgau",
+      "origin_station": "Reims - Champagne Ardenne Train Station",
+      "destination_station": "Freiburg",
+      "chain": [
+        "Reims - Champagne Ardenne Train Station",
+        "Strasbourg",
+        "Freiburg"
+      ],
+      "locator": "Opened page option 2 line 33, FAQ 59–60 and 86–88: 7h44 incl transfers.",
+      "capture_age": "today",
+      "variation": "Peripheral TGV origin; city-level Freiburg bus endpoint. Faster published rail option 223 min not independently verified or admitted as a minimum.",
+      "context_id": "flix_strasbourg_freiburg",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "reims",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "duration_min": 422,
+      "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Freiburg-im-Breisgau",
+      "origin_station": "Liège Guillemins",
+      "destination_station": "Freiburg",
+      "chain": [
+        "Liège Guillemins",
+        "Strasbourg",
+        "Freiburg"
+      ],
+      "locator": "Opened FAQ lines 51–53, 63–64 and 90–91: 7h02 incl transfers.",
+      "capture_age": "today",
+      "variation": "City-level Freiburg bus endpoint. Faster rail option 277 min not admitted as a minimum.",
+      "context_id": "flix_strasbourg_freiburg",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "liege",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "belfort",
+      "duration_min": 430,
+      "source_url": "https://www.rome2rio.com/s/Trier/Belfort",
+      "origin_station": "Trier central train station",
+      "destination_station": "Belfort",
+      "chain": [
+        "Trier central train station",
+        "Strasbourg",
+        "Belfort"
+      ],
+      "locator": "Opened FAQ lines 59–60, 86–88 and 104–106: 7h10 incl transfers.",
+      "capture_age": "today",
+      "variation": "Destination Belfort, France, city-level bus endpoint; separate TGV option not selected. Rail 417 min not admitted as minimum.",
+      "context_id": "flix_strasbourg_belfort",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "trier",
+        "destination_id": "belfort",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "duration_min": 510,
+      "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Belfort",
+      "origin_station": "Liège Guillemins",
+      "destination_station": "Belfort",
+      "chain": [
+        "Liège Guillemins",
+        "Colmar",
+        "Belfort"
+      ],
+      "locator": "Opened FAQ lines 49–51, 61–62 and 88–90: 8h30 incl transfers.",
+      "capture_age": "today",
+      "variation": "Belfort France, city-level bus endpoint, not TGV. Separate rail option 429 min not admitted as minimum.",
+      "context_id": "flix_colmar_belfort",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "liege",
+        "destination_id": "belfort",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "duration_min": 288,
+      "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Colmar",
+      "origin_station": "Esch-sur-Alzette, Gare routière",
+      "destination_station": "Colmar",
+      "chain": [
+        "Esch-sur-Alzette, Gare routière",
+        "Luxembourg Gare Centrale",
+        "Colmar"
+      ],
+      "locator": "Opened option 2 line 33 and FAQ lines 59–60, 86–88: 4h48 incl transfers.",
+      "capture_age": "today",
+      "variation": "FAQ gives complete origin and route; option headline only lists long-distance leg. Faster mixed option 269 min not selected. Destination bus stop city-level.",
+      "context_id": "flix_lux_colmar",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "esch",
+        "destination_id": "colmar",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "duration_min": 394,
+      "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Freiburg-im-Breisgau",
+      "origin_station": "Esch-sur-Alzette, Gare routière",
+      "destination_station": "Freiburg",
+      "chain": [
+        "Esch-sur-Alzette, Gare routière",
+        "Gasperich, Cloche d'Or",
+        "Luxembourg",
+        "Strasbourg",
+        "Freiburg"
+      ],
+      "locator": "Opened FAQ lines 50–52 and 61–63: 6h34 incl transfers.",
+      "capture_age": "today",
+      "variation": "Use full-chain FAQ not long-distance boarding summary. Other 349 min mixed option not selected; Luxembourg and Freiburg stops city-level.",
+      "context_id": "flix_strasbourg_freiburg",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "esch",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "obernai",
+      "duration_min": 414,
+      "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Obernai",
+      "origin_station": "Liège Guillemins",
+      "destination_station": "Freppel - Gare",
+      "chain": [
+        "Liège Guillemins",
+        "Etoile Bourse",
+        "Les Halles Square",
+        "Freppel - Gare"
+      ],
+      "locator": "Opened FAQ lines 44–46, 56–57, 83–85: 6h54 incl transfers.",
+      "capture_age": "2 months",
+      "variation": "Strasbourg urban transfer included only in provider aggregate; no measured walking time. Separate rail option 357 min not admitted as minimum.",
+      "context_id": "fluo_257",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "liege",
+        "destination_id": "obernai",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "obernai",
+      "duration_min": 304,
+      "source_url": "https://www.rome2rio.com/s/Trier/Obernai",
+      "origin_station": "Trier central train station",
+      "destination_station": "Freppel - Gare",
+      "chain": [
+        "Trier central train station",
+        "Etoile Bourse",
+        "Les Halles Square",
+        "Freppel - Gare"
+      ],
+      "locator": "Opened option 2 line 35 and FAQ lines 60–61, 87–89: 5h04 incl transfers.",
+      "capture_age": "last week",
+      "variation": "Strasbourg urban transfer included only in provider aggregate; separate rail option 278 min not admitted as minimum.",
+      "context_id": "fluo_257",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "trier",
+        "destination_id": "obernai",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "duration_min": 700,
+      "source_url": "https://www.rome2rio.com/s/Le-Mans/Freiburg-im-Breisgau",
+      "origin_station": "Le Mans",
+      "destination_station": "Freiburg",
+      "chain": [
+        "Le Mans",
+        "Strasbourg",
+        "Freiburg"
+      ],
+      "locator": "Opened FAQ lines 49–51, 61–62, 88–90: 11h40 incl transfers.",
+      "capture_age": "2 months",
+      "variation": "Long bus alternative, not fastest; provider also reports 321 min rail/metro via Paris, not independently verified or admitted. City-level bus stops.",
+      "context_id": "flix_strasbourg_freiburg",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "le_mans",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
     }
   ],
   "pending": [
@@ -503,9 +823,30 @@
         "vianden"
       ],
       "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "namur",
+        "freiburg"
+      ],
+      "reason": "460-min bus option via Colmar to Fribourg LFA reproduced; final leg school transport, public boarding conditions not established. Not admitted."
+    },
+    {
+      "pair": [
+        "namur",
+        "riquewihr"
+      ],
+      "reason": "French opened page nine months old, 508 min; newer indexed 413 min differs; English/German not accessible. Not admitted."
+    },
+    {
+      "pair": [
+        "rennes",
+        "riquewihr"
+      ],
+      "reason": "French opened page last year 858 min; newer index 848 min; English/German inaccessible. Not admitted."
     }
   ],
-  "limitations": "Same-provider variants not independent; explicit durations refer only to selected published options, not route minima or live service. Reims peripheral endpoints exclude city-centre access. No additional Transitous calls.",
+  "limitations": "Same-provider variants not independent; explicit durations refer only to selected published options, not route minima or live service. Reims peripheral endpoints exclude city-centre access. No additional Transitous calls. Third batch: bus alternatives may be much slower than other published modes; explicitly not recommended or fastest options. City-level endpoints remain labeled as published. The inventory baseline is measured, all admissions still require CI.",
   "rechecks": [
     {
       "checked_at": "2026-12-02",
