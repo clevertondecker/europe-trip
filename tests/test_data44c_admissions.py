@@ -12,6 +12,12 @@ SECONDARY_KEYS = {
     ("thionville", "riquewihr"),
     ("reims", "vianden"),
     ("reims", "riquewihr"),
+    ("trier", "colmar"),
+    ("offenburg", "belfort"),
+    ("namur", "basel"),
+    ("esch", "basel"),
+    ("haguenau", "freiburg"),
+    ("besancon", "obernai"),
 }
 
 class Data44cAdmissionsTest(unittest.TestCase):

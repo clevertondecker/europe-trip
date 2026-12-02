@@ -11,7 +11,7 @@
     "global_total": 2006
   },
   "target_new": 19,
-  "proposed_new": 4,
+  "proposed_new": 10,
   "official_contexts": {
     "rgtr_181": {
       "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
@@ -22,6 +22,31 @@
       "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
       "scope": "last_leg_corridor_context_only",
       "locator": "Line 816 direction Ribeauvillé, 2 Dec table rows Colmar Gare SNCF and Riquewihr Poste (lines 39,48); 1 disruption indicated. No end-to-end connection proof."
+    },
+    "flix_lux_colmar": {
+      "url": "https://www.flixbus.com/bus-routes/bus-luxembourg-colmar",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Operator route Luxembourg to Colmar, indexed two months ago; city-level corridor only, not exact stops or complete duration."
+    },
+    "flix_freiburg_belfort": {
+      "url": "https://global.flixbus.com/bus-routes/bus-freiburg-belfort",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Operator route Freiburg to Belfort, indexed last month; city-level corridor, no dated connection."
+    },
+    "flix_strasbourg_freiburg": {
+      "url": "https://www.flixbus.com/bus-routes/bus-strasbourg-freiburg",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Operator route Strasbourg to Freiburg, indexed two months ago; not complete journey validation."
+    },
+    "bvb_50": {
+      "url": "https://www.dev.bvb.ch/de/fahrplan/haltestellen-fahrplan/?j=2026&l=36Linie+50",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Opened 2 Dec, line 50 heading Richtung Bahnhof SBB, lines 154–162 show EuroAirport Ankunft to Brausebad in correct direction. Airport FAQ confirms line 50: https://www.euroairport.com/en/faq/public-transport."
+    },
+    "fluo_257": {
+      "url": "https://services.fluo.grandest.fr/fr/schedules/line/16544",
+      "scope": "last_leg_corridor_context_only",
+      "locator": "Opened 2 Dec, direction Mont Sainte-Odile, lines 34–35 and 54 show Les Halles Square Strasbourg and Freppel - Gare Obernai."
     }
   },
   "admissions": [
@@ -169,6 +194,215 @@
         "rail_category": "no_time",
         "usable": false
       }
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "duration_min": 312,
+      "source_url": "https://www.rome2rio.com/s/Trier/Colmar",
+      "origin_station": "Pallien, Bitburger Straße",
+      "destination_station": "Colmar",
+      "chain": [
+        "Pallien, Bitburger Straße",
+        "Luxembourg Gare Centrale",
+        "Colmar"
+      ],
+      "locator": "Option 3 lines 34, 58–59 and 105: bus 5h12 including transfers.",
+      "capture_age": "today",
+      "variation": "Rail option 307 min is not a verified minimum; bus origin in Pallien, Trier, not Hbf. Intermediate Luxembourg stop only named at city level in operator summary.",
+      "context_id": "flix_lux_colmar",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "trier",
+        "destination_id": "colmar",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "duration_min": 230,
+      "source_url": "https://www.rome2rio.com/s/Offenburg/Belfort",
+      "origin_station": "Offenburg ZOB",
+      "destination_station": "Belfort",
+      "chain": [
+        "Offenburg ZOB",
+        "Freiburg Hauptbahnhof",
+        "Freiburg",
+        "Belfort"
+      ],
+      "locator": "Option 3 lines 31, 55–56, 102: bus 3h50 incl transfers.",
+      "capture_age": "3 weeks",
+      "variation": "Rail option 188 min not selected; another page explicitly goes to Belfort-Montbéliard TGV, not this city-level endpoint. Bus terminal in Belfort not further specified by selected source.",
+      "context_id": "flix_freiburg_belfort",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "offenburg",
+        "destination_id": "belfort",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "basel",
+      "duration_min": 424,
+      "source_url": "https://www.rome2rio.com/s/Namur/Basel",
+      "origin_station": "Namur",
+      "destination_station": "Basel, Brausebad",
+      "chain": [
+        "Namur",
+        "Basel EuroAirport, Ankunft",
+        "Basel, Brausebad"
+      ],
+      "locator": "FAQ lines 65–66 and 82: bus 7h04 incl transfers to Brausebad.",
+      "capture_age": "2 days",
+      "variation": "Airport-only leg 405 min excluded; source also publishes rail to Basel Bad Bf, distinct endpoint. Origin is city-level bus stop as published, not verified train station.",
+      "context_id": "bvb_50",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "namur",
+        "destination_id": "basel",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "basel",
+      "duration_min": 387,
+      "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Basel",
+      "origin_station": "Esch-sur-Alzette, Gare routière",
+      "destination_station": "Basel, Brausebad",
+      "chain": [
+        "Esch-sur-Alzette, Gare routière",
+        "Luxembourg Gare Centrale",
+        "Basel EuroAirport, Ankunft",
+        "Basel, Brausebad"
+      ],
+      "locator": "FAQ lines 60–61 and 100: specific bus via airport 6h27 incl transfers.",
+      "capture_age": "last month",
+      "variation": "Other bus summary 398 min and train/bus summary 330 min have different scope; select only explicit 387 min chain, do not infer minimum or use indexed 289 min option.",
+      "context_id": "bvb_50",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "esch",
+        "destination_id": "basel",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "duration_min": 191,
+      "source_url": "https://www.rome2rio.com/s/Haguenau/Freiburg-im-Breisgau",
+      "origin_station": "Haguenau",
+      "destination_station": "Freiburg",
+      "chain": [
+        "Haguenau",
+        "Gare Centrale, Strasbourg",
+        "Etoile Bourse, Strasbourg",
+        "Strasbourg",
+        "Freiburg"
+      ],
+      "locator": "Option 4 lines 37, 60–62 and 107: bus 3h11 incl transfers.",
+      "capture_age": "last week",
+      "variation": "Rail option 126 min and train/bus option 172 min not selected. Urban transfer in Strasbourg is included only in provider aggregate; no verified walking time. Freiburg bus terminal unspecified in FAQ.",
+      "context_id": "flix_strasbourg_freiburg",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "haguenau",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "duration_min": 387,
+      "source_url": "https://www.rome2rio.com/s/Besan%C3%A7on/Obernai",
+      "origin_station": "Besançon",
+      "destination_station": "Freppel - Gare",
+      "chain": [
+        "Besançon",
+        "Etoile Bourse, Strasbourg",
+        "Les Halles Square, Strasbourg",
+        "Freppel - Gare"
+      ],
+      "locator": "Option 2 lines 33, 60–61 and 100: bus 6h27 incl transfers.",
+      "capture_age": "today",
+      "variation": "Other options terminate at Sélestat or involve peripheral TGV station; not selected. Urban transfer in Strasbourg included in aggregate only, not independently timed; city-level origin as published.",
+      "context_id": "fluo_257",
+      "service_date": null,
+      "independent_duration_confirmed": false,
+      "operation_verified": false,
+      "baseline_gap": {
+        "base_id": "besancon",
+        "destination_id": "obernai",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      }
     }
   ],
   "pending": [
@@ -227,7 +461,87 @@
         "vianden"
       ],
       "reason": "Attempted English page unavailable; not evidence of no service."
+    },
+    {
+      "pair": [
+        "angers",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "dijon",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "besancon",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "annecy",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "le_mans",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
+    },
+    {
+      "pair": [
+        "rennes",
+        "vianden"
+      ],
+      "reason": "Direct English Rome2Rio URL inaccessible on 2 Dec; no verified complete option, no inference of no service."
     }
   ],
-  "limitations": "Same-provider variants not independent; explicit durations refer only to selected published options, not route minima or live service. Reims peripheral endpoints exclude city-centre access. No additional Transitous calls."
+  "limitations": "Same-provider variants not independent; explicit durations refer only to selected published options, not route minima or live service. Reims peripheral endpoints exclude city-centre access. No additional Transitous calls.",
+  "rechecks": [
+    {
+      "checked_at": "2026-12-02",
+      "pair": [
+        "saarbrucken",
+        "vianden"
+      ],
+      "url": "https://www.rome2rio.com/s/Saarbr%C3%BCcken/Vianden",
+      "locator": "Opened page today, lines 35, 52, 98; reproduced 177 min and endpoints."
+    },
+    {
+      "checked_at": "2026-12-02",
+      "pair": [
+        "thionville",
+        "riquewihr"
+      ],
+      "url": "https://www.rome2rio.com/fr/s/Thionville/Riquewihr",
+      "locator": "Opened page today, lines 32, 58; reproduced 395 min and endpoints."
+    },
+    {
+      "checked_at": "2026-12-02",
+      "pair": [
+        "reims",
+        "vianden"
+      ],
+      "url": "https://www.rome2rio.com/de/s/Reims/Vianden",
+      "locator": "Opened page today, lines 33, 60; reproduced 398 min and endpoints."
+    },
+    {
+      "checked_at": "2026-12-02",
+      "pair": [
+        "reims",
+        "riquewihr"
+      ],
+      "url": "https://www.rome2rio.com/s/Reims/Riquewihr",
+      "locator": "Opened English page today, lines 33, 60, and French https://www.rome2rio.com/fr/s/Reims/Riquewihr lines 32, 59; reproduced 500 min and endpoints, same provider only."
+    }
+  ]
 }
