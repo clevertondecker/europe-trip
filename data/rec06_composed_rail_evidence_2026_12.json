@@ -134,16 +134,6 @@
       "review_status": "reviewed_station_binding"
     },
     {
-      "station": "Sarreguemines",
-      "station_id": "fr:sarreguemines-central",
-      "place_id": "sarreguemines",
-      "country": "FR",
-      "route_slug": "sarreguemines",
-      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/sarreguemines",
-      "locator": "Official station heading, Place de la Gare, Sarreguemines.",
-      "review_status": "reviewed_station_binding"
-    },
-    {
       "station": "Baden-Baden",
       "station_id": "de:baden-baden-main",
       "place_id": "baden_baden",
@@ -368,6 +358,13 @@
         "service": "TGV INOUI 9877",
         "transfers": 0,
         "duration_min": 104
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -410,6 +407,13 @@
         "service": "TGV INOUI 9877",
         "transfers": 0,
         "duration_min": 76
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -472,129 +476,13 @@
         "service": "TER 31612",
         "transfers": 0,
         "duration_min": 31
-      }
-    },
-    {
-      "id": "saar-sar-87159",
-      "kind": "retained_direct_passenger_option_rows",
-      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/sarreguemines",
-      "checked_at": "2026-12-01",
-      "service_date": "2026-12-02",
-      "date_heading": "Quels sont les horaires des trains Sarrebruck - Sarreguemines le Mercredi 2 décembre 2026 ?",
-      "source_relation": "operator_same_family",
-      "raw_html_archived": false,
-      "service": "TER 87159",
-      "locator": "Indexed dated direct row 05:40–06:10, 30 min; canonical open returned 29 November. Same-date Saarrebruck–Strasbourg published option lines 55–67 gives service 87159 and explicit connection.",
-      "stops": [
-        {
-          "clock": "05:40",
-          "station": "Saarbrucken Hbf",
-          "role": "published_departure",
-          "service": "TER 87159"
-        },
-        {
-          "clock": "06:10",
-          "station": "Sarreguemines",
-          "role": "published_arrival"
-        }
-      ],
-      "page_origin": "Saarbrucken Hbf",
-      "page_destination": "Sarreguemines",
-      "passenger_option": "published_direct_passenger_option",
-      "access_method": "indexed_dated_table",
-      "opened_table_date": "2026-11-29",
-      "indexed_table_date": "2026-12-02",
-      "direct_option": {
-        "departure": "05:40",
-        "arrival": "06:10",
-        "service": "TER 87159",
-        "transfers": 0,
-        "duration_min": 30
       },
-      "supporting_observations": [
-        {
-          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
-          "service_date": "2026-12-02",
-          "locator": "Dated 2 December, lines 55–67, 87159 and connection to 30919.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
-        }
-      ]
-    },
-    {
-      "id": "sar-str-30919",
-      "kind": "retained_direct_passenger_option_rows",
-      "source_url": "https://www.sncf-connect.com/train/horaires/sarreguemines/strasbourg",
-      "checked_at": "2026-12-01",
-      "service_date": "2026-12-02",
-      "date_heading": "Quels sont les horaires des trains Sarreguemines - Strasbourg le Mercredi 2 décembre 2026 ?",
-      "source_relation": "operator_same_family",
-      "raw_html_archived": false,
-      "service": "TER 30919",
-      "locator": "Opened dated heading 21–25, direct row 59–69.",
-      "stops": [
-        {
-          "clock": "06:32",
-          "station": "Sarreguemines",
-          "role": "published_departure",
-          "service": "TER 30919"
-        },
-        {
-          "clock": "06:43",
-          "station": "Kalhausen Gare",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "06:48",
-          "station": "Oermingen",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "06:57",
-          "station": "Diemeringen",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:03",
-          "station": "Tieffenbach - Struth",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:12",
-          "station": "Wingen-Sur-Moder",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:19",
-          "station": "Ingwiller",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:25",
-          "station": "Obermodern",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:38",
-          "station": "Mommenheim",
-          "role": "intermediate_clock_unspecified"
-        },
-        {
-          "clock": "07:55",
-          "station": "Strasbourg",
-          "role": "published_arrival"
-        }
-      ],
-      "page_origin": "Sarreguemines",
-      "page_destination": "Strasbourg",
-      "passenger_option": "published_direct_passenger_option",
-      "access_method": "opened_dated_table",
-      "opened_table_date": "2026-12-02",
-      "direct_option": {
-        "departure": "06:32",
-        "arrival": "07:55",
-        "service": "TER 30919",
-        "transfers": 0,
-        "duration_min": 83
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -672,6 +560,13 @@
         "service": "TER 31608",
         "transfers": 0,
         "duration_min": 39
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -714,6 +609,13 @@
         "service": "TER 96213",
         "transfers": 0,
         "duration_min": 30
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -751,6 +653,13 @@
         "service": "TGV INOUI 9877",
         "transfers": 0,
         "duration_min": 49
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -808,6 +717,13 @@
         "service": "TER 17940",
         "transfers": 0,
         "duration_min": 113
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -870,6 +786,13 @@
         "service": "TGV INOUI 9898",
         "transfers": 0,
         "duration_min": 232
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -932,6 +855,13 @@
         "service": "TER 31620",
         "transfers": 0,
         "duration_min": 30
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -991,9 +921,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/lyon/strasbourg",
           "service_date": "2026-12-02",
           "locator": "2 December heading and service 9898 lines 50–57.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TGV INOUI 9898",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "mul-belf-30414",
@@ -1066,9 +1006,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/vesoul",
           "service_date": "2026-12-02",
           "locator": "2 December row 12:20, arrival Belfort-Ville 12:56.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TER 30414",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "ang-str-5482",
@@ -1135,6 +1085,13 @@
         "service": "TGV INOUI 5482",
         "transfers": 0,
         "duration_min": 264
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -1204,9 +1161,19 @@
           "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/le-mans/strasbourg",
           "service_date": "2026-12-02",
           "locator": "2 December indexed heading, opened direct row 62–70.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TGV INOUI 5482",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
+      }
     },
     {
       "id": "str-mul-96221",
@@ -1253,6 +1220,13 @@
         "service": "TER 96221",
         "transfers": 0,
         "duration_min": 53
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -1302,9 +1276,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/montbeliard",
           "service_date": "2026-12-02",
           "locator": "2 December published option, 39556 reaches Belfort-Ville 16:01.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TRAIN NOMAD 39556",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "str-ob-31622",
@@ -1366,6 +1350,13 @@
         "service": "TER 31622",
         "transfers": 0,
         "duration_min": 34
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -1415,9 +1406,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
           "service_date": "2026-12-02",
           "locator": "2 December lines 39–46, 8052 departure and Le Mans intermediate stop.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TGV INOUI 8052",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "bad-str-9580",
@@ -1461,9 +1462,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
           "service_date": "2026-12-02",
           "locator": "2 December service 9580 via Strasbourg, prior DATA43C audit.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "DB SNCF Voyageurs en coopération 9580",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "str-mul-96227",
@@ -1510,6 +1521,13 @@
         "service": "TER 96227",
         "transfers": 0,
         "duration_min": 53
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -1593,9 +1611,19 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/dole",
           "service_date": "2026-12-02",
           "locator": "2 December service 30426 17:51→18:31 Belfort-Ville.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "TER 30426",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     },
     {
       "id": "str-ob-31716",
@@ -1682,6 +1710,13 @@
         "service": "TER 31716",
         "transfers": 0,
         "duration_min": 40
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
       }
     },
     {
@@ -1726,9 +1761,261 @@
           "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
           "service_date": "2026-12-02",
           "locator": "2 December lines 52–58, 9578 explicit connection.",
-          "scope": "same_operator_service_and_endpoint_times_not_independent"
+          "scope": "same_operator_context_only_not_endpoint_proof",
+          "service": "DB SNCF Voyageurs en coopération 9578",
+          "relation": "same_operator",
+          "raw_source_archived": false
         }
-      ]
+      ],
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
+    },
+    {
+      "id": "saar-str-86381",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "date_heading": "Quels sont les horaires des trains Sarrebruck - Strasbourg le Mercredi 2 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 86381",
+      "locator": "Indexed 2 December heading and TER 86381 origin; same-day Sarrebruck–Sarrebourg indexed 09:39 and Strasbourg 11:25. Opened SNCF 3 December table lines 150–161 gives direct passenger option 09:39–11:25 and listed intermediate clocks; annual DB table visually verifies RE19 86381 and weekday calendar. Intermediate clocks from opened 3 December used as contextual only; not verified as 2 December intermediate times.",
+      "stops": [
+        {
+          "clock": "09:39",
+          "station": "Saarbrucken Hbf",
+          "role": "published_departure",
+          "service": "TER 86381"
+        },
+        {
+          "clock": "11:25",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Saarbrucken Hbf",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-12-03",
+      "indexed_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "09:39",
+        "arrival": "11:25",
+        "service": "TER 86381",
+        "transfers": 0,
+        "duration_min": 106
+      },
+      "rail_mode_evidence": {
+        "kind": "conventional_regional_rail",
+        "line": "RE19",
+        "service_number": "86381",
+        "source_url": "https://zps-online.de/wp-content/uploads/2025/12/KB684_J26_RE19_Saarbruecken-Sarreguemines-Strasbourg.pdf",
+        "page": 1,
+        "calendar_locator": "Printed page 1, columns RE19/TER 86381; timetable weekday footnote 11, 14 Dec through 12 Dec; Saarbrücken Hbf 09:39 and Strasbourg 11:25; visual review. Annual schedule, not operation guarantee."
+      },
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
+    },
+    {
+      "id": "str-ob-31710",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Obernai le Mercredi 2 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31710",
+      "locator": "Indexed 2 December Strasbourg–Obernai table heading and 12:13 arrival; same-day Paris–Obernai indexed 11:43 TER 31710 to 12:13. Opened 3 December table lines 171–179 confirms direct row 11:43–12:13; intermediate rows not asserted for 2 December.",
+      "stops": [
+        {
+          "clock": "11:43",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 31710"
+        },
+        {
+          "clock": "12:13",
+          "station": "Obernai",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Obernai",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-12-03",
+      "indexed_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "11:43",
+        "arrival": "12:13",
+        "service": "TER 31710",
+        "transfers": 0,
+        "duration_min": 30
+      },
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
+    },
+    {
+      "id": "str-col-96219",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Colmar le Mercredi 2 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96219",
+      "locator": "Indexed 2 December route heading; French Belgium route index 11:51 TER 96219 / 12:21 Colmar; opened 3 December canonical table lines 108–111 confirms direct 30-minute row.",
+      "stops": [
+        {
+          "clock": "11:51",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96219"
+        },
+        {
+          "clock": "12:21",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-12-03",
+      "indexed_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "11:51",
+        "arrival": "12:21",
+        "service": "TER 96219",
+        "transfers": 0,
+        "duration_min": 30
+      },
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
+    },
+    {
+      "id": "str-mul-96219",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Mercredi 2 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96219",
+      "locator": "Opened 2 December table heading lines 21–23, direct 53-minute row lines 125–129.",
+      "stops": [
+        {
+          "clock": "11:51",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96219"
+        },
+        {
+          "clock": "12:09",
+          "station": "Selestat",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "12:21",
+          "station": "Colmar",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "12:44",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "11:51",
+        "arrival": "12:44",
+        "service": "TER 96219",
+        "transfers": 0,
+        "duration_min": 53
+      },
+      "recheck": {
+        "status": "same_date_table_reported_in_review",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A recorded same-date row re-observation; no raw HTML."
+      }
+    },
+    {
+      "id": "mul-belf-30418",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-01",
+      "service_date": "2026-12-02",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Mercredi 2 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30418",
+      "locator": "Indexed 2 December heading and 13:10 TER 30418 / 13:43 Belfort-Ville; opened 3 December table lines 102–109 direct 33-minute row.",
+      "stops": [
+        {
+          "clock": "13:10",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30418"
+        },
+        {
+          "clock": "13:43",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "indexed_dated_table",
+      "opened_table_date": "2026-12-03",
+      "indexed_table_date": "2026-12-02",
+      "direct_option": {
+        "departure": "13:10",
+        "arrival": "13:43",
+        "service": "TER 30418",
+        "transfers": 0,
+        "duration_min": 33
+      },
+      "recheck": {
+        "status": "same_date_not_fully_reproduced",
+        "service_date": "2026-12-02",
+        "checked_at": "2026-12-01",
+        "scope": "documentary_only_not_independent_or_operation",
+        "locator": "Review DATA44A: other-date table or partial indexed support, not complete same-date reopening."
+      }
     }
   ],
   "journeys": [
@@ -1906,45 +2193,27 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-sar-87159",
-          "service": "TER 87159",
+          "capture_id": "saar-str-86381",
+          "service": "TER 86381",
           "from": "Saarbrucken Hbf",
-          "departure": "05:40",
-          "to": "Sarreguemines",
-          "arrival": "06:10",
-          "from_station_id": "de:saarbruecken-hbf",
-          "to_station_id": "fr:sarreguemines-central"
-        },
-        {
-          "capture_id": "sar-str-30919",
-          "service": "TER 30919",
-          "from": "Sarreguemines",
-          "departure": "06:32",
           "to": "Strasbourg",
-          "arrival": "07:55",
-          "from_station_id": "fr:sarreguemines-central",
+          "departure": "09:39",
+          "arrival": "11:25",
+          "from_station_id": "de:saarbruecken-hbf",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-ob-31608",
-          "service": "TER 31608",
+          "capture_id": "str-ob-31710",
+          "service": "TER 31710",
           "from": "Strasbourg",
-          "departure": "08:13",
           "to": "Obernai",
-          "arrival": "08:52",
+          "departure": "11:43",
+          "arrival": "12:13",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:obernai-central"
         }
       ],
       "connections": [
-        {
-          "station": "Sarreguemines",
-          "wait_min": 22,
-          "relation": "same_reviewed_station",
-          "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false,
-          "station_id": "fr:sarreguemines-central"
-        },
         {
           "station": "Strasbourg",
           "wait_min": 18,
@@ -1965,48 +2234,30 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-sar-87159",
-          "service": "TER 87159",
+          "capture_id": "saar-str-86381",
+          "service": "TER 86381",
           "from": "Saarbrucken Hbf",
-          "departure": "05:40",
-          "to": "Sarreguemines",
-          "arrival": "06:10",
-          "from_station_id": "de:saarbruecken-hbf",
-          "to_station_id": "fr:sarreguemines-central"
-        },
-        {
-          "capture_id": "sar-str-30919",
-          "service": "TER 30919",
-          "from": "Sarreguemines",
-          "departure": "06:32",
           "to": "Strasbourg",
-          "arrival": "07:55",
-          "from_station_id": "fr:sarreguemines-central",
+          "departure": "09:39",
+          "arrival": "11:25",
+          "from_station_id": "de:saarbruecken-hbf",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-col-96213",
-          "service": "TER 96213",
+          "capture_id": "str-col-96219",
+          "service": "TER 96219",
           "from": "Strasbourg",
-          "departure": "08:51",
           "to": "Colmar",
-          "arrival": "09:21",
+          "departure": "11:51",
+          "arrival": "12:21",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:colmar-central"
         }
       ],
       "connections": [
         {
-          "station": "Sarreguemines",
-          "wait_min": 22,
-          "relation": "same_reviewed_station",
-          "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false,
-          "station_id": "fr:sarreguemines-central"
-        },
-        {
           "station": "Strasbourg",
-          "wait_min": 56,
+          "wait_min": 26,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
@@ -2024,58 +2275,40 @@
       "operation_verified": false,
       "legs": [
         {
-          "capture_id": "saar-sar-87159",
-          "service": "TER 87159",
+          "capture_id": "saar-str-86381",
+          "service": "TER 86381",
           "from": "Saarbrucken Hbf",
-          "departure": "05:40",
-          "to": "Sarreguemines",
-          "arrival": "06:10",
-          "from_station_id": "de:saarbruecken-hbf",
-          "to_station_id": "fr:sarreguemines-central"
-        },
-        {
-          "capture_id": "sar-str-30919",
-          "service": "TER 30919",
-          "from": "Sarreguemines",
-          "departure": "06:32",
           "to": "Strasbourg",
-          "arrival": "07:55",
-          "from_station_id": "fr:sarreguemines-central",
+          "departure": "09:39",
+          "arrival": "11:25",
+          "from_station_id": "de:saarbruecken-hbf",
           "to_station_id": "fr:strasbourg-central"
         },
         {
-          "capture_id": "str-mul-9877",
-          "service": "TGV INOUI 9877",
+          "capture_id": "str-mul-96219",
+          "service": "TER 96219",
           "from": "Strasbourg",
-          "departure": "09:04",
           "to": "Mulhouse",
-          "arrival": "09:53",
+          "departure": "11:51",
+          "arrival": "12:44",
           "from_station_id": "fr:strasbourg-central",
           "to_station_id": "fr:mulhouse-ville"
         },
         {
-          "capture_id": "mul-30412",
-          "service": "TER 30412",
+          "capture_id": "mul-belf-30418",
+          "service": "TER 30418",
           "from": "Mulhouse",
-          "departure": "10:23",
           "to": "Belfort-Ville",
-          "arrival": "10:56",
+          "departure": "13:10",
+          "arrival": "13:43",
           "from_station_id": "fr:mulhouse-ville",
           "to_station_id": "fr:belfort-ville"
         }
       ],
       "connections": [
         {
-          "station": "Sarreguemines",
-          "wait_min": 22,
-          "relation": "same_reviewed_station",
-          "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false,
-          "station_id": "fr:sarreguemines-central"
-        },
-        {
           "station": "Strasbourg",
-          "wait_min": 69,
+          "wait_min": 26,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
@@ -2083,7 +2316,7 @@
         },
         {
           "station": "Mulhouse",
-          "wait_min": 30,
+          "wait_min": 26,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,

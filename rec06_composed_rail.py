@@ -108,13 +108,6 @@ STATION_BINDINGS = {
     "sarrebruck",
     "https://www.bahnhof.de/saarbruecken-hbf"
   ],
-  "Sarreguemines": [
-    "fr:sarreguemines-central",
-    "sarreguemines",
-    "FR",
-    "sarreguemines",
-    "https://www.garesetconnexions.sncf/fr/gares-services/sarreguemines"
-  ],
   "Baden-Baden": [
     "de:baden-baden-main",
     "baden_baden",
@@ -144,8 +137,6 @@ REVIEWED_DIRECTIONS = {
     ("Luxembourg", "Strasbourg"),
     ("Thionville", "Strasbourg"),
     ("Strasbourg", "Obernai"),
-    ("Saarbrucken Hbf", "Sarreguemines"),
-    ("Sarreguemines", "Strasbourg"),
     ("Strasbourg", "Colmar"),
     ("Strasbourg", "Mulhouse"),
     ("Annecy", "Lyon Part Dieu"),
@@ -155,7 +146,41 @@ REVIEWED_DIRECTIONS = {
     ("Le Mans", "Strasbourg"),
     ("Rennes", "Le Mans"),
     ("Baden-Baden", "Strasbourg"),
-    ("Karlsruhe Hbf", "Strasbourg")
+    ("Karlsruhe Hbf", "Strasbourg"),
+    ("Saarbrucken Hbf", "Strasbourg")
+}
+# Explicit reviewed service-direction bindings, not a prefix-based mode inference.
+REVIEWED_RAIL_SERVICES = {
+    ("TGV INOUI 9877", "Luxembourg", "Mulhouse"),
+    ("TGV INOUI 9877", "Thionville", "Mulhouse"),
+    ("TER 30412", "Mulhouse", "Belfort-Ville"),
+    ("TGV INOUI 9877", "Luxembourg", "Strasbourg"),
+    ("TGV INOUI 9877", "Thionville", "Strasbourg"),
+    ("TER 31612", "Strasbourg", "Obernai"),
+    ("TER 31608", "Strasbourg", "Obernai"),
+    ("TER 96213", "Strasbourg", "Colmar"),
+    ("TGV INOUI 9877", "Strasbourg", "Mulhouse"),
+    ("TER 17940", "Annecy", "Lyon Part Dieu"),
+    ("TGV INOUI 9898", "Lyon Part Dieu", "Strasbourg"),
+    ("TER 31620", "Strasbourg", "Obernai"),
+    ("TGV INOUI 9898", "Lyon Part Dieu", "Mulhouse"),
+    ("TER 30414", "Mulhouse", "Belfort-Ville"),
+    ("TGV INOUI 5482", "Angers Saint-Laud", "Strasbourg"),
+    ("TGV INOUI 5482", "Le Mans", "Strasbourg"),
+    ("TER 96221", "Strasbourg", "Mulhouse"),
+    ("TRAIN NOMAD 39556", "Mulhouse", "Belfort-Ville"),
+    ("TER 31622", "Strasbourg", "Obernai"),
+    ("TGV INOUI 8052", "Rennes", "Le Mans"),
+    ("DB SNCF Voyageurs en coopération 9580", "Baden-Baden", "Strasbourg"),
+    ("TER 96227", "Strasbourg", "Mulhouse"),
+    ("TER 30426", "Mulhouse", "Belfort-Ville"),
+    ("TER 31716", "Strasbourg", "Obernai"),
+    ("DB SNCF Voyageurs en coopération 9578", "Karlsruhe Hbf", "Strasbourg"),
+    ("TER 86381", "Saarbrucken Hbf", "Strasbourg"),
+    ("TER 31710", "Strasbourg", "Obernai"),
+    ("TER 96219", "Strasbourg", "Colmar"),
+    ("TER 96219", "Strasbourg", "Mulhouse"),
+    ("TER 30418", "Mulhouse", "Belfort-Ville")
 }
 
 
@@ -174,6 +199,37 @@ def indexed(rows, field):
     by_id = {r[field]:r for r in rows}
     require(len(by_id)==len(rows))
     return by_id
+
+
+def _validate_context(capture, day, checked_at):
+    """Supplemental notes cannot qualify a route or imply independent confirmation."""
+    observations = capture.get("supporting_observations", [])
+    require(isinstance(observations,list))
+    urls = set()
+    for obs in observations:
+        url = obs["source_url"]
+        u = urlsplit(url)
+        require(is_https_url(url) and u.netloc=="www.sncf-connect.com"
+                and not u.query and not u.fragment and url!=capture["source_url"]
+                and url not in urls
+                and (u.path.startswith("/train/horaires/") or
+                     u.path.startswith("/fr-ch/train/horaires/") or
+                     u.path.startswith("/fr-be/train/horaires/"))
+                and any(STATION_BINDINGS[station][3] in u.path.split("/")
+                        for station in (capture["page_origin"],capture["page_destination"]))
+                and parse_iso_date(obs["service_date"])==day
+                and obs["service"]==capture["service"]
+                and obs["scope"]=="same_operator_context_only_not_endpoint_proof"
+                and obs["relation"]=="same_operator"
+                and obs["raw_source_archived"] is False and obs["locator"].strip())
+        urls.add(url)
+    if "recheck" in capture:
+        review = capture["recheck"]
+        require(review["status"] in ("same_date_table_reported_in_review","same_date_not_fully_reproduced")
+                and parse_iso_date(review["service_date"])==day
+                and parse_iso_date(review["checked_at"])<=checked_at
+                and review["scope"]=="documentary_only_not_independent_or_operation"
+                and review["locator"].strip())
 
 
 def _validate_capture(capture, day, checked_at):
@@ -208,8 +264,18 @@ def _validate_capture(capture, day, checked_at):
     require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER ", "TRAIN NOMAD ",
                                                        "DB SNCF Voyageurs en coopération "))
             and service.split()[-1].isdigit())
-    # Only a contiguous stop excerpt of a single service; intermediate stops
-    # preserve the order. Never infer an onward connection from adjacent rows.
+    require((service,origin,destination) in REVIEWED_RAIL_SERVICES)
+    if origin=="Saarbrucken Hbf":
+        rail = capture["rail_mode_evidence"]
+        require(service=="TER 86381" and destination=="Strasbourg"
+                and rail["kind"]=="conventional_regional_rail" and rail["line"]=="RE19"
+                and rail["service_number"]=="86381"
+                and rail["source_url"]=="https://zps-online.de/wp-content/uploads/2025/12/KB684_J26_RE19_Saarbruecken-Sarreguemines-Strasbourg.pdf"
+                and type(rail["page"]) is int and rail["page"]==1
+                and rail["calendar_locator"].strip())
+    _validate_context(capture,day,checked_at)
+    # Retain endpoints, optionally intermediate rows actually observed on the
+    # target date. Never treat another day's intermediate clocks as dated facts.
     stops = capture["stops"]
     require(len(stops)>=2 and all(isinstance(s["station"],str) and s["station"].strip() for s in stops))
     require(stops[0]["service"]==service and all("service" not in s for s in stops[1:]))

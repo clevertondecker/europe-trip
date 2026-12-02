@@ -6975,11 +6975,11 @@
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
-      "duration_min": 192,
+      "duration_min": 154,
       "average_min": null,
       "price_range_eur": null,
       "price_scope": null,
-      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/sarreguemines",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
       "origin_station": "Saarbrucken Hbf",
@@ -6987,14 +6987,14 @@
       "composition_id": "saarbrucken-obernai-2026-12-02",
       "service_sample": {
         "date": "2026-12-02",
-        "departure_local": "05:40",
-        "arrival_local": "08:52",
-        "duration_min": 192,
-        "transfers": 2
+        "departure_local": "09:39",
+        "arrival_local": "12:13",
+        "duration_min": 154,
+        "transfers": 1
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Sarreguemines, Strasbourg. Esperas nominais 22/18 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto."
+      "notes": "DATA44A review: amostra composta via RE19/TER 86381 direto Saarbrücken Hbf–Strasbourg (sem tram-train ou troca em Sarreguemines). Horários de 02/12 indexados e confrontados com tabela aberta de 03/12, além de tabela anual RE19; trechos e respectivas datas de abertura discriminados. Espera nominal 18 min. Não é mínimo nem operação garantida; sem retorno/2027 ou confirmação independente."
     },
     {
       "base_id": "saarbrucken",
@@ -7002,11 +7002,11 @@
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
-      "duration_min": 221,
+      "duration_min": 162,
       "average_min": null,
       "price_range_eur": null,
       "price_scope": null,
-      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/sarreguemines",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
       "origin_station": "Saarbrucken Hbf",
@@ -7014,14 +7014,14 @@
       "composition_id": "saarbrucken-colmar-2026-12-02",
       "service_sample": {
         "date": "2026-12-02",
-        "departure_local": "05:40",
-        "arrival_local": "09:21",
-        "duration_min": 221,
-        "transfers": 2
+        "departure_local": "09:39",
+        "arrival_local": "12:21",
+        "duration_min": 162,
+        "transfers": 1
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Sarreguemines, Strasbourg. Esperas nominais 22/56 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto."
+      "notes": "DATA44A review: amostra composta via RE19/TER 86381 direto Saarbrücken Hbf–Strasbourg (sem tram-train ou troca em Sarreguemines). Horários de 02/12 indexados e confrontados com tabela aberta de 03/12, além de tabela anual RE19; trechos e respectivas datas de abertura discriminados. Espera nominal 26 min. Não é mínimo nem operação garantida; sem retorno/2027 ou confirmação independente."
     },
     {
       "base_id": "saarbrucken",
@@ -7029,11 +7029,11 @@
       "mode": "rail",
       "kind": "official_composed_rail_schedule",
       "duration_kind": "composed_schedule_elapsed",
-      "duration_min": 316,
+      "duration_min": 244,
       "average_min": null,
       "price_range_eur": null,
       "price_scope": null,
-      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/sarreguemines",
+      "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
       "checked_at": "2026-12-01",
       "service_date": "2026-12-02",
       "origin_station": "Saarbrucken Hbf",
@@ -7041,14 +7041,14 @@
       "composition_id": "saarbrucken-belfort-2026-12-02",
       "service_sample": {
         "date": "2026-12-02",
-        "departure_local": "05:40",
-        "arrival_local": "10:56",
-        "duration_min": 316,
-        "transfers": 3
+        "departure_local": "09:39",
+        "arrival_local": "13:43",
+        "duration_min": 244,
+        "transfers": 2
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Sarreguemines, Strasbourg, Mulhouse. Esperas nominais 22/69/30 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto."
+      "notes": "DATA44A review: amostra composta via RE19/TER 86381 direto Saarbrücken Hbf–Strasbourg (sem tram-train ou troca em Sarreguemines). Horários de 02/12 indexados e confrontados com tabela aberta de 03/12, além de tabela anual RE19; trechos e respectivas datas de abertura discriminados. Espera nominal 26/26 min. Não é mínimo nem operação garantida; sem retorno/2027 ou confirmação independente."
     },
     {
       "base_id": "annecy",
@@ -7210,7 +7210,7 @@
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Le Mans, Strasbourg, Mulhouse. Esperas nominais 45/39/50 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto."
+      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Le Mans, Strasbourg, Mulhouse. Esperas nominais 45/39/50 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto. A alternativa evita transferência urbana entre estações de Paris; tabela SNCF Rennes–Strasbourg mostra opções mais curtas com troca Montparnasse→Est (ex.: 07:48→12:38 na amostra de 03/12, também registrada no índice de 02/12). Não constitui mínimo, nem estimativa de tempo típico, nem veto à cidade."
     },
     {
       "base_id": "rennes",
@@ -7237,7 +7237,7 @@
       },
       "valid_for_2027": false,
       "return_verified": false,
-      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Le Mans, Strasbourg. Esperas nominais 45/104 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto."
+      "notes": "DATA44A: amostra ferroviária composta de opções diretas oficiais em 02/12/2026, via Le Mans, Strasbourg. Esperas nominais 45/104 min. Não é mínimo publicado nem opção integral publicada, garantia de conexão, retorno ou horário de 2027. Inclui tabela(s) datada(s) indexada(s) com abertura de outra data, assinaladas por trecho. Evidência factual retida; sem confirmação independente ou HTML bruto. A alternativa evita transferência urbana entre estações de Paris; tabela SNCF Rennes–Strasbourg mostra opções mais curtas com troca Montparnasse→Est (ex.: 07:48→12:38 na amostra de 03/12, também registrada no índice de 02/12). Não constitui mínimo, nem estimativa de tempo típico, nem veto à cidade."
     },
     {
       "base_id": "baden_baden",
