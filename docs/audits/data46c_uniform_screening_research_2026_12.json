@@ -250,5 +250,33 @@
       },
       "decision": "Prefer most recent reproduced provider page. No inference about the exact effective date of the price change or 2027 availability."
     }
-  ]
+  ],
+  "screening_impact": {
+    "baseline_data46b_head": "a9da0551c6e719130dbc794e8ec12a0cb432b004",
+    "baseline_ci_run": 46968481941,
+    "baseline_job": 143776086529,
+    "status": "projected_not_combined_ci_validated",
+    "before": {
+      "core_route": 35,
+      "housing_price_reference": 28,
+      "city_specific_daily_cost_reference": 30,
+      "remote_work_context": 28,
+      "total": 121,
+      "baseline_complete": 3
+    },
+    "expected_after": {
+      "core_route": 35,
+      "housing_price_reference": 25,
+      "city_specific_daily_cost_reference": 30,
+      "remote_work_context": 25,
+      "total": 115,
+      "baseline_complete": 3
+    },
+    "affected_bases": [
+      "lille",
+      "angers",
+      "dijon"
+    ],
+    "note": "All three had both housing and work context missing in DATA46B CI. REC08 parity test verifies individual references and no confirmed quote. Combined DATA46B calculation must be run after integrating #327; no merge authorized on this turn."
+  }
 }
