@@ -8144,6 +8144,60 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA44C recuperação: composição de horários oficiais datados para 03/12/2026 via Champagne-Ardenne Tgv, Strasbourg, Basel Sbb. Esperas nominais 37/39/22 min; não são mínimos oficiais de conexão. Trecho suíço reaproveita tabela anual já revisada DATA44B; chegada West, obras BLS até 12/12/2026. Origem Reims central, acesso ferroviário à estação periférica incluído. Não é mínimo publicado, garantia de operação/conexão, retorno ou horário 2027. Sem confirmação independente ou arquivos brutos."
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 267,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/besancon/dijon",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "origin_station": "Besancon Viotte",
+      "destination_station": "Obernai",
+      "composition_id": "besancon-obernai-2026-12-03",
+      "service_sample": {
+        "date": "2026-12-03",
+        "departure_local": "08:56",
+        "arrival_local": "13:23",
+        "duration_min": 267,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA44C recuperação final: composição de horários oficiais datados 03/12/2026, via Dijon, Strasbourg. Esperas nominais 15/29 min, limiar editorial e não mínimo oficial. Via Dijon, não estação TGV periférica; conexão de 15 min atende apenas limiar editorial, sem garantia de plataforma. Não é mínimo publicado, confirmação independente, operação, retorno ou validade 2027. Sem arquivos brutos."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 290,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "origin_station": "Reims",
+      "destination_station": "Freiburg (Breisgau) Hbf",
+      "composition_id": "reims-freiburg-2026-12-03",
+      "service_sample": {
+        "date": "2026-12-03",
+        "departure_local": "15:36",
+        "arrival_local": "20:26",
+        "duration_min": 290,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA44C recuperação final: composição de horários oficiais datados 03/12/2026, via Champagne-Ardenne Tgv, Strasbourg. Esperas nominais 16/101 min, limiar editorial e não mínimo oficial. Inclui acesso desde Reims central; espera longa de 101 min em Strasbourg para serviço direto e chegada 20:26. Alternativa ferroviária publicada mais curta parte de estação periférica; não comparável diretamente. Não é mínimo publicado, confirmação independente, operação, retorno ou validade 2027. Sem arquivos brutos."
     }
   ],
   "housing": [

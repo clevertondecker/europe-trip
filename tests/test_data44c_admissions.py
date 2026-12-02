@@ -23,6 +23,8 @@ SECONDARY_KEYS = {
     ("le_mans", "freiburg"),
 }
 RAIL_KEYS = {
+    ("besancon", "obernai"),
+    ("reims", "freiburg"),
     ("offenburg", "belfort"),
     ("haguenau", "interlaken"),
     ("reims", "belfort"),

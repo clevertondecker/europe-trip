@@ -11,7 +11,7 @@
     "global_total": 2006
   },
   "target_new": 19,
-  "proposed_new": 17,
+  "proposed_new": 19,
   "official_contexts": {
     "rgtr_181": {
       "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
@@ -1689,6 +1689,68 @@
       ],
       "operation_verified": false,
       "independent_duration_confirmed": false
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "composition_id": "besancon-obernai-2026-12-03",
+      "duration_min": 267,
+      "baseline_gap": {
+        "base_id": "besancon",
+        "destination_id": "obernai",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-bes-dij-94206",
+        "data44c-dij-str-9898",
+        "data44c-str-ob-31620"
+      ],
+      "connection_minutes": [
+        15,
+        29
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "composition_id": "reims-freiburg-2026-12-03",
+      "duration_min": 290,
+      "baseline_gap": {
+        "base_id": "reims",
+        "destination_id": "freiburg",
+        "diagnostic_flags": [
+          "no_qualified_reference_identified"
+        ],
+        "documented": false,
+        "level": "D",
+        "minutes": null,
+        "near": false,
+        "outcome": "unknown",
+        "rail_category": "no_time",
+        "usable": false
+      },
+      "capture_ids": [
+        "data44c-rei-tgv-39738",
+        "data44c-tgv-str-9874",
+        "data44c-str-frei-9531"
+      ],
+      "connection_minutes": [
+        16,
+        101
+      ],
+      "operation_verified": false,
+      "independent_duration_confirmed": false
     }
   ],
   "recovery": {
@@ -1715,6 +1777,14 @@
       [
         "offenburg",
         "belfort"
+      ],
+      [
+        "besancon",
+        "obernai"
+      ],
+      [
+        "reims",
+        "freiburg"
       ]
     ],
     "rejected": [
@@ -1726,6 +1796,36 @@
         "reason": "Besancon–Dijon opened table 2 Dec, Dijon–Strasbourg opened table 3 Dec; do not mix dates. Other published connections 5–10 min below existing 15-min editorial threshold."
       }
     ],
-    "remaining_target": 2
+    "remaining_target": 0,
+    "final_round": {
+      "checked_at": "2026-12-02",
+      "previous_ci": {
+        "head": "e6e86b439c92958cb659afc113358b81e96f180d",
+        "run_id": 46938670312,
+        "job_id": 143666965808,
+        "priority_usable": 298,
+        "global_usable": 889,
+        "tests": 1804,
+        "skipped": 3
+      },
+      "reconciled": [
+        {
+          "pair": [
+            "besancon",
+            "obernai"
+          ],
+          "prior_rejection": "mismatched dates",
+          "resolution": "opened same 3 Dec tables, 15 and 29 min editorial waits"
+        },
+        {
+          "pair": [
+            "reims",
+            "freiburg"
+          ],
+          "prior_rejection": "slow bus and peripheral origin",
+          "resolution": "central station, three published direct services; 16 and 101 min waits, late arrival explicit, not fastest"
+        }
+      ]
+    }
   }
 }

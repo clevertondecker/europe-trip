@@ -156,9 +156,14 @@ STATION_BINDINGS = {
   "Offenburg": ["de:offenburg-main","offenburg","DE","offenbourg","https://www.bahnhof.de/offenburg"],
   "Haguenau": ["fr:haguenau-central","haguenau","FR","haguenau","https://www.garesetconnexions.sncf/fr/gares-services/haguenau"],
   "Reims": ["fr:reims-central","reims","FR","reims","https://www.garesetconnexions.sncf/fr/gares-services/reims"],
-  "Champagne-Ardenne Tgv": ["fr:champagne-ardenne-tgv","reims","FR","bezannes","https://www.garesetconnexions.sncf/fr/gares-services/champagne-ardenne-tgv"]
+  "Champagne-Ardenne Tgv": ["fr:champagne-ardenne-tgv","reims","FR","bezannes","https://www.garesetconnexions.sncf/fr/gares-services/champagne-ardenne-tgv"],
+  "Besancon Viotte": ["fr:besancon-viotte","besancon","FR","besancon","https://www.garesetconnexions.sncf/fr/gares-services/besancon-viotte"],
+  "Dijon": ["fr:dijon-central","dijon","FR","dijon","https://www.garesetconnexions.sncf/fr/gares-services/dijon"],
+  "Freiburg (Breisgau) Hbf": ["de:freiburg-breisgau-hbf","freiburg","DE","fribourg-en-brisgau","https://www.bahnhof.de/freiburg-breisgau-hbf"]
 }
 PAGE_NAMES = {
+  "Besancon Viotte": "Besançon",
+  "Freiburg (Breisgau) Hbf": "Fribourg-en-Brisgau",
   "Offenburg": "Offenbourg",
   "Champagne-Ardenne Tgv": "Bezannes",
   "Belfort-Ville": "Belfort",
@@ -170,6 +175,11 @@ PAGE_NAMES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 94206", "Besancon Viotte", "Dijon"),
+    ("TGV INOUI 9898", "Dijon", "Strasbourg"),
+    ("TER 39738", "Reims", "Champagne-Ardenne Tgv"),
+    ("TGV INOUI vers Bruxelles 9874", "Champagne-Ardenne Tgv", "Strasbourg"),
+    ("TGV INOUI 9531", "Strasbourg", "Freiburg (Breisgau) Hbf"),
     ("TER 87412", "Offenburg", "Strasbourg"),
     ("TER 96213", "Strasbourg", "Mulhouse"),
     ("TER 32903", "Haguenau", "Strasbourg"),
