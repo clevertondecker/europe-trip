@@ -1,4 +1,5 @@
 """DATA40A: read-only catalog-wide REC10 and documentary coverage measurement."""
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -14,7 +15,7 @@ from trip01_supplemental_discovery import build_exploration_discovery
 from ux502_destination_interests_model import empty_interests, set_interest
 
 
-def measure():
+def measure(*, include_diagnostics=False):
     discovery = build_exploration_discovery()
     research = load_research(include_candidates=True)
     names = {d["id"]: d["name"] for d in discovery["destinations"]}
@@ -48,6 +49,8 @@ def measure():
                "outcome":item["legacy_outcome"],"level":item["level"],"rail_category":cell["category"],
                "near":d in q["short_ids"] or d in q["local_ids"],
                "minutes":(item["selected"] or {}).get("minutes")}
+        if include_diagnostics:
+            row["diagnostic_flags"] = item["diagnostic_flags"]
         assert row["usable"] == item["purposes"]["indicative_planning"]
         if d in priority:
             other = basket[b]["qualification"]
@@ -98,9 +101,60 @@ def measure():
             "bases":by_base,"destinations":by_destination,"pairs":rows}
 
 
+def priority_gap_inventory(report, *, preferred_bases=(), preferred_destinations=()):
+    """Advisory worklist from measured REC10/REC11, never a recommendation rank.
+
+    Explicit preferences order the queue without dropping other gaps.
+    Diagnostics come from measure(include_diagnostics=True).
+    """
+    priority = {d["id"] for d in report["destinations"] if d["priority"]}
+    bases = {b["id"]: b for b in report["bases"]}
+    preferred_bases = tuple(preferred_bases)
+    preferred_destinations = tuple(preferred_destinations)
+    if (len(set(preferred_bases)) != len(preferred_bases)
+            or len(set(preferred_destinations)) != len(preferred_destinations)
+            or not set(preferred_bases) <= bases.keys()
+            or not set(preferred_destinations) <= priority):
+        raise ValueError("invalid research preferences")
+    rows = [r for r in report["pairs"] if r["destination_id"] in priority]
+    total = len(rows)
+    actual = {(r["base_id"], r["destination_id"]) for r in rows}
+    expected = {(b, d) for b in bases for d in priority}
+    if len(actual) != total or actual != expected:
+        raise ValueError("incomplete or duplicate priority inventory")
+    usable = sum(r["usable"] for r in rows)
+    if (total, usable) != (report["priority_destinations"]["total"],
+                           report["priority_destinations"]["usable"]):
+        raise ValueError("priority coverage mismatch")
+    per_base = Counter(r["base_id"] for r in rows if r["usable"])
+    if any(b["priority_usable"] != per_base[ident] for ident, b in bases.items()):
+        raise ValueError("priority base coverage mismatch")
+    base_order = {b: i for i, b in enumerate(preferred_bases)}
+    destination_order = {d: i for i, d in enumerate(preferred_destinations)}
+    gaps = sorted((r for r in rows if not r["usable"]),
+                  key=lambda r: (base_order.get(r["base_id"], len(base_order)),
+                                 destination_order.get(r["destination_id"], len(destination_order)),
+                                 r["documented"], per_base[r["base_id"]],
+                                 r["base_id"], r["destination_id"]))
+    goal = (4 * total + 4) // 5
+    return {"total": total, "usable": usable, "missing": len(gaps),
+            "goal_80_percent": goal, "remaining_to_goal": max(0, goal - usable),
+            "preferred_bases": list(preferred_bases),
+            "preferred_destinations": list(preferred_destinations),
+            "by_outcome": dict(Counter(r["outcome"] for r in gaps)),
+            "gaps": gaps}
+
+
 if __name__ == "__main__":
-    report = measure()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prefer-base", action="append", default=[])
+    parser.add_argument("--prefer-destination", action="append", default=[])
+    args = parser.parse_args()
+    report = measure(include_diagnostics=True)
+    gaps = priority_gap_inventory(report, preferred_bases=args.prefer_base,
+                                  preferred_destinations=args.prefer_destination)
     Path("data40a-catalog-coverage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("DATA44C_PRIORITY_GAPS", json.dumps(gaps, ensure_ascii=False))
     print("DATA40A_GLOBAL",json.dumps({k:v for k,v in report.items() if k not in ("bases","destinations","pairs")},ensure_ascii=False))
     for b in report["bases"]:
         print("DATA40A_BASE",json.dumps(b,ensure_ascii=False))

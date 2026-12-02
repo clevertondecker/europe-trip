@@ -50,8 +50,9 @@ def assert_priority_delta_and_preservation(self, rail_keys, secondary_keys, labe
     print(label,json.dumps({"priority_before":before["priority_destinations"],
           "priority_after":after["priority_destinations"],"global_before":before["global"],
           "global_after":after["global"],"gains":sorted(keys)},ensure_ascii=False))
+    return before, after
 
-def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_keys):
+def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_keys, *, impact_label=None):
     self.assertFalse(rail_keys & secondary_keys)
     keys = rail_keys | secondary_keys
     live=load_rec06()
@@ -73,12 +74,32 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
     b={c["base_id"]:c for c in old["candidates"]}
     a={c["base_id"]:c for c in new["candidates"]}
     self.assertEqual(set(a),set(b))
+    impact = []
     for base,c in a.items():
         prev=b[base]
         q=c["qualification"]
         self.assertIs(q["operationally_confirmed"], False)
         if not any(k[0] == base for k in keys):
             self.assertEqual(q,prev["qualification"])
+        elif impact_label:
+            def describe(qualification):
+                return {
+                    "category": qualification["category"],
+                    "reason": qualification["reason"],
+                    "assessed": qualification["assessed"],
+                    "assessed_weighted": qualification["assessed_weighted"],
+                    "near_scope": qualification["near_scope"],
+                    "long_ids": qualification["long_ids"],
+                    "very_long_ids": qualification["very_long_ids"],
+                    "must_pending_ids": qualification["must_pending_ids"],
+                    "favorable_signal": qualification["favorable_signal"],
+                    "unfavorable_signal": qualification["unfavorable_signal"],
+                }
+            impact.append({"base_id": base,
+                           "before": describe(prev["qualification"]),
+                           "after": describe(q),
+                           "added_minutes": {d: live["by_pair"][base,d]["duration_min"]
+                                             for b_id,d in sorted(keys) if b_id == base}})
         if q["category"] == "recommended":
             self.assertGreaterEqual(q["assessed"]["value"],0.8)
             self.assertGreaterEqual(q["assessed_weighted"]["value"],0.8)
@@ -107,4 +128,5 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
                 self.assertEqual(cell["display_min"],prev["evidence"][d]["display_min"])
                 self.assertEqual(c["qualification"]["integral_other_minutes"][d],row["duration_min"])
                 self.assertNotIn(d,c["qualification"]["rail_ids"])
-
+    if impact_label:
+        print(impact_label, json.dumps(sorted(impact, key=lambda row: row["base_id"]), ensure_ascii=False))

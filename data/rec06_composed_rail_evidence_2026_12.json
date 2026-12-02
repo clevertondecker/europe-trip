@@ -192,6 +192,76 @@
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/saverne",
       "locator": "Official SNCF station Saverne.",
       "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Offenburg",
+      "station_id": "de:offenburg-main",
+      "place_id": "offenburg",
+      "country": "DE",
+      "route_slug": "offenbourg",
+      "source_url": "https://www.bahnhof.de/offenburg",
+      "locator": "DB station heading and Hauptstr. 1, lines 33–38; SNCF dated row Offenburg, not Offenbourg city aggregate.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Haguenau",
+      "station_id": "fr:haguenau-central",
+      "place_id": "haguenau",
+      "country": "FR",
+      "route_slug": "haguenau",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/haguenau",
+      "locator": "Official station heading, Place du maire Brumbt, lines 30 and 48; not Haguenau Statuette.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Reims",
+      "station_id": "fr:reims-central",
+      "place_id": "reims",
+      "country": "FR",
+      "route_slug": "reims",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/reims",
+      "locator": "Official station heading Place de la Gare, lines 30 and 48; not peripheral TGV.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Champagne-Ardenne Tgv",
+      "station_id": "fr:champagne-ardenne-tgv",
+      "place_id": "reims",
+      "country": "FR",
+      "route_slug": "bezannes",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/champagne-ardenne-tgv",
+      "locator": "Official station in Bezannes; distinct from central Reims, used only as transfer in this cohort.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Besancon Viotte",
+      "station_id": "fr:besancon-viotte",
+      "place_id": "besancon",
+      "country": "FR",
+      "route_slug": "besancon",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/besancon-viotte",
+      "locator": "Official SNCF central station, 2 Avenue de la Paix, distinct from Besancon Franche-Comte Tgv.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Dijon",
+      "station_id": "fr:dijon-central",
+      "place_id": "dijon",
+      "country": "FR",
+      "route_slug": "dijon",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/dijon",
+      "locator": "Official station heading Dijon, 31 Cour de la gare, lines 30,48.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Freiburg (Breisgau) Hbf",
+      "station_id": "de:freiburg-breisgau-hbf",
+      "place_id": "freiburg",
+      "country": "DE",
+      "route_slug": "fribourg-en-brisgau",
+      "source_url": "https://www.bahnhof.de/freiburg-breisgau-hbf",
+      "locator": "Official DB station heading Freiburg (Breisgau) Hauptbahnhof, Bismarckallee 5-7, lines 32–38.",
+      "review_status": "reviewed_station_binding"
     }
   ],
   "captures": [
@@ -3090,6 +3160,561 @@
         "transfers": 0,
         "duration_min": 232
       }
+    },
+    {
+      "id": "data44c-off-str-87412",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/offenbourg/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Offenbourg - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87412",
+      "locator": "3 Dec direct table lines 56–63. Mode Train Fluo 87412 dated departure independently listed on SNCF TER station board (same operator family); RS4 railway corridor confirmed by Baden-Württemberg transport ministry.",
+      "stops": [
+        {
+          "clock": "08:05",
+          "station": "Offenburg",
+          "role": "published_departure",
+          "service": "TER 87412"
+        },
+        {
+          "clock": "08:34",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Offenburg",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:05",
+        "arrival": "08:34",
+        "service": "TER 87412",
+        "transfers": 0,
+        "duration_min": 29
+      }
+    },
+    {
+      "id": "data44c-str-mul-96213",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96213",
+      "locator": "3 Dec direct table lines 87–91.",
+      "stops": [
+        {
+          "clock": "08:51",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96213"
+        },
+        {
+          "clock": "09:44",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:51",
+        "arrival": "09:44",
+        "service": "TER 96213",
+        "transfers": 0,
+        "duration_min": 53
+      }
+    },
+    {
+      "id": "data44c-hag-str-32903",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/haguenau/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Haguenau - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 32903",
+      "locator": "3 Dec direct table lines 97–101, conventional railway via Bischwiller; TER Grand Est railway corridor.",
+      "stops": [
+        {
+          "clock": "07:07",
+          "station": "Haguenau",
+          "role": "published_departure",
+          "service": "TER 32903"
+        },
+        {
+          "clock": "07:29",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Haguenau",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "07:07",
+        "arrival": "07:29",
+        "service": "TER 32903",
+        "transfers": 0,
+        "duration_min": 22
+      }
+    },
+    {
+      "id": "data44c-rei-tgv-39708",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Reims - Champagne-Ardenne TGV le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 39708",
+      "locator": "3 Dec direct table lines 43–48; same published service in Reims–Strasbourg table lines 26–34.",
+      "stops": [
+        {
+          "clock": "08:05",
+          "station": "Reims",
+          "role": "published_departure",
+          "service": "TER 39708"
+        },
+        {
+          "clock": "08:17",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Reims",
+      "page_destination": "Champagne-Ardenne Tgv",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:05",
+        "arrival": "08:17",
+        "service": "TER 39708",
+        "transfers": 0,
+        "duration_min": 12
+      }
+    },
+    {
+      "id": "data44c-tgv-str-2407",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bezannes/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Bezannes - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 2407",
+      "locator": "3 Dec direct table lines 26–30; same published service in Reims–Strasbourg table lines 26–34.",
+      "stops": [
+        {
+          "clock": "08:41",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_departure",
+          "service": "TGV INOUI 2407"
+        },
+        {
+          "clock": "09:59",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Champagne-Ardenne Tgv",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:41",
+        "arrival": "09:59",
+        "service": "TGV INOUI 2407",
+        "transfers": 0,
+        "duration_min": 78
+      }
+    },
+    {
+      "id": "data44c-str-mul-96249",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96249",
+      "locator": "3 Dec direct table lines 108–112.",
+      "stops": [
+        {
+          "clock": "10:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96249"
+        },
+        {
+          "clock": "11:14",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "10:21",
+        "arrival": "11:14",
+        "service": "TER 96249",
+        "transfers": 0,
+        "duration_min": 53
+      }
+    },
+    {
+      "id": "data44c-mul-bel-30414",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30414",
+      "locator": "3 Dec direct table lines 93–101.",
+      "stops": [
+        {
+          "clock": "12:20",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30414"
+        },
+        {
+          "clock": "12:56",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "12:20",
+        "arrival": "12:56",
+        "service": "TER 30414",
+        "transfers": 0,
+        "duration_min": 36
+      }
+    },
+    {
+      "id": "data44c-rei-tgv-39656",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Reims - Champagne-Ardenne TGV le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 39656",
+      "locator": "3 Dec direct table lines 77–82; same published service in Reims–Strasbourg table lines 45–53.",
+      "stops": [
+        {
+          "clock": "11:06",
+          "station": "Reims",
+          "role": "published_departure",
+          "service": "TER 39656"
+        },
+        {
+          "clock": "11:18",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Reims",
+      "page_destination": "Champagne-Ardenne Tgv",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "11:06",
+        "arrival": "11:18",
+        "service": "TER 39656",
+        "transfers": 0,
+        "duration_min": 12
+      }
+    },
+    {
+      "id": "data44c-tgv-str-5482",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bezannes/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Bezannes - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 5482 - TGV INOUI 5484",
+      "locator": "3 Dec direct table lines 46–49; same published service in Reims–Strasbourg table lines 45–53.",
+      "stops": [
+        {
+          "clock": "11:55",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_departure",
+          "service": "TGV INOUI 5482 - TGV INOUI 5484"
+        },
+        {
+          "clock": "13:12",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Champagne-Ardenne Tgv",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "11:55",
+        "arrival": "13:12",
+        "service": "TGV INOUI 5482 - TGV INOUI 5484",
+        "transfers": 0,
+        "duration_min": 77
+      }
+    },
+    {
+      "id": "data44c-bes-dij-94206",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/besancon/dijon",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Besançon - Dijon le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 94206",
+      "locator": "Opened 3 Dec dated table lines 92–98: direct, 56 min, exact central Viotte.",
+      "stops": [
+        {
+          "clock": "08:56",
+          "station": "Besancon Viotte",
+          "role": "published_departure",
+          "service": "TER 94206"
+        },
+        {
+          "clock": "09:52",
+          "station": "Dijon",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Besancon Viotte",
+      "page_destination": "Dijon",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "08:56",
+        "arrival": "09:52",
+        "service": "TER 94206",
+        "transfers": 0,
+        "duration_min": 56
+      }
+    },
+    {
+      "id": "data44c-dij-str-9898",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/dijon/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Dijon - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9898",
+      "locator": "Opened 3 Dec dated table lines 41–47: direct, 137 min.",
+      "stops": [
+        {
+          "clock": "10:07",
+          "station": "Dijon",
+          "role": "published_departure",
+          "service": "TGV INOUI 9898"
+        },
+        {
+          "clock": "12:24",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Dijon",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "10:07",
+        "arrival": "12:24",
+        "service": "TGV INOUI 9898",
+        "transfers": 0,
+        "duration_min": 137
+      }
+    },
+    {
+      "id": "data44c-str-ob-31620",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Obernai le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31620",
+      "locator": "Opened 3 Dec dated table lines 188–196: direct, 30 min, not Freppel bus.",
+      "stops": [
+        {
+          "clock": "12:53",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 31620"
+        },
+        {
+          "clock": "13:23",
+          "station": "Obernai",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Obernai",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "12:53",
+        "arrival": "13:23",
+        "service": "TER 31620",
+        "transfers": 0,
+        "duration_min": 30
+      }
+    },
+    {
+      "id": "data44c-rei-tgv-39738",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Reims - Champagne-Ardenne TGV le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 39738",
+      "locator": "Opened 3 Dec dated table lines 122–127; Reims–Strasbourg table lines 78–86 repeats first two services.",
+      "stops": [
+        {
+          "clock": "15:36",
+          "station": "Reims",
+          "role": "published_departure",
+          "service": "TER 39738"
+        },
+        {
+          "clock": "15:48",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Reims",
+      "page_destination": "Champagne-Ardenne Tgv",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "15:36",
+        "arrival": "15:48",
+        "service": "TER 39738",
+        "transfers": 0,
+        "duration_min": 12
+      }
+    },
+    {
+      "id": "data44c-tgv-str-9874",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bezannes/strasbourg",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Bezannes - Strasbourg le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI vers Bruxelles 9874",
+      "locator": "Opened 3 Dec dated table lines 60–63: direct, 93 min. Reims–Strasbourg table lines 78–86 repeats service, same operator family.",
+      "stops": [
+        {
+          "clock": "16:04",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_departure",
+          "service": "TGV INOUI vers Bruxelles 9874"
+        },
+        {
+          "clock": "17:37",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Champagne-Ardenne Tgv",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "16:04",
+        "arrival": "17:37",
+        "service": "TGV INOUI vers Bruxelles 9874",
+        "transfers": 0,
+        "duration_min": 93
+      }
+    },
+    {
+      "id": "data44c-str-frei-9531",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/fribourg-en-brisgau",
+      "checked_at": "2026-12-02",
+      "service_date": "2026-12-03",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Fribourg-en-Brisgau le Jeudi 3 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9531",
+      "locator": "Opened 3 Dec dated table lines 438–443: direct 68 min, exact Hbf.",
+      "stops": [
+        {
+          "clock": "19:18",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9531"
+        },
+        {
+          "clock": "20:26",
+          "station": "Freiburg (Breisgau) Hbf",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Freiburg (Breisgau) Hbf",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-03",
+      "direct_option": {
+        "departure": "19:18",
+        "arrival": "20:26",
+        "service": "TGV INOUI 9531",
+        "transfers": 0,
+        "duration_min": 68
+      }
     }
   ],
   "journeys": [
@@ -4634,6 +5259,396 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "offenburg-belfort-2026-12-03",
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-off-str-87412",
+          "service": "TER 87412",
+          "from": "Offenburg",
+          "departure": "08:05",
+          "to": "Strasbourg",
+          "arrival": "08:34",
+          "from_station_id": "de:offenburg-main",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44c-str-mul-96213",
+          "service": "TER 96213",
+          "from": "Strasbourg",
+          "departure": "08:51",
+          "to": "Mulhouse",
+          "arrival": "09:44",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data44b-mul-bel",
+          "service": "TER 30412",
+          "from": "Mulhouse",
+          "departure": "10:23",
+          "to": "Belfort-Ville",
+          "arrival": "10:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 39,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "haguenau-interlaken-2026-12-03",
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-hag-str-32903",
+          "service": "TER 32903",
+          "from": "Haguenau",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "07:29",
+          "from_station_id": "fr:haguenau-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44b-str-bas-96209",
+          "service": "TER 96209",
+          "from": "Strasbourg",
+          "departure": "07:51",
+          "to": "Basel Sbb",
+          "arrival": "09:08",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data44b-ic61-615",
+          "service": "IC61 615",
+          "from": "Basel Sbb",
+          "departure": "09:30",
+          "to": "Interlaken West",
+          "arrival": "11:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "reims-belfort-2026-12-03",
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-rei-tgv-39708",
+          "service": "TER 39708",
+          "from": "Reims",
+          "departure": "08:05",
+          "to": "Champagne-Ardenne Tgv",
+          "arrival": "08:17",
+          "from_station_id": "fr:reims-central",
+          "to_station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "capture_id": "data44c-tgv-str-2407",
+          "service": "TGV INOUI 2407",
+          "from": "Champagne-Ardenne Tgv",
+          "departure": "08:41",
+          "to": "Strasbourg",
+          "arrival": "09:59",
+          "from_station_id": "fr:champagne-ardenne-tgv",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44c-str-mul-96249",
+          "service": "TER 96249",
+          "from": "Strasbourg",
+          "departure": "10:21",
+          "to": "Mulhouse",
+          "arrival": "11:14",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data44c-mul-bel-30414",
+          "service": "TER 30414",
+          "from": "Mulhouse",
+          "departure": "12:20",
+          "to": "Belfort-Ville",
+          "arrival": "12:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Champagne-Ardenne Tgv",
+          "wait_min": 24,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 66,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "reims-interlaken-2026-12-03",
+      "base_id": "reims",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-rei-tgv-39656",
+          "service": "TER 39656",
+          "from": "Reims",
+          "departure": "11:06",
+          "to": "Champagne-Ardenne Tgv",
+          "arrival": "11:18",
+          "from_station_id": "fr:reims-central",
+          "to_station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "capture_id": "data44c-tgv-str-5482",
+          "service": "TGV INOUI 5482 - TGV INOUI 5484",
+          "from": "Champagne-Ardenne Tgv",
+          "departure": "11:55",
+          "to": "Strasbourg",
+          "arrival": "13:12",
+          "from_station_id": "fr:champagne-ardenne-tgv",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44b-str-bas-96221",
+          "service": "TER 96221",
+          "from": "Strasbourg",
+          "departure": "13:51",
+          "to": "Basel Sbb",
+          "arrival": "15:08",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data44b-ic61-627",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Champagne-Ardenne Tgv",
+          "wait_min": 37,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "besancon-obernai-2026-12-03",
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-bes-dij-94206",
+          "service": "TER 94206",
+          "from": "Besancon Viotte",
+          "departure": "08:56",
+          "to": "Dijon",
+          "arrival": "09:52",
+          "from_station_id": "fr:besancon-viotte",
+          "to_station_id": "fr:dijon-central"
+        },
+        {
+          "capture_id": "data44c-dij-str-9898",
+          "service": "TGV INOUI 9898",
+          "from": "Dijon",
+          "departure": "10:07",
+          "to": "Strasbourg",
+          "arrival": "12:24",
+          "from_station_id": "fr:dijon-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44c-str-ob-31620",
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Dijon",
+          "wait_min": 15,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:dijon-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "reims-freiburg-2026-12-03",
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-rei-tgv-39738",
+          "service": "TER 39738",
+          "from": "Reims",
+          "departure": "15:36",
+          "to": "Champagne-Ardenne Tgv",
+          "arrival": "15:48",
+          "from_station_id": "fr:reims-central",
+          "to_station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "capture_id": "data44c-tgv-str-9874",
+          "service": "TGV INOUI vers Bruxelles 9874",
+          "from": "Champagne-Ardenne Tgv",
+          "departure": "16:04",
+          "to": "Strasbourg",
+          "arrival": "17:37",
+          "from_station_id": "fr:champagne-ardenne-tgv",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44c-str-frei-9531",
+          "service": "TGV INOUI 9531",
+          "from": "Strasbourg",
+          "departure": "19:18",
+          "to": "Freiburg (Breisgau) Hbf",
+          "arrival": "20:26",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:freiburg-breisgau-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Champagne-Ardenne Tgv",
+          "wait_min": 16,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 101,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
         }
       ]
     }
