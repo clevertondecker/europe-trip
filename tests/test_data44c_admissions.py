@@ -1,8 +1,11 @@
 """DATA44C additive batch; actual REC10/REC11 delta and preserved comparisons."""
+import copy
 import json
 import unittest
 from pathlib import Path
-from rec06_base_research_model import load_rec06
+from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
+from rec06_composed_rail import validate_composed_rail
+from tools.audit_data40a_catalog import priority_gap_inventory
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
 )
@@ -41,7 +44,17 @@ WITHDRAWN_KEYS = {
 
 class Data44cAdmissionsTest(unittest.TestCase):
     def test_priority_delta_and_preservation(self):
-        assert_priority_delta_and_preservation(self, RAIL_KEYS, SECONDARY_KEYS, "DATA44C_COVERAGE", unchanged_keys=WITHDRAWN_KEYS - RAIL_KEYS)
+        before, after = assert_priority_delta_and_preservation(
+            self, RAIL_KEYS, SECONDARY_KEYS, "DATA44C_COVERAGE",
+            unchanged_keys=WITHDRAWN_KEYS - RAIL_KEYS)
+        inventory = priority_gap_inventory(after)
+        self.assertGreater(inventory["total"], 0)
+        self.assertGreaterEqual(inventory["usable"], inventory["goal_80_percent"])
+        self.assertEqual(inventory["remaining_to_goal"], 0)
+        self.assertGreaterEqual(5 * after["priority_destinations"]["usable"],
+                                4 * after["priority_destinations"]["total"])
+        self.assertEqual(before["priority_destinations"]["total"],
+                         after["priority_destinations"]["total"])
 
     def test_minimum_comparison_and_projection_parity(self):
         assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS,
@@ -77,6 +90,14 @@ class Data44cAdmissionsTest(unittest.TestCase):
             self.assertFalse(r["baseline_gap"]["usable"])
             self.assertEqual(live[k]["composition_id"], r["composition_id"])
             self.assertEqual(live[k]["duration_min"], r["duration_min"])
+            self.assertEqual((r["baseline_gap"]["base_id"],
+                              r["baseline_gap"]["destination_id"]), k)
+            detail = composed_rail_detail(live[k])
+            self.assertEqual(r["capture_ids"], [leg["capture_id"] for leg in detail["legs"]])
+            self.assertEqual(r["connection_minutes"],
+                             [connection["wait_min"] for connection in detail["connections"]])
+            self.assertEqual(r["operation_verified"], detail["operation_verified"])
+            self.assertEqual(r["independent_duration_confirmed"], detail["independent_crosscheck"])
             self.assertTrue(all(w >= 15 for w in r["connection_minutes"]))
             self.assertFalse(r["operation_verified"])
             self.assertFalse(r["independent_duration_confirmed"])
@@ -95,3 +116,27 @@ class Data44cAdmissionsTest(unittest.TestCase):
             self.assertFalse(entry["operation_verified"])
             self.assertEqual(manifest["official_contexts"][entry["context_id"]]["scope"],
                              "last_leg_corridor_context_only")
+
+    def test_directional_page_identity_fails_closed(self):
+        row = load_rec06()["by_pair"][("reims", "belfort")]
+        evidence = json.loads(DATA.with_name(
+            "rec06_composed_rail_evidence_2026_12.json").read_text(encoding="utf-8"))
+        journey = validate_composed_rail(row, evidence)
+        feeder_id, outbound_id = (leg["capture_id"] for leg in journey["legs"][:2])
+        # Change the source URL on the row as well when mutating the first
+        # capture, so rejection must come from the exact page binding.
+        mutations = (
+            (feeder_id, "source_url", "https://www.sncf-connect.com/train/horaires/reims/bezannes"),
+            (feeder_id, "date_heading", "Quels sont les horaires des trains Reims - Bezannes le Jeudi 3 décembre 2026 ?"),
+            (outbound_id, "source_url", "https://www.sncf-connect.com/train/horaires/champagne-ardenne-tgv/strasbourg"),
+            (outbound_id, "date_heading", "Quels sont les horaires des trains Champagne-Ardenne TGV - Strasbourg le Jeudi 3 décembre 2026 ?"),
+        )
+        for capture_id, field, value in mutations:
+            with self.subTest(capture=capture_id, field=field):
+                modified_row, modified_evidence = copy.deepcopy(row), copy.deepcopy(evidence)
+                capture = next(c for c in modified_evidence["captures"] if c["id"] == capture_id)
+                capture[field] = value
+                if capture_id == feeder_id and field == "source_url":
+                    modified_row[field] = value
+                with self.assertRaises(ValueError):
+                    validate_composed_rail(modified_row, modified_evidence)

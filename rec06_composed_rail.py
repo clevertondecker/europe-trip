@@ -173,6 +173,12 @@ PAGE_NAMES = {
   "Karlsruhe Hbf": "Karlsruhe",
   "Basel Sbb": "Bâle"
 }
+# Exact directional page identity overrides: path and heading stay coupled.
+# SNCF names the feeder destination by station, but the outbound page by town.
+REVIEWED_PAGE_OVERRIDES = {
+    ("Reims", "Champagne-Ardenne Tgv"): (
+        "/train/horaires/reims/champagne-ardenne-tgv", "Reims", "Champagne-Ardenne TGV"),
+}
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
     ("TER 94206", "Besancon Viotte", "Dijon"),
@@ -410,15 +416,12 @@ def _validate_capture(capture, day, checked_at):
     heading = f"{_DAYS[day.weekday()]} {day.day} {_MONTHS[day.month-1]} {day.year}"
     origin, destination = capture["page_origin"], capture["page_destination"]
     require((origin,destination) in REVIEWED_DIRECTIONS)
-    expected_path = "/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3]
-    # SNCF uses a station-specific destination slug for this feeder, not Bezannes.
-    if (origin, destination) == ("Reims", "Champagne-Ardenne Tgv"):
-        expected_path = "/train/horaires/reims/champagne-ardenne-tgv"
+    expected_path, page_origin, page_destination = REVIEWED_PAGE_OVERRIDES.get(
+        (origin, destination),
+        ("/train/horaires/" + STATION_BINDINGS[origin][3] + "/" + STATION_BINDINGS[destination][3],
+         PAGE_NAMES.get(origin, origin), PAGE_NAMES.get(destination, destination)),
+    )
     require(u.path == expected_path)
-    page_origin = PAGE_NAMES.get(origin, origin)
-    page_destination = PAGE_NAMES.get(destination, destination)
-    if (origin, destination) == ("Reims", "Champagne-Ardenne Tgv"):
-        page_destination = "Champagne-Ardenne TGV"
     expected = f"Quels sont les horaires des trains {page_origin} - {page_destination} le {heading} ?"
     require(capture["date_heading"].casefold()==expected.casefold())
     if capture["access_method"]=="indexed_dated_table":

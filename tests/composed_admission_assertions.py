@@ -50,6 +50,7 @@ def assert_priority_delta_and_preservation(self, rail_keys, secondary_keys, labe
     print(label,json.dumps({"priority_before":before["priority_destinations"],
           "priority_after":after["priority_destinations"],"global_before":before["global"],
           "global_after":after["global"],"gains":sorted(keys)},ensure_ascii=False))
+    return before, after
 
 def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_keys, *, impact_label=None):
     self.assertFalse(rail_keys & secondary_keys)
