@@ -250,7 +250,91 @@
         "https://www.rome2rio.com/de/s/Belfort/Vianden",
         "https://www.rome2rio.com/s/Belfort-Montb%C3%A9liard-TGV/Vianden"
       ],
-      "reason": "No integral option or compatible dated connector chain; do not sum partial durations or extend multimodal GTFS contract."
+      "reason": "No integral option or compatible dated connector chain; do not sum partial durations or extend multimodal GTFS contract.",
+      "recheck_2026_12_02": {
+        "date_under_research": "2026-12-03",
+        "status": "complete_clock_hypothesis_not_admitted",
+        "legs": [
+          {
+            "from": "Belfort-Ville",
+            "to": "Meroux - Belfort-Montbéliard TGV",
+            "departure": "09:45",
+            "arrival": "09:59",
+            "service": "Mobigo 895011",
+            "source_url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+            "pdf_page": 3,
+            "locator": "Visual review: column 895011, daily, marked correspondence Marseille/Luxembourg. Footnote identifies Meroux and TGV stations on same site; not same platform. Calendar 14 Dec 2025–12 Dec 2026."
+          },
+          {
+            "from": "Belfort-Montbéliard TGV",
+            "to": "Luxembourg",
+            "departure": "10:59",
+            "arrival": "14:15",
+            "service": "TGV INOUI 9898",
+            "source_url": "https://www.sncf-connect.com/train/trajet/belfort/luxembourg",
+            "locator": "Search index matched 3 Dec heading and 10:59 departure. Direct open showed 17 Sep 2026, rows 440–447. Alternate direct timetable opened 16 Oct 2026. Historical clocks not promoted to 3 Dec evidence."
+          },
+          {
+            "from": "Luxembourg",
+            "to": "Ettelbruck",
+            "departure": "14:44",
+            "arrival": "15:13",
+            "service": "RE 413",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10.pdf?v=20251120",
+            "pdf_page": 4,
+            "locator": "Visual review: bottom table RE 413, Mon–Sat except public holidays; calendar includes 3 Dec 2026. Works notice concerns Kautenbach–Wiltz overnight, not this segment."
+          },
+          {
+            "from": "Ettelbruck, Gare routière Quai D",
+            "to": "Vianden, Breck",
+            "departure": "15:53",
+            "arrival": "16:20",
+            "service": "RGTR 181 / 6718",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/2024/07/181_13.9.26-NA.pdf",
+            "pdf_page": 2,
+            "locator": "Visual review: column 6718; no day restriction indicated. September 2026 diversion timetable, AP2024/719. Tandel Schoul removal AP2026/1024 still active; actual timings not confirmed."
+          }
+        ],
+        "nominal_wait_minutes": [
+          60,
+          29,
+          40
+        ],
+        "hypothetical_elapsed_minutes": 395,
+        "alternative_rejected": "15:23 bus would leave only 10 min after train arrival, below editorial 15 min threshold, with station-to-bus access unresolved.",
+        "additional_checks": [
+          {
+            "url": "https://trayn.fr/train/9898/",
+            "finding": "3 Dec listed as Montpellier–Luxembourg ending 14:15; date-specific link opens generic interactive form, does not confirm Belfort boarding clock. Same SNCF timetable feed, not independent."
+          },
+          {
+            "url": "https://www.sncf-connect.com/train/horaires/belfort/luxembourg",
+            "finding": "Opened 16 Oct table, 10:59–14:15."
+          },
+          {
+            "url": "https://www.sncf-connect.com/fr-lu/train/trajet/belfort/luxembourg",
+            "finding": "Opened 26 Sep table, same clocks."
+          },
+          {
+            "url": "https://www.sncf-connect.com/fr-lu/train/horaires/lyon/luxembourg",
+            "finding": "Opened 26 Nov longer route shows 10:57 at Belfort; intermediate clock may be arrival, not boarding."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "finding": "AP2026/1024 removes Tandel Schoul 2 Nov–18 Dec; AP2024/719 Diekirch diversion links to reviewed PDF."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "finding": "Overnight works 30 Nov–4 Dec Kautenbach–Wiltz."
+          }
+        ],
+        "blockers": [
+          "No reproducible date-specific TGV boarding row on direct open; no full itinerary provider or GTFS evidence.",
+          "Transfer from Ettelbruck rail platform to Quai D and temporary bus schedule not independently verified.",
+          "Existing official_dated_multimodal contract validates a specific GTFS artifact; do not extend or bypass it for one pair."
+        ],
+        "decision": "Keep Belfort–Vianden unknown in active REC06. Preserve hypothesis only for further verification; no duration in recommendation, no count increase, no operation/return/2027 flags."
+      }
     }
   }
 }
