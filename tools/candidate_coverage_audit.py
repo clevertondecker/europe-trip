@@ -1,0 +1,168 @@
+"""DATA46B: read-only screening of every candidate; no new recommendation policy."""
+from collections import Counter
+from fractions import Fraction
+
+from rec08_economic_comparison_model import load_economic_sources, project_economics
+from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
+
+
+def candidate_report(candidates, destinations, profiles, economics, *, preferred_bases=()):
+    """Explain REC10 and REC02, including the limits imposed by missing evidence.
+
+    Bounds count unresolved destinations, never impute minutes, costs or routes.
+    Editorial flags do not replace REC10 or establish a travel recommendation.
+    """
+    ids = set(destinations)
+    bases = set(candidates)
+    preferred = set(preferred_bases)
+    if (not ids or not bases or set(profiles) != bases or set(economics) != bases
+            or len(preferred) != len(preferred_bases) or not preferred <= bases):
+        raise ValueError("Invalid DATA46B scope")
+    rows = []
+    for base in sorted(bases):
+        c, profile, economic = candidates[base], profiles[base], economics[base]
+        q = c["qualification"]
+        if set(c["evidence"]) != ids:
+            raise ValueError("Incomplete candidate evidence")
+        assessed = set(q["rail_ids"]) | set(q["local_ids"]) | set(q["integral_other_minutes"])
+        near = set(q["short_ids"]) | set(q["local_ids"])
+        long = set(q["long_ids"])
+        missing = ids - assessed
+        if (not near <= assessed <= ids or not long <= assessed or near & long
+                or q["assessed"]["numerator"] != len(assessed)
+                or q["assessed"]["denominator"] != len(ids)):
+            raise ValueError("Inconsistent REC10 assessment")
+        n = len(ids)
+        near_required = -(-n * FAVORABLE_SHARE.numerator // FAVORABLE_SHARE.denominator)
+        coverage_required = -(-n * RECOMMENDED_COVERAGE.numerator // RECOMMENDED_COVERAGE.denominator)
+        # Even if every unresolved destination were short, known long
+        # references remain long. This is a sensitivity bound, not evidence.
+        could_meet_proximity = len(near) + len(missing) >= near_required
+        robust_long_majority = Fraction(len(long), n) > LONG_SHARE
+        comparisons = []
+        for pair in c["logistics"]["pairs"]:
+            peer = pair["peer_id"]
+            common = set(pair["destination_ids"])
+            if (peer not in bases - {base} or not common <= ids
+                    or not common <= set(c["minimum_comparable_destination_ids"])
+                    or not common <= set(candidates[peer]["minimum_comparable_destination_ids"])):
+                raise ValueError("Invalid REC02 comparison scope")
+            comparisons.append({
+                "peer_id": peer, "kind": pair["kind"], "outcome": pair["outcome"],
+                "destination_ids": list(pair["destination_ids"]),
+                "omitted_destination_ids": list(pair["omitted_destination_ids"]),
+                "must_visit_omitted": list(pair["must_visit_omitted"]),
+                "weighted_minimum": pair["weighted_minimum"],
+                "peer_weighted_minimum": pair["peer_weighted_minimum"],
+                "difference_min": pair["difference_min"],
+                "broad_scope": Fraction(len(common), n) >= RECOMMENDED_COVERAGE,
+            })
+        if len({p["peer_id"] for p in comparisons}) != len(comparisons):
+            raise ValueError("Duplicate REC02 peers")
+        # A conditional win is context, not sufficient qualification by itself.
+        broad_favorable = any(p["broad_scope"] and not p["must_visit_omitted"]
+                              and p["outcome"] in ("win", "tie") for p in comparisons)
+        if robust_long_majority:
+            signal = "documented_logistics_disadvantage"
+        elif q["category"] == "recommended":
+            signal = "competitive_logistics"
+        elif q["category"] == "promising" or (missing and could_meet_proximity
+                and (near or broad_favorable)):
+            signal = "potentially_competitive"
+        else:
+            signal = "indeterminate"
+        gap_rows = []
+        for d in sorted(missing):
+            kinds = [kind for kind, members in q["practical_bands"].items() if d in members]
+            if len(kinds) != 1:
+                raise ValueError("Missing pair without exclusive REC10 outcome")
+            gap_rows.append({"destination_id": d, "outcome": kinds[0],
+                             "must_visit": d in q["must_pending_ids"]})
+        # Preserve all gaps and all bases, including low-signal cities. Do not
+        # turn a transport-only disadvantage into exclusion from the trip.
+        rows.append({
+            "base_id": base, "name": profile["name"], "country": profile["country"],
+            "corridor": profile["corridor"], "previously_preferred": base in preferred,
+            "rec10_category": q["category"], "rec10_reason": q["reason"],
+            "editorial_signal": signal, "excluded": False,
+            "assessed": q["assessed"], "assessed_weighted": q["assessed_weighted"],
+            "near_ids": sorted(near), "long_ids": sorted(long),
+            "must_pending_ids": q["must_pending_ids"],
+            "sensitivity": {
+                "scope_size": n, "unresolved_count": len(missing),
+                "near_count_bounds": [len(near), len(near) + len(missing)],
+                "long_count_bounds": [len(long), len(long) + len(missing)],
+                "additional_near_needed": max(0, near_required - len(near)),
+                "additional_assessed_needed_unweighted": max(0, coverage_required - len(assessed)),
+                "proximity_threshold_possible": could_meet_proximity,
+                "known_long_majority_even_if_all_gaps_short": robust_long_majority,
+                "could_change_recommended_proximity_or_coverage": bool(missing and could_meet_proximity
+                    and not robust_long_majority and q["category"] != "recommended"),
+            },
+            "comparisons": comparisons,
+            "uncomparable_peer_ids": sorted(bases - {base} - {p["peer_id"] for p in comparisons}),
+            "planning_only_destination_ids": c["planning_only_destination_ids"],
+            "gaps": gap_rows,
+            "economics_and_stay": economic,
+            "operationally_confirmed": False,
+        })
+    return {
+        "scope": sorted(ids), "base_count": len(rows), "previously_preferred": sorted(preferred),
+        "signals": dict(Counter(r["editorial_signal"] for r in rows)),
+        "unresolved_pairs": sum(len(r["gaps"]) for r in rows),
+        "alternative_ids_with_positive_signal": [r["base_id"] for r in rows
+            if not r["previously_preferred"] and r["editorial_signal"] in
+            ("competitive_logistics", "potentially_competitive")],
+        "bases": rows, "global_ranking": False, "finalists_selected": False,
+        "official_plan_modified": False,
+        "limitations": [
+            "Fixed audited basket; not a complete personalized wishlist.",
+            "REC02 minima compare only their explicit common destination set; indicative options are not minima.",
+            "Bounds are counts of unknown outcomes, not predicted travel times or proof of REC10 qualification.",
+            "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
+            "No candidate is excluded. Return, frequency, exact station access and operation remain unconfirmed.",
+        ],
+    }
+
+
+def audit_candidates(candidates, destinations, research, *, preferred_bases=(), rec06_overlay=None):
+    """Reuse REC08 for every profile with one source snapshot and one basket.
+
+    A single-city projection is supported by REC08. No cross-batch economic
+    winner is invented; REC09 remains the selected-base decision workflow.
+    """
+    profiles = {c["id"]: c for c in research["cities"]}
+    sources = load_economic_sources(research)
+    if rec06_overlay is not None:
+        sources = {**sources, "rec06": rec06_overlay}
+    coworking = {c["id"]: c["coworking"] for c in sources["round2"]["cities"]}
+    economics = {}
+    basket = None
+    for base in sorted(candidates):
+        projection = project_economics([base], list(destinations), research=research,
+            local_by_base={base: candidates[base]["qualification"]["local_ids"]}, sources=sources)
+        if basket is None:
+            basket = projection["basket"]
+        elif basket != projection["basket"]:
+            raise ValueError("Different economic baskets")
+        row = projection["cities"][base]
+        h = row["housing"]
+        economics[base] = {
+            "documented_ranges_brl": row["documented_ranges_brl"],
+            "complete_cost_range_brl": row["complete_cost_range_brl"],
+            "missing_components": row["missing_components"],
+            "historical_housing_summary": h["historical_summary"],
+            "historical_offer_count": len(h["historical_offers"]),
+            "rec06_listing_count": len(h["rec06_listings"]),
+            "documentary_candidate_count": len(h["documentary_candidates"]),
+            "same_window_observation_count": len(h["same_window_observations"]),
+            "work_ready_expense_range_brl": h["work_ready_expense_range_brl"],
+            "dining_reference": row["dining_reference"],
+            "coworking_reference": coworking.get(base),
+            "two_person_remote_work_verified": False,
+            "booking_confirmed": h["booking_confirmed"],
+        }
+    report = candidate_report(candidates, destinations, profiles, economics,
+                              preferred_bases=preferred_bases)
+    report["economic_basket"] = basket
+    return report
