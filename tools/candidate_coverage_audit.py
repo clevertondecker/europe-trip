@@ -2,11 +2,18 @@
 from collections import Counter
 from fractions import Fraction
 
-from rec08_economic_comparison_model import load_economic_sources, project_economics
+from rec08_economic_comparison_model import (load_economic_sources, project_economics,
+                                           planning_references)
 from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
 
 
-def candidate_report(candidates, destinations, profiles, economics, *, preferred_bases=()):
+# Editorial common screening basket, chosen by trip geography and interests,
+# not by which cities already have data. Mandatory IDs are added explicitly.
+CORE_DESTINATIONS = ("paris", "strasbourg", "basel", "freiburg", "interlaken", "vianden")
+
+
+def candidate_report(candidates, destinations, profiles, economics, *, preferred_bases=(),
+                     core_destinations=CORE_DESTINATIONS, must_visit_ids=()):
     """Explain REC10 and REC02, including the limits imposed by missing evidence.
 
     Bounds count unresolved destinations, never impute minutes, costs or routes.
@@ -15,6 +22,9 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
     ids = set(destinations)
     bases = set(candidates)
     preferred = set(preferred_bases)
+    core = set(core_destinations) | set(must_visit_ids)
+    if not core or not core <= ids:
+        raise ValueError("Minimum screening basket must be within audit scope")
     if (not ids or not bases or set(profiles) != bases or set(economics) != bases
             or len(preferred) != len(preferred_bases) or not preferred <= bases):
         raise ValueError("Invalid DATA46B scope")
@@ -69,8 +79,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             signal = "documented_logistics_disadvantage"
         elif q["category"] == "recommended":
             signal = "competitive_logistics"
-        elif q["category"] == "promising" or (missing and could_meet_proximity
-                and (near or broad_favorable)):
+        elif q["category"] == "promising":
             signal = "potentially_competitive"
         else:
             signal = "indeterminate"
@@ -81,13 +90,37 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
                 raise ValueError("Missing pair without exclusive REC10 outcome")
             gap_rows.append({"destination_id": d, "outcome": kinds[0],
                              "must_visit": d in q["must_pending_ids"]})
+        # Equal minimum research across every candidate. Historical references
+        # establish a starting point only, never a confirmed 2027 stay.
+        core_missing = sorted(core - assessed)
+        dimension_pending = []
+        if not economic["housing_price_reference_count"]:
+            dimension_pending.append("housing_price_reference")
+        if not economic["dining_reference"]:
+            dimension_pending.append("city_specific_daily_cost_reference")
+        if not economic["remote_work_context_available"]:
+            dimension_pending.append("remote_work_context")
+        minimum_ready = not core_missing and not dimension_pending
+        # Do not call a thinly researched city competitive. Preserve actual
+        # REC10 logistics and bounds as separate diagnostics while research is pending.
+        screening_signal = signal if minimum_ready else "indeterminate"
         # Preserve all gaps and all bases, including low-signal cities. Do not
         # turn a transport-only disadvantage into exclusion from the trip.
         rows.append({
             "base_id": base, "name": profile["name"], "country": profile["country"],
             "corridor": profile["corridor"], "previously_preferred": base in preferred,
             "rec10_category": q["category"], "rec10_reason": q["reason"],
-            "editorial_signal": signal, "excluded": False,
+            "editorial_signal": screening_signal, "observed_logistics_signal": signal,
+            "broad_favorable_common_scope": broad_favorable, "excluded": False,
+            "minimum_screening": {
+                "status": "documentary_baseline_complete" if minimum_ready else "research_pending",
+                "core_assessed": len(core & assessed),
+                "core_total": len(core),
+                "missing_core_destination_ids": core_missing,
+                "missing_reference_dimensions": dimension_pending,
+                "ready_for_deeper_comparison": minimum_ready,
+                "operational_or_financial_decision_ready": False,
+            },
             "assessed": q["assessed"], "assessed_weighted": q["assessed_weighted"],
             "near_ids": sorted(near), "long_ids": sorted(long),
             "must_pending_ids": q["must_pending_ids"],
@@ -111,6 +144,23 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
         })
     return {
         "scope": sorted(ids), "base_count": len(rows), "previously_preferred": sorted(preferred),
+        "minimum_screening": {
+            "core_destination_ids": sorted(core),
+            "core_pairs_total": len(core) * len(rows),
+            "core_pairs_missing": sum(len(r["minimum_screening"]["missing_core_destination_ids"]) for r in rows),
+            "baseline_complete_ids": [r["base_id"] for r in rows
+                if r["minimum_screening"]["ready_for_deeper_comparison"]],
+            "baseline_pending_ids": [r["base_id"] for r in rows
+                if not r["minimum_screening"]["ready_for_deeper_comparison"]],
+            "all_candidates_screened": all(r["minimum_screening"]["ready_for_deeper_comparison"] for r in rows),
+            "research_tasks": [
+                {"base_id": r["base_id"], "destination_id": d, "kind": "core_route"}
+                for r in rows for d in r["minimum_screening"]["missing_core_destination_ids"]
+            ] + [
+                {"base_id": r["base_id"], "kind": kind}
+                for r in rows for kind in r["minimum_screening"]["missing_reference_dimensions"]
+            ],
+        },
         "signals": dict(Counter(r["editorial_signal"] for r in rows)),
         "unresolved_pairs": sum(len(r["gaps"]) for r in rows),
         "alternative_ids_with_positive_signal": [r["base_id"] for r in rows
@@ -130,6 +180,8 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
         "official_plan_modified": False,
         "limitations": [
             "Fixed audited basket; not a complete personalized wishlist.",
+            "Minimum screening uses identical core destinations and reference dimensions for every city. Historical price and work context are not verified availability or work readiness.",
+            "Do not select finalists while the common documentary baseline is incomplete; a completed baseline still does not demonstrate the best city.",
             "REC02 minima compare only their explicit common destination set; indicative options are not minima.",
             "Bounds are counts of unknown outcomes, not predicted travel times or proof of REC10 qualification.",
             "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
@@ -138,7 +190,8 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
     }
 
 
-def audit_candidates(candidates, destinations, research, *, preferred_bases=(), rec06_overlay=None):
+def audit_candidates(candidates, destinations, research, *, preferred_bases=(), rec06_overlay=None,
+                     must_visit_ids=()):
     """Reuse REC08 for every profile with one source snapshot and one basket.
 
     A single-city projection is supported by REC08. No cross-batch economic
@@ -160,7 +213,17 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             raise ValueError("Different economic baskets")
         row = projection["cities"][base]
         h = row["housing"]
+        price_references = planning_references(row, projection["basket"])
+        work_context = [x["source_url"] for x in h["rec06_listings"]
+                        if x.get("advertised_internet") not in (None, "", "unknown", "not_stated")
+                        and x.get("remote_work_note")]
         economics[base] = {
+            "housing_price_reference_count": len(price_references) + len(h["same_window_observations"]),
+            "housing_price_reference_examples": [{"source_url": x["source_url"],
+                "monthly_eur": x["monthly_eur"], "basis": x["basis"]}
+                for x in price_references[:3]],
+            "remote_work_context_available": bool(coworking.get(base) or work_context),
+            "remote_work_context_sources": work_context,
             "documented_ranges_brl": row["documented_ranges_brl"],
             "complete_cost_range_brl": row["complete_cost_range_brl"],
             "missing_components": row["missing_components"],
@@ -176,6 +239,7 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "booking_confirmed": h["booking_confirmed"],
         }
     report = candidate_report(candidates, destinations, profiles, economics,
-                              preferred_bases=preferred_bases)
+                              preferred_bases=preferred_bases,
+                              must_visit_ids=must_visit_ids)
     report["economic_basket"] = basket
     return report
