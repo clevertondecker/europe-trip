@@ -24,7 +24,7 @@
         "utilities_included": [
           "water",
           "electricity",
-          "gas",
+          "individual_gas",
           "heating",
           "internet"
         ],
