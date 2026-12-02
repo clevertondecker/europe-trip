@@ -12,7 +12,7 @@ from base_recommendation_model import evaluate_matrix
 from rec06_base_research_model import load_rec06
 from test_rec02_recommendation import fixture
 from tools.audit_data40a_catalog import main, measure, priority_gap_inventory
-from tools.candidate_coverage_audit import CORE_DESTINATIONS, candidate_report
+from tools.candidate_coverage_audit import CORE_DESTINATIONS, candidate_report, stay_reference_context
 
 
 def screen(*args, **kwargs):
@@ -64,7 +64,9 @@ class CandidateAuditTest(unittest.TestCase):
         self.assertTrue(rows["long"]["sensitivity"]["known_long_majority_even_if_all_gaps_short"])
         self.assertFalse(rows["long"]["sensitivity"]["proximity_threshold_possible"])
         self.assertEqual(rows["mixed"]["editorial_signal"], "indeterminate")
-        self.assertIn("other", report["alternative_ids_with_positive_signal"])
+        self.assertEqual(report["alternative_ids_with_positive_signal"], [])
+        self.assertFalse(report["selective_deepening_allowed"])
+        self.assertEqual(report["research_phase"], "uniform_baseline_research")
         self.assertNotIn("sparse", report["alternative_ids_with_positive_signal"])
         self.assertTrue(all(r["economics_and_stay"]["complete_cost_range_brl"] is None for r in rows.values()))
         self.assertEqual(args, before)
@@ -116,6 +118,49 @@ class CandidateAuditTest(unittest.TestCase):
         self.assertEqual(favorite["observed_logistics_signal"], "competitive_logistics")
         self.assertEqual(favorite["editorial_signal"], "indeterminate")
         self.assertIn("housing_price_reference", favorite["minimum_screening"]["missing_reference_dimensions"])
+
+    def test_global_gate_requires_every_candidate(self):
+        candidates, ids, profiles, economics = sample()
+        # All candidates, not just a preferred subset, meet the same minimum.
+        subset = ("fav", "other")
+        report = screen({b: candidates[b] | {"logistics": {
+            **candidates[b]["logistics"], "pairs": [p for p in candidates[b]["logistics"]["pairs"]
+                if p["peer_id"] in subset]}} for b in subset}, ids,
+            {b: profiles[b] for b in subset}, {b: economics[b] for b in subset},
+            preferred_bases=("fav",))
+        self.assertTrue(report["selective_deepening_allowed"])
+        self.assertEqual(report["research_phase"], "deeper_comparison")
+        self.assertEqual(report["alternative_ids_with_positive_signal"], ["other"])
+
+    def test_stay_reference_rejects_weak_or_negative_evidence(self):
+        source = "https://example.com/listing"
+        row = {"housing": {
+            "rec06_listings": [{"source_url": source,
+                "housing_monthly_terms": {"applicable": True},
+                "advertised_internet": "excluded", "remote_work_note": "verify"}],
+            "historical_offers": [{"listing_url": None, "catalogue_url": "https://example.com/catalogue",
+                "two_adults_confirmed": None, "short_stay_56_to_60_nights_confirmed": False}],
+            "same_window_observations": [],
+        }}
+        prices = [{"source_url": source, "monthly_eur": 900, "basis": "planning_estimate"},
+                  {"source_url": "https://example.com/catalogue", "monthly_eur": 600, "basis": "planning_estimate"}]
+        coworking = {"source_url": "https://example.com/coworking", "schedule": "08-19",
+                     "late_work_compatible": False}
+        with patch("tools.candidate_coverage_audit.planning_references", return_value=prices):
+            result = stay_reference_context(row, {}, coworking)
+            self.assertEqual(result["housing_price_reference_count"], 1)
+            self.assertEqual(result["historical_price_context_count"], 2)
+            self.assertFalse(result["remote_work_context_available"])
+            self.assertEqual(len(result["remote_work_negative_or_unresolved"]), 1)
+            row["housing"]["rec06_listings"][0]["advertised_internet"] = "included"
+            result = stay_reference_context(row, {}, coworking)
+            self.assertTrue(result["remote_work_context_available"])
+            self.assertEqual(result["remote_work_context_sources"], [source])
+            row["housing"]["rec06_listings"][0]["housing_monthly_terms"]["applicable"] = False
+            result = stay_reference_context(row, {}, {**coworking, "schedule": None,
+                                                     "late_work_compatible": None})
+            self.assertEqual(result["housing_price_reference_count"], 0)
+            self.assertFalse(result["remote_work_context_available"])
 
     def test_reject_invalid_scope(self):
         candidates, ids, profiles, economics = sample()
@@ -177,6 +222,13 @@ class LiveCandidateAuditTest(unittest.TestCase):
                          {(g["base_id"], g["destination_id"]) for g in gaps
                           if g["destination_id"] in CORE_DESTINATIONS})
         self.assertEqual(set(minimum["baseline_complete_ids"]) | set(minimum["baseline_pending_ids"]), set(rows))
+        self.assertEqual(audit["selective_deepening_allowed"], minimum["all_candidates_screened"])
+        if not minimum["all_candidates_screened"]:
+            self.assertEqual(audit["alternative_ids_with_positive_signal"], [])
+        self.assertEqual({(t["base_id"], t["destination_id"], t["outcome"]) for t in minimum["research_tasks"]
+                          if t["kind"] == "core_route"},
+                         {(g["base_id"], g["destination_id"], g["outcome"]) for g in gaps
+                          if g["destination_id"] in CORE_DESTINATIONS})
         for b, row in rows.items():
             self.assertEqual(row["previously_preferred"], b in preferred)
             self.assertFalse(row["excluded"])
