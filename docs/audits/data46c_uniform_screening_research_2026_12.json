@@ -255,7 +255,7 @@
     "baseline_data46b_head": "a9da0551c6e719130dbc794e8ec12a0cb432b004",
     "baseline_ci_run": 46968481941,
     "baseline_job": 143776086529,
-    "status": "projected_not_combined_ci_validated",
+    "status": "integrated_regression_added_ci_pending",
     "before": {
       "core_route": 35,
       "housing_price_reference": 28,
@@ -277,6 +277,7 @@
       "angers",
       "dijon"
     ],
-    "note": "All three had both housing and work context missing in DATA46B CI. REC08 parity test verifies individual references and no confirmed quote. Combined DATA46B calculation must be run after integrating #327; no merge authorized on this turn."
+    "note": "All three had both housing and work context missing in DATA46B CI. REC08 parity and integrated DATA46B regression compare actual live overlay with just this round's three housing rows removed, preserve all other cities and route coverage, and emit before/after tasks. No booking or work readiness is confirmed. CI pending.",
+    "integrated_main": "92a00bd14adf47f0efaebe61cac133a9f5af8692"
   }
 }
