@@ -108,7 +108,8 @@ def measure(*, include_diagnostics=False, include_candidate_audit=False,
         assessed = project(priority, audit_must_visit) if audit_must_visit else basket
         audit = audit_candidates(assessed, priority, research,
                                  preferred_bases=audit_preferred_bases,
-                                 rec06_overlay=options.get("rec06_overlay"))
+                                 rec06_overlay=options.get("rec06_overlay"),
+                                 must_visit_ids=audit_must_visit)
         audit["must_visit_ids"] = sorted(audit_must_visit)
         if audit["unresolved_pairs"] != prioritized["total"] - prioritized["usable"]:
             raise ValueError("DATA46B and DATA40A coverage mismatch")
