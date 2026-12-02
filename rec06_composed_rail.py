@@ -4,6 +4,9 @@ A retained factual excerpt is a manually transcribed source observation, not raw
 HTML, an independent source, or proof of operation. No network access on load.
 """
 from datetime import time
+from functools import lru_cache
+from pathlib import Path
+import json
 from urllib.parse import urlsplit
 from evidence_validation import is_https_url, parse_iso_date
 
@@ -215,13 +218,6 @@ STATION_BINDINGS.update({
     "FR",
     "saverne",
     "https://www.garesetconnexions.sncf/fr/gares-services/saverne"
-  ],
-  "Nancy": [
-    "fr:nancy-central",
-    "nancy",
-    "FR",
-    "nancy",
-    "https://www.garesetconnexions.sncf/fr/gares-services/nancy"
   ]
 })
 PAGE_NAMES.update({"Basel Sbb": "Bâle"})
@@ -233,7 +229,6 @@ REVIEWED_DIRECTIONS.update({("Basel Sbb", "Mulhouse"),
     ("Thionville", "Strasbourg"),
     ("Saarbrucken Hbf", "Strasbourg"),
     ("Saverne", "Strasbourg"),
-    ("Nancy", "Strasbourg"),
     ("Strasbourg", "Basel Sbb"),
     ("Angers Saint-Laud", "Strasbourg"),
     ("Le Mans", "Strasbourg"),
@@ -248,7 +243,6 @@ REVIEWED_RAIL_SERVICES.update({("TER 96218", "Basel Sbb", "Mulhouse"),
     ("TGV INOUI 9877", "Thionville", "Strasbourg"),
     ("TER 86381", "Saarbrucken Hbf", "Strasbourg"),
     ("TER 30111", "Saverne", "Strasbourg"),
-    ("TER 35013", "Nancy", "Strasbourg"),
     ("TER 96209", "Strasbourg", "Basel Sbb"),
     ("TER 96215", "Strasbourg", "Basel Sbb"),
     ("TER 96219", "Strasbourg", "Basel Sbb"),
@@ -258,227 +252,24 @@ REVIEWED_RAIL_SERVICES.update({("TER 96218", "Basel Sbb", "Mulhouse"),
     ("TGV INOUI 8052", "Rennes", "Le Mans"),
     ("TER 17940", "Annecy", "Lyon Part Dieu"),
     ("TGV INOUI 9898", "Lyon Part Dieu", "Strasbourg")})
-_ANNUAL_CALENDAR = {
-  "valid_from": "2025-12-14",
-  "valid_until": "2026-12-12",
-  "reviewed_service_date": "2026-12-03",
-  "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
-  "weekday": 3
-}
-_ANNUAL_RAIL = {
-  "S6 87813": {
-    "origin": "Lörrach Hbf",
-    "destination": "Basel Sbb",
-    "sections": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
-        "page": 5,
-        "service": "S6 87813",
-        "from": "Lörrach Hbf",
-        "to": "Basel SBB",
-        "departure": "08:30",
-        "arrival": "08:51"
-      }
-    ],
-    "calendar_pages": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
-        "page": 5
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/501.pdf",
-        "page": 9
-      }
-    ],
-    "calendar_note": "Footnote 12: Monday–Saturday except listed public holidays. 3 December 2026 is Thursday and is not a listed exception.",
-    "operation_context": "Annual published S-Bahn passenger service; not a live operation check."
-  },
-  "IC61 615": {
-    "origin": "Basel Sbb",
-    "destination": "Interlaken West",
-    "sections": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 2,
-        "service": "IC61 615",
-        "from": "Basel SBB",
-        "to": "Bern",
-        "departure": "09:30",
-        "arrival": "10:26"
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 2,
-        "service": "IC61 615",
-        "from": "Bern",
-        "to": "Interlaken West",
-        "departure": "10:34",
-        "arrival": "11:22"
-      }
-    ],
-    "calendar_pages": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 17
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 18
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 12
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 13
-      }
-    ],
-    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
-    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
-    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
-  },
-  "IC61 619": {
-    "origin": "Basel Sbb",
-    "destination": "Interlaken West",
-    "sections": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 3,
-        "service": "IC61 619",
-        "from": "Basel SBB",
-        "to": "Bern",
-        "departure": "11:30",
-        "arrival": "12:26"
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 3,
-        "service": "IC61 619",
-        "from": "Bern",
-        "to": "Interlaken West",
-        "departure": "12:34",
-        "arrival": "13:22"
-      }
-    ],
-    "calendar_pages": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 17
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 18
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 12
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 13
-      }
-    ],
-    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
-    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
-    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
-  },
-  "IC61 623": {
-    "origin": "Basel Sbb",
-    "destination": "Interlaken West",
-    "sections": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 4,
-        "service": "IC61 623",
-        "from": "Basel SBB",
-        "to": "Bern",
-        "departure": "13:30",
-        "arrival": "14:26"
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 4,
-        "service": "IC61 623",
-        "from": "Bern",
-        "to": "Interlaken West",
-        "departure": "14:34",
-        "arrival": "15:22"
-      }
-    ],
-    "calendar_pages": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 17
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 18
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 12
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 13
-      }
-    ],
-    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
-    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
-    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
-  },
-  "IC61 627": {
-    "origin": "Basel Sbb",
-    "destination": "Interlaken West",
-    "sections": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 5,
-        "service": "IC61 627",
-        "from": "Basel SBB",
-        "to": "Bern",
-        "departure": "15:30",
-        "arrival": "16:26"
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 4,
-        "service": "IC61 627",
-        "from": "Bern",
-        "to": "Interlaken West",
-        "departure": "16:34",
-        "arrival": "17:22"
-      }
-    ],
-    "calendar_pages": [
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 17
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
-        "page": 18
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 12
-      },
-      {
-        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
-        "page": 13
-      }
-    ],
-    "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
-    "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
-    "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
-  }
-}
+# DATA44B: reviewed factual cells are versioned separately from executable policy.
+# This reference is curated against official PDF tables; never derive it from
+# candidate captures at runtime, which would make the equality check circular.
+_ANNUAL_REFERENCE = Path(__file__).resolve().parent / "data" / "rec06_reviewed_annual_rail_2026_12.json"
+
+
+@lru_cache(maxsize=1)
+def _annual_reference():
+    reference = json.loads(_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    require(reference["schema_version"] == 1 and
+            reference["scope"] == "reviewed_annual_rail_cells")
+    return reference
 
 
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
-    reviewed = _ANNUAL_RAIL[capture["service"]]
+    reference = _annual_reference()
+    reviewed = reference["services"][capture["service"]]
     sections = capture["annual_sections"]
     require(capture["service_date"] == day.isoformat()
             and parse_iso_date(capture["checked_at"]) <= checked_at
@@ -491,7 +282,8 @@ def _validate_annual_capture(capture, day, checked_at):
                                                 "recheck", "rail_mode_evidence"))
             and capture["locator"].strip())
     calendar = capture["annual_calendar"]
-    require(calendar == _ANNUAL_CALENDAR
+    require(calendar == reference["calendar"]
+            and type(calendar["weekday"]) is int
             and parse_iso_date(calendar["valid_from"]) <= day <= parse_iso_date(calendar["valid_until"])
             and day.isoformat() == calendar["reviewed_service_date"]
             and day.weekday() == calendar["weekday"])
@@ -505,6 +297,9 @@ def _validate_annual_capture(capture, day, checked_at):
     require(capture["page_origin"] == reviewed["origin"]
             and capture["page_destination"] == reviewed["destination"])
     # Continuity through Bern is one numbered train, not a transfer.
+    for page in [*sections, *capture["annual_calendar_pages"]]:
+        require(type(page["page"]) is int and page["page"] > 0
+                and is_https_url(page["source_url"]))
     for section in sections:
         require(section["service"] == capture["service"]
                 and minute(section["departure"]) < minute(section["arrival"]))
@@ -522,6 +317,8 @@ def _validate_annual_capture(capture, day, checked_at):
                        "role": "published_departure", "service": capture["service"]},
                       {"clock": arrival, "station": reviewed["destination"],
                        "role": "published_arrival"}])
+    require(type(capture["direct_option"]["transfers"]) is int
+            and type(capture["direct_option"]["duration_min"]) is int)
     require(capture["direct_option"] == {"departure": departure, "arrival": arrival,
                                         "service": capture["service"], "transfers": 0,
                                         "duration_min": minute(arrival)-minute(departure)})

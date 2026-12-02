@@ -192,16 +192,6 @@
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/saverne",
       "locator": "Official SNCF station Saverne.",
       "review_status": "reviewed_station_binding"
-    },
-    {
-      "station": "Nancy",
-      "station_id": "fr:nancy-central",
-      "place_id": "nancy",
-      "country": "FR",
-      "route_slug": "nancy",
-      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/nancy",
-      "locator": "Official SNCF station Nancy.",
-      "review_status": "reviewed_station_binding"
     }
   ],
   "captures": [
@@ -2769,43 +2759,6 @@
       }
     },
     {
-      "id": "data44b-nan-str",
-      "kind": "retained_direct_passenger_option_rows",
-      "source_url": "https://www.sncf-connect.com/train/horaires/nancy/strasbourg",
-      "checked_at": "2026-12-02",
-      "service_date": "2026-12-03",
-      "date_heading": "Quels sont les horaires des trains Nancy - Strasbourg le Jeudi 3 décembre 2026 ?",
-      "source_relation": "operator_same_family",
-      "raw_html_archived": false,
-      "service": "TER 35013",
-      "locator": "3 December direct row lines 36–44.",
-      "stops": [
-        {
-          "clock": "07:12",
-          "station": "Nancy",
-          "role": "published_departure",
-          "service": "TER 35013"
-        },
-        {
-          "clock": "08:39",
-          "station": "Strasbourg",
-          "role": "published_arrival"
-        }
-      ],
-      "page_origin": "Nancy",
-      "page_destination": "Strasbourg",
-      "passenger_option": "published_direct_passenger_option",
-      "access_method": "opened_dated_table",
-      "opened_table_date": "2026-12-03",
-      "direct_option": {
-        "departure": "07:12",
-        "arrival": "08:39",
-        "service": "TER 35013",
-        "transfers": 0,
-        "duration_min": 87
-      }
-    },
-    {
       "id": "data44b-str-bas-96209",
       "kind": "retained_direct_passenger_option_rows",
       "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/bale",
@@ -4397,65 +4350,6 @@
         {
           "station": "Strasbourg",
           "wait_min": 44,
-          "relation": "same_reviewed_station",
-          "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false,
-          "station_id": "fr:strasbourg-central"
-        },
-        {
-          "station": "Basel Sbb",
-          "wait_min": 22,
-          "relation": "same_reviewed_station",
-          "rule": "editorial_threshold_not_official_minimum",
-          "operation_verified": false,
-          "station_id": "ch:basel-sbb"
-        }
-      ]
-    },
-    {
-      "id": "nancy-interlaken-2026-12-03",
-      "base_id": "nancy",
-      "destination_id": "interlaken",
-      "service_date": "2026-12-03",
-      "review_status": "manual_direct_passenger_rows_rechecked",
-      "independent_crosscheck": false,
-      "operation_verified": false,
-      "legs": [
-        {
-          "capture_id": "data44b-nan-str",
-          "service": "TER 35013",
-          "from": "Nancy",
-          "departure": "07:12",
-          "to": "Strasbourg",
-          "arrival": "08:39",
-          "from_station_id": "fr:nancy-central",
-          "to_station_id": "fr:strasbourg-central"
-        },
-        {
-          "capture_id": "data44b-str-bas-96215",
-          "service": "TER 96215",
-          "from": "Strasbourg",
-          "departure": "09:51",
-          "to": "Basel Sbb",
-          "arrival": "11:08",
-          "from_station_id": "fr:strasbourg-central",
-          "to_station_id": "ch:basel-sbb"
-        },
-        {
-          "capture_id": "data44b-ic61-619",
-          "service": "IC61 619",
-          "from": "Basel Sbb",
-          "departure": "11:30",
-          "to": "Interlaken West",
-          "arrival": "13:22",
-          "from_station_id": "ch:basel-sbb",
-          "to_station_id": "ch:interlaken-west"
-        }
-      ],
-      "connections": [
-        {
-          "station": "Strasbourg",
-          "wait_min": 72,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,

@@ -1,5 +1,5 @@
 {
-  "scope": "DATA44B first batch; proposal until CI",
+  "scope": "DATA44B corrected first batch and second batch; proposals until CI",
   "baseline": {
     "priority_usable": 262,
     "priority_total": 374,
@@ -7,9 +7,9 @@
     "global_total": 2006
   },
   "target_new": 20,
-  "proposed_new": 12,
-  "projected_priority_usable": 274,
-  "projected_global_usable": 865,
+  "proposed_new": 20,
+  "projected_priority_usable": 282,
+  "projected_global_usable": 873,
   "service_date": "2026-12-03",
   "checked_at": "2026-12-02",
   "admissions": [
@@ -117,21 +117,6 @@
       ]
     },
     {
-      "base_id": "nancy",
-      "destination_id": "interlaken",
-      "duration_min": 370,
-      "transfers": 2,
-      "waits": [
-        72,
-        22
-      ],
-      "capture_ids": [
-        "data44b-nan-str",
-        "data44b-str-bas-96215",
-        "data44b-ic61-619"
-      ]
-    },
-    {
       "base_id": "angers",
       "destination_id": "interlaken",
       "duration_min": 514,
@@ -198,18 +183,386 @@
   ],
   "pending": [
     {
-      "reason": "Remaining target; research incomplete; no admission for Vianden/Riquewihr/Haut-Koenigsbourg without verified final leg and integral contract."
+      "reason": "Haut-Koenigsbourg: line 500 inactive Dec 2–3; active Dec 5 per visual calendar. Dijon source variants disagree (2h58 train-only vs older complete 4h21); no admission without unambiguous integral option and matching conditions.",
+      "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
     },
     {
-      "reason": "Existing secondary rows require separate explicit reconciliation, not silent overwrite."
+      "reason": "Existing secondary rows require explicit reconciliation; no silent replacement."
     },
     {
-      "reason": "Annual Swiss times are published schedule observations; BLS works terminate trains at Interlaken West, not Ost. No return or 2027 operation proof.",
-      "source_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      "reason": "Annual Swiss times are schedule observations, not operation; Interlaken West terminus during works."
+    },
+    {
+      "reason": "Secondary full options are undated and not independent duration confirmations; no conversion to railway minima; source cache age and route context recorded."
     }
   ],
   "limitations": [
     "Manual factual transcription, not archived raw PDF/HTML or independent confirmation.",
     "Long routes are indicative alternatives, not minima."
+  ],
+  "rejected": [
+    {
+      "reason": "CI 46879781648: selected reference already had display_min 290; composition 370 does not change the actual coverage row. Preserve selected historical reference; no new gain counted. The first CI failed both delta and parity assertions.",
+      "record": {
+        "base_id": "nancy",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 370,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/nancy/strasbourg",
+        "checked_at": "2026-12-02",
+        "service_date": "2026-12-03",
+        "origin_station": "Nancy",
+        "destination_station": "Interlaken West",
+        "composition_id": "nancy-interlaken-2026-12-03",
+        "service_sample": {
+          "date": "2026-12-03",
+          "departure_local": "07:12",
+          "arrival_local": "13:22",
+          "duration_min": 370,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA44B: composição indicativa de horários oficiais para 03/12/2026, via Strasbourg, Basel Sbb. Esperas nominais 72/22 min. Tabelas anuais suíças com data/calendário e páginas conferidos; sem consulta operacional ao vivo. Chegada em Interlaken West; obras BLS até 12/12/2026, horários sujeitos a ajuste. Não é mínimo publicado, opção integral publicada, garantia de conexão, retorno ou horário de 2027. Evidência factual retida; sem confirmação independente ou arquivos brutos."
+      },
+      "journey": {
+        "id": "nancy-interlaken-2026-12-03",
+        "base_id": "nancy",
+        "destination_id": "interlaken",
+        "service_date": "2026-12-03",
+        "review_status": "manual_direct_passenger_rows_rechecked",
+        "independent_crosscheck": false,
+        "operation_verified": false,
+        "legs": [
+          {
+            "capture_id": "data44b-nan-str",
+            "service": "TER 35013",
+            "from": "Nancy",
+            "departure": "07:12",
+            "to": "Strasbourg",
+            "arrival": "08:39",
+            "from_station_id": "fr:nancy-central",
+            "to_station_id": "fr:strasbourg-central"
+          },
+          {
+            "capture_id": "data44b-str-bas-96215",
+            "service": "TER 96215",
+            "from": "Strasbourg",
+            "departure": "09:51",
+            "to": "Basel Sbb",
+            "arrival": "11:08",
+            "from_station_id": "fr:strasbourg-central",
+            "to_station_id": "ch:basel-sbb"
+          },
+          {
+            "capture_id": "data44b-ic61-619",
+            "service": "IC61 619",
+            "from": "Basel Sbb",
+            "departure": "11:30",
+            "to": "Interlaken West",
+            "arrival": "13:22",
+            "from_station_id": "ch:basel-sbb",
+            "to_station_id": "ch:interlaken-west"
+          }
+        ],
+        "connections": [
+          {
+            "station": "Strasbourg",
+            "wait_min": 72,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "fr:strasbourg-central"
+          },
+          {
+            "station": "Basel Sbb",
+            "wait_min": 22,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "ch:basel-sbb"
+          }
+        ]
+      },
+      "unused_captures": [
+        {
+          "id": "data44b-nan-str",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/nancy/strasbourg",
+          "checked_at": "2026-12-02",
+          "service_date": "2026-12-03",
+          "date_heading": "Quels sont les horaires des trains Nancy - Strasbourg le Jeudi 3 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TER 35013",
+          "locator": "3 December direct row lines 36–44.",
+          "stops": [
+            {
+              "clock": "07:12",
+              "station": "Nancy",
+              "role": "published_departure",
+              "service": "TER 35013"
+            },
+            {
+              "clock": "08:39",
+              "station": "Strasbourg",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Nancy",
+          "page_destination": "Strasbourg",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-03",
+          "direct_option": {
+            "departure": "07:12",
+            "arrival": "08:39",
+            "service": "TER 35013",
+            "transfers": 0,
+            "duration_min": 87
+          }
+        }
+      ]
+    }
+  ],
+  "secondary_admissions": [
+    {
+      "base_id": "dijon",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 194,
+      "source_url": "https://www.rome2rio.com/s/Dijon/Riquewihr",
+      "locator": "Option 1 line 32; FAQ 75–82; line 106 alternate is 228 min, not selected.",
+      "source_cache_age": "crawled today",
+      "origin_station": "Dijon Ville",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Dijon Ville",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 322,
+      "source_url": "https://www.rome2rio.com/s/Besan%C3%A7on/Riquewihr",
+      "locator": "Option 4 line 35 and full itinerary line 106; FAQ 97–99.",
+      "source_cache_age": "crawled today",
+      "origin_station": "Besancon Viotte",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Besancon Viotte",
+        "Belfort",
+        "Mulhouse Ville",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 288,
+      "source_url": "https://www.rome2rio.com/s/Luxembourg/Riquewihr",
+      "locator": "Option 1 line 34, explicit endpoint and total line 62.",
+      "source_cache_age": "crawled 2 weeks ago",
+      "origin_station": "Luxembourg Gare Centrale",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Luxembourg Gare Centrale",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 295,
+      "source_url": "https://www.rome2rio.com/s/Saarbr%C3%BCcken/Riquewihr",
+      "locator": "Option 1 line 32, full route line 105 and FAQ line 59.",
+      "source_cache_age": "crawled today",
+      "origin_station": "Saarbrücken bus station",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Saarbrücken bus station",
+        "Strasbourg - L'Étoile Park Bus Station",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 503,
+      "source_url": "https://www.rome2rio.com/s/Annecy/Riquewihr",
+      "locator": "Option 1 line 32 and full endpoint chain line 109.",
+      "source_cache_age": "crawled today",
+      "origin_station": "Annecy (bus departure)",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Annecy",
+        "Basel Euroairport FR",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "riquewihr",
+      "kind": "secondary_complete_option",
+      "duration_min": 453,
+      "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Riquewihr",
+      "locator": "Option 1 line 29, full endpoints line 56, FAQ 73.",
+      "source_cache_age": "crawled last month",
+      "origin_station": "Liège Guillemins (bus)",
+      "destination_station": "Riquewihr - Poste",
+      "service_date": null,
+      "chain": [
+        "Liège Guillemins",
+        "Colmar",
+        "COLMAR - Gare SNCF",
+        "Riquewihr - Poste"
+      ],
+      "official_context": {
+        "url": "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Fluo line 816, route Colmar–Ribeauvillé, Riquewihr Poste and Gare SNCF both listed; forward direction indexed, opened page reverse direction on 2 Dec. Not proof of whole option."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "vianden",
+      "kind": "secondary_complete_option",
+      "duration_min": 288,
+      "source_url": "https://www.rome2rio.com/s/Karlsruhe/Vianden",
+      "locator": "Option 1 line 32 and explicit complete journey line 107. Avoid Bitburg alternative in same paragraph.",
+      "source_cache_age": "crawled today",
+      "origin_station": "Karlsruhe Hauptbahnhof",
+      "destination_station": "Vianden, Gemeng",
+      "service_date": null,
+      "chain": [
+        "Karlsruhe Hauptbahnhof",
+        "Strasbourg Bahnhof",
+        "Strasbourg",
+        "Luxembourg, Gare Centrale",
+        "Ettelbruck, Gare",
+        "Ettelbruck, Gare routière",
+        "Vianden, Gemeng"
+      ],
+      "official_context": {
+        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "kind": "secondary_complete_option",
+      "duration_min": 363,
+      "source_url": "https://www.rome2rio.com/s/Mulhouse/Vianden",
+      "locator": "Option 2 line 34 and explicit entire bus route line 60; not train-only FAQ 65.",
+      "source_cache_age": "crawled 3 days ago",
+      "origin_station": "Mulhouse (bus departure)",
+      "destination_station": "Vianden, Gemeng",
+      "service_date": null,
+      "chain": [
+        "Mulhouse",
+        "Luxembourg, Gare Rocade",
+        "Ettelbruck, Gare routière",
+        "Vianden, Gemeng"
+      ],
+      "official_context": {
+        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "vianden",
+      "kind": "secondary_complete_option",
+      "duration_min": 161,
+      "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
+      "locator": "Option 2 line 34; full bus chain lines 61 and 107; cached page 5 months old, variations between sections on Luxembourg bus stop.",
+      "source_cache_age": "crawled 5 months ago",
+      "origin_station": "Thionville, Foch Kiosque",
+      "destination_station": "Vianden, Gemeng",
+      "service_date": null,
+      "chain": [
+        "Thionville, Foch Kiosque",
+        "Gasperich, Cloche d'Or",
+        "Luxembourg, Gare Rocade",
+        "Ettelbruck, Prince Henri",
+        "Vianden, Gemeng"
+      ],
+      "official_context": {
+        "url": "https://www.mobiliteit.lu/en/line/bus-180-rgtr-2/",
+        "scope": "last_leg_corridor_context_only",
+        "locator": "Official line 180 serves Vianden Gemeng; works notice on lines 180/181 (Tandel Schoul inaccessible through 18 Dec; B50 disruption). No validation of exact itinerary or service date."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    }
   ]
 }

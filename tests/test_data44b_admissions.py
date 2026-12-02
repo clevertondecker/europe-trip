@@ -10,7 +10,7 @@ from tools.audit_rec11_evidence import read
 from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION, validate_composed_rail
 from tools.audit_data40a_catalog import measure
 
-KEYS = {
+RAIL_KEYS = {
     ("lorrach", "interlaken"),
     ("lorrach", "belfort"),
     ("lorrach", "obernai"),
@@ -18,12 +18,23 @@ KEYS = {
     ("thionville", "interlaken"),
     ("saarbrucken", "interlaken"),
     ("saverne", "interlaken"),
-    ("nancy", "interlaken"),
     ("angers", "interlaken"),
     ("le_mans", "interlaken"),
     ("rennes", "interlaken"),
     ("annecy", "interlaken"),
 }
+SECONDARY_KEYS = {
+    ("dijon", "riquewihr"),
+    ("besancon", "riquewihr"),
+    ("luxembourg_city", "riquewihr"),
+    ("saarbrucken", "riquewihr"),
+    ("annecy", "riquewihr"),
+    ("liege", "riquewihr"),
+    ("karlsruhe", "vianden"),
+    ("mulhouse", "vianden"),
+    ("thionville", "vianden"),
+}
+KEYS = RAIL_KEYS | SECONDARY_KEYS
 
 
 class Data44bAdmissionsTest(unittest.TestCase):
@@ -32,11 +43,20 @@ class Data44bAdmissionsTest(unittest.TestCase):
         before_overlay=copy.deepcopy(after_overlay)
         for k in KEYS:
             r=before_overlay["by_pair"].pop(k)
-            self.assertEqual(r["kind"],COMPOSED_KIND)
-            self.assertEqual(r["duration_kind"],COMPOSED_DURATION)
-            detail=composed_rail_detail(r)
-            self.assertEqual(len(detail["legs"])-1,r["service_sample"]["transfers"])
-            self.assertTrue(all(c["wait_min"]>=15 and not c["operation_verified"] for c in detail["connections"]))
+            if k in RAIL_KEYS:
+                self.assertEqual(r["kind"],COMPOSED_KIND)
+                self.assertEqual(r["duration_kind"],COMPOSED_DURATION)
+                detail=composed_rail_detail(r)
+                self.assertEqual(len(detail["legs"])-1,r["service_sample"]["transfers"])
+                self.assertTrue(all(c["wait_min"]>=15 and not c["operation_verified"] for c in detail["connections"]))
+            else:
+                self.assertEqual(r["kind"],"secondary_complete_option")
+                self.assertEqual(r["mode"],"multimodal")
+                self.assertEqual(r["duration_kind"],"published_option_duration")
+                self.assertIsNone(r["service_date"])
+                self.assertIsNone(r["service_sample"])
+                self.assertFalse(r["return_verified"])
+                self.assertFalse(r["valid_for_2027"])
         with patch("tools.audit_data40a_catalog.current_projection_options",return_value={"rec06_overlay":before_overlay}):
             before=measure()
         with patch("tools.audit_data40a_catalog.current_projection_options",return_value={"rec06_overlay":after_overlay}):
@@ -44,6 +64,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
         b={(r["base_id"],r["destination_id"]):r for r in before["pairs"]}
         a={(r["base_id"],r["destination_id"]):r for r in after["pairs"]}
         self.assertEqual(set(a),set(b))
+        self.assertEqual(a["nancy","interlaken"],b["nancy","interlaken"])
         self.assertEqual({k for k in a if a[k]!=b[k]},KEYS)
         for k in KEYS:
             self.assertFalse(b[k]["usable"])
@@ -86,12 +107,18 @@ class Data44bAdmissionsTest(unittest.TestCase):
                     continue
                 row=live["by_pair"][base,d]
                 self.assertEqual(cell["rec06_reference"],row)
-                self.assertEqual(cell["display_min"],row["duration_min"])
                 self.assertIsNone(cell["fastest_min"])
-                self.assertIs(cell["comparison_minimum_eligible"],False)
-                self.assertIn(d,c["planning_only_destination_ids"])
-                self.assertNotIn(d,c["missing_destination_ids"])
-                self.assertIn(d,c["qualification"]["rail_ids"])
+                if (base,d) in RAIL_KEYS:
+                    self.assertEqual(cell["display_min"],row["duration_min"])
+                    self.assertIs(cell["comparison_minimum_eligible"],False)
+                    self.assertIn(d,c["planning_only_destination_ids"])
+                    self.assertNotIn(d,c["missing_destination_ids"])
+                    self.assertIn(d,c["qualification"]["rail_ids"])
+                else:
+                    self.assertEqual(cell["category"],"no_time")
+                    self.assertEqual(cell["display_min"],prev["evidence"][d]["display_min"])
+                    self.assertEqual(c["qualification"]["integral_other_minutes"][d],row["duration_min"])
+                    self.assertNotIn(d,c["qualification"]["rail_ids"])
 
     def test_annual_capture_is_date_and_cell_specific(self):
         evidence=json.loads(DATA.with_name("rec06_composed_rail_evidence_2026_12.json").read_text(encoding="utf-8"))
@@ -126,3 +153,19 @@ class Data44bAdmissionsTest(unittest.TestCase):
         capture["annual_sections"][0]["departure"]="08:29"
         with self.assertRaises(ValueError):
             validate_composed_rail(row,bad)
+
+    def test_second_batch_published_options_match_review_manifest(self):
+        from pathlib import Path
+        manifest=json.loads((Path(__file__).resolve().parents[1]/"docs/audits/data44b_corridor_admissions_2026_12.json").read_text(encoding="utf-8"))
+        live=load_rec06()["by_pair"]
+        refs=manifest["secondary_admissions"]
+        self.assertEqual({(r["base_id"],r["destination_id"]) for r in refs},SECONDARY_KEYS)
+        self.assertEqual(len(refs),len(SECONDARY_KEYS))
+        self.assertNotIn(("nancy","interlaken"),live)
+        for entry in refs:
+            row=live[entry["base_id"],entry["destination_id"]]
+            for field in ("source_url","duration_min","origin_station","destination_station","service_date","kind"):
+                self.assertEqual(row[field],entry[field])
+            self.assertEqual(entry["official_context"]["scope"],"last_leg_corridor_context_only")
+            self.assertFalse(entry["independent_duration_confirmed"])
+            self.assertFalse(entry["operation_verified"])
