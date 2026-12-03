@@ -1,5 +1,6 @@
 """UX113: selected-base projections are documentary and never select a stay."""
 import unittest
+from unittest.mock import patch
 
 from base_research_expanded_model import load_research
 from city_research_round2 import load_round2
@@ -24,6 +25,25 @@ class UX113PanoramaTests(unittest.TestCase):
                 for base in bases
             },
         }
+
+    def test_mixed_dining_modalities_remain_separate(self):
+        evidence = {"dinner_confirmation": "explicit", "location_locator": "Address",
+                    "meal_locator": "Menu", "dinner_locator": "Dinner"}
+        reference = {"amount_eur_two": None, "source_url": None, "review_status": "menu_only",
+                     "direct_dinner_menus": [
+                         {"name": "Fixed", "source_url": "https://one.example/menu",
+                          "price_eur_person": 40, "evidence": evidence},
+                         {"name": "Composed", "source_url": "https://two.example/menu",
+                          "meal_kind": "a_la_carte", "price_eur_person": 30.3, "evidence": evidence}
+                     ]}
+        with patch("ux113_comparison_panorama_ui.dining_references",
+                   return_value={"saint_louis": reference}):
+            panel = project_comparison_panorama(
+                self.projection(["saint_louis"]), self.research, self.cost)
+        row = panel["living"][0]
+        self.assertIsNone(row["Jantar para dois (€)"])
+        self.assertEqual(row["Opções qualificadas (€ por casal; perfis variados)"],
+                         "Menu fechado: 80 · À la carte (soma): 60.6")
 
     def test_same_selection_in_both_panels_without_choosing_base(self):
         bases = ["mulhouse", "lille", "strasbourg"]
