@@ -133,6 +133,8 @@ class Round2Tests(unittest.TestCase):
         validate_direct_dinner_menus(menus, date(2026, 12, 2), "fixture_city")
         row = {"review_status": "menu_only", "direct_dinner_menus": menus}
         self.assertEqual(dinner_menu_sample(row), {
+            "by_kind": {"set_menu": {"count": 3, "range_eur_two": [40, 96]},
+                        "a_la_carte": {"count": 0, "range_eur_two": None}},
             "count": 4, "qualified_count": 3, "explicit_count": 2, "inferred_count": 1,
             "range_eur_two": [40, 96], "minimum_reference": True})
         self.assertEqual(dining_coverage_level(row), "inferred_sample")

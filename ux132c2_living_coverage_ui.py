@@ -55,7 +55,7 @@ def _scope_note(view, rows):
 
 
 def _render_dining_coverage(view, *, details=False):
-    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources
+    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
     rows = view["dining_coverage"]
     usable = sum(r["usable"] for r in rows)
     levels = [dining_coverage_level(r["reference"]) for r in rows]
@@ -74,7 +74,7 @@ def _render_dining_coverage(view, *, details=False):
                            "Cardápios qualificados":(dinner_menu_sample(r["reference"]) or {}).get("qualified_count",0),
                            "Jantares explícitos":(dinner_menu_sample(r["reference"]) or {}).get("explicit_count",0),
                            "Cartas gerais inferidas":(dinner_menu_sample(r["reference"]) or {}).get("inferred_count",0),
-                           "Faixa qualificada (€ casal; perfis variados)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
+                           "Faixa qualificada (€ casal; perfis variados)":dinner_menu_range_label(r["reference"]),
                            "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
                            "Fonte":(r["reference"] or {}).get("source_url")}
                           for r in rows], hide_index=True, width="stretch",
@@ -82,6 +82,8 @@ def _render_dining_coverage(view, *, details=False):
             for r in rows:
                 for m in (r["reference"] or {}).get("direct_dinner_menus", []):
                     st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
+                    if m.get("components"):
+                        st.caption("Por adulto: " + dinner_menu_component_label(m))
                     e = m.get("evidence") or {}
                     st.caption(f'Consulta: {m["checked_at"]} · Endereço: {e.get("address") or "não transcrito"} · {m["limitations"]}')
                     sources = dinner_menu_evidence_sources(m)

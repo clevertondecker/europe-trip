@@ -9,7 +9,7 @@ from __future__ import annotations
 import streamlit as st
 
 from base_research_expanded_model import observed_housing
-from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_sample
+from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_range_label
 
 
 PILOT_BASES = frozenset({"mulhouse", "strasbourg", "freiburg"})
@@ -74,9 +74,7 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
                 dining[base]["amount_eur_two"] if base in dining else None
             ),
             "Qualidade da referência de alimentação": dining_reference_label(dining.get(base)),
-            "Opções qualificadas (€ por casal; perfis variados)": (
-                "–".join(f"{v:g}" for v in dinner_menu_sample(dining.get(base))["range_eur_two"])
-                if (dinner_menu_sample(dining.get(base)) or {}).get("range_eur_two") is not None else None),
+            "Opções qualificadas (€ por casal; perfis variados)": dinner_menu_range_label(dining.get(base)),
         })
         routine.append({
             "Cidade-base": city["name"],
