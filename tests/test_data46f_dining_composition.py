@@ -1,7 +1,7 @@
 """DATA46F: composed dinner prices retain item-level provenance."""
 import unittest
 from copy import deepcopy
-from city_research_round2 import validate_a_la_carte_composition, dinner_menu_sample
+from city_research_round2 import validate_a_la_carte_composition, dinner_menu_sample, dinner_menu_range_label
 
 
 class Data46fCompositionTest(unittest.TestCase):
@@ -10,6 +10,7 @@ class Data46fCompositionTest(unittest.TestCase):
             "meal_kind": "a_la_carte", "price_eur_person": 30.3,
             "evidence": {"origin": "source_checked", "dinner_confirmation": "explicit",
                          "location_locator": "Address", "meal_locator": "Dinner card",
+                         "meal_source_url": "https://example.org/dinner",
                          "dinner_locator": "Dinner hours"},
             "components": [
                 {"course": role, "name": role, "price_eur": price,
@@ -27,6 +28,8 @@ class Data46fCompositionTest(unittest.TestCase):
         self.assertEqual(sample["by_kind"]["a_la_carte"]["range_eur_two"], [60.6, 60.6])
         self.assertEqual(sample["by_kind"]["set_menu"]["range_eur_two"], [80, 80])
         self.assertFalse(sample["minimum_reference"])
+        self.assertEqual(dinner_menu_range_label({"direct_dinner_menus": [meal, fixed]}),
+                         "Menu fechado: 80 · À la carte (soma): 60.6")
 
     def test_invalid_compositions(self):
         for change in ("total", "duplicate", "missing", "inferred", "migration", "url", "boolean", "kind"):
