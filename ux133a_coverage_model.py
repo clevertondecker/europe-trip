@@ -29,6 +29,15 @@ def scope_rail(view, bases, destinations, *, all_destinations=False):
     return scoped
 
 
+def fare_in_scope(row, bases, destinations, *, all_destinations=False, reverse=False):
+    """The tariff inventory has its own endpoints, including research-only cities."""
+    from rail_evidence_unified_model import canonical_place
+    a, b = canonical_place(row["origin_id"]), canonical_place(row["destination_id"])
+    if reverse:
+        a, b = b, a
+    return a in bases and (all_destinations or b in destinations)
+
+
 def scope_attractions(view, destinations):
     selected = [r for r in view["destinations"] if r["id"] in destinations]
     return {"destinations": selected,
