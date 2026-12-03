@@ -74,6 +74,29 @@ render_base_card_photo("metz", "Metz")
         image.assert_called_once_with("test.webp",width="stretch",
                                      alt="Centro histórico de Lille")
 
+    def test_new_curated_base_photos_have_exact_identity_and_credit(self):
+        from urllib.parse import unquote
+        from ux501_destination_photo_service import curated_destination_photo
+        expected = {
+            "le_mans": ("Le_Mans_-_Vue_du_centre-ville_depuis_les_Ardriers.jpg",
+                        "Yodaspirine", "4.0"),
+            "rennes": ("Rennes_-_34_place_des_Lices.jpg", "Fab5669", "4.0"),
+            "luxembourg_city": ("Grund,_Luxembourg_from_wall_above.jpg",
+                                "Yoo Chung", "3.0"),
+        }
+        with patch("urllib.request.urlopen", side_effect=AssertionError("Unexpected network call")):
+            for city, (filename, author, version) in expected.items():
+                with self.subTest(city=city):
+                    record = base_card_photo_record(city)
+                    self.assertEqual(record, curated_destination_photo(city))
+                    self.assertEqual(unquote(record["source_page"]),
+                                     "https://commons.wikimedia.org/wiki/File:" + filename)
+                    self.assertEqual(unquote(record["url"]),
+                                     "https://commons.wikimedia.org/wiki/Special:FilePath/" + filename)
+                    self.assertEqual(record["author"], author)
+                    self.assertEqual(record["license_url"],
+                                     "https://creativecommons.org/licenses/by-sa/" + version + "/")
+
     def test_unknown_city_does_not_fetch_unrelated_photo(self):
         self.assertIsNone(base_card_photo_record("ux100_nonexistent_city"))
 
