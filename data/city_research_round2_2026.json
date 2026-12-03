@@ -121,5 +121,392 @@
     "Verificar pelo menos cinco passeios porta a porta e retornos aos domingos para cada base",
     "Calcular custo Itália→França→Brasil com mala para o casal nas datas efetivas",
     "Verificar elegibilidade de contrato, trabalho remoto e proteção social com empregador e profissionais competentes"
-  ]
+  ],
+  "dining_references": [
+    {
+      "base_id": "aachen",
+      "amount_eur_two": 55,
+      "range_eur_two": [
+        50,
+        95
+      ],
+      "source_url": "https://de.numbeo.com/lebenshaltungskosten/stadt/Aachen",
+      "checked_at": "2026-12-02",
+      "cache_age": "yesterday",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "angers",
+      "amount_eur_two": 50,
+      "range_eur_two": [
+        35,
+        60
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Angers-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "last month",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "annecy",
+      "amount_eur_two": 80,
+      "range_eur_two": [
+        60,
+        100
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Annecy-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "last week",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "arlon",
+      "amount_eur_two": 80,
+      "range_eur_two": [
+        55,
+        120
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Arlon-Belgium",
+      "checked_at": "2026-12-02",
+      "cache_age": "last month",
+      "source_locator": "City restaurant table, meal for two, three courses, line 73",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "belfort",
+      "amount_eur_two": 60,
+      "range_eur_two": [
+        40,
+        90
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Belfort-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 weeks ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 70",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "besancon",
+      "amount_eur_two": 70,
+      "range_eur_two": [
+        52,
+        80
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Besancon-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 weeks ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 40",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "colmar",
+      "amount_eur_two": 60,
+      "range_eur_two": [
+        45,
+        95
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Colmar-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "3 weeks ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 73",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "dijon",
+      "amount_eur_two": 43.5,
+      "range_eur_two": [
+        42,
+        70
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Dijon-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "last month",
+      "source_locator": "City restaurant table, meal for two, three courses, line 40",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "esch",
+      "amount_eur_two": 50,
+      "range_eur_two": [
+        40,
+        90
+      ],
+      "source_url": "https://pt.numbeo.com/custo-de-vida/cidade/Esch-sur-Alzette-Luxemburgo",
+      "checked_at": "2026-12-02",
+      "cache_age": "3 months ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 40",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "freiburg",
+      "amount_eur_two": 70,
+      "range_eur_two": [
+        50,
+        100
+      ],
+      "source_url": "https://de.numbeo.com/lebenshaltungskosten/stadt/Freiburg-im-Breisgau",
+      "checked_at": "2026-12-02",
+      "cache_age": "today",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "karlsruhe",
+      "amount_eur_two": 65.5,
+      "range_eur_two": [
+        50,
+        100
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Karlsruhe",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 weeks ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 66",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "le_mans",
+      "amount_eur_two": 50,
+      "range_eur_two": null,
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Le-Mans-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 months ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 40",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "liege",
+      "amount_eur_two": 80,
+      "range_eur_two": [
+        66,
+        90
+      ],
+      "source_url": "https://pt.numbeo.com/custo-de-vida/cidade/Liege",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 weeks ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "lille",
+      "amount_eur_two": 60,
+      "range_eur_two": [
+        50,
+        100
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Lille",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 days ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "lorrach",
+      "amount_eur_two": 70,
+      "range_eur_two": [
+        50,
+        100
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Loerrach-Lorrach-Germany",
+      "checked_at": "2026-12-02",
+      "cache_age": "last month",
+      "source_locator": "City restaurant table, meal for two, three courses, line 76",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "amount_eur_two": 90,
+      "range_eur_two": [
+        70,
+        125
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Luxembourg",
+      "checked_at": "2026-12-02",
+      "cache_age": "today",
+      "source_locator": "City restaurant table, meal for two, three courses, line 66",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "namur",
+      "amount_eur_two": 86,
+      "range_eur_two": [
+        70,
+        126
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Namur-Belgium",
+      "checked_at": "2026-12-02",
+      "cache_age": "last week",
+      "source_locator": "City restaurant table, meal for two, three courses, line 76",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "offenburg",
+      "amount_eur_two": 50,
+      "range_eur_two": null,
+      "source_url": "https://wise.com/de/cost-of-living/germany/offenburg",
+      "checked_at": "2026-12-02",
+      "cache_age": "3 months ago",
+      "source_locator": "City FAQ, three-course meal for two, line 487; limited data warning",
+      "source_type": "secondary_aggregate",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "reims",
+      "amount_eur_two": 65,
+      "range_eur_two": [
+        60,
+        70
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Reims-France",
+      "checked_at": "2026-12-02",
+      "cache_age": "2 months ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 40",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "rennes",
+      "amount_eur_two": 60,
+      "range_eur_two": [
+        50,
+        80
+      ],
+      "source_url": "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Rennes",
+      "checked_at": "2026-12-02",
+      "cache_age": "last week",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "amount_eur_two": 50,
+      "range_eur_two": [
+        42,
+        120
+      ],
+      "source_url": "https://de.numbeo.com/lebenshaltungskosten/stadt/Saarbrucken",
+      "checked_at": "2026-12-02",
+      "cache_age": "last month",
+      "source_locator": "City restaurant table, meal for two, three courses, line 49",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    },
+    {
+      "base_id": "trier",
+      "amount_eur_two": 75,
+      "range_eur_two": [
+        70,
+        180
+      ],
+      "source_url": "https://www.numbeo.com/cost-of-living/in/Trier-Germany",
+      "checked_at": "2026-12-02",
+      "cache_age": "4 days ago",
+      "source_locator": "City restaurant table, meal for two, three courses, line 66",
+      "source_type": "crowdsourced",
+      "unit": "EUR_per_two_three_course_midrange_meal",
+      "basis": "historical_indicative",
+      "verified_2027": false
+    }
+  ],
+  "dining_research": {
+    "checked_at": "2026-12-02",
+    "scope": "DATA46D uniform city-specific dining reference; separate from historic complete research packets",
+    "method": "Prefer full reopened Numbeo city restaurant table; preserve capture age and published range, not uncertainty interval. Wise Offenburg is same unit but secondary aggregate, limited data and no range. No city mean inferred from single menus, no regional/national substitutes, no 2027 quotes. No independent cross-source verification; differing cached values not averaged.",
+    "pending": [
+      {
+        "base_id": "arras",
+        "reason": "No accessible city-specific equivalent aggregate located."
+      },
+      {
+        "base_id": "baden_baden",
+        "reason": "Search returned Baden Switzerland/Austria, not Baden-Baden Germany."
+      },
+      {
+        "base_id": "haguenau",
+        "reason": "Local individual restaurants found; no equivalent city aggregate."
+      },
+      {
+        "base_id": "kehl",
+        "reason": "No accessible equivalent city aggregate; do not substitute Strasbourg."
+      },
+      {
+        "base_id": "saint_louis",
+        "reason": "Search returned US city or USD modeled estimates; no comparable local EUR source."
+      },
+      {
+        "base_id": "saverne",
+        "reason": "Local menus found; no equivalent city aggregate."
+      },
+      {
+        "base_id": "selestat",
+        "reason": "Local menus found; no equivalent city aggregate."
+      },
+      {
+        "base_id": "thionville",
+        "reason": "Numbeo search result 65 EUR but page could not reopen; derivative Combien-coute May 2026 32.5 per diner and older/newer conflicting values; not admitted."
+      }
+    ]
+  }
 }

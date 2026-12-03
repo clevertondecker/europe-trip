@@ -102,6 +102,14 @@ def render_economic_comparison(result,names=None):
             if row["dining_reference"]:
                 d=row["dining_reference"]
                 st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
+                if d.get("basis") == "historical_indicative":
+                    st.caption("Estimativa histórica por refeição de três pratos para dois; "
+                               + ("fonte secundária com dados limitados. " if d["source_type"] == "secondary_aggregate"
+                                  else "fonte colaborativa, amostra não representativa. ")
+                               + f'Consulta: {d["checked_at"]}; captura: {d["cache_age"]}. Não é cotação de 2027.')
+                    if d.get("range_eur_two") is not None:
+                        lo, hi = d["range_eur_two"]
+                        st.caption(f'Faixa publicada: €{lo:g}–€{hi:g}; não é intervalo estatístico.')
                 st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '

@@ -279,10 +279,8 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
     market=market_projection(market_observations or [],list(cities),market_window)
     common=sources["market"]["market"]["common_costs"]
     grocery=round(float(Decimal(str(common["groceries_eur_week_couple"]))*basket["nights"]/7),2)
-    round2=sources.get("round2",{})
-    dining={x["id"]:{"amount_eur_two":x["restaurant_two_midrange_eur"],
-                    "source_url":x["restaurant_source_url"],"checked_at":round2.get("checked_at")}
-            for x in round2.get("cities",[])}
+    from city_research_round2 import dining_references
+    dining=dining_references(sources.get("round2",{}))
     rows={}
     for base in base_ids:
         local={outing_destination_id(x) for x in (local_by_base or {}).get(base,[])}
