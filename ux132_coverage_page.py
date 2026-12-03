@@ -125,6 +125,13 @@ def _render_bases(view, window):
     topics = ("Hospedagem", "Alimentação e custos", "Trabalho remoto", "Clima")
     topic = st.selectbox("Assunto", topics, **widget_state("ux133a_topic", topics[0], lambda v: v in topics))
     render_scoped_city(view, ident, topic)
+    work = view.get("coworking_references", {}).get(ident)
+    if topic == "Trabalho remoto" and work and work.get("price_basis") == "per_person_month_excluding_vat":
+        st.markdown("**Alternativa documental de coworking**")
+        st.write(f'{work["name"]} · €{work["price_eur"]:g}/pessoa/mês, sem IVA · {work["schedule"]}')
+        st.caption(work["address"] + " · " + work["note"])
+        st.caption("Não comprova a internet da moradia, dois postos disponíveis nem custo total em 2027.")
+        st.markdown("[Fonte do fornecedor]("+work["source_url"]+")")
     if st.checkbox("Consultar indicadores da auditoria histórica",
                    **widget_state("ux133a_audit_context", False, lambda v: isinstance(v, bool))):
         render_audit_indicators(view["counts"])
