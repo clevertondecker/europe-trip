@@ -225,17 +225,23 @@ def _render_destinations(view):
             _render_source_detail(next(r for r in attrs if r["id"] == attr_id))
 
 
-def render_attraction_coverage(*, discovery=None):
-    try:
-        view = _load(discovery)
-    except Exception:
-        _LOG.exception("UX132C1 attraction coverage unavailable")
-        st.error("Não foi possível carregar a cobertura de atrações. Seu roteiro permanece intacto.")
-        return
+def render_attraction_coverage(*, discovery=None, view=None, scoped=False):
+    if view is None:
+        try:
+            view = _load(discovery)
+        except Exception:
+            _LOG.exception("UX132C1 attraction coverage unavailable")
+            st.error("Não foi possível carregar a cobertura de atrações. Seu roteiro permanece intacto.")
+            return
     counts = view["counts"]
-    a, b, c = st.columns(3)
-    a.metric("Destinos no catálogo", counts["destinations"])
-    b.metric("Atrações únicas", counts["attractions"])
-    c.metric("Destinos com atrações", _ratio(counts["destinations_with_attractions"], counts["destinations"]))
-    st.info("Cobertura documental mede registros disponíveis, não qualidade turística ou viabilidade de 2027.")
+    if not scoped:
+        a, b, c = st.columns(3)
+        a.metric("Destinos no catálogo", counts["destinations"])
+        b.metric("Atrações únicas", counts["attractions"])
+        c.metric("Destinos com atrações", _ratio(counts["destinations_with_attractions"], counts["destinations"]))
+        st.info("Cobertura documental mede registros disponíveis, não qualidade turística ou viabilidade de 2027.")
+    else:
+        st.caption(f'{counts["destinations"]} destinos no recorte próprio · {counts["attractions"]} atrações únicas. Cobertura não mede qualidade turística.')
+        if st.checkbox("Ver indicadores de atrações", **widget_state("ux133a_attraction_indicators", False, lambda v: isinstance(v, bool))):
+            render_attraction_indicators(counts)
     _render_destinations(view)
