@@ -30,19 +30,25 @@ def _view(n, d):
     return {"numerator": n, "denominator": d, "value": float(_share(n, d)) if d else None}
 
 
-def _usable_time(cell):
-    """Historical/indicative minima are not equal to confirmed operation.
-    Explicitly disputed or inconclusive observations cannot qualify a city.
-    """
+def time_evidence_disputed(cell):
+    """The existing REC10 exclusion reasons, independent of coverage category."""
     review = cell.get("data26c_quality_review") or {}
-    return (
-        cell.get("category") in ("historical", "reference_only")
-        and cell.get("status") not in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
-        and (not cell.get("legacy_divergent_sources") or cell.get("legacy_variation_reconciled") is True)
-        and not cell.get("conflict_with_legacy")
-        and review.get("modality_status") != "inconclusive"
-        and review.get("selected_summary_reproduced") is not False
+    return bool(
+        cell.get("status") in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
+        or (cell.get("legacy_divergent_sources") and cell.get("legacy_variation_reconciled") is not True)
+        or cell.get("conflict_with_legacy")
+        or review.get("modality_status") == "inconclusive"
+        or review.get("selected_summary_reproduced") is False
     )
+
+
+def usable_time(cell):
+    """Historical/indicative minima are not equal to confirmed operation."""
+    return cell.get("category") in ("historical", "reference_only") and not time_evidence_disputed(cell)
+
+
+# Retain the historical helper name for existing audit callers.
+_usable_time = usable_time
 
 
 def _positive_minutes(value):
@@ -95,7 +101,7 @@ def qualify(candidate, destinations, weights):
     # they still constitute documentary timed references for REC10 coverage.
     timed.update(d for d in ids if candidate["evidence"][d].get("status") == "crosscheck_pending"
                  and candidate["evidence"][d].get("category") in ("historical", "reference_only"))
-    rail = {d for d in timed if _usable_time(candidate["evidence"][d])}
+    rail = {d for d in timed if usable_time(candidate["evidence"][d])}
     disputed = timed - rail
     other = {}
     partial, inconclusive = set(), set()

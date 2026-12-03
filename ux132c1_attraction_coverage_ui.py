@@ -1,24 +1,14 @@
 """UX132C1: attraction documentary coverage, with no planning writes."""
-import logging
-from time import perf_counter
 import streamlit as st
 
 from ux132c1_attraction_coverage_model import (
-    build_attraction_view, indicator_rows, filter_destinations, detail_rows,
+    indicator_rows, filter_destinations, detail_rows,
     attraction_gaps, gap_count, GAP_OPTIONS, SORT_OPTIONS,
 )
 from ux_widget_state import widget_state
 from formatting import eur
 
-_LOG = logging.getLogger(__name__)
 GAP_LABELS = {key: label for label, key in GAP_OPTIONS.items()}
-
-
-def _load(discovery):
-    start = perf_counter()
-    view = build_attraction_view(discovery=discovery)
-    _LOG.debug("UX132C1 attraction projection: %.3fs", perf_counter() - start)
-    return view
 
 
 def _ratio(value, total):
@@ -32,21 +22,7 @@ def _link(label, url):
         st.caption(label + ": fonte específica não documentada.")
 
 
-def render_attraction_indicators(counts, *, compact=False):
-    if compact:
-        # Same canonical counts; no additional projection or composite score.
-        for metric in indicator_rows(counts):
-            if metric["key"] in ("destinations_with_attractions", "ticket_published",
-                                  "ticket_not_applicable", "ticket_unknown"):
-                continue
-            st.caption(metric["label"] + " · " + _ratio(metric["documented"], metric["total"]))
-            if metric["fraction"] is not None:
-                st.progress(metric["fraction"])
-        st.caption(f'Ingressos: {counts["ticket_published"]} com preço publicado · '
-                   f'{counts["ticket_not_applicable"]} não aplicáveis · '
-                   f'{counts["ticket_unknown"]} desconhecidos / {counts["attractions"]} atrações.')
-        st.caption("Horários de abertura: não medidos. Consulte Atrações turísticas para ver pendências por destino.")
-        return
+def render_attraction_indicators(counts):
     table = []
     for metric in indicator_rows(counts):
         if metric["key"] == "destinations_with_attractions":
@@ -225,17 +201,10 @@ def _render_destinations(view):
             _render_source_detail(next(r for r in attrs if r["id"] == attr_id))
 
 
-def render_attraction_coverage(*, discovery=None):
-    try:
-        view = _load(discovery)
-    except Exception:
-        _LOG.exception("UX132C1 attraction coverage unavailable")
-        st.error("Não foi possível carregar a cobertura de atrações. Seu roteiro permanece intacto.")
-        return
+def render_attraction_coverage(*, view):
+    """Render the independent destination scope supplied by the coverage page."""
     counts = view["counts"]
-    a, b, c = st.columns(3)
-    a.metric("Destinos no catálogo", counts["destinations"])
-    b.metric("Atrações únicas", counts["attractions"])
-    c.metric("Destinos com atrações", _ratio(counts["destinations_with_attractions"], counts["destinations"]))
-    st.info("Cobertura documental mede registros disponíveis, não qualidade turística ou viabilidade de 2027.")
+    st.caption(f'{counts["destinations"]} destinos no recorte próprio · {counts["attractions"]} atrações únicas. Cobertura não mede qualidade turística.')
+    if st.checkbox("Ver indicadores de atrações", **widget_state("ux133a_attraction_indicators", False, lambda v: isinstance(v, bool))):
+        render_attraction_indicators(counts)
     _render_destinations(view)
