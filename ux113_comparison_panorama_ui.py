@@ -88,8 +88,9 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
             "Ressalva sobre acesso": coworking["note"] if coworking else None,
         })
         if base in dining:
-            sources.append((city["name"] + " · alimentação",
-                            dining[base]["source_url"]))
+            if dining[base]["source_url"]:
+                sources.append((city["name"] + " · alimentação",
+                                dining[base]["source_url"]))
             sources.extend((city["name"] + " · " + m["name"], m["source_url"])
                            for m in dining[base].get("direct_dinner_menus", []))
         if coworking:

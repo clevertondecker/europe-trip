@@ -88,6 +88,21 @@ class Round2Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_round2(broken)
 
+    def test_menu_only_reference_never_invents_aggregate(self):
+        row = dining_references(self.data)["arras"]
+        self.assertIsNone(row["amount_eur_two"])
+        self.assertIsNone(row["source_url"])
+        self.assertFalse(dining_aggregate_usable(row))
+        self.assertTrue(dining_reference_usable(row))
+        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [39.6, 76])
+        for key, value in (("amount_eur_two", 50), ("source_url", "https://example.org"),
+                           ("review_status", "supported"), ("direct_dinner_menus", [])):
+            broken = copy.deepcopy(self.data)
+            entry = next(r for r in broken["dining_references"] if r["base_id"] == "arras")
+            entry[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_round2(broken)
+
     def test_review_gate_and_catalogue_growth(self):
         from unittest.mock import patch
         from base_research_expanded_model import load_research

@@ -49,6 +49,15 @@ def validate_round2(data: dict) -> None:
             base = row["base_id"]
             amount = row["amount_eur_two"]
             bounds = row["range_eur_two"]
+            if row.get("basis") == "menu_only":
+                if (base in seen or base not in known or amount is not None or bounds is not None
+                        or row["source_url"] is not None or row["review_status"] != "menu_only"
+                        or row["verified_2027"] is not False or parse_iso_date(row["checked_at"]) > checked
+                        or not row["direct_dinner_menus"]):
+                    raise ValueError("Invalid menu-only city reference")
+                validate_direct_dinner_menus(row["direct_dinner_menus"], checked)
+                seen.add(base)
+                continue
             if (base in seen or base not in known or not positive(amount)
                     or row["unit"] != "EUR_per_two_three_course_midrange_meal"
                     or row["basis"] != "historical_indicative"
@@ -188,11 +197,13 @@ def dining_reference_label(reference):
     label = {"legacy": "Histórica legada (não revalidada)",
             "supported": "Referência exploratória revisada",
             "limited": "Limitada — pesquisa pendente",
-            "divergent": "Divergente — pesquisa pendente"}.get(
+            "divergent": "Divergente — pesquisa pendente",
+            "menu_only": "Sem estimativa municipal"}.get(
                 reference.get("review_status", "legacy"), "Pesquisa pendente")
     sample = dinner_menu_sample(reference)
     if sample:
-        suffix = ("triagem mínima por cardápios; agregado não revalidado"
+        suffix = (("triagem mínima por cardápios" if reference.get("basis") == "menu_only"
+                   else "triagem mínima por cardápios; agregado não revalidado")
                   if sample["minimum_reference"] else "amostra parcial; não encerra pendência")
         return f"{label} · {sample['count']} cardápios ({suffix})"
     return label
