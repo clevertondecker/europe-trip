@@ -113,7 +113,15 @@ def _housing(base,city,basket,sources):
                             "missing_requirements":record["missing_requirements"],"independently_verified":False,
                             "amenities":{k:q.get(k) for k in ("internet_verified","work_space_verified",
                                         "kitchen_verified","laundry_verified","station_access_verified")}})
-    return {"historical_summary":observed_housing(city),"historical_offers":deepcopy(city["housing_offers"]),
+    # Keep the canonical DATA47B groups separate from historical prices and
+    # same-window quotes. No extrapolated total, financial adoption or booking.
+    from housing_finance_model import monthly_reference_terms
+    monthly = sources.get("monthly_housing", {})
+    references = [{**deepcopy(x), "stay_terms": monthly_reference_terms(x, basket)}
+                  for x in monthly.get("records_by_base", {}).get(base, [])]
+    return {"monthly_references": references,
+            "monthly_reference_groups": deepcopy(monthly.get("by_base", {}).get(base, [])),
+            "historical_summary":observed_housing(city),"historical_offers":deepcopy(city["housing_offers"]),
             "rec06_listings":listings,"same_window_observations":matched,
             "documentary_candidates":deepcopy(sources.get("housing_candidates",{}).get("by_base",{}).get(base,[])),
             "documented_expense_range_brl":_range([x["expense_brl"] for x in matched]),
@@ -229,6 +237,7 @@ def load_economic_sources(research):
     housing=project_housing_evidence(research=research)
     return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(),"round2":load_round2(),
             "housing":housing["quotes"],"housing_candidates":housing["candidates"],
+            "monthly_housing":housing["monthly_offers"],
             "rail_quotes":load_rail_fares(),"fares":load_fare_references(),"rec06":load_rec06()}
 
 def _full_window_evidence(base,basket,sources):
