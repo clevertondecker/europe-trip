@@ -215,6 +215,20 @@ def stay_reference_context(row, basket, coworking):
                            and x.get("short_stay_56_to_60_nights_confirmed") is True)
     eligible = [x for x in prices if x["source_url"] in individual_urls]
     quotes = h["same_window_observations"]
+    # Do not count the same listing twice, or use a less precise alias
+    # to bypass a documented incompatible REC06 contract.
+    from housing_finance_model import listing_key
+    seen = {listing_key(x["source_url"]) for x in eligible + quotes}
+    blocked = {listing_key(x["source_url"]) for x in h["rec06_listings"]
+               if not x["housing_monthly_terms"]["applicable"]}
+    monthly = []
+    for x in h.get("monthly_references", []):
+        key = listing_key(x["source_url"])
+        if (x["evidence_state"] != "qualified" or not x["stay_terms"]["applicable"]
+                or key in seen or key in blocked):
+            continue
+        seen.add(key)
+        monthly.append(x)
     # Only affirmative advertised access counts as a plausible lead.
     work = [x["source_url"] for x in h["rec06_listings"]
             if x["housing_monthly_terms"]["applicable"]
@@ -231,13 +245,16 @@ def stay_reference_context(row, basket, coworking):
     if coworking_lead:
         work.append(coworking["source_url"])
     return {
-        "housing_price_reference_count": len(eligible) + len(quotes),
+        "housing_price_reference_count": len(eligible) + len(quotes) + len(monthly),
         "housing_price_reference_examples": [
             {"source_url": x["source_url"], "monthly_eur": x["monthly_eur"], "basis": x["basis"]}
             for x in eligible] + [
             {"source_url": x["source_url"], "expense_brl": x["expense_brl"],
              "checked_at": x["checked_at"], "basis": "same_window_documentary_observation"}
-            for x in quotes],
+            for x in quotes] + [
+            {"source_url": x["source_url"], "monthly_eur": x["advertised_monthly"],
+             "checked_at": x["checked_at"], "basis": "monthly_documentary_reference"}
+            for x in monthly],
         "historical_price_context_count": len(prices),
         "remote_work_context_available": bool(work),
         "remote_work_context_sources": sorted(set(work)),
