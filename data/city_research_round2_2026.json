@@ -1122,6 +1122,36 @@
             "venue_profile": "unknown",
             "origin": "migrated_record"
           }
+        },
+        {
+          "venue_id": "le_vigo",
+          "name": "Le Vigo",
+          "price_eur_person": 26.9,
+          "source_url": "https://www.levigo.fr/menu-restaurant",
+          "source_locator": "Nos FORMULES / LA CARTE: €26.90 starter + main + dessert; e.g. eggs mimosa, salmon crumble, crème caramel; beverages optional €3.",
+          "limitations": "Regular three-course carte, drinks excluded; choose dessert rather than cheese; no optional beverage or supplement.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "le_mans",
+            "address": "2 rue Gambetta, 72000 Le Mans, France",
+            "location_locator": "Footer/contact: 2 rue Gambetta, 72000 Le Mans, France",
+            "meal_locator": "Nos FORMULES / LA CARTE: €26.90 starter + main + dessert; e.g. eggs mimosa, salmon crumble, crème caramel; beverages optional €3.",
+            "dinner_locator": "Closing reservation section explicitly says dishes and menus are served Monday–Saturday at lunch and dinner; separate MIDI DUO lunch offer excluded.",
+            "location_source_url": "https://www.levigo.fr/menu-restaurant",
+            "meal_source_url": "https://www.levigo.fr/menu-restaurant",
+            "dinner_source_url": "https://www.levigo.fr/menu-restaurant",
+            "dinner_confirmation": "explicit",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -1922,6 +1952,36 @@
             "origin": "migrated_record",
             "location_source_url": "https://www.iodaline.fr/restaurant.html"
           }
+        },
+        {
+          "venue_id": "maison_chochois",
+          "name": "Maison Chochois",
+          "price_eur_person": 54.8,
+          "source_url": "https://www.maisonchochois.fr/uploads/VwDE5I5c/MENUMAISONCHOCHOIS26-27.pdf",
+          "source_locator": "Official linked restaurant carte PDF, printed Menu Prestige, PDF page 7: visually confirmed €54.80 per adult, starter, main, dessert; e.g. gravlax, beef, dessert trolley; cheese alternative +€1. PDF cover declares lunch and dinner.",
+          "limitations": "Premium Prestige menu; all diners must order one menu per person, no minimum stated; distinct group menu from eight people. Food only, choose dessert instead of cheese surcharge. Arrive before 21:00 for starter. Reconfirm for 2027.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "arras",
+            "address": "21 Grand’Place, 62000 Arras, France",
+            "location_locator": "Footer/contact: 21 Grand’Place, 62000 Arras, France",
+            "meal_locator": "Official linked restaurant carte PDF, printed Menu Prestige, PDF page 7: visually confirmed €54.80 per adult, starter, main, dessert; e.g. gravlax, beef, dessert trolley; cheese alternative +€1. PDF cover declares lunch and dinner.",
+            "dinner_locator": "Official restaurant page: Les horaires du restaurant, daily dinner 19:00–22:30, no starters after 21:00; Notre Carte links general PDF separately from weekday lunch-only menu. Individual formula not specifically labelled dinner; corroborated general carte.",
+            "location_source_url": "https://www.maisonchochois.fr/le-restaurant",
+            "meal_source_url": "https://www.maisonchochois.fr/uploads/VwDE5I5c/MENUMAISONCHOCHOIS26-27.pdf",
+            "dinner_source_url": "https://www.maisonchochois.fr/le-restaurant",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -2194,7 +2254,8 @@
         "Follow-up 2026-12-02: Belfort Brasserie L’Expo €34 three-course dinner confirmed by visually inspecting official linked price card and November dinner card; 2/3. Liège Atelier du Sélys €61 three-course regular menu confirmed by current linked PDF and visual screenshot; higher-priced bistronomic option, no city mean inferred. Liège 3/3, €78–122/couple, limited aggregate unchanged. Saverne still 2/3: La Villa official site inaccessible, Au Pékin lunch/Valentine-only fixed menus, La Chine official site no priced menu, Morillon €85 game menu includes cheese instead of dessert (dessert surcharge) and other menu four courses; Chez Jean additional crémant granita; excluded. Belfort Rond de Serviette official indexed excerpt €43 but direct page inaccessible and business sale listing found, no current confirmation; Capucins linked PDF à la carte only. No gate relaxed.",
         "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options.",
         "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources.",
-        "Review follow-up: original 42 migrated observations frozen by identity; no new record may use migration exception. L’Étage and Iodaline official contact/address sections rechecked and zero-line locators replaced with stable URL and section. Other migrated records not independently recertified. 25 explicit classifications, 14 inferred, 3 inconclusive; 18/34 qualified including 4 legacy, 5 reviewed aggregates, 2 explicit samples and 7 inferred samples; 16 pending."
+        "Review follow-up: original 42 migrated observations frozen by identity; no new record may use migration exception. L’Étage and Iodaline official contact/address sections rechecked and zero-line locators replaced with stable URL and section. Other migrated records not independently recertified. 25 explicit classifications, 14 inferred, 3 inconclusive; 18/34 qualified including 4 legacy, 5 reviewed aggregates, 2 explicit samples and 7 inferred samples; 16 pending.",
+        "2026-12-02 research and follow-up review: Le Vigo Le Mans €26.90 official carte explicitly served lunch/dinner; Maison Chochois Arras €54.80 general restaurant carte, current French PDF linked from restaurant page (p.7 visually verified, p.1 lunch/dinner). No starters after 21:00; whole-table condition, no group minimum for Prestige (separate group offer from eight). Premium profile, not city average. Both source_checked with transcribed address and specific URLs. Les Pins, Mimoza, Le 58 remain inconclusive. Two cities recover minimum coverage, not fully explicit samples. No change to code or aggregate estimates."
       ]
     }
   }
