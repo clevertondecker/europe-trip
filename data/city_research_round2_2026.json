@@ -520,6 +520,36 @@
             "venue_profile": "brasserie",
             "origin": "migrated_record"
           }
+        },
+        {
+          "venue_id": "les_deux_continents",
+          "name": "Les Deux Continents",
+          "price_eur_person": 36.5,
+          "source_url": "https://restaurantlesdeuxcontinents.eatbu.com/?lang=fr",
+          "source_locator": "Nos Menus > Menu-8 image visually checked: €36.50; starter (salade exotique or friture de la mer), main (poisson braisé or ndole), dessert (semifreddo, crème brûlée or fruit salad). https://cdn.website.dish.co/media/c1/65/6486951/Menu-8.jpg",
+          "limitations": "General restaurant menu, not explicit dinner confirmation; beverages not part of listed courses. No menu validity dates published; confirm before visit; third-party delivery menus not used.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "belfort",
+            "address": "Rue de l'As de Trèfle 2, 90000 Belfort, France",
+            "location_locator": "Accès; Infos pratiques",
+            "meal_locator": "Nos Menus > Menu-8 image visually checked: €36.50; starter (salade exotique or friture de la mer), main (poisson braisé or ndole), dessert (semifreddo, crème brûlée or fruit salad).",
+            "dinner_locator": "Official page presents regular Nos Menus and table reservations, separate takeaway option and daily dinner opening in Nos Horaires d'ouverture. No lunch-only or group restriction shown on linked general menu; evening availability inferred.",
+            "location_source_url": "https://restaurantlesdeuxcontinents.eatbu.com/?lang=fr",
+            "meal_source_url": "https://cdn.website.dish.co/media/c1/65/6486951/Menu-8.jpg",
+            "dinner_source_url": "https://restaurantlesdeuxcontinents.eatbu.com/?lang=fr",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -1823,6 +1853,36 @@
             "venue_profile": "unknown",
             "origin": "migrated_record"
           }
+        },
+        {
+          "venue_id": "casino_am_staden",
+          "name": "Casino am Staden",
+          "price_eur_person": 58.5,
+          "source_url": "https://casino-staden.de/speisekarte/",
+          "source_locator": "Current linked Speisekarte PDF page 13 Saarland Signature Menü €58.50, e.g. beef carpaccio, Gefillder, Siesse Geheirade; visually checked; page 7 describes three courses. https://casino-staden.de/wp-content/uploads/2026/12/Casino_Speisekarte_1126_RZ_web-1.pdf",
+          "limitations": "Regular winter 2026/2027 seasonal carte, precise dates unknown. Standard menu, not vegetarian variant or lunch/event offers. Drinks separately priced; holidays and private events excluded.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saarbrucken",
+            "address": "Bismarckstraße 47 · 66121 Saarbrücken",
+            "location_locator": "Kontakt > Anfahrt and footer",
+            "meal_locator": "Current linked Speisekarte PDF page 13 Saarland Signature Menü €58.50, e.g. beef carpaccio, Gefillder, Siesse Geheirade; visually checked; page 7 describes three courses.",
+            "dinner_locator": "Kontakt > Öffnungszeiten: kitchen à la carte incl. weekly menus Wed–Sun 11:30–14:30 and 18:00–21:30, last order 21:00. Regular seasonal carte linked from Speisekarte & Menüs; distinct from lunch and event offers. Signature dinner applicability inferred.",
+            "location_source_url": "https://casino-staden.de/kontakt/",
+            "meal_source_url": "https://casino-staden.de/wp-content/uploads/2026/12/Casino_Speisekarte_1126_RZ_web-1.pdf",
+            "dinner_source_url": "https://casino-staden.de/kontakt/",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -2146,7 +2206,7 @@
     }
   ],
   "dining_research": {
-    "checked_at": "2026-12-02",
+    "checked_at": "2026-12-03",
     "scope": "DATA46D uniform city-specific dining reference; separate from historic complete research packets",
     "method": "Reconsultation 2026-12-02: city-specific EUR three-course meal for two; exact price row and provider metadata captured. Conservative editorial screen: >=20 city-wide contributors, published range, source update within six calendar months, no explicit low-contribution warning, and no unresolved >20% price divergence from initial observation. No statistical inference or independent corroboration. Translated page without warning text stores null (not a verified absence); city contributors are not meal-specific. Secondary aggregates, missing metadata, sparse or divergent references do not close tasks. Legacy complete research packets preserved as pre-DATA46D references, not revalidated in this round. No local menus used as city aggregate.",
     "pending": [
@@ -2214,7 +2274,7 @@
       "scope": "DATA46D only; non-statistical editorial gate"
     },
     "direct_menu_round": {
-      "checked_at": "2026-12-02",
+      "checked_at": "2026-12-03",
       "policy": "Three distinct qualifying official menus. Explicit dinner or corroborated general carte without contradictory service information; inconclusive dinner does not qualify. A structured municipality match, location and meal locator, dinner locator and any known validity window are required. Newly collected records require transcribed address and source_checked origin; migrated records retain prior locators and unknown address as null, without claiming independent source review. General menu is inference, not explicit confirmation. Profiles are descriptive, not a city cost tier; no municipal averages or 2027 quotes. Migration exception frozen to original city, venue, source URL, price and observation date; new source_checked records require separate specific HTTPS URLs for location, menu and dinner service (same URL allowed if it contains all evidence). Coverage distinguishes explicit samples (at least three explicitly served at dinner) from samples relying on general-menu inference. No changes to minimum screening or budget policy.",
       "sample_scope": [
         "angers",
@@ -2255,7 +2315,8 @@
         "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options.",
         "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources.",
         "Review follow-up: original 42 migrated observations frozen by identity; no new record may use migration exception. L’Étage and Iodaline official contact/address sections rechecked and zero-line locators replaced with stable URL and section. Other migrated records not independently recertified. 25 explicit classifications, 14 inferred, 3 inconclusive; 18/34 qualified including 4 legacy, 5 reviewed aggregates, 2 explicit samples and 7 inferred samples; 16 pending.",
-        "2026-12-02 research and follow-up review: Le Vigo Le Mans €26.90 official carte explicitly served lunch/dinner; Maison Chochois Arras €54.80 general restaurant carte, current French PDF linked from restaurant page (p.7 visually verified, p.1 lunch/dinner). No starters after 21:00; whole-table condition, no group minimum for Prestige (separate group offer from eight). Premium profile, not city average. Both source_checked with transcribed address and specific URLs. Les Pins, Mimoza, Le 58 remain inconclusive. Two cities recover minimum coverage, not fully explicit samples. No change to code or aggregate estimates."
+        "2026-12-02 research and follow-up review: Le Vigo Le Mans €26.90 official carte explicitly served lunch/dinner; Maison Chochois Arras €54.80 general restaurant carte, current French PDF linked from restaurant page (p.7 visually verified, p.1 lunch/dinner). No starters after 21:00; whole-table condition, no group minimum for Prestige (separate group offer from eight). Premium profile, not city average. Both source_checked with transcribed address and specific URLs. Les Pins, Mimoza, Le 58 remain inconclusive. Two cities recover minimum coverage, not fully explicit samples. No change to code or aggregate estimates.",
+        "2026-12-03 batch: Les Deux Continents Belfort €36.50 (official linked menu image visually checked) and Casino am Staden Saarbrücken €58.50 (current linked seasonal PDF p.13 visually checked). Both source_checked/general_menu. Belfort three eligible venues; Saarbrücken two. Chez Ernest Christmas menus require ten guests; unrelated Ernest Hemingway menu is a different restaurant. Le petit CINQ pending explicit EUR price and observation validity. No gate change."
       ]
     }
   }
