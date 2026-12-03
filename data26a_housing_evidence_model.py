@@ -254,7 +254,7 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
@@ -277,6 +277,10 @@ def _validate_monthly_offers(payload, cities):
             identity_ok = (url.hostname in ("lecocoon.be", "www.lecocoon.be")
                            and row["base_id"] == "arlon" and ident == "gite-arlon"
                            and url.path.rstrip("/") == "/gite-arlon")
+        elif platform == "jupas":
+            identity_ok = (url.hostname in ("jupas.eu", "www.jupas.eu")
+                           and row["base_id"] == "trier" and ident == "mm-plus-no-1"
+                           and url.path.rstrip("/") == "/monatsmiete")
         elif platform == "immowelt":
             identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                            and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
@@ -300,7 +304,7 @@ def _validate_monthly_offers(payload, cities):
                 or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
         maximum = row["max_stay_months"]
-        if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb"):
+        if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb", "jupas"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
         if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
