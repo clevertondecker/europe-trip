@@ -59,6 +59,8 @@ class LivingCoverageTests(unittest.TestCase):
         self.assertEqual(rows["angers"]["reference"]["review_status"], "divergent")
         self.assertFalse(rows["offenburg"]["usable"])
         self.assertFalse(rows["saint_louis"]["usable"])
+        self.assertFalse(rows["saverne"]["usable"])
+        self.assertIsNone(rows["saverne"]["reference"]["amount_eur_two"])
         self.assertEqual(sum(r["usable"] for r in rows.values()), 18)
         self.assertTrue(rows["besancon"]["usable"])
         self.assertEqual(rows["besancon"]["reference"]["review_status"], "divergent")

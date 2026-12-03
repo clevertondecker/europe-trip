@@ -889,6 +889,21 @@
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
           "verified_2027": false
+        },
+        {
+          "venue_id": "melting_pot",
+          "name": "Melting Pot",
+          "price_eur_person": 39,
+          "source_url": "https://www.melting-pot.be/la-carte/",
+          "source_locator": "Current linked menu lines 6–17, 31–57, 67–81; Rue Lairesse 73, 4020 Liège; dinner Tue–Sat 19:00–22:00.",
+          "limitations": "Three services with choice per course, complimentary amuse-bouche. Current homepage links to /la-carte/; older /lacarte/ page shows €36, superseded by current menu €39. Food only.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
         }
       ]
     },
@@ -1352,6 +1367,48 @@
           "verified_2027": false
         }
       ]
+    },
+    {
+      "base_id": "saverne",
+      "amount_eur_two": null,
+      "source_url": null,
+      "range_eur_two": null,
+      "checked_at": "2026-12-02",
+      "basis": "menu_only",
+      "review_status": "menu_only",
+      "verified_2027": false,
+      "direct_dinner_menus": [
+        {
+          "venue_id": "la_haut",
+          "name": "Là-Haut",
+          "price_eur_person": 34,
+          "source_url": "https://www.restaurant-lahaut.fr/fr/notre-carte",
+          "source_locator": "Menu Alsacien lines 168–174; address and dinner hours 206–211, Château du Haut-Barr, 67700 Saverne.",
+          "limitations": "Regular three-course Alsatian menu, no lunch-only restriction; dinner daily 19–21; castle location outside center but listed within Saverne.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "la_garenne",
+          "name": "La Garenne",
+          "price_eur_person": 52,
+          "source_url": "https://www.lagarenne.fr/fr/carte-restaurant-la-garenne",
+          "source_locator": "Current French menu lines 14–23; opening/address from https://www.lagarenne.fr/ lines 274–295: 88 rue du Haut Barr 67700 Saverne.",
+          "limitations": "Regular three-course general menu, public hotel restaurant; dinner Tue–Sat. Excludes optional supplements and lunch-only offer. Older English summer menu €50; current French menu €52.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     }
   ],
   "dining_research": {
@@ -1374,10 +1431,6 @@
       {
         "base_id": "saint_louis",
         "reason": "Not admitted in initial DATA46D research; no new evidence in this correction. Search returned US city or USD modeled estimates; no comparable local EUR source."
-      },
-      {
-        "base_id": "saverne",
-        "reason": "Not admitted in initial DATA46D research; no new evidence in this correction. Local menus found; no equivalent city aggregate."
       },
       {
         "base_id": "selestat",
@@ -1444,7 +1497,8 @@
         "le_mans",
         "liege",
         "reims",
-        "rennes"
+        "rennes",
+        "saverne"
       ],
       "notes": [
         "Angers: Au P'tit Resto source has 27/28 EUR duplicate prices and tourism hours only lunch; excluded. Chez Pont-Pont formula is weekday lunch only; excluded.",
@@ -1459,7 +1513,8 @@
         "Belfort Taj Mahal food-only €25 confirmed; Rond de Serviette menu inaccessible, Le Lien fixed evening menu 5 courses, L'Expo dinner image without reproduced price, Pot au Feu dinner bundle with wine; excluded. Besançon Annexe €46 regular three-course menu and evening opening confirmed; Les 3 Ponts location/dinner not confirmed. Rennes Baan Meh €34 and 2 rue des Dames €36 explicit evening; Khimaira 5-course excluded. Liège Le Chandelier €45 confirmed, Cantinetta three-service price €39 Thursday only but actual three-course composition not reproduced in text; left out. Arlon, Saarbrücken, Namur and other outstanding cities: no qualifying complete sample in this follow-up.",
         "Follow-up 2026-12-02: Beau Pré €33 evening full formula; municipal address also confirmed by public accessibility directory https://acceslibre.beta.gouv.fr/app/35-rennes/a/restaurant/erp/beau-pre/. Le Mans Mimoza €28.90 general Menu Gourmet, Parvis Saint Hilaire €44 seasonal general menu updated 2026-11-27, Bellifontain €39.50 official linked PDF visually checked, explicit dinner. Excluded Le Globe Rennes lunch-only fixed formula; Au Bistrot Le Mans lacked street address and trustworthy identity; Shahi Qila menu third-party only; L'Insouciant €64 gastronomic option previously excluded; Libertà lunch/group offers; La Table de Luc price not reproduced in text. Belfort L'Expo dinner image-only, Rond de Serviette inaccessible, Pot au Feu old COVID closure text and drinks bundle, Les Quais only two-course fixed formula. Besançon Les 3 Ponts exact city not established; Café Café has à la carte prices but not a fixed formula. Liège Cantinetta €39 Thursday-only three services, actual starter/main/dessert composition not reproduced, remains a lead. Namur Chez Guillaume dinner linked to shows, Les Potes au Feu dinner four-course only. Saarbrücken Schloss Halberg price not reproduced on reopened page. Arras Dragon d'Or €19.80 official regular lunch/dinner, Le 58 €29 suggestion menu requires confirmation of dinner applicability; retain as leads only until menu-only contract can represent a city without aggregate. Other pending cities not fully researched in this round.",
         "Arras: official Dragon d'Or €19.80, Le 58 €29 regular market suggestions, Iodaline €38 official PDF visually checked. No municipal aggregate admitted. Menu-only row has null aggregate amount, source and range. Previously pending Arras moved to independently sourced sample. Le Silex identity not sufficiently verified; not admitted.",
-        "Follow-up 2026-12-02: Besançon Chinatown €30 regular three-course fixed menu, Comptoir JOA €23 fixed daily three-course lunch/dinner cash price; independent restaurant entrance and municipal address verified on official restaurant page. Existing Annexe €46 retained. Besançon qualifies only via sample (€46–92 per couple); divergent municipal aggregate unchanged. Belfort and Liège remain partial: no additional fixed-price three-course dinner independently reproduced in this round."
+        "Follow-up 2026-12-02: Besançon Chinatown €30 regular three-course fixed menu, Comptoir JOA €23 fixed daily three-course lunch/dinner cash price; independent restaurant entrance and municipal address verified on official restaurant page. Existing Annexe €46 retained. Besançon qualifies only via sample (€46–92 per couple); divergent municipal aggregate unchanged. Belfort and Liège remain partial: no additional fixed-price three-course dinner independently reproduced in this round.",
+        "Follow-up 2026-12-02: Liège Melting Pot €39 (current linked menu, older cached €36 excluded). Saverne partial menu-only row: Là-Haut €34 and La Garenne €52 (current French carte, older English €50 excluded). No city aggregate, no task closure. Chez Jean €42 includes crémant granita and additional course; El Ceviche €25 lunch-only, weekend dinner not confirmed on own page; Écluse 34 in Steinbourg; excluded. Liège Enoteca prices image-only, Chez Silvano current 5/8-course only, Cochon Embouteillé outside municipality, Cantinetta composition not reproduced; excluded. Belfort L'instant Gourmand page unreadable. No coverage gain; 3 new menus."
       ]
     }
   }

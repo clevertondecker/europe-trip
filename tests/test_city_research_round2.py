@@ -71,7 +71,7 @@ class Round2Tests(unittest.TestCase):
             self.assertFalse(dining_aggregate_usable(row))
             self.assertTrue(dining_reference_usable(row))
             self.assertEqual(dinner_menu_sample(row)["range_eur_two"], bounds)
-        for base in ("belfort", "liege"):
+        for base in ("belfort", "liege", "saverne"):
             self.assertFalse(dining_reference_usable(references[base]))
             self.assertFalse(dinner_menu_sample(references[base])["minimum_reference"])
         for key, value in (("price_eur_person", True), ("currency", "CHF"),
@@ -87,6 +87,15 @@ class Round2Tests(unittest.TestCase):
         row["direct_dinner_menus"].append(copy.deepcopy(row["direct_dinner_menus"][0]))
         with self.assertRaises(ValueError):
             validate_round2(broken)
+
+    def test_partial_samples_do_not_close_research(self):
+        refs = dining_references(self.data)
+        self.assertEqual(dinner_menu_sample(refs["liege"])["count"], 2)
+        self.assertEqual(dinner_menu_sample(refs["liege"])["range_eur_two"], [78, 90])
+        self.assertEqual(dinner_menu_sample(refs["saverne"])["count"], 2)
+        self.assertEqual(dinner_menu_sample(refs["saverne"])["range_eur_two"], [68, 104])
+        self.assertIsNone(refs["saverne"]["amount_eur_two"])
+        self.assertFalse(dining_reference_usable(refs["saverne"]))
 
     def test_menu_only_reference_never_invents_aggregate(self):
         row = dining_references(self.data)["arras"]

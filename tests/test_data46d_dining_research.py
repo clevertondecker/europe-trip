@@ -25,11 +25,11 @@ class Data46dDiningResearchTest(unittest.TestCase):
         admitted = {r["base_id"] for r in round2["dining_references"] if dining_reference_usable(r)}
         pending = {r["base_id"] for r in round2["dining_research"]["pending"]}
         legacy = {r["id"] for r in round2["cities"]}
-        self.assertEqual(len(observed), 23)
+        self.assertEqual(len(observed), 24)
         self.assertEqual(admitted, {"aachen", "freiburg", "karlsruhe", "lille", "luxembourg_city",
                                     "annecy", "dijon", "reims", "angers", "colmar",
                                     "rennes", "le_mans", "arras", "besancon"})
-        self.assertEqual(len(pending), 7)
+        self.assertEqual(len(pending), 6)
         self.assertEqual(len(legacy), 4)
         self.assertEqual(observed | pending | legacy, set(round2["dining_research"]["scope_ids"]))
         self.assertTrue(observed | pending | legacy <= {c["id"] for c in research["cities"]})
