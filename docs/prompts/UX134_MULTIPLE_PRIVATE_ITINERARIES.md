@@ -1,6 +1,6 @@
 # UX134 — Meus roteiros: roadmap revisado
 
-**Status:** proposta documental, PR #287. Não executar todas as etapas de uma vez. Review de 28/11/2026. Baseline inicial main d236f99; Wengen #286 já integrado. Revalidar main e consumidores antes de cada etapa.
+**Status:** proposta documental, PR #287. Não executar todas as etapas de uma vez. Review de 28/11/2026, complementado em 03/12/2026 após DATA47B (#333) e UX133A (#334). Baseline inicial main d236f99; Wengen #286 já integrado. Revalidar main e consumidores antes de cada etapa.
 
 ## Objetivo e decisões de produto
 
@@ -16,9 +16,9 @@
 
 A. Um JSON com todos os roteiros: rejeitar como padrão por limite atual de 450k, concorrência e raio de falha.
 B. Índice privado + um arquivo por roteiro: alternativa se não houver permissão segura de listagem/metadata; CAS no índice e nos arquivos, exige recuperação de falhas parciais.
-C. **Preferida: um objeto por roteiro, metadados GCS no próprio objeto, sem índice de roteiros.** Listar prefixo por owner com paginação, sem baixar arquivos; nome/arquivado em custom metadata, PATCH condicionado a generation e metageneration. Gravação de conteúdo via upload multipart preserva metadata com CAS apropriado. Verificar permissões storage.objects.list e storage.objects.update além das atuais; não presumir acesso, não ampliar IAM automaticamente. Prefixo é filtro, não uma fronteira IAM. Bucket dedicado privado e autorização owner no servidor continuam obrigatórios. Selecionar B apenas mediante decisão documentada se C for inviável; jamais alternar backend automaticamente em 403/timeout durante uso.
+C. **Preferida: um objeto por roteiro, metadados GCS no próprio objeto, sem índice de roteiros.** Listar prefixo por owner com paginação, sem baixar arquivos; nome/arquivado em custom metadata, PATCH condicionado a generation e metageneration. Gravação de conteúdo via upload multipart preserva metadata com CAS apropriado. Verificar permissões storage.objects.list e storage.objects.update além das atuais; não presumir acesso, não ampliar IAM automaticamente. Prefixo é filtro, não uma fronteira IAM. Bucket dedicado privado e autorização owner no servidor continuam obrigatórios. Selecionar B apenas mediante decisão documentada se C for inviável; jamais alternar backend automaticamente em 403/timeout durante uso. B não oferece CAS atômico entre índice e conteúdo: uma gravação concorrente com arquivamento pode passar. Exigir protocolo que cumpra as garantias ou decisão explícita sobre limites aceitáveis antes do rollout; se não houver solução proporcional e segura, manter a funcionalidade desabilitada. Não construir coordenação distribuída preventivamente.
 
-Wishlist e favoritos terão uma autoridade privada por conta com CAS próprio, independentemente de B/C. Isto não exige um índice de roteiros. Backups legados contêm cópias desses dados: definir migração única e import explícito, sem substituição automática do perfil por troca de roteiro. Nenhuma promessa de atomicidade entre conteúdo do plano e perfil da conta; estado de confirmação independente.
+Wishlist e favoritos terão uma autoridade privada por conta com CAS próprio, independentemente de B/C. Salvar somente preferências da conta (incluindo os botões auxiliares de wishlist/favoritos) não pode confirmar nem gravar alterações do plano ativo. Isto não exige um índice de roteiros. Backups legados contêm cópias desses dados: definir migração única e import explícito, sem substituição automática do perfil por troca de roteiro. Nenhuma promessa de atomicidade entre conteúdo do plano e perfil da conta; estado de confirmação independente.
 
 ## Implantação e limites da confirmação
 
@@ -34,6 +34,8 @@ Procedimento proporcional: confirmar com o proprietário que não existe outra i
 | B | [UX134B — persistência e migração](UX134B_ITINERARY_STORAGE.md) | Backend escolhido, perfil global, migração e testes CAS; flag off |
 | C | [UX134C — sessão e telas](UX134C_ITINERARY_SESSION.md) | Lifecycle pre-widget e isolamento; testes de integração |
 | D | [UX134D — interface e entrega](UX134D_ITINERARY_UI.md) | Meus roteiros, QA e checklist de rollout |
+
+Identidade da conta, ID do roteiro e revisão/fingerprint esperada devem vincular toda operação pendente de recuperação, troca ou escrita; falha de leitura privada não autoriza restaurar/publicar por outro backend. Preservar backups legados com IDs aceitos pelo validador antigo, mas não usar IDs não conformes como chaves GCS; A decide compatibilidade e eventual rebind validado. Catálogo, anúncios mensais, cotações datadas, agregados, evidências ferroviárias e cardápios são fontes públicas compartilhadas somente leitura, não snapshots a duplicar. UX133A deve recalcular a janela de hospedagem e projeções do plano ativo, mantendo interesses globais e denominadores canônicos.
 
 Cada etapa tem PR e aceite próprio; não iniciar a seguinte antes do review da anterior. Não produzir novos módulos órfãos, duplicar writers/modelos ou importar tools/ pelo app. Preservar snapshots históricos. Revisar HEAD atualizado, executar checks aplicáveis de .github/workflows e registrar resultados reais; não alegar QA visual, GCS ou produção sem acesso.
 
