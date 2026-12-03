@@ -112,6 +112,29 @@ class MonthlyHousingTests(unittest.TestCase):
         self.assertEqual(projected["monthly_offers"]["documented"], 1)
         self.assertEqual(projected["quotes"]["documented"], 0)
 
+    def test_belgian_sources_preserve_price_components_and_unknown_area(self):
+        for platform, amount in (("immoweb", 1000), ("le_cocoon", 1100)):
+            row = next(r for r in self.public["monthly_offers"] if r["platform"] == platform)
+            data = {"schema_version": 1, "quotes": [], "monthly_offers": [deepcopy(row)]}
+            validate_housing_observations(data, research=self.research)
+            result = project_housing_evidence(data, research=self.research)
+            group = result["monthly_offers"]["by_base"][row["base_id"]][0]
+            self.assertEqual(group["stats"]["median"], amount)
+            self.assertEqual(result["quotes"]["documented"], 0)
+            invalid = deepcopy(data)
+            invalid["monthly_offers"][0]["listing_id"] = "another-listing"
+            with self.assertRaises(ValueError):
+                validate_housing_observations(invalid, research=self.research)
+            if platform == "immoweb":
+                self.assertEqual(row["rent_monthly"] + row["charges_monthly"], amount)
+            else:
+                self.assertIsNone(row["size_m2"])
+                self.assertIsNone(row["charges_monthly"])
+                invalid = deepcopy(data)
+                invalid["monthly_offers"][0]["base_id"] = "liege"
+                with self.assertRaises(ValueError):
+                    validate_housing_observations(invalid, research=self.research)
+
     def test_stats_keep_utility_scopes_separate(self):
         data = self.fixture()
         row = deepcopy(data["monthly_offers"][0])
