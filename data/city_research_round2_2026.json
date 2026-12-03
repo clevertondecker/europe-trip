@@ -2201,6 +2201,36 @@
             "venue_profile": "unknown",
             "origin": "migrated_record"
           }
+        },
+        {
+          "venue_id": "chez_chrislene_et_joel",
+          "name": "Chez Chrislène et Joël",
+          "price_eur_person": 28,
+          "source_url": "https://chez-chrislene-et-joel-restaurant-haguenau.eatbu.com/?lang=fr",
+          "source_locator": "Nos Menus > Cartes + Boissons, linked PDF https://cdn.website.dish.co/media/02/0d/10141222/Cartes-Boissons.pdf, p.4, NOS MENUS: €28 evening menu; p.1 address.",
+          "limitations": "Regular €28 evening fixed menu, served until 20:00 on open weekdays. Friday evening is corroborated by official hours; do not assume Tuesday/Wednesday service (closed in evening) or group-dependent Monday/Thursday flambée offers. Food-only: salad, poultry or pasta, coffee ice cream dessert; separate drinks excluded. Current linked PDF supersedes older €25 PDF; no publication or validity dates specified.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "haguenau",
+            "address": "1 RUE SAINT GEORGES, 67500 HAGUENAU, France",
+            "location_locator": "Accès / Informations pratiques, address; PDF p.1 corroborates.",
+            "meal_locator": "Cartes + Boissons PDF p.4, €28 menu: mixed vegetable salad or chef suggestion; poultry cutlet or pasta carbonara; café liégeois (ice cream dessert). Visually checked.",
+            "dinner_locator": "Cartes + Boissons PDF p.4 explicitly specifies weekday evening menus until 20:00; official page Nos Horaires d'ouverture confirms Friday 18:30–20:30, no Tuesday/Wednesday evening. Friday regular service only relied upon.",
+            "location_source_url": "https://chez-chrislene-et-joel-restaurant-haguenau.eatbu.com/?lang=fr",
+            "meal_source_url": "https://cdn.website.dish.co/media/02/0d/10141222/Cartes-Boissons.pdf",
+            "dinner_source_url": "https://cdn.website.dish.co/media/02/0d/10141222/Cartes-Boissons.pdf",
+            "dinner_confirmation": "explicit",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     }
@@ -2316,7 +2346,8 @@
         "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources.",
         "Review follow-up: original 42 migrated observations frozen by identity; no new record may use migration exception. L’Étage and Iodaline official contact/address sections rechecked and zero-line locators replaced with stable URL and section. Other migrated records not independently recertified. 25 explicit classifications, 14 inferred, 3 inconclusive; 18/34 qualified including 4 legacy, 5 reviewed aggregates, 2 explicit samples and 7 inferred samples; 16 pending.",
         "2026-12-02 research and follow-up review: Le Vigo Le Mans €26.90 official carte explicitly served lunch/dinner; Maison Chochois Arras €54.80 general restaurant carte, current French PDF linked from restaurant page (p.7 visually verified, p.1 lunch/dinner). No starters after 21:00; whole-table condition, no group minimum for Prestige (separate group offer from eight). Premium profile, not city average. Both source_checked with transcribed address and specific URLs. Les Pins, Mimoza, Le 58 remain inconclusive. Two cities recover minimum coverage, not fully explicit samples. No change to code or aggregate estimates.",
-        "2026-12-03 batch: Les Deux Continents Belfort €36.50 (official linked menu image visually checked) and Casino am Staden Saarbrücken €58.50 (current linked seasonal PDF p.13 visually checked). Both source_checked/general_menu. Belfort three eligible venues; Saarbrücken two. Chez Ernest Christmas menus require ten guests; unrelated Ernest Hemingway menu is a different restaurant. Le petit CINQ pending explicit EUR price and observation validity. No gate change."
+        "2026-12-03 batch: Les Deux Continents Belfort €36.50 (official linked menu image visually checked) and Casino am Staden Saarbrücken €58.50 (current linked seasonal PDF p.13 visually checked). Both source_checked/general_menu. Belfort three eligible venues; Saarbrücken two. Chez Ernest Christmas menus require ten guests; unrelated Ernest Hemingway menu is a different restaurant. Le petit CINQ pending explicit EUR price and observation validity. No gate change.",
+        "2026-12-03: Chez Chrislène et Joël, Haguenau €28, current official Cartes + Boissons PDF p.4 visually checked, regular weekday evening menu until 20:00; Friday evening hours corroborated. Older €25 PDF superseded. Haguenau qualifies via three explicit dinner menus; Les Pins stays inconclusive. Other leads excluded: Lörrach Buchleithers Mättle current PDF €68 three courses ends in cheese, not dessert; Saarbrücken Handelshof current dinner offers four/five courses only, Le petit CINQ next dated menu starts 6 Dec (outside observation window), Il Gabbiano official page no priced menu. Ancienne Douane Haguenau €15 lunch only. Grains de Sel, Repère des Sorcières and Cohsi official pages inaccessible on reopen. No change to gate or municipal averages."
       ]
     }
   }
