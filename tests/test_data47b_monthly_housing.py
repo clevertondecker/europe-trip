@@ -161,6 +161,25 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_immoscout_individual_monthly_reference(self):
+        row = offer()
+        row.update(platform="immoscout24", listing_id="170000001",
+                   source_url="https://www.immobilienscout24.de/expose/170000001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None)
+        record = self.project(row)["records_by_base"]["metz"][0]
+        self.assertEqual(record["evidence_state"], "qualified")
+        self.assertIsNone(record["available_on_dates"])
+        self.assertIsNone(record["mandatory_fees_complete"])
+        for url in ("https://www.immobilienscout24.de/expose/170000002",
+                    "https://www.immobilienscout24.de/Suche/170000001",
+                    "https://example.org/expose/170000001",
+                    "https://www.immobilienscout24.de/expose/170000001?other=1"):
+            broken = deepcopy(row)
+            broken["source_url"] = url
+            with self.assertRaises(ValueError):
+                self.project(broken)
+
     def test_platform_identity_rejects_changed_listing(self):
         # Use real inventory only as schema/identity smoke tests, not fixed price fixtures.
         for row in self.public["monthly_offers"]:
