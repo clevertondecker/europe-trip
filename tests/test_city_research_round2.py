@@ -1,6 +1,6 @@
 import copy
 import unittest
-from city_research_round2 import load_round2, validate_round2, dining_references, dining_reference_usable
+from city_research_round2 import load_round2, validate_round2, dining_references, dining_reference_usable, dining_aggregate_usable, dinner_menu_sample
 
 class Round2Tests(unittest.TestCase):
     @classmethod
@@ -35,7 +35,8 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual(references["dijon"]["amount_eur_two"], 42)
         self.assertNotIn("saint_louis", references)
         self.assertTrue(dining_reference_usable(references["lille"]))
-        self.assertFalse(dining_reference_usable(references["dijon"]))
+        self.assertFalse(dining_aggregate_usable(references["dijon"]))
+        self.assertTrue(dining_reference_usable(references["dijon"]))
         self.assertFalse(dining_reference_usable(references["angers"]))
         self.assertEqual(references["mulhouse"]["amount_eur_two"], 67.5)
         for row in self.data["dining_references"]:
@@ -57,6 +58,30 @@ class Round2Tests(unittest.TestCase):
                     validate_round2(broken)
         broken = copy.deepcopy(self.data)
         broken["dining_references"].append(copy.deepcopy(broken["dining_references"][0]))
+        with self.assertRaises(ValueError):
+            validate_round2(broken)
+
+    def test_direct_menu_sample_distinct_from_aggregate(self):
+        references = dining_references(self.data)
+        for base, bounds in (("annecy", [50,80]), ("dijon", [71.8,98]), ("reims", [72,96])):
+            row = references[base]
+            self.assertFalse(dining_aggregate_usable(row))
+            self.assertTrue(dining_reference_usable(row))
+            self.assertEqual(dinner_menu_sample(row)["range_eur_two"], bounds)
+        for base in ("angers", "colmar"):
+            self.assertFalse(dining_reference_usable(references[base]))
+            self.assertFalse(dinner_menu_sample(references[base])["minimum_reference"])
+        for key, value in (("price_eur_person", True), ("currency", "CHF"),
+                           ("service","lunch_only"), ("price_basis","per_couple"),
+                           ("verified_2027", True), ("source_url","http://example.org")):
+            broken = copy.deepcopy(self.data)
+            row = next(r for r in broken["dining_references"] if r["base_id"] == "annecy")
+            row["direct_dinner_menus"][0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_round2(broken)
+        broken = copy.deepcopy(self.data)
+        row = next(r for r in broken["dining_references"] if r["base_id"] == "annecy")
+        row["direct_dinner_menus"].append(copy.deepcopy(row["direct_dinner_menus"][0]))
         with self.assertRaises(ValueError):
             validate_round2(broken)
 

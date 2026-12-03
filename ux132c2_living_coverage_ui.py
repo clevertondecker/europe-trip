@@ -55,21 +55,29 @@ def _scope_note(view, rows):
 
 
 def _render_dining_coverage(view, *, details=False):
+    from city_research_round2 import dinner_menu_sample, dining_aggregate_usable
     rows = view["dining_coverage"]
     usable = sum(r["usable"] for r in rows)
     legacy = sum(bool(r["reference"]) and "review_status" not in r["reference"] for r in rows)
+    reviewed_aggregates = sum(dining_aggregate_usable(r["reference"]) for r in rows) - legacy
+    menu_only = usable - legacy - reviewed_aggregates
     st.caption(f"Alimentação — catálogo completo: {usable}/{len(rows)} bases com referência mínima "
-               f"({legacy} históricas legadas, {usable-legacy} revisadas). "
-               "Referências limitadas/divergentes permanecem pendentes; não são preços de 2027.")
+               f"({legacy} históricas legadas, {reviewed_aggregates} agregados revisados, {menu_only} por amostra de cardápios). "
+               "Agregados limitados/divergentes não são revalidados por cardápios. Não são preços de 2027.")
     if details:
         with st.expander("Referências de alimentação por cidade · DATA46D"):
             st.dataframe([{"Cidade-base":r["name"],"Refeição para dois (€)":(r["reference"] or {}).get("amount_eur_two"),
                            "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
+                           "Cardápios":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
+                           "Faixa observada (€ casal)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
                            "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
                            "Fonte":(r["reference"] or {}).get("source_url")}
                           for r in rows], hide_index=True, width="stretch",
                          column_config={"Fonte":st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
-            st.caption("Colaboradores do conjunto da cidade, não da refeição. A página histórica D-004 "
+            for r in rows:
+                for m in (r["reference"] or {}).get("direct_dinner_menus", []):
+                    st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois')
+            st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória. A página histórica D-004 "
                        "abaixo conserva seu recorte e não mede esta triagem.")
 
 

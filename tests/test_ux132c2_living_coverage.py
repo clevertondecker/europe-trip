@@ -58,7 +58,9 @@ class LivingCoverageTests(unittest.TestCase):
         self.assertFalse(rows["angers"]["usable"])
         self.assertFalse(rows["offenburg"]["usable"])
         self.assertFalse(rows["saint_louis"]["usable"])
-        self.assertEqual(sum(r["usable"] for r in rows.values()), 9)
+        self.assertEqual(sum(r["usable"] for r in rows.values()), 12)
+        self.assertTrue(rows["dijon"]["usable"])
+        self.assertEqual(rows["dijon"]["reference"]["review_status"], "limited")
         self.assertEqual(scope_counts(self.view)["bases"], 5)
         self.assertEqual(rows["lille"]["reference"]["amount_eur_two"], 70)
 

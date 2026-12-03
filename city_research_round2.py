@@ -4,6 +4,7 @@ import json
 from math import isfinite
 from datetime import date
 from decimal import Decimal
+from urllib.parse import urlsplit
 from evidence_validation import is_https_url, parse_iso_date
 from pathlib import Path
 
@@ -60,6 +61,7 @@ def validate_round2(data: dict) -> None:
                         or len(bounds) != 2 or not all(positive(v) for v in bounds)
                         or not bounds[0] <= amount <= bounds[1]))):
                 raise ValueError("Invalid city dining reference")
+            validate_direct_dinner_menus(row.get("direct_dinner_menus", []), checked)
             seen.add(base)
             if row["review_status"] != review_dining_status(row, checked):
                 raise ValueError("Inconsistent dining review status")
@@ -130,16 +132,67 @@ def review_dining_status(row, checked):
     return "supported"
 
 
-def dining_reference_usable(reference):
-    """Legacy references preserve their original semantics; new leads must pass review."""
+def validate_direct_dinner_menus(menus, checked):
+    """Validate actual restaurant options, not municipal aggregate estimates."""
+    venues, domains = set(), set()
+    if not isinstance(menus, list):
+        raise ValueError("Invalid restaurant menu collection")
+    for menu in menus:
+        price = menu["price_eur_person"]
+        url = menu["source_url"]
+        if (not is_https_url(url) or type(price) not in (int, float)
+                or not isfinite(price) or price <= 0
+                or not all(isinstance(menu[k], str) and menu[k].strip()
+                           for k in ("venue_id", "name", "source_locator", "limitations"))
+                or menu["currency"] != "EUR"
+                or menu["meal"] != "starter_main_dessert"
+                or menu["service"] != "regular_dinner"
+                or menu["price_basis"] != "per_adult_food_only"
+                or menu["source_type"] != "restaurant_official"
+                or menu["verified_2027"] is not False
+                or parse_iso_date(menu["checked_at"]) > checked):
+            raise ValueError("Invalid direct restaurant menu")
+        domain = urlsplit(url).hostname.removeprefix("www.")
+        if menu["venue_id"] in venues or domain in domains:
+            raise ValueError("Duplicate restaurant or provider domain")
+        venues.add(menu["venue_id"])
+        domains.add(domain)
+
+
+def dinner_menu_sample(reference):
+    """Observed interval only: no imputed average, no city-level inference."""
+    menus = (reference or {}).get("direct_dinner_menus", [])
+    if not menus:
+        return None
+    prices = [Decimal(str(x["price_eur_person"])) * 2 for x in menus]
+    return {"count": len(menus), "range_eur_two": [float(min(prices)), float(max(prices))],
+            "minimum_reference": len(menus) >= 3}
+
+
+def dining_aggregate_usable(reference):
+    """Do not promote the aggregate because unrelated individual menus exist."""
     return bool(reference) and reference.get("review_status", "legacy") in ("legacy", "supported")
+
+
+def dining_reference_usable(reference):
+    """A qualified aggregate OR three concrete comparable dinner options.
+    This is minimum planning context, not comparable municipal price or 2027 quote.
+    """
+    sample = dinner_menu_sample(reference)
+    return dining_aggregate_usable(reference) or bool(sample and sample["minimum_reference"])
 
 
 def dining_reference_label(reference):
     if not reference:
         return "Sem referência"
-    return {"legacy": "Histórica legada (não revalidada)",
+    label = {"legacy": "Histórica legada (não revalidada)",
             "supported": "Referência exploratória revisada",
             "limited": "Limitada — pesquisa pendente",
             "divergent": "Divergente — pesquisa pendente"}.get(
                 reference.get("review_status", "legacy"), "Pesquisa pendente")
+    sample = dinner_menu_sample(reference)
+    if sample:
+        suffix = ("triagem mínima por cardápios; agregado não revalidado"
+                  if sample["minimum_reference"] else "amostra parcial; não encerra pendência")
+        return f"{label} · {sample['count']} cardápios ({suffix})"
+    return label

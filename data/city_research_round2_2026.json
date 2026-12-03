@@ -191,7 +191,39 @@
         "cache_age": "last month",
         "source_locator": "City restaurant table, meal for two, three courses, line 49",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "milord",
+          "name": "Brasserie Milord",
+          "price_eur_person": 25,
+          "source_url": "https://www.brasserie-milord.fr/menu-du-marche-angers/",
+          "source_locator": "Full market menu lines 121–141; address 164",
+          "limitations": "Dinner price; lunch discount excluded; original bouillon URL redirects to this page.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "triporteur",
+          "name": "Le Triporteur",
+          "price_eur_person": 33,
+          "source_url": "https://www.letriporteurangers.fr/",
+          "source_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86",
+          "limitations": "Explicit three-course evening menu, choice of dessert.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "annecy",
@@ -227,7 +259,54 @@
         "cache_age": "last week",
         "source_locator": "City restaurant table, meal for two, three courses, line 49",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "le_ramoneur",
+          "name": "Le Ramoneur Savoyard",
+          "price_eur_person": 25,
+          "source_url": "https://ramoneur-savoyard-annecy.fr/menus",
+          "source_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
+          "limitations": "Not Saturday evening, Sunday or public holidays; ordinary weekday dinner.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "letage",
+          "name": "L’Étage",
+          "price_eur_person": 38,
+          "source_url": "https://letageannecy.com/menus/",
+          "source_locator": "Seasonal menu lines 297–318",
+          "limitations": "General three-course seasonal menu; restaurant serves lunch and dinner; adjusted portions.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "alegria",
+          "name": "Alegria",
+          "price_eur_person": 40,
+          "source_url": "https://alegria-annecy.fr/",
+          "source_locator": "Dinner formula lines 44–48; city title and menu section",
+          "limitations": "Explicit dinner three-course discovery menu; no beverage listed.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "arlon",
@@ -372,7 +451,39 @@
         "cache_age": "3 weeks ago",
         "source_locator": "City restaurant table, meal for two, three courses, line 73",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "aux_armes",
+          "name": "Aux Armes de Colmar",
+          "price_eur_person": 39.9,
+          "source_url": "https://www.restaurant-auxarmesdecolmar.fr/menus-du-terroir/",
+          "source_locator": "Menu du Terroir lines 12–35; address 39–42",
+          "limitations": "Standard menu without published lunch restriction; service included.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "wistub_brenner",
+          "name": "Wistub Brenner",
+          "price_eur_person": 49.9,
+          "source_url": "https://wistub-brenner.fr/carte-menus/",
+          "source_locator": "Address lines 16–19, three-course formula 23–34",
+          "limitations": "General menu; optional supplements excluded.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "dijon",
@@ -408,7 +519,54 @@
         "cache_age": "last month",
         "source_locator": "City restaurant table, meal for two, three courses, line 40",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "edito",
+          "name": "L’Édito",
+          "price_eur_person": 35.9,
+          "source_url": "https://www.restaurant-ledito-dijon.fr/la-carte/",
+          "source_locator": "Regular menu Editorial lines 21–42; Dijon place Darcy line 17",
+          "limitations": "Standard full menu, not weekday-only bouillon or special event.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "spica",
+          "name": "Spica",
+          "price_eur_person": 46,
+          "source_url": "https://www.restaurantspica.com/menu",
+          "source_locator": "Dinner menu lines 57–66; address and hours 99–115",
+          "limitations": "Explicit dinner; vegetarian alternative costs extra.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "pourquoi_pas",
+          "name": "Pourquoi Pas ?",
+          "price_eur_person": 49,
+          "source_url": "https://www.pourquoipas-dijon.com/menu/",
+          "source_locator": "Dated menu 20 Oct–19 Dec 2026, lines 20–45",
+          "limitations": "Three-course full menu, dessert may be chosen instead of cheese; regular dated seasonal menu.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "esch",
@@ -779,7 +937,54 @@
         "cache_age": "2 months ago",
         "source_locator": "City restaurant table, meal for two, three courses, line 40",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "excelsior",
+          "name": "Brasserie Excelsior",
+          "price_eur_person": 36,
+          "source_url": "https://www.excelsior-reims.fr/menu-brasserie",
+          "source_locator": "Menu Brasserie lines 30–40, exceptions 97–100",
+          "limitations": "Every day except special/holiday dates; drinks excluded; avoid surcharged choices.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "rejane_norbert",
+          "name": "Réjane & Norbert",
+          "price_eur_person": 36,
+          "source_url": "https://rejaneetnorbert.fr/carte-formules/",
+          "source_locator": "Menu Norbert lines 31–34; address/open lunch and dinner 251–257",
+          "limitations": "Regular full menu distinct from lunch-only Rejane; some choices have supplements.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "version_originale",
+          "name": "Version Originale",
+          "price_eur_person": 48,
+          "source_url": "https://www.vo-reims.fr/lesmenus.php",
+          "source_locator": "Dinner formula lines 26–35",
+          "limitations": "Explicit evening starter, main, dessert.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "rennes",
@@ -966,6 +1171,27 @@
       "maximum_update_age_months": 6,
       "material_price_change_fraction": 0.2,
       "scope": "DATA46D only; non-statistical editorial gate"
+    },
+    "direct_menu_round": {
+      "checked_at": "2026-12-02",
+      "policy": "Separate practical dinner reference from city-wide estimate. Three distinct official restaurant sources with a regular three-course evening menu, EUR per adult (food only, no optional supplements), qualify a minimum local price sample; do not infer municipal mean or reclassify the aggregate. Two or fewer remain context. All prices require rechecking for 2027. Nonrandom sample; ranges describe only documented options. Explicit fixed-price menus, no lunch-only, takeout, group, lodging-only or holiday special. Where the regular menu is not expressly labelled dinner, it must be part of the general menu without lunch restriction and the restaurant must serve dinner. No price per person/couple confusion.",
+      "sample_scope": [
+        "angers",
+        "annecy",
+        "colmar",
+        "dijon",
+        "reims"
+      ],
+      "notes": [
+        "Angers: Au P'tit Resto source has 27/28 EUR duplicate prices and tourism hours only lunch; excluded. Chez Pont-Pont formula is weekday lunch only; excluded.",
+        "Colmar: Winstub Le Cygne quoted menus are groups only; L'Epicurien and Quai21 formula is lunch; excluded.",
+        "Besançon: Annexe 26 EUR is lunch only; 46 EUR gourmet menu lacks explicit evening applicability; Les 3 Ponts needs exact location and dinner conditions.",
+        "Belfort: Le Lien 27 EUR lunch only; Expo lunch-only menu; dinner not reproduced as text.",
+        "Arlon: Peiffeschof hotel-guests-only and Grappe d'Or 3 courses lunch-only; excluded.",
+        "Saarbrücken: Le Schloss Halberg menu price not reproduced in reopened page text; no eligible sample.",
+        "Le Mans: Mimoza evening menu applicability unresolved, L'insouciant gourmet menu not comparable to midrange, Le Manceau lunch only.",
+        "Other limited rows have not been completed in this round."
+      ]
     }
   }
 }
