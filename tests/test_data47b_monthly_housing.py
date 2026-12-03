@@ -161,6 +161,37 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_rented_hc24_history_is_not_a_qualified_offer(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="hc24", listing_id="we991001",
+                   source_url="https://www.hc24.de/de/expose/we991001/",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None, min_stay_months=None,
+                   min_stay_days=30, max_stay_months=None,
+                   evidence_issues=["already_rented"], historical_rented_since="2026-11-01")
+        result = self.project(row)
+        self.assertEqual(result["historical_rented"], 1)
+        self.assertEqual(result["historical_rented_covered"], 1)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertTrue(terms["minimum_met"])
+        self.assertFalse(terms["applicable"])
+        self.assertIsNone(terms["maximum_met"])
+        self.assertEqual(terms["basis"], "historical_rented_reference")
+        for changes in ({"historical_rented_since": None},
+                        {"historical_rented_since": "2027-01-01"},
+                        {"min_stay_days": True}, {"min_stay_months": 1},
+                        {"evidence_issues": []},
+                        {"source_url": "https://www.hc24.de/de/expose/we991002/"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+        self.assertEqual(self.project(offer(), row)["qualified"], 1)
+
     def test_immoscout_individual_monthly_reference(self):
         row = offer()
         row.update(platform="immoscout24", listing_id="170000001",
