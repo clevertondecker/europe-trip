@@ -41,6 +41,35 @@ class HousingMarketIndicatorTests(unittest.TestCase):
         legacy = project_housing_evidence({"schema_version": 1, "quotes": []}, research=self.research)
         self.assertEqual(legacy["market_indicators"]["covered"], 0)
 
+    def test_public_inventory_projects_historical_scope_without_losing_validation(self):
+        historical = load_research()
+        ids = {row["id"] for row in historical["cities"]}
+        full = project_housing_evidence(research=self.research)
+        scoped = project_housing_evidence(research=historical)
+        expected = {key: value for key, value in full["market_indicators"]["by_base"].items()
+                    if key in ids}
+        self.assertLess(len(expected), full["market_indicators"]["covered"])
+        self.assertEqual(scoped["market_indicators"]["by_base"], expected)
+        self.assertEqual(scoped["market_indicators"]["total"], len(ids))
+        self.assertEqual(scoped["market_indicators"]["covered"], len(expected))
+        self.assertEqual(scoped["market_indicators"]["missing_base_ids"], sorted(ids - set(expected)))
+        self.assertEqual(scoped["quotes"]["by_base"],
+                         {k: v for k, v in full["quotes"]["by_base"].items() if k in ids})
+        self.assertEqual(scoped["candidates"]["by_base"],
+                         {k: v for k, v in full["candidates"]["by_base"].items() if k in ids})
+        view = build_living_view(research=historical)
+        self.assertEqual(view["housing_market_indicators"], scoped["market_indicators"])
+        self.assertEqual(set(view["base_names"]), ids)
+
+    def test_explicit_payload_still_requires_supplied_scope(self):
+        historical = load_research()
+        ids = {row["id"] for row in historical["cities"]}
+        data = load_housing_observations(research=self.research)
+        extra = next(row for row in data["market_indicators"] if row["base_id"] not in ids)
+        fixture = {"schema_version": 1, "quotes": [], "market_indicators": [deepcopy(extra)]}
+        with self.assertRaises(ValueError):
+            project_housing_evidence(fixture, research=historical)
+
     def test_invalid_indicators(self):
         for field, value in (
             ("base_id", "unknown"), ("adr", 0), ("adr", True), ("adr", float("nan")),
