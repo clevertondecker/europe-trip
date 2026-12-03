@@ -54,6 +54,35 @@ def _scope_note(view, rows):
                    ". Não entram nos denominadores; não representam cobertura zero.")
 
 
+def _render_housing_market_indicators(view):
+    market = view.get("housing_market_indicators")
+    if not market:
+        return
+    st.markdown("**Mercado de temporada — AirDNA (DATA47A)**")
+    st.caption(f'{market["covered"]}/{market["total"]} bases com indicador agregado público. '
+               "ADR em USD: receita por noite reservada; não é preço final para dois adultos nem aluguel mensal. "
+               "Airbnb, Vrbo e Booking.com, tipologias variadas; limites geográficos definidos pelo provedor. "
+               "Meses de referência distintos não constituem amostra simultânea. "
+               "Não entra nas cotações nem no orçamento.")
+    with st.expander("Indicadores históricos por cidade"):
+        rows = []
+        for base, name in sorted(view["base_names"].items(), key=lambda x: x[1]):
+            ref = market["by_base"].get(base)
+            rows.append({"Cidade-base": name,
+                         "Estado": "Contexto histórico" if ref else "Pesquisa pendente",
+                         "Mercado da fonte": ref["market_name"] if ref else None,
+                         "ADR (USD/noite reservada)": ref["adr"] if ref else None,
+                         "Anúncios ativos": ref["active_listings"] if ref else None,
+                         "Ocupação (%)": ref["occupancy_pct"] if ref else None,
+                         "12 meses até": ref["period_end_month"] if ref else None,
+                         "Consulta": ref["checked_at"] if ref else None,
+                         "Fonte": ref["source_url"] if ref else None})
+        st.dataframe(rows, hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
+        st.caption("Os anúncios ativos incluem diferentes tipos de imóvel; não representam disponibilidade de 59 noites.")
+        st.markdown("[Definição de ADR (AirDNA)](https://help.airdna.co/en/articles/8062173-how-does-airdna-calculate-average-daily-rate-adr)")
+
+
 def _render_dining_coverage(view, *, details=False):
     from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
     rows = view["dining_coverage"]
@@ -344,6 +373,7 @@ def render_living_coverage(*, research=None):
     if not rows:
         st.info("Nenhuma base auditada neste recorte.")
         return
+    _render_housing_market_indicators(view)
     _render_dining_coverage(view, details=True)
     _render_indicators(scope_counts(view, scope))
     # Private market research is contextual and never changes public denominators.
