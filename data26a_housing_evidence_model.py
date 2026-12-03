@@ -8,6 +8,8 @@ from __future__ import annotations
 from evidence_validation import is_https_url, parse_iso_date
 
 import json
+import re
+import unicodedata
 from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
@@ -233,6 +235,114 @@ def _project_market_indicators(payload, cities):
             "complete_quotes_from_indicators": 0, "official_plan_modified": False}
 
 
+_MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
+_MONTHLY_ISSUES = frozenset({
+    "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
+    "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain",
+})
+
+
+def _location_key(value):
+    if not _text(value):
+        raise ValueError("Localidade documental ausente")
+    text = unicodedata.normalize("NFKD", value.casefold())
+    return "".join(c for c in text if c.isalnum() and not unicodedata.combining(c))
+
+
+def _validate_monthly_evidence(row, city):
+    location = row["location"]
+    if not isinstance(location, dict) or set(location) != {"municipality", "country", "basis"}:
+        raise ValueError("Localização documental inválida")
+    if (not _text(location["basis"])
+            or _location_key(location["municipality"]) != _location_key(city["name"])
+            or _location_key(location["country"]) != _location_key(city["country"])):
+        raise ValueError("Localização documentada não corresponde à cidade-base")
+    utilities = row["utilities"]
+    if (not isinstance(utilities, dict) or set(utilities) != set(_MONTHLY_UTILITIES)
+            or any(v is not None and type(v) is not bool for v in utilities.values())):
+        raise ValueError("Utilidades devem ser incluídas, excluídas ou desconhecidas")
+    scope = ("all" if all(v is True for v in utilities.values()) else
+             "partial" if any(v is not None for v in utilities.values()) else "unknown")
+    if row["utility_scope"] != scope:
+        raise ValueError("Escopo de utilidades não corresponde aos componentes")
+    status = row["source_status"]
+    checked = parse_iso_date(row["checked_at"])
+    rechecked = row["source_rechecked_at"]
+    if status not in ("indexed_snapshot", "individual_rechecked", "redirected"):
+        raise ValueError("Estado da fonte mensal inválido")
+    if status == "indexed_snapshot":
+        if rechecked is not None:
+            raise ValueError("Snapshot não pode alegar reconferência individual")
+    elif rechecked is None or parse_iso_date(rechecked) < checked:
+        raise ValueError("Reconferência deve ser datada e não anterior à coleta")
+    issues = row["evidence_issues"]
+    if (not isinstance(issues, list) or any(not isinstance(v, str) or v not in _MONTHLY_ISSUES for v in issues)
+            or len(set(issues)) != len(issues)):
+        raise ValueError("Ressalvas documentais inválidas")
+    if (row["max_stay_months"] == "extension_by_arrangement") != ("duration_by_arrangement" in issues):
+        raise ValueError("Prorrogação negociável exige ressalva")
+    if (status == "redirected") != ("source_redirected" in issues):
+        raise ValueError("Fonte redirecionada exige ressalva")
+    surcharges = row["seasonal_surcharges"]
+    if not isinstance(surcharges, list):
+        raise ValueError("Adicionais sazonais devem ser uma lista")
+    for item in surcharges:
+        if not isinstance(item, dict) or set(item) != {"amount", "months", "basis", "description"}:
+            raise ValueError("Adicional sazonal inválido")
+        months = item["months"]
+        if (type(item["amount"]) not in (int, float) or not isfinite(item["amount"])
+                or item["amount"] <= 0 or item["basis"] != "mandatory_per_calendar_month"
+                or not _text(item["description"]) or not isinstance(months, list) or not months
+                or any(type(m) is not int or not 1 <= m <= 12 for m in months)
+                or sorted(set(months)) != months):
+            raise ValueError("Adicional sazonal incoerente")
+
+
+def _qualified_monthly_offer(row):
+    # Editorial checks describe documentary confidence, never bookability.
+    return not row["evidence_issues"] and row["source_status"] != "redirected"
+
+
+def _validate_monthly_source_identity(row):
+    platform = row['platform']
+    if not is_https_url(row["source_url"]):
+        raise ValueError("Fonte de anúncio inválida")
+    url = urlsplit(row["source_url"])
+    ident = row["listing_id"]
+    if platform == "morningcroissant":
+        identity_ok = (url.hostname in ("morningcroissant.fr", "www.morningcroissant.fr")
+                       and url.path.startswith("/appartement/")
+                       and ident.isascii() and ident.isdigit()
+                       and url.path.rstrip("/").endswith("-" + ident))
+    elif platform == "immoweb":
+        identity_ok = (url.hostname in ("immoweb.be", "www.immoweb.be")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/fr/annonce/appartement/a-louer/[^/]+/[0-9]{4}/" + ident + r"/?", url.path))
+    elif platform == "le_cocoon":
+        identity_ok = (url.hostname in ("lecocoon.be", "www.lecocoon.be")
+                       and row["base_id"] == "arlon" and ident == "gite-arlon"
+                       and url.path.rstrip("/") == "/gite-arlon")
+    elif platform == "jupas":
+        identity_ok = (url.hostname in ("jupas.eu", "www.jupas.eu")
+                       and row["base_id"] == "trier" and ident == "mm-plus-no-1"
+                       and url.path.rstrip("/") == "/monatsmiete")
+    elif platform == "immowelt":
+        identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
+                       and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
+                       and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "rentmovo":
+        identity_ok = (url.hostname in ("rentmovo.com", "www.rentmovo.com")
+                       and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", ident)
+                       and url.path.rstrip("/") == "/apartments/" + ident)
+    else:
+        identity_ok = (url.hostname in ("kleinanzeigen.de", "www.kleinanzeigen.de")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/s-anzeige/[^/]+/" + ident + r"-199-[0-9]+/?", url.path))
+    if not identity_ok or url.query or url.fragment:
+        raise ValueError("URL individual incompatível com o identificador")
+
+
 def _validate_monthly_offers(payload, cities):
     """Undated monthly asking prices, never availability or a complete quote."""
     rows = payload.get("monthly_offers", [])
@@ -244,7 +354,9 @@ def _validate_monthly_offers(payload, cities):
               "capacity", "size_m2", "bedrooms", "min_stay_months", "max_stay_months",
               "rent_monthly", "charges_monthly", "advertised_monthly", "refundable_deposit",
               "cleaning_fee", "other_fee", "utility_scope", "available_on_dates",
-              "mandatory_fees_complete", "internet_verified", "workspace_verified", "notes"}
+              "mandatory_fees_complete", "internet_verified", "workspace_verified", "notes",
+              "location", "utilities", "source_status", "source_rechecked_at",
+              "evidence_issues", "seasonal_surcharges"}
     seen = set()
     for row in rows:
         if not isinstance(row, dict) or set(row) != fields:
@@ -259,42 +371,8 @@ def _validate_monthly_offers(payload, cities):
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
             raise ValueError("Anúncio fora do recorte documental")
-        if not is_https_url(row["source_url"]):
-            raise ValueError("Fonte de anúncio inválida")
-        url = urlsplit(row["source_url"])
-        import re
-        ident = row["listing_id"]
-        if platform == "morningcroissant":
-            identity_ok = (url.hostname in ("morningcroissant.fr", "www.morningcroissant.fr")
-                           and url.path.startswith("/appartement/")
-                           and ident.isascii() and ident.isdigit()
-                           and url.path.rstrip("/").endswith("-" + ident))
-        elif platform == "immoweb":
-            identity_ok = (url.hostname in ("immoweb.be", "www.immoweb.be")
-                           and ident.isascii() and ident.isdigit()
-                           and re.fullmatch(r"/fr/annonce/appartement/a-louer/[^/]+/[0-9]{4}/" + ident + r"/?", url.path))
-        elif platform == "le_cocoon":
-            identity_ok = (url.hostname in ("lecocoon.be", "www.lecocoon.be")
-                           and row["base_id"] == "arlon" and ident == "gite-arlon"
-                           and url.path.rstrip("/") == "/gite-arlon")
-        elif platform == "jupas":
-            identity_ok = (url.hostname in ("jupas.eu", "www.jupas.eu")
-                           and row["base_id"] == "trier" and ident == "mm-plus-no-1"
-                           and url.path.rstrip("/") == "/monatsmiete")
-        elif platform == "immowelt":
-            identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
-                           and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
-                           and url.path.rstrip("/") == "/expose/" + ident)
-        elif platform == "rentmovo":
-            identity_ok = (url.hostname in ("rentmovo.com", "www.rentmovo.com")
-                           and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", ident)
-                           and url.path.rstrip("/") == "/apartments/" + ident)
-        else:
-            identity_ok = (url.hostname in ("kleinanzeigen.de", "www.kleinanzeigen.de")
-                           and ident.isascii() and ident.isdigit()
-                           and re.fullmatch(r"/s-anzeige/[^/]+/" + ident + r"-199-[0-9]+/?", url.path))
-        if not identity_ok or url.query or url.fragment:
-            raise ValueError("URL individual incompatível com o identificador")
+        _validate_monthly_source_identity(row)
+        _validate_monthly_evidence(row, cities[row["base_id"]])
         parse_iso_date(row["checked_at"])
         for key in ("private_entire_unit", "furnished", "private_bathroom", "kitchen"):
             if row[key] is not True:
@@ -339,19 +417,41 @@ def _validate_monthly_offers(payload, cities):
 def _project_monthly_offers(payload, cities):
     rows = payload.get("monthly_offers", [])
     grouped = defaultdict(list)
+    records_by_base = defaultdict(list)
+    qualified_bases = set()
     for row in rows:
-        grouped[(row["base_id"], row["platform"], row["currency"], row["utility_scope"])].append(row)
+        qualified = _qualified_monthly_offer(row)
+        record = {**deepcopy(row), "evidence_state": "qualified" if qualified else "preliminary"}
+        records_by_base[row["base_id"]].append(record)
+        if not qualified:
+            continue
+        qualified_bases.add(row["base_id"])
+        # Unknown inclusions do not establish equivalence between properties.
+        signature = tuple("included" if row["utilities"][key] is True else
+                          "excluded" if row["utilities"][key] is False else "unknown"
+                          for key in _MONTHLY_UTILITIES)
+        seasonal = tuple(sorted((tuple(i["months"]), i["amount"]) for i in row["seasonal_surcharges"]))
+        unique_if_unknown = row["listing_id"] if "unknown" in signature else ""
+        grouped[(row["base_id"], row["platform"], row["currency"], row["price_basis"],
+                 signature, seasonal, unique_if_unknown)].append(record)
     by_base = defaultdict(list)
-    for (base, platform, currency, utilities), records in sorted(grouped.items()):
+    for (base, platform, currency, basis, signature, seasonal, _), records in sorted(grouped.items()):
         values = [r["advertised_monthly"] for r in records]
         by_base[base].append({"platform": platform, "currency": currency,
-                              "utility_scope": utilities, "count": len(values),
+                              "price_basis": basis, "utility_scope": records[0]["utility_scope"],
+                              "utilities": deepcopy(records[0]["utilities"]),
+                              "seasonal_surcharges": deepcopy(records[0]["seasonal_surcharges"]),
+                              "count": len(values),
                               "stats": {"min": min(values), "mean": round(mean(values), 2),
                                         "median": round(median(values), 2), "max": max(values)},
-                              "records": deepcopy(records)})
+                              "records": records})
     comparable = sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values())
-    return {"by_base": dict(by_base), "covered": len(by_base), "total": len(cities),
-            "documented": len(rows), "with_three_same_scope": comparable,
+    qualified_count = sum(_qualified_monthly_offer(row) for row in rows)
+    return {"by_base": dict(by_base), "records_by_base": dict(records_by_base),
+            "covered": len(records_by_base), "qualified_covered": len(qualified_bases),
+            "total": len(cities), "documented": len(rows), "qualified": qualified_count,
+            "preliminary": len(rows) - qualified_count, "with_three_same_scope": comparable,
+            "missing_qualified_base_ids": sorted(set(cities) - qualified_bases),
             "complete_quotes_from_monthly_offers": 0, "official_plan_modified": False}
 
 
