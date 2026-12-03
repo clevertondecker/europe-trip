@@ -35,6 +35,7 @@ def build_living_view(*, research=None, five=None, housing_observations=None, ma
         for ident, name in sorted(view["base_names"].items())
     ]
     housing = project_housing_evidence(housing_observations, research=research)
+    view["housing_market_indicators"] = housing["market_indicators"]
     current = housing["quotes"]["by_base"]
     candidates = housing["candidates"]
     urban = market_evidence["urban_references"]
