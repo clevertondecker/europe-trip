@@ -198,9 +198,9 @@
           "name": "Brasserie Milord",
           "price_eur_person": 25,
           "source_url": "https://www.brasserie-milord.fr/menu-du-marche-angers/",
-          "source_locator": "Full market menu lines 121–141; address 164",
-          "limitations": "Dinner price; lunch discount excluded; original bouillon URL redirects to this page.",
-          "checked_at": "2026-12-02",
+          "source_locator": "Menu du Marché, lines 124–145: €25 starter/main/dessert (select dessert instead of cheese).",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Choose dessert rather than cheese; food only, €3 weekday lunch discount excluded. Seasonal choices; no explicit validity dates.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -209,15 +209,18 @@
           "verified_2027": false,
           "evidence": {
             "municipality_id": "angers",
-            "address": null,
-            "location_locator": "Full market menu lines 121–141; address 164",
-            "meal_locator": "Full market menu lines 121–141; address 164",
+            "address": "18 place Louis Imbach, Angers",
+            "location_locator": "Informations pratiques, line 167",
+            "meal_locator": "Menu du Marché, lines 124–145: €25 starter/main/dessert (select dessert instead of cheese).",
             "dinner_confirmation": "explicit",
-            "dinner_locator": "Full market menu lines 121–141; address 164; Dinner price; lunch discount excluded; original bouillon URL redirects to this page.",
+            "dinner_locator": "Line 125 explicitly states lunch and dinner every day; weekday lunch discount €3 excluded.",
             "valid_from": null,
             "valid_to": null,
             "venue_profile": "brasserie",
-            "origin": "migrated_record"
+            "origin": "source_checked",
+            "location_source_url": "https://www.brasserie-milord.fr/menu-du-marche-angers/",
+            "meal_source_url": "https://www.brasserie-milord.fr/menu-du-marche-angers/",
+            "dinner_source_url": "https://www.brasserie-milord.fr/menu-du-marche-angers/"
           }
         },
         {
@@ -225,9 +228,9 @@
           "name": "Le Triporteur",
           "price_eur_person": 33,
           "source_url": "https://www.letriporteurangers.fr/",
-          "source_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86",
-          "limitations": "Explicit three-course evening menu, choice of dessert.",
-          "checked_at": "2026-12-02",
+          "source_locator": "Formula lines 32–42: choice of starter, main and dessert/cheese; €33 for three courses in the evening.",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Select dessert rather than cheese. Seasonal slate; drinks separate from formula; validity dates unknown.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -237,14 +240,17 @@
           "evidence": {
             "municipality_id": "angers",
             "address": "40 rue David d’Angers, 49100 Angers",
-            "location_locator": "Official page line 121",
-            "meal_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86",
+            "location_locator": "Contact, line 121",
+            "meal_locator": "Formula lines 32–42: choice of starter, main and dessert/cheese; €33 for three courses in the evening.",
             "dinner_confirmation": "explicit",
-            "dinner_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86; Explicit three-course evening menu, choice of dessert.",
+            "dinner_locator": "LE SOIR line 42 explicitly lists €33 for three courses, separate from lunch.",
             "valid_from": null,
             "valid_to": null,
             "venue_profile": "bistro",
-            "origin": "migrated_record"
+            "origin": "source_checked",
+            "location_source_url": "https://www.letriporteurangers.fr/",
+            "meal_source_url": "https://www.letriporteurangers.fr/",
+            "dinner_source_url": "https://www.letriporteurangers.fr/"
           }
         },
         {
@@ -252,9 +258,9 @@
           "name": "L’Astuce",
           "price_eur_person": 32,
           "source_url": "https://restaurant-lastuce-angers.fr/",
-          "source_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214",
-          "limitations": "Friday and Saturday dinner only, regular three-course menu; seasonal dishes.",
-          "checked_at": "2026-12-02",
+          "source_locator": "Menu L’Astuce, lines 97–103: €32 starter/main/dessert.",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Friday and Saturday evening only; weekly seasonal menu; no validity dates published.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -263,15 +269,18 @@
           "verified_2027": false,
           "evidence": {
             "municipality_id": "angers",
-            "address": null,
-            "location_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214",
-            "meal_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214",
+            "address": "57 avenue Victor Chatenay, 49100 Angers",
+            "location_locator": "Votre restaurant L’Astuce à Angers, lines 206–214",
+            "meal_locator": "Menu L’Astuce, lines 97–103: €32 starter/main/dessert.",
             "dinner_confirmation": "explicit",
-            "dinner_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214; Friday and Saturday dinner only, regular three-course menu; seasonal dishes.",
+            "dinner_locator": "Lines 99–103 explicitly Friday and Saturday evening; opening hours lines 212–214 corroborate.",
             "valid_from": null,
             "valid_to": null,
-            "venue_profile": "unknown",
-            "origin": "migrated_record"
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://restaurant-lastuce-angers.fr/",
+            "meal_source_url": "https://restaurant-lastuce-angers.fr/",
+            "dinner_source_url": "https://restaurant-lastuce-angers.fr/"
           }
         }
       ]
@@ -317,9 +326,9 @@
           "name": "Le Ramoneur Savoyard",
           "price_eur_person": 25,
           "source_url": "https://ramoneur-savoyard-annecy.fr/menus",
-          "source_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
-          "limitations": "Not Saturday evening, Sunday or public holidays; ordinary weekday dinner.",
-          "checked_at": "2026-12-02",
+          "source_locator": "Menu du jour, lines 83–100: €25 starter, daily main and daily dessert.",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Menu page states updated 23 September 2026; not an explicit validity start. Excludes Saturday evening, Sunday and public holidays. No drinks included in listed formula.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -328,15 +337,18 @@
           "verified_2027": false,
           "evidence": {
             "municipality_id": "annecy",
-            "address": null,
-            "location_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
-            "meal_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
+            "address": "7 rue Grenette, 74000 Annecy",
+            "location_locator": "Nous trouver, lines 169–171",
+            "meal_locator": "Menu du jour, lines 83–100: €25 starter, daily main and daily dessert.",
             "dinner_confirmation": "explicit",
-            "dinner_locator": "Menu du jour, lines 83–100; address and dinner 157–171; Not Saturday evening, Sunday or public holidays; ordinary weekday dinner.",
+            "dinner_locator": "Line 100 excludes Saturday evening, Sunday and public holidays, indicating regular remaining evening applicability; dinner hours lines 167–168.",
             "valid_from": null,
             "valid_to": null,
-            "venue_profile": "unknown",
-            "origin": "migrated_record"
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://ramoneur-savoyard-annecy.fr/menus",
+            "meal_source_url": "https://ramoneur-savoyard-annecy.fr/menus",
+            "dinner_source_url": "https://ramoneur-savoyard-annecy.fr/menus"
           }
         },
         {
@@ -344,9 +356,9 @@
           "name": "L’Étage",
           "price_eur_person": 38,
           "source_url": "https://letageannecy.com/menus/",
-          "source_locator": "Seasonal menu lines 297–318",
-          "limitations": "General three-course seasonal menu; restaurant serves lunch and dinner; adjusted portions.",
-          "checked_at": "2026-12-02",
+          "source_locator": "Le menu de saison, lines 297–303: €38 starter/main/dessert from seasonal carte, adjusted portions.",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Choose items without surcharges, portions adjusted; general menu, dinner inferred; no validity dates.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -355,16 +367,18 @@
           "verified_2027": false,
           "evidence": {
             "municipality_id": "annecy",
-            "address": "13 rue du Pâquier, 74000 Annecy",
-            "location_locator": "Section « Venir à l’Étage »: 13 rue du Pâquier, 74000 Annecy, France; « Horaires d’ouverture » documents evening service.",
-            "meal_locator": "Seasonal menu lines 297–318",
+            "address": "13 rue du Pâquier, 74000 Annecy, France",
+            "location_locator": "Restaurant footer, lines 307–313",
+            "meal_locator": "Le menu de saison, lines 297–303: €38 starter/main/dessert from seasonal carte, adjusted portions.",
             "dinner_confirmation": "general_menu",
-            "dinner_locator": "Seasonal menu lines 297–318; General three-course seasonal menu; restaurant serves lunch and dinner; adjusted portions.",
+            "dinner_locator": "General seasonal carte no lunch-only restriction; footer lines 315–318 lists lunch and evening service. Dinner inferred.",
             "valid_from": null,
             "valid_to": null,
-            "venue_profile": "unknown",
-            "origin": "migrated_record",
-            "location_source_url": "https://letageannecy.com/contact/"
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://letageannecy.com/menus/",
+            "meal_source_url": "https://letageannecy.com/menus/",
+            "dinner_source_url": "https://letageannecy.com/menus/"
           }
         },
         {
@@ -372,9 +386,9 @@
           "name": "Alegria",
           "price_eur_person": 40,
           "source_url": "https://alegria-annecy.fr/",
-          "source_locator": "Dinner formula lines 44–48; city title and menu section",
-          "limitations": "Explicit dinner three-course discovery menu; no beverage listed.",
-          "checked_at": "2026-12-02",
+          "source_locator": "SOIR lines 44–48: €40 starter/main/dessert discovery menu, separate from €49 four-course menu.",
+          "limitations": "Rechecked 2026-12-03: price unchanged. Three-course discovery menu; separate four-course menu and lunch not used. No beverage listed in formula; validity dates unknown.",
+          "checked_at": "2026-12-03",
           "source_type": "restaurant_official",
           "meal": "starter_main_dessert",
           "service": "regular_dinner",
@@ -383,15 +397,18 @@
           "verified_2027": false,
           "evidence": {
             "municipality_id": "annecy",
-            "address": "13 rue Royale, Annecy",
-            "location_locator": "Official page lines 14–15",
-            "meal_locator": "Dinner formula lines 44–48; city title and menu section",
+            "address": "13 rue Royale – Galerie des Sorbiers – Annecy",
+            "location_locator": "Homepage lines 14–15",
+            "meal_locator": "SOIR lines 44–48: €40 starter/main/dessert discovery menu, separate from €49 four-course menu.",
             "dinner_confirmation": "explicit",
-            "dinner_locator": "Dinner formula lines 44–48; city title and menu section; Explicit dinner three-course discovery menu; no beverage listed.",
+            "dinner_locator": "SOIR lines 44–50 explicitly lists dinner formula, distinct from weekday €25 lunch.",
             "valid_from": null,
             "valid_to": null,
-            "venue_profile": "unknown",
-            "origin": "migrated_record"
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://alegria-annecy.fr/",
+            "meal_source_url": "https://alegria-annecy.fr/",
+            "dinner_source_url": "https://alegria-annecy.fr/"
           }
         }
       ]
@@ -2803,7 +2820,8 @@
         "2026-12-03 batch: Le P’tit Resto (3B Restaurant), Thionville €42 hors boissons, current official linked image visually checked; general menu separate from weekday lunch-only €15 dish, regular evening hours; 2/3, general_menu. Excluded Peja Lörrach surprise menu €39.90–49.90 with no documented starter/main/dessert composition and differing visual vs extracted seasonal PDF; Vanilla no priced menu; Drei König old menu not reproduced by current operator; Gasthaus zum Ochsen Marlen official farewell banner announces restaurant closure from 2027; Saverne Staeffele old operator replaced by Morillon, S’Zawermer à la carte only; Sterntaler temporarily closed per hotel FAQ; Am Chalet Esch PDF à la carte only; Krämerei Trier four courses including sorbet. No gate changes.",
         "2026-12-03 batch: Wintergarten Brenners Park-Hotel Baden-Baden €119, seasonal three-course menu, separate wine pairing; official restaurant page explicitly confirms evening menus daily from 18:00 and links via current regular menu to seasonal menu. Luxury hotel, not representative of ordinary dining; seasonal menu page crawled approximately four weeks earlier, validity dates unknown, reconfirm before trip. Baden-Baden 2/3. Excluded Schwanen Kehl-Kork à la carte and four-course event; Peiffeschof Arlon half-board for hotel guests; Brasserie G Arlon à la carte; Schneider's Weinstube five stages; Tchopan Lörrach closure notice; Indian Palace Lörrach pickup-only offering; Carpe Diem Thionville menu PDFs inaccessible. No gate changes.",
         "2026-12-03 batch: Baden-Baden Brennstub Hotel Blume €56, currently linked Winter 2026 PDF p.1 visually checked, three courses separate from €14 business lunch, official restaurant page confirms public access and regular evening service; general_menu. Baden-Baden 3/3. Excluded Nigrum official closure notice; Hirsch Kehl official evening carte p.3 offers seven/eleven-course menus only; Le Chef est une Femme Arlon dated 30 Nov/1 Dec four-course menu expired and current degustation has five courses; Klosterschenke Trier official PDF not visually accessible; Au Bon Pichet individual prices, no adult fixed-price menu on Menus page; Der Kleine Prinz half-board €65 and current general PDF à la carte only; Chez Jasmin no qualifying fixed-price menu reproduced; Offenburg Kantine dated events. No gate or municipal estimate changes.",
-        "2026-12-03 targeted documentary review and correction (previous HEAD 645c192): La Garenne Saverne €52 (2026-12-02) -> €55 (2026-12-03), Baan Meh Rennes €34 -> €35 on same dates; change effective dates unknown. Both now source_checked with current specific source URLs and address. Herbassiette Sélestat €36 weekly menu visually rechecked, dinner formula not sufficiently corroborated by general opening hours; inconclusive, excluded from eligible sample. Wintergarten €119 reconfirmed; changed seasonal composition from tuna/veal/plum to scallop/venison/mandarin; gastronomic profile explicitly retained, not city-average price. Schloss Halberg €49 image and Là-Haut €34 menu independently rechecked and migrated to source_checked. SO'N LA €35 for two with advance order, La Régalade €69 evening and Le Vigo €26.90 lunch/dinner reconfirmed without record changes. Preserve prior observations in git and this note; do not infer validity dates. No gate, aggregate or budget changes. Targeted review only, remaining migrated sources not fully independently recertified."
+        "2026-12-03 targeted documentary review and correction (previous HEAD 645c192): La Garenne Saverne €52 (2026-12-02) -> €55 (2026-12-03), Baan Meh Rennes €34 -> €35 on same dates; change effective dates unknown. Both now source_checked with current specific source URLs and address. Herbassiette Sélestat €36 weekly menu visually rechecked, dinner formula not sufficiently corroborated by general opening hours; inconclusive, excluded from eligible sample. Wintergarten €119 reconfirmed; changed seasonal composition from tuna/veal/plum to scallop/venison/mandarin; gastronomic profile explicitly retained, not city-average price. Schloss Halberg €49 image and Là-Haut €34 menu independently rechecked and migrated to source_checked. SO'N LA €35 for two with advance order, La Régalade €69 evening and Le Vigo €26.90 lunch/dinner reconfirmed without record changes. Preserve prior observations in git and this note; do not infer validity dates. No gate, aggregate or budget changes. Targeted review only, remaining migrated sources not fully independently recertified.",
+        "2026-12-03 combined review and collection: all six migrated observations for Angers (Milord €25, Triporteur €33, L’Astuce €32) and Annecy (Le Ramoneur €25, L’Étage €38, Alegria €40) reopened on official websites and prices, meal composition, service and address rechecked; converted to source_checked, three missing addresses filled. Ramoneur excludes Saturday evening/Sunday/holidays; L’Étage remains general_menu. Previous observations from 2026-12-02 retained in Git history. New candidate research in Kehl, Lörrach, Offenburg, Saint-Louis, Thionville, Trier, Arlon, Esch and Sélestat returned no additional qualifying evidence: Hirsch/Calamus lodging packages, Mättle third-party menu, Arsène & Clara lunch-only beverage-inclusive formula, Georgs unspecified three-course selection, Adler unpriced blackboard menu, Le Couvert evening à la carte, K116/Cohsi daily formulas not confirmed for dinner, Gigi’s indexed offer requires reproducible current price. No change to gate, aggregate or budget."
       ]
     }
   }
