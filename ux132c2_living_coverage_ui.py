@@ -54,6 +54,48 @@ def _scope_note(view, rows):
                    ". Não entram nos denominadores; não representam cobertura zero.")
 
 
+def _render_monthly_housing_offers(view):
+    market = view.get("housing_monthly_offers")
+    if not market:
+        return
+    st.markdown("**Anúncios individuais — aluguel mensal (DATA47B)**")
+    st.caption(f'{market["covered"]}/{market["total"]} bases · {market["documented"]} anúncios · '
+               f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
+               "Preços pedidos em EUR/mês com encargos publicados, sem janela de reserva. "
+               "Não são cotações de 60 noites, não incluem necessariamente todas as taxas "
+               "e não confirmam disponibilidade, elegibilidade contratual ou trabalho remoto.")
+    labels = {"all": "Água, energia, aquecimento e internet anunciados inclusos",
+              "partial": "Utilidades parcialmente incluídas", "unknown": "Utilidades não esclarecidas"}
+    summary, details = [], []
+    for base, name in sorted(view["base_names"].items(), key=lambda x: x[1]):
+        groups = market["by_base"].get(base, [])
+        if not groups:
+            summary.append({"Cidade-base": name, "Plataforma": None, "Utilidades": "Pesquisa pendente",
+                            "Amostra": 0, "Mínimo": None, "Média": None, "Mediana": None, "Máximo": None})
+        for group in groups:
+            stats = group["stats"]
+            summary.append({"Cidade-base": name, "Plataforma": group["platform"],
+                            "Utilidades": labels[group["utility_scope"]], "Amostra": group["count"],
+                            "Mínimo": stats["min"], "Média": stats["mean"], "Mediana": stats["median"],
+                            "Máximo": stats["max"]})
+            for ref in group["records"]:
+                details.append({"Cidade-base": name, "Imóvel": ref["name"],
+                                "EUR/mês anunciado": ref["advertised_monthly"],
+                                "Encargos mensais EUR": ref["charges_monthly"],
+                                "Caução EUR (separada)": ref["refundable_deposit"],
+                                "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
+                                "Capacidade": ref["capacity"], "Área m²": ref["size_m2"],
+                                "Mínimo meses": ref["min_stay_months"], "Máximo meses": str(ref["max_stay_months"]),
+                                "Consulta": ref["checked_at"], "Idade aproximada do índice": ref["snapshot_age"],
+                                "Observações": ref["notes"], "Fonte": ref["source_url"]})
+    with st.expander("Preços mensais por cidade e escopo de utilidades"):
+        st.dataframe(summary, hide_index=True, width="stretch")
+        st.caption("Valores nulos são desconhecidos, não zero. Mesmo grupo não garante imóvel elegível "
+                   "ou custos integrais comparáveis; amostras pequenas não representam o mercado.")
+        st.dataframe(details, hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir anúncio")})
+
+
 def _render_housing_market_indicators(view):
     market = view.get("housing_market_indicators")
     if not market:
@@ -375,6 +417,7 @@ def render_living_coverage(*, research=None):
     if not rows:
         st.info("Nenhuma base auditada neste recorte.")
         return
+    _render_monthly_housing_offers(view)
     _render_housing_market_indicators(view)
     _render_dining_coverage(view, details=True)
     _render_indicators(scope_counts(view, scope))
