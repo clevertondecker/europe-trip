@@ -1690,6 +1690,114 @@
             "venue_profile": "restaurant",
             "origin": "source_checked"
           }
+        },
+        {
+          "venue_id": "brasserie_engel",
+          "name": "Brasserie Engel",
+          "price_eur_person": 25.7,
+          "source_url": "https://www.brasserieengel.de/speisekarte",
+          "source_locator": "Salate & Suppen, lines 305–309; Aus dem Pfännle, lines 50–56; Desserts, lines 84–88",
+          "limitations": "Individual composition from current regular dine-in card, not takeaway or lunch special. Soup listed under Salate & Suppen rather than a separate starter heading; ordinary soup portion selected as starter. Food only, no supplements or drinks. Exact validity dates unknown; reconfirm before travel.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "meal_kind": "a_la_carte",
+          "components": [
+            {
+              "course": "starter",
+              "name": "Badische Kartoffelsuppe",
+              "price_eur": 6.9,
+              "source_locator": "Salate & Suppen, lines 305–309",
+              "source_url": "https://www.brasserieengel.de/speisekarte"
+            },
+            {
+              "course": "main",
+              "name": "Käsespätzle",
+              "price_eur": 13.9,
+              "source_locator": "Aus dem Pfännle, lines 50–56",
+              "source_url": "https://www.brasserieengel.de/speisekarte"
+            },
+            {
+              "course": "dessert",
+              "name": "Panna Cotta",
+              "price_eur": 4.9,
+              "source_locator": "Desserts, lines 84–88",
+              "source_url": "https://www.brasserieengel.de/speisekarte"
+            }
+          ],
+          "evidence": {
+            "municipality_id": "offenburg",
+            "address": "Hauptstraße 58, 77652 Offenburg",
+            "location_locator": "Speisekarte, Adresse, lines 334–337",
+            "meal_locator": "Salate & Suppen, lines 305–309; Aus dem Pfännle, lines 50–56; Desserts, lines 84–88",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Homepage lines 15–27 explicitly offers dinner and continuous kitchen until 21:00, links current regular menu; menu footer line 346 repeats continuous kitchen, Mittagstisch is separate.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "source_checked",
+            "location_source_url": "https://www.brasserieengel.de/speisekarte",
+            "meal_source_url": "https://www.brasserieengel.de/speisekarte",
+            "dinner_source_url": "https://www.brasserieengel.de/"
+          }
+        },
+        {
+          "venue_id": "schoellmanns",
+          "name": "Schoellmanns",
+          "price_eur_person": 36.5,
+          "source_url": "https://schoellmanns.de/karte",
+          "source_locator": "FOOD > STARTERS, lines 411–413; FOOD > ALL TIME CLASSICS, lines 468–472; potatoes and remoulade included; FOOD > DESSERT & CAKE, lines 562–570; optional Kirsch supplement excluded",
+          "limitations": "Individual composition from currently linked regular FOOD card; optional alcohol supplement excluded, VAT included, food only. Footer shows Stand 06.03.2026 after breakfast section, no explicit expiry; no guarantee in 2027. Seasonal changes possible.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "meal_kind": "a_la_carte",
+          "components": [
+            {
+              "course": "starter",
+              "name": "Karotten-Ingwer-Suppe",
+              "price_eur": 9,
+              "source_locator": "FOOD > STARTERS, lines 411–413",
+              "source_url": "https://schoellmanns.de/karte"
+            },
+            {
+              "course": "main",
+              "name": "Roastbeef rosa gebraten",
+              "price_eur": 19.5,
+              "source_locator": "FOOD > ALL TIME CLASSICS, lines 468–472; potatoes and remoulade included",
+              "source_url": "https://schoellmanns.de/karte"
+            },
+            {
+              "course": "dessert",
+              "name": "Crème brûlée",
+              "price_eur": 8,
+              "source_locator": "FOOD > DESSERT & CAKE, lines 562–570; optional Kirsch supplement excluded",
+              "source_url": "https://schoellmanns.de/karte"
+            }
+          ],
+          "evidence": {
+            "municipality_id": "offenburg",
+            "address": "Hauptstraße 88, 77652 Offenburg",
+            "location_locator": "Menu footer, lines 2674–2676",
+            "meal_locator": "FOOD > STARTERS, lines 411–413; FOOD > ALL TIME CLASSICS, lines 468–472; potatoes and remoulade included; FOOD > DESSERT & CAKE, lines 562–570; optional Kirsch supplement excluded",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Homepage lines 56–61 explicitly describes dinner and links card; regular public hours Tue–Fri from 17:00, Sat from 09:30, menu footer lines 2525–2537; breakfast is separate category. Regular FOOD section, not breakfast or event menu.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://schoellmanns.de/karte",
+            "meal_source_url": "https://schoellmanns.de/karte",
+            "dinner_source_url": "https://schoellmanns.de/"
+          }
         }
       ]
     },
@@ -3216,7 +3324,8 @@
         "DATA46F 2026-12-03: Saverne L’Authentique €35.50/person, €71/couple; linked official PDF pp.2,5,6 visually checked and current website confirms dinner service. Saverne reaches 3/3. Thionville Red Beef official October 2026 menu pp.1–2 visually checked (€18.50 salmon starter + €22.50 burger + €8.50 crème brûlée = €49.50), but the general card is not explicitly designated for dinner, so not admitted under DATA46F explicit-service requirement. La Maison already represented; El Ceviche fixed menu lunch only; Chez Jean set menu includes an extra crémant granita. No aggregate or budget changes.",
         "DATA46F 2026-12-03: Lörrach Vierzehn €30.30/person, €60.60/couple, official HTML menu and dinner page explicitly confirms entire card at dinner. One separately priced warm starter portion per person (not shared platter), Pinsa Burrata and panna cotta. First eligible option in Lörrach. Thionville Au Bec Fin evening card has mandatory shared starter; Le P’tit Bistro d’Ethan official domain inaccessible, third-party copy not accepted; Le Petit Bouillon general card and evening opening do not establish explicit meal service; Les Sommeliers official closure; no Thionville admission. Kranz Lörrach PDF visual vs extracted page inconsistency, excluded pending review. No aggregate or budget change.",
         "DATA46F 2026-12-03: Sélestat Le Couvert €38.50/person (€77/couple), official evening-specific HTML card, individual starter/main/dessert, address and reopening after temporary closure confirmed. First eligible option for Sélestat; Herbassiette remains inconclusive. Thionville Dar Lou’Na official card prices reproduced (€34.70 for harira, chicken couscous, pastry trio) but official page does not explicitly establish service at dinner; Prison Dorée card image-only and general service; Laurina antipasti sharing; not admitted. Offenburg Gigi’s current card lists individual prices, but dinner promotion alone does not explicitly link chosen courses to evening service; no admission. No aggregate or budget change.",
-        "DATA46F 2026-12-03: Kehl El Bolero €35.70/person (€71.40/couple), official PDF pp.2 and 4 visually verified; operator explicitly publishes full Speisekarte service through 22:00, separate from lunch menu. Official PDF link recovered via https://vegan-life-style.de/places/el-bolero-kehl/ (link check dated 20 Nov 2026); no price derived from secondary source. Kehl 2/3. Sélestat Acolytes three courses lunch only, Stork four courses at dinner; Arlon Grappe d’Or three courses lunch only, Peiffeschof hotel guests only; Chez Luis Esch no published prices in retrieved page; Laubenlinde Offenburg retrieved prices lack dessert. No gate or budget changes."
+        "DATA46F 2026-12-03: Kehl El Bolero €35.70/person (€71.40/couple), official PDF pp.2 and 4 visually verified; operator explicitly publishes full Speisekarte service through 22:00, separate from lunch menu. Official PDF link recovered via https://vegan-life-style.de/places/el-bolero-kehl/ (link check dated 20 Nov 2026); no price derived from secondary source. Kehl 2/3. Sélestat Acolytes three courses lunch only, Stork four courses at dinner; Arlon Grappe d’Or three courses lunch only, Peiffeschof hotel guests only; Chez Luis Esch no published prices in retrieved page; Laubenlinde Offenburg retrieved prices lack dessert. No gate or budget changes.",
+        "DATA46F 2026-12-03: Offenburg Brasserie Engel €25.70/person (regular card, continuous kitchen and dinner explicitly advertised; soup selected as starter) and Schoellmanns €36.50/person (regular FOOD card, dinner explicitly advertised, Tue–Fri evening-only regular opening, separate breakfast; optional Kirsch excluded). Both official HTML menus; Offenburg reaches 3/3. Excluded Badenia due to takeaway emphasis and unclear starter roles, Laubenlinde current HTML no dessert and tapas sharing, Rammersweier-Hof links summer menu in December, Yachthafen Kehl dinner-specific card availability not explicit, Hafen 17 evening card image-only not visually verified; no admission. No changes to aggregate or budget."
       ]
     }
   }
