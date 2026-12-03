@@ -253,8 +253,8 @@ def _validate_monthly_offers(payload, cities):
                                            "source_locator", "snapshot_age", "notes")):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
-        decomposed = platform == "morningcroissant"
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo")
+        decomposed = platform in ("morningcroissant", "immoweb")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
@@ -264,11 +264,19 @@ def _validate_monthly_offers(payload, cities):
         url = urlsplit(row["source_url"])
         import re
         ident = row["listing_id"]
-        if decomposed:
+        if platform == "morningcroissant":
             identity_ok = (url.hostname in ("morningcroissant.fr", "www.morningcroissant.fr")
                            and url.path.startswith("/appartement/")
                            and ident.isascii() and ident.isdigit()
                            and url.path.rstrip("/").endswith("-" + ident))
+        elif platform == "immoweb":
+            identity_ok = (url.hostname in ("immoweb.be", "www.immoweb.be")
+                           and ident.isascii() and ident.isdigit()
+                           and re.fullmatch(r"/fr/annonce/appartement/a-louer/[^/]+/[0-9]{4}/" + ident + r"/?", url.path))
+        elif platform == "le_cocoon":
+            identity_ok = (url.hostname in ("lecocoon.be", "www.lecocoon.be")
+                           and row["base_id"] == "arlon" and ident == "gite-arlon"
+                           and url.path.rstrip("/") == "/gite-arlon")
         elif platform == "immowelt":
             identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                            and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
@@ -292,7 +300,7 @@ def _validate_monthly_offers(payload, cities):
                 or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
         maximum = row["max_stay_months"]
-        if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo"):
+        if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
         if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
@@ -300,11 +308,12 @@ def _validate_monthly_offers(payload, cities):
                     "refundable_deposit", "cleaning_fee", "other_fee"):
             value = row[key]
             if value is None and (key in ("refundable_deposit", "cleaning_fee", "other_fee")
-                                  or (not decomposed and key in ("rent_monthly", "charges_monthly"))):
+                                  or (not decomposed and key in ("rent_monthly", "charges_monthly"))
+                                  or (platform == "le_cocoon" and key == "size_m2")):
                 continue
             if type(value) not in (int, float) or not isfinite(value) or value < 0:
                 raise ValueError("Medida ou preço mensal inválido")
-        if row["size_m2"] <= 0 or row["advertised_monthly"] <= 0:
+        if (row["size_m2"] is not None and row["size_m2"] <= 0) or row["advertised_monthly"] <= 0:
             raise ValueError("Preço mensal incoerente")
         if decomposed:
             if (row["rent_monthly"] <= 0
