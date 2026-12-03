@@ -288,8 +288,9 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
     market=market_projection(market_observations or [],list(cities),market_window)
     common=sources["market"]["market"]["common_costs"]
     grocery=round(float(Decimal(str(common["groceries_eur_week_couple"]))*basket["nights"]/7),2)
-    from city_research_round2 import dining_references
+    from city_research_round2 import dining_references, coworking_references
     dining=dining_references(sources.get("round2",{}))
+    coworking=coworking_references(sources.get("round2",{}))
     rows={}
     for base in base_ids:
         local={outing_destination_id(x) for x in (local_by_base or {}).get(base,[])}
@@ -315,6 +316,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
             eur_fx=REFERENCE_EUR_BRL)["cities"][base]
         rows[base]={"base_id":base,"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
                     "dining_reference":deepcopy(dining.get(base)),
+                    "coworking_reference":deepcopy(coworking.get(base)),
                     "groceries_hypothesis":{"amount_eur":grocery,"amount_brl":illustrative["known_subtotal_brl"],
                         "weekly_eur_couple":common["groceries_eur_week_couple"],"source_url":common["source_url"],
                         "checked_at":sources["market"]["market"]["checked_at"],
