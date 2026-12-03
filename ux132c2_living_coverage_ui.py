@@ -75,7 +75,9 @@ def _render_housing_market_indicators(view):
                          "Anúncios ativos": ref["active_listings"] if ref else None,
                          "Ocupação (%)": ref["occupancy_pct"] if ref else None,
                          "12 meses até": ref["period_end_month"] if ref else None,
+                         "Atualização da fonte": ref["source_updated_at"] if ref else None,
                          "Consulta": ref["checked_at"] if ref else None,
+                         "Localizador": ref["source_locator"] if ref else None,
                          "Fonte": ref["source_url"] if ref else None})
         st.dataframe(rows, hide_index=True, width="stretch",
                      column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
