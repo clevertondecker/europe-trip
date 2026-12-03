@@ -254,7 +254,7 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform == "morningcroissant"
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
@@ -273,6 +273,10 @@ def _validate_monthly_offers(payload, cities):
             identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                            and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                            and url.path.rstrip("/") == "/expose/" + ident)
+        elif platform == "rentmovo":
+            identity_ok = (url.hostname in ("rentmovo.com", "www.rentmovo.com")
+                           and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", ident)
+                           and url.path.rstrip("/") == "/apartments/" + ident)
         else:
             identity_ok = (url.hostname in ("kleinanzeigen.de", "www.kleinanzeigen.de")
                            and ident.isascii() and ident.isdigit()
@@ -288,7 +292,7 @@ def _validate_monthly_offers(payload, cities):
                 or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
         maximum = row["max_stay_months"]
-        if maximum == "extension_by_arrangement" and decomposed:
+        if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
         if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
