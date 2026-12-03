@@ -2347,6 +2347,60 @@
             "meal_source_url": "https://www.lagarenne.fr/fr/carte-restaurant-la-garenne",
             "dinner_source_url": "https://www.lagarenne.fr/"
           }
+        },
+        {
+          "venue_id": "lauthentique",
+          "name": "L’Authentique",
+          "price_eur_person": 35.5,
+          "source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf",
+          "source_locator": "Official linked menu PDF pp.5–6; visual verification, starter €9, main €19, dessert €7.50.",
+          "limitations": "Composed adult meal, not fixed-price menu. Standard two-ham potato galettes, no optional salmon or extra garnish; no drinks. Tax included. Seasonal menu, exact validity dates unknown. PDF p.2 explicitly describes the carte in lunch/dinner context; individual availability at a future dinner is not guaranteed.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "meal_kind": "a_la_carte",
+          "components": [
+            {
+              "course": "starter",
+              "name": "Velouté de panais",
+              "price_eur": 9,
+              "source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf",
+              "source_locator": "PDF p.5, Les entrées"
+            },
+            {
+              "course": "main",
+              "name": "Galettes de pomme de terre aux deux jambons",
+              "price_eur": 19,
+              "source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf",
+              "source_locator": "PDF p.5, Les plats, base without salmon supplement"
+            },
+            {
+              "course": "dessert",
+              "name": "Tarte du jour",
+              "price_eur": 7.5,
+              "source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf",
+              "source_locator": "PDF p.6, Les desserts"
+            }
+          ],
+          "evidence": {
+            "municipality_id": "saverne",
+            "address": "3 A rue du Moulin, 67700 Saverne",
+            "location_locator": "Official website Accès / Informations pratiques, lines 21 and 305",
+            "meal_locator": "Official linked PDF pp.5–6 visually checked, three individually priced courses",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Official linked PDF p.2 describes evolving carte in déjeuner, dîner ou brunch context; homepage confirms dinner and lists 19:00–21:30 Mon and Thu–Sun, no lunch-only label for the selected card",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://lauthentique.metro.bar/?lang=fr",
+            "meal_source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf",
+            "dinner_source_url": "https://cdn.website.dish.co/media/9e/29/10270757/Menu-1.pdf"
+          }
         }
       ]
     },
@@ -2993,7 +3047,8 @@
         "2026-12-03 targeted documentary review and correction (previous HEAD 645c192): La Garenne Saverne €52 (2026-12-02) -> €55 (2026-12-03), Baan Meh Rennes €34 -> €35 on same dates; change effective dates unknown. Both now source_checked with current specific source URLs and address. Herbassiette Sélestat €36 weekly menu visually rechecked, dinner formula not sufficiently corroborated by general opening hours; inconclusive, excluded from eligible sample. Wintergarten €119 reconfirmed; changed seasonal composition from tuna/veal/plum to scallop/venison/mandarin; gastronomic profile explicitly retained, not city-average price. Schloss Halberg €49 image and Là-Haut €34 menu independently rechecked and migrated to source_checked. SO'N LA €35 for two with advance order, La Régalade €69 evening and Le Vigo €26.90 lunch/dinner reconfirmed without record changes. Preserve prior observations in git and this note; do not infer validity dates. No gate, aggregate or budget changes. Targeted review only, remaining migrated sources not fully independently recertified.",
         "2026-12-03 combined review and collection: all six migrated observations for Angers (Milord €25, Triporteur €33, L’Astuce €32) and Annecy (Le Ramoneur €25, L’Étage €38, Alegria €40) reopened on official websites and prices, meal composition, service and address rechecked; converted to source_checked, three missing addresses filled. Ramoneur excludes Saturday evening/Sunday/holidays; L’Étage remains general_menu. Previous observations from 2026-12-02 retained in Git history. New candidate research in Kehl, Lörrach, Offenburg, Saint-Louis, Thionville, Trier, Arlon, Esch and Sélestat returned no additional qualifying evidence: Hirsch/Calamus lodging packages, Mättle third-party menu, Arsène & Clara lunch-only beverage-inclusive formula, Georgs unspecified three-course selection, Adler unpriced blackboard menu, Le Couvert evening à la carte, K116/Cohsi daily formulas not confirmed for dinner, Gigi’s indexed offer requires reproducible current price. No change to gate, aggregate or budget.",
         "DATA46F pilot 2026-12-03: Kehl Das LoLo, current linked official Friday Abendkarte PDF p.1 visually checked. Three separately priced adult dishes sum to €37.90/person (€75.80/couple), explicit dinner 17:30–20:30; first partial sample, municipal estimate remains unknown. No coverage gain. Excluded S’Zawermer (no clear individual starter), Bistronome (shared starter), Arsène & Clara (card labelled spring 2024), and 1760 (no published individual dinner prices).",
-        "DATA46F 2026-12-03: Trier Krämerei €45/person and Saint-Louis Restaurant de la Poste €34.30/person, current official HTML cards, individual starter/main/dessert and evening service corroborated on same menu page. Both cities reach three distinct eligible establishments. Saverne S’Zawermer no unambiguous individually priced starter, Morillon fixed menus include extra courses or cheese; Thionville Arsène & Clara old seasonal card and Au DonCamillo municipality not established; not admitted. No aggregate or budget changes."
+        "DATA46F 2026-12-03: Trier Krämerei €45/person and Saint-Louis Restaurant de la Poste €34.30/person, current official HTML cards, individual starter/main/dessert and evening service corroborated on same menu page. Both cities reach three distinct eligible establishments. Saverne S’Zawermer no unambiguous individually priced starter, Morillon fixed menus include extra courses or cheese; Thionville Arsène & Clara old seasonal card and Au DonCamillo municipality not established; not admitted. No aggregate or budget changes.",
+        "DATA46F 2026-12-03: Saverne L’Authentique €35.50/person, €71/couple; linked official PDF pp.2,5,6 visually checked and current website confirms dinner service. Saverne reaches 3/3. Thionville Red Beef official October 2026 menu pp.1–2 visually checked (€18.50 salmon starter + €22.50 burger + €8.50 crème brûlée = €49.50), but the general card is not explicitly designated for dinner, so not admitted under DATA46F explicit-service requirement. La Maison already represented; El Ceviche fixed menu lunch only; Chez Jean set menu includes an extra crémant granita. No aggregate or budget changes."
       ]
     }
   }
