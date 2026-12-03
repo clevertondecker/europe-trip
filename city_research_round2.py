@@ -2,6 +2,8 @@
 from __future__ import annotations
 import json
 from math import isfinite
+from datetime import date
+from decimal import Decimal
 from evidence_validation import is_https_url, parse_iso_date
 from pathlib import Path
 
@@ -59,9 +61,15 @@ def validate_round2(data: dict) -> None:
                         or not bounds[0] <= amount <= bounds[1]))):
                 raise ValueError("Invalid city dining reference")
             seen.add(base)
+            if row["review_status"] != review_dining_status(row, checked):
+                raise ValueError("Inconsistent dining review status")
+            if not isinstance(row["review_reasons"], list) or (row["review_status"] != "supported" and not row["review_reasons"]):
+                raise ValueError("Missing dining review reasons")
         pending = [r["base_id"] for r in research["pending"]]
+        scope = research["scope_ids"]
         if (len(pending) != len(set(pending)) or not all(r["reason"].strip() for r in research["pending"])
-                or set(pending) & seen or seen | set(pending) != known):
+                or set(pending) & seen or len(scope) != len(set(scope))
+                or seen | set(pending) != set(scope) or not set(scope) <= known):
             raise ValueError("Incomplete or overlapping DATA46D city inventory")
     if "2027" not in data["study"]:
         raise ValueError("Escopo temporal não identificado")
@@ -83,3 +91,55 @@ def dining_references(data: dict) -> dict:
             raise ValueError("Duplicate city dining reference")
         rows[x["base_id"]] = {k: v for k, v in x.items() if k != "base_id"}
     return rows
+
+
+def review_dining_status(row, checked):
+    """Conservative DATA46D editorial gate, not a statistical confidence score.
+    City contributor counts are not meal-specific. Older complete packets stay
+    as legacy historical references; they are not revalidated by this policy.
+    """
+    n, period = row["city_contributors"], row["contributor_period_months"]
+    warning = row["low_contribution_warning"]
+    if n is not None and (type(n) is not int or n < 0):
+        raise ValueError("Invalid city contributor count")
+    if period not in (None, 12, 18) or (n is None) != (period is None):
+        raise ValueError("Invalid contributor period")
+    if warning is not None and type(warning) is not bool:
+        raise ValueError("Invalid low-contribution warning")
+    updated = row["source_updated_at"]
+    recent = False
+    if updated is not None:
+        if not isinstance(updated, str) or len(updated) not in (7, 10):
+            raise ValueError("Invalid source update date")
+        observed = date.fromisoformat(updated + "-01" if len(updated) == 7 else updated)
+        age = (checked.year - observed.year) * 12 + checked.month - observed.month
+        if observed > checked:
+            raise ValueError("Future source update")
+        recent = age <= 6
+    old = row["previous_observation"]
+    old_amount = old["amount_eur_two"]
+    if (type(old_amount) not in (int, float) or not isfinite(old_amount) or old_amount <= 0
+            or not is_https_url(old["source_url"]) or parse_iso_date(old["checked_at"]) > checked):
+        raise ValueError("Invalid previous observation")
+    delta = abs(Decimal(str(row["amount_eur_two"])) - Decimal(str(old_amount))) / Decimal(str(old_amount))
+    if delta > Decimal("0.2"):
+        return "divergent"
+    if (row["source_type"] != "crowdsourced" or n is None or n < 20
+            or not recent or warning is True or row["range_eur_two"] is None):
+        return "limited"
+    return "supported"
+
+
+def dining_reference_usable(reference):
+    """Legacy references preserve their original semantics; new leads must pass review."""
+    return bool(reference) and reference.get("review_status", "legacy") in ("legacy", "supported")
+
+
+def dining_reference_label(reference):
+    if not reference:
+        return "Sem referência"
+    return {"legacy": "Histórica legada (não revalidada)",
+            "supported": "Referência exploratória revisada",
+            "limited": "Limitada — pesquisa pendente",
+            "divergent": "Divergente — pesquisa pendente"}.get(
+                reference.get("review_status", "legacy"), "Pesquisa pendente")

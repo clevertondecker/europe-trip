@@ -6,7 +6,7 @@ from copy import deepcopy
 from unittest.mock import patch
 from base_research_expanded_model import load_research
 from base_recommendation_model import recommend_bases
-from city_research_round2 import dining_references
+from city_research_round2 import dining_references, dining_reference_usable
 from rec08_economic_comparison_model import load_economic_sources, project_economics
 from recommendation_scope_model import confirm_scope
 from tools.audit_rec11_evidence import read
@@ -21,13 +21,16 @@ class Data46dDiningResearchTest(unittest.TestCase):
         live = load_economic_sources(research)
         snapshot = deepcopy(live)
         round2 = live["round2"]
-        admitted = {r["base_id"] for r in round2["dining_references"]}
+        observed = {r["base_id"] for r in round2["dining_references"]}
+        admitted = {r["base_id"] for r in round2["dining_references"] if dining_reference_usable(r)}
         pending = {r["base_id"] for r in round2["dining_research"]["pending"]}
         legacy = {r["id"] for r in round2["cities"]}
-        self.assertEqual(len(admitted), 22)
+        self.assertEqual(len(observed), 22)
+        self.assertEqual(admitted, {"aachen", "freiburg", "karlsruhe", "lille", "luxembourg_city"})
         self.assertEqual(len(pending), 8)
         self.assertEqual(len(legacy), 4)
-        self.assertEqual(admitted | pending | legacy, {c["id"] for c in research["cities"]})
+        self.assertEqual(observed | pending | legacy, set(round2["dining_research"]["scope_ids"]))
+        self.assertTrue(observed | pending | legacy <= {c["id"] for c in research["cities"]})
         previous = {**live, "round2": {k:v for k,v in round2.items()
                                       if k not in ("dining_references", "dining_research")}}
         ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
@@ -55,7 +58,7 @@ class Data46dDiningResearchTest(unittest.TestCase):
         for a, b in zip(before["bases"], after["bases"]):
             base = a["base_id"]
             self.assertEqual(base, b["base_id"])
-            if base not in admitted:
+            if base not in observed:
                 self.assertEqual(a, b)
                 continue
             for key in ("rec10_category", "gaps", "comparisons", "observed_logistics_signal"):
@@ -63,6 +66,8 @@ class Data46dDiningResearchTest(unittest.TestCase):
             old_e, new_e = a["economics_and_stay"], b["economics_and_stay"]
             self.assertIsNone(old_e["dining_reference"])
             self.assertEqual(new_e["dining_reference"], references[base])
+            if base not in admitted:
+                self.assertIn((base, "city_specific_daily_cost_reference", None), tasks(after))
             self.assertEqual({k:v for k,v in old_e.items() if k != "dining_reference"},
                              {k:v for k,v in new_e.items() if k != "dining_reference"})
             self.assertIn("dining", new_e["missing_components"])
@@ -75,8 +80,8 @@ class Data46dDiningResearchTest(unittest.TestCase):
                     "total": len(m["research_tasks"]), "baseline_complete": len(m["baseline_complete_ids"])}
         a,b = counts(before), counts(after)
         if a["total"] == 115:
-            self.assertEqual(b["total"], 93)
-            self.assertEqual(b["city_specific_daily_cost_reference"], 8)
+            self.assertEqual(b["total"], 110)
+            self.assertEqual(b["city_specific_daily_cost_reference"], 25)
         print("DATA46D_SCREENING_IMPACT", json.dumps({"before":a,"after":b,
               "complete_ids":after["minimum_screening"]["baseline_complete_ids"],
               "removed_tasks":sorted(tasks(before)-tasks(after))}, ensure_ascii=False, sort_keys=True))

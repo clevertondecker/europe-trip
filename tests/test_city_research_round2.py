@@ -1,6 +1,6 @@
 import copy
 import unittest
-from city_research_round2 import load_round2, validate_round2, dining_references
+from city_research_round2 import load_round2, validate_round2, dining_references, dining_reference_usable
 
 class Round2Tests(unittest.TestCase):
     @classmethod
@@ -31,9 +31,12 @@ class Round2Tests(unittest.TestCase):
 
     def test_dining_only_evidence_preserves_other_dimensions(self):
         references = dining_references(self.data)
-        self.assertEqual(references["lille"]["amount_eur_two"], 60)
-        self.assertEqual(references["dijon"]["amount_eur_two"], 43.5)
+        self.assertEqual(references["lille"]["amount_eur_two"], 70)
+        self.assertEqual(references["dijon"]["amount_eur_two"], 42)
         self.assertNotIn("saint_louis", references)
+        self.assertTrue(dining_reference_usable(references["lille"]))
+        self.assertFalse(dining_reference_usable(references["dijon"]))
+        self.assertFalse(dining_reference_usable(references["angers"]))
         self.assertEqual(references["mulhouse"]["amount_eur_two"], 67.5)
         for row in self.data["dining_references"]:
             self.assertFalse(row["verified_2027"])
@@ -56,6 +59,25 @@ class Round2Tests(unittest.TestCase):
         broken["dining_references"].append(copy.deepcopy(broken["dining_references"][0]))
         with self.assertRaises(ValueError):
             validate_round2(broken)
+
+    def test_review_gate_and_catalogue_growth(self):
+        from unittest.mock import patch
+        from base_research_expanded_model import load_research
+        future = load_research(include_candidates=True)
+        future["cities"].append({"id": "future_city"})
+        with patch("base_research_expanded_model.load_research", return_value=future):
+            validate_round2(self.data)
+        for base, key, value in (("aachen","city_contributors",1),
+                                 ("aachen","source_updated_at","2025-01"),
+                                 ("aachen","low_contribution_warning",True),
+                                 ("aachen","range_eur_two",None),
+                                 ("angers","review_status","supported"),
+                                 ("offenburg","review_status","supported")):
+            broken = copy.deepcopy(self.data)
+            row = next(r for r in broken["dining_references"] if r["base_id"] == base)
+            row[key] = value
+            with self.subTest(base=base, key=key), self.assertRaises(ValueError):
+                validate_round2(broken)
 
     def test_missing_cowork_schedule_may_be_unknown(self):
         metz = next(city for city in self.data["cities"] if city["id"] == "metz")

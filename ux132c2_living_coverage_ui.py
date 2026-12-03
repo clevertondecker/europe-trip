@@ -54,6 +54,25 @@ def _scope_note(view, rows):
                    ". Não entram nos denominadores; não representam cobertura zero.")
 
 
+def _render_dining_coverage(view, *, details=False):
+    rows = view["dining_coverage"]
+    usable = sum(r["usable"] for r in rows)
+    legacy = sum(bool(r["reference"]) and "review_status" not in r["reference"] for r in rows)
+    st.caption(f"Alimentação — catálogo completo: {usable}/{len(rows)} bases com referência mínima "
+               f"({legacy} históricas legadas, {usable-legacy} revisadas). "
+               "Referências limitadas/divergentes permanecem pendentes; não são preços de 2027.")
+    if details:
+        with st.expander("Referências de alimentação por cidade · DATA46D"):
+            st.dataframe([{"Cidade-base":r["name"],"Refeição para dois (€)":(r["reference"] or {}).get("amount_eur_two"),
+                           "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
+                           "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
+                           "Fonte":(r["reference"] or {}).get("source_url")}
+                          for r in rows], hide_index=True, width="stretch",
+                         column_config={"Fonte":st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
+            st.caption("Colaboradores do conjunto da cidade, não da refeição. A página histórica D-004 "
+                       "abaixo conserva seu recorte e não mede esta triagem.")
+
+
 def render_living_summary(*, research=None):
     """Overview card body, with the default priority denominator explicitly named."""
     try:
@@ -65,6 +84,7 @@ def render_living_summary(*, research=None):
     counts = scope_counts(view)
     n = counts["bases"]
     _scope_note(view, scope_rows(view))
+    _render_dining_coverage(view)
     st.markdown("**Requisitos para decidir em 2027**")
     cols = st.columns(2)
     cols[0].metric("Internet residencial confirmada", _ratio(counts["with_residential_internet"], n))
@@ -304,6 +324,7 @@ def render_living_coverage(*, research=None):
     if not rows:
         st.info("Nenhuma base auditada neste recorte.")
         return
+    _render_dining_coverage(view, details=True)
     _render_indicators(scope_counts(view, scope))
     # Private market research is contextual and never changes public denominators.
     from housing_assisted_ui import market_inputs, _catalog

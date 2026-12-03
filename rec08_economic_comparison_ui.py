@@ -1,5 +1,6 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
+from city_research_round2 import dining_reference_usable, dining_reference_label
 
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
@@ -49,6 +50,7 @@ def render_economic_comparison(result,names=None):
     st.dataframe([{"Base":row["name"],"Anúncios mensais históricos":monthly(row),
                    "Urbano adulto/mês (ou teto)":row["urban"]["amount_eur"] if row["urban"] else None,
                    "Jantar para dois (€), referência":row["dining_reference"]["amount_eur_two"] if row["dining_reference"] else None,
+                   "Qualidade da alimentação":dining_reference_label(row["dining_reference"]),
                    "Destinos sem custo interurbano completo":len(row["intercity"]["missing_destination_ids"])}
                   for row in result["cities"].values()],hide_index=True,width="stretch")
     st.caption("Referências unitárias históricas de 2026, inclusive anúncios não aplicáveis à janela; "
@@ -102,7 +104,13 @@ def render_economic_comparison(result,names=None):
             if row["dining_reference"]:
                 d=row["dining_reference"]
                 st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
+                st.caption(dining_reference_label(d))
                 if d.get("basis") == "historical_indicative":
+                    st.caption(f'Atualização da fonte: {d["source_updated_at"] or "não informada"} · '
+                               f'Colaboradores da cidade: {d["city_contributors"] if d["city_contributors"] is not None else "desconhecido"} '
+                               f'(período: {d["contributor_period_months"] or "desconhecido"} meses; não específicos da refeição).')
+                    if d["review_reasons"]:
+                        st.caption("Limitações: "+"; ".join(d["review_reasons"]))
                     st.caption("Estimativa histórica por refeição de três pratos para dois; "
                                + ("fonte secundária com dados limitados. " if d["source_type"] == "secondary_aggregate"
                                   else "fonte colaborativa, amostra não representativa. ")
@@ -462,7 +470,10 @@ def render_manual_basket(projection, *, read_only=False):
             st.button("Adotar hipótese de passes",key=key+"_"+base+"_adopt_urban",on_click=_adopt,
                 args=(base,"urban_transport",urban["hypothetical_couple_eur"],urban["source_url"],
                       "Dois passes por período, elegibilidade e 2027 não confirmados.",key))
-        if row["dining_reference"]:
+        if row["dining_reference"] and not dining_reference_usable(row["dining_reference"]):
+            st.caption("Referência de alimentação limitada ou divergente; adoção da fonte indisponível. "
+                       "Você ainda pode informar uma hipótese manual independente.")
+        if dining_reference_usable(row["dining_reference"]):
             dining=row["dining_reference"]
             st.caption(f'Restaurante: €{dining["amount_eur_two"]:g} por jantar do casal.')
             count=st.number_input("Jantares do casal no período (hipótese comum)",min_value=0,max_value=300,

@@ -6,6 +6,7 @@ from rec08_economic_comparison_model import (load_economic_sources, project_econ
                                            planning_references)
 from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
 from evidence_validation import is_https_url
+from city_research_round2 import dining_reference_usable
 
 
 # Editorial common screening basket, chosen by trip geography and interests,
@@ -98,7 +99,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
         dimension_pending = []
         if not economic["housing_price_reference_count"]:
             dimension_pending.append("housing_price_reference")
-        if not economic["dining_reference"]:
+        if not dining_reference_usable(economic["dining_reference"]):
             dimension_pending.append("city_specific_daily_cost_reference")
         if not economic["remote_work_context_available"]:
             dimension_pending.append("remote_work_context")

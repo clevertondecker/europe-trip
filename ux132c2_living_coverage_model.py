@@ -5,11 +5,12 @@ from data24_d004_audit_model import build_living_evidence, living_counts
 from ux132_coverage_shared import search_key
 from city_market import project_market_evidence
 from data26a_housing_evidence_model import project_housing_evidence
+from city_research_round2 import load_round2, dining_references, dining_reference_usable, dining_reference_label
 
 INDICATORS = (
     ("Moradia", "Amostra histórica", "with_historical_housing"),
     ("Moradia", "Contador histórico: 3 ou mais cotações elegíveis declaradas", "with_three_verified_quotes"),
-    ("Vida cotidiana", "Restaurante para dois (histórico)", "with_restaurant"),
+    ("Vida cotidiana", "Restaurante para dois (pacote histórico D-004)", "with_restaurant"),
     ("Vida cotidiana", "Passe urbano (histórico)", "with_urban_pass"),
     ("Vida cotidiana", "Cesta local completa comparável", "with_local_basket"),
     ("Clima", "Normais de setembro a novembro", "with_climate"),
@@ -26,6 +27,13 @@ def build_living_view(*, research=None, five=None, housing_observations=None, ma
     market_evidence = project_market_evidence(market)
     view = build_living_evidence(research, five, market=market_evidence["market"])
     view["base_names"] = {r["id"]: r["name"] for r in research["cities"]}
+    dining = dining_references(load_round2())
+    view["dining_coverage"] = [
+        {"id": ident, "name": name, "reference": dining.get(ident),
+         "usable": dining_reference_usable(dining.get(ident)),
+         "status": dining_reference_label(dining.get(ident))}
+        for ident, name in sorted(view["base_names"].items())
+    ]
     housing = project_housing_evidence(housing_observations, research=research)
     current = housing["quotes"]["by_base"]
     candidates = housing["candidates"]
