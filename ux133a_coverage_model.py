@@ -63,6 +63,7 @@ def scope_living(view, bases):
     return {**view, "base_names": names, "rows": audited, "counts": living_counts(audited),
             "dining_coverage": [r for r in view["dining_coverage"] if r["id"] in names],
             "urban_pass_references": subset(view["urban_pass_references"]),
+            "coworking_references": subset(view.get("coworking_references", {})),
             "housing_monthly_offers": summarize_monthly_offers(qualified, records, names),
             "housing_market_indicators": {**market, "by_base": indicators,
                 "covered": len(indicators), "total": len(names),
