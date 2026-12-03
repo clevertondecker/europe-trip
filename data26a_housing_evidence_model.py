@@ -11,6 +11,8 @@ import json
 from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
+from math import isfinite
+from urllib.parse import urlsplit
 
 from base_research_expanded_model import load_research
 from housing_short_stay_research_model import evaluate_short_stay_quote
@@ -36,7 +38,7 @@ def _text(value):
 
 
 def _validate_and_project(payload, research):
-    if not isinstance(payload, dict) or set(payload) not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates", "hypothetical_window"}):
+    if not isinstance(payload, dict) or set(payload) - {"market_indicators"} not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates", "hypothetical_window"}):
         raise ValueError("Contrato de observações de moradia inválido")
     if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
         raise ValueError("Versão de observações de moradia desconhecida")
@@ -44,6 +46,7 @@ def _validate_and_project(payload, research):
         raise ValueError("Observações devem ser uma lista")
     cities = {r["id"]: r for r in research["cities"]}
     _validate_candidates(payload, cities)
+    _validate_market_indicators(payload, cities)
     ids, listings, urls = set(), set(), set()
     output = []
     for record in payload["quotes"]:
@@ -135,6 +138,58 @@ def _validate_candidates(payload, cities):
         urls.add(row["source_url"])
 
 
+def _validate_market_indicators(payload, cities):
+    """Market-level STR context cannot qualify an individual stay or budget."""
+    records = payload.get("market_indicators", [])
+    if not isinstance(records, list):
+        raise ValueError("Indicadores de mercado devem ser uma lista")
+    fields = {"base_id", "provider", "market_name", "geography", "source_url",
+              "source_locator", "checked_at", "period_end_month", "period_months",
+              "currency", "adr", "active_listings", "occupancy_pct",
+              "population", "limitations"}
+    seen = set()
+    for row in records:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Contrato de indicador de mercado inválido")
+        if any(not _text(row[k]) for k in
+               ("base_id", "market_name", "source_locator", "limitations")):
+            raise ValueError("Identidade ou ressalva do mercado ausente")
+        if (row["base_id"] not in cities or row["provider"] != "airdna"
+                or row["geography"] != "provider_named_market"
+                or row["population"] != "mixed_short_term_rental_types_and_channels"
+                or row["currency"] != "USD" or type(row["period_months"]) is not int
+                or row["period_months"] != 12):
+            raise ValueError("Indicador fora do escopo de mercado documentado")
+        if (not is_https_url(row["source_url"])
+                or urlsplit(row["source_url"]).hostname not in ("airdna.co", "www.airdna.co")):
+            raise ValueError("Fonte de mercado AirDNA inválida")
+        month = row["period_end_month"]
+        if not isinstance(month, str) or len(month) != 7:
+            raise ValueError("Mês de referência inválido")
+        end = parse_iso_date(month + "-01")
+        checked = parse_iso_date(row["checked_at"])
+        if (end.year, end.month) >= (checked.year, checked.month):
+            raise ValueError("Indicador exige mês completo anterior à consulta")
+        for key in ("adr", "occupancy_pct"):
+            value = row[key]
+            if type(value) not in (int, float) or not isfinite(value):
+                raise ValueError("Valor de mercado inválido")
+        if (row["adr"] <= 0 or not 0 <= row["occupancy_pct"] <= 100
+                or type(row["active_listings"]) is not int or row["active_listings"] <= 0):
+            raise ValueError("Indicador de mercado fora dos limites")
+        key = (row["base_id"], row["provider"])
+        if key in seen:
+            raise ValueError("Indicador duplicado; substituir observação anterior")
+        seen.add(key)
+
+
+def _project_market_indicators(payload, cities):
+    rows = {r["base_id"]: deepcopy(r) for r in payload.get("market_indicators", [])}
+    return {"by_base": rows, "covered": len(rows), "total": len(cities),
+            "missing_base_ids": sorted(set(cities) - set(rows)),
+            "complete_quotes_from_indicators": 0, "official_plan_modified": False}
+
+
 def project_housing_candidates(payload, *, research=None):
     """Separate candidates from individual quotes and historical offer counts."""
     research = load_research(include_candidates=True) if research is None else research
@@ -169,7 +224,8 @@ def project_housing_evidence(payload=None, *, research=None, path=PATH):
     if payload is None:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
     records = _validate_and_project(payload, research)
-    return {"quotes": _project_quotes(records), "candidates": _project_candidates(payload)}
+    return {"quotes": _project_quotes(records), "candidates": _project_candidates(payload),
+            "market_indicators": _project_market_indicators(payload, {c["id"] for c in research["cities"]})}
 
 
 def project_housing_observations(payload, *, research=None):
