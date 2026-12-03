@@ -78,6 +78,23 @@ class MonthlyHousingTests(unittest.TestCase):
                              data["monthly_offers"][0]["advertised_monthly"])
         self.assertEqual(data, before)
 
+    def test_undecomposed_monthly_totals_keep_unknown_components(self):
+        german = next(r for r in self.public["monthly_offers"] if r["platform"] == "immowelt")
+        data = {"schema_version": 1, "quotes": [], "monthly_offers": [deepcopy(german)]}
+        validate_housing_observations(data, research=self.research)
+        for field, value in (("rent_monthly", 0), ("charges_monthly", 0),
+                             ("price_basis", "advertised_calendar_month_with_listed_charges"),
+                             ("source_url", "https://www.immowelt.de/expose/invalid"),
+                             ("max_stay_months", 1)):
+            invalid = deepcopy(data)
+            invalid["monthly_offers"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_housing_observations(invalid, research=self.research)
+        group = project_housing_evidence(data, research=self.research)["monthly_offers"]["by_base"][german["base_id"]][0]
+        self.assertIsNone(group["records"][0]["rent_monthly"])
+        self.assertIsNone(group["records"][0]["charges_monthly"])
+        self.assertEqual(group["stats"]["median"], german["advertised_monthly"])
+
     def test_stats_keep_utility_scopes_separate(self):
         data = self.fixture()
         row = deepcopy(data["monthly_offers"][0])
