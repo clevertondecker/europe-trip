@@ -37,7 +37,8 @@ class Round2Tests(unittest.TestCase):
         self.assertTrue(dining_reference_usable(references["lille"]))
         self.assertFalse(dining_aggregate_usable(references["dijon"]))
         self.assertTrue(dining_reference_usable(references["dijon"]))
-        self.assertFalse(dining_reference_usable(references["angers"]))
+        self.assertFalse(dining_aggregate_usable(references["angers"]))
+        self.assertTrue(dining_reference_usable(references["angers"]))
         self.assertEqual(references["mulhouse"]["amount_eur_two"], 67.5)
         for row in self.data["dining_references"]:
             self.assertFalse(row["verified_2027"])
@@ -63,12 +64,13 @@ class Round2Tests(unittest.TestCase):
 
     def test_direct_menu_sample_distinct_from_aggregate(self):
         references = dining_references(self.data)
-        for base, bounds in (("annecy", [50,80]), ("dijon", [71.8,98]), ("reims", [72,96])):
+        for base, bounds in (("annecy", [50,80]), ("dijon", [71.8,98]), ("reims", [72,96]),
+                             ("angers", [50,66]), ("colmar", [79.8,116])):
             row = references[base]
             self.assertFalse(dining_aggregate_usable(row))
             self.assertTrue(dining_reference_usable(row))
             self.assertEqual(dinner_menu_sample(row)["range_eur_two"], bounds)
-        for base in ("angers", "colmar"):
+        for base in ("belfort", "besancon", "liege", "rennes"):
             self.assertFalse(dining_reference_usable(references[base]))
             self.assertFalse(dinner_menu_sample(references[base])["minimum_reference"])
         for key, value in (("price_eur_person", True), ("currency", "CHF"),
