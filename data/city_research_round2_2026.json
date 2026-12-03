@@ -3329,8 +3329,7 @@
         "DATA46F review 2026-12-03: L’Authentique and El Bolero prices visually reconfirmed, but exact dinner applicability/current priced version not independently established. Both retained as inconclusive, excluded from qualifying counts and price ranges. Vierzehn shareable mezze caveat clarified, one full separately priced portion per adult. No changes to previous set-menu observations, aggregates, or budget."
       ]
     }
-  }
-,
+  },
   "coworking_references": [
     {
       "price_basis": "per_person_month_excluding_vat",
@@ -3388,6 +3387,44 @@
       "location_source_url": "https://zwo65.com/coworking-spaces/",
       "source_locator": "Tarifa mensal EUR 250 netto; 1 mês mínimo, 30 dias de aviso, 24/7. Página de espaços: Petrisberg, endereço e internet.",
       "note": "Catálogo de tarifas consultado: EUR 250 sem IVA; página de inscrição mais antiga indicava EUR 225. Reconfirmar preço, unidade e dois postos; disponibilidade não estabelecida."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "aachen",
+      "name": "NUNZIG — Fester Schreibtisch",
+      "address": "Charlottenstraße 14, Aachen, Deutschland",
+      "price_eur": 250,
+      "minimum_months": 0,
+      "source_url": "https://www.nunzig.de/",
+      "location_source_url": "https://www.nunzig.de/",
+      "source_locator": "Flexibilität: ohne Mindestlaufzeit, monatlich kündbar; Preise > Fester Schreibtisch: EUR 250/Monat, 24/7, WLAN, netto; Standort map address.",
+      "note": "Posto fixo, EUR 250 por mês sem IVA, sem permanência mínima anunciada e cancelamento mensal. O plano flexível de EUR 150 é limitado a 2–3 dias por semana e não foi usado. Confirmar elegibilidade, dois postos e disponibilidade de 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "saarbrucken",
+      "name": "SAR.FACTORY — Home Base",
+      "address": "Ursulinenstraße 37, 66111 Saarbrücken, Deutschland",
+      "price_eur": 219,
+      "minimum_months": 1,
+      "source_url": "https://www.sar-factory.de/index.html",
+      "location_source_url": "https://www.sar-factory.de/index.html",
+      "source_locator": "Leistungen: 24/7 Zugang, Super schnelles Internet; Preise > Home Base EUR 219 Monatsticket Festplatz, 24/7; Preistafel monatlich kündbar, zzgl. MwSt.; Kontakt address.",
+      "note": "Bilhete mensal de posto fixo sem IVA; opção mensal e cancelamento mensal anunciados. Confirmar prazo de aviso, elegibilidade, disponibilidade de dois postos e tarifa de 2027. Horário de atendimento telefônico não é horário de acesso de membros."
     }
   ]
 }
