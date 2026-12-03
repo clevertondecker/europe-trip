@@ -30,7 +30,7 @@ def _view(n, d):
     return {"numerator": n, "denominator": d, "value": float(_share(n, d)) if d else None}
 
 
-def _usable_time(cell):
+def usable_time(cell):
     """Historical/indicative minima are not equal to confirmed operation.
     Explicitly disputed or inconclusive observations cannot qualify a city.
     """
@@ -43,6 +43,10 @@ def _usable_time(cell):
         and review.get("modality_status") != "inconclusive"
         and review.get("selected_summary_reproduced") is not False
     )
+
+
+# Retain the historical helper name for existing audit callers.
+_usable_time = usable_time
 
 
 def _positive_minutes(value):
@@ -95,7 +99,7 @@ def qualify(candidate, destinations, weights):
     # they still constitute documentary timed references for REC10 coverage.
     timed.update(d for d in ids if candidate["evidence"][d].get("status") == "crosscheck_pending"
                  and candidate["evidence"][d].get("category") in ("historical", "reference_only"))
-    rail = {d for d in timed if _usable_time(candidate["evidence"][d])}
+    rail = {d for d in timed if usable_time(candidate["evidence"][d])}
     disputed = timed - rail
     other = {}
     partial, inconclusive = set(), set()
