@@ -2177,6 +2177,177 @@
       "source_rechecked_at": null,
       "evidence_issues": [],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "lorrach",
+      "platform": "hc24",
+      "listing_id": "we123468",
+      "name": "Lörrach-Hauingen — Borrüttestr.",
+      "source_url": "https://www.hc24.de/de/expose/we123468/",
+      "checked_at": "2026-12-03",
+      "source_locator": "L32–74, L129–141: preço, endereço Lörrach-Hauingen, número 123468, ocupação, duração e descrição.",
+      "snapshot_age": "approximately 3 months",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 55,
+      "bedrooms": 1,
+      "min_stay_months": null,
+      "min_stay_days": 30,
+      "max_stay_months": 3,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 1400,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Já alugado desde 29/01/2026, segundo página individual. EUR 1400/mês para duas pessoas, incluindo encargos, água, eletricidade e gás; aquecimento e inclusão de Wi-Fi não discriminados (Wi-Fi disponível anunciado). Mínimo 30 dias, máximo três meses. Limpeza mensal e final EUR 15/h; caução negociável entre um e três aluguéis, montante desconhecido. Resíduos aparecem tanto como incluídos quanto como encargo anual do locatário; não inferir total. Referência histórica, não preço contratado ou disponibilidade de 2027.",
+      "location": {
+        "municipality": "Lörrach",
+        "country": "Alemanha",
+        "basis": "Endereço e descrição da unidade individual em Lörrach, inclusive bairro quando indicado."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "already_rented"
+      ],
+      "historical_rented_since": "2026-01-29",
+      "seasonal_surcharges": []
+    },
+    {
+      "base_id": "lorrach",
+      "platform": "hc24",
+      "listing_id": "we123516",
+      "name": "Lörrach-Stetten — Stettengasse",
+      "source_url": "https://www.hc24.de/de/expose/we123516/",
+      "checked_at": "2026-12-03",
+      "source_locator": "L36–70, L145–159: preço, endereço, número 123516, status alugado e descrição da unidade individual.",
+      "snapshot_age": "approximately 3 months",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 51,
+      "bedrooms": 1,
+      "min_stay_months": null,
+      "min_stay_days": 30,
+      "max_stay_months": 6,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 1250,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "unknown",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Já alugado desde 19/09/2025. Unidade independente com porta trancável, hall de entrada compartilhado, cozinha e banheiro próprios; preço publicado EUR 1250/mês para até duas pessoas, encargos não discriminados. Mínimo 30 dias, máximo seis meses. Wi-Fi anunciado, inclusão não discriminada. Aquecimento adicional EUR 50/mês outubro–abril; rádio e limpeza final EUR 20/h; caução negociável de um a três aluguéis. Não inferir total ou disponibilidade.",
+      "location": {
+        "municipality": "Lörrach",
+        "country": "Alemanha",
+        "basis": "Endereço e descrição da unidade individual em Lörrach, inclusive bairro quando indicado."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "already_rented"
+      ],
+      "historical_rented_since": "2025-09-19",
+      "seasonal_surcharges": [
+        {
+          "amount": 50,
+          "months": [
+            1,
+            2,
+            3,
+            4,
+            10,
+            11,
+            12
+          ],
+          "basis": "mandatory_per_calendar_month",
+          "description": "Sobretaxa de aquecimento anunciada de outubro a abril."
+        }
+      ]
+    },
+    {
+      "base_id": "lorrach",
+      "platform": "hc24",
+      "listing_id": "we123644",
+      "name": "Lörrach centro — Grabenstr.",
+      "source_url": "https://www.hc24.de/de/expose/we123644/",
+      "checked_at": "2026-12-03",
+      "source_locator": "L32–74, L148–160: preço, endereço, número 123644, estado alugado, capacidade, mínimo e descrição.",
+      "snapshot_age": "approximately 1 day",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 59,
+      "bedrooms": 1,
+      "min_stay_months": null,
+      "min_stay_days": 30,
+      "max_stay_months": null,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 1100,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Já alugado desde 01/12/2026. Preço anunciado EUR 1100/mês para duas pessoas; água, eletricidade, gás e Wi-Fi incluídos, aquecimento não discriminado. Mínimo 30 dias, máximo desconhecido. Limpeza final EUR 20/h, resíduos adicionais; caução negociável de um a três aluguéis, comprovante de seguro de responsabilidade solicitado. Apenas contexto histórico; não comprova duração de 59 noites nem preço futuro.",
+      "location": {
+        "municipality": "Lörrach",
+        "country": "Alemanha",
+        "basis": "Endereço e descrição da unidade individual em Lörrach, inclusive bairro quando indicado."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": null,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "already_rented"
+      ],
+      "historical_rented_since": "2026-12-01",
+      "seasonal_surcharges": []
     }
   ]
 }
