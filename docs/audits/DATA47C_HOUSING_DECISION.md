@@ -14,7 +14,15 @@ REC08 carrega a projeção DATA26A mensal, expõe registros e grupos separados, 
 - Saarbrücken: https://www.immowelt.de/expose/92088538-b12c-489d-9e78-66ea0a409665 — referência de um mês mínimo e cama 1,20 m; ocupação contratual para dois e limite superior não demonstrados no resultado de pesquisa. Não admitido sem abertura e confirmação individual.
 - Haguenau: https://www.morningcroissant.fr/appartement/mignon-t1-tout-equipe-centre-ville-23261 — descrição indexada exige três meses mínimos. Não admitido.
 
-Nenhuma nova admissão nesta rodada. Não revalidamos integralmente todos os preliminares, nem todas as 34 cidades. Não há novas cotações, novos contextos remotos qualificados, ou evidência de disponibilidade futura.
+Nenhuma nova admissão de hospedagem nesta rodada. Não revalidamos integralmente todos os preliminares, nem todas as 34 cidades. Não há novas cotações ou evidência de disponibilidade futura.
+- Le Mans, Lodgis: https://www.lodgis.com/fr/france,location-meublee/appartement/LPA24713-boulevard-demorieux-appartement-france-18.mod.html — EUR 690/mês anunciado para duas pessoas, mas máximo não informado, encargos/eletricidade e agência pendentes; não admitido.
+- Le Mans, À la Clef: https://alaclef.fr/nos-appartements/ — estúdios para dois adultos e estadia até 90 noites, sem tarifa pública suficiente para a comparação.
+- Le Mans, Innov-home: https://www.innov-home.fr/location-appartement-meuble-le-mans-8826 — tarifa semanal para trabalhadores, sem equivalência mensal confirmada.
+
+## Novas alternativas documentais de trabalho remoto
+Três referências de fornecedores, com acesso anunciado 24/7 e condição de curta duração, preço por pessoa/mês sem IVA: La Cabane (Le Mans, EUR 250; sem compromisso), flow1986 (Offenburg, EUR 199; ciclo de 30 dias com aviso), ZWO65 Petrisberg (Trier, EUR 250; mínimo um mês, aviso de 30 dias; preço anterior EUR 225 em página mais antiga). URLs, endereço, localizador e ressalvas em coworking_references no contrato round2. Não constituem confirmação de dois postos, internet da moradia, contratação ou preço de 2027. Sem conversão para custos oficiais.
+A projeção round2 alimenta DATA46B, REC08 e a consulta de trabalho remoto de UX133A sem sobrescrever a auditoria histórica. Teste combinado compara os mesmos dados de base sem e com a nova integração, admitindo apenas fechamento de pendências justificadas de preço e contexto remoto.
+
 
 ## Próximos gates (mesmo PR, antes de aprovação)
 1. Confirmar CI e impacto calculado. Revisar consumidores de FIN02/REC08 e UX133A; manter contagens documentais distintas de triagem por janela; paridade e regressões.
