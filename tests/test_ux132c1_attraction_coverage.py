@@ -191,14 +191,16 @@ class AttractionNavigationTests(unittest.TestCase):
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
         self.assertFalse(app.exception)
         self.assertEqual(app.segmented_control(key="ux133a_area").value, "Cidades-base")
-        with patch("ux132_research_coverage_ui.build_coverage_view") as rail_detail, \
-             patch("ux132c1_attraction_coverage_ui.build_attraction_view") as attr_detail:
+        from ux132_coverage_page import build_coverage_view, build_attraction_view, build_living_view
+        with patch("ux132_coverage_page.build_coverage_view", wraps=build_coverage_view) as rail, \
+             patch("ux132_coverage_page.build_attraction_view", wraps=build_attraction_view) as attr, \
+             patch("ux132_coverage_page.build_living_view", wraps=build_living_view) as living:
             app.segmented_control(key="ux133a_area").set_value("Transporte").run()
             self.assertFalse(app.exception)
+            self.assertEqual((rail.call_count, attr.call_count, living.call_count), (1, 1, 1))
             app.segmented_control(key="ux133a_area").set_value("Atrações").run()
             self.assertFalse(app.exception)
-            rail_detail.assert_not_called()
-            attr_detail.assert_not_called()
+            self.assertEqual((rail.call_count, attr.call_count, living.call_count), (2, 2, 2))
         self.assertEqual(app.segmented_control(key="ux133a_area").value, "Atrações")
 
     def test_domain_switch_preserves_filters_and_plan(self):

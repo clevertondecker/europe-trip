@@ -6,7 +6,7 @@ from data24_d004_audit_model import living_counts
 from ux132_research_coverage_model import project_coverage_view
 from ux132c1_attraction_coverage_model import attraction_gaps, gap_count, GAP_OPTIONS
 from ux132_coverage_shared import search_key
-from rec10_recommendation_policy import select_integral_option, usable_time
+from rec10_recommendation_policy import select_integral_option, usable_time, time_evidence_disputed
 
 
 def select_ids(available, requested=None):
@@ -117,12 +117,7 @@ def rail_pending_state(cell):
         return None
     if cell["category"] in ("historical", "reference_only"):
         return None if usable_time(cell) and not cell.get("contradiction_confirmed") else "A confirmar"
-    review = cell.get("data26c_quality_review") or {}
-    if (cell.get("status") in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
-            or cell.get("contradiction_confirmed") or cell.get("conflict_with_legacy")
-            or (cell.get("legacy_divergent_sources") and cell.get("legacy_variation_reconciled") is not True)
-            or review.get("modality_status") == "inconclusive"
-            or review.get("selected_summary_reproduced") is False):
+    if time_evidence_disputed(cell) or cell.get("contradiction_confirmed"):
         return "A confirmar"
     if cell["category"] == "no_time" and select_integral_option(cell) is not None:
         return None

@@ -1,29 +1,18 @@
 """UX132C2: focused research gaps, not a second city profile or budget."""
-import logging
-from time import perf_counter
 import streamlit as st
 
 from ux132c2_living_coverage_model import (
-    build_living_view, scope_rows, scope_counts, indicator_rows, compact_rows,
-    PRIORITY, ALL, scope_membership, complementary_coworking, documented_housing_counts,
+    indicator_rows, complementary_coworking,
 )
 from ux_widget_state import widget_state
 from formatting import eur
 
-_LOG = logging.getLogger(__name__)
 UNKNOWN = "Não documentado"
 COWORKING = {
     "compatible_2026": "Compatível na referência de 2026",
     "incompatible_2026": "Horário insuficiente na referência de 2026",
     "indeterminate": "Indeterminado",
 }
-
-
-def _load(research):
-    started = perf_counter()
-    view = build_living_view(research=research)
-    _LOG.debug("UX132C2 living projection: %.3fs", perf_counter() - started)
-    return view
 
 
 def _ratio(n, d):
@@ -39,19 +28,6 @@ def _link(label, url):
         st.link_button(label, url)
     else:
         st.caption(label + ": fonte específica não documentada.")
-
-
-def _scope_note(view, rows):
-    membership = scope_membership(view)
-    audited = len(membership["priority_audited"])
-    unaudited = membership["priority_unaudited"]
-    additional = membership["additional_audited"]
-    st.caption(f'{len(rows)} bases auditadas no recorte · {audited} prioritárias auditadas · '
-               f'{len(additional)} adicionais do estudo histórico. '
-               "Recorte de pesquisa, não lista de finalistas oficiais.")
-    if unaudited:
-        st.warning("Prioritárias ainda não auditadas: " + ", ".join(r["name"] for r in unaudited) +
-                   ". Não entram nos denominadores; não representam cobertura zero.")
 
 
 def _render_monthly_housing_offers(view):
@@ -199,37 +175,7 @@ def _render_dining_coverage(view, *, details=False):
                        "abaixo conserva seu recorte e não mede esta triagem.")
 
 
-def render_living_summary(*, research=None):
-    """Overview card body, with the default priority denominator explicitly named."""
-    try:
-        view = _load(research)
-    except Exception:
-        _LOG.exception("UX132C2 living summary unavailable")
-        st.warning("Resumo de moradia e trabalho remoto indisponível.")
-        return
-    counts = scope_counts(view)
-    n = counts["bases"]
-    _scope_note(view, scope_rows(view))
-    _render_dining_coverage(view)
-    st.markdown("**Requisitos para decidir em 2027**")
-    cols = st.columns(2)
-    cols[0].metric("Internet residencial confirmada", _ratio(counts["with_residential_internet"], n))
-    cols[1].metric("Cesta local comparável", _ratio(counts["with_local_basket"], n))
-    st.caption(f'Bases com contador de 3 ou mais cotações elegíveis declaradas: '
-               f'{_ratio(counts["with_three_verified_quotes"], n)}. '
-               "O contador histórico não confirma disponibilidade nem condições.")
-    current = documented_housing_counts(scope_rows(view))
-    st.caption("Bases com cotações individuais documentadas: " +
-               _ratio(current["with_documented_quotes"], n) + " · sem confirmação independente.")
-    st.caption("Referências urbanas contemporâneas: " + _ratio(sum(r.get("urban_pass_reference") is not None for r in scope_rows(view)), n) + " bases; não confirmam 2027.")
-    st.caption("Candidatos documentais de moradia: " + str(sum(len(r.get("housing_candidates", [])) for r in scope_rows(view))) + " · não são cotações nem amostra histórica adicional.")
-    st.markdown("**Referências históricas**")
-    st.caption(f'Moradia: {_ratio(counts["with_historical_housing"], n)} · '
-               f'Clima: {_ratio(counts["with_climate"], n)} · '
-               f'Coworking: {_ratio(counts["with_coworking"], n)} bases.')
-
-
-def _render_indicators(counts):
+def render_audit_indicators(counts):
     historical_keys = {"with_historical_housing", "with_restaurant", "with_urban_pass",
                        "with_climate", "with_coworking"}
     rows = indicator_rows(counts)
@@ -382,79 +328,6 @@ def _render_remote(w):
         st.caption("Data específica: " + str(p.get("observed_at") or p.get("checked_at") or UNKNOWN))
         _link("Fonte complementar", p.get("source_url"))
 
-
-def _render_detail(row):
-    st.markdown(f'#### {row["name"]} — pesquisas pendentes')
-    gaps = row["research_gaps"]
-    st.markdown("**Necessário para comparar a escolha**")
-    if gaps["decision_blockers"]:
-        for gap in gaps["decision_blockers"]:
-            st.write("• " + gap)
-    else:
-        st.caption("Nenhuma pendência nesta classificação.")
-    if gaps["complementary"]:
-        st.caption("Pesquisas complementares: " + " · ".join(gaps["complementary"]))
-    st.caption("Lacunas ferroviárias estão em Transporte. Registros históricos não confirmam a estadia.")
-    with st.expander("Moradia — registros e fontes"):
-        _render_current_housing(row.get("housing_observations"))
-        _render_housing(row["housing"])
-        from ux105_base_city_context import render_rec06_living_details
-        render_rec06_living_details(row["id"])
-        _render_candidates(row)
-    with st.expander("Vida cotidiana e custos"):
-        _render_daily(row["daily_life"])
-        _render_urban_reference(row)
-    with st.expander("Clima — normais históricas"):
-        _render_climate(row["daily_life"])
-    with st.expander("Trabalho remoto — registros e fontes"):
-        _render_remote(row["remote_work"])
-
-
-def render_living_coverage(*, research=None):
-    try:
-        view = _load(research)
-    except Exception:
-        _LOG.exception("UX132C2 living coverage unavailable")
-        st.error("Não foi possível carregar a cobertura de moradia e trabalho. Seu roteiro permanece intacto.")
-        return
-    labels = {PRIORITY: f'Prioritárias auditadas ({len(scope_rows(view))})',
-              ALL: f'Todas as bases auditadas ({len(view["rows"])})'}
-    scope = st.selectbox("Recorte de pesquisa", list(labels), format_func=labels.__getitem__,
-                         **widget_state("ux132c2_scope", PRIORITY, lambda v: v in labels))
-    rows = scope_rows(view, scope)
-    _scope_note(view, rows)
-    st.info("Cobertura documental não é ranking de cidades nem confirmação de preços, contratos ou disponibilidade em 2027.")
-    if not rows:
-        st.info("Nenhuma base auditada neste recorte.")
-        return
-    _render_monthly_housing_offers(view)
-    _render_housing_market_indicators(view)
-    _render_dining_coverage(view, details=True)
-    _render_indicators(scope_counts(view, scope))
-    _render_private_market(rows)
-    current = documented_housing_counts(rows)
-    st.caption("Cotações individuais documentadas: " + _ratio(current["with_documented_quotes"], len(rows)) +
-               " bases · três com documentação completa para mesmas datas/moeda: " +
-               _ratio(current["with_three_comparable_documented_quotes"], len(rows)) +
-               " bases. Nenhuma confirmação independente por este inventário.")
-    st.markdown("#### Evidências por cidade-base")
-    st.dataframe([{
-        "Cidade-base": r["name"],
-        "Anúncios históricos": r["historical_offers"],
-        "Contador legado de cotações": r["declared_quotes"],
-        "Vida cotidiana": " · ".join(
-            label + (": sim" if r[key] else ": pendente")
-            for key, label in (("restaurant", "Restaurante"), ("urban_pass", "Passe"), ("local_basket", "Cesta"))),
-        "Clima": "Registrado" if r["climate"] else "Pendente",
-        "Trabalho remoto": ("Coworking: registro" if r["coworking"] else "Coworking: pendente") +
-            (" · Internet 2027: confirmada" if r["internet_2027"] is True else
-             " · Internet 2027: evidência negativa" if r["internet_2027"] is False else " · Internet 2027: não confirmada"),
-    } for r in compact_rows(rows)], hide_index=True, width="stretch", key="ux132c2_bases")
-    st.caption("Vida cotidiana: registros históricos ou cesta comparável. Trabalho remoto: pesquisa de coworking e confirmação residencial são distintos.")
-    names = {r["id"]: r["name"] for r in rows}
-    ident = st.selectbox("Cidade para detalhar", list(names), format_func=names.__getitem__,
-                         **widget_state("ux132c2_base", next(iter(names)), lambda v: v in names))
-    _render_detail(next(r for r in rows if r["id"] == ident))
 
 def _render_candidates(row):
     st.markdown("**Candidatos de moradia — triagem documental**")

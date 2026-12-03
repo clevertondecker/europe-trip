@@ -13,7 +13,7 @@ from ux132_research_coverage_ui import render_rail_coverage
 from ux132c1_attraction_coverage_model import build_attraction_view
 from ux132c1_attraction_coverage_ui import render_attraction_coverage
 from ux132c2_living_coverage_model import build_living_view
-from ux132c2_living_coverage_ui import render_scoped_city, _render_indicators
+from ux132c2_living_coverage_ui import render_scoped_city, render_audit_indicators
 from ux133a_coverage_model import select_ids, scope_rail, scope_attractions, scope_living, base_rows, pending_rows, living_summary
 from rec08_economic_comparison_model import housing_window
 from ux502_destination_interests_model import empty_interests, selected_destinations_for_comparison
@@ -127,7 +127,7 @@ def _render_bases(view, window):
     render_scoped_city(view, ident, topic)
     if st.checkbox("Consultar indicadores da auditoria histórica",
                    **widget_state("ux133a_audit_context", False, lambda v: isinstance(v, bool))):
-        _render_indicators(view["counts"])
+        render_audit_indicators(view["counts"])
 
 
 def _render_pending(living, rail, attractions, window):
@@ -234,9 +234,9 @@ def render_research_coverage(*, discovery=None, research=None):
         if area == "Cidades-base" and living is not None:
             _render_bases(living, window)
         elif area == "Transporte" and rail is not None:
-            render_rail_coverage(view=rail, scoped=True)
+            render_rail_coverage(view=rail)
         elif area == "Atrações" and attractions is not None:
-            render_attraction_coverage(view=attractions, scoped=True)
+            render_attraction_coverage(view=attractions)
         else:
             st.info("Detalhamento indisponível nesta consulta.")
     with st.expander("Metodologia e limites"):

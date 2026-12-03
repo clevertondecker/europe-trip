@@ -1,10 +1,9 @@
 """UX132: documentary coverage without itinerary or wishlist dependencies."""
 import logging
-from time import perf_counter
 import streamlit as st
 
 from ux132_research_coverage_model import (
-    build_coverage_view, connection_rows, filter_coverage_rows,
+    connection_rows, filter_coverage_rows,
     SORT_OPTIONS, STATUS_OPTIONS,
 )
 from rail_reference_projection_model import format_minutes
@@ -32,41 +31,15 @@ def _table(rows):
     } for r in rows]
 
 
-def render_rail_coverage(*, discovery=None, research=None, view=None, scoped=False):
-    if view is None:
-        try:
-            started = perf_counter()
-            from rec06_base_research_model import current_projection_options
-            view = build_coverage_view(discovery=discovery, research=research,
-                                       projection_options=current_projection_options())
-            _LOG.debug("UX132 coverage projection: %.3fs", perf_counter() - started)
-        except Exception:
-            _LOG.exception("UX132 coverage unavailable")
-            st.error("Não foi possível carregar a cobertura. Seu roteiro e suas escolhas permanecem intactos.")
-            return
-
-    if not scoped:
-        counts = view["global"]
-        cols = st.columns(4)
-        cols[0].metric("Cidades-base", view["base_count"])
-        cols[1].metric("Destinos no catálogo", view["destination_count"])
-        cols[2].metric("Conexões com tempo", f'{counts["timed"]}/{counts["eligible"]}')
-        cols[3].metric("Cobertura ferroviária", _pct(counts))
-        st.caption("Universo global: pares dirigidos. Pares locais ficam fora do denominador.")
-        st.info("Cobertura documental mede disponibilidade de referências, não viabilidade logística. "
-                "Retorno, última milha e horários de 2027 não estão confirmados.")
-        render_fare_evidence(view)
-        priority = view["priority"]
-        st.caption(f'Cinco bases prioritárias: {_pct(priority)} '
-                   f'({priority["timed"]}/{priority["eligible"]} pares não locais).')
-    else:
-        st.caption("Conexões de ida no recorte selecionado. Local não entra no denominador; retorno e última milha não estão confirmados.")
-        topic = st.selectbox("Detalhe de transporte", ("Conexões", "Tarifas e retornos"),
-                             **widget_state("ux133a_rail_topic", "Conexões",
-                                            lambda v: v in ("Conexões", "Tarifas e retornos")))
-        if topic == "Tarifas e retornos":
-            render_fare_evidence(view, scoped=True)
-            return
+def render_rail_coverage(*, view):
+    """Render detail from the already scoped canonical projection."""
+    st.caption("Conexões de ida no recorte selecionado. Local não entra no denominador; retorno e última milha não estão confirmados.")
+    topic = st.selectbox("Detalhe de transporte", ("Conexões", "Tarifas e retornos"),
+                         **widget_state("ux133a_rail_topic", "Conexões",
+                                        lambda v: v in ("Conexões", "Tarifas e retornos")))
+    if topic == "Tarifas e retornos":
+        render_fare_evidence(view, scoped=True)
+        return
     sections = ("Cidades-base", "Destinos")
     section = st.segmented_control(
         "Detalhamento da cobertura", sections,
@@ -74,17 +47,11 @@ def render_rail_coverage(*, discovery=None, research=None, view=None, scoped=Fal
     ) or st.session_state["ux132_coverage_section_shadow"]
     rows = view["bases"] if section == "Cidades-base" else view["destinations"]
     axis = "bases" if section == "Cidades-base" else "destinations"
-    cols = st.columns(3 if axis == "bases" and not scoped else 2)
+    cols = st.columns(2)
     query = cols[0].text_input("Pesquisar cidade", placeholder="Digite o nome",
                               **widget_state("ux132_search_" + axis, "", lambda v: isinstance(v, str)))
     order = cols[1].selectbox("Ordenar por", SORT_OPTIONS,
                              **widget_state("ux132_sort_" + axis, SORT_OPTIONS[0], lambda v: v in SORT_OPTIONS))
-    if axis == "bases" and not scoped:
-        scopes = ("Cinco bases prioritárias", "Todas as bases")
-        scope = cols[2].selectbox("Recorte de bases", scopes,
-                                  **widget_state("ux132_base_scope", scopes[0], lambda v: v in scopes))
-        if scope == scopes[0]:
-            rows = [r for r in rows if r["id"] in view["priority_ids"]]
     gaps_only = st.checkbox("Somente cidades com lacunas de tempo",
                             **widget_state("ux132_only_gaps_" + axis, False, lambda v: isinstance(v, bool)))
     total = len(rows)
@@ -141,14 +108,14 @@ def render_rail_coverage(*, discovery=None, research=None, view=None, scoped=Fal
                 config = {"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}
             st.dataframe(table, hide_index=True, width="stretch",
                          column_config=config, key="ux132_gaps_" + section)
-            target = st.session_state.pop("ux133a_pending_rail_target", None) if scoped else None
+            target = st.session_state.pop("ux133a_pending_rail_target", None)
             timed = { (c["destination_id"] if axis == "bases" else c["base_id"]): c
                       for c in connections if c["category"] in ("historical", "reference_only")
                       or c.get("quality_review") or c.get("rec06_reference")
                       or target == (c["base_id"], c["destination_id"]) }
             # A pending pair without a source must remain selectable, not silently
             # jump to the first documented connection.
-            if scoped and status == "Todas":
+            if status == "Todas":
                 timed = {(c["destination_id"] if axis == "bases" else c["base_id"]): c for c in connections}
             if timed:
                 with st.expander("Consultar fonte e ressalvas", expanded=bool(target)):
