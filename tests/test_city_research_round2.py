@@ -66,7 +66,7 @@ class Round2Tests(unittest.TestCase):
         references = dining_references(self.data)
         for base, bounds in (("annecy", [50,80]), ("dijon", [71.8,98]), ("reims", [72,96]),
                              ("angers", [50,66]), ("colmar", [79.8,116]),
-                             ("rennes", [66,72]), ("le_mans", [57.8,88]), ("besancon", [46,92])):
+                             ("rennes", [66,72]), ("le_mans", [57.8,88]), ("besancon", [46,92]), ("namur", [80,99.8])):
             row = references[base]
             self.assertFalse(dining_aggregate_usable(row))
             self.assertTrue(dining_reference_usable(row))
