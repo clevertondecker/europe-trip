@@ -1,0 +1,194 @@
+"""DATA47B: documentary qualification, never a dated stay quote."""
+import unittest
+from copy import deepcopy
+from statistics import mean, median
+from unittest.mock import patch
+
+from base_research_expanded_model import load_research
+from data26a_housing_evidence_model import (
+    load_housing_observations, project_housing_evidence, validate_housing_observations,
+)
+from ux132c2_living_coverage_model import build_living_view
+from ux132c2_living_coverage_ui import _render_monthly_housing_offers
+
+
+def offer(ident="900001", price=1000):
+    # Synthetic test input, not a production listing or external observation.
+    return {"base_id": "metz", "platform": "morningcroissant", "listing_id": ident,
+            "name": "Test apartment", "source_url": f"https://www.morningcroissant.fr/appartement/test-{ident}",
+            "checked_at": "2026-12-03", "source_locator": "Test source", "snapshot_age": "today",
+            "price_basis": "advertised_calendar_month_with_listed_charges", "currency": "EUR",
+            "private_entire_unit": True, "furnished": True, "private_bathroom": True, "kitchen": True,
+            "capacity": 2, "size_m2": 40, "bedrooms": 1, "min_stay_months": 1, "max_stay_months": 12,
+            "rent_monthly": price - 100, "charges_monthly": 100, "advertised_monthly": price,
+            "refundable_deposit": None, "cleaning_fee": None, "other_fee": None, "utility_scope": "all",
+            "available_on_dates": None, "mandatory_fees_complete": None, "internet_verified": None,
+            "workspace_verified": None, "notes": "Synthetic test evidence",
+            "location": {"municipality": "Metz", "country": "França", "basis": "Test locality"},
+            "utilities": {"water": True, "electricity": True, "heating": True, "internet": True},
+            "source_status": "indexed_snapshot", "source_rechecked_at": None,
+            "evidence_issues": [], "seasonal_surcharges": []}
+
+
+def payload(*rows):
+    return {"schema_version": 1, "quotes": [], "monthly_offers": list(rows)}
+
+
+class MonthlyHousingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.research = load_research(include_candidates=True)
+        cls.public = load_housing_observations(research=cls.research)
+
+    def project(self, *rows):
+        return project_housing_evidence(payload(*rows), research=self.research)["monthly_offers"]
+
+    def test_production_and_statistics(self):
+        p = project_housing_evidence(self.public, research=self.research)
+        monthly = p["monthly_offers"]
+        self.assertEqual(monthly["documented"], len(self.public["monthly_offers"]))
+        self.assertEqual(monthly["qualified"] + monthly["preliminary"], monthly["documented"])
+        self.assertEqual(monthly["covered"], len(monthly["records_by_base"]))
+        self.assertEqual(monthly["qualified_covered"], len(monthly["by_base"]))
+        self.assertEqual(monthly["complete_quotes_from_monthly_offers"], 0)
+        self.assertFalse(monthly["official_plan_modified"])
+        self.assertEqual(p["quotes"]["documented"], len(self.public["quotes"]))
+        self.assertEqual(p["market_indicators"]["covered"], len(self.public["market_indicators"]))
+        for groups in monthly["by_base"].values():
+            for g in groups:
+                values = [r["advertised_monthly"] for r in g["records"]]
+                self.assertEqual(g["stats"], {"min": min(values), "max": max(values),
+                                             "mean": round(mean(values), 2), "median": round(median(values), 2)})
+                self.assertTrue(all(r["evidence_state"] == "qualified" and
+                                    r["utilities"] == g["utilities"] for r in g["records"]))
+        self.assertEqual(self.project()["covered"], 0)
+
+    def test_fixed_statistics_and_preliminary_exclusion(self):
+        a, b, c, d = offer("900001", 800), offer("900002", 1100), offer("900003", 1500), offer("900004", 9000)
+        d["evidence_issues"] = ["capacity_conflict"]
+        result = self.project(a, b, c, d)
+        self.assertEqual(result["documented"], 4)
+        self.assertEqual(result["qualified"], 3)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["with_three_same_scope"], 1)
+        self.assertEqual(result["by_base"]["metz"][0]["stats"],
+                         {"min": 800, "mean": 1133.33, "median": 1100, "max": 1500})
+        self.assertEqual(result["records_by_base"]["metz"][-1]["evidence_state"], "preliminary")
+        only = self.project(d)
+        self.assertEqual((only["covered"], only["qualified_covered"]), (1, 0))
+        self.assertNotIn("metz", only["by_base"])
+
+    def test_invalid_conditions(self):
+        for field, value in (("capacity", 1), ("bedrooms", 2), ("min_stay_months", 3),
+                             ("max_stay_months", 1), ("furnished", False),
+                             ("available_on_dates", True), ("mandatory_fees_complete", True),
+                             ("internet_verified", True), ("charges_monthly", -1),
+                             ("advertised_monthly", 1), ("currency", "USD"),
+                             ("listing_id", "123"), ("source_url", "https://example.org/"),
+                             ("utility_scope", "free"), ("size_m2", float("nan")),
+                             ("base_id", "nancy"), ("source_status", "redirected"),
+                             ("source_rechecked_at", "2026-12-03"),
+                             ("evidence_issues", ["not_a_reason"])):
+            with self.subTest(field=field):
+                row = offer()
+                row[field] = value
+                with self.assertRaises(ValueError):
+                    self.project(row)
+        with self.assertRaises(ValueError):
+            self.project(offer(), offer())
+        row = offer()
+        row["location"]["municipality"] = "Nancy"
+        with self.assertRaises(ValueError):
+            self.project(row)
+        row = offer()
+        row["utilities"]["electricity"] = False
+        with self.assertRaises(ValueError):
+            self.project(row)
+
+    def test_utility_profiles_and_unknowns_never_pool(self):
+        a, b, c, d = [offer(str(900001 + i)) for i in range(4)]
+        a["utilities"]["heating"] = False
+        b["utilities"]["electricity"] = False
+        c["utilities"]["water"] = None
+        d["utilities"]["water"] = None
+        for row in (a, b, c, d):
+            row["utility_scope"] = "partial"
+        groups = self.project(a, b, c, d)["by_base"]["metz"]
+        self.assertEqual(len(groups), 4)
+        self.assertEqual({g["count"] for g in groups}, {1})
+
+    def test_seasonal_schedule_preserves_advertised_price(self):
+        a, b = offer("900001", 1100), offer("900002", 1100)
+        b["seasonal_surcharges"] = [{"amount": 100, "months": [1, 2, 3, 10, 11, 12],
+                                    "basis": "mandatory_per_calendar_month", "description": "Synthetic heating fee"}]
+        groups = self.project(a, b)["by_base"]["metz"]
+        self.assertEqual(len(groups), 2)
+        seasonal = next(g for g in groups if g["seasonal_surcharges"])
+        self.assertEqual(seasonal["stats"]["median"], 1100)
+        self.assertEqual(seasonal["seasonal_surcharges"][0]["amount"], 100)
+        b["seasonal_surcharges"][0]["months"] = [0, 10]
+        with self.assertRaises(ValueError):
+            self.project(b)
+
+    def test_source_redirect_and_negotiated_duration(self):
+        row = offer()
+        row.update(source_status="redirected", source_rechecked_at="2026-12-03",
+                   evidence_issues=["source_redirected"])
+        self.assertEqual(self.project(row)["qualified"], 0)
+        row["evidence_issues"] = []
+        with self.assertRaises(ValueError):
+            self.project(row)
+        row = offer()
+        row.update(platform="immowelt", listing_id="11111111-1111-1111-1111-111111111111",
+                   source_url="https://www.immowelt.de/expose/11111111-1111-1111-1111-111111111111",
+                   price_basis="advertised_monthly_total_undecomposed", rent_monthly=None, charges_monthly=None,
+                   max_stay_months="extension_by_arrangement", evidence_issues=["duration_by_arrangement"])
+        self.assertEqual(self.project(row)["qualified"], 0)
+        row["evidence_issues"] = []
+        with self.assertRaises(ValueError):
+            self.project(row)
+
+    def test_undecomposed_monthly_totals_keep_unknown_components(self):
+        row = offer()
+        row.update(platform="immowelt", listing_id="11111111-1111-1111-1111-111111111111",
+                   source_url="https://www.immowelt.de/expose/11111111-1111-1111-1111-111111111111",
+                   price_basis="advertised_monthly_total_undecomposed", rent_monthly=None, charges_monthly=None)
+        group = self.project(row)["by_base"]["metz"][0]
+        self.assertIsNone(group["records"][0]["rent_monthly"])
+        self.assertIsNone(group["records"][0]["charges_monthly"])
+        self.assertEqual(group["stats"]["median"], 1000)
+        row["charges_monthly"] = 0
+        with self.assertRaises(ValueError):
+            self.project(row)
+
+    def test_platform_identity_rejects_changed_listing(self):
+        # Use real inventory only as schema/identity smoke tests, not fixed price fixtures.
+        for row in self.public["monthly_offers"]:
+            with self.subTest(platform=row["platform"], listing_id=row["listing_id"]):
+                invalid = deepcopy(row)
+                invalid["listing_id"] = "not-the-published-id"
+                with self.assertRaises(ValueError):
+                    self.project(invalid)
+
+    def test_scope_and_view(self):
+        historical = load_research()
+        full = project_housing_evidence(research=self.research)["monthly_offers"]
+        scoped = project_housing_evidence(research=historical)["monthly_offers"]
+        ids = {r["id"] for r in historical["cities"]}
+        self.assertEqual(scoped["by_base"], {k: v for k, v in full["by_base"].items() if k in ids})
+        self.assertEqual(scoped["records_by_base"], {k: v for k, v in full["records_by_base"].items() if k in ids})
+        self.assertEqual(scoped["total"], len(ids))
+        a, b = offer(), offer("900002")
+        b["evidence_issues"] = ["capacity_conflict"]
+        data = payload(a, b)
+        before = deepcopy(data)
+        view = build_living_view(research=self.research, housing_observations=data)
+        self.assertEqual(view["housing_monthly_offers"]["documented"], 2)
+        self.assertTrue(all(r["housing_observations"] is None for r in view["rows"]))
+        with patch("ux132c2_living_coverage_ui.st") as st:
+            _render_monthly_housing_offers(view)
+            summary, details = [call.args[0] for call in st.dataframe.call_args_list]
+            self.assertEqual(len(summary), len(self.research["cities"]))
+            self.assertEqual(len(details), 2)
+            self.assertEqual({r["Qualidade"] for r in details}, {"Qualificado", "Preliminar"})
+        self.assertEqual(data, before)
