@@ -213,7 +213,9 @@ def validate_a_la_carte_composition(menu):
                 or type(price) not in (int, float) or not isfinite(price) or price <= 0
                 or not isinstance(item.get("name"), str) or not item["name"].strip()
                 or not isinstance(item.get("source_locator"), str) or not item["source_locator"].strip()
-                or not is_https_url(item.get("source_url", ""))):
+                or not is_https_url(item.get("source_url", ""))
+                or item["source_url"] != menu["evidence"].get("meal_source_url")
+                or re.search(r"\bline\s+0\b", item["source_locator"], re.IGNORECASE)):
             raise ValueError("Invalid meal component")
         roles.add(role)
         total += Decimal(str(price))
@@ -332,6 +334,25 @@ def dinner_menu_sample(reference):
             "explicit_count": explicit, "inferred_count": len(eligible) - explicit,
             "range_eur_two": [float(min(prices)), float(max(prices))] if prices else None,
             "minimum_reference": len(eligible) >= 3}
+
+
+def dinner_menu_range_label(reference):
+    """Keep published set menus and individually composed meals visibly distinct."""
+    sample = dinner_menu_sample(reference)
+    if not sample:
+        return None
+    labels = []
+    for kind, label in (("set_menu", "Menu fechado"), ("a_la_carte", "À la carte (soma)")):
+        bounds = sample["by_kind"][kind]["range_eur_two"]
+        if bounds:
+            lo, hi = bounds
+            labels.append(f"{label}: {lo:g}" + (f"–{hi:g}" if lo != hi else ""))
+    return " · ".join(labels) or None
+
+
+def dinner_menu_component_label(menu):
+    return " + ".join(f'{item["name"]} (€{item["price_eur"]:g})'
+                      for item in menu.get("components", []))
 
 
 def dining_coverage_level(reference):
