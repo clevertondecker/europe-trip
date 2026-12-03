@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from base_research_expanded_model import load_research
 from base_recommendation_model import recommend_bases
+from city_research_round2 import load_round2, validate_round2, coworking_references
 from data26a_housing_evidence_model import project_housing_evidence
 from housing_finance_model import monthly_reference_terms
 from rec08_economic_comparison_model import housing_window, load_economic_sources, project_economics
@@ -66,11 +67,31 @@ class Data47cHousingDecisionTests(unittest.TestCase):
             self.assertEqual(stay_reference_context(context(r, rec06=[existing]), housing_window(), None)
                              ["housing_price_reference_count"], 1)
 
+    def test_provider_leads_are_not_confirmed_workspaces(self):
+        data = load_round2()
+        leads = data["coworking_references"]
+        self.assertGreaterEqual(len(leads), 3)
+        for lead in leads:
+            base = lead["base_id"]
+            projection = coworking_references(data)[base]
+            self.assertFalse(projection["verified_2027"])
+            self.assertFalse(projection["two_person_remote_work_verified"])
+            for key, value in (("schedule", "9-17"), ("minimum_months", 12),
+                               ("verified_2027", True), ("two_person_remote_work_verified", True),
+                               ("source_url", "http://invalid"), ("price_eur", True)):
+                broken = deepcopy(data)
+                broken["coworking_references"][leads.index(lead)][key] = value
+                with self.assertRaises(ValueError):
+                    validate_round2(broken)
+
     def test_full_projection_and_screening_impact(self):
         research = load_research(include_candidates=True)
         sources = load_economic_sources(research)
         snapshot = deepcopy(sources)
-        previous = {**sources, "monthly_housing": {}}
+        previous = {**sources, "monthly_housing": {},
+                    "round2": {k: v for k, v in sources["round2"].items()
+                               if k != "coworking_references"}}
+        new_work_bases = {r["base_id"] for r in sources["round2"]["coworking_references"]}
         ids = read("data39a_documentary_recovery_2026_11.json")["scope"]
         discovery = build_exploration_discovery()
         wishes = empty_interests()
@@ -90,14 +111,23 @@ class Data47cHousingDecisionTests(unittest.TestCase):
                     for t in r["minimum_screening"]["research_tasks"]}
         removed = tasks(before) - tasks(after)
         self.assertFalse(tasks(after) - tasks(before))
-        self.assertTrue(all(kind == "housing_price_reference" for _, kind, _ in removed))
+        self.assertTrue(all(kind == "housing_price_reference" or
+                            (kind == "remote_work_context" and base in new_work_bases)
+                            for base, kind, _ in removed))
+        self.assertEqual({base for base, kind, _ in removed if kind == "remote_work_context"},
+                         {base for base, kind, _ in tasks(before)
+                          if kind == "remote_work_context" and base in new_work_bases})
         self.assertEqual(before["unresolved_pairs"], after["unresolved_pairs"])
         self.assertEqual(before["economic_basket"], after["economic_basket"])
         self.assertFalse(after["selective_deepening_allowed"])
         for a, b in zip(before["bases"], after["bases"]):
             self.assertEqual(a["base_id"], b["base_id"])
             old, new = a["economics_and_stay"], b["economics_and_stay"]
-            for k in ("documented_ranges_brl", "complete_cost_range_brl", "remote_work_context_available",
+            if a["base_id"] in new_work_bases:
+                self.assertTrue(new["remote_work_context_available"])
+            else:
+                self.assertEqual(old["remote_work_context_available"], new["remote_work_context_available"])
+            for k in ("documented_ranges_brl", "complete_cost_range_brl",
                       "work_ready_expense_range_brl", "booking_confirmed"):
                 self.assertEqual(old[k], new[k])
         monthly = project_housing_evidence(research=research)["monthly_offers"]
