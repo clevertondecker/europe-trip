@@ -241,12 +241,16 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
             from data26b_rail_fare_evidence_model import load_rail_fares
             fares = load_rail_fares() if fares is None else fares
             names = {canonical_place(r["id"]): r["name"] for r in view["bases"] + view["destinations"]}
-            allowed = {(canonical_place(a), canonical_place(b)) for a, b in view.get("pairs", {})}
+            from ux133a_coverage_model import fare_in_scope
+            base_ids = {canonical_place(r["id"]) for r in view["bases"]}
+            dest_ids = {canonical_place(r["id"]) for r in view["destinations"]}
             def in_scope(r, reverse=False):
-                pair = (canonical_place(r["origin_id"]), canonical_place(r["destination_id"]))
-                return not scoped or (pair[::-1] if reverse else pair) in allowed
+                return not scoped or fare_in_scope(r, base_ids, dest_ids,
+                    all_destinations=view.get("all_destinations", False), reverse=reverse)
             if scoped:
-                st.caption("Indicadores de tarifas abaixo: universo original da pesquisa tarifária. Registros de pares filtrados pelo recorte; produtos regionais mantêm geografia própria.")
+                st.caption("Indicadores de tarifas: universo original da pesquisa tarifária. "
+                           "Registros respeitam origens e destinos selecionados; Todos inclui endpoints exclusivos da pesquisa tarifária. "
+                           "Produtos regionais mantêm geografia própria.")
             st.caption(f'{fares["documented"]} observações · {fares["roundtrips"]} com retorno registrado.')
             st.caption("Evidência documental, sem confirmação independente para 2027. Não altera o orçamento.")
             from data26b1_fare_reference_model import load_fare_references, fare_reference_coverage
@@ -263,7 +267,7 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                 return names.get(canonical_place(ident), ident.replace("_", " ").title())
             status_options = ("Observações recentes", "Histórico", "Lacunas")
             choice = st.selectbox("Evidência tarifária", status_options, key="ux132_fare_reference_status")
-            base_options = ["Todas"] + sorted(k for k in coverage["by_base"] if not scoped or k in {a for a, _ in allowed})
+            base_options = ["Todas"] + sorted(k for k in coverage["by_base"] if not scoped or k in base_ids)
             base = st.selectbox("Base da pesquisa tarifária", base_options, format_func=lambda x: x if x == "Todas" else city(x), **widget_state("ux132_fare_reference_base", "Todas", lambda v: v in base_options))
             def selected(r):
                 return in_scope(r) and (base == "Todas" or canonical_place(r["origin_id"]) == base)
@@ -276,7 +280,8 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                 st.dataframe(rows, hide_index=True, column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}, key="ux132_fare_reference_rows")
             else:
                 st.caption("Nenhuma observação neste filtro.")
-            returns = [r for r in refs.get("return_references", []) if in_scope(r, reverse=True)]
+            returns = [r for r in refs.get("return_references", []) if in_scope(r, reverse=True)
+                       and (base == "Todas" or canonical_place(r["destination_id"]) == base)]
             if returns:
                 st.markdown("**Retorno — referências indicativas independentes**")
                 st.caption("Por pessoa, trecho único e segunda classe. Datas e serviços não vinculados às amostras de horários. Não somar com a ida para declarar uma cotação.")
@@ -323,7 +328,7 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                 st.markdown(f'[Fonte oficial do produto]({p["source_url"]})')
                 for url in p["additional_source_urls"]:
                     st.markdown(f'[Fonte complementar oficial]({url})')
-            samples = [s for s in fares.get("schedule_samples", []) if in_scope(s["outbound"])]
+            samples = [s for s in fares.get("schedule_samples", []) if selected(s["outbound"])]
             if samples:
                 st.markdown("**Horários datados de ida e retorno — amostras documentais**")
                 st.caption(f'{len(samples)} pares de horários datados. Não são cotações para dois adultos nem confirmação de lugares. Estações identificadas na fonte, não reconciliadas.')
@@ -352,7 +357,7 @@ def render_fare_evidence(view, fares=None, *, scoped=False):
                     st.caption(f'{leg["departure_at"]} → {leg["arrival_at"]}')
                     st.markdown(f'[Fonte do horário — {label}]({leg["source_url"]})')
                 st.caption("Janela bruta entre chegada e partida; última milha, tempo líquido, preços e viabilidade para 2027 não verificados.")
-            records = [r for r in fares["records"] if in_scope(r["outbound"])]
+            records = [r for r in fares["records"] if selected(r["outbound"])]
             if not records:
                 st.caption("Nenhuma cotação individual neste recorte.")
             for record in records:
