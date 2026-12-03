@@ -3330,4 +3330,64 @@
       ]
     }
   }
+,
+  "coworking_references": [
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "le_mans",
+      "name": "La Cabane — poste dédié",
+      "address": "1 impasse Jane Poupelet, 72000 Le Mans, France",
+      "price_eur": 250,
+      "minimum_months": 0,
+      "source_url": "https://www.lacabane-bc.fr/nos-solutions/coworking-le-mans/",
+      "location_source_url": "https://www.lacabane-bc.fr/nos-solutions/coworking-le-mans/",
+      "source_locator": "Offre poste dédié: tarif mensuel HT, sans engagement, accès 24h/24 7j/7; Wi-Fi haut débit; coordonnées.",
+      "note": "Preço anunciado por posto, sem IVA. Sem compromisso anunciado; cabines para chamadas. Confirmar dois postos e disponibilidade de 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "offenburg",
+      "name": "flow1986 — Fulltime",
+      "address": "Am Alten Schlachthof 14, 77652 Offenburg, Deutschland",
+      "price_eur": 199,
+      "minimum_months": 1,
+      "source_url": "https://flow1986.cobot.me/membership_signup/new?plan_id=31e529a924c35bcb2e24dc642a641940",
+      "location_source_url": "https://www.flow1986.de/coworking/",
+      "source_locator": "Fulltime: 199 EUR netto, 30-day membership/notice, 24/7; provider coworking page: highspeed Internet and address.",
+      "note": "Preço mensal por pessoa sem IVA; ciclo de 30 dias com renovação automática e aviso de 30 dias. Confirmar dois postos e datas antes de contratar."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "trier",
+      "name": "ZWO65 Petrisberg — mensal",
+      "address": "Klaus-Kordel-Straße 4, Trier, Deutschland",
+      "price_eur": 250,
+      "minimum_months": 1,
+      "source_url": "https://coworkingtrier.cobot.me/",
+      "location_source_url": "https://zwo65.com/coworking-spaces/",
+      "source_locator": "Tarifa mensal EUR 250 netto; 1 mês mínimo, 30 dias de aviso, 24/7. Página de espaços: Petrisberg, endereço e internet.",
+      "note": "Catálogo de tarifas consultado: EUR 250 sem IVA; página de inscrição mais antiga indicava EUR 225. Reconfirmar preço, unidade e dois postos; disponibilidade não estabelecida."
+    }
+  ]
 }
