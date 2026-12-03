@@ -331,6 +331,10 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "immoscout24":
+        identity_ok = (url.hostname in ("immobilienscout24.de", "www.immobilienscout24.de")
+                       and ident.isascii() and ident.isdigit()
+                       and url.path.rstrip("/") == "/expose/" + ident)
     elif platform == "rentmovo":
         identity_ok = (url.hostname in ("rentmovo.com", "www.rentmovo.com")
                        and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", ident)
@@ -366,7 +370,7 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
