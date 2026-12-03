@@ -256,7 +256,7 @@
       "market_name": "Angers",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/pays-de-la-loire/angers/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Angers — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -265,7 +265,8 @@
       "active_listings": 1341,
       "occupancy_pct": 64,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "annecy",
@@ -273,7 +274,7 @@
       "market_name": "Annecy",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/auvergne-rhone-alpes/annecy/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Annecy — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -282,7 +283,8 @@
       "active_listings": 1617,
       "occupancy_pct": 66,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "arlon",
@@ -290,7 +292,7 @@
       "market_name": "Arlon, Belgium",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/be/default/arlon/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Arlon, Belgium — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-09",
       "period_months": 12,
@@ -299,7 +301,8 @@
       "active_listings": 111,
       "occupancy_pct": 64,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "arras",
@@ -307,7 +310,7 @@
       "market_name": "Arras",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/hauts-de-france/arras/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Arras — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -316,7 +319,8 @@
       "active_listings": 454,
       "occupancy_pct": 57,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "baden_baden",
@@ -324,7 +328,7 @@
       "market_name": "Baden Baden",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/de/baden-wurttemberg/baden-baden/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Baden Baden — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -333,7 +337,8 @@
       "active_listings": 352,
       "occupancy_pct": 60,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "belfort",
@@ -341,7 +346,7 @@
       "market_name": "Belfort",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/burgundy-franche-comta",
-      "source_locator": "Largest markets, line 32; FAQ reporting month through October 2026",
+      "source_locator": "Largest markets — Belfort — named market table row; reporting month from regional FAQ",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -350,7 +355,8 @@
       "active_listings": 341,
       "occupancy_pct": 60,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "besancon",
@@ -358,7 +364,7 @@
       "market_name": "Besancon",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/burgundy-franche-comta",
-      "source_locator": "Largest markets, line 29; FAQ reporting month through October 2026",
+      "source_locator": "Largest markets — Besancon — named market table row; reporting month from regional FAQ",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -367,7 +373,8 @@
       "active_listings": 704,
       "occupancy_pct": 63,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "colmar",
@@ -375,7 +382,7 @@
       "market_name": "Colmar",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/colmar/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Colmar — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -384,7 +391,8 @@
       "active_listings": 1365,
       "occupancy_pct": 59,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "dijon",
@@ -392,7 +400,7 @@
       "market_name": "Dijon",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/burgundy-franche-comta",
-      "source_locator": "Largest markets, line 28; FAQ reporting month through October 2026",
+      "source_locator": "Largest markets — Dijon — named market table row; reporting month from regional FAQ",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -401,7 +409,8 @@
       "active_listings": 1815,
       "occupancy_pct": 59,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "freiburg",
@@ -409,7 +418,7 @@
       "market_name": "Freiburg Im Breisgau",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/de/baden-wurttemberg/freiburg-im-breisgau/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Freiburg Im Breisgau — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -418,7 +427,8 @@
       "active_listings": 545,
       "occupancy_pct": 66,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "haguenau",
@@ -426,7 +436,7 @@
       "market_name": "Haguenau",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/haguenau/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Haguenau — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -435,7 +445,8 @@
       "active_listings": 134,
       "occupancy_pct": 65,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "karlsruhe",
@@ -443,7 +454,7 @@
       "market_name": "Karlsruhe (not Landkreis Karlsruhe)",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/de/baden-wurttemberg/karlsruhe/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Karlsruhe (not Landkreis Karlsruhe) — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-09",
       "period_months": 12,
@@ -452,7 +463,8 @@
       "active_listings": 698,
       "occupancy_pct": 67,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "le_mans",
@@ -460,7 +472,7 @@
       "market_name": "Le Mans",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/pays-de-la-loire/le-mans/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Le Mans — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -469,7 +481,8 @@
       "active_listings": 1262,
       "occupancy_pct": 46,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "lille",
@@ -477,7 +490,7 @@
       "market_name": "Lille",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/hauts-de-france/lille/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Lille — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -486,7 +499,8 @@
       "active_listings": 1916,
       "occupancy_pct": 61,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "metz",
@@ -494,7 +508,7 @@
       "market_name": "Metz",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/metz/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Metz — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -503,7 +517,8 @@
       "active_listings": 862,
       "occupancy_pct": 63,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "mulhouse",
@@ -511,7 +526,7 @@
       "market_name": "Mulhouse",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/mulhouse/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Mulhouse — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -520,7 +535,8 @@
       "active_listings": 1059,
       "occupancy_pct": 57,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "nancy",
@@ -528,7 +544,7 @@
       "market_name": "Nancy",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/nancy/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Nancy — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -537,7 +553,8 @@
       "active_listings": 1133,
       "occupancy_pct": 61,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "reims",
@@ -545,7 +562,7 @@
       "market_name": "Reims",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est",
-      "source_locator": "Largest markets, line 29; FAQ reporting month through October 2026",
+      "source_locator": "Largest markets — Reims — named market table row; reporting month from regional FAQ",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -554,7 +571,8 @@
       "active_listings": 1876,
       "occupancy_pct": 56,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "rennes",
@@ -562,7 +580,7 @@
       "market_name": "Rennes",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/brittany/rennes/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Rennes — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -571,7 +589,8 @@
       "active_listings": 1420,
       "occupancy_pct": 66,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "saint_louis",
@@ -579,7 +598,7 @@
       "market_name": "Saint Louis, Grand Est",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/saint-louis/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Saint Louis, Grand Est — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -588,7 +607,8 @@
       "active_listings": 376,
       "occupancy_pct": 67,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "saverne",
@@ -596,7 +616,7 @@
       "market_name": "Saverne",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/saverne/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Saverne — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -605,7 +625,8 @@
       "active_listings": 106,
       "occupancy_pct": 56,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "selestat",
@@ -613,7 +634,7 @@
       "market_name": "Selestat",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/selestat/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Selestat — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -622,7 +643,8 @@
       "active_listings": 312,
       "occupancy_pct": 56,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "strasbourg",
@@ -630,7 +652,7 @@
       "market_name": "Strasbourg",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/strasbourg/overview",
-      "source_locator": "Short-term rental market summary, line 17; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Strasbourg — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-11",
       "period_months": 12,
@@ -639,7 +661,8 @@
       "active_listings": 2940,
       "occupancy_pct": 64,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "thionville",
@@ -647,7 +670,7 @@
       "market_name": "Thionville",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/thionville/overview",
-      "source_locator": "Short-term rental market summary, line 15; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Thionville — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -656,7 +679,8 @@
       "active_listings": 160,
       "occupancy_pct": 71,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     },
     {
       "base_id": "trier",
@@ -664,7 +688,7 @@
       "market_name": "Trier (not Landkreis Trier-Saarburg)",
       "geography": "provider_named_market",
       "source_url": "https://www.airdna.co/vacation-rental-data/app/de/rheinland-pfalz/trier/overview",
-      "source_locator": "Short-term rental market summary, line 16; reporting month in same paragraph",
+      "source_locator": "Short-term rental market summary — Trier (not Landkreis Trier-Saarburg) — market summary paragraph; reporting month in same paragraph",
       "checked_at": "2026-12-03",
       "period_end_month": "2026-10",
       "period_months": 12,
@@ -673,7 +697,8 @@
       "active_listings": 306,
       "occupancy_pct": 69,
       "population": "mixed_short_term_rental_types_and_channels",
-      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site."
+      "limitations": "Provider-defined market boundary not independently established; mixed property types and booking channels (Airbnb, Vrbo and Booking.com), not filtered to entire units, two adults or long stays. ADR is host revenue per booked night, includes cleaning, excludes Airbnb service fees per provider methodology; not a guest quote, monthly rent or 2027 availability. Active listings are market supply, not a count of suitable available properties. Public indexed page snapshot may lag the live site.",
+      "source_updated_at": null
     }
   ]
 }
