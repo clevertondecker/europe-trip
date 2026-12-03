@@ -40,6 +40,10 @@ def build_living_view(*, research=None, five=None, housing_observations=None, ma
     current = housing["quotes"]["by_base"]
     candidates = housing["candidates"]
     urban = market_evidence["urban_references"]
+    # Public inventory spans the catalog, not only the historical D-004 rows.
+    view["housing_quotes"] = housing["quotes"]
+    view["housing_candidate_inventory"] = candidates
+    view["urban_pass_references"] = urban
     # New documentary evidence is not a modification of the historical D-004 audit.
     for row in view["rows"]:
         row["housing_observations"] = current.get(row["id"])
