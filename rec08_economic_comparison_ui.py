@@ -1,5 +1,6 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
+from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources
 
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
@@ -8,6 +9,14 @@ def _range(value):
     if value is None:
         return "Não calculável"
     return "R$ "+_amount(value[0])+("–"+_amount(value[1]) if value[0]!=value[1] else "")
+
+def _dinner_menu_range(reference):
+    sample = dinner_menu_sample(reference)
+    if not sample or sample["range_eur_two"] is None:
+        return None
+    lo, hi = sample["range_eur_two"]
+    return f"{lo:g}–{hi:g}" if lo != hi else f"{lo:g}"
+
 
 def render_economic_comparison(result,names=None):
     from rec08_economic_comparison_model import COMPONENTS
@@ -49,6 +58,8 @@ def render_economic_comparison(result,names=None):
     st.dataframe([{"Base":row["name"],"Anúncios mensais históricos":monthly(row),
                    "Urbano adulto/mês (ou teto)":row["urban"]["amount_eur"] if row["urban"] else None,
                    "Jantar para dois (€), referência":row["dining_reference"]["amount_eur_two"] if row["dining_reference"] else None,
+                   "Qualidade da alimentação":dining_reference_label(row["dining_reference"]),
+                   "Cardápios de jantar (casal, €)":_dinner_menu_range(row["dining_reference"]),
                    "Destinos sem custo interurbano completo":len(row["intercity"]["missing_destination_ids"])}
                   for row in result["cities"].values()],hide_index=True,width="stretch")
     st.caption("Referências unitárias históricas de 2026, inclusive anúncios não aplicáveis à janela; "
@@ -101,8 +112,41 @@ def render_economic_comparison(result,names=None):
                 st.markdown("[Tarifa urbana de referência]("+u["source_url"]+")")
             if row["dining_reference"]:
                 d=row["dining_reference"]
-                st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
-                st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
+                if d["amount_eur_two"] is not None:
+                    st.caption(f'Jantar para dois: €{_amount(d["amount_eur_two"])} (referência, sem frequência presumida).')
+                else:
+                    st.caption("Estimativa municipal de jantar não documentada.")
+                st.caption(dining_reference_label(d))
+                if d.get("basis") == "historical_indicative":
+                    st.caption(f'Atualização da fonte: {d["source_updated_at"] or "não informada"} · '
+                               f'Colaboradores da cidade: {d["city_contributors"] if d["city_contributors"] is not None else "desconhecido"} '
+                               f'(período: {d["contributor_period_months"] or "desconhecido"} meses; não específicos da refeição).')
+                    if d["review_reasons"]:
+                        st.caption("Limitações: "+"; ".join(d["review_reasons"]))
+                    st.caption("Estimativa histórica por refeição de três pratos para dois; "
+                               + ("fonte secundária com dados limitados. " if d["source_type"] == "secondary_aggregate"
+                                  else "fonte colaborativa, amostra não representativa. ")
+                               + f'Consulta: {d["checked_at"]}; captura: {d["cache_age"]}. Não é cotação de 2027.')
+                    if d.get("range_eur_two") is not None:
+                        lo, hi = d["range_eur_two"]
+                        st.caption(f'Faixa publicada: €{lo:g}–€{hi:g}; não é intervalo estatístico.')
+                if d["source_url"]:
+                    st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
+                sample = dinner_menu_sample(d)
+                if sample:
+                    st.caption(f'{sample["qualified_count"]}/{sample["count"]} cardápios qualificados '
+                               f'({sample["explicit_count"]} explícitos, {sample["inferred_count"]} inferidos); '
+                               f'faixa elegível: {_dinner_menu_range(d) or "não documentada"} EUR por casal. '
+                               'Amostra não aleatória, perfis variados; não é comparação municipal nem preço de 2027.')
+                    for menu in d["direct_dinner_menus"]:
+                        st.markdown(f'[{menu["name"]}]({menu["source_url"]}) — '
+                                    f'€{2 * menu["price_eur_person"]:g} para dois.')
+                        st.caption(dinner_menu_evidence_label(menu) + " · " + menu["limitations"])
+                        e = menu.get("evidence") or {}
+                        st.caption(f'Consulta: {menu["checked_at"]} · Endereço: {e.get("address") or "não transcrito"}')
+                        sources = dinner_menu_evidence_sources(menu)
+                        if sources:
+                            st.markdown(" · ".join(f"[{label}]({url})" for label, url in sources))
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
                        'não preço local nem valor adicional ao orçamento.')
@@ -454,7 +498,11 @@ def render_manual_basket(projection, *, read_only=False):
             st.button("Adotar hipótese de passes",key=key+"_"+base+"_adopt_urban",on_click=_adopt,
                 args=(base,"urban_transport",urban["hypothetical_couple_eur"],urban["source_url"],
                       "Dois passes por período, elegibilidade e 2027 não confirmados.",key))
-        if row["dining_reference"]:
+        if (row["dining_reference"] and row["dining_reference"]["amount_eur_two"] is not None
+                and not dining_aggregate_usable(row["dining_reference"])):
+            st.caption("Referência de alimentação limitada ou divergente; adoção da fonte indisponível. "
+                       "Você ainda pode informar uma hipótese manual independente.")
+        if dining_aggregate_usable(row["dining_reference"]):
             dining=row["dining_reference"]
             st.caption(f'Restaurante: €{dining["amount_eur_two"]:g} por jantar do casal.')
             count=st.number_input("Jantares do casal no período (hipótese comum)",min_value=0,max_value=300,
@@ -462,6 +510,10 @@ def render_manual_basket(projection, *, read_only=False):
             st.button("Adotar hipótese de restaurantes",key=key+"_"+base+"_adopt_dining",on_click=_adopt,
                       args=(base,"dining",round(count*dining["amount_eur_two"],2),dining["source_url"],
                             f"{count} jantares de referência para dois, sem preço de 2027.",key))
+        sample = dinner_menu_sample(row["dining_reference"])
+        if sample and sample["range_eur_two"] is not None:
+            st.caption(f'Faixa de opções qualificadas (perfis variados): €{_dinner_menu_range(row["dining_reference"])} por casal. '
+                       'Escolha um valor manualmente; não presumimos uma média municipal.')
         st.caption(f'{len(row["intercity"]["missing_destination_ids"])} destinos ainda sem custo interurbano integral.')
         if row["intercity"]["documented_subtotal_range_brl"] is not None:
             st.caption("Subtotal interurbano documental parcial: "+_range(row["intercity"]["documented_subtotal_range_brl"])+

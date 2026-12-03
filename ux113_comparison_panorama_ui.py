@@ -9,7 +9,7 @@ from __future__ import annotations
 import streamlit as st
 
 from base_research_expanded_model import observed_housing
-from city_research_round2 import load_round2
+from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_sample
 
 
 PILOT_BASES = frozenset({"mulhouse", "strasbourg", "freiburg"})
@@ -35,6 +35,7 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
     """
     cities = {city["id"]: city for city in research["cities"]}
     costs = {city["id"]: city for city in round2["cities"]}
+    dining = dining_references(round2)
     bases = projection["base_ids"]
     total = len(projection["destinations"])
     logistics, living, routine, sources, housing_sources = [], [], [], [], []
@@ -70,8 +71,12 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
                 specific["residential_rent_eur_sqm_month"] if specific else None
             ),
             "Jantar para dois (€)": (
-                specific["restaurant_two_midrange_eur"] if specific else None
+                dining[base]["amount_eur_two"] if base in dining else None
             ),
+            "Qualidade da referência de alimentação": dining_reference_label(dining.get(base)),
+            "Opções qualificadas (€ por casal; perfis variados)": (
+                "–".join(f"{v:g}" for v in dinner_menu_sample(dining.get(base))["range_eur_two"])
+                if (dinner_menu_sample(dining.get(base)) or {}).get("range_eur_two") is not None else None),
         })
         routine.append({
             "Cidade-base": city["name"],
@@ -82,9 +87,13 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
             "Expediente noturno (ref. 2026)": coworking_night_status(coworking),
             "Ressalva sobre acesso": coworking["note"] if coworking else None,
         })
-        if specific:
-            sources.append((city["name"] + " · alimentação",
-                            specific["restaurant_source_url"]))
+        if base in dining:
+            if dining[base]["source_url"]:
+                sources.append((city["name"] + " · alimentação",
+                                dining[base]["source_url"]))
+            sources.extend((city["name"] + " · " + m["name"], m["source_url"])
+                           for m in dining[base].get("direct_dinner_menus", []))
+        if coworking:
             sources.append((city["name"] + " · coworking",
                             coworking["source_url"]))
     return {

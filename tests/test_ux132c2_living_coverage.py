@@ -51,6 +51,22 @@ class LivingCoverageTests(unittest.TestCase):
                              r["research_gaps"]["decision_blockers"])
         self.assertFalse(self.view["official_plan_modified"])
 
+    def test_full_catalog_dining_coverage_separate_from_historical_scope(self):
+        rows = {r["id"]: r for r in self.view["dining_coverage"]}
+        self.assertEqual(set(rows), set(self.view["base_names"]))
+        self.assertTrue(rows["lille"]["usable"])
+        from city_research_round2 import load_round2, dining_references, dining_reference_usable, dining_coverage_level
+        refs = dining_references(load_round2())
+        for ident, row in rows.items():
+            self.assertEqual(row["reference"], refs.get(ident))
+            self.assertEqual(row["usable"], dining_reference_usable(refs.get(ident)))
+            self.assertEqual(row["usable"], dining_coverage_level(refs.get(ident)) != "pending")
+        for row in rows.values():
+            if (row["reference"] or {}).get("basis") == "menu_only":
+                self.assertIsNone(row["reference"]["amount_eur_two"])
+        self.assertEqual(scope_counts(self.view)["bases"], 5)
+        self.assertEqual(rows["lille"]["reference"]["amount_eur_two"], 70)
+
     def test_versioned_audit_artifacts_are_unchanged(self):
         audit = build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, **historical_audit_inputs())
         self.assertEqual(REPORT.read_bytes(), render_report(audit).encode("utf-8"))

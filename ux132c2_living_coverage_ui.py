@@ -54,6 +54,43 @@ def _scope_note(view, rows):
                    ". Não entram nos denominadores; não representam cobertura zero.")
 
 
+def _render_dining_coverage(view, *, details=False):
+    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources
+    rows = view["dining_coverage"]
+    usable = sum(r["usable"] for r in rows)
+    levels = [dining_coverage_level(r["reference"]) for r in rows]
+    st.caption(f"Alimentação — catálogo completo: {usable}/{len(rows)} bases com referência mínima "
+               f"({levels.count('legacy')} históricas legadas, "
+               f"{levels.count('reviewed_aggregate')} agregados revisados, "
+               f"{levels.count('explicit_sample')} amostras com três jantares explícitos, "
+               f"{levels.count('inferred_sample')} dependentes de inferência; "
+               f"{levels.count('pending')} pendentes). "
+               "Agregados limitados/divergentes não são revalidados por cardápios. Não são preços de 2027.")
+    if details:
+        with st.expander("Referências de alimentação por cidade · DATA46D"):
+            st.dataframe([{"Cidade-base":r["name"],"Refeição para dois (€)":(r["reference"] or {}).get("amount_eur_two"),
+                           "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
+                           "Cardápios registrados":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
+                           "Cardápios qualificados":(dinner_menu_sample(r["reference"]) or {}).get("qualified_count",0),
+                           "Jantares explícitos":(dinner_menu_sample(r["reference"]) or {}).get("explicit_count",0),
+                           "Cartas gerais inferidas":(dinner_menu_sample(r["reference"]) or {}).get("inferred_count",0),
+                           "Faixa qualificada (€ casal; perfis variados)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
+                           "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
+                           "Fonte":(r["reference"] or {}).get("source_url")}
+                          for r in rows], hide_index=True, width="stretch",
+                         column_config={"Fonte":st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
+            for r in rows:
+                for m in (r["reference"] or {}).get("direct_dinner_menus", []):
+                    st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
+                    e = m.get("evidence") or {}
+                    st.caption(f'Consulta: {m["checked_at"]} · Endereço: {e.get("address") or "não transcrito"} · {m["limitations"]}')
+                    sources = dinner_menu_evidence_sources(m)
+                    if sources:
+                        st.markdown(" · ".join(f"[{label}]({url})" for label, url in sources))
+            st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória, com perfis variados, não comparável como média municipal. A página histórica D-004 "
+                       "abaixo conserva seu recorte e não mede esta triagem.")
+
+
 def render_living_summary(*, research=None):
     """Overview card body, with the default priority denominator explicitly named."""
     try:
@@ -65,6 +102,7 @@ def render_living_summary(*, research=None):
     counts = scope_counts(view)
     n = counts["bases"]
     _scope_note(view, scope_rows(view))
+    _render_dining_coverage(view)
     st.markdown("**Requisitos para decidir em 2027**")
     cols = st.columns(2)
     cols[0].metric("Internet residencial confirmada", _ratio(counts["with_residential_internet"], n))
@@ -304,6 +342,7 @@ def render_living_coverage(*, research=None):
     if not rows:
         st.info("Nenhuma base auditada neste recorte.")
         return
+    _render_dining_coverage(view, details=True)
     _render_indicators(scope_counts(view, scope))
     # Private market research is contextual and never changes public denominators.
     from housing_assisted_ui import market_inputs, _catalog
