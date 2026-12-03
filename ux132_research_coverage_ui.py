@@ -141,18 +141,24 @@ def render_rail_coverage(*, discovery=None, research=None, view=None, scoped=Fal
                 config = {"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}
             st.dataframe(table, hide_index=True, width="stretch",
                          column_config=config, key="ux132_gaps_" + section)
+            target = st.session_state.pop("ux133a_pending_rail_target", None) if scoped else None
             timed = { (c["destination_id"] if axis == "bases" else c["base_id"]): c
                       for c in connections if c["category"] in ("historical", "reference_only")
-                      or c.get("quality_review") or c.get("rec06_reference") }
+                      or c.get("quality_review") or c.get("rec06_reference")
+                      or target == (c["base_id"], c["destination_id"]) }
+            # A pending pair without a source must remain selectable, not silently
+            # jump to the first documented connection.
+            if scoped and status == "Todas":
+                timed = {(c["destination_id"] if axis == "bases" else c["base_id"]): c for c in connections}
             if timed:
-                with st.expander("Consultar fonte e ressalvas"):
+                with st.expander("Consultar fonte e ressalvas", expanded=bool(target)):
                     key = "ux132_connection_" + axis
                     owner_key = key + "_city"
                     if st.session_state.get(owner_key) != row["id"]:
                         st.session_state.pop(key + "_shadow", None)
                         st.session_state[owner_key] = row["id"]
                     chosen = st.selectbox(
-                        "Conexão documentada", list(timed),
+                        "Conexão para detalhar", list(timed),
                         format_func=lambda k: timed[k][counterpart],
                         **widget_state(key, next(iter(timed)), lambda v: v in timed),
                     )
