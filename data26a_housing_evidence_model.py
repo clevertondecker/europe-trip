@@ -12,6 +12,7 @@ from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
 from math import isfinite
+from statistics import mean, median
 from urllib.parse import urlsplit
 
 from base_research_expanded_model import load_research
@@ -38,7 +39,7 @@ def _text(value):
 
 
 def _validate_and_project(payload, research):
-    if not isinstance(payload, dict) or set(payload) - {"market_indicators"} not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates", "hypothetical_window"}):
+    if not isinstance(payload, dict) or set(payload) - {"market_indicators", "monthly_offers"} not in ({"schema_version", "quotes"}, {"schema_version", "quotes", "candidates", "hypothetical_window"}):
         raise ValueError("Contrato de observações de moradia inválido")
     if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
         raise ValueError("Versão de observações de moradia desconhecida")
@@ -47,6 +48,7 @@ def _validate_and_project(payload, research):
     cities = {r["id"]: r for r in research["cities"]}
     _validate_candidates(payload, cities)
     _validate_market_indicators(payload, cities)
+    _validate_monthly_offers(payload, cities)
     ids, listings, urls = set(), set(), set()
     output = []
     for record in payload["quotes"]:
@@ -231,6 +233,89 @@ def _project_market_indicators(payload, cities):
             "complete_quotes_from_indicators": 0, "official_plan_modified": False}
 
 
+def _validate_monthly_offers(payload, cities):
+    """Undated monthly asking prices, never availability or a complete quote."""
+    rows = payload.get("monthly_offers", [])
+    if not isinstance(rows, list):
+        raise ValueError("Amostra mensal deve ser uma lista")
+    fields = {"base_id", "platform", "listing_id", "name", "source_url",
+              "checked_at", "source_locator", "snapshot_age", "price_basis", "currency",
+              "private_entire_unit", "furnished", "private_bathroom", "kitchen",
+              "capacity", "size_m2", "bedrooms", "min_stay_months", "max_stay_months",
+              "rent_monthly", "charges_monthly", "advertised_monthly", "refundable_deposit",
+              "cleaning_fee", "other_fee", "utility_scope", "available_on_dates",
+              "mandatory_fees_complete", "internet_verified", "workspace_verified", "notes"}
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != fields:
+            raise ValueError("Contrato de anúncio mensal inválido")
+        if any(not _text(row[k]) for k in ("base_id", "listing_id", "name",
+                                           "source_locator", "snapshot_age", "notes")):
+            raise ValueError("Identidade ou evidência de anúncio ausente")
+        if (row["base_id"] not in cities or row["platform"] != "morningcroissant"
+                or row["currency"] != "EUR"
+                or row["price_basis"] != "advertised_calendar_month_with_listed_charges"):
+            raise ValueError("Anúncio fora do recorte documental")
+        if not is_https_url(row["source_url"]):
+            raise ValueError("Fonte de anúncio inválida")
+        url = urlsplit(row["source_url"])
+        if (url.hostname not in ("morningcroissant.fr", "www.morningcroissant.fr")
+                or not url.path.startswith("/appartement/")
+                or not row["listing_id"].isascii() or not row["listing_id"].isdigit()
+                or not url.path.rstrip("/").endswith("-" + row["listing_id"])
+                or url.query or url.fragment):
+            raise ValueError("URL individual incompatível com o identificador")
+        parse_iso_date(row["checked_at"])
+        for key in ("private_entire_unit", "furnished", "private_bathroom", "kitchen"):
+            if row[key] is not True:
+                raise ValueError("Amostra exige unidade inteira mobiliada com cozinha e banheiro")
+        if (type(row["capacity"]) is not int or row["capacity"] < 2
+                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)
+                or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
+            raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
+        maximum = row["max_stay_months"]
+        if maximum != "unlimited" and (type(maximum) is not int or maximum < 2):
+            raise ValueError("Permanência máxima insuficiente")
+        for key in ("size_m2", "rent_monthly", "charges_monthly", "advertised_monthly",
+                    "refundable_deposit", "cleaning_fee", "other_fee"):
+            value = row[key]
+            if value is None and key in ("refundable_deposit", "cleaning_fee", "other_fee"):
+                continue
+            if type(value) not in (int, float) or not isfinite(value) or value < 0:
+                raise ValueError("Medida ou preço mensal inválido")
+        if (row["size_m2"] <= 0 or row["rent_monthly"] <= 0
+                or abs(row["rent_monthly"] + row["charges_monthly"] - row["advertised_monthly"]) > 0.005):
+            raise ValueError("Preço mensal incoerente")
+        if row["utility_scope"] not in ("all", "partial", "unknown"):
+            raise ValueError("Escopo de utilidades inválido")
+        if any(row[key] is not None for key in ("available_on_dates", "mandatory_fees_complete",
+                                                "internet_verified", "workspace_verified")):
+            raise ValueError("Anúncio sem datas não comprova condições da viagem")
+        key = (row["platform"], row["listing_id"])
+        if key in seen:
+            raise ValueError("Anúncio mensal duplicado")
+        seen.add(key)
+
+
+def _project_monthly_offers(payload, cities):
+    rows = payload.get("monthly_offers", [])
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[(row["base_id"], row["platform"], row["currency"], row["utility_scope"])].append(row)
+    by_base = defaultdict(list)
+    for (base, platform, currency, utilities), records in sorted(grouped.items()):
+        values = [r["advertised_monthly"] for r in records]
+        by_base[base].append({"platform": platform, "currency": currency,
+                              "utility_scope": utilities, "count": len(values),
+                              "stats": {"min": min(values), "mean": round(mean(values), 2),
+                                        "median": round(median(values), 2), "max": max(values)},
+                              "records": deepcopy(records)})
+    comparable = sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values())
+    return {"by_base": dict(by_base), "covered": len(by_base), "total": len(cities),
+            "documented": len(rows), "with_three_same_scope": comparable,
+            "complete_quotes_from_monthly_offers": 0, "official_plan_modified": False}
+
+
 def project_housing_candidates(payload, *, research=None):
     """Separate candidates from individual quotes and historical offer counts."""
     research = load_research(include_candidates=True) if research is None else research
@@ -280,10 +365,12 @@ def project_housing_evidence(payload=None, *, research=None, path=PATH):
         "candidates": [r for r in payload.get("candidates", []) if r["base_id"] in scope],
         "hypothetical_window": payload.get("hypothetical_window"),
         "market_indicators": [r for r in payload.get("market_indicators", []) if r["base_id"] in scope],
+        "monthly_offers": [r for r in payload.get("monthly_offers", []) if r["base_id"] in scope],
     }
     return {"quotes": _project_quotes([r for r in records if r["quote"]["base_id"] in scope]),
             "candidates": _project_candidates(scoped_payload),
-            "market_indicators": _project_market_indicators(scoped_payload, scope)}
+            "market_indicators": _project_market_indicators(scoped_payload, scope),
+            "monthly_offers": _project_monthly_offers(scoped_payload, scope)}
 
 
 def project_housing_observations(payload, *, research=None):
