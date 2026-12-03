@@ -761,7 +761,54 @@
         "cache_age": "2 months ago",
         "source_locator": "City restaurant table, meal for two, three courses, line 40",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "mimoza",
+          "name": "Mimoza",
+          "price_eur_person": 28.9,
+          "source_url": "https://www.brasserie-mimoza-lemans.fr/fr/nosmenus",
+          "source_locator": "Menu Gourmet lines 49–72; regular opening and address lines 85–93",
+          "limitations": "General menu available Monday–Sunday except public holidays, no lunch-only restriction published; restaurant opens into the evening. Confirm service conditions; choose food-only menu.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "parvis_saint_hilaire",
+          "name": "Le Parvis Saint Hilaire",
+          "price_eur_person": 44,
+          "source_url": "https://www.le-parvis-saint-hilaire.fr/menu-et-carte",
+          "source_locator": "Menu dated 27 November 2026 lines 23–33; dessert choices 64–77; city and evening hours 91–102",
+          "limitations": "General seasonal three-course formula; choose dessert rather than cheese. Bistronomic/gastronomic option, not city-average price.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        },
+        {
+          "venue_id": "bellifontain",
+          "name": "Le Bellifontain",
+          "price_eur_person": 39.5,
+          "source_url": "https://www.le-bellifontain-restaurant-le-mans.com/ressources/fichiers/Menu-Carte-30102026FR_ee52.pdf",
+          "source_locator": "Official menu PDF page 1, explicit lunch and dinner and €39.50 three-course formula; linked from https://www.le-bellifontain-restaurant-le-mans.com/carte.php lines 22–33",
+          "limitations": "Regular weekday dinner; optional wine pairing and dish supplements excluded. PDF visually checked; link originates from restaurant card page.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "liege",
@@ -1131,6 +1178,21 @@
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
           "verified_2027": false
+        },
+        {
+          "venue_id": "beau_pre",
+          "name": "Beau Pré",
+          "price_eur_person": 33,
+          "source_url": "https://restaurant-beaupre.fr/",
+          "source_locator": "Evening fixed-price formula lines 185–202; dinner days/hours lines 211–214; address line 242",
+          "limitations": "Three-course full formula at dinner Tuesday, Thursday and Friday; not the weekday lunch formula. 15 rue Louis Guilloux, Rennes.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
         }
       ]
     },
@@ -1295,6 +1357,7 @@
         "besancon",
         "colmar",
         "dijon",
+        "le_mans",
         "liege",
         "reims",
         "rennes"
@@ -1309,7 +1372,8 @@
         "Le Mans: Mimoza evening menu applicability unresolved, L'insouciant gourmet menu not comparable to midrange, Le Manceau lunch only.",
         "Other limited rows have not been completed in this round.",
         "Follow-up 2026-12-02: L'Astuce €32 dinner Fri/Sat, Auberge du Neuland €58 regular three-course general menu; reconsulted original Angers and Colmar partial sources (Milord €25, Triporteur €33, Aux Armes €39.90, Wistub Brenner €49.90) and evening applicability. Le Relais Angers official menu is dated March and formula lunch-only, Au Chien Canon dinner snippet redirects to lunch menu; excluded. Colmar Bord'Eau reopened €68 instead of €65 snippet and high-end; excluded; Les Racines lunch-only, Atelier du Peintre €55 lunch-only, evening €85 gourmet; excluded.",
-        "Belfort Taj Mahal food-only €25 confirmed; Rond de Serviette menu inaccessible, Le Lien fixed evening menu 5 courses, L'Expo dinner image without reproduced price, Pot au Feu dinner bundle with wine; excluded. Besançon Annexe €46 regular three-course menu and evening opening confirmed; Les 3 Ponts location/dinner not confirmed. Rennes Baan Meh €34 and 2 rue des Dames €36 explicit evening; Khimaira 5-course excluded. Liège Le Chandelier €45 confirmed, Cantinetta three-service price €39 Thursday only but actual three-course composition not reproduced in text; left out. Arlon, Saarbrücken, Namur and other outstanding cities: no qualifying complete sample in this follow-up."
+        "Belfort Taj Mahal food-only €25 confirmed; Rond de Serviette menu inaccessible, Le Lien fixed evening menu 5 courses, L'Expo dinner image without reproduced price, Pot au Feu dinner bundle with wine; excluded. Besançon Annexe €46 regular three-course menu and evening opening confirmed; Les 3 Ponts location/dinner not confirmed. Rennes Baan Meh €34 and 2 rue des Dames €36 explicit evening; Khimaira 5-course excluded. Liège Le Chandelier €45 confirmed, Cantinetta three-service price €39 Thursday only but actual three-course composition not reproduced in text; left out. Arlon, Saarbrücken, Namur and other outstanding cities: no qualifying complete sample in this follow-up.",
+        "Follow-up 2026-12-02: Beau Pré €33 evening full formula; municipal address also confirmed by public accessibility directory https://acceslibre.beta.gouv.fr/app/35-rennes/a/restaurant/erp/beau-pre/. Le Mans Mimoza €28.90 general Menu Gourmet, Parvis Saint Hilaire €44 seasonal general menu updated 2026-11-27, Bellifontain €39.50 official linked PDF visually checked, explicit dinner. Excluded Le Globe Rennes lunch-only fixed formula; Au Bistrot Le Mans lacked street address and trustworthy identity; Shahi Qila menu third-party only; L'Insouciant €64 gastronomic option previously excluded; Libertà lunch/group offers; La Table de Luc price not reproduced in text. Belfort L'Expo dinner image-only, Rond de Serviette inaccessible, Pot au Feu old COVID closure text and drinks bundle, Les Quais only two-course fixed formula. Besançon Les 3 Ponts exact city not established; Café Café has à la carte prices but not a fixed formula. Liège Cantinetta €39 Thursday-only three services, actual starter/main/dessert composition not reproduced, remains a lead. Namur Chez Guillaume dinner linked to shows, Les Potes au Feu dinner four-course only. Saarbrücken Schloss Halberg price not reproduced on reopened page. Arras Dragon d'Or €19.80 official regular lunch/dinner, Le 58 €29 suggestion menu requires confirmation of dinner applicability; retain as leads only until menu-only contract can represent a city without aggregate. Other pending cities not fully researched in this round."
       ]
     }
   }
