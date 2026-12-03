@@ -2348,6 +2348,56 @@
       ],
       "historical_rented_since": "2026-12-01",
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "karlsruhe",
+      "platform": "immoscout24",
+      "listing_id": "173214816",
+      "name": "Karlsruhe-Hagsfeld — Ruschgraben",
+      "source_url": "https://www.immobilienscout24.de/expose/173214816",
+      "checked_at": "2026-12-03",
+      "source_locator": "L27–77: cidade, EUR 1090/mês, 40 m², capacidade 3, mínimo um mês, caução anunciada; L87–95: quarto separado, cozinha, banheiro, Wi-Fi extra e extensão a combinar. Corroboração do operador: https://www.urbanbnb.de/de/wohnen-auf-zeit/karlsruhe-hagsfeld/3533-wohnen-auf-zeit-mieten-in-karlsruhe-moeblierte-2-zimmer-wohnung-buchen",
+      "snapshot_age": "today",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 3,
+      "size_m2": 40,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": "extension_by_arrangement",
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 1090,
+      "refundable_deposit": 550,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Imóvel mobiliado inteiro, um dormitório, capacidade até três anunciada. Preço mensal EUR 1090 anunciado, mas confirmar preço para duas pessoas. Caução anunciada EUR 550. Eletricidade e GEZ incluídos segundo descrição; Wi-Fi extra EUR 30/mês ou EUR 3/noite, LAN disponível. Demais utilidades e taxas não discriminadas. Início anunciado em 17/07/2027, não confirma disponibilidade para a janela. Limite máximo não publicado, extensão a combinar. Um escritório/mesa anunciado; não confirma duas estações nem velocidade. Referência preliminar.",
+      "location": {
+        "municipality": "Karlsruhe",
+        "country": "Alemanha",
+        "basis": "Endereço Ruschgraben, Hagsfeld, Karlsruhe, mesma unidade corroborada pelo operador."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": true,
+        "heating": null,
+        "internet": false
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "duration_by_arrangement"
+      ],
+      "seasonal_surcharges": []
     }
   ]
 }
