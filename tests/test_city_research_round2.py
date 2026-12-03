@@ -97,6 +97,13 @@ class Round2Tests(unittest.TestCase):
         self.assertIsNone(refs["saverne"]["amount_eur_two"])
         self.assertFalse(dining_reference_usable(refs["saverne"]))
 
+    def test_haguenau_menu_only_sample(self):
+        row = dining_references(self.data)["haguenau"]
+        self.assertIsNone(row["amount_eur_two"])
+        self.assertFalse(dining_aggregate_usable(row))
+        self.assertTrue(dining_reference_usable(row))
+        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [60, 90])
+
     def test_menu_only_reference_never_invents_aggregate(self):
         row = dining_references(self.data)["arras"]
         self.assertIsNone(row["amount_eur_two"])
