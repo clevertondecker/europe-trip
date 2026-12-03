@@ -134,7 +134,7 @@ def _render_pending(living, rail, attractions):
                      column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")},
                      key="ux133a_pending_" + group)
     # Stable semantic selection; navigation is local to Coverage, never edits the plan.
-    index = {str(i): r for i, r in enumerate(rows)}
+    index = {(r["domain"], r["id"], r["detail_id"], r["information"]): r for r in rows}
     chosen = st.selectbox("Consultar uma pendência", list(index),
                           format_func=lambda k: index[k]["name"] + " — " + index[k]["information"],
                           **widget_state("ux133a_pending_detail", next(iter(index)), lambda v: v in index))
@@ -156,11 +156,15 @@ def _render_pending(living, rail, attractions):
             st.session_state["ux132_detail_Cidades-base_shadow"] = item["id"]
             st.session_state["ux133a_rail_topic_shadow"] = "Conexões"
             st.session_state["ux132_status_bases_shadow"] = "Todas"
+            st.session_state["ux132_connection_bases_city"] = item["id"]
+            st.session_state["ux132_connection_bases_shadow"] = item["detail_id"]
         else:
             st.session_state["ux132c1_search_shadow"] = ""
             st.session_state["ux132c1_only_gaps_shadow"] = False
             st.session_state["ux132c1_gap_shadow"] = "Todas as lacunas"
             st.session_state["ux132c1_destination_shadow"] = item["id"]
+            if item["detail_id"]:
+                st.session_state["ux132c1_attraction_shadow"] = item["detail_id"]
     st.button("Abrir evidências da pendência", on_click=open_detail, key="ux133a_open_pending")
 
 
