@@ -260,13 +260,30 @@ def load_housing_observations(path=PATH, *, research=None):
 
 
 def project_housing_evidence(payload=None, *, research=None, path=PATH):
-    """Load or accept raw input, validate once, project quotes and candidates separately."""
+    """Validate the public inventory against its catalog, then apply the view scope.
+
+    Explicit payloads and alternative files keep strict validation against the
+    supplied catalog. The default public file can legitimately include newer
+    cities outside a historical research snapshot.
+    """
     research = load_research(include_candidates=True) if research is None else research
+    scope = {c["id"] for c in research["cities"]}
+    validation_research = research
     if payload is None:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    records = _validate_and_project(payload, research)
-    return {"quotes": _project_quotes(records), "candidates": _project_candidates(payload),
-            "market_indicators": _project_market_indicators(payload, {c["id"] for c in research["cities"]})}
+        if Path(path).resolve() == PATH.resolve():
+            # Validate all records before filtering: invalid out-of-scope
+            # evidence must not be silently hidden by a historical view.
+            validation_research = load_research(include_candidates=True)
+    records = _validate_and_project(payload, validation_research)
+    scoped_payload = {
+        "candidates": [r for r in payload.get("candidates", []) if r["base_id"] in scope],
+        "hypothetical_window": payload.get("hypothetical_window"),
+        "market_indicators": [r for r in payload.get("market_indicators", []) if r["base_id"] in scope],
+    }
+    return {"quotes": _project_quotes([r for r in records if r["quote"]["base_id"] in scope]),
+            "candidates": _project_candidates(scoped_payload),
+            "market_indicators": _project_market_indicators(scoped_payload, scope)}
 
 
 def project_housing_observations(payload, *, research=None):
