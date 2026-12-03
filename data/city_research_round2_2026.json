@@ -710,7 +710,24 @@
         "cache_age": "3 months ago",
         "source_locator": "City restaurant table, meal for two, three courses, line 40",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "maison_lefevre",
+          "name": "La Maison Lefèvre",
+          "price_eur_person": 50,
+          "source_url": "https://www.lamaisonlefevre.lu/menus",
+          "source_locator": "Lines 120–137: Instant Lefèvre €50 excluding drinks, three courses, dinner Tue–Sat. Contact page https://www.lamaisonlefevre.lu/contact lines 50–76; municipality corroborated by https://www.visitminett.lu/fr/gastronomie/restaurant-la-maison-lefevre.",
+          "limitations": "Regular three-course evening menu; ordered by entire table (available to couple; not a group-only offer). No drinks; seasonal dishes; recheck for 2027.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "freiburg",
@@ -1351,7 +1368,24 @@
         "cache_age": "last month",
         "source_locator": "City restaurant table, meal for two, three courses, line 49",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "schloss_halberg",
+          "name": "Le Schloss Halberg",
+          "price_eur_person": 49,
+          "source_url": "https://www.le-schloss-halberg.de/speisekarte/3-gang-menue",
+          "source_locator": "Official linked image https://www.le-schloss-halberg.de/fileadmin/_processed_/3/3/csm_3-Gang_Menu_Aktuell_27.11.2026_eaff3ecaba.png visually inspected; menu page lines 25–39 show service and address.",
+          "limitations": "Regular seasonal three-course menu L’Éphémère du Halberg, beet carpaccio with shrimp, Iberico pork chop, pineapple dessert with vanilla ice cream. EUR49 per adult, food only. Franz-Mai-Straße 1, 66121 Saarbrücken; dinner Mon/Tue/Thu/Fri/Sat. Changes seasonally.",
+          "checked_at": "2026-12-02",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false
+        }
+      ]
     },
     {
       "base_id": "trier",
@@ -1624,12 +1658,14 @@
         "besancon",
         "colmar",
         "dijon",
+        "esch",
         "haguenau",
         "le_mans",
         "liege",
         "namur",
         "reims",
         "rennes",
+        "saarbrucken",
         "saverne"
       ],
       "notes": [
@@ -1649,7 +1685,8 @@
         "Follow-up 2026-12-02: Liège Melting Pot €39 (current linked menu, older cached €36 excluded). Saverne partial menu-only row: Là-Haut €34 and La Garenne €52 (current French carte, older English €50 excluded). No city aggregate, no task closure. Chez Jean €42 includes crémant granita and additional course; El Ceviche €25 lunch-only, weekend dinner not confirmed on own page; Écluse 34 in Steinbourg; excluded. Liège Enoteca prices image-only, Chez Silvano current 5/8-course only, Cochon Embouteillé outside municipality, Cantinetta composition not reproduced; excluded. Belfort L'instant Gourmand page unreadable. No coverage gain; 3 new menus.",
         "Follow-up 2026-12-02: Haguenau menu-only sample Mamounia €35, Le Jardin €45, Les Pins €30 (general weekly formula 1–4 Dec, public evening service verified, formula evening applicability inferred from absence of lunch restriction per existing policy, explicitly disclosed). No municipal aggregate. A l'Etoile conflicting €11/€14.50 and daily formula service unclear; Grains de Sel blocked; Binome lunch and holiday menus excluded. Liège Kiosq dinner has two starters and main, no dessert; La Cantinetta actual course composition not readable; La Felicita current Nov 2026 menu no longer reproduces old fixed-price offer. Saverne Taverne Katz menus exceed three courses; Chez Jean includes granita with sparkling wine. Belfort L'instant Gourmand still unreadable. No additional qualifying menus in those cities.",
         "Follow-up 2026-12-02: Namur three fixed three-course dinner options, Le Ponti 2 €40 (Jambes, municipal address Namur), Château de Namur €48 (dinner price and current menu image verified), L'Huile sur le Feu €49.90 (general menu and dinner hours). Qualified sample €80–99.80 per couple; limited aggregate unchanged. Chez Laurette winter thematic menu not needed; Intuition €60 gastronomic not needed. Liège Moment old PDF not confirmed on current menu page; Cantinetta menu composition unavailable as text; Ô Si Près is outside Liège; Belfort L'instant Gourmand inaccessible; Saverne Bistronome à la carte only and Taverne Katz multi-course menus excluded.",
-        "Follow-up 2026-12-02: Belfort Brasserie L’Expo €34 three-course dinner confirmed by visually inspecting official linked price card and November dinner card; 2/3. Liège Atelier du Sélys €61 three-course regular menu confirmed by current linked PDF and visual screenshot; higher-priced bistronomic option, no city mean inferred. Liège 3/3, €78–122/couple, limited aggregate unchanged. Saverne still 2/3: La Villa official site inaccessible, Au Pékin lunch/Valentine-only fixed menus, La Chine official site no priced menu, Morillon €85 game menu includes cheese instead of dessert (dessert surcharge) and other menu four courses; Chez Jean additional crémant granita; excluded. Belfort Rond de Serviette official indexed excerpt €43 but direct page inaccessible and business sale listing found, no current confirmation; Capucins linked PDF à la carte only. No gate relaxed."
+        "Follow-up 2026-12-02: Belfort Brasserie L’Expo €34 three-course dinner confirmed by visually inspecting official linked price card and November dinner card; 2/3. Liège Atelier du Sélys €61 three-course regular menu confirmed by current linked PDF and visual screenshot; higher-priced bistronomic option, no city mean inferred. Liège 3/3, €78–122/couple, limited aggregate unchanged. Saverne still 2/3: La Villa official site inaccessible, Au Pékin lunch/Valentine-only fixed menus, La Chine official site no priced menu, Morillon €85 game menu includes cheese instead of dessert (dessert surcharge) and other menu four courses; Chez Jean additional crémant granita; excluded. Belfort Rond de Serviette official indexed excerpt €43 but direct page inaccessible and business sale listing found, no current confirmation; Capucins linked PDF à la carte only. No gate relaxed.",
+        "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options."
       ]
     }
   }

@@ -96,6 +96,10 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual(dinner_menu_sample(refs["saverne"])["range_eur_two"], [68, 104])
         self.assertIsNone(refs["saverne"]["amount_eur_two"])
         self.assertFalse(dining_reference_usable(refs["saverne"]))
+        for base, bounds in (("saarbrucken", [98, 98]), ("esch", [100, 100])):
+            self.assertEqual(dinner_menu_sample(refs[base])["count"], 1)
+            self.assertEqual(dinner_menu_sample(refs[base])["range_eur_two"], bounds)
+            self.assertFalse(dining_reference_usable(refs[base]))
 
     def test_haguenau_menu_only_sample(self):
         row = dining_references(self.data)["haguenau"]
