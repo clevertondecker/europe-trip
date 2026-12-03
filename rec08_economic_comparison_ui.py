@@ -60,6 +60,20 @@ def render_economic_comparison(result,names=None):
                   for row in result["cities"].values()],hide_index=True,width="stretch")
     st.caption("Referências unitárias históricas de 2026, inclusive anúncios não aplicáveis à janela; "
                "não são totais comparáveis.")
+    monthly_groups = [{"Base": row["name"], "Plataforma": g["platform"],
+                       "Moeda": g["currency"], "Modalidade": g["price_basis"],
+                       "Imóveis": g["count"], "Mínimo/mês": g["stats"]["min"],
+                       "Mediana/mês": g["stats"]["median"], "Média amostral/mês": g["stats"]["mean"],
+                       "Máximo/mês": g["stats"]["max"],
+                       "Contas": ", ".join(f"{k}: {v}" for k,v in g["utilities"].items()),
+                       "Adicionais sazonais": str(g["seasonal_surcharges"])}
+                      for row in result["cities"].values()
+                      for g in row["housing"].get("monthly_reference_groups", [])]
+    if monthly_groups:
+        st.markdown("**Anúncios mensais qualificados — DATA47B**")
+        st.caption("Grupos documentais separados por plataforma, moeda, modalidade e contas. "
+                   "Amostras não representativas; não comprovam a janela, taxas completas nem trabalho remoto.")
+        st.dataframe(monthly_groups, hide_index=True, width="stretch")
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
             st.markdown("**"+row["name"]+"**")
@@ -71,6 +85,21 @@ def render_economic_comparison(result,names=None):
                 st.write(f'{x["listing_id"]}: {x["currency"]} {_amount(x["expense"])} · caução {_amount(x["deposit"])} · caixa {_amount(x["cash_brl"])} BRL')
                 st.caption("Infraestrutura: "+str(x["amenities"])+" · pendências: "+", ".join(x["missing_requirements"]))
                 st.markdown("[Cotação documental — não verificada ao vivo]("+x["source_url"]+")")
+            for x in h.get("monthly_references", []):
+                status = ("Qualificado" if x["evidence_state"] == "qualified" else "Preliminar")
+                st.write(f'{x["name"]}: {x["currency"]} {_amount(x["advertised_monthly"])}/mês · {status}')
+                st.caption(f'Estadia: {x["min_stay_months"]} a {x["max_stay_months"]} mês(es) · '
+                           + ("limites documentais compatíveis" if x["stay_terms"]["applicable"]
+                              else "compatibilidade não estabelecida")
+                           + f' · caução {_amount(x["refundable_deposit"])} · limpeza {_amount(x["cleaning_fee"])}')
+                st.caption("Contas: " + ", ".join(
+                    f'{k}: ' + ("incluída" if v is True else "excluída" if v is False else "desconhecida")
+                    for k,v in x["utilities"].items()))
+                st.caption(x["notes"] + " · Internet e dois postos de trabalho não verificados. "
+                           "Não é cotação datada nem custo integral.")
+                if x["evidence_issues"]:
+                    st.caption("Ressalvas: " + ", ".join(x["evidence_issues"]))
+                st.markdown("[Fonte do anúncio mensal]("+x["source_url"]+")")
             for x in h["documentary_candidates"]:
                 st.write(x["name"]+" · candidato DATA26A, não cotação.")
                 st.caption(x["amenities"]+" · "+x["advertised_internet"]+"; internet e disponibilidade não verificadas.")
