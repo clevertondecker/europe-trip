@@ -418,14 +418,12 @@ def _project_monthly_offers(payload, cities):
     rows = payload.get("monthly_offers", [])
     grouped = defaultdict(list)
     records_by_base = defaultdict(list)
-    qualified_bases = set()
     for row in rows:
         qualified = _qualified_monthly_offer(row)
         record = {**deepcopy(row), "evidence_state": "qualified" if qualified else "preliminary"}
         records_by_base[row["base_id"]].append(record)
         if not qualified:
             continue
-        qualified_bases.add(row["base_id"])
         # Unknown inclusions do not establish equivalence between properties.
         signature = tuple("included" if row["utilities"][key] is True else
                           "excluded" if row["utilities"][key] is False else "unknown"
@@ -445,13 +443,19 @@ def _project_monthly_offers(payload, cities):
                               "stats": {"min": min(values), "mean": round(mean(values), 2),
                                         "median": round(median(values), 2), "max": max(values)},
                               "records": records})
-    comparable = sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values())
-    qualified_count = sum(_qualified_monthly_offer(row) for row in rows)
+    return summarize_monthly_offers(by_base, records_by_base, cities)
+
+
+def summarize_monthly_offers(by_base, records_by_base, cities):
+    """Aggregate already validated records and qualified groups for any city scope."""
+    qualified_count = sum(g["count"] for groups in by_base.values() for g in groups)
+    documented = sum(len(records) for records in records_by_base.values())
     return {"by_base": dict(by_base), "records_by_base": dict(records_by_base),
-            "covered": len(records_by_base), "qualified_covered": len(qualified_bases),
-            "total": len(cities), "documented": len(rows), "qualified": qualified_count,
-            "preliminary": len(rows) - qualified_count, "with_three_same_scope": comparable,
-            "missing_qualified_base_ids": sorted(set(cities) - qualified_bases),
+            "covered": len(records_by_base), "qualified_covered": len(by_base),
+            "total": len(cities), "documented": documented, "qualified": qualified_count,
+            "preliminary": documented - qualified_count,
+            "with_three_same_scope": sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values()),
+            "missing_qualified_base_ids": sorted(set(cities) - set(by_base)),
             "complete_quotes_from_monthly_offers": 0, "official_plan_modified": False}
 
 
