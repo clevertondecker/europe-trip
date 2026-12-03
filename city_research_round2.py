@@ -271,6 +271,16 @@ def dinner_menu_evidence_label(menu):
             + ("" if dinner_menu_qualifies(menu) else " · não conta na cobertura"))
 
 
+def dinner_menu_evidence_sources(menu):
+    """Expose documented evidence roles without inventing links for migrated records."""
+    evidence = menu.get("evidence") or {}
+    return [(label, evidence[key]) for label, key in (
+        ("Fonte do endereço", "location_source_url"),
+        ("Fonte do cardápio", "meal_source_url"),
+        ("Fonte do serviço de jantar", "dinner_source_url"),
+    ) if evidence.get(key) and is_https_url(evidence[key])]
+
+
 def dinner_menu_sample(reference):
     """Observed range of eligible options only; preserve incomplete leads separately."""
     menus = (reference or {}).get("direct_dinner_menus", [])

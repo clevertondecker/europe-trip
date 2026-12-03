@@ -1,6 +1,6 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
-from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label
+from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources
 
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
@@ -143,8 +143,10 @@ def render_economic_comparison(result,names=None):
                                     f'€{2 * menu["price_eur_person"]:g} para dois.')
                         st.caption(dinner_menu_evidence_label(menu) + " · " + menu["limitations"])
                         e = menu.get("evidence") or {}
-                        if e.get("location_source_url"):
-                            st.markdown(f'[Fonte do endereço]({e["location_source_url"]}) · {e.get("address") or "não transcrito"}')
+                        st.caption(f'Consulta: {menu["checked_at"]} · Endereço: {e.get("address") or "não transcrito"}')
+                        sources = dinner_menu_evidence_sources(menu)
+                        if sources:
+                            st.markdown(" · ".join(f"[{label}]({url})" for label, url in sources))
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
                        'não preço local nem valor adicional ao orçamento.')

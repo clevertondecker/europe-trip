@@ -55,7 +55,7 @@ def _scope_note(view, rows):
 
 
 def _render_dining_coverage(view, *, details=False):
-    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label
+    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources
     rows = view["dining_coverage"]
     usable = sum(r["usable"] for r in rows)
     levels = [dining_coverage_level(r["reference"]) for r in rows]
@@ -83,8 +83,10 @@ def _render_dining_coverage(view, *, details=False):
                 for m in (r["reference"] or {}).get("direct_dinner_menus", []):
                     st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
                     e = m.get("evidence") or {}
-                    if e.get("location_source_url"):
-                        st.markdown(f'[Fonte do endereço]({e["location_source_url"]}) · {e.get("address") or "não transcrito"}')
+                    st.caption(f'Consulta: {m["checked_at"]} · Endereço: {e.get("address") or "não transcrito"} · {m["limitations"]}')
+                    sources = dinner_menu_evidence_sources(m)
+                    if sources:
+                        st.markdown(" · ".join(f"[{label}]({url})" for label, url in sources))
             st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória, com perfis variados, não comparável como média municipal. A página histórica D-004 "
                        "abaixo conserva seu recorte e não mede esta triagem.")
 

@@ -154,12 +154,28 @@ class Round2Tests(unittest.TestCase):
         menu["evidence"].update(origin="migrated_record", address=None)
         with self.assertRaisesRegex(ValueError, "Migration exception"):
             validate_direct_dinner_menus([menu], date(2026, 12, 2), "fixture_city")
-        original = copy.deepcopy(next(r for r in self.data["dining_references"]
-                                      if r["base_id"] == "annecy")["direct_dinner_menus"][0])
-        if original["evidence"]["origin"] == "migrated_record":
-            original["price_eur_person"] += 1
-            with self.assertRaisesRegex(ValueError, "Migration exception"):
-                validate_direct_dinner_menus([original], date(2026, 12, 2), "annecy")
+        # Frozen historical identity, independent of future catalog revalidation.
+        original = self._synthetic_menu(1, 25)
+        original.update(venue_id="le_ramoneur",
+                        source_url="https://ramoneur-savoyard-annecy.fr/menus")
+        original["evidence"].update(origin="migrated_record", municipality_id="annecy", address=None)
+        validate_direct_dinner_menus([original], date(2026, 12, 2), "annecy")
+        original["price_eur_person"] += 1
+        with self.assertRaisesRegex(ValueError, "Migration exception"):
+            validate_direct_dinner_menus([original], date(2026, 12, 2), "annecy")
+
+    def test_evidence_sources_preserve_specific_roles_without_inventing_links(self):
+        from city_research_round2 import dinner_menu_evidence_sources
+        menu = self._synthetic_menu(1, 25)
+        self.assertEqual(dinner_menu_evidence_sources(menu), [
+            ("Fonte do endereço", "https://venue1.example/contact"),
+            ("Fonte do cardápio", "https://venue1.example/menu"),
+            ("Fonte do serviço de jantar", "https://venue1.example/menu"),
+        ])
+        menu["evidence"] = {"origin": "migrated_record"}
+        self.assertEqual(dinner_menu_evidence_sources(menu), [])
+        menu["evidence"]["meal_source_url"] = "http://example.org/menu"
+        self.assertEqual(dinner_menu_evidence_sources(menu), [])
 
     def test_new_evidence_needs_specific_urls_and_valid_locator(self):
         for field, value in (("location_source_url", None), ("meal_source_url", "http://example.org"),
