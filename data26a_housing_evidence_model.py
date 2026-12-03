@@ -239,7 +239,7 @@ _MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
 _MONTHLY_ISSUES = frozenset({
     "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
     "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
-    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented",
 })
 
 
@@ -284,6 +284,11 @@ def _validate_monthly_evidence(row, city):
         raise ValueError("Prorrogação negociável exige ressalva")
     if (status == "redirected") != ("source_redirected" in issues):
         raise ValueError("Fonte redirecionada exige ressalva")
+    rented_since = row.get("historical_rented_since")
+    if ("already_rented" in issues) != (rented_since is not None):
+        raise ValueError("Imóvel alugado exige data histórica documentada")
+    if rented_since is not None and parse_iso_date(rented_since) > checked:
+        raise ValueError("Data de locação posterior à consulta")
     surcharges = row["seasonal_surcharges"]
     if not isinstance(surcharges, list):
         raise ValueError("Adicionais sazonais devem ser uma lista")
@@ -331,6 +336,10 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "hc24":
+        identity_ok = (url.hostname in ("hc24.de", "www.hc24.de")
+                       and re.fullmatch(r"we[0-9]+", ident)
+                       and url.path.rstrip("/") == "/de/expose/" + ident)
     elif platform == "immoscout24":
         identity_ok = (url.hostname in ("immobilienscout24.de", "www.immobilienscout24.de")
                        and ident.isascii() and ident.isdigit()
@@ -363,14 +372,15 @@ def _validate_monthly_offers(payload, cities):
               "evidence_issues", "seasonal_surcharges"}
     seen = set()
     for row in rows:
-        if not isinstance(row, dict) or set(row) != fields:
+        if (not isinstance(row, dict) or not fields <= set(row)
+                or set(row) - fields - {"min_stay_days", "historical_rented_since"}):
             raise ValueError("Contrato de anúncio mensal inválido")
         if any(not _text(row[k]) for k in ("base_id", "listing_id", "name",
                                            "source_locator", "snapshot_age", "notes")):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_monthly_total_undecomposed")):
@@ -382,13 +392,23 @@ def _validate_monthly_offers(payload, cities):
             if row[key] is not True:
                 raise ValueError("Amostra exige unidade inteira mobiliada com cozinha e banheiro")
         if (type(row["capacity"]) is not int or row["capacity"] < 2
-                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)
-                or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
+                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
+        # Historical HC24 prices publish a minimum in days, not calendar months.
+        # This narrow admission is not a relaxation of the qualified-offer gate.
+        if platform == "hc24":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or "already_rented" not in row["evidence_issues"]):
+                raise ValueError("Referência histórica HC24 inválida")
+        elif (type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1
+              or "min_stay_days" in row or "historical_rented_since" in row):
+            raise ValueError("Permanência mensal ou campos históricos inválidos")
         maximum = row["max_stay_months"]
         if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb", "jupas"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
-        if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
+        if not (platform == "hc24" and maximum is None) and maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
         for key in ("size_m2", "rent_monthly", "charges_monthly", "advertised_monthly",
                     "refundable_deposit", "cleaning_fee", "other_fee"):
@@ -454,10 +474,15 @@ def summarize_monthly_offers(by_base, records_by_base, cities):
     """Aggregate already validated records and qualified groups for any city scope."""
     qualified_count = sum(g["count"] for groups in by_base.values() for g in groups)
     documented = sum(len(records) for records in records_by_base.values())
+    historical = {base: [r for r in records if "already_rented" in r["evidence_issues"]]
+                  for base, records in records_by_base.items()}
+    historical = {base: records for base, records in historical.items() if records}
     return {"by_base": dict(by_base), "records_by_base": dict(records_by_base),
             "covered": len(records_by_base), "qualified_covered": len(by_base),
             "total": len(cities), "documented": documented, "qualified": qualified_count,
             "preliminary": documented - qualified_count,
+            "historical_rented": sum(len(records) for records in historical.values()),
+            "historical_rented_covered": len(historical),
             "with_three_same_scope": sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values()),
             "missing_qualified_base_ids": sorted(set(cities) - set(by_base)),
             "complete_quotes_from_monthly_offers": 0, "official_plan_modified": False}
