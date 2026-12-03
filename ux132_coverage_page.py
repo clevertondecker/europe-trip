@@ -14,7 +14,8 @@ from ux132c1_attraction_coverage_model import build_attraction_view
 from ux132c1_attraction_coverage_ui import render_attraction_coverage
 from ux132c2_living_coverage_model import build_living_view
 from ux132c2_living_coverage_ui import render_scoped_city, _render_indicators
-from ux133a_coverage_model import select_ids, scope_rail, scope_attractions, scope_living, base_rows, pending_rows
+from ux133a_coverage_model import select_ids, scope_rail, scope_attractions, scope_living, base_rows, pending_rows, living_summary
+from rec08_economic_comparison_model import housing_window
 from ux502_destination_interests_model import empty_interests, selected_destinations_for_comparison
 
 _LOG = logging.getLogger(__name__)
@@ -62,7 +63,7 @@ def _summary(living, rail, attractions):
     if living is not None:
         m = living["housing_monthly_offers"]
         a.metric("Bases com moradia mensal qualificada", _ratio(m["qualified_covered"], m["total"]))
-        a.caption(f'{m["covered"]}/{m["total"]} bases com referência documental · {m["qualified"]} anúncios qualificados · {m["preliminary"]} preliminares.')
+        a.caption(f'{_ratio(m["covered"], m["total"])} bases com referência documental · {m["qualified"]} anúncios qualificados · {m["preliminary"]} preliminares.')
         c = living["counts"]
         b.metric("Internet residencial confirmada para 2027", _ratio(c["with_residential_internet"], c["bases"]))
         b.caption(f'{c["bases"]} de {m["total"]} bases do recorte auditadas; restantes fora da auditoria histórica.')
@@ -84,7 +85,26 @@ def _summary(living, rail, attractions):
         d.caption("Atrações: indisponíveis.")
 
 
-def _render_bases(view):
+def _render_subject_summary(view, window):
+    counts = living_summary(view, window)
+    labels = (
+        ("Moradia mensal documentada", "monthly_documented"),
+        ("Moradia mensal qualificada", "monthly_qualified"),
+        ("Três anúncios no mesmo grupo", "monthly_comparable"),
+        ("Mercado agregado (histórico)", "market"),
+        ("Referência mínima de alimentação", "dining"),
+        ("Cotações documentadas na janela", "quoted"),
+        ("Três cotações completas na mesma moeda e janela", "three_complete"),
+    )
+    st.dataframe([{"Indicador": label, "Bases no recorte": _ratio(counts[key], counts["bases"])}
+                  for label, key in labels], hide_index=True, width="stretch", key="ux133a_subject_summary")
+    st.caption(f'Janela do planejamento: {window["checkin"]} a {window["checkout"]} · '
+               "documentação não confirma disponibilidade. Referências históricas e anúncios mensais não são cotações.")
+
+
+def _render_bases(view, window):
+    if st.checkbox("Consultar cobertura consolidada por assunto", **widget_state("ux133a_subject_summary_visible", False, lambda v: isinstance(v, bool))):
+        _render_subject_summary(view, window)
     rows = base_rows(view)
     query = st.text_input("Pesquisar cidade-base", **widget_state("ux133a_base_query", "", lambda v: isinstance(v, str)))
     visible = [r for r in rows if search_key(query) in search_key(r["name"])]
@@ -110,32 +130,40 @@ def _render_bases(view):
         _render_indicators(view["counts"])
 
 
-def _render_pending(living, rail, attractions):
-    rows = pending_rows(living, rail, attractions)
+def _render_pending(living, rail, attractions, window):
+    rows = pending_rows(living, rail, attractions, window=window)
     domains = ("Todos", *AREAS)
     states = ("Todos", *sorted({r["state"] for r in rows}))
+    relevance_options = ("Para decidir", "Complementar", "Não classificada")
     a, b = st.columns(2)
-    domain = a.selectbox("Assunto", domains, **widget_state("ux133a_pending_domain", domains[0], lambda v: v in domains))
+    domain = a.selectbox("Domínio", domains, **widget_state("ux133a_pending_domain", domains[0], lambda v: v in domains))
     state = b.selectbox("Estado", states, **widget_state("ux133a_pending_state", states[0], lambda v: v in states))
+    topics = ("Todos", *sorted({r["topic"] for r in rows if domain == "Todos" or domain == r["domain"]}))
+    topic = st.selectbox("Assunto", topics, **widget_state("ux133a_pending_topic", topics[0], lambda v: v in topics))
     query = st.text_input("Pesquisar cidade ou destino", **widget_state("ux133a_pending_query", "", lambda v: isinstance(v, str)))
-    rows = [r for r in rows if (domain == "Todos" or domain == r["domain"])
-            and (state == "Todos" or state == r["state"]) and search_key(query) in search_key(r["name"])]
-    if not rows:
-        st.info("Nenhuma pendência neste filtro; isso não certifica a pesquisa completa.")
-        return
+    filtered = [r for r in rows if (domain == "Todos" or domain == r["domain"])
+                and (state == "Todos" or state == r["state"]) and (topic == "Todos" or topic == r["topic"])
+                and search_key(query) in search_key(r["name"])]
+    counts = {g: sum(r["relevance"] == g for r in filtered) for g in relevance_options}
+    group = st.selectbox("Relevância", relevance_options, format_func=lambda g: f"{g} ({counts[g]})",
+                         **widget_state("ux133a_pending_relevance", relevance_options[0], lambda v: v in relevance_options))
+    rows = [r for r in filtered if r["relevance"] == group]
     st.caption("Classificação decisória existente na auditoria; outros requisitos não recebem prioridade inventada.")
-    for group in ("Para decidir", "Complementar", "Não classificada"):
-        selected = [r for r in rows if r["relevance"] == group]
-        if not selected:
-            continue
-        st.markdown(f"#### {group} · {len(selected)}")
-        st.dataframe([{"Local": r["name"], "Informação": r["information"], "Estado": r["state"],
-                       "O que sabemos": r["evidence"], "Próxima confirmação": r["action"], "Fonte": r["source"]}
-                      for r in selected], hide_index=True, width="stretch",
-                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")},
-                     key="ux133a_pending_" + group)
-    # Stable semantic selection; navigation is local to Coverage, never edits the plan.
-    index = {(r["domain"], r["id"], r["detail_id"], r["information"]): r for r in rows}
+    if not rows:
+        st.info("Nenhuma pendência neste filtro; isso não certifica a pesquisa completa. Consulte os demais grupos.")
+        return
+    page_size = 30
+    pages = list(range((len(rows) - 1) // page_size + 1))
+    page = st.selectbox("Página de pendências", pages, format_func=lambda p: f"{p+1} de {len(pages)}",
+                        **widget_state("ux133a_pending_page", 0, lambda v: v in pages))
+    visible = rows[page*page_size:(page+1)*page_size]
+    st.caption(f"{len(visible)} de {len(rows)} pendências neste grupo.")
+    st.dataframe([{"Local": r["name"], "Informação": r["information"], "Estado": r["state"],
+                   "O que sabemos": r["evidence"], "Próxima confirmação": r["action"], "Fonte": r["source"]}
+                  for r in visible], hide_index=True, width="stretch",
+                 column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")},
+                 key="ux133a_pending_table")
+    index = {(r["domain"], r["id"], r["detail_id"], r["information"]): r for r in visible}
     chosen = st.selectbox("Consultar uma pendência", list(index),
                           format_func=lambda k: index[k]["name"] + " — " + index[k]["information"],
                           **widget_state("ux133a_pending_detail", next(iter(index)), lambda v: v in index))
@@ -146,10 +174,7 @@ def _render_pending(living, rail, attractions):
         if item["domain"] == "Cidades-base":
             st.session_state["ux133a_city_shadow"] = item["id"]
             st.session_state["ux133a_base_query_shadow"] = ""
-            info = item["information"].lower()
-            st.session_state["ux133a_topic_shadow"] = ("Trabalho remoto" if "internet" in info or "coworking" in info
-                else "Clima" if "clim" in info else "Alimentação e custos" if any(k in info for k in ("aliment", "cesta", "restaurante", "urbano", "passe"))
-                else "Hospedagem")
+            st.session_state["ux133a_topic_shadow"] = item["topic"] if item["topic"] in ("Hospedagem", "Alimentação e custos", "Trabalho remoto", "Clima") else "Trabalho remoto"
         elif item["domain"] == "Transporte":
             st.session_state["ux132_coverage_section_shadow"] = "Cidades-base"
             st.session_state["ux132_search_bases_shadow"] = ""
@@ -159,6 +184,7 @@ def _render_pending(living, rail, attractions):
             st.session_state["ux132_status_bases_shadow"] = "Todas"
             st.session_state["ux132_connection_bases_city"] = item["id"]
             st.session_state["ux132_connection_bases_shadow"] = item["detail_id"]
+            st.session_state["ux133a_pending_rail_target"] = (item["id"], item["detail_id"])
         else:
             st.session_state["ux132c1_search_shadow"] = ""
             st.session_state["ux132c1_only_gaps_shadow"] = False
@@ -192,19 +218,21 @@ def render_research_coverage(*, discovery=None, research=None):
     st.caption(f'{len(bases)}/{len(base_names)} bases · {len(destinations)}/{len(dest_names)} destinos. '
                "O recorte de bases limita moradia e origens de transporte; atrações usam somente o recorte de destinos.")
     mode = _choice("Consulta", "ux133a_mode", MODES)
+    window = housing_window(st.session_state.get("advisor_plan"))
     # One canonical build per domain per rerun; detail consumes the same scoped projection.
     living = _load_domain("Morar e trabalhar", lambda: scope_living(build_living_view(research=research), bases))
     rail = _load_domain("Transporte", lambda: scope_rail(
-        build_coverage_view(research=research, discovery=discovery, projection_options=current_projection_options()), bases, destinations))
+        build_coverage_view(research=research, discovery=discovery, projection_options=current_projection_options()), bases, destinations,
+        all_destinations=st.session_state.get("ux133a_destination_scope_shadow") == "Todos"))
     attractions = _load_domain("Atrações", lambda: scope_attractions(build_attraction_view(discovery=discovery), destinations))
     if mode == "Pendências":
-        _render_pending(living, rail, attractions)
+        _render_pending(living, rail, attractions, window)
     else:
         _summary(living, rail, attractions)
         st.divider()
         area = _choice("Explorar evidências", "ux133a_area", AREAS)
         if area == "Cidades-base" and living is not None:
-            _render_bases(living)
+            _render_bases(living, window)
         elif area == "Transporte" and rail is not None:
             render_rail_coverage(view=rail, scoped=True)
         elif area == "Atrações" and attractions is not None:
