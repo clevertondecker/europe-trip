@@ -45,6 +45,28 @@ def rec06_monthly_terms(row,window):
             "minimum_met":minimum,"maximum_met":maximum,"surcharge_applies":applies,
             "monthly":round(row["monthly_eur_incl_charges"]+(surcharge if applies else 0),2)}
 
+def monthly_reference_terms(row, window):
+    """DATA47B monthly asking-price bounds, not a total or a booking.
+    
+    Input must come from the validated DATA26A projection. Negotiated
+    extensions and preliminary records never satisfy the minimum gate.
+    """
+    maximum = row["max_stay_months"]
+    terms = rec06_monthly_terms({
+        "minimum_months": row["min_stay_months"],
+        "maximum_months": maximum if type(maximum) is int else None,
+        "monthly_eur_incl_charges": row["advertised_monthly"],
+    }, window)
+    applicable = (row["evidence_state"] == "qualified"
+                  and (type(maximum) is int or maximum == "unlimited")
+                  and terms["applicable"])
+    return {"minimum_met": terms["minimum_met"],
+            "maximum_met": True if maximum == "unlimited" else terms["maximum_met"],
+            "applicable": applicable,
+            "basis": "monthly_documentary_reference",
+            "complete_expense": False}
+
+
 def structured_price_eligible(record):
     q,e=record["quote"],record["evaluation"]
     return (e["expense_total"] is not None and q["mandatory_fees_verified"] is True
