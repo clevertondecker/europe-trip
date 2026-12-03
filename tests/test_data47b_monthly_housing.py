@@ -135,6 +135,19 @@ class MonthlyHousingTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_housing_observations(invalid, research=self.research)
 
+    def test_jupas_numbered_offer_is_not_a_dated_quote(self):
+        row = next(r for r in self.public["monthly_offers"] if r["platform"] == "jupas")
+        data = {"schema_version": 1, "quotes": [], "monthly_offers": [deepcopy(row)]}
+        result = project_housing_evidence(data, research=self.research)
+        self.assertEqual(result["monthly_offers"]["by_base"]["trier"][0]["stats"]["median"], 1500)
+        self.assertEqual(result["quotes"]["documented"], 0)
+        for field, value in (("listing_id", "mm-plus-no-2"), ("base_id", "freiburg"),
+                             ("source_url", "https://jupas.eu/trier"), ("max_stay_months", 1)):
+            invalid = deepcopy(data)
+            invalid["monthly_offers"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_housing_observations(invalid, research=self.research)
+
     def test_stats_keep_utility_scopes_separate(self):
         data = self.fixture()
         row = deepcopy(data["monthly_offers"][0])
