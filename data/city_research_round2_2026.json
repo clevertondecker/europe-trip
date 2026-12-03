@@ -1586,7 +1586,39 @@
         "cache_age": "3 months ago",
         "source_locator": "City FAQ, three-course meal for two, line 487; limited data warning",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "restaurant_sonne",
+          "name": "Restaurant Sonne",
+          "price_eur_person": 47,
+          "source_url": "https://sonne-offenburg.de/speisekarte/",
+          "source_locator": "Current Speisekarte, Sonnen-Menü section, lines 43–65: €47 three courses, lamb's lettuce starter, seafood ragout or venison goulash main, semolina dessert with plums and ice cream. €56 four-course menu with additional soup excluded.",
+          "limitations": "Food-only seasonal menu, separate drink list. Current page supersedes older indexed €52 PDF. Exact validity dates unknown; reconfirm before visit. Sunday and Monday closed.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "offenburg",
+            "address": "Hauptstraße 92–94, 77652 Offenburg",
+            "location_locator": "Kontakt & Anfahrt, Restaurant Sonne address, lines 24–27",
+            "meal_locator": "Current Speisekarte, Sonnen-Menü section, lines 43–65: €47 three courses, lamb's lettuce starter, seafood ragout or venison goulash main, semolina dessert with plums and ice cream. €56 four-course menu with additional soup excluded.",
+            "dinner_locator": "Official current menu linked with regular restaurant kitchen service exclusively Tuesday–Saturday 17:30–21:00, confirmed on Kontakt & Anfahrt lines 24–37; table reservations available to public. No lunch service advertised. General menu applicable to evening-only service.",
+            "location_source_url": "https://sonne-offenburg.de/kontakt/",
+            "meal_source_url": "https://sonne-offenburg.de/speisekarte/",
+            "dinner_source_url": "https://sonne-offenburg.de/kontakt/",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
+        }
+      ]
     },
     {
       "base_id": "reims",
@@ -2513,6 +2545,48 @@
           }
         }
       ]
+    },
+    {
+      "base_id": "baden_baden",
+      "amount_eur_two": null,
+      "source_url": null,
+      "range_eur_two": null,
+      "checked_at": "2026-12-03",
+      "basis": "menu_only",
+      "review_status": "menu_only",
+      "verified_2027": false,
+      "direct_dinner_menus": [
+        {
+          "venue_id": "restaurant_rebenhof",
+          "name": "Hotel Restaurant Rebenhof",
+          "price_eur_person": 47.9,
+          "source_url": "https://www.hotel-rebenhof.de/de/gastronomie.html",
+          "source_locator": "Official Gastronomie page links Speisekarte PDF (filename 2026 Speisekarte Juli.pdf); page 3 visually checked: 3 Gänge mit Vorspeise €47.90, melon and Black Forest ham starter, choice of main including veal or salmon, yogurt mousse/strawberry sorbet/fruit dessert. Alternative €43.90 soup menu and €53.90 four courses not selected.",
+          "limitations": "Regular restaurant fixed menu, food only; drinks separate. Filename indicates July 2026 but still linked from current official page on observation date; no explicit validity end date. Neuweier district, outside city centre; not a municipal average. No booking or 2027 availability confirmed.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "baden_baden",
+            "address": "Weinstraße 58, 76534 Baden-Baden Neuweier",
+            "location_locator": "Gastronomie footer, Hotel Restaurant Rebenhof, lines 90–99; Neuweier district of Baden-Baden.",
+            "meal_locator": "Official Gastronomie page links Speisekarte PDF (filename 2026 Speisekarte Juli.pdf); page 3 visually checked: 3 Gänge mit Vorspeise €47.90, melon and Black Forest ham starter, choice of main including veal or salmon, yogurt mousse/strawberry sorbet/fruit dessert. Alternative €43.90 soup menu and €53.90 four courses not selected.",
+            "dinner_locator": "Gastronomie > Öffnungszeiten and Restaurant, lines 58–65 and 90–99: restaurant kitchen regular Mon–Sat 17:30–21:00, separate arrangement from 25 people, public restaurant contact and general menu download. Breakfast separate; no hotel-guest-only condition on regular dinner carte. General menu applicable to evening-only service.",
+            "location_source_url": "https://www.hotel-rebenhof.de/de/gastronomie.html",
+            "meal_source_url": "https://www.hotel-rebenhof.de/files/pub/speisekarten/2026%20Speisekarte%20Juli.pdf",
+            "dinner_source_url": "https://www.hotel-rebenhof.de/de/gastronomie.html",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "hotel_restaurant",
+            "origin": "source_checked"
+          }
+        }
+      ]
     }
   ],
   "dining_research": {
@@ -2520,10 +2594,6 @@
     "scope": "DATA46D uniform city-specific dining reference; separate from historic complete research packets",
     "method": "Reconsultation 2026-12-02: city-specific EUR three-course meal for two; exact price row and provider metadata captured. Conservative editorial screen: >=20 city-wide contributors, published range, source update within six calendar months, no explicit low-contribution warning, and no unresolved >20% price divergence from initial observation. No statistical inference or independent corroboration. Translated page without warning text stores null (not a verified absence); city contributors are not meal-specific. Secondary aggregates, missing metadata, sparse or divergent references do not close tasks. Legacy complete research packets preserved as pre-DATA46D references, not revalidated in this round. No local menus used as city aggregate.",
     "pending": [
-      {
-        "base_id": "baden_baden",
-        "reason": "Not admitted in initial DATA46D research; no new evidence in this correction. Search returned Baden Switzerland/Austria, not Baden-Baden Germany."
-      },
       {
         "base_id": "kehl",
         "reason": "Not admitted in initial DATA46D research; no new evidence in this correction. No accessible equivalent city aggregate; do not substitute Strasbourg."
@@ -2579,6 +2649,7 @@
         "annecy",
         "arlon",
         "arras",
+        "baden_baden",
         "belfort",
         "besancon",
         "colmar",
@@ -2588,6 +2659,7 @@
         "le_mans",
         "liege",
         "namur",
+        "offenburg",
         "reims",
         "rennes",
         "saarbrucken",
@@ -2624,7 +2696,8 @@
         "2026-12-03 batch: first qualifying menus for Thionville (La Maison €35, current linked autumn 2026 PDF p.1 visually checked, general menu) and Arlon (La Régalade €69 explicit evening, official legal address Burewee 26, Toernich within Arlon per WalStat; whole-table condition, gastronomic profile). Both partial 1/3. Thionville menu-only, municipal estimate remains null. Excluded K116 lunch formula, Frohsina Sunday menu composition and dinner not established, Quack extra sorbet course, Brasserie Trier group minimum ten, Au Tilleul dessert with included alcohol, Les Moulins Bleus and Les Humanistes menus require JavaScript, Offenburg Adler no published daily menu price, Liberty no official current fixed price reproduced; La Grappe d'Or three courses lunch only. No gate or budget changes.",
         "2026-12-03 batch: Saint-Louis Bistrot La Cave €36 explicit dinner weekly menu (lunch €32), and Sélestat Auberge Herbassiette €36 general weekly menu PDF p.1 visually checked, regular Saturday dinner hours, inferred dinner applicability. Both first qualifying samples, no municipal estimates; exact weekly dates not printed. Excluded Saint-Louis L'Essentiel lunch-only €21, Écluse 34 outside Saverne (Steinbourg), Esch K116/Cohsi lunch formulas, Saarbrücken Triller Loft III meeting package, Trier Estricher Hof hotel guests only, Baden-Baden Malte's Hidden Kitchen €140 gastronomic menu with additional culinary welcome/petits fours not selected for everyday dining context, LaVie four/five courses only. No gate changes.",
         "2026-12-03: Trier first two eligible options, Beckers Weinhaus €58 (regular four-course menu minus intermediate course, official menu and legal address; seasonal dishes, no explicit validity dates) and Schlemmereule €69 (current linked PDF pp.3–4 visually checked, valid from 17 Nov 2026). Both general_menu and higher-priced restaurant context, not municipal average. Trier 2/3. Excluded Villa Weißhaus €44 Christmas 2022 offer; Hashimoto current Washoku PDF three courses lunch only/no dessert, dinner menus five courses; Walderdorffs own menu page not reproducible; Postkutsch own homepage inaccessible, old PDFs not used; Georgs three-course composition unclear. No change to gate.",
-        "2026-12-03 diversified search: Le Shiva Saint-Louis €25 explicitly lunch/dinner, restaurant-only menu and contact address; SO'N LA Saarbrücken €35/person regular hot pot for two, starter/main/dessert, advance order at least one day, general dinner applicability inferred. Saarbrücken 3/3 and Saint-Louis 2/3. Excluded Chez Youpel €16 lunch only, Thionville Golf €25 lunch only and located in Basse-Ham, Cafe Rapp official website in Königsfeld not Kehl, Georgs three-course selection unspecified, Le petit CINQ next menu starts 6 December, Gigi's indexed three-course offer absent from reopened current menu, Chopsticks mixed multi-main shared platter not a three-course menu. No change to gate or budget."
+        "2026-12-03 diversified search: Le Shiva Saint-Louis €25 explicitly lunch/dinner, restaurant-only menu and contact address; SO'N LA Saarbrücken €35/person regular hot pot for two, starter/main/dessert, advance order at least one day, general dinner applicability inferred. Saarbrücken 3/3 and Saint-Louis 2/3. Excluded Chez Youpel €16 lunch only, Thionville Golf €25 lunch only and located in Basse-Ham, Cafe Rapp official website in Königsfeld not Kehl, Georgs three-course selection unspecified, Le petit CINQ next menu starts 6 December, Gigi's indexed three-course offer absent from reopened current menu, Chopsticks mixed multi-main shared platter not a three-course menu. No change to gate or budget.",
+        "2026-12-03 batch: first qualifying options in Offenburg (Restaurant Sonne €47 current online three-course menu, evening-only kitchen, older €52 PDF superseded) and Baden-Baden (Rebenhof €47.90 starter/main/dessert, currently linked July 2026 PDF p.3 visually checked, evening-only kitchen, Neuweier district; no end date). Both general_menu conservatively classified; 1/3 each, Baden-Baden aggregate remains null. Excluded Maison de l’Inde Saint-Louis current official page à la carte only (third-party fixed price not reproduced), Chez Jean Saverne extra crémant granita, Georgs Trier 3-course selection unresolved, Eitelsbacher Weinstube third-party menu only, Rathausglöckel half-board only, Restaurant 1760 Lörrach dinner à la carte, Julia's Kehl current menu not reproduced as qualifying fixed price. No gate changes."
       ]
     }
   }
