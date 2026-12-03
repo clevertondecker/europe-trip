@@ -59,41 +59,72 @@ def _render_monthly_housing_offers(view):
     if not market:
         return
     st.markdown("**Anúncios individuais — aluguel mensal (DATA47B)**")
-    st.caption(f'{market["covered"]}/{market["total"]} bases · {market["documented"]} anúncios · '
+    st.caption(f'{market["covered"]}/{market["total"]} bases com referências documentais · '
+               f'{market["qualified_covered"]}/{market["total"]} com anúncios qualificados · '
+               f'{market["qualified"]} qualificados e {market["preliminary"]} preliminares · '
                f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
-               "Preços pedidos em EUR/mês, com encargos publicados ou total sem decomposição, sem janela de reserva. "
-               "Não são cotações de 60 noites, não incluem necessariamente todas as taxas "
-               "e não confirmam disponibilidade, elegibilidade contratual ou trabalho remoto.")
-    labels = {"all": "Água, energia, aquecimento e internet anunciados inclusos",
-              "partial": "Utilidades parcialmente incluídas", "unknown": "Utilidades não esclarecidas"}
+               "Preços pedidos em EUR/mês, sem janela de reserva. "
+               "Não são cotações de 60 noites nem custos integrais confirmados.")
+    utility_names = {"water": "Água", "electricity": "Energia", "heating": "Aquecimento", "internet": "Internet"}
+    status_names = {"indexed_snapshot": "Snapshot indexado", "individual_rechecked": "Página individual reconferida",
+                    "redirected": "Fonte redirecionada"}
+    issue_names = {
+        "duration_by_arrangement": "Duração a combinar", "capacity_conflict": "Capacidade conflitante",
+        "layout_ambiguous": "Configuração do imóvel ambígua", "occupancy_uncertain": "Ocupação contratual incerta",
+        "conflicting_versions": "Versões divergentes", "unit_identity_inferred": "Identidade inferida",
+        "source_redirected": "Fonte redirecionada", "published_window_outside_trip": "Janela publicada não cobre viagem",
+        "contract_eligibility_uncertain": "Elegibilidade contratual incerta",
+    }
+
+    def utility_label(utilities):
+        return " · ".join(f'{label}: {"incluído" if utilities[key] is True else "excluído" if utilities[key] is False else "?"}'
+                          for key, label in utility_names.items())
+
+    def surcharge_label(items):
+        return " · ".join(f'+ EUR {item["amount"]:g}/mês ({", ".join(str(m) for m in item["months"])}): '
+                          f'{item["description"]}' for item in items) or "Não documentado"
+
     summary, details = [], []
     for base, name in sorted(view["base_names"].items(), key=lambda x: x[1]):
         groups = market["by_base"].get(base, [])
+        records = market["records_by_base"].get(base, [])
         if not groups:
-            summary.append({"Cidade-base": name, "Plataforma": None, "Utilidades": "Pesquisa pendente",
-                            "Amostra": 0, "Mínimo": None, "Média": None, "Mediana": None, "Máximo": None})
+            summary.append({"Cidade-base": name, "Plataforma": None,
+                            "Utilidades": "Somente referências preliminares" if records else "Pesquisa pendente",
+                            "Amostra": 0, "Mínimo": None, "Média": None, "Mediana": None, "Máximo": None,
+                            "Adicionais sazonais": None})
         for group in groups:
             stats = group["stats"]
             summary.append({"Cidade-base": name, "Plataforma": group["platform"],
-                            "Utilidades": labels[group["utility_scope"]], "Amostra": group["count"],
+                            "Utilidades": utility_label(group["utilities"]), "Amostra": group["count"],
                             "Mínimo": stats["min"], "Média": stats["mean"], "Mediana": stats["median"],
-                            "Máximo": stats["max"]})
-            for ref in group["records"]:
-                details.append({"Cidade-base": name, "Imóvel": ref["name"],
-                                "EUR/mês anunciado": ref["advertised_monthly"],
-                                "Encargos mensais EUR": ref["charges_monthly"],
-                                "Caução EUR (separada)": ref["refundable_deposit"],
-                                "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
-                                "Capacidade": ref["capacity"], "Área m²": ref["size_m2"],
-                                "Mínimo meses": ref["min_stay_months"],
-                                "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
-                                                 else str(ref["max_stay_months"])),
-                                "Consulta": ref["checked_at"], "Idade aproximada do índice": ref["snapshot_age"],
-                                "Observações": ref["notes"], "Fonte": ref["source_url"]})
+                            "Máximo": stats["max"], "Adicionais sazonais": surcharge_label(group["seasonal_surcharges"])})
+        for ref in records:
+            details.append({"Cidade-base": name, "Imóvel": ref["name"],
+                            "Qualidade": "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar",
+                            "EUR/mês anunciado": ref["advertised_monthly"],
+                            "Utilidades": utility_label(ref["utilities"]),
+                            "Adicionais sazonais": surcharge_label(ref["seasonal_surcharges"]),
+                            "Encargos mensais EUR": ref["charges_monthly"],
+                            "Caução EUR (separada)": ref["refundable_deposit"],
+                            "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
+                            "Capacidade anunciada": ref["capacity"], "Área m²": ref["size_m2"],
+                            "Mínimo meses": ref["min_stay_months"],
+                            "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
+                                             else str(ref["max_stay_months"])),
+                            "Localidade": ref["location"]["municipality"],
+                            "Estado da fonte": status_names[ref["source_status"]],
+                            "Consulta": ref["checked_at"], "Reconferência": ref["source_rechecked_at"],
+                            "Idade do índice na consulta": ref["snapshot_age"],
+                            "Ressalvas": " · ".join(issue_names[x] for x in ref["evidence_issues"]),
+                            "Observações": ref["notes"], "Localizador": ref["source_locator"],
+                            "Fonte": ref["source_url"]})
     with st.expander("Preços mensais por cidade e escopo de utilidades"):
         st.dataframe(summary, hide_index=True, width="stretch")
-        st.caption("Valores nulos são desconhecidos, não zero. Mesmo grupo não garante imóvel elegível "
-                   "ou custos integrais comparáveis; amostras pequenas não representam o mercado.")
+        st.caption("Somente anúncios qualificados entram nas estatísticas. Utilidades desconhecidas não "
+                   "formam grupos comparáveis. Adicionais sazonais não estão somados ao preço-base anunciado. "
+                   "Valores nulos são desconhecidos, não zero; amostras pequenas não representam o mercado. "
+                   "Qualificação documental não confirma disponibilidade ou preço em 2027.")
         st.dataframe(details, hide_index=True, width="stretch",
                      column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir anúncio")})
 
