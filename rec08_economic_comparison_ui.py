@@ -1,6 +1,6 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
-from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources
+from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
 
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
@@ -11,11 +11,7 @@ def _range(value):
     return "R$ "+_amount(value[0])+("–"+_amount(value[1]) if value[0]!=value[1] else "")
 
 def _dinner_menu_range(reference):
-    sample = dinner_menu_sample(reference)
-    if not sample or sample["range_eur_two"] is None:
-        return None
-    lo, hi = sample["range_eur_two"]
-    return f"{lo:g}–{hi:g}" if lo != hi else f"{lo:g}"
+    return dinner_menu_range_label(reference)
 
 
 def render_economic_comparison(result,names=None):
@@ -142,6 +138,8 @@ def render_economic_comparison(result,names=None):
                         st.markdown(f'[{menu["name"]}]({menu["source_url"]}) — '
                                     f'€{2 * menu["price_eur_person"]:g} para dois.')
                         st.caption(dinner_menu_evidence_label(menu) + " · " + menu["limitations"])
+                        if menu.get("components"):
+                            st.caption("Por adulto: " + dinner_menu_component_label(menu))
                         e = menu.get("evidence") or {}
                         st.caption(f'Consulta: {menu["checked_at"]} · Endereço: {e.get("address") or "não transcrito"}')
                         sources = dinner_menu_evidence_sources(menu)
@@ -512,7 +510,7 @@ def render_manual_basket(projection, *, read_only=False):
                             f"{count} jantares de referência para dois, sem preço de 2027.",key))
         sample = dinner_menu_sample(row["dining_reference"])
         if sample and sample["range_eur_two"] is not None:
-            st.caption(f'Faixa de opções qualificadas (perfis variados): €{_dinner_menu_range(row["dining_reference"])} por casal. '
+            st.caption(f'Faixa de opções qualificadas (perfis variados): {_dinner_menu_range(row["dining_reference"])} EUR por casal. '
                        'Escolha um valor manualmente; não presumimos uma média municipal.')
         st.caption(f'{len(row["intercity"]["missing_destination_ids"])} destinos ainda sem custo interurbano integral.')
         if row["intercity"]["documented_subtotal_range_brl"] is not None:
