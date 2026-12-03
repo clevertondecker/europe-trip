@@ -95,6 +95,23 @@ class MonthlyHousingTests(unittest.TestCase):
         self.assertIsNone(group["records"][0]["charges_monthly"])
         self.assertEqual(group["stats"]["median"], german["advertised_monthly"])
 
+    def test_rentmovo_identity_and_documentary_duration(self):
+        row = next(r for r in self.public["monthly_offers"] if r["platform"] == "rentmovo")
+        data = {"schema_version": 1, "quotes": [], "monthly_offers": [deepcopy(row)]}
+        validate_housing_observations(data, research=self.research)
+        for field, value in (
+            ("source_url", "https://www.rentmovo.com/apartments/"),
+            ("listing_id", "another-apartment"), ("max_stay_months", "extension_by_arrangement"),
+            ("charges_monthly", 0), ("available_on_dates", True),
+        ):
+            invalid = deepcopy(data)
+            invalid["monthly_offers"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_housing_observations(invalid, research=self.research)
+        projected = project_housing_evidence(data, research=self.research)
+        self.assertEqual(projected["monthly_offers"]["documented"], 1)
+        self.assertEqual(projected["quotes"]["documented"], 0)
+
     def test_stats_keep_utility_scopes_separate(self):
         data = self.fixture()
         row = deepcopy(data["monthly_offers"][0])
