@@ -197,9 +197,12 @@ def validate_a_la_carte_composition(menu):
         return
     if menu.get("meal_kind") != "a_la_carte":
         raise ValueError("Unknown meal kind")
-    if (menu.get("evidence", {}).get("origin") != "source_checked"
-            or menu.get("evidence", {}).get("dinner_confirmation") != "explicit"):
-        raise ValueError("Composed meal requires fresh explicit dinner evidence")
+    evidence = menu.get("evidence")
+    if not isinstance(evidence, dict):
+        raise ValueError("Missing structured menu evidence")
+    if (evidence.get("origin") != "source_checked"
+            or evidence.get("dinner_confirmation") not in ("explicit", "inconclusive")):
+        raise ValueError("Composed meal requires explicit dinner evidence or an inconclusive lead")
     components = menu.get("components")
     if not isinstance(components, list) or len(components) != 3:
         raise ValueError("Composed meal requires three components")
@@ -214,7 +217,7 @@ def validate_a_la_carte_composition(menu):
                 or not isinstance(item.get("name"), str) or not item["name"].strip()
                 or not isinstance(item.get("source_locator"), str) or not item["source_locator"].strip()
                 or not is_https_url(item.get("source_url", ""))
-                or item["source_url"] != menu["evidence"].get("meal_source_url")
+                or item["source_url"] != evidence.get("meal_source_url")
                 or re.search(r"\bline\s+0\b", item["source_locator"], re.IGNORECASE)):
             raise ValueError("Invalid meal component")
         roles.add(role)
@@ -243,10 +246,10 @@ def validate_direct_dinner_menus(menus, checked, base):
                 or menu["verified_2027"] is not False
                 or parse_iso_date(menu["checked_at"]) > checked):
             raise ValueError("Invalid direct restaurant menu")
-        validate_a_la_carte_composition(menu)
         evidence = menu.get("evidence")
         if not isinstance(evidence, dict):
             raise ValueError("Missing structured menu evidence")
+        validate_a_la_carte_composition(menu)
         def nonempty(value):
             return isinstance(value, str) and bool(value.strip())
         if (evidence.get("municipality_id") != base
@@ -287,7 +290,8 @@ def validate_direct_dinner_menus(menus, checked, base):
 def dinner_menu_qualifies(menu):
     """Minimum historical context, not confirmation of availability in 2027."""
     evidence = menu.get("evidence") or {}
-    return (evidence.get("dinner_confirmation") in ("explicit", "general_menu")
+    allowed = ("explicit",) if menu.get("meal_kind") == "a_la_carte" else ("explicit", "general_menu")
+    return (evidence.get("dinner_confirmation") in allowed
             and bool(evidence.get("location_locator"))
             and bool(evidence.get("meal_locator"))
             and bool(evidence.get("dinner_locator")))
