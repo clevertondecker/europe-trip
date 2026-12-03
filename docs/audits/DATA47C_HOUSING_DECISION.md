@@ -44,3 +44,16 @@ Inventário calculado do JSON: 30 anúncios em 20 cidades, 20 qualificados em 14
 - Liège: Immoweb 21982167 mínimo 1 ano, 21882633 dois dormitórios.
 - Sélestat, Saverne, Arras e Belfort: anúncios de aluguel residencial localizados, sem comprovação dos limites de curta permanência. Thionville: ofertas de quartos compartilhados; Haguenau: mínimo de três meses.
 Pesquisa parcial, não exaustiva. Priorizar próximas fontes com termos mensais explícitos, sem aumentar artificialmente a cobertura.
+
+## Rodada 3 — 03/12/2026
+Novas referências de trabalho remoto: NUNZIG Aachen (EUR 250 por posto/mês, sem IVA, acesso 24/7, WLAN, sem permanência mínima e cancelamento mensal) e SAR.FACTORY Saarbrücken (EUR 219 por posto/mês, sem IVA, acesso 24/7, internet rápida, bilhete mensal e cancelamento mensal). Fontes primárias: https://www.nunzig.de/ e https://www.sar-factory.de/index.html ; detalhes em coworking_references. Não confirmam dois postos disponíveis, elegibilidade ou preços de 2027. Total de novas referências DATA47C: cinco.
+Rejeições nesta rodada:
+- Karlsruhe ImmoScout24 113033506 mínimo 12 meses; 130955493 dois quartos de dormir e área ausente; 73060857 mínimo 6 meses; 135154508 desativado; 141060063/92697887 ocupação para casal não estabelecida. Kleinanzeigen 3560375592: limites e preço para duas pessoas não estabelecidos; catálogo Immowelt Mühlburg não substitui anúncio individual.
+- Aachen 170853576 mínimo 6 meses; 172960568 mínimo 5 meses e uma pessoa; 172728204 e 129259544 desativados.
+- Saarbrücken 173129481 mínimo 6 meses; 173181592 mínimo 3 meses e preço anunciado para uma pessoa.
+- Freiburg 173213212 mínimo 3 meses e uma pessoa; 135730505 mínimo 2 meses (não cobre a janela de 59 noites).
+- Lörrach: 147041846, 172614247, 172971361, 147563378, 170177183, 172020653 e 171887251 são municípios diferentes; Offenburg 155454039 e 172684020 são Durbach e Herbolzheim. Kehl 171023017/172702362 quartos compartilhados.
+- Namur Immoweb 21997170 e 21986124 não documentam prazo contratual compatível; 21986124 apresenta divisão de aluguel/encargos divergente. Liège Kotaliege KL13884 para uma pessoa.
+- Thionville Morningcroissant 44214/44216 quartos compartilhados. Belfort 45150 fora do recorte de dormitórios. HousingAnywhere: busca não retornou páginas individuais úteis nesta rodada.
+- Coworking: BOXOB Aachen tarifa publicada associada a 12 meses; Rent-a-Desk Freiburg aviso de 3 meses; Impact Hub Karlsruhe não estabelece claramente preço mensal e internet na página consultada. Não admitidos.
+Nenhuma nova oferta mensal qualificada nesta rodada; inventário permanece 30 anúncios, 20 qualificados, 14/34 cidades qualificadas. Cinco novos contextos remotos potenciais no PR, efeito exato na DATA46B depende da CI; não afirmar triagem concluída ou disponibilidade.
