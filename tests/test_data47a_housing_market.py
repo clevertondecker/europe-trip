@@ -22,7 +22,8 @@ class HousingMarketIndicatorTests(unittest.TestCase):
             "base_id": "metz", "provider": "airdna", "market_name": "Metz",
             "geography": "provider_named_market",
             "source_url": "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/metz/overview",
-            "source_locator": "Market summary", "checked_at": "2026-12-03",
+            "source_locator": "Short-term rental market summary — Metz — market summary paragraph",
+            "checked_at": "2026-12-03", "source_updated_at": "2026-11-24",
             "period_end_month": "2026-10", "period_months": 12, "currency": "USD",
             "adr": 86, "active_listings": 862, "occupancy_pct": 63,
             "population": "mixed_short_term_rental_types_and_channels",
@@ -46,6 +47,9 @@ class HousingMarketIndicatorTests(unittest.TestCase):
             ("active_listings", 0), ("active_listings", 1.5), ("occupancy_pct", 101),
             ("currency", "EUR"), ("period_months", 1), ("period_end_month", "2026-12"),
             ("source_url", "https://example.org/"), ("population", "entire_unit_only"),
+            ("source_url", "https://www.airdna.co/vacation-rental-data/app/fr/grand-est/nancy/overview"),
+            ("market_name", "Nancy"), ("source_locator", "line 15"),
+            ("source_updated_at", "2026-12-04"), ("source_updated_at", "2026-10-01"),
             ("geography", "confirmed_municipality"),
         ):
             with self.subTest(field=field, value=value):
@@ -57,6 +61,15 @@ class HousingMarketIndicatorTests(unittest.TestCase):
         data["market_indicators"].append(deepcopy(data["market_indicators"][0]))
         with self.assertRaises(ValueError):
             validate_housing_observations(data, research=self.research)
+
+    def test_regional_row_requires_specific_market(self):
+        data = load_housing_observations(research=self.research)
+        regional = next(r for r in data["market_indicators"] if r["base_id"] == "dijon")
+        fixture = {"schema_version": 1, "quotes": [], "market_indicators": [deepcopy(regional)]}
+        validate_housing_observations(fixture, research=self.research)
+        fixture["market_indicators"][0]["source_locator"] = "Largest markets — Besancon — named market table row"
+        with self.assertRaises(ValueError):
+            validate_housing_observations(fixture, research=self.research)
 
     def test_separation_and_ui(self):
         data = self.fixture()
@@ -74,6 +87,7 @@ class HousingMarketIndicatorTests(unittest.TestCase):
             metz = next(r for r in rows if r["Cidade-base"] == "Metz")
             self.assertEqual(metz["ADR (USD/noite reservada)"], 86)
             self.assertEqual(metz["12 meses até"], "2026-10")
+            self.assertEqual(metz["Atualização da fonte"], "2026-11-24")
             self.assertEqual(sum(r["Estado"] == "Pesquisa pendente" for r in rows),
                              len(self.research["cities"]) - 1)
         self.assertEqual(data, before)
