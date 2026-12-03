@@ -3042,6 +3042,60 @@
             "meal_source_url": "https://das-lolo.de/wp-content/uploads/2026/10/Feierabend_Karte-neu.pdf",
             "dinner_source_url": "https://das-lolo.de/wp-content/uploads/2026/10/Feierabend_Karte-neu.pdf"
           }
+        },
+        {
+          "venue_id": "el_bolero",
+          "name": "El Bolero",
+          "price_eur_person": 35.7,
+          "source_url": "https://www.el-bolero-kehl.de/kunden/content/pages/48478/bilder/Speisekarte/EB%20Kehl%20Speisen%20V8c%20Einzelseitenansicht.pdf",
+          "source_locator": "Official PDF p.2 (Vorspeisen and Tacos), p.4 (Desserts); both pages visually verified.",
+          "limitations": "Composed separately priced courses, no fixed-price offer. Individual starter and three tacos with wedges; plain cinnamon churros; food only, tax/service included. Operator explicitly states in-house card prevails and actual offer may change. PDF no validity dates; recent independent guide checked link 20 Nov 2026; exact link recovered via guide, prices from operator PDF only. Reconfirm in 2027.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "meal_kind": "a_la_carte",
+          "components": [
+            {
+              "course": "starter",
+              "name": "Gebackener Ziegenkäse",
+              "price_eur": 9.9,
+              "source_url": "https://www.el-bolero-kehl.de/kunden/content/pages/48478/bilder/Speisekarte/EB%20Kehl%20Speisen%20V8c%20Einzelseitenansicht.pdf",
+              "source_locator": "PDF p.2 Vorspeisen, with dip and baguette"
+            },
+            {
+              "course": "main",
+              "name": "Tacos con Carne",
+              "price_eur": 18.9,
+              "source_url": "https://www.el-bolero-kehl.de/kunden/content/pages/48478/bilder/Speisekarte/EB%20Kehl%20Speisen%20V8c%20Einzelseitenansicht.pdf",
+              "source_locator": "PDF p.2 Tacos, three tacos and wedges"
+            },
+            {
+              "course": "dessert",
+              "name": "Churros mit Zimt und Zucker",
+              "price_eur": 6.9,
+              "source_url": "https://www.el-bolero-kehl.de/kunden/content/pages/48478/bilder/Speisekarte/EB%20Kehl%20Speisen%20V8c%20Einzelseitenansicht.pdf",
+              "source_locator": "PDF p.4 Desserts, cinnamon/sugar version"
+            }
+          ],
+          "evidence": {
+            "municipality_id": "kehl",
+            "address": "Hauptstr. 54, 77694 Kehl",
+            "location_locator": "Impressum, lines 4–9",
+            "meal_locator": "Official PDF pp.2 and 4; visual and text cross-check",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Official homepage lines 18–26 explicitly distinguishes regular Speisekarte daily 11:30–22:00 and separate weekday lunch card 11:30–14:30; applies to food service, not merely venue opening.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked",
+            "location_source_url": "https://www.el-bolero-kehl.de/impressum",
+            "meal_source_url": "https://www.el-bolero-kehl.de/kunden/content/pages/48478/bilder/Speisekarte/EB%20Kehl%20Speisen%20V8c%20Einzelseitenansicht.pdf",
+            "dinner_source_url": "https://www.el-bolero-kehl.de/"
+          }
         }
       ]
     }
@@ -3161,7 +3215,8 @@
         "DATA46F 2026-12-03: Trier Krämerei €45/person and Saint-Louis Restaurant de la Poste €34.30/person, current official HTML cards, individual starter/main/dessert and evening service corroborated on same menu page. Both cities reach three distinct eligible establishments. Saverne S’Zawermer no unambiguous individually priced starter, Morillon fixed menus include extra courses or cheese; Thionville Arsène & Clara old seasonal card and Au DonCamillo municipality not established; not admitted. No aggregate or budget changes.",
         "DATA46F 2026-12-03: Saverne L’Authentique €35.50/person, €71/couple; linked official PDF pp.2,5,6 visually checked and current website confirms dinner service. Saverne reaches 3/3. Thionville Red Beef official October 2026 menu pp.1–2 visually checked (€18.50 salmon starter + €22.50 burger + €8.50 crème brûlée = €49.50), but the general card is not explicitly designated for dinner, so not admitted under DATA46F explicit-service requirement. La Maison already represented; El Ceviche fixed menu lunch only; Chez Jean set menu includes an extra crémant granita. No aggregate or budget changes.",
         "DATA46F 2026-12-03: Lörrach Vierzehn €30.30/person, €60.60/couple, official HTML menu and dinner page explicitly confirms entire card at dinner. One separately priced warm starter portion per person (not shared platter), Pinsa Burrata and panna cotta. First eligible option in Lörrach. Thionville Au Bec Fin evening card has mandatory shared starter; Le P’tit Bistro d’Ethan official domain inaccessible, third-party copy not accepted; Le Petit Bouillon general card and evening opening do not establish explicit meal service; Les Sommeliers official closure; no Thionville admission. Kranz Lörrach PDF visual vs extracted page inconsistency, excluded pending review. No aggregate or budget change.",
-        "DATA46F 2026-12-03: Sélestat Le Couvert €38.50/person (€77/couple), official evening-specific HTML card, individual starter/main/dessert, address and reopening after temporary closure confirmed. First eligible option for Sélestat; Herbassiette remains inconclusive. Thionville Dar Lou’Na official card prices reproduced (€34.70 for harira, chicken couscous, pastry trio) but official page does not explicitly establish service at dinner; Prison Dorée card image-only and general service; Laurina antipasti sharing; not admitted. Offenburg Gigi’s current card lists individual prices, but dinner promotion alone does not explicitly link chosen courses to evening service; no admission. No aggregate or budget change."
+        "DATA46F 2026-12-03: Sélestat Le Couvert €38.50/person (€77/couple), official evening-specific HTML card, individual starter/main/dessert, address and reopening after temporary closure confirmed. First eligible option for Sélestat; Herbassiette remains inconclusive. Thionville Dar Lou’Na official card prices reproduced (€34.70 for harira, chicken couscous, pastry trio) but official page does not explicitly establish service at dinner; Prison Dorée card image-only and general service; Laurina antipasti sharing; not admitted. Offenburg Gigi’s current card lists individual prices, but dinner promotion alone does not explicitly link chosen courses to evening service; no admission. No aggregate or budget change.",
+        "DATA46F 2026-12-03: Kehl El Bolero €35.70/person (€71.40/couple), official PDF pp.2 and 4 visually verified; operator explicitly publishes full Speisekarte service through 22:00, separate from lunch menu. Official PDF link recovered via https://vegan-life-style.de/places/el-bolero-kehl/ (link check dated 20 Nov 2026); no price derived from secondary source. Kehl 2/3. Sélestat Acolytes three courses lunch only, Stork four courses at dinner; Arlon Grappe d’Or three courses lunch only, Peiffeschof hotel guests only; Chez Luis Esch no published prices in retrieved page; Laubenlinde Offenburg retrieved prices lack dessert. No gate or budget changes."
       ]
     }
   }
