@@ -55,14 +55,16 @@ def _scope_note(view, rows):
 
 
 def _render_dining_coverage(view, *, details=False):
-    from city_research_round2 import dinner_menu_sample, dining_aggregate_usable, dinner_menu_evidence_label
+    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label
     rows = view["dining_coverage"]
     usable = sum(r["usable"] for r in rows)
-    legacy = sum(bool(r["reference"]) and "review_status" not in r["reference"] for r in rows)
-    reviewed_aggregates = sum(dining_aggregate_usable(r["reference"]) for r in rows) - legacy
-    menu_only = usable - legacy - reviewed_aggregates
+    levels = [dining_coverage_level(r["reference"]) for r in rows]
     st.caption(f"Alimentação — catálogo completo: {usable}/{len(rows)} bases com referência mínima "
-               f"({legacy} históricas legadas, {reviewed_aggregates} agregados revisados, {menu_only} por amostra de cardápios). "
+               f"({levels.count('legacy')} históricas legadas, "
+               f"{levels.count('reviewed_aggregate')} agregados revisados, "
+               f"{levels.count('explicit_sample')} amostras com três jantares explícitos, "
+               f"{levels.count('inferred_sample')} dependentes de inferência; "
+               f"{levels.count('pending')} pendentes). "
                "Agregados limitados/divergentes não são revalidados por cardápios. Não são preços de 2027.")
     if details:
         with st.expander("Referências de alimentação por cidade · DATA46D"):
@@ -70,6 +72,8 @@ def _render_dining_coverage(view, *, details=False):
                            "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
                            "Cardápios registrados":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
                            "Cardápios qualificados":(dinner_menu_sample(r["reference"]) or {}).get("qualified_count",0),
+                           "Jantares explícitos":(dinner_menu_sample(r["reference"]) or {}).get("explicit_count",0),
+                           "Cartas gerais inferidas":(dinner_menu_sample(r["reference"]) or {}).get("inferred_count",0),
                            "Faixa qualificada (€ casal; perfis variados)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
                            "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
                            "Fonte":(r["reference"] or {}).get("source_url")}
@@ -78,6 +82,9 @@ def _render_dining_coverage(view, *, details=False):
             for r in rows:
                 for m in (r["reference"] or {}).get("direct_dinner_menus", []):
                     st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
+                    e = m.get("evidence") or {}
+                    if e.get("location_source_url"):
+                        st.markdown(f'[Fonte do endereço]({e["location_source_url"]}) · {e.get("address") or "não transcrito"}')
             st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória, com perfis variados, não comparável como média municipal. A página histórica D-004 "
                        "abaixo conserva seu recorte e não mede esta triagem.")
 

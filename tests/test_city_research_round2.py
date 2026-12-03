@@ -1,6 +1,7 @@
 import copy
 import unittest
-from city_research_round2 import load_round2, validate_round2, dining_references, dining_reference_usable, dining_aggregate_usable, dinner_menu_sample
+from datetime import date
+from city_research_round2 import load_round2, validate_round2, dining_references, dining_reference_usable, dining_aggregate_usable, dinner_menu_sample, dining_coverage_level, validate_direct_dinner_menus
 
 class Round2Tests(unittest.TestCase):
     @classmethod
@@ -103,6 +104,71 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual(dinner_menu_sample(row)["qualified_count"], 1)
         menus[2]["evidence"]["location_locator"] = None
         self.assertIsNone(dinner_menu_sample(row)["range_eur_two"])
+
+    @staticmethod
+    def _synthetic_menu(idx, price, confirmation="explicit"):
+        url = f"https://venue{idx}.example/menu"
+        return {
+            "venue_id": f"fixture_{idx}", "name": f"Fixture {idx}",
+            "price_eur_person": price, "source_url": url,
+            "source_locator": "Dinner menu; three courses", "limitations": "Food only",
+            "currency": "EUR", "meal": "starter_main_dessert", "service": "regular_dinner",
+            "price_basis": "per_adult_food_only", "source_type": "restaurant_official",
+            "verified_2027": False, "checked_at": "2026-12-02",
+            "evidence": {
+                "municipality_id": "fixture_city", "address": f"{idx} Fixture Street",
+                "location_locator": "Contact section", "meal_locator": "Three-course menu",
+                "dinner_locator": "Dinner menu service conditions",
+                "location_source_url": f"https://venue{idx}.example/contact",
+                "meal_source_url": url, "dinner_source_url": url,
+                "dinner_confirmation": confirmation, "venue_profile": "restaurant",
+                "origin": "source_checked", "valid_from": None, "valid_to": None,
+            },
+        }
+
+    def test_independent_sample_levels_and_exact_range(self):
+        menus = [self._synthetic_menu(1, 20), self._synthetic_menu(2, 35.5),
+                 self._synthetic_menu(3, 48, "general_menu"),
+                 self._synthetic_menu(4, 5, "inconclusive")]
+        validate_direct_dinner_menus(menus, date(2026, 12, 2), "fixture_city")
+        row = {"review_status": "menu_only", "direct_dinner_menus": menus}
+        self.assertEqual(dinner_menu_sample(row), {
+            "count": 4, "qualified_count": 3, "explicit_count": 2, "inferred_count": 1,
+            "range_eur_two": [40, 96], "minimum_reference": True})
+        self.assertEqual(dining_coverage_level(row), "inferred_sample")
+        menus[2]["evidence"]["dinner_confirmation"] = "inconclusive"
+        self.assertFalse(dining_reference_usable(row))
+        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [40, 71])
+        self.assertEqual(dining_coverage_level(row), "pending")
+        menus.append(self._synthetic_menu(5, 90, "inconclusive"))
+        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [40, 71])
+        self.assertEqual(dining_coverage_level(row), "pending")
+        menus[2]["evidence"]["dinner_confirmation"] = "explicit"
+        self.assertEqual(dining_coverage_level(row), "explicit_sample")
+        self.assertEqual(dining_coverage_level({"amount_eur_two": 60}), "legacy")
+        self.assertEqual(dining_coverage_level({"review_status": "supported"}), "reviewed_aggregate")
+        self.assertEqual(dining_coverage_level(None), "pending")
+
+    def test_migration_exception_cannot_be_reused(self):
+        menu = self._synthetic_menu(1, 20)
+        menu["evidence"].update(origin="migrated_record", address=None)
+        with self.assertRaisesRegex(ValueError, "Migration exception"):
+            validate_direct_dinner_menus([menu], date(2026, 12, 2), "fixture_city")
+        original = copy.deepcopy(next(r for r in self.data["dining_references"]
+                                      if r["base_id"] == "annecy")["direct_dinner_menus"][0])
+        if original["evidence"]["origin"] == "migrated_record":
+            original["price_eur_person"] += 1
+            with self.assertRaisesRegex(ValueError, "Migration exception"):
+                validate_direct_dinner_menus([original], date(2026, 12, 2), "annecy")
+
+    def test_new_evidence_needs_specific_urls_and_valid_locator(self):
+        for field, value in (("location_source_url", None), ("meal_source_url", "http://example.org"),
+                             ("dinner_source_url", ""), ("address", None),
+                             ("location_locator", "Official page line 0")):
+            menu = self._synthetic_menu(1, 20)
+            menu["evidence"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_direct_dinner_menus([menu], date(2026, 12, 2), "fixture_city")
 
     def test_structured_evidence_contract(self):
         for field, value in (("municipality_id", "other_city"), ("dinner_confirmation", "invented"),

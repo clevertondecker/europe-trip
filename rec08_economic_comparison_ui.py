@@ -134,13 +134,17 @@ def render_economic_comparison(result,names=None):
                     st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
                 sample = dinner_menu_sample(d)
                 if sample:
-                    st.caption(f'{sample["qualified_count"]}/{sample["count"]} cardápios qualificados; '
+                    st.caption(f'{sample["qualified_count"]}/{sample["count"]} cardápios qualificados '
+                               f'({sample["explicit_count"]} explícitos, {sample["inferred_count"]} inferidos); '
                                f'faixa elegível: {_dinner_menu_range(d) or "não documentada"} EUR por casal. '
                                'Amostra não aleatória, perfis variados; não é comparação municipal nem preço de 2027.')
                     for menu in d["direct_dinner_menus"]:
                         st.markdown(f'[{menu["name"]}]({menu["source_url"]}) — '
                                     f'€{2 * menu["price_eur_person"]:g} para dois.')
                         st.caption(dinner_menu_evidence_label(menu) + " · " + menu["limitations"])
+                        e = menu.get("evidence") or {}
+                        if e.get("location_source_url"):
+                            st.markdown(f'[Fonte do endereço]({e["location_source_url"]}) · {e.get("address") or "não transcrito"}')
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
                        'não preço local nem valor adicional ao orçamento.')

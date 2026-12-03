@@ -356,14 +356,15 @@
           "evidence": {
             "municipality_id": "annecy",
             "address": "13 rue du Pâquier, 74000 Annecy",
-            "location_locator": "Official page line 0",
+            "location_locator": "Section « Venir à l’Étage »: 13 rue du Pâquier, 74000 Annecy, France; « Horaires d’ouverture » documents evening service.",
             "meal_locator": "Seasonal menu lines 297–318",
             "dinner_confirmation": "general_menu",
             "dinner_locator": "Seasonal menu lines 297–318; General three-course seasonal menu; restaurant serves lunch and dinner; adjusted portions.",
             "valid_from": null,
             "valid_to": null,
             "venue_profile": "unknown",
-            "origin": "migrated_record"
+            "origin": "migrated_record",
+            "location_source_url": "https://letageannecy.com/contact/"
           }
         },
         {
@@ -1911,14 +1912,15 @@
           "evidence": {
             "municipality_id": "arras",
             "address": "11 rue des Capucins, 62000 Arras",
-            "location_locator": "Official restaurant.html line 0",
+            "location_locator": "Section « ADRESSE »: 11 rue des Capucins, 62000 Arras.",
             "meal_locator": "Official PDF p.1, three-course menu €38, explicitly lunch and dinner; linked from restaurant.html; p.1 visually checked",
             "dinner_confirmation": "explicit",
             "dinner_locator": "Official PDF p.1, three-course menu €38, explicitly lunch and dinner; linked from restaurant.html; p.1 visually checked; Food only, taxes and service included; Thursday–Saturday dinner per restaurant site; choose dessert not coffee.",
             "valid_from": null,
             "valid_to": null,
             "venue_profile": "bistronomic",
-            "origin": "migrated_record"
+            "origin": "migrated_record",
+            "location_source_url": "https://www.iodaline.fr/restaurant.html"
           }
         }
       ]
@@ -2153,7 +2155,7 @@
     },
     "direct_menu_round": {
       "checked_at": "2026-12-02",
-      "policy": "Three distinct qualifying official menus. Explicit dinner or corroborated general carte without contradictory service information; inconclusive dinner does not qualify. A structured municipality match, location and meal locator, dinner locator and any known validity window are required. Newly collected records require transcribed address and source_checked origin; migrated records retain prior locators and unknown address as null, without claiming independent source review. General menu is inference, not explicit confirmation. Profiles are descriptive, not a city cost tier; no municipal averages or 2027 quotes.",
+      "policy": "Three distinct qualifying official menus. Explicit dinner or corroborated general carte without contradictory service information; inconclusive dinner does not qualify. A structured municipality match, location and meal locator, dinner locator and any known validity window are required. Newly collected records require transcribed address and source_checked origin; migrated records retain prior locators and unknown address as null, without claiming independent source review. General menu is inference, not explicit confirmation. Profiles are descriptive, not a city cost tier; no municipal averages or 2027 quotes. Migration exception frozen to original city, venue, source URL, price and observation date; new source_checked records require separate specific HTTPS URLs for location, menu and dinner service (same URL allowed if it contains all evidence). Coverage distinguishes explicit samples (at least three explicitly served at dinner) from samples relying on general-menu inference. No changes to minimum screening or budget policy.",
       "sample_scope": [
         "angers",
         "annecy",
@@ -2191,7 +2193,8 @@
         "Follow-up 2026-12-02: Namur three fixed three-course dinner options, Le Ponti 2 €40 (Jambes, municipal address Namur), Château de Namur €48 (dinner price and current menu image verified), L'Huile sur le Feu €49.90 (general menu and dinner hours). Qualified sample €80–99.80 per couple; limited aggregate unchanged. Chez Laurette winter thematic menu not needed; Intuition €60 gastronomic not needed. Liège Moment old PDF not confirmed on current menu page; Cantinetta menu composition unavailable as text; Ô Si Près is outside Liège; Belfort L'instant Gourmand inaccessible; Saverne Bistronome à la carte only and Taverne Katz multi-course menus excluded.",
         "Follow-up 2026-12-02: Belfort Brasserie L’Expo €34 three-course dinner confirmed by visually inspecting official linked price card and November dinner card; 2/3. Liège Atelier du Sélys €61 three-course regular menu confirmed by current linked PDF and visual screenshot; higher-priced bistronomic option, no city mean inferred. Liège 3/3, €78–122/couple, limited aggregate unchanged. Saverne still 2/3: La Villa official site inaccessible, Au Pékin lunch/Valentine-only fixed menus, La Chine official site no priced menu, Morillon €85 game menu includes cheese instead of dessert (dessert surcharge) and other menu four courses; Chez Jean additional crémant granita; excluded. Belfort Rond de Serviette official indexed excerpt €43 but direct page inaccessible and business sale listing found, no current confirmation; Capucins linked PDF à la carte only. No gate relaxed.",
         "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options.",
-        "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources."
+        "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources.",
+        "Review follow-up: original 42 migrated observations frozen by identity; no new record may use migration exception. L’Étage and Iodaline official contact/address sections rechecked and zero-line locators replaced with stable URL and section. Other migrated records not independently recertified. 25 explicit classifications, 14 inferred, 3 inconclusive; 18/34 qualified including 4 legacy, 5 reviewed aggregates, 2 explicit samples and 7 inferred samples; 16 pending."
       ]
     }
   }

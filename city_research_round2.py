@@ -5,10 +5,58 @@ from math import isfinite
 from datetime import date
 from decimal import Decimal
 from urllib.parse import urlsplit
+import re
 from evidence_validation import is_https_url, parse_iso_date
 from pathlib import Path
 
 FILE = Path(__file__).resolve().parent / "data" / "city_research_round2_2026.json"
+
+# One-time DATA46D migration baseline; never append new research here.
+# Lock city, venue, source URL, observed price and date, not the rolling catalog.
+_MIGRATED_MENU_IDENTITIES = frozenset({
+    ("angers", "milord", "https://www.brasserie-milord.fr/menu-du-marche-angers/", 25, "2026-12-02"),
+    ("angers", "triporteur", "https://www.letriporteurangers.fr/", 33, "2026-12-02"),
+    ("angers", "lastuce", "https://restaurant-lastuce-angers.fr/", 32, "2026-12-02"),
+    ("annecy", "le_ramoneur", "https://ramoneur-savoyard-annecy.fr/menus", 25, "2026-12-02"),
+    ("annecy", "letage", "https://letageannecy.com/menus/", 38, "2026-12-02"),
+    ("annecy", "alegria", "https://alegria-annecy.fr/", 40, "2026-12-02"),
+    ("belfort", "taj_mahal", "https://www.tajmahal90.fr/", 25, "2026-12-02"),
+    ("belfort", "brasserie_expo", "https://brasserielexpo.fr/menu/", 34, "2026-12-02"),
+    ("besancon", "annexe", "https://restaurantannexe.fr/", 46, "2026-12-02"),
+    ("besancon", "chinatown", "https://chinatownbesancon.com/menu/", 30, "2026-12-02"),
+    ("besancon", "comptoir_joa", "https://www.joa.fr/casinos/besancon/restauration-bars/comptoir-joa/carte", 23, "2026-12-02"),
+    ("colmar", "aux_armes", "https://www.restaurant-auxarmesdecolmar.fr/menus-du-terroir/", 39.9, "2026-12-02"),
+    ("colmar", "wistub_brenner", "https://wistub-brenner.fr/carte-menus/", 49.9, "2026-12-02"),
+    ("colmar", "neuland", "https://www.auberge-neuland.fr/la-carte/", 58, "2026-12-02"),
+    ("dijon", "edito", "https://www.restaurant-ledito-dijon.fr/la-carte/", 35.9, "2026-12-02"),
+    ("dijon", "spica", "https://www.restaurantspica.com/menu", 46, "2026-12-02"),
+    ("dijon", "pourquoi_pas", "https://www.pourquoipas-dijon.com/menu/", 49, "2026-12-02"),
+    ("esch", "maison_lefevre", "https://www.lamaisonlefevre.lu/menus", 50, "2026-12-02"),
+    ("le_mans", "mimoza", "https://www.brasserie-mimoza-lemans.fr/fr/nosmenus", 28.9, "2026-12-02"),
+    ("le_mans", "parvis_saint_hilaire", "https://www.le-parvis-saint-hilaire.fr/menu-et-carte", 44, "2026-12-02"),
+    ("le_mans", "bellifontain", "https://www.le-bellifontain-restaurant-le-mans.com/ressources/fichiers/Menu-Carte-30102026FR_ee52.pdf", 39.5, "2026-12-02"),
+    ("liege", "chandelier", "https://www.lechandelier.be/", 45, "2026-12-02"),
+    ("liege", "melting_pot", "https://www.melting-pot.be/la-carte/", 39, "2026-12-02"),
+    ("liege", "atelier_selys", "https://www.hotelselys.be/f/286900116503946/x/04ab1bac2a/sl-fr-resto-2025-5.pdf", 61, "2026-12-02"),
+    ("namur", "le_ponti_2", "https://www.leponti2.be/menu/", 40, "2026-12-02"),
+    ("namur", "chateau_de_namur", "https://www.chateaudenamur.com/restaurant-namur/la-carte/", 48, "2026-12-02"),
+    ("namur", "huile_sur_le_feu", "https://www.lhuilesurlefeu.be/menu/", 49.9, "2026-12-02"),
+    ("reims", "excelsior", "https://www.excelsior-reims.fr/menu-brasserie", 36, "2026-12-02"),
+    ("reims", "rejane_norbert", "https://rejaneetnorbert.fr/carte-formules/", 36, "2026-12-02"),
+    ("reims", "version_originale", "https://www.vo-reims.fr/lesmenus.php", 48, "2026-12-02"),
+    ("rennes", "deux_rue_dames", "https://www.le2ruedesdames.fr/menus-carte/", 36, "2026-12-02"),
+    ("rennes", "baan_meh", "https://baanmeh.fr/notre-carte/", 34, "2026-12-02"),
+    ("rennes", "beau_pre", "https://restaurant-beaupre.fr/", 33, "2026-12-02"),
+    ("saarbrucken", "schloss_halberg", "https://www.le-schloss-halberg.de/speisekarte/3-gang-menue", 49, "2026-12-02"),
+    ("arras", "dragon_or", "https://dragondor-arras.com/", 19.8, "2026-12-02"),
+    ("arras", "le58", "https://www.le58bymercurearras.com/menus-carte/", 29, "2026-12-02"),
+    ("arras", "iodaline", "https://www.iodaline.fr/pdf/menudumoment.pdf", 38, "2026-12-02"),
+    ("saverne", "la_haut", "https://www.restaurant-lahaut.fr/fr/notre-carte", 34, "2026-12-02"),
+    ("saverne", "la_garenne", "https://www.lagarenne.fr/fr/carte-restaurant-la-garenne", 52, "2026-12-02"),
+    ("haguenau", "mamounia", "https://mamounia.fr/", 35, "2026-12-02"),
+    ("haguenau", "le_jardin", "https://www.lejardinhaguenau.fr/la-carte/", 45, "2026-12-02"),
+    ("haguenau", "les_pins", "https://hotelrestaurantlespinshaguenau.com/menus-du-restaurant/", 30, "2026-12-02"),
+})
 
 def validate_round2(data: dict) -> None:
     cities = data["cities"]
@@ -176,9 +224,19 @@ def validate_direct_dinner_menus(menus, checked, base):
                 or any(evidence.get(k) is not None and not nonempty(evidence[k])
                        for k in ("address", "location_locator"))):
             raise ValueError("Invalid structured menu evidence")
+        identity = (base, menu["venue_id"], url, price, menu["checked_at"])
+        if evidence["origin"] == "migrated_record" and identity not in _MIGRATED_MENU_IDENTITIES:
+            raise ValueError("Migration exception restricted to original observations")
+        source_keys = ("location_source_url", "meal_source_url", "dinner_source_url")
+        if any(evidence.get(k) is not None and not is_https_url(evidence[k]) for k in source_keys):
+            raise ValueError("Invalid specific evidence URL")
         if evidence["origin"] == "source_checked" and (
-                not nonempty(evidence.get("address")) or not nonempty(evidence.get("location_locator"))):
-            raise ValueError("New menu requires documented municipal address")
+                not nonempty(evidence.get("address")) or not nonempty(evidence.get("location_locator"))
+                or not all(nonempty(evidence.get(k)) and is_https_url(evidence[k]) for k in source_keys)):
+            raise ValueError("New menu requires documented municipal address and specific evidence URLs")
+        if any(re.search(r"\bline\s+0\b", evidence.get(k) or "", re.IGNORECASE)
+               for k in ("location_locator", "meal_locator", "dinner_locator")):
+            raise ValueError("Invalid zero-line evidence locator")
         start = parse_iso_date(evidence["valid_from"]) if evidence.get("valid_from") else None
         end = parse_iso_date(evidence["valid_to"]) if evidence.get("valid_to") else None
         observed = parse_iso_date(menu["checked_at"])
@@ -208,6 +266,8 @@ def dinner_menu_evidence_label(menu):
                "bistronomic": "bistronômico", "gastronomic": "gastronômico",
                "hotel_restaurant": "restaurante de hotel", "unknown": "perfil não documentado"}
     return (label + " · " + profile.get(evidence.get("venue_profile"), "perfil não documentado")
+            + (" · registro migrado" if evidence.get("origin") == "migrated_record" else "")
+            + (" · endereço não transcrito" if not evidence.get("address") else "")
             + ("" if dinner_menu_qualifies(menu) else " · não conta na cobertura"))
 
 
@@ -218,9 +278,23 @@ def dinner_menu_sample(reference):
         return None
     eligible = [m for m in menus if dinner_menu_qualifies(m)]
     prices = [Decimal(str(x["price_eur_person"])) * 2 for x in eligible]
+    explicit = sum(m["evidence"]["dinner_confirmation"] == "explicit" for m in eligible)
     return {"count": len(menus), "qualified_count": len(eligible),
+            "explicit_count": explicit, "inferred_count": len(eligible) - explicit,
             "range_eur_two": [float(min(prices)), float(max(prices))] if prices else None,
             "minimum_reference": len(eligible) >= 3}
+
+
+def dining_coverage_level(reference):
+    """Mutually exclusive provenance levels, not a new recommendation score."""
+    if dining_aggregate_usable(reference):
+        return "legacy" if "review_status" not in reference else "reviewed_aggregate"
+    sample = dinner_menu_sample(reference)
+    if sample and sample["explicit_count"] >= 3:
+        return "explicit_sample"
+    if sample and sample["minimum_reference"]:
+        return "inferred_sample"
+    return "pending"
 
 
 def dining_aggregate_usable(reference):
@@ -247,8 +321,12 @@ def dining_reference_label(reference):
                 reference.get("review_status", "legacy"), "Pesquisa pendente")
     sample = dinner_menu_sample(reference)
     if sample:
-        suffix = (("triagem mínima por cardápios" if reference.get("basis") == "menu_only"
-                   else "triagem mínima por cardápios; agregado não revalidado")
-                  if sample["minimum_reference"] else "amostra parcial; não encerra pendência")
-        return f"{label} · {sample['qualified_count']}/{sample['count']} cardápios qualificados ({suffix})"
+        level = dining_coverage_level(reference)
+        suffix = {"explicit_sample": "triagem mínima com três jantares explícitos",
+                  "inferred_sample": "triagem mínima depende de carta geral inferida",
+                  "pending": "amostra parcial; não encerra pendência",
+                  "legacy": "amostra adicional; referência legada",
+                  "reviewed_aggregate": "amostra adicional; agregado revisado"}[level]
+        return (f"{label} · {sample['qualified_count']}/{sample['count']} cardápios qualificados "
+                f"({sample['explicit_count']} explícitos, {sample['inferred_count']} inferidos; {suffix})")
     return label
