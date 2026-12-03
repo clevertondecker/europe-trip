@@ -252,18 +252,32 @@ def _validate_monthly_offers(payload, cities):
         if any(not _text(row[k]) for k in ("base_id", "listing_id", "name",
                                            "source_locator", "snapshot_age", "notes")):
             raise ValueError("Identidade ou evidência de anúncio ausente")
-        if (row["base_id"] not in cities or row["platform"] != "morningcroissant"
+        platform = row["platform"]
+        decomposed = platform == "morningcroissant"
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen")
                 or row["currency"] != "EUR"
-                or row["price_basis"] != "advertised_calendar_month_with_listed_charges"):
+                or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
+                                          else "advertised_monthly_total_undecomposed")):
             raise ValueError("Anúncio fora do recorte documental")
         if not is_https_url(row["source_url"]):
             raise ValueError("Fonte de anúncio inválida")
         url = urlsplit(row["source_url"])
-        if (url.hostname not in ("morningcroissant.fr", "www.morningcroissant.fr")
-                or not url.path.startswith("/appartement/")
-                or not row["listing_id"].isascii() or not row["listing_id"].isdigit()
-                or not url.path.rstrip("/").endswith("-" + row["listing_id"])
-                or url.query or url.fragment):
+        import re
+        ident = row["listing_id"]
+        if decomposed:
+            identity_ok = (url.hostname in ("morningcroissant.fr", "www.morningcroissant.fr")
+                           and url.path.startswith("/appartement/")
+                           and ident.isascii() and ident.isdigit()
+                           and url.path.rstrip("/").endswith("-" + ident))
+        elif platform == "immowelt":
+            identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
+                           and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
+                           and url.path.rstrip("/") == "/expose/" + ident)
+        else:
+            identity_ok = (url.hostname in ("kleinanzeigen.de", "www.kleinanzeigen.de")
+                           and ident.isascii() and ident.isdigit()
+                           and re.fullmatch(r"/s-anzeige/[^/]+/" + ident + r"-199-[0-9]+/?", url.path))
+        if not identity_ok or url.query or url.fragment:
             raise ValueError("URL individual incompatível com o identificador")
         parse_iso_date(row["checked_at"])
         for key in ("private_entire_unit", "furnished", "private_bathroom", "kitchen"):
@@ -274,18 +288,26 @@ def _validate_monthly_offers(payload, cities):
                 or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
         maximum = row["max_stay_months"]
-        if maximum != "unlimited" and (type(maximum) is not int or maximum < 2):
+        if maximum == "extension_by_arrangement" and decomposed:
+            raise ValueError("Permanência máxima deve seguir o campo publicado")
+        if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
         for key in ("size_m2", "rent_monthly", "charges_monthly", "advertised_monthly",
                     "refundable_deposit", "cleaning_fee", "other_fee"):
             value = row[key]
-            if value is None and key in ("refundable_deposit", "cleaning_fee", "other_fee"):
+            if value is None and (key in ("refundable_deposit", "cleaning_fee", "other_fee")
+                                  or (not decomposed and key in ("rent_monthly", "charges_monthly"))):
                 continue
             if type(value) not in (int, float) or not isfinite(value) or value < 0:
                 raise ValueError("Medida ou preço mensal inválido")
-        if (row["size_m2"] <= 0 or row["rent_monthly"] <= 0
-                or abs(row["rent_monthly"] + row["charges_monthly"] - row["advertised_monthly"]) > 0.005):
+        if row["size_m2"] <= 0 or row["advertised_monthly"] <= 0:
             raise ValueError("Preço mensal incoerente")
+        if decomposed:
+            if (row["rent_monthly"] <= 0
+                    or abs(row["rent_monthly"] + row["charges_monthly"] - row["advertised_monthly"]) > 0.005):
+                raise ValueError("Preço mensal incoerente")
+        elif row["rent_monthly"] is not None or row["charges_monthly"] is not None:
+            raise ValueError("Não decompor total mensal sem evidência")
         if row["utility_scope"] not in ("all", "partial", "unknown"):
             raise ValueError("Escopo de utilidades inválido")
         if any(row[key] is not None for key in ("available_on_dates", "mandatory_fees_complete",
