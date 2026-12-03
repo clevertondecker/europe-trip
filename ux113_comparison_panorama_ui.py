@@ -9,7 +9,7 @@ from __future__ import annotations
 import streamlit as st
 
 from base_research_expanded_model import observed_housing
-from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_sample
+from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_sample, dinner_menu_range_label
 
 
 PILOT_BASES = frozenset({"mulhouse", "strasbourg", "freiburg"})
