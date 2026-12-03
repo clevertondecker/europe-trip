@@ -189,6 +189,38 @@ def review_dining_status(row, checked):
     return "supported"
 
 
+def validate_a_la_carte_composition(menu):
+    """A reproducible three-course basket, not an advertised set-menu price."""
+    if menu.get("meal_kind", "set_menu") == "set_menu":
+        if "components" in menu:
+            raise ValueError("Set menu cannot carry a composed basket")
+        return
+    if menu.get("meal_kind") != "a_la_carte":
+        raise ValueError("Unknown meal kind")
+    if (menu.get("evidence", {}).get("origin") != "source_checked"
+            or menu.get("evidence", {}).get("dinner_confirmation") != "explicit"):
+        raise ValueError("Composed meal requires fresh explicit dinner evidence")
+    components = menu.get("components")
+    if not isinstance(components, list) or len(components) != 3:
+        raise ValueError("Composed meal requires three components")
+    roles = set()
+    total = Decimal("0")
+    for item in components:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid meal component")
+        role, price = item.get("course"), item.get("price_eur")
+        if (role not in ("starter", "main", "dessert") or role in roles
+                or type(price) not in (int, float) or not isfinite(price) or price <= 0
+                or not isinstance(item.get("name"), str) or not item["name"].strip()
+                or not isinstance(item.get("source_locator"), str) or not item["source_locator"].strip()
+                or not is_https_url(item.get("source_url", ""))):
+            raise ValueError("Invalid meal component")
+        roles.add(role)
+        total += Decimal(str(price))
+    if total != Decimal(str(menu["price_eur_person"])):
+        raise ValueError("Composed meal price must equal component sum")
+
+
 def validate_direct_dinner_menus(menus, checked, base):
     """Validate actual restaurant options, not municipal aggregate estimates."""
     venues, domains = set(), set()
@@ -209,6 +241,7 @@ def validate_direct_dinner_menus(menus, checked, base):
                 or menu["verified_2027"] is not False
                 or parse_iso_date(menu["checked_at"]) > checked):
             raise ValueError("Invalid direct restaurant menu")
+        validate_a_la_carte_composition(menu)
         evidence = menu.get("evidence")
         if not isinstance(evidence, dict):
             raise ValueError("Missing structured menu evidence")
@@ -265,7 +298,7 @@ def dinner_menu_evidence_label(menu):
     profile = {"restaurant": "restaurante", "brasserie": "brasserie", "bistro": "bistrô",
                "bistronomic": "bistronômico", "gastronomic": "gastronômico",
                "hotel_restaurant": "restaurante de hotel", "unknown": "perfil não documentado"}
-    return (label + " · " + profile.get(evidence.get("venue_profile"), "perfil não documentado")
+    return (("Composição à la carte · " if menu.get("meal_kind") == "a_la_carte" else "") + label + " · " + profile.get(evidence.get("venue_profile"), "perfil não documentado")
             + (" · registro migrado" if evidence.get("origin") == "migrated_record" else "")
             + (" · endereço não transcrito" if not evidence.get("address") else "")
             + ("" if dinner_menu_qualifies(menu) else " · não conta na cobertura"))
@@ -289,7 +322,13 @@ def dinner_menu_sample(reference):
     eligible = [m for m in menus if dinner_menu_qualifies(m)]
     prices = [Decimal(str(x["price_eur_person"])) * 2 for x in eligible]
     explicit = sum(m["evidence"]["dinner_confirmation"] == "explicit" for m in eligible)
-    return {"count": len(menus), "qualified_count": len(eligible),
+    by_kind = {}
+    for kind in ("set_menu", "a_la_carte"):
+        values = [Decimal(str(m["price_eur_person"])) * 2 for m in eligible
+                  if m.get("meal_kind", "set_menu") == kind]
+        by_kind[kind] = {"count": len(values), "range_eur_two":
+                         [float(min(values)), float(max(values))] if values else None}
+    return {"by_kind": by_kind, "count": len(menus), "qualified_count": len(eligible),
             "explicit_count": explicit, "inferred_count": len(eligible) - explicit,
             "range_eur_two": [float(min(prices)), float(max(prices))] if prices else None,
             "minimum_reference": len(eligible) >= 3}
