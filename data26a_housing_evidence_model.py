@@ -138,13 +138,44 @@ def _validate_candidates(payload, cities):
         urls.add(row["source_url"])
 
 
+# Editorially reviewed provider identities, not a claim of municipal boundaries.
+# A regional table may cover multiple named markets; its specific row is required.
+_AIRDNA_MARKETS = {
+    "angers": ("fr/pays-de-la-loire/angers/overview", "Angers"),
+    "annecy": ("fr/auvergne-rhone-alpes/annecy/overview", "Annecy"),
+    "arlon": ("be/default/arlon/overview", "Arlon, Belgium"),
+    "arras": ("fr/hauts-de-france/arras/overview", "Arras"),
+    "baden_baden": ("de/baden-wurttemberg/baden-baden/overview", "Baden Baden"),
+    "belfort": ("fr/burgundy-franche-comta", "Belfort"),
+    "besancon": ("fr/burgundy-franche-comta", "Besancon"),
+    "colmar": ("fr/grand-est/colmar/overview", "Colmar"),
+    "dijon": ("fr/burgundy-franche-comta", "Dijon"),
+    "freiburg": ("de/baden-wurttemberg/freiburg-im-breisgau/overview", "Freiburg Im Breisgau"),
+    "haguenau": ("fr/grand-est/haguenau/overview", "Haguenau"),
+    "karlsruhe": ("de/baden-wurttemberg/karlsruhe/overview", "Karlsruhe (not Landkreis Karlsruhe)"),
+    "le_mans": ("fr/pays-de-la-loire/le-mans/overview", "Le Mans"),
+    "lille": ("fr/hauts-de-france/lille/overview", "Lille"),
+    "metz": ("fr/grand-est/metz/overview", "Metz"),
+    "mulhouse": ("fr/grand-est/mulhouse/overview", "Mulhouse"),
+    "nancy": ("fr/grand-est/nancy/overview", "Nancy"),
+    "reims": ("fr/grand-est", "Reims"),
+    "rennes": ("fr/brittany/rennes/overview", "Rennes"),
+    "saint_louis": ("fr/grand-est/saint-louis/overview", "Saint Louis, Grand Est"),
+    "saverne": ("fr/grand-est/saverne/overview", "Saverne"),
+    "selestat": ("fr/grand-est/selestat/overview", "Selestat"),
+    "strasbourg": ("fr/grand-est/strasbourg/overview", "Strasbourg"),
+    "thionville": ("fr/grand-est/thionville/overview", "Thionville"),
+    "trier": ("de/rheinland-pfalz/trier/overview", "Trier (not Landkreis Trier-Saarburg)"),
+}
+
+
 def _validate_market_indicators(payload, cities):
     """Market-level STR context cannot qualify an individual stay or budget."""
     records = payload.get("market_indicators", [])
     if not isinstance(records, list):
         raise ValueError("Indicadores de mercado devem ser uma lista")
     fields = {"base_id", "provider", "market_name", "geography", "source_url",
-              "source_locator", "checked_at", "period_end_month", "period_months",
+              "source_locator", "checked_at", "source_updated_at", "period_end_month", "period_months",
               "currency", "adr", "active_listings", "occupancy_pct",
               "population", "limitations"}
     seen = set()
@@ -163,11 +194,21 @@ def _validate_market_indicators(payload, cities):
         if (not is_https_url(row["source_url"])
                 or urlsplit(row["source_url"]).hostname not in ("airdna.co", "www.airdna.co")):
             raise ValueError("Fonte de mercado AirDNA inválida")
+        identity = _AIRDNA_MARKETS.get(row["base_id"])
+        parsed = urlsplit(row["source_url"])
+        if identity is None or parsed.path.rstrip("/") != "/vacation-rental-data/app/" + identity[0] or row["market_name"] != identity[1]:
+            raise ValueError("Fonte AirDNA não corresponde ao mercado revisado")
+        section = "Short-term rental market summary" if identity[0].endswith("/overview") else "Largest markets"
+        if not row["source_locator"].startswith(f'{section} — {identity[1]} — '):
+            raise ValueError("Localizador deve identificar a seção e o mercado específico")
         month = row["period_end_month"]
         if not isinstance(month, str) or len(month) != 7:
             raise ValueError("Mês de referência inválido")
         end = parse_iso_date(month + "-01")
         checked = parse_iso_date(row["checked_at"])
+        updated = parse_iso_date(row["source_updated_at"]) if row["source_updated_at"] is not None else None
+        if updated is not None and (updated > checked or (updated.year, updated.month) <= (end.year, end.month)):
+            raise ValueError("Data de atualização incompatível com o período e consulta")
         if (end.year, end.month) >= (checked.year, checked.month):
             raise ValueError("Indicador exige mês completo anterior à consulta")
         for key in ("adr", "occupancy_pct"):
