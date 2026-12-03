@@ -3444,6 +3444,25 @@
       "location_source_url": "https://goodspaces.de/karlsruhe/parkside",
       "source_locator": "Coworking Flatrate (lines 427–471): EUR 349/month excluding VAT, registration EUR 39, 30-day notice, one-month minimum, 24/7 and highspeed internet. Provider location page: Zimmerstraße 3.",
       "note": "Mensalidade individual sem IVA; taxa de inscrição anunciada de EUR 39, renovação automática e aviso de 30 dias. Posto flexível, não fixo. Confirmar dois acessos simultâneos, elegibilidade, cobrança e disponibilidade de 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "liege",
+      "name": "Chez EdGare — Poste en Salon",
+      "address": "Rue des Guillemins 113, 4000 Liège, Belgique",
+      "price_eur": 325,
+      "minimum_months": 0,
+      "source_url": "https://chezedgare.be/",
+      "location_source_url": "https://chezedgare.be/",
+      "source_locator": "Confort & services (internet haut débit, accès sécurisé 24/7); Coworking > Poste en Salon (325 EUR HTVA/mois, accès illimité, sans engagement, préavis 1 mois); footer address.",
+      "note": "Posto dedicado com monitor, acesso ilimitado anunciado; fibra e acesso 24/7 descritos para cada espaço. Mensalidade sem IVA, sem compromisso, aviso de um mês. Confirmar elegibilidade, dois postos e disponibilidade de 2027."
     }
   ]
 }
