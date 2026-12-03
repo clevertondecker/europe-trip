@@ -61,7 +61,7 @@ def _render_monthly_housing_offers(view):
     st.markdown("**Anúncios individuais — aluguel mensal (DATA47B)**")
     st.caption(f'{market["covered"]}/{market["total"]} bases · {market["documented"]} anúncios · '
                f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
-               "Preços pedidos em EUR/mês com encargos publicados, sem janela de reserva. "
+               "Preços pedidos em EUR/mês, com encargos publicados ou total sem decomposição, sem janela de reserva. "
                "Não são cotações de 60 noites, não incluem necessariamente todas as taxas "
                "e não confirmam disponibilidade, elegibilidade contratual ou trabalho remoto.")
     labels = {"all": "Água, energia, aquecimento e internet anunciados inclusos",
@@ -85,7 +85,9 @@ def _render_monthly_housing_offers(view):
                                 "Caução EUR (separada)": ref["refundable_deposit"],
                                 "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
                                 "Capacidade": ref["capacity"], "Área m²": ref["size_m2"],
-                                "Mínimo meses": ref["min_stay_months"], "Máximo meses": str(ref["max_stay_months"]),
+                                "Mínimo meses": ref["min_stay_months"],
+                                "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
+                                                 else str(ref["max_stay_months"])),
                                 "Consulta": ref["checked_at"], "Idade aproximada do índice": ref["snapshot_age"],
                                 "Observações": ref["notes"], "Fonte": ref["source_url"]})
     with st.expander("Preços mensais por cidade e escopo de utilidades"):
