@@ -28,7 +28,7 @@ class Data46dDiningResearchTest(unittest.TestCase):
         self.assertEqual(len(observed), 25)
         self.assertEqual(admitted, {"aachen", "freiburg", "karlsruhe", "lille", "luxembourg_city",
                                     "annecy", "dijon", "reims", "angers", "colmar",
-                                    "rennes", "le_mans", "arras", "besancon", "haguenau", "namur"})
+                                    "rennes", "le_mans", "arras", "besancon", "haguenau", "namur", "liege"})
         self.assertEqual(len(pending), 5)
         self.assertEqual(len(legacy), 4)
         self.assertEqual(observed | pending | legacy, set(round2["dining_research"]["scope_ids"]))
@@ -82,8 +82,8 @@ class Data46dDiningResearchTest(unittest.TestCase):
                     "total": len(m["research_tasks"]), "baseline_complete": len(m["baseline_complete_ids"])}
         a,b = counts(before), counts(after)
         if a["total"] == 115:
-            self.assertEqual(b["total"], 99)
-            self.assertEqual(b["city_specific_daily_cost_reference"], 14)
+            self.assertEqual(b["total"], 98)
+            self.assertEqual(b["city_specific_daily_cost_reference"], 13)
         print("DATA46D_SCREENING_IMPACT", json.dumps({"before":a,"after":b,
               "complete_ids":after["minimum_screening"]["baseline_complete_ids"],
               "removed_tasks":sorted(tasks(before)-tasks(after))}, ensure_ascii=False, sort_keys=True))
