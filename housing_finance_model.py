@@ -52,18 +52,23 @@ def monthly_reference_terms(row, window):
     extensions and preliminary records never satisfy the minimum gate.
     """
     maximum = row["max_stay_months"]
+    minimum_days = row.get("min_stay_days")
     terms = rec06_monthly_terms({
-        "minimum_months": row["min_stay_months"],
+        "minimum_months": 0 if minimum_days is not None else row["min_stay_months"],
         "maximum_months": maximum if type(maximum) is int else None,
         "monthly_eur_incl_charges": row["advertised_monthly"],
     }, window)
-    applicable = (row["evidence_state"] == "qualified"
+    if minimum_days is not None:
+        start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
+        terms["minimum_met"] = (end - start).days >= minimum_days
+    applicable = (row["evidence_state"] == "qualified" and minimum_days is None
                   and (type(maximum) is int or maximum == "unlimited")
                   and terms["applicable"])
     return {"minimum_met": terms["minimum_met"],
             "maximum_met": True if maximum == "unlimited" else terms["maximum_met"],
             "applicable": applicable,
-            "basis": "monthly_documentary_reference",
+            "basis": ("historical_rented_reference" if row.get("historical_rented_since")
+                      else "monthly_documentary_reference"),
             "complete_expense": False}
 
 
