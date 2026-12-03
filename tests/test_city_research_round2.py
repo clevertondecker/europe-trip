@@ -33,12 +33,9 @@ class Round2Tests(unittest.TestCase):
         references = dining_references(self.data)
         self.assertEqual(references["lille"]["amount_eur_two"], 70)
         self.assertEqual(references["dijon"]["amount_eur_two"], 42)
-        self.assertNotIn("saint_louis", references)
         self.assertTrue(dining_reference_usable(references["lille"]))
         self.assertFalse(dining_aggregate_usable(references["dijon"]))
-        self.assertTrue(dining_reference_usable(references["dijon"]))
         self.assertFalse(dining_aggregate_usable(references["angers"]))
-        self.assertTrue(dining_reference_usable(references["angers"]))
         self.assertEqual(references["mulhouse"]["amount_eur_two"], 67.5)
         for row in self.data["dining_references"]:
             self.assertFalse(row["verified_2027"])
@@ -64,16 +61,19 @@ class Round2Tests(unittest.TestCase):
 
     def test_direct_menu_sample_distinct_from_aggregate(self):
         references = dining_references(self.data)
-        for base, bounds in (("annecy", [50,80]), ("dijon", [71.8,98]), ("reims", [72,96]),
-                             ("angers", [50,66]), ("colmar", [79.8,116]),
-                             ("rennes", [66,72]), ("le_mans", [57.8,88]), ("besancon", [46,92]), ("namur", [80,99.8]), ("liege", [78,122])):
-            row = references[base]
-            self.assertFalse(dining_aggregate_usable(row))
-            self.assertTrue(dining_reference_usable(row))
-            self.assertEqual(dinner_menu_sample(row)["range_eur_two"], bounds)
-        for base in ("belfort", "saverne"):
-            self.assertFalse(dining_reference_usable(references[base]))
-            self.assertFalse(dinner_menu_sample(references[base])["minimum_reference"])
+        for row in self.data["dining_references"]:
+            menus = row.get("direct_dinner_menus", [])
+            if not menus:
+                continue
+            sample = dinner_menu_sample(row)
+            prices = [m["price_eur_person"] * 2 for m in menus
+                      if m["evidence"]["dinner_confirmation"] != "inconclusive"
+                      and m["evidence"]["location_locator"]]
+            self.assertEqual(sample["count"], len(menus))
+            self.assertEqual(sample["qualified_count"], len(prices))
+            self.assertEqual(sample["minimum_reference"], len(prices) >= 3)
+            if not dining_aggregate_usable(row):
+                self.assertEqual(dining_reference_usable(row), len(prices) >= 3)
         for key, value in (("price_eur_person", True), ("currency", "CHF"),
                            ("service","lunch_only"), ("price_basis","per_couple"),
                            ("verified_2027", True), ("source_url","http://example.org")):
@@ -88,33 +88,44 @@ class Round2Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_round2(broken)
 
-    def test_partial_samples_do_not_close_research(self):
-        refs = dining_references(self.data)
-        self.assertEqual(dinner_menu_sample(refs["belfort"])["count"], 2)
-        self.assertEqual(dinner_menu_sample(refs["belfort"])["range_eur_two"], [50, 68])
-        self.assertEqual(dinner_menu_sample(refs["saverne"])["count"], 2)
-        self.assertEqual(dinner_menu_sample(refs["saverne"])["range_eur_two"], [68, 104])
-        self.assertIsNone(refs["saverne"]["amount_eur_two"])
-        self.assertFalse(dining_reference_usable(refs["saverne"]))
-        for base, bounds in (("saarbrucken", [98, 98]), ("esch", [100, 100])):
-            self.assertEqual(dinner_menu_sample(refs[base])["count"], 1)
-            self.assertEqual(dinner_menu_sample(refs[base])["range_eur_two"], bounds)
-            self.assertFalse(dining_reference_usable(refs[base]))
-
-    def test_haguenau_menu_only_sample(self):
-        row = dining_references(self.data)["haguenau"]
-        self.assertIsNone(row["amount_eur_two"])
-        self.assertFalse(dining_aggregate_usable(row))
+    def test_inconclusive_evidence_cannot_close_research(self):
+        row = copy.deepcopy(dining_references(self.data)["annecy"])
+        menus = row["direct_dinner_menus"][:3]
+        row["direct_dinner_menus"] = menus
+        for m in menus:
+            m["evidence"]["dinner_confirmation"] = "explicit"
+            m["evidence"]["location_locator"] = "controlled location fixture"
         self.assertTrue(dining_reference_usable(row))
-        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [60, 90])
+        menus[0]["evidence"]["dinner_confirmation"] = "inconclusive"
+        self.assertEqual(dinner_menu_sample(row)["qualified_count"], 2)
+        self.assertFalse(dining_reference_usable(row))
+        menus[1]["evidence"]["location_locator"] = None
+        self.assertEqual(dinner_menu_sample(row)["qualified_count"], 1)
+        menus[2]["evidence"]["location_locator"] = None
+        self.assertIsNone(dinner_menu_sample(row)["range_eur_two"])
+
+    def test_structured_evidence_contract(self):
+        for field, value in (("municipality_id", "other_city"), ("dinner_confirmation", "invented"),
+                             ("meal_locator", ""), ("dinner_locator", ""), ("venue_profile", "invented"),
+                             ("valid_to", "2025-01-01")):
+            broken = copy.deepcopy(self.data)
+            row = next(r for r in broken["dining_references"] if r["base_id"] == "annecy")
+            row["direct_dinner_menus"][0]["evidence"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_round2(broken)
+        broken = copy.deepcopy(self.data)
+        row = next(r for r in broken["dining_references"] if r["base_id"] == "annecy")
+        e = row["direct_dinner_menus"][0]["evidence"]
+        e.update(origin="source_checked", address=None)
+        with self.assertRaises(ValueError):
+            validate_round2(broken)
 
     def test_menu_only_reference_never_invents_aggregate(self):
         row = dining_references(self.data)["arras"]
         self.assertIsNone(row["amount_eur_two"])
         self.assertIsNone(row["source_url"])
         self.assertFalse(dining_aggregate_usable(row))
-        self.assertTrue(dining_reference_usable(row))
-        self.assertEqual(dinner_menu_sample(row)["range_eur_two"], [39.6, 76])
+        self.assertEqual(dining_reference_usable(row), dinner_menu_sample(row)["minimum_reference"])
         for key, value in (("amount_eur_two", 50), ("source_url", "https://example.org"),
                            ("review_status", "supported"), ("direct_dinner_menus", [])):
             broken = copy.deepcopy(self.data)

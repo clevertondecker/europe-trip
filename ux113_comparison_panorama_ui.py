@@ -74,9 +74,9 @@ def project_comparison_panorama(projection: dict, research: dict, round2: dict) 
                 dining[base]["amount_eur_two"] if base in dining else None
             ),
             "Qualidade da referência de alimentação": dining_reference_label(dining.get(base)),
-            "Amostra de cardápios (€ por casal)": (
+            "Opções qualificadas (€ por casal; perfis variados)": (
                 "–".join(f"{v:g}" for v in dinner_menu_sample(dining.get(base))["range_eur_two"])
-                if dinner_menu_sample(dining.get(base)) else None),
+                if (dinner_menu_sample(dining.get(base)) or {}).get("range_eur_two") is not None else None),
         })
         routine.append({
             "Cidade-base": city["name"],

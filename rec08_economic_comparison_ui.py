@@ -1,6 +1,6 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
-from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample
+from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label
 
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
@@ -12,7 +12,7 @@ def _range(value):
 
 def _dinner_menu_range(reference):
     sample = dinner_menu_sample(reference)
-    if not sample:
+    if not sample or sample["range_eur_two"] is None:
         return None
     lo, hi = sample["range_eur_two"]
     return f"{lo:g}–{hi:g}" if lo != hi else f"{lo:g}"
@@ -134,13 +134,13 @@ def render_economic_comparison(result,names=None):
                     st.markdown("[Fonte de alimentação]("+d["source_url"]+")")
                 sample = dinner_menu_sample(d)
                 if sample:
-                    st.caption(f'Amostra não aleatória de {sample["count"]} cardápios de jantar: '
-                               f'€{_dinner_menu_range(d)} para dois adultos, sem bebidas ou suplementos. '
-                               'Não é média da cidade; confirmar preços e serviço em 2027.')
+                    st.caption(f'{sample["qualified_count"]}/{sample["count"]} cardápios qualificados; '
+                               f'faixa elegível: {_dinner_menu_range(d) or "não documentada"} EUR por casal. '
+                               'Amostra não aleatória, perfis variados; não é comparação municipal nem preço de 2027.')
                     for menu in d["direct_dinner_menus"]:
                         st.markdown(f'[{menu["name"]}]({menu["source_url"]}) — '
                                     f'€{2 * menu["price_eur_person"]:g} para dois.')
-                        st.caption(menu["limitations"])
+                        st.caption(dinner_menu_evidence_label(menu) + " · " + menu["limitations"])
             g=row["groceries_hypothesis"]
             st.caption(f'Supermercado: €{_amount(g["amount_eur"])} como hipótese comum proporcional às noites, '
                        'não preço local nem valor adicional ao orçamento.')
@@ -505,8 +505,8 @@ def render_manual_basket(projection, *, read_only=False):
                       args=(base,"dining",round(count*dining["amount_eur_two"],2),dining["source_url"],
                             f"{count} jantares de referência para dois, sem preço de 2027.",key))
         sample = dinner_menu_sample(row["dining_reference"])
-        if sample:
-            st.caption(f'Cardápios documentados de jantar: €{_dinner_menu_range(row["dining_reference"])} por casal. '
+        if sample and sample["range_eur_two"] is not None:
+            st.caption(f'Faixa de opções qualificadas (perfis variados): €{_dinner_menu_range(row["dining_reference"])} por casal. '
                        'Escolha um valor manualmente; não presumimos uma média municipal.')
         st.caption(f'{len(row["intercity"]["missing_destination_ids"])} destinos ainda sem custo interurbano integral.')
         if row["intercity"]["documented_subtotal_range_brl"] is not None:

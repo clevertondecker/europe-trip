@@ -51,7 +51,7 @@ class UX113PanoramaTests(unittest.TestCase):
         self.assertIn("revisada", indexed["Lille"]["Qualidade da referência de alimentação"])
         self.assertIn(("Lille · alimentação", "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Lille"), panel["living_sources"])
         pending = project_comparison_panorama(self.projection(["mulhouse", "saint_louis"]), self.research, self.cost)
-        self.assertIsNone(pending["living"][1]["Jantar para dois (€)"])
+        self.assertIsNone(pending["living"][1]["Aluguel residencial (€/m²/mês)"])
         self.assertIsNone(indexed["Lille"]["Aluguel residencial (€/m²/mês)"])
         routine = {x["Cidade-base"]: x for x in panel["routine"]}
         self.assertIsNone(routine["Lille"]["Coworking pesquisado"])

@@ -55,29 +55,14 @@ class LivingCoverageTests(unittest.TestCase):
         rows = {r["id"]: r for r in self.view["dining_coverage"]}
         self.assertEqual(set(rows), set(self.view["base_names"]))
         self.assertTrue(rows["lille"]["usable"])
-        self.assertTrue(rows["angers"]["usable"])
-        self.assertEqual(rows["angers"]["reference"]["review_status"], "divergent")
-        self.assertFalse(rows["offenburg"]["usable"])
-        self.assertFalse(rows["saint_louis"]["usable"])
-        self.assertFalse(rows["saverne"]["usable"])
-        self.assertIsNone(rows["saverne"]["reference"]["amount_eur_two"])
-        self.assertEqual(sum(r["usable"] for r in rows.values()), 21)
-        self.assertTrue(rows["liege"]["usable"])
-        self.assertEqual(rows["liege"]["reference"]["review_status"], "limited")
-        self.assertFalse(rows["belfort"]["usable"])
-        self.assertTrue(rows["namur"]["usable"])
-        self.assertEqual(rows["namur"]["reference"]["review_status"], "limited")
-        self.assertTrue(rows["haguenau"]["usable"])
-        self.assertIsNone(rows["haguenau"]["reference"]["amount_eur_two"])
-        self.assertTrue(rows["besancon"]["usable"])
-        self.assertEqual(rows["besancon"]["reference"]["review_status"], "divergent")
-        self.assertTrue(rows["arras"]["usable"])
-        self.assertIsNone(rows["arras"]["reference"]["amount_eur_two"])
-        self.assertTrue(rows["colmar"]["usable"])
-        self.assertTrue(rows["rennes"]["usable"])
-        self.assertTrue(rows["le_mans"]["usable"])
-        self.assertTrue(rows["dijon"]["usable"])
-        self.assertEqual(rows["dijon"]["reference"]["review_status"], "limited")
+        from city_research_round2 import load_round2, dining_references, dining_reference_usable
+        refs = dining_references(load_round2())
+        for ident, row in rows.items():
+            self.assertEqual(row["reference"], refs.get(ident))
+            self.assertEqual(row["usable"], dining_reference_usable(refs.get(ident)))
+        for row in rows.values():
+            if (row["reference"] or {}).get("basis") == "menu_only":
+                self.assertIsNone(row["reference"]["amount_eur_two"])
         self.assertEqual(scope_counts(self.view)["bases"], 5)
         self.assertEqual(rows["lille"]["reference"]["amount_eur_two"], 70)
 

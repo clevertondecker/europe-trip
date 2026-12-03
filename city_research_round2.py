@@ -55,7 +55,7 @@ def validate_round2(data: dict) -> None:
                         or row["verified_2027"] is not False or parse_iso_date(row["checked_at"]) > checked
                         or not row["direct_dinner_menus"]):
                     raise ValueError("Invalid menu-only city reference")
-                validate_direct_dinner_menus(row["direct_dinner_menus"], checked)
+                validate_direct_dinner_menus(row["direct_dinner_menus"], checked, base)
                 seen.add(base)
                 continue
             if (base in seen or base not in known or not positive(amount)
@@ -70,7 +70,7 @@ def validate_round2(data: dict) -> None:
                         or len(bounds) != 2 or not all(positive(v) for v in bounds)
                         or not bounds[0] <= amount <= bounds[1]))):
                 raise ValueError("Invalid city dining reference")
-            validate_direct_dinner_menus(row.get("direct_dinner_menus", []), checked)
+            validate_direct_dinner_menus(row.get("direct_dinner_menus", []), checked, base)
             seen.add(base)
             if row["review_status"] != review_dining_status(row, checked):
                 raise ValueError("Inconsistent dining review status")
@@ -141,7 +141,7 @@ def review_dining_status(row, checked):
     return "supported"
 
 
-def validate_direct_dinner_menus(menus, checked):
+def validate_direct_dinner_menus(menus, checked, base):
     """Validate actual restaurant options, not municipal aggregate estimates."""
     venues, domains = set(), set()
     if not isinstance(menus, list):
@@ -161,6 +161,29 @@ def validate_direct_dinner_menus(menus, checked):
                 or menu["verified_2027"] is not False
                 or parse_iso_date(menu["checked_at"]) > checked):
             raise ValueError("Invalid direct restaurant menu")
+        evidence = menu.get("evidence")
+        if not isinstance(evidence, dict):
+            raise ValueError("Missing structured menu evidence")
+        def nonempty(value):
+            return isinstance(value, str) and bool(value.strip())
+        if (evidence.get("municipality_id") != base
+                or evidence.get("dinner_confirmation") not in ("explicit", "general_menu", "inconclusive")
+                or evidence.get("origin") not in ("migrated_record", "source_checked")
+                or evidence.get("venue_profile") not in ("restaurant", "brasserie", "bistro",
+                    "bistronomic", "gastronomic", "hotel_restaurant", "unknown")
+                or not nonempty(evidence.get("meal_locator"))
+                or not nonempty(evidence.get("dinner_locator"))
+                or any(evidence.get(k) is not None and not nonempty(evidence[k])
+                       for k in ("address", "location_locator"))):
+            raise ValueError("Invalid structured menu evidence")
+        if evidence["origin"] == "source_checked" and (
+                not nonempty(evidence.get("address")) or not nonempty(evidence.get("location_locator"))):
+            raise ValueError("New menu requires documented municipal address")
+        start = parse_iso_date(evidence["valid_from"]) if evidence.get("valid_from") else None
+        end = parse_iso_date(evidence["valid_to"]) if evidence.get("valid_to") else None
+        observed = parse_iso_date(menu["checked_at"])
+        if (start and end and start > end) or (start and observed < start) or (end and observed > end):
+            raise ValueError("Menu validity does not cover observation date")
         domain = urlsplit(url).hostname.removeprefix("www.")
         if menu["venue_id"] in venues or domain in domains:
             raise ValueError("Duplicate restaurant or provider domain")
@@ -168,14 +191,36 @@ def validate_direct_dinner_menus(menus, checked):
         domains.add(domain)
 
 
+def dinner_menu_qualifies(menu):
+    """Minimum historical context, not confirmation of availability in 2027."""
+    evidence = menu.get("evidence") or {}
+    return (evidence.get("dinner_confirmation") in ("explicit", "general_menu")
+            and bool(evidence.get("location_locator"))
+            and bool(evidence.get("meal_locator"))
+            and bool(evidence.get("dinner_locator")))
+
+
+def dinner_menu_evidence_label(menu):
+    evidence = menu.get("evidence") or {}
+    label = {"explicit": "Jantar explícito", "general_menu": "Carta geral; jantar inferido",
+             "inconclusive": "Jantar não confirmado"}.get(evidence.get("dinner_confirmation"), "Sem comprovação")
+    profile = {"restaurant": "restaurante", "brasserie": "brasserie", "bistro": "bistrô",
+               "bistronomic": "bistronômico", "gastronomic": "gastronômico",
+               "hotel_restaurant": "restaurante de hotel", "unknown": "perfil não documentado"}
+    return (label + " · " + profile.get(evidence.get("venue_profile"), "perfil não documentado")
+            + ("" if dinner_menu_qualifies(menu) else " · não conta na cobertura"))
+
+
 def dinner_menu_sample(reference):
-    """Observed interval only: no imputed average, no city-level inference."""
+    """Observed range of eligible options only; preserve incomplete leads separately."""
     menus = (reference or {}).get("direct_dinner_menus", [])
     if not menus:
         return None
-    prices = [Decimal(str(x["price_eur_person"])) * 2 for x in menus]
-    return {"count": len(menus), "range_eur_two": [float(min(prices)), float(max(prices))],
-            "minimum_reference": len(menus) >= 3}
+    eligible = [m for m in menus if dinner_menu_qualifies(m)]
+    prices = [Decimal(str(x["price_eur_person"])) * 2 for x in eligible]
+    return {"count": len(menus), "qualified_count": len(eligible),
+            "range_eur_two": [float(min(prices)), float(max(prices))] if prices else None,
+            "minimum_reference": len(eligible) >= 3}
 
 
 def dining_aggregate_usable(reference):
@@ -205,5 +250,5 @@ def dining_reference_label(reference):
         suffix = (("triagem mínima por cardápios" if reference.get("basis") == "menu_only"
                    else "triagem mínima por cardápios; agregado não revalidado")
                   if sample["minimum_reference"] else "amostra parcial; não encerra pendência")
-        return f"{label} · {sample['count']} cardápios ({suffix})"
+        return f"{label} · {sample['qualified_count']}/{sample['count']} cardápios qualificados ({suffix})"
     return label

@@ -55,7 +55,7 @@ def _scope_note(view, rows):
 
 
 def _render_dining_coverage(view, *, details=False):
-    from city_research_round2 import dinner_menu_sample, dining_aggregate_usable
+    from city_research_round2 import dinner_menu_sample, dining_aggregate_usable, dinner_menu_evidence_label
     rows = view["dining_coverage"]
     usable = sum(r["usable"] for r in rows)
     legacy = sum(bool(r["reference"]) and "review_status" not in r["reference"] for r in rows)
@@ -68,16 +68,17 @@ def _render_dining_coverage(view, *, details=False):
         with st.expander("Referências de alimentação por cidade · DATA46D"):
             st.dataframe([{"Cidade-base":r["name"],"Refeição para dois (€)":(r["reference"] or {}).get("amount_eur_two"),
                            "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
-                           "Cardápios":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
-                           "Faixa observada (€ casal)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
+                           "Cardápios registrados":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
+                           "Cardápios qualificados":(dinner_menu_sample(r["reference"]) or {}).get("qualified_count",0),
+                           "Faixa qualificada (€ casal; perfis variados)":(dinner_menu_sample(r["reference"]) or {}).get("range_eur_two"),
                            "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
                            "Fonte":(r["reference"] or {}).get("source_url")}
                           for r in rows], hide_index=True, width="stretch",
                          column_config={"Fonte":st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
             for r in rows:
                 for m in (r["reference"] or {}).get("direct_dinner_menus", []):
-                    st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois')
-            st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória. A página histórica D-004 "
+                    st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
+            st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória, com perfis variados, não comparável como média municipal. A página histórica D-004 "
                        "abaixo conserva seu recorte e não mede esta triagem.")
 
 

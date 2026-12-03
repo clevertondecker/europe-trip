@@ -25,11 +25,13 @@ class Data46dDiningResearchTest(unittest.TestCase):
         admitted = {r["base_id"] for r in round2["dining_references"] if dining_reference_usable(r)}
         pending = {r["base_id"] for r in round2["dining_research"]["pending"]}
         legacy = {r["id"] for r in round2["cities"]}
-        self.assertEqual(len(observed), 25)
-        self.assertEqual(admitted, {"aachen", "freiburg", "karlsruhe", "lille", "luxembourg_city",
-                                    "annecy", "dijon", "reims", "angers", "colmar",
-                                    "rennes", "le_mans", "arras", "besancon", "haguenau", "namur", "liege"})
-        self.assertEqual(len(pending), 5)
+        expected = {r["base_id"] for r in round2["dining_references"]
+                    if r["review_status"] == "supported" or sum(
+                        m["evidence"]["dinner_confirmation"] in ("explicit", "general_menu")
+                        and bool(m["evidence"]["location_locator"])
+                        for m in r.get("direct_dinner_menus", [])) >= 3}
+        self.assertEqual(admitted, expected)
+        self.assertFalse(observed & pending)
         self.assertEqual(len(legacy), 4)
         self.assertEqual(observed | pending | legacy, set(round2["dining_research"]["scope_ids"]))
         self.assertTrue(observed | pending | legacy <= {c["id"] for c in research["cities"]})
@@ -81,9 +83,9 @@ class Data46dDiningResearchTest(unittest.TestCase):
             return {**dict(Counter(t["kind"] for t in m["research_tasks"])),
                     "total": len(m["research_tasks"]), "baseline_complete": len(m["baseline_complete_ids"])}
         a,b = counts(before), counts(after)
-        if a["total"] == 115:
-            self.assertEqual(b["total"], 98)
-            self.assertEqual(b["city_specific_daily_cost_reference"], 13)
+        self.assertEqual(b["total"], a["total"] - len(admitted))
+        self.assertEqual(b.get("city_specific_daily_cost_reference", 0),
+                         a.get("city_specific_daily_cost_reference", 0) - len(admitted))
         print("DATA46D_SCREENING_IMPACT", json.dumps({"before":a,"after":b,
               "complete_ids":after["minimum_screening"]["baseline_complete_ids"],
               "removed_tasks":sorted(tasks(before)-tasks(after))}, ensure_ascii=False, sort_keys=True))

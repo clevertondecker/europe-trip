@@ -206,7 +206,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "angers",
+            "address": null,
+            "location_locator": "Full market menu lines 121–141; address 164",
+            "meal_locator": "Full market menu lines 121–141; address 164",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Full market menu lines 121–141; address 164; Dinner price; lunch discount excluded; original bouillon URL redirects to this page.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "triporteur",
@@ -221,7 +233,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "angers",
+            "address": "40 rue David d’Angers, 49100 Angers",
+            "location_locator": "Official page line 121",
+            "meal_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Dinner formula lines 32–42; ordinary dinner hours 63–86; Explicit three-course evening menu, choice of dessert.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "bistro",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "lastuce",
@@ -236,7 +260,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "angers",
+            "address": null,
+            "location_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214",
+            "meal_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu L'Astuce, lines 97–105; address and hours 206–214; Friday and Saturday dinner only, regular three-course menu; seasonal dishes.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -289,7 +325,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "annecy",
+            "address": null,
+            "location_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
+            "meal_locator": "Menu du jour, lines 83–100; address and dinner 157–171",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu du jour, lines 83–100; address and dinner 157–171; Not Saturday evening, Sunday or public holidays; ordinary weekday dinner.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "letage",
@@ -304,7 +352,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "annecy",
+            "address": "13 rue du Pâquier, 74000 Annecy",
+            "location_locator": "Official page line 0",
+            "meal_locator": "Seasonal menu lines 297–318",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Seasonal menu lines 297–318; General three-course seasonal menu; restaurant serves lunch and dinner; adjusted portions.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "alegria",
@@ -319,7 +379,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "annecy",
+            "address": "13 rue Royale, Annecy",
+            "location_locator": "Official page lines 14–15",
+            "meal_locator": "Dinner formula lines 44–48; city title and menu section",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Dinner formula lines 44–48; city title and menu section; Explicit dinner three-course discovery menu; no beverage listed.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -407,7 +479,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "belfort",
+            "address": null,
+            "location_locator": "Menu Maison 1, lines 798–823; address 903–904",
+            "meal_locator": "Menu Maison 1, lines 798–823; address 903–904",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu Maison 1, lines 798–823; address 903–904; Regular lunch and dinner, Indian/Pakistani menu; use the food-only menu, not the drinks-inclusive Taj Mahal formula.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "brasserie_expo",
@@ -422,7 +506,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "belfort",
+            "address": "53 Fbg de Montbéliard, Belfort",
+            "location_locator": "Prior documented menu page lines 114–128",
+            "meal_locator": "Menu du soir lines 96–112, official linked images https://brasserielexpo.fr/wp-content/uploads/2025/12/choix-menus-soir-721x1024.jpg and https://brasserielexpo.fr/wp-content/uploads/2026/11/menu-soir-24-11-722x1024.png visually inspected; address/hours lines 114–128.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu du soir lines 96–112, official linked images https://brasserielexpo.fr/wp-content/uploads/2025/12/choix-menus-soir-721x1024.jpg and https://brasserielexpo.fr/wp-content/uploads/2026/11/menu-soir-24-11-722x1024.png visually inspected; address/hours lines 114–128.; Fixed €34 evening starter/main/dessert or cheese; choose dessert, starter and main without supplements. Excludes €37 four-course and €18 lunch-only menus. Seasonal dishes; 53 Fbg de Montbéliard, Belfort; Tue–Fri evenings.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -476,7 +572,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "besancon",
+            "address": null,
+            "location_locator": "Menu Harmonie Gourmande lines 53–61; address 104–106; evening hours 117–134",
+            "meal_locator": "Menu Harmonie Gourmande lines 53–61; address 104–106; evening hours 117–134",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Menu Harmonie Gourmande lines 53–61; address 104–106; evening hours 117–134; Three-course neo-bistro menu; separate €56 drinks-inclusive option excluded; lunch-only €26 excluded. General gourmet menu has no lunch-only restriction.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "bistro",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "chinatown",
@@ -491,7 +599,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "besancon",
+            "address": "23 bis quai de Strasbourg, 25000 Besançon",
+            "location_locator": "Prior documented menu page lines 265–275",
+            "meal_locator": "Lines 18, 43–60, 265–275: menu Chinatown; 23 bis quai de Strasbourg, 25000 Besançon.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Lines 18, 43–60, 265–275: menu Chinatown; 23 bis quai de Strasbourg, 25000 Besançon.; Fixed three-course menu served at dinner; excludes Shanghai lunch-only and Imperial cocktail-inclusive menus; closed Sunday evening and Monday.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "comptoir_joa",
@@ -506,7 +626,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "besancon",
+            "address": "2 Avenue Edouard Droz, 25000 Besançon",
+            "location_locator": "Prior documented restaurant page lines 497–507",
+            "meal_locator": "Lines 598–620: fixed daily menu, EUR cash price, lunch and dinner. Address and access: https://www.joa.fr/casinos/besancon/restauration-bars/comptoir-joa lines 497–507, 524–539.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Lines 598–620: fixed daily menu, EUR cash price, lunch and dinner. Address and access: https://www.joa.fr/casinos/besancon/restauration-bars/comptoir-joa lines 497–507, 524–539.; Regular daily menu; food only, seasonal changes, no gambling or points purchase required; independent restaurant entrance, published EUR price not loyalty points; 2 Avenue Edouard Droz, 25000 Besançon.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -560,7 +692,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "colmar",
+            "address": "2b Rue Rapp, 68000 Colmar",
+            "location_locator": "Official page lines 39–42",
+            "meal_locator": "Menu du Terroir lines 12–35; address 39–42",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Menu du Terroir lines 12–35; address 39–42; Standard menu without published lunch restriction; service included.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "wistub_brenner",
@@ -575,7 +719,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "colmar",
+            "address": "1 rue Turenne, 68000 Colmar",
+            "location_locator": "Official page lines 16–19",
+            "meal_locator": "Address lines 16–19, three-course formula 23–34",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Address lines 16–19, three-course formula 23–34; General menu; optional supplements excluded.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "neuland",
@@ -590,7 +746,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "colmar",
+            "address": null,
+            "location_locator": "Regular menu, lines 101–130; contact page https://www.auberge-neuland.fr/contact/ lines 13–20 confirms Colmar address and evening closure Sunday",
+            "meal_locator": "Regular menu, lines 101–130; contact page https://www.auberge-neuland.fr/contact/ lines 13–20 confirms Colmar address and evening closure Sunday",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Regular menu, lines 101–130; contact page https://www.auberge-neuland.fr/contact/ lines 13–20 confirms Colmar address and evening closure Sunday; Bistronomic option, not a municipal average; choose one main course, not the four-course formula. Closed Sunday evening, Monday and Tuesday.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "bistronomic",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -643,7 +811,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "dijon",
+            "address": "Place Darcy, Dijon",
+            "location_locator": "Official page line 17",
+            "meal_locator": "Regular menu Editorial lines 21–42; Dijon place Darcy line 17",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Regular menu Editorial lines 21–42; Dijon place Darcy line 17; Standard full menu, not weekday-only bouillon or special event.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "spica",
@@ -658,7 +838,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "dijon",
+            "address": null,
+            "location_locator": "Dinner menu lines 57–66; address and hours 99–115",
+            "meal_locator": "Dinner menu lines 57–66; address and hours 99–115",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Dinner menu lines 57–66; address and hours 99–115; Explicit dinner; vegetarian alternative costs extra.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "pourquoi_pas",
@@ -673,7 +865,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "dijon",
+            "address": "13 rue Monge, 21000 Dijon",
+            "location_locator": "Official page lines 142–150",
+            "meal_locator": "Dated menu 20 Oct–19 Dec 2026, lines 20–45",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Dated menu 20 Oct–19 Dec 2026, lines 20–45; Three-course full menu, dessert may be chosen instead of cheese; regular dated seasonal menu.",
+            "valid_from": "2026-10-20",
+            "valid_to": "2026-12-19",
+            "venue_profile": "bistronomic",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -725,7 +929,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "esch",
+            "address": null,
+            "location_locator": "Lines 120–137: Instant Lefèvre €50 excluding drinks, three courses, dinner Tue–Sat. Contact page https://www.lamaisonlefevre.lu/contact lines 50–76; municipality corroborated by https://www.visitminett.lu/fr/gastronomie/restaurant-la-maison-lefevre.",
+            "meal_locator": "Lines 120–137: Instant Lefèvre €50 excluding drinks, three courses, dinner Tue–Sat. Contact page https://www.lamaisonlefevre.lu/contact lines 50–76; municipality corroborated by https://www.visitminett.lu/fr/gastronomie/restaurant-la-maison-lefevre.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Lines 120–137: Instant Lefèvre €50 excluding drinks, three courses, dinner Tue–Sat. Contact page https://www.lamaisonlefevre.lu/contact lines 50–76; municipality corroborated by https://www.visitminett.lu/fr/gastronomie/restaurant-la-maison-lefevre.; Regular three-course evening menu; ordered by entire table (available to couple; not a group-only offer). No drinks; seasonal dishes; recheck for 2027.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -838,7 +1054,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "le_mans",
+            "address": "46 Pl. de la République, 72000 Le Mans",
+            "location_locator": "Official page lines 91–93",
+            "meal_locator": "Menu Gourmet lines 49–72; regular opening and address lines 85–93",
+            "dinner_confirmation": "inconclusive",
+            "dinner_locator": "Menu Gourmet lines 49–72; regular opening and address lines 85–93; General menu available Monday–Sunday except public holidays, no lunch-only restriction published; restaurant opens into the evening. Confirm service conditions; choose food-only menu.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "parvis_saint_hilaire",
@@ -853,7 +1081,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "le_mans",
+            "address": null,
+            "location_locator": "Menu dated 27 November 2026 lines 23–33; dessert choices 64–77; city and evening hours 91–102",
+            "meal_locator": "Menu dated 27 November 2026 lines 23–33; dessert choices 64–77; city and evening hours 91–102",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Menu dated 27 November 2026 lines 23–33; dessert choices 64–77; city and evening hours 91–102; General seasonal three-course formula; choose dessert rather than cheese. Bistronomic/gastronomic option, not city-average price.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "gastronomic",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "bellifontain",
@@ -868,7 +1108,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "le_mans",
+            "address": "110 Avenue du Général Leclerc, 72000 Le Mans",
+            "location_locator": "Official linked carte.php lines 30–33",
+            "meal_locator": "Official menu PDF page 1, explicit lunch and dinner and €39.50 three-course formula; linked from https://www.le-bellifontain-restaurant-le-mans.com/carte.php lines 22–33",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Official menu PDF page 1, explicit lunch and dinner and €39.50 three-course formula; linked from https://www.le-bellifontain-restaurant-le-mans.com/carte.php lines 22–33; Regular weekday dinner; optional wine pairing and dish supplements excluded. PDF visually checked; link originates from restaurant card page.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -920,7 +1172,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "liege",
+            "address": null,
+            "location_locator": "Hours and location lines 28–39, menu lines 45–90",
+            "meal_locator": "Hours and location lines 28–39, menu lines 45–90",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Hours and location lines 28–39, menu lines 45–90; Regular three-service menu with starter, main and dessert; Jupille is part of Liège municipality; Thursday–Sunday evening.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "melting_pot",
@@ -935,7 +1199,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "liege",
+            "address": "Rue Lairesse 73, 4020 Liège",
+            "location_locator": "Prior documented menu page lines 67–81",
+            "meal_locator": "Current linked menu lines 6–17, 31–57, 67–81; Rue Lairesse 73, 4020 Liège; dinner Tue–Sat 19:00–22:00.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Current linked menu lines 6–17, 31–57, 67–81; Rue Lairesse 73, 4020 Liège; dinner Tue–Sat 19:00–22:00.; Three services with choice per course, complimentary amuse-bouche. Current homepage links to /la-carte/; older /lacarte/ page shows €36, superseded by current menu €39. Food only.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "atelier_selys",
@@ -950,7 +1226,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "liege",
+            "address": null,
+            "location_locator": "Current PDF linked from https://www.hotelselys.be/restaurant-liege/latelier-du-selys line 63; PDF p.1 lines 48–54 and visual screenshot confirmed €61 starter/main/dessert. Address line 152; general dinner service https://www.hotelselys.be/restaurant-liege.",
+            "meal_locator": "Current PDF linked from https://www.hotelselys.be/restaurant-liege/latelier-du-selys line 63; PDF p.1 lines 48–54 and visual screenshot confirmed €61 starter/main/dessert. Address line 152; general dinner service https://www.hotelselys.be/restaurant-liege.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Current PDF linked from https://www.hotelselys.be/restaurant-liege/latelier-du-selys line 63; PDF p.1 lines 48–54 and visual screenshot confirmed €61 starter/main/dessert. Address line 152; general dinner service https://www.hotelselys.be/restaurant-liege.; Regular three-course general restaurant menu without lunch-only restriction; public hotel restaurant, not a lodging or group bundle. Upper-priced bistronomic option; not an estimate of midrange city price. Excludes drinks; reconfirm 2027.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "bistronomic",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1105,7 +1393,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "namur",
+            "address": "Av. du Bourgmestre Jean Materne 87, 5100 Namur",
+            "location_locator": "Prior documented homepage lines 59–79",
+            "meal_locator": "Lines 7–30 and 587–591; homepage https://www.leponti2.be/ lines 59–79 confirms dinner hours and municipal address Av. du Bourgmestre Jean Materne 87, 5100 Namur.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Lines 7–30 and 587–591; homepage https://www.leponti2.be/ lines 59–79 confirms dinner hours and municipal address Av. du Bourgmestre Jean Materne 87, 5100 Namur.; General lunch/dinner carte; select steak or pizza without optional veal supplement; dessert included. Closed Mondays and annual holiday closure Dec 24–Jan 4.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "chateau_de_namur",
@@ -1120,7 +1420,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "namur",
+            "address": "Avenue de l’Ermitage 1, 5000 Namur",
+            "location_locator": "Official page line 44",
+            "meal_locator": "Lines 76–93 and 98; official menu image https://www.chateaudenamur.com/wp-content/uploads/2026/11/Menu-FR-18.11-au-08.12.png visually verified: starter, main, dessert, 18 Nov–8 Dec.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Lines 76–93 and 98; official menu image https://www.chateaudenamur.com/wp-content/uploads/2026/11/Menu-FR-18.11-au-08.12.png visually verified: starter, main, dessert, 18 Nov–8 Dec.; Explicit evening 19–21, food-only three-course €48; optional beverage package and cheese supplement excluded. Seasonal, public restaurant.",
+            "valid_from": "2026-11-18",
+            "valid_to": "2026-12-08",
+            "venue_profile": "hotel_restaurant",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "huile_sur_le_feu",
@@ -1135,7 +1447,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "namur",
+            "address": "Rue de Marchovelette 19, 5000 Namur",
+            "location_locator": "Prior documented menu page lines 249–259",
+            "meal_locator": "Lines 156–174 menu Gourmet; 249–259 address Rue de Marchovelette 19, 5000 Namur and evening hours.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Lines 156–174 menu Gourmet; 249–259 address Rue de Marchovelette 19, 5000 Namur and evening hours.; General three-course menu, no lunch-only restriction; dinner Tue–Sat 18–21:15; beverages separate; child menu excluded.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1219,7 +1543,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "reims",
+            "address": null,
+            "location_locator": "Official menu page title and site branding identify Reims; street address not transcribed in prior record.",
+            "meal_locator": "Menu Brasserie lines 30–40, exceptions 97–100",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu Brasserie lines 30–40, exceptions 97–100; Every day except special/holiday dates; drinks excluded; avoid surcharged choices.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "brasserie",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "rejane_norbert",
@@ -1234,7 +1570,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "reims",
+            "address": null,
+            "location_locator": "Menu Norbert lines 31–34; address/open lunch and dinner 251–257",
+            "meal_locator": "Menu Norbert lines 31–34; address/open lunch and dinner 251–257",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Menu Norbert lines 31–34; address/open lunch and dinner 251–257; Regular full menu distinct from lunch-only Rejane; some choices have supplements.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "version_originale",
@@ -1249,7 +1597,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "reims",
+            "address": "25 bis rue du Temple, 51100 Reims",
+            "location_locator": "Official page line 35",
+            "meal_locator": "Dinner formula lines 26–35",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Dinner formula lines 26–35; Explicit evening starter, main, dessert.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1301,7 +1661,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "rennes",
+            "address": "2 rue des Dames, 35000 Rennes",
+            "location_locator": "Official page line 42",
+            "meal_locator": "Le Menu du soir, lines 34–42",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Le Menu du soir, lines 34–42; Explicit regular dinner menu; daily selections vary.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "baan_meh",
@@ -1316,7 +1688,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "rennes",
+            "address": "37 Boulevard de Verdun, 35000 Rennes",
+            "location_locator": "Official page line 377",
+            "meal_locator": "Menu du soir lines 79–89; Thai menu options follow",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu du soir lines 79–89; Thai menu options follow; Explicit three-course dinner; choose options without supplements, pre-order dessert; first seating time limit.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "beau_pre",
@@ -1331,7 +1715,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "rennes",
+            "address": "15 rue Louis Guilloux, Rennes",
+            "location_locator": "Prior documented official page line 242",
+            "meal_locator": "Evening fixed-price formula lines 185–202; dinner days/hours lines 211–214; address line 242",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Evening fixed-price formula lines 185–202; dinner days/hours lines 211–214; address line 242; Three-course full formula at dinner Tuesday, Thursday and Friday; not the weekday lunch formula. 15 rue Louis Guilloux, Rennes.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1383,7 +1779,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saarbrucken",
+            "address": "Franz-Mai-Straße 1, 66121 Saarbrücken",
+            "location_locator": "Prior documented menu page lines 25–39",
+            "meal_locator": "Official linked image https://www.le-schloss-halberg.de/fileadmin/_processed_/3/3/csm_3-Gang_Menu_Aktuell_27.11.2026_eaff3ecaba.png visually inspected; menu page lines 25–39 show service and address.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Official linked image https://www.le-schloss-halberg.de/fileadmin/_processed_/3/3/csm_3-Gang_Menu_Aktuell_27.11.2026_eaff3ecaba.png visually inspected; menu page lines 25–39 show service and address.; Regular seasonal three-course menu L’Éphémère du Halberg, beet carpaccio with shrimp, Iberico pork chop, pineapple dessert with vanilla ice cream. EUR49 per adult, food only. Franz-Mai-Straße 1, 66121 Saarbrücken; dinner Mon/Tue/Thu/Fri/Sat. Changes seasonally.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1445,7 +1853,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "arras",
+            "address": "2 Square Léon Jouhaux, 62000 Arras",
+            "location_locator": "Official page lines 10–12",
+            "meal_locator": "Menu D'Or, lines 149–189, explicitly served lunch and dinner",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu D'Or, lines 149–189, explicitly served lunch and dinner; Select standard starter, main with side and dessert, no supplements or coffee instead of dessert.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "le58",
@@ -1460,7 +1880,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "arras",
+            "address": null,
+            "location_locator": "Official menu page title identifies Arras; street address not transcribed.",
+            "meal_locator": "Suggestions lines 861–885; home page https://www.le58bymercurearras.com/ lines 51–65 confirms daily evening service",
+            "dinner_confirmation": "inconclusive",
+            "dinner_locator": "Suggestions lines 861–885; home page https://www.le58bymercurearras.com/ lines 51–65 confirms daily evening service; General market suggestions menu without lunch-only restriction; choose standard food courses. Hotel restaurant open to public; confirm menu at dinner.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "hotel_restaurant",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "iodaline",
@@ -1475,7 +1907,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "arras",
+            "address": "11 rue des Capucins, 62000 Arras",
+            "location_locator": "Official restaurant.html line 0",
+            "meal_locator": "Official PDF p.1, three-course menu €38, explicitly lunch and dinner; linked from restaurant.html; p.1 visually checked",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Official PDF p.1, three-course menu €38, explicitly lunch and dinner; linked from restaurant.html; p.1 visually checked; Food only, taxes and service included; Thursday–Saturday dinner per restaurant site; choose dessert not coffee.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "bistronomic",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1502,7 +1946,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saverne",
+            "address": "Château du Haut-Barr, 67700 Saverne",
+            "location_locator": "Prior documented menu page lines 206–211",
+            "meal_locator": "Menu Alsacien lines 168–174; address and dinner hours 206–211, Château du Haut-Barr, 67700 Saverne.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Menu Alsacien lines 168–174; address and dinner hours 206–211, Château du Haut-Barr, 67700 Saverne.; Regular three-course Alsatian menu, no lunch-only restriction; dinner daily 19–21; castle location outside center but listed within Saverne.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "la_garenne",
@@ -1517,7 +1973,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saverne",
+            "address": "88 rue du Haut Barr, 67700 Saverne",
+            "location_locator": "Prior documented homepage lines 274–295",
+            "meal_locator": "Current French menu lines 14–23; opening/address from https://www.lagarenne.fr/ lines 274–295: 88 rue du Haut Barr 67700 Saverne.",
+            "dinner_confirmation": "general_menu",
+            "dinner_locator": "Current French menu lines 14–23; opening/address from https://www.lagarenne.fr/ lines 274–295: 88 rue du Haut Barr 67700 Saverne.; Regular three-course general menu, public hotel restaurant; dinner Tue–Sat. Excludes optional supplements and lunch-only offer. Older English summer menu €50; current French menu €52.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "hotel_restaurant",
+            "origin": "migrated_record"
+          }
         }
       ]
     },
@@ -1544,7 +2012,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "haguenau",
+            "address": "7 rue du Maréchal Foch, Haguenau",
+            "location_locator": "Prior documented official page line 24",
+            "meal_locator": "Menu lines 51–68; address line 24: 7 rue du Maréchal Foch, Haguenau.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Menu lines 51–68; address line 24: 7 rue du Maréchal Foch, Haguenau.; Explicit regular dinner three-course menu, excluding drinks; not available Friday or Saturday nights.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "le_jardin",
@@ -1559,7 +2039,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "haguenau",
+            "address": "16 rue de la Redoute, 67500 Haguenau",
+            "location_locator": "Prior documented menu page lines 92–95",
+            "meal_locator": "Lines 34–40: Retour de marché, three courses lunch and dinner; lines 92–95 address 16 rue de la Redoute, 67500 Haguenau.",
+            "dinner_confirmation": "explicit",
+            "dinner_locator": "Lines 34–40: Retour de marché, three courses lunch and dinner; lines 92–95 address 16 rue de la Redoute, 67500 Haguenau.; Excluded holidays and optional supplements; distinct from weekday lunch-only €26 and five-course €82 menu.",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         },
         {
           "venue_id": "les_pins",
@@ -1574,7 +2066,19 @@
           "service": "regular_dinner",
           "currency": "EUR",
           "price_basis": "per_adult_food_only",
-          "verified_2027": false
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "haguenau",
+            "address": null,
+            "location_locator": "Lines 160–178: dated regular market formula 1–4 Dec 2026; evening service https://hotelrestaurantlespinshaguenau.com/restaurant/ lines 18–39 and general market menu link 63–77; address https://hotelrestaurantlespinshaguenau.com/nous-contacter/ lines 9–28.",
+            "meal_locator": "Lines 160–178: dated regular market formula 1–4 Dec 2026; evening service https://hotelrestaurantlespinshaguenau.com/restaurant/ lines 18–39 and general market menu link 63–77; address https://hotelrestaurantlespinshaguenau.com/nous-contacter/ lines 9–28.",
+            "dinner_confirmation": "inconclusive",
+            "dinner_locator": "Lines 160–178: dated regular market formula 1–4 Dec 2026; evening service https://hotelrestaurantlespinshaguenau.com/restaurant/ lines 18–39 and general market menu link 63–77; address https://hotelrestaurantlespinshaguenau.com/nous-contacter/ lines 9–28.; General weekly fixed-price menu, not labelled lunch-only; restaurant explicitly serves public dinners Tue–Fri (Sat dinner outside this menu's dated interval). Actual evening availability of weekly formula not explicitly stated; recheck before booking. Optional beverage bundles separate; Monday hotel-guest-only excluded.",
+            "valid_from": "2026-12-01",
+            "valid_to": "2026-12-04",
+            "venue_profile": "unknown",
+            "origin": "migrated_record"
+          }
         }
       ]
     }
@@ -1649,7 +2153,7 @@
     },
     "direct_menu_round": {
       "checked_at": "2026-12-02",
-      "policy": "Separate practical dinner reference from city-wide estimate. Three distinct official restaurant sources with a regular three-course evening menu, EUR per adult (food only, no optional supplements), qualify a minimum local price sample; do not infer municipal mean or reclassify the aggregate. Two or fewer remain context. All prices require rechecking for 2027. Nonrandom sample; ranges describe only documented options. Explicit fixed-price menus, no lunch-only, takeout, group, lodging-only or holiday special. Where the regular menu is not expressly labelled dinner, it must be part of the general menu without lunch restriction and the restaurant must serve dinner. No price per person/couple confusion.",
+      "policy": "Three distinct qualifying official menus. Explicit dinner or corroborated general carte without contradictory service information; inconclusive dinner does not qualify. A structured municipality match, location and meal locator, dinner locator and any known validity window are required. Newly collected records require transcribed address and source_checked origin; migrated records retain prior locators and unknown address as null, without claiming independent source review. General menu is inference, not explicit confirmation. Profiles are descriptive, not a city cost tier; no municipal averages or 2027 quotes.",
       "sample_scope": [
         "angers",
         "annecy",
@@ -1686,7 +2190,8 @@
         "Follow-up 2026-12-02: Haguenau menu-only sample Mamounia €35, Le Jardin €45, Les Pins €30 (general weekly formula 1–4 Dec, public evening service verified, formula evening applicability inferred from absence of lunch restriction per existing policy, explicitly disclosed). No municipal aggregate. A l'Etoile conflicting €11/€14.50 and daily formula service unclear; Grains de Sel blocked; Binome lunch and holiday menus excluded. Liège Kiosq dinner has two starters and main, no dessert; La Cantinetta actual course composition not readable; La Felicita current Nov 2026 menu no longer reproduces old fixed-price offer. Saverne Taverne Katz menus exceed three courses; Chez Jean includes granita with sparkling wine. Belfort L'instant Gourmand still unreadable. No additional qualifying menus in those cities.",
         "Follow-up 2026-12-02: Namur three fixed three-course dinner options, Le Ponti 2 €40 (Jambes, municipal address Namur), Château de Namur €48 (dinner price and current menu image verified), L'Huile sur le Feu €49.90 (general menu and dinner hours). Qualified sample €80–99.80 per couple; limited aggregate unchanged. Chez Laurette winter thematic menu not needed; Intuition €60 gastronomic not needed. Liège Moment old PDF not confirmed on current menu page; Cantinetta menu composition unavailable as text; Ô Si Près is outside Liège; Belfort L'instant Gourmand inaccessible; Saverne Bistronome à la carte only and Taverne Katz multi-course menus excluded.",
         "Follow-up 2026-12-02: Belfort Brasserie L’Expo €34 three-course dinner confirmed by visually inspecting official linked price card and November dinner card; 2/3. Liège Atelier du Sélys €61 three-course regular menu confirmed by current linked PDF and visual screenshot; higher-priced bistronomic option, no city mean inferred. Liège 3/3, €78–122/couple, limited aggregate unchanged. Saverne still 2/3: La Villa official site inaccessible, Au Pékin lunch/Valentine-only fixed menus, La Chine official site no priced menu, Morillon €85 game menu includes cheese instead of dessert (dessert surcharge) and other menu four courses; Chez Jean additional crémant granita; excluded. Belfort Rond de Serviette official indexed excerpt €43 but direct page inaccessible and business sale listing found, no current confirmation; Capucins linked PDF à la carte only. No gate relaxed.",
-        "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options."
+        "Follow-up 2026-12-02: Saarbrücken Le Schloss Halberg €49, current image dated 27 Nov visually inspected; Esch-sur-Alzette La Maison Lefèvre €50 explicit evening three-course menu excluding drinks. Both partial 1/3; aggregates unchanged. Jouliard December dinner menu à la carte, fixed-price €40 is lunch only. Indochine €79 goose menu seasonal November news, not admitted pending regular-service confirmation. Saverne L’Authentique current official PDF visually inspected, à la carte only; Chez Jean €42 includes crémant granita; Écluse 34 outside municipality. Belfort Rond de Serviette and Paris Delhi menus inaccessible on reopen; La Gazelle d’Or and La Marina à la carte only. No coverage gain, two new documentary options.",
+        "Review correction: retain all 42 observations; Les Pins, Mimoza and Le 58 excluded from qualifying sample until the specific dinner formula is confirmed. Structured evidence migrated from prior locators and selected reopened official pages; null address/profile/validity means unknown. L’Instant Gourmand candidate from automated round not admitted: official carte could not be read on reopen. No blanket independent review of the 42 sources."
       ]
     }
   }
