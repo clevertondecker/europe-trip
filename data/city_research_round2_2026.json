@@ -1915,6 +1915,36 @@
             "venue_profile": "restaurant",
             "origin": "source_checked"
           }
+        },
+        {
+          "venue_id": "son_la",
+          "name": "SO'N LA — Vietnam Kitchen & Bar",
+          "price_eur_person": 35,
+          "source_url": "https://www.sonla-sb.de/",
+          "source_locator": "Unsere Speisen > Hauptspeisen > Lau, lines 144–146: 35 per person, Vietnamese hot pot for two with summer rolls starter and baked banana dessert; EUR context in the general carte.",
+          "limitations": "Regular listed hot pot menu for exactly two diners, price €35 per person, advance order at least one day; not a group/event offer. Drinks separately listed. No published validity dates. General menu, evening applicability inferred.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saarbrucken",
+            "address": "Am Staden 18, 66121 Saarbrücken",
+            "location_locator": "Homepage header and Hier finden Sie uns, lines 51–53",
+            "meal_locator": "Unsere Speisen > Hauptspeisen > Lau, lines 144–146: 35 per person, Vietnamese hot pot for two with summer rolls starter and baked banana dessert; EUR context in the general carte.",
+            "dinner_locator": "Homepage general Unsere Speisen separately from Mittagstisch; regular evening hours Tue–Sun 17:00–21:30 and weekend dinner-only service (lines 34–43). No lunch-only or event restriction on Lau. Dinner applicability inferred.",
+            "location_source_url": "https://www.sonla-sb.de/",
+            "meal_source_url": "https://www.sonla-sb.de/",
+            "dinner_source_url": "https://www.sonla-sb.de/",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -2409,6 +2439,36 @@
             "venue_profile": "bistro",
             "origin": "source_checked"
           }
+        },
+        {
+          "venue_id": "le_shiva",
+          "name": "Le Shiva",
+          "price_eur_person": 25,
+          "source_url": "https://restaurantshiva-saintlouis.com/menu/",
+          "source_locator": "Menu page, €25 Midi et Soir, lines 681–777: e.g. vegetable samosa, chicken korma with saffron rice, fruit salad.",
+          "limitations": "Regular dine-in fixed price for one adult, no drink included in menu description. Excludes €19 lunch-only and €30 alternative. No validity dates published.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "saint_louis",
+            "address": "2 rue des 3 Rois, 68300 Saint Louis",
+            "location_locator": "Contact Us > Notre emplacement, lines 24–26",
+            "meal_locator": "Menu page, €25 Midi et Soir, lines 681–777: e.g. vegetable samosa, chicken korma with saffron rice, fruit salad.",
+            "dinner_locator": "Homepage NOS MENUS, lines 53–93: restaurant-only Menu midi et soir n°2 €25; official menu page explicitly Midi et Soir.",
+            "location_source_url": "https://restaurantshiva-saintlouis.com/contact/",
+            "meal_source_url": "https://restaurantshiva-saintlouis.com/menu/",
+            "dinner_source_url": "https://restaurantshiva-saintlouis.com/",
+            "dinner_confirmation": "explicit",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
         }
       ]
     },
@@ -2563,7 +2623,8 @@
         "2026-12-03: Chez Chrislène et Joël, Haguenau €28, current official Cartes + Boissons PDF p.4 visually checked, regular weekday evening menu until 20:00; Friday evening hours corroborated. Older €25 PDF superseded. Haguenau qualifies via three explicit dinner menus; Les Pins stays inconclusive. Other leads excluded: Lörrach Buchleithers Mättle current PDF €68 three courses ends in cheese, not dessert; Saarbrücken Handelshof current dinner offers four/five courses only, Le petit CINQ next dated menu starts 6 Dec (outside observation window), Il Gabbiano official page no priced menu. Ancienne Douane Haguenau €15 lunch only. Grains de Sel, Repère des Sorcières and Cohsi official pages inaccessible on reopen. No change to gate or municipal averages.",
         "2026-12-03 batch: first qualifying menus for Thionville (La Maison €35, current linked autumn 2026 PDF p.1 visually checked, general menu) and Arlon (La Régalade €69 explicit evening, official legal address Burewee 26, Toernich within Arlon per WalStat; whole-table condition, gastronomic profile). Both partial 1/3. Thionville menu-only, municipal estimate remains null. Excluded K116 lunch formula, Frohsina Sunday menu composition and dinner not established, Quack extra sorbet course, Brasserie Trier group minimum ten, Au Tilleul dessert with included alcohol, Les Moulins Bleus and Les Humanistes menus require JavaScript, Offenburg Adler no published daily menu price, Liberty no official current fixed price reproduced; La Grappe d'Or three courses lunch only. No gate or budget changes.",
         "2026-12-03 batch: Saint-Louis Bistrot La Cave €36 explicit dinner weekly menu (lunch €32), and Sélestat Auberge Herbassiette €36 general weekly menu PDF p.1 visually checked, regular Saturday dinner hours, inferred dinner applicability. Both first qualifying samples, no municipal estimates; exact weekly dates not printed. Excluded Saint-Louis L'Essentiel lunch-only €21, Écluse 34 outside Saverne (Steinbourg), Esch K116/Cohsi lunch formulas, Saarbrücken Triller Loft III meeting package, Trier Estricher Hof hotel guests only, Baden-Baden Malte's Hidden Kitchen €140 gastronomic menu with additional culinary welcome/petits fours not selected for everyday dining context, LaVie four/five courses only. No gate changes.",
-        "2026-12-03: Trier first two eligible options, Beckers Weinhaus €58 (regular four-course menu minus intermediate course, official menu and legal address; seasonal dishes, no explicit validity dates) and Schlemmereule €69 (current linked PDF pp.3–4 visually checked, valid from 17 Nov 2026). Both general_menu and higher-priced restaurant context, not municipal average. Trier 2/3. Excluded Villa Weißhaus €44 Christmas 2022 offer; Hashimoto current Washoku PDF three courses lunch only/no dessert, dinner menus five courses; Walderdorffs own menu page not reproducible; Postkutsch own homepage inaccessible, old PDFs not used; Georgs three-course composition unclear. No change to gate."
+        "2026-12-03: Trier first two eligible options, Beckers Weinhaus €58 (regular four-course menu minus intermediate course, official menu and legal address; seasonal dishes, no explicit validity dates) and Schlemmereule €69 (current linked PDF pp.3–4 visually checked, valid from 17 Nov 2026). Both general_menu and higher-priced restaurant context, not municipal average. Trier 2/3. Excluded Villa Weißhaus €44 Christmas 2022 offer; Hashimoto current Washoku PDF three courses lunch only/no dessert, dinner menus five courses; Walderdorffs own menu page not reproducible; Postkutsch own homepage inaccessible, old PDFs not used; Georgs three-course composition unclear. No change to gate.",
+        "2026-12-03 diversified search: Le Shiva Saint-Louis €25 explicitly lunch/dinner, restaurant-only menu and contact address; SO'N LA Saarbrücken €35/person regular hot pot for two, starter/main/dessert, advance order at least one day, general dinner applicability inferred. Saarbrücken 3/3 and Saint-Louis 2/3. Excluded Chez Youpel €16 lunch only, Thionville Golf €25 lunch only and located in Basse-Ham, Cafe Rapp official website in Königsfeld not Kehl, Georgs three-course selection unspecified, Le petit CINQ next menu starts 6 December, Gigi's indexed three-course offer absent from reopened current menu, Chopsticks mixed multi-main shared platter not a three-course menu. No change to gate or budget."
       ]
     }
   }
