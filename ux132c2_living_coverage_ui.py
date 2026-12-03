@@ -39,6 +39,7 @@ def _render_monthly_housing_offers(view):
                f'{market["qualified_covered"]}/{market["total"]} com anúncios qualificados · '
                f'{market["qualified"]} qualificados e {market["preliminary"]} preliminares · '
                f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
+               f'Entre os preliminares: {market.get("historical_rented", 0)} imóveis já alugados (referência histórica). '
                "Preços pedidos em EUR/mês, sem janela de reserva. "
                "Não são cotações de 60 noites nem custos integrais confirmados.")
     utility_names = {"water": "Água", "electricity": "Energia", "heating": "Aquecimento", "internet": "Internet"}
@@ -50,6 +51,7 @@ def _render_monthly_housing_offers(view):
         "conflicting_versions": "Versões divergentes", "unit_identity_inferred": "Identidade inferida",
         "source_redirected": "Fonte redirecionada", "published_window_outside_trip": "Janela publicada não cobre viagem",
         "contract_eligibility_uncertain": "Elegibilidade contratual incerta",
+        "already_rented": "Já alugado — apenas histórico",
     }
 
     def utility_label(utilities):
@@ -77,7 +79,8 @@ def _render_monthly_housing_offers(view):
                             "Máximo": stats["max"], "Adicionais sazonais": surcharge_label(group["seasonal_surcharges"])})
         for ref in records:
             details.append({"Cidade-base": name, "Imóvel": ref["name"],
-                            "Qualidade": "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar",
+                            "Qualidade": ("Histórico — já alugado" if ref.get("historical_rented_since") else
+                                          "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar"),
                             "EUR/mês anunciado": ref["advertised_monthly"],
                             "Utilidades": utility_label(ref["utilities"]),
                             "Adicionais sazonais": surcharge_label(ref["seasonal_surcharges"]),
@@ -86,6 +89,8 @@ def _render_monthly_housing_offers(view):
                             "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
                             "Capacidade anunciada": ref["capacity"], "Área m²": ref["size_m2"],
                             "Mínimo meses": ref["min_stay_months"],
+                            "Mínimo dias": ref.get("min_stay_days"),
+                            "Alugado desde": ref.get("historical_rented_since"),
                             "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
                                              else str(ref["max_stay_months"])),
                             "Localidade": ref["location"]["municipality"],
