@@ -6,7 +6,7 @@ from rec08_economic_comparison_model import (load_economic_sources, project_econ
                                            planning_references)
 from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
 from evidence_validation import is_https_url
-from city_research_round2 import dining_reference_usable
+from city_research_round2 import dining_reference_usable, coworking_references
 
 
 # Editorial common screening basket, chosen by trip geography and interests,
@@ -277,7 +277,7 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
     sources = load_economic_sources(research)
     if rec06_overlay is not None:
         sources = {**sources, "rec06": rec06_overlay}
-    coworking = {c["id"]: c["coworking"] for c in sources["round2"]["cities"]}
+    coworking = coworking_references(sources["round2"])
     economics = {}
     basket = None
     for base in sorted(candidates):
