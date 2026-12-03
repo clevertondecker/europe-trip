@@ -36,6 +36,7 @@ def build_living_view(*, research=None, five=None, housing_observations=None, ma
     ]
     housing = project_housing_evidence(housing_observations, research=research)
     view["housing_market_indicators"] = housing["market_indicators"]
+    view["housing_monthly_offers"] = housing["monthly_offers"]
     current = housing["quotes"]["by_base"]
     candidates = housing["candidates"]
     urban = market_evidence["urban_references"]
