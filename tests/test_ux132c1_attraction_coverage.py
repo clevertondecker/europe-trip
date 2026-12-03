@@ -186,44 +186,39 @@ else:
 
 
 class AttractionNavigationTests(unittest.TestCase):
-    def test_overview_links_and_independent_domain_loads(self):
-        app = AppTest.from_string(APP,default_timeout=90).run()
+    def test_scoped_details_reuse_the_canonical_projection(self):
+        app = AppTest.from_string(APP, default_timeout=90).run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
         self.assertFalse(app.exception)
-        self.assertEqual(app.segmented_control(key="ux132_domain").value,"Visão geral")
-        with patch("ux132_coverage_page.build_attraction_inventory") as summary, \
-             patch("ux132c1_attraction_coverage_ui.build_attraction_view") as detail:
-            app.button(key="ux132_open_rail").click().run()
+        self.assertEqual(app.segmented_control(key="ux133a_area").value, "Cidades-base")
+        with patch("ux132_research_coverage_ui.build_coverage_view") as rail_detail, \
+             patch("ux132c1_attraction_coverage_ui.build_attraction_view") as attr_detail:
+            app.segmented_control(key="ux133a_area").set_value("Transporte").run()
             self.assertFalse(app.exception)
-            summary.assert_not_called()
-            detail.assert_not_called()
-        app.segmented_control(key="ux132_domain").set_value("Visão geral").run()
-        with patch("ux132_coverage_page.rail_coverage") as summary, \
-             patch("ux132_research_coverage_ui.build_coverage_view") as detail:
-            app.button(key="ux132_open_attractions").click().run()
+            app.segmented_control(key="ux133a_area").set_value("Atrações").run()
             self.assertFalse(app.exception)
-            summary.assert_not_called()
-            detail.assert_not_called()
-        self.assertEqual(app.segmented_control(key="ux132_domain").value,"Atrações turísticas")
+            rail_detail.assert_not_called()
+            attr_detail.assert_not_called()
+        self.assertEqual(app.segmented_control(key="ux133a_area").value, "Atrações")
 
     def test_domain_switch_preserves_filters_and_plan(self):
         app = AppTest.from_string(APP,default_timeout=90).run()
         before = {k:deepcopy(app.session_state[k]) for k in ("advisor_plan","ux502_interests")}
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
-        app.segmented_control(key="ux132_domain").set_value("Transporte ferroviário").run()
+        app.segmented_control(key="ux133a_area").set_value("Transporte").run()
         app.segmented_control(key="ux132_coverage_section").set_value("Cidades-base").run()
         app.text_input(key="ux132_search_bases").set_value("Metz").run()
-        app.segmented_control(key="ux132_domain").set_value("Atrações turísticas").run()
+        app.segmented_control(key="ux133a_area").set_value("Atrações").run()
         self.assertFalse(app.exception)
-        self.assertTrue(any(m.label=="Atrações únicas" for m in app.metric))
+        self.assertTrue(any(m.label=="Destinos com atrações catalogadas" for m in app.metric))
         app.text_input(key="ux132c1_search").set_value("Colmar").run()
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox(key="ux132c1_destination").value,"colmar")
         app.selectbox(key="ux132c1_sort").select("Mais pendências no filtro").run()
-        app.segmented_control(key="ux132_domain").set_value("Transporte ferroviário").run()
+        app.segmented_control(key="ux133a_area").set_value("Transporte").run()
         self.assertFalse(app.exception)
         self.assertEqual(app.text_input(key="ux132_search_bases").value,"Metz")
-        app.segmented_control(key="ux132_domain").set_value("Atrações turísticas").run()
+        app.segmented_control(key="ux133a_area").set_value("Atrações").run()
         self.assertEqual(app.text_input(key="ux132c1_search").value,"Colmar")
         self.assertEqual(app.selectbox(key="ux132c1_sort").value,"Mais pendências no filtro")
         app.text_input(key="ux132c1_search").set_value("not-a-city").run()
@@ -235,7 +230,7 @@ class AttractionNavigationTests(unittest.TestCase):
         app.segmented_control(key="ux64_public_task").set_value("Comparar bases").run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
         self.assertFalse(app.exception)
-        self.assertEqual(app.segmented_control(key="ux132_domain").value,"Atrações turísticas")
+        self.assertEqual(app.segmented_control(key="ux133a_area").value,"Atrações")
         self.assertEqual(app.text_input(key="ux132c1_search").value,"Paris")
         for key,value in before.items():
             self.assertEqual(app.session_state[key],value)
