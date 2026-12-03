@@ -85,6 +85,31 @@ def validate_round2(data: dict) -> None:
             raise ValueError("Preço exploratório confundido com cotação de 2027")
         if not place["source_url"].startswith("https://"):
             raise ValueError("Fonte coworking inválida")
+    if "coworking_references" in data:
+        from base_research_expanded_model import load_research
+        known = {c["id"] for c in load_research(include_candidates=True)["cities"]}
+        seen = set(ids)
+        for row in data["coworking_references"]:
+            base = row["base_id"]
+            if (base in seen or base not in known
+                    or type(row["price_eur"]) not in (int, float)
+                    or not isfinite(row["price_eur"]) or row["price_eur"] <= 0
+                    or row["price_basis"] != "per_person_month_excluding_vat"
+                    or row["source_type"] != "provider"
+                    or not is_https_url(row["source_url"])
+                    or not is_https_url(row["location_source_url"])
+                    or not all(isinstance(row[k], str) and row[k].strip()
+                               for k in ("name", "address", "source_locator", "note"))
+                    or row["schedule"] != "24/7"
+                    or type(row["minimum_months"]) is not int
+                    or row["minimum_months"] not in (0, 1)
+                    or row["internet_advertised"] is not True
+                    or row["late_work_compatible"] is not True
+                    or row["verified_2027"] is not False
+                    or row["two_person_remote_work_verified"] is not False):
+                raise ValueError("Invalid DATA47C coworking reference")
+            parse_iso_date(row["checked_at"])
+            seen.add(base)
     if "dining_references" in data:
         from base_research_expanded_model import load_research
         known = {c["id"] for c in load_research(include_candidates=True)["cities"]}
@@ -137,6 +162,16 @@ def load_round2(path: Path = FILE) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     validate_round2(data)
     return data
+
+
+def coworking_references(data: dict) -> dict:
+    """Historical packets plus validated individual provider leads, not bookings."""
+    rows = {x["id"]: dict(x["coworking"]) for x in data.get("cities", [])}
+    for x in data.get("coworking_references", []):
+        if x["base_id"] in rows:
+            raise ValueError("Duplicate city coworking reference")
+        rows[x["base_id"]] = {k: v for k, v in x.items() if k != "base_id"}
+    return rows
 
 
 def dining_references(data: dict) -> dict:
