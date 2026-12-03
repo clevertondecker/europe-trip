@@ -1951,7 +1951,69 @@
         "cache_age": "4 days ago",
         "source_locator": "City restaurant table, meal for two, three courses, line 66",
         "checked_at": "2026-12-02"
-      }
+      },
+      "direct_dinner_menus": [
+        {
+          "venue_id": "beckers_weinhaus",
+          "name": "Beckers Weinhaus",
+          "price_eur_person": 58,
+          "source_url": "https://www.beckers-trier.de/beckers-weinhaus",
+          "source_locator": "Weinhaus Menü > Menü: €69 full four-course menu or €58 omitting intermediate course; remaining starter marinated trout, duck breast main, dessert of the day.",
+          "limitations": "Higher-priced regular country-house cuisine, not city average; choose €58 without intermediate course, excluding separate lunch and group menus. Menu still linked on official site; publication/validity dates not specified, dishes may change. Drinks not included in listed price.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "trier",
+            "address": "Olewiger Straße 206, 54295 Trier",
+            "location_locator": "Impressum, Angaben gemäß § 5 TMG; restaurant page footer confirms same address. Parking section also lists 212 with different postal code, not used as venue address.",
+            "meal_locator": "Weinhaus Menü > Menü: €69 full four-course menu or €58 omitting intermediate course; remaining starter marinated trout, duck breast main, dessert of the day.",
+            "dinner_locator": "BECKERS WEINHAUS general menu linked directly after published regular evening opening from 18:00 Tuesday–Saturday; lunch and group offers listed separately. Evening applicability inferred.",
+            "location_source_url": "https://www.beckers-trier.de/impressum",
+            "meal_source_url": "https://www.beckers-trier.de/beckers-weinhaus",
+            "dinner_source_url": "https://www.beckers-trier.de/beckers-weinhaus",
+            "dinner_confirmation": "general_menu",
+            "valid_from": null,
+            "valid_to": null,
+            "venue_profile": "restaurant",
+            "origin": "source_checked"
+          }
+        },
+        {
+          "venue_id": "schlemmereule",
+          "name": "Schlemmereule",
+          "price_eur_person": 69,
+          "source_url": "https://www.schlemmereule.com/",
+          "source_locator": "Official linked Speisekarte PDF pp.3–4, visually checked; p.4 Wunschmenü 3 courses fixed €69, starter/main/dessert from regular carte; e.g. pumpkin starter, duck main, crème brûlée.",
+          "limitations": "Fine dining, not representative of city mean. Food-only €69; separate €33 wine pairing excluded. PDF explicitly valid from 17 November 2026, no end date; order menu at beginning. Holiday exceptions may apply.",
+          "checked_at": "2026-12-03",
+          "source_type": "restaurant_official",
+          "meal": "starter_main_dessert",
+          "service": "regular_dinner",
+          "currency": "EUR",
+          "price_basis": "per_adult_food_only",
+          "verified_2027": false,
+          "evidence": {
+            "municipality_id": "trier",
+            "address": "Domfreihof 1b - 54290 Trier",
+            "location_locator": "Homepage footer: Schlemmereule, address.",
+            "meal_locator": "Official linked Speisekarte PDF pp.3–4, visually checked; p.4 Wunschmenü 3 courses fixed €69, starter/main/dessert from regular carte; e.g. pumpkin starter, duck main, crème brûlée.",
+            "dinner_locator": "Official homepage links general Speisekarte and shows kitchen service 18:00–21:00, Tue–Sat; PDF distinguishes lunch-only and afternoon menus on pp.1–2, regular general carte on pp.3–4. Dinner applicability inferred.",
+            "location_source_url": "https://www.schlemmereule.com/",
+            "meal_source_url": "https://www.schlemmereule.com/wp-content/uploads/2026/12/Dezember-2026-HP-1.pdf",
+            "dinner_source_url": "https://www.schlemmereule.com/",
+            "dinner_confirmation": "general_menu",
+            "valid_from": "2026-11-17",
+            "valid_to": null,
+            "venue_profile": "gastronomic",
+            "origin": "source_checked"
+          }
+        }
+      ]
     },
     {
       "base_id": "arras",
@@ -2472,7 +2534,8 @@
         "saint_louis",
         "saverne",
         "selestat",
-        "thionville"
+        "thionville",
+        "trier"
       ],
       "notes": [
         "Angers: Au P'tit Resto source has 27/28 EUR duplicate prices and tourism hours only lunch; excluded. Chez Pont-Pont formula is weekday lunch only; excluded.",
@@ -2499,7 +2562,8 @@
         "2026-12-03 batch: Les Deux Continents Belfort €36.50 (official linked menu image visually checked) and Casino am Staden Saarbrücken €58.50 (current linked seasonal PDF p.13 visually checked). Both source_checked/general_menu. Belfort three eligible venues; Saarbrücken two. Chez Ernest Christmas menus require ten guests; unrelated Ernest Hemingway menu is a different restaurant. Le petit CINQ pending explicit EUR price and observation validity. No gate change.",
         "2026-12-03: Chez Chrislène et Joël, Haguenau €28, current official Cartes + Boissons PDF p.4 visually checked, regular weekday evening menu until 20:00; Friday evening hours corroborated. Older €25 PDF superseded. Haguenau qualifies via three explicit dinner menus; Les Pins stays inconclusive. Other leads excluded: Lörrach Buchleithers Mättle current PDF €68 three courses ends in cheese, not dessert; Saarbrücken Handelshof current dinner offers four/five courses only, Le petit CINQ next dated menu starts 6 Dec (outside observation window), Il Gabbiano official page no priced menu. Ancienne Douane Haguenau €15 lunch only. Grains de Sel, Repère des Sorcières and Cohsi official pages inaccessible on reopen. No change to gate or municipal averages.",
         "2026-12-03 batch: first qualifying menus for Thionville (La Maison €35, current linked autumn 2026 PDF p.1 visually checked, general menu) and Arlon (La Régalade €69 explicit evening, official legal address Burewee 26, Toernich within Arlon per WalStat; whole-table condition, gastronomic profile). Both partial 1/3. Thionville menu-only, municipal estimate remains null. Excluded K116 lunch formula, Frohsina Sunday menu composition and dinner not established, Quack extra sorbet course, Brasserie Trier group minimum ten, Au Tilleul dessert with included alcohol, Les Moulins Bleus and Les Humanistes menus require JavaScript, Offenburg Adler no published daily menu price, Liberty no official current fixed price reproduced; La Grappe d'Or three courses lunch only. No gate or budget changes.",
-        "2026-12-03 batch: Saint-Louis Bistrot La Cave €36 explicit dinner weekly menu (lunch €32), and Sélestat Auberge Herbassiette €36 general weekly menu PDF p.1 visually checked, regular Saturday dinner hours, inferred dinner applicability. Both first qualifying samples, no municipal estimates; exact weekly dates not printed. Excluded Saint-Louis L'Essentiel lunch-only €21, Écluse 34 outside Saverne (Steinbourg), Esch K116/Cohsi lunch formulas, Saarbrücken Triller Loft III meeting package, Trier Estricher Hof hotel guests only, Baden-Baden Malte's Hidden Kitchen €140 gastronomic menu with additional culinary welcome/petits fours not selected for everyday dining context, LaVie four/five courses only. No gate changes."
+        "2026-12-03 batch: Saint-Louis Bistrot La Cave €36 explicit dinner weekly menu (lunch €32), and Sélestat Auberge Herbassiette €36 general weekly menu PDF p.1 visually checked, regular Saturday dinner hours, inferred dinner applicability. Both first qualifying samples, no municipal estimates; exact weekly dates not printed. Excluded Saint-Louis L'Essentiel lunch-only €21, Écluse 34 outside Saverne (Steinbourg), Esch K116/Cohsi lunch formulas, Saarbrücken Triller Loft III meeting package, Trier Estricher Hof hotel guests only, Baden-Baden Malte's Hidden Kitchen €140 gastronomic menu with additional culinary welcome/petits fours not selected for everyday dining context, LaVie four/five courses only. No gate changes.",
+        "2026-12-03: Trier first two eligible options, Beckers Weinhaus €58 (regular four-course menu minus intermediate course, official menu and legal address; seasonal dishes, no explicit validity dates) and Schlemmereule €69 (current linked PDF pp.3–4 visually checked, valid from 17 Nov 2026). Both general_menu and higher-priced restaurant context, not municipal average. Trier 2/3. Excluded Villa Weißhaus €44 Christmas 2022 offer; Hashimoto current Washoku PDF three courses lunch only/no dessert, dinner menus five courses; Walderdorffs own menu page not reproducible; Postkutsch own homepage inaccessible, old PDFs not used; Georgs three-course composition unclear. No change to gate."
       ]
     }
   }
