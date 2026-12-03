@@ -3425,6 +3425,25 @@
       "location_source_url": "https://www.sar-factory.de/index.html",
       "source_locator": "Leistungen: 24/7 Zugang, Super schnelles Internet; Preise > Home Base EUR 219 Monatsticket Festplatz, 24/7; Preistafel monatlich kündbar, zzgl. MwSt.; Kontakt address.",
       "note": "Bilhete mensal de posto fixo sem IVA; opção mensal e cancelamento mensal anunciados. Confirmar prazo de aviso, elegibilidade, disponibilidade de dois postos e tarifa de 2027. Horário de atendimento telefônico não é horário de acesso de membros."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "karlsruhe",
+      "name": "GoodSpaces Parkside — Coworking Flatrate",
+      "address": "Zimmerstraße 3, 76137 Karlsruhe, Deutschland",
+      "price_eur": 349,
+      "minimum_months": 1,
+      "source_url": "https://parkside.cobot.me/",
+      "location_source_url": "https://goodspaces.de/karlsruhe/parkside",
+      "source_locator": "Coworking Flatrate (lines 427–471): EUR 349/month excluding VAT, registration EUR 39, 30-day notice, one-month minimum, 24/7 and highspeed internet. Provider location page: Zimmerstraße 3.",
+      "note": "Mensalidade individual sem IVA; taxa de inscrição anunciada de EUR 39, renovação automática e aviso de 30 dias. Posto flexível, não fixo. Confirmar dois acessos simultâneos, elegibilidade, cobrança e disponibilidade de 2027."
     }
   ]
 }
