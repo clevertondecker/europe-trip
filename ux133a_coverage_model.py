@@ -1,5 +1,6 @@
 """Read-only presentation scopes; canonical domain models own evidence semantics."""
 from data24_coverage_model import coverage_counts
+from data26a_housing_evidence_model import summarize_monthly_offers
 from data24_audit_model import attraction_counts
 from data24_d004_audit_model import living_counts
 from ux132_research_coverage_model import project_coverage_view
@@ -53,9 +54,6 @@ def scope_living(view, bases):
     monthly = view["housing_monthly_offers"]
     qualified = subset(monthly["by_base"])
     records = subset(monthly["records_by_base"])
-    # Count already-qualified groups, never re-evaluate listing evidence here.
-    nq = sum(g["count"] for groups in qualified.values() for g in groups)
-    nd = sum(len(items) for items in records.values())
     market = view["housing_market_indicators"]
     indicators = subset(market["by_base"])
     quotes = view["housing_quotes"]
@@ -65,12 +63,7 @@ def scope_living(view, bases):
     return {**view, "base_names": names, "rows": audited, "counts": living_counts(audited),
             "dining_coverage": [r for r in view["dining_coverage"] if r["id"] in names],
             "urban_pass_references": subset(view["urban_pass_references"]),
-            "housing_monthly_offers": {**monthly, "by_base": qualified, "records_by_base": records,
-                "covered": len(records), "qualified_covered": len(qualified), "total": len(names),
-                "documented": nd, "qualified": nq, "preliminary": nd - nq,
-                "with_three_same_scope": sum(any(g["count"] >= 3 for g in groups)
-                                             for groups in qualified.values()),
-                "missing_qualified_base_ids": sorted(set(names) - set(qualified))},
+            "housing_monthly_offers": summarize_monthly_offers(qualified, records, names),
             "housing_market_indicators": {**market, "by_base": indicators,
                 "covered": len(indicators), "total": len(names),
                 "missing_base_ids": sorted(set(names) - set(indicators))},
@@ -124,10 +117,16 @@ def rail_pending_state(cell):
         return None
     if cell["category"] in ("historical", "reference_only"):
         return None if usable_time(cell) and not cell.get("contradiction_confirmed") else "A confirmar"
+    review = cell.get("data26c_quality_review") or {}
+    if (cell.get("status") in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
+            or cell.get("contradiction_confirmed") or cell.get("conflict_with_legacy")
+            or (cell.get("legacy_divergent_sources") and cell.get("legacy_variation_reconciled") is not True)
+            or review.get("modality_status") == "inconclusive"
+            or review.get("selected_summary_reproduced") is False):
+        return "A confirmar"
     if cell["category"] == "no_time" and select_integral_option(cell) is not None:
         return None
-    return ("A confirmar" if cell.get("status") in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending")
-            or cell.get("contradiction_confirmed") else "Sem tempo ferroviário")
+    return "Sem tempo ferroviário"
 
 
 def living_summary(view, window):
@@ -172,6 +171,10 @@ def pending_rows(living=None, rail=None, attractions=None, *, window=None):
                 if exact["complete"] < 3:
                     add("Cidades-base", ident, name, "Cotações comparáveis na janela da viagem",
                         "A confirmar", "Não classificada", f'{exact["documented"]} na janela; {exact["complete"]} no maior grupo completo', topic="Hospedagem")
+                else:
+                    add("Cidades-base", ident, name, "Confirmar cotações documentadas",
+                        "A confirmar", "Não classificada", f'{exact["complete"]} completas no mesmo grupo; confirmação independente não demonstrada',
+                        "Reconfirmar disponibilidade e condições", topic="Hospedagem")
             if not row["food_usable"]:
                 add("Cidades-base", ident, name, "Referência mínima de alimentação",
                     "A confirmar", "Não classificada", row["food"], topic="Alimentação e custos")
