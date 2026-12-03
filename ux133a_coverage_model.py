@@ -5,6 +5,7 @@ from data24_d004_audit_model import living_counts
 from ux132_research_coverage_model import project_coverage_view
 from ux132c1_attraction_coverage_model import attraction_gaps, gap_count, GAP_OPTIONS
 from ux132_coverage_shared import search_key
+from rec10_recommendation_policy import select_integral_option
 
 
 def select_ids(available, requested=None):
@@ -103,10 +104,10 @@ _GAP_LABELS = {value: label for label, value in GAP_OPTIONS.items()}
 def pending_rows(living=None, rail=None, attractions=None):
     """Only actual model gaps; relevance outside D-004 is left unclassified."""
     result = []
-    def add(domain, ident, name, information, state, relevance, evidence="", action="", source=None):
+    def add(domain, ident, name, information, state, relevance, evidence="", action="", source=None, detail_id=None):
         result.append({"domain": domain, "id": ident, "name": name, "information": information,
                        "state": state, "relevance": relevance, "evidence": evidence,
-                       "action": action or information, "source": source})
+                       "action": action or information, "source": source, "detail_id": detail_id})
     if living is not None:
         audits = {r["id"]: r for r in living["rows"]}
         month = living["housing_monthly_offers"]
@@ -151,12 +152,15 @@ def pending_rows(living=None, rail=None, attractions=None):
             if cell["category"] == "local":
                 continue
             status = cell.get("status")
+            # A complete nonrail option is documented even without a train minimum.
+            if cell["category"] == "no_time" and select_integral_option(cell) is not None:
+                continue
             if cell["category"] == "no_time" or status in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending") or cell.get("contradiction_confirmed"):
                 add("Transporte", base, names_b[base] + " → " + names_d[dest],
                     "Referência ferroviária de ida", "A confirmar" if status in ("modality_inconclusive", "unreproduced_snapshot", "crosscheck_pending") or cell.get("contradiction_confirmed") else "Sem tempo ferroviário",
                     "Não classificada", cell.get("label", ""),
                     "Pesquisar ou conferir opção integral; sem tempo ferroviário não significa ausência de transporte",
-                    cell.get("source_url"))
+                    cell.get("source_url"), detail_id=dest)
     if attractions is not None:
         for dest in attractions["destinations"]:
             for key in ("catalog", "context_photo"):
@@ -167,6 +171,6 @@ def pending_rows(living=None, rail=None, attractions=None):
                 for key in attraction_gaps(attr):
                     add("Atrações", dest["id"], dest["name"] + " · " + attr["name"],
                         _GAP_LABELS[key], "Desconhecido" if key == "ticket_unknown" else "Sem registro",
-                        "Não classificada", source=attr.get("source_url"))
+                        "Não classificada", source=attr.get("source_url"), detail_id=attr["id"])
     order = {"Para decidir": 0, "Complementar": 1, "Não classificada": 2}
     return sorted(result, key=lambda r: (order[r["relevance"]], r["domain"], search_key(r["name"]), r["information"]))
