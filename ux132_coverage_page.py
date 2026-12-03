@@ -39,6 +39,7 @@ def _select_scope(label, key, names, options, interest=None):
         st.session_state[field + "_shadow"] = select_ids(names, stored if isinstance(stored, list) else [])
         selected = st.multiselect("Selecionar " + label.lower(), list(names),
                                   format_func=names.__getitem__,
+                                  placeholder="Selecione uma ou mais opções",
                                   **widget_state(field, [], lambda v: isinstance(v, list) and all(k in names for k in v)))
         return select_ids(names, selected)
     if scope == "De interesse":
