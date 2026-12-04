@@ -7,11 +7,12 @@ from copy import deepcopy
 from datetime import date,timedelta
 from uuid import uuid4
 
-# Explicit adoption policy: all researched French bases, not the attraction matrix.
-# Keep foreign candidates exploratory until the second-stage country contract is reviewed.
+# Explicit adoption policy: the current researched catalogue, not the attraction matrix.
 BASES={"mulhouse","strasbourg","metz","nancy","colmar","selestat","saint_louis",
        "belfort","besancon","thionville","haguenau","saverne","reims","lille",
-       "arras","dijon","angers","le_mans","annecy","rennes"}
+       "arras","dijon","angers","le_mans","annecy","rennes",
+       "freiburg","offenburg","kehl","karlsruhe","baden_baden","saarbrucken",
+       "trier","lorrach","aachen","arlon","liege","namur","luxembourg_city","esch"}
 PROFILES={"balanced","economy","experience"}
 SCHEMA_VERSION=1
 
@@ -97,7 +98,7 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
         if stage=="Itália" and not destination.startswith("italy_"):
             raise ValueError("Destino não pertence à Itália")
         if stage=="França" and destination.startswith("italy_"):
-            raise ValueError("Passeio não pertence à França")
+            raise ValueError("Passeio não pertence à temporada europeia")
         exact=visit.get("exact_date")
         allowed_keys={"destination_id","stage","attractions","period"}
         if exact is not None:

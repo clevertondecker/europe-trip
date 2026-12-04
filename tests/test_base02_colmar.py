@@ -29,7 +29,7 @@ class Base02Tests(unittest.TestCase):
         self.assertEqual(changed["revision"],plan["revision"]+1)
         self.assertEqual(plan,before)
         with self.assertRaises(ValueError):
-            preview_settings(plan,{"base_city":"freiburg"})
+            preview_settings(plan,{"base_city":"basel"})
 
     def test_runtime_projection_does_not_modify_historical_data(self):
         routes=load_base_routes()
@@ -47,7 +47,7 @@ class Base02Tests(unittest.TestCase):
         self.assertEqual(routes,before)
         validate_routes(routes)
         with self.assertRaises(ValueError):
-            route_for(routes,"freiburg","colmar")
+            route_for(routes,"basel","colmar")
         with self.assertRaises(ValueError):
             route_for(routes,"colmar","invalid")
         broken=deepcopy(routes)

@@ -93,6 +93,7 @@ def _editor(plan, catalog, groups, byid):
                     del st.session_state["ux49_field_destinations"]
                     st.rerun()
         period = st.selectbox("Período flexível", PERIODS, key="ux49_field_period",
+                              format_func=_period_label,
                               on_change=_remember, args=("period",))
         nights = st.number_input("Pernoites hipotéticos", min_value=0, max_value=3,
                                  key="ux49_field_nights", on_change=_remember, args=("nights",))
@@ -188,7 +189,7 @@ def render_weekend_planner(plan, catalog):
                 _open_editor(plan["plan_id"], group=group)
                 st.rerun()
             with st.expander("Detalhes · " + group["name"]):
-                st.caption("Base de referência: " + group["base_city"].capitalize() + " · " + group["period"])
+                st.caption("Base de referência: " + group["base_city"].capitalize() + " · " + _period_label(group["period"]))
                 if group["notes"]:
                     st.write(group["notes"])
                 if {"brussels", "bruges_be"}.issubset(group["destinations"]):
@@ -249,3 +250,8 @@ def render_weekend_planner(plan, catalog):
             st.rerun()
         except (UnicodeDecodeError,ValueError,TypeError) as exc:
             st.error("Rascunho não importado: "+str(exc))
+
+
+def _period_label(value):
+    from itinerary_flow_ui import _period_label as format_period
+    return format_period(value)

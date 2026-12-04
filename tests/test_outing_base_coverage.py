@@ -133,14 +133,10 @@ class OutingExplorerNavigationTests(unittest.TestCase):
 
         app.selectbox(key="attractions_scenario_base").set_value("freiburg").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
-        self.assertTrue(any("Catálogo geral" in x.value for x in app.info))
-        self.assertTrue(any("menores tempos históricos publicados" in x.value.lower()
-                            for x in app.caption))
+        # Freiburg is now officially eligible, but exploring it does not adopt it.
+        self.assertTrue(any("Simulação independente" in x.value for x in app.info))
+        self.assertFalse(any(x.key=="explore_readonly_rail_group" for x in app.selectbox))
         self.assertEqual(app.session_state["advisor_plan"],original)
-
-        app.selectbox(key="explore_readonly_rail_group").set_value(
-            "Com referência ferroviária").run()
-        self.assertFalse(app.exception,[x.message for x in app.exception])
 
         app.selectbox(key="attractions_scenario_base").set_value("mulhouse").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])

@@ -15,7 +15,7 @@ def assess_plan(plan,attractions,routes,budget=None):
     for dest,ids in plan["packages"].items():
         r=route_for(routes,base,dest)
         source=r["source_url"]
-        if r["train_minutes_one_way"] is None and dest!=base:
+        if r["train_minutes_one_way"] is None and r["mode"]!="local":
             entries.append(_risk("ROUTE_UNKNOWN","WARNING",
                 "Tempo e trajeto ferroviário não verificados",dest,source,
                 "Pesquisar conexões, bilhetes e último retorno"))
@@ -28,7 +28,7 @@ def assess_plan(plan,attractions,routes,budget=None):
                 entries.append(_risk("MODERATE_TRAVEL","INFO",
                     "Deslocamento exige planejamento de dia inteiro",dest,source,
                     "Verificar tempos porta a porta"))
-        if dest!=base and not r["weekend_return_verified"]:
+        if r["mode"]!="local" and not r["weekend_return_verified"]:
             entries.append(_risk("RETURN_UNVERIFIED","WARNING",
                 "Último retorno e serviço de fim de semana não confirmados",dest,source,
                 "Consultar grade para data específica"))

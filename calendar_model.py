@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date,timedelta
 
 WEDDING=date(2027,9,4)
+# The v1 stage key "França" identifies the post-Italy phase, not the country.
+# It is retained for archive, assignments and calendar compatibility.
 def calendar_plan(departure: date, total_days: int, italy_days: int,
                   initial_vacation_days: int, setup_days: int) -> list[dict]:
     if departure <= WEDDING:
@@ -12,7 +14,7 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
     if not italy_days < initial_vacation_days < total_days:
         raise ValueError("Férias iniciais devem incluir etapa italiana")
     if not 1 <= setup_days <= initial_vacation_days - italy_days:
-        raise ValueError("Instalação excede férias na França")
+        raise ValueError("Instalação excede férias na temporada europeia")
     result=[]
     for index in range(total_days):
         day=departure+timedelta(days=index)

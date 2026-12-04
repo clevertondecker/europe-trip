@@ -257,6 +257,10 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         eurfx,chffx,use_city_rent)
     scenario=financial["scenario"]
     result=financial["result"]
+    from official_budget_model import country_budget_notice
+    notice=country_budget_notice(base_labels[p["base_city"]]["country"])
+    if notice:
+        st.warning(notice)
     known_brl=financial["known_billets_brl"]
     if financial["rent_eur_month"] is not None:
         st.caption(f"Referência de moradia em {base_labels[p['base_city']]['name']}: "

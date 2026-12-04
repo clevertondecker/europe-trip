@@ -269,7 +269,7 @@ def _workspace_base(plan):
 
 def _workspace_cards(plan,catalog,view):
     from itinerary_flow_model import get_choice
-    from itinerary_flow_ui import _edit_destination, _navigate
+    from itinerary_flow_ui import _edit_destination, _navigate, _period_label
     by_id={r["id"]:r for r in view["board"]}
     places={r["id"]:r for r in _discovery()["destinations"]}
     primary_places={r["id"]:r for r in catalog["destinations"]}
@@ -312,13 +312,13 @@ def _workspace_cards(plan,catalog,view):
                                " · "+("Organizado" if timing["organized"] else "A organizar"))
                     st.write(" · ".join(names.get(a,a) for a in row["attractions"]) or "Atrações a escolher")
                     if timing["individual_period"]:
-                        st.caption("Período individual: "+timing["individual_period"])
+                        st.caption("Período individual: "+_period_label(timing["individual_period"]))
                     if timing["individual_dates"]:
                         st.caption("Data individual: "+", ".join(timing["individual_dates"]))
                     if timing["group_name"]:
                         st.caption("Viagem: "+timing["group_name"])
                     if timing["group_period"]:
-                        st.caption("Período da viagem: "+timing["group_period"])
+                        st.caption("Período da viagem: "+_period_label(timing["group_period"]))
                     if timing["group_dates"]:
                         dates=timing["group_dates"]
                         st.caption("Intervalo da viagem: "+dates[0]+" a "+dates[-1])

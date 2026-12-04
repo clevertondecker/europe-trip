@@ -16,14 +16,10 @@ class FrenchBaseExpansionTests(unittest.TestCase):
     def test_exact_french_scope_and_identity(self):
         cities=load_research(include_candidates=True)["cities"]
         french={x["id"] for x in cities if x["country"]=="França"}
-        self.assertEqual(BASES,french)
+        self.assertTrue(french<=BASES)
         self.assertEqual(len(french),20)
-        self.assertEqual({x["id"] for x in base_options(include_candidates=True) if x["official_supported"]},french)
-        self.assertEqual({k for k,v in candidate_capabilities().items() if v["official_plan_supported"]},french)
-        for city in cities:
-            if city["country"]!="França":
-                with self.assertRaises(ValueError):
-                    new_plan(base=city["id"])
+        self.assertTrue(french<={x["id"] for x in base_options(include_candidates=True) if x["official_supported"]})
+        self.assertTrue(french<={k for k,v in candidate_capabilities().items() if v["official_plan_supported"]})
         catalog=load_attractions()
         before=deepcopy(catalog)
         for base in sorted(french):
@@ -87,7 +83,7 @@ class FrenchBaseExpansionTests(unittest.TestCase):
         self.assertIsNotNone(base_place("angers",catalog=catalog)["lat"])
         self.assertEqual(len(routes["routes"]),72)
         with self.assertRaises(ValueError):
-            route_for(routes,"freiburg","strasbourg")
+            route_for(routes,"basel","strasbourg")
 
 
     def test_unknown_origin_map_and_guide_render(self):
@@ -107,7 +103,7 @@ render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_bas
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertTrue(any("Coordenadas da cidade-base não catalogadas" in x.value for x in app.caption))
 
-    def test_research_only_foreign_origin_preserves_official_plan(self):
+    def test_foreign_hypothetical_origin_preserves_official_plan(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest
         from tests.nav_helpers import open_public
@@ -118,14 +114,14 @@ render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_bas
         app.selectbox(key="attractions_scenario_base").set_value("freiburg").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.selectbox(key="attractions_scenario_base").value,"freiburg")
-        self.assertTrue(any(x.key=="explore_readonly_rail_group" for x in app.selectbox))
-        self.assertFalse(any((x.key or "").startswith("explore_save_") for x in app.button))
+        self.assertTrue(any("Simulação independente" in x.value for x in app.info))
+        self.assertFalse(any(x.key=="explore_readonly_rail_group" for x in app.selectbox))
         self.assertEqual(app.session_state["advisor_plan"],original)
 
     def test_source_backed_city_centers_and_finance_scope(self):
         from base_scenario_model import _base_coordinate_rows
         from base_scenario_impact import scenario_impact
-        rows=_base_coordinate_rows()
+        rows=[row for row in _base_coordinate_rows() if row["country"]=="França"]
         self.assertEqual(len({x["id"] for x in rows}),len(rows))
         for row in rows:
             self.assertIn(row["id"],BASES)
@@ -189,7 +185,6 @@ render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_bas
                     self.assertIn("strasbourg",app.session_state["advisor_plan"]["assignments"].values())
                     open_public(app,"Planejar","Meus destinos")
                     open_public(app,"Planejar","Organizar")
-                    self.assertFalse(app.exception,[e.message for e in app.exception])
                     self.assertFalse(app.exception,[e.message for e in app.exception])
                     plan=deepcopy(app.session_state["advisor_plan"])
                     official=official_budget_for_plan(load_data(),False,plan)

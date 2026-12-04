@@ -112,6 +112,7 @@ def _stage_label(stage:str)->str:
 
 def _period_label(value:str)->str:
     return {"Durante a estadia na França":"Durante a temporada europeia",
+             "Instalação na França":"Instalação na cidade-base",
             "Primeiro fim de semana na França":
                 "Primeiro fim de semana da temporada europeia"}.get(value,value)
 
@@ -353,7 +354,7 @@ def _selected_stage(rows:list[dict],stage:str,catalog:dict)->None:
             st.button("Revisar proposta italiana",key="flow_italy_starter",
                       on_click=_navigate,args=("Meu roteiro","Itália"))
         else:
-            st.info("Nenhum lugar escolhido na etapa francesa. "
+            st.info("Nenhum lugar escolhido na temporada europeia. "
                     "Você pode adicionar passeios mesmo sem decidir a cidade-base.")
         return
     count=st.session_state.get("flow_visible_"+stage,4)
@@ -392,6 +393,8 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
     snapshot=official_budget_for_plan(trip_data,finance_live,plan,catalog=catalog)
+    if snapshot["country_budget_notice"]:
+        st.warning(snapshot["country_budget_notice"])
     if not snapshot["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
     st.caption("**Orçamento oficial:** projeção do casal "+

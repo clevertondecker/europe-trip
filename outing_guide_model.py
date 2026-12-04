@@ -31,7 +31,7 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
     other.sort(key=lambda a:(0 if a["category"] in {"história","arquitetura","natureza",
                                                        "foto/paisagem"} else 1,a["name"]))
     route_mins=route["train_minutes_one_way"]
-    is_local=base_id==destination_id
+    is_local=route["mode"]=="local"
     visit_mins=sum(a["visit_minutes"] for a in selected)
     known_transport={"EUR":0.,"CHF":0.}
     known_admission={"EUR":0.,"CHF":0.}

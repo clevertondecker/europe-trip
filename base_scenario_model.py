@@ -8,6 +8,7 @@ from __future__ import annotations
 from base_explorer_model import load_exploration
 from base_research_expanded_model import load_research,load_rail
 from trip_plan_model import BASES
+from destination_identity import canonical_destination_id
 from pathlib import Path
 import json
 
@@ -15,7 +16,18 @@ import json
 def _base_coordinate_rows():
     """Additive city-center references; frozen research snapshots are unchanged."""
     path = Path(__file__).resolve().parent / "data" / "base03a_city_centers_2026_12.json"
-    return json.loads(path.read_text(encoding="utf-8"))["cities"]
+    international = path.with_name("base03b_city_centers_2026_12.json")
+    return (json.loads(path.read_text(encoding="utf-8"))["cities"] +
+            json.loads(international.read_text(encoding="utf-8"))["cities"])
+
+
+def base_country(base_id: str, *, research=None) -> str:
+    """Resolve country from the canonical research catalogue."""
+    research = load_research(include_candidates=True) if research is None else research
+    row = next((x for x in research["cities"] if x["id"] == base_id), None)
+    if row is None:
+        raise ValueError("Cidade-base desconhecida")
+    return row["country"]
 
 
 def base_place(base_id: str, *, catalog=None, exploration=None, research=None) -> dict:
@@ -33,7 +45,7 @@ def base_place(base_id: str, *, catalog=None, exploration=None, research=None) -
     exploration = exploration if exploration is not None else load_exploration()
     candidates = [*(catalog or {}).get("destinations", []), *exploration["bases"],
                   *exploration["destinations"], city, *_base_coordinate_rows()]
-    point = next((x for x in candidates if x["id"] == base_id
+    point = next((x for x in candidates if canonical_destination_id(x["id"]) == canonical_destination_id(base_id)
                   and x.get("country") == city["country"]
                   and type(x.get("lat")) in (int,float) and -90 <= x["lat"] <= 90
                   and type(x.get("lon")) in (int,float) and -180 <= x["lon"] <= 180), None)
