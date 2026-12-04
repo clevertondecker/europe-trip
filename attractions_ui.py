@@ -535,6 +535,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
     from base_scenario_model import base_options, hypothetical_city_name
     from exploratory_selection import sync_city_widget, set_city_from_widget
     options=base_options()
+    from trip_plan_model import BASES
+    from base_scenario_model import base_place
+    options=[entry for entry in options if entry["id"] in BASES]
     ids=[entry["id"] for entry in options]
     candidate=st.session_state.get("scenario_base_selected",active_plan()["base_city"])
     if candidate not in ids:
@@ -547,10 +550,12 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         args=("attractions_scenario_base",))
     st.session_state["scenario_base_selected"]=base
     official_base=active_plan()["base_city"]
+    origin=base_place(base,catalog=attractions)
+    official_origin=base_place(official_base,catalog=attractions)
     editable=can_edit(base, active_plan(), st.session_state.get("ux_mode", "Oficial"))
     if not editable:
         st.info("Simulação independente: o roteiro oficial permanece em "+
-                by_id[official_base]["name"]+
+                official_origin["name"]+
                 ". As seleções de passeios oficiais não podem ser alteradas "
                 "por engano ao avaliar outra cidade.")
     _render_dq32_macro_opportunities(base)
@@ -630,7 +635,11 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                         f"<div class='page-stat__hint'>{escape(subtitle)}</div></div>",
                         unsafe_allow_html=True)
     if filtered:
-        markers=[{**by_id[base],"status":"roteiro_proposto","description":"Base hipotética"}]
+        markers=[]
+        if origin["lat"] is not None and origin["lon"] is not None:
+            markers.append({**origin,"status":"roteiro_proposto","description":"Base hipotética"})
+        else:
+            st.caption("Coordenadas da base não catalogadas; o mapa mostra apenas destinos pesquisados.")
         markers.extend([{**it["destination"],"status":"candidata" if it["destination"]["kind"]=="overnight" else "opcional",
                          "description":"Destino pesquisado"} for it in filtered if it["destination"]["id"]!=base])
         st.markdown("<div class='page-section'>Mapa dos destinos pesquisados</div>",
@@ -690,7 +699,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                     _destination_photo(d)
                     st.markdown(f"### {escape(d['name'])} · {escape(d['country'])}")
                     st.caption(f"{len(item['filtered_attractions'])} atrações catalogadas · "
-                               f"{km:.1f} km em linha reta (NÃO é distância de trem)")
+                               (f"{km:.1f} km em linha reta (NÃO é distância de trem)" if km is not None else "Distância em linha reta não catalogada"))
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))
                     reference=r.get("planning_reference")
@@ -806,7 +815,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 "fx_eur":euro_fx,"fx_chf":franc_fx,
                 "base":base,"incomplete":not current_cost["complete"],
                 "destinations":list(packages)}
-            st.session_state["unified_city"]=by_id[base]["name"]
+            st.session_state["unified_city"]=origin["name"]
             st.session_state["main_navigation"]="Orçamento"
         st.button("Comparar no orçamento sem dupla contagem →",
                   key="explore_to_budget",width="stretch",

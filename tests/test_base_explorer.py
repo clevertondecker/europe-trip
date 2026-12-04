@@ -25,10 +25,10 @@ class BaseExplorerModelTests(unittest.TestCase):
         bases={x["id"] for x in self.catalog["bases"]}
         self.assertEqual(len(bases),8)
         self.assertTrue({"lille","arras","dijon","reims"}<=bases)
-        self.assertEqual(BASES-bases,{"colmar"})
+        self.assertTrue(bases <= BASES)
         from base_scenario_model import base_options
         self.assertTrue(BASES <= {x["id"] for x in base_options()})
-        self.assertNotIn("lille",BASES)
+        self.assertIn("lille",BASES)
         self.assertTrue(all(not x["return_verified_2027"] for x in
                             self.catalog["routes"]))
 
@@ -120,7 +120,7 @@ class BaseExplorerUITests(unittest.TestCase):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"],original)
         app.checkbox(key="ux42_show_advanced").check().run()
-        self.assertNotIn("base_explore_apply",{x.key for x in app.button})
+        self.assertTrue(app.button(key="base_explore_apply").disabled)
         app.button(key="base_explore_favorite").click().run()
         self.assertEqual(app.session_state["advisor_plan"],original)
         self.assertEqual(app.session_state["base_explorer_favorite"]["base"],"lille")

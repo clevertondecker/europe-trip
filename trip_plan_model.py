@@ -7,7 +7,11 @@ from copy import deepcopy
 from datetime import date,timedelta
 from uuid import uuid4
 
-BASES={"mulhouse","strasbourg","metz","nancy","colmar"}
+# Explicit adoption policy: all researched French bases, not the attraction matrix.
+# Keep foreign candidates exploratory until the second-stage country contract is reviewed.
+BASES={"mulhouse","strasbourg","metz","nancy","colmar","selestat","saint_louis",
+       "belfort","besancon","thionville","haguenau","saverne","reims","lille",
+       "arras","dijon","angers","le_mans","annecy","rennes"}
 PROFILES={"balanced","economy","experience"}
 SCHEMA_VERSION=1
 

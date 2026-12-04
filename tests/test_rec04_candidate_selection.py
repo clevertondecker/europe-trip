@@ -31,10 +31,10 @@ class CandidateSelectionTests(TestCase):
         from base_scenario_impact import scenario_impact
         from unittest.mock import patch
         with patch("base_scenario_impact.base_options",
-                   return_value=[{"id": "angers"}]) as catalog:
-            result = scenario_impact({"base_city": "mulhouse"}, {}, False, "angers")
+                   return_value=[{"id": "freiburg"}]) as catalog:
+            result = scenario_impact({"base_city": "mulhouse"}, {}, False, "freiburg")
         catalog.assert_called_once_with(include_candidates=True)
-        self.assertEqual(result["city_id"], "angers")
+        self.assertEqual(result["city_id"], "freiburg")
         self.assertIsNone(result["total_brl"])
         self.assertIsNone(result["known_tickets_brl"])
         self.assertFalse(result["ready"])

@@ -10,6 +10,34 @@ from base_research_expanded_model import load_research,load_rail
 from trip_plan_model import BASES
 
 
+def _data23_ids():
+    from data23_france_candidates_model import REQUIRED_IDS
+    return REQUIRED_IDS
+
+
+def base_place(base_id: str, *, catalog=None, exploration=None, research=None) -> dict:
+    """Official base identity, independent of whether it is a visit destination.
+
+    Coordinates come only from existing city records, never from guessed or
+    nearby destinations. Missing coordinates are a legitimate planning state.
+    """
+    if base_id not in BASES:
+        raise ValueError("Cidade-base inválida")
+    research = research if research is not None else load_research(include_candidates=True)
+    city = next((x for x in research["cities"] if x["id"] == base_id), None)
+    if city is None:
+        raise ValueError("Identidade da cidade-base ausente")
+    exploration = exploration if exploration is not None else load_exploration()
+    candidates = [*(catalog or {}).get("destinations", []), *exploration["bases"],
+                  *exploration["destinations"], city]
+    point = next((x for x in candidates if x["id"] == base_id
+                  and x.get("country") == city["country"]
+                  and type(x.get("lat")) in (int,float) and -90 <= x["lat"] <= 90
+                  and type(x.get("lon")) in (int,float) and -180 <= x["lon"] <= 180), None)
+    return {"id": base_id, "name": city["name"], "country": city["country"],
+            "lat": point["lat"] if point else None, "lon": point["lon"] if point else None}
+
+
 def base_options(data: dict | None = None, *, include_candidates:bool=False) -> list[dict]:
     """One source for explored French bases; labels reflect evidence coverage."""
     source = data if data is not None else load_exploration()
@@ -31,7 +59,11 @@ def base_options(data: dict | None = None, *, include_candidates:bool=False) -> 
         })
     seen={row["id"] for row in output}
     rail=load_rail()
-    for item in load_research(include_candidates=include_candidates)["cities"]:
+    # DATA23 French candidates are now officially supported even on the
+    # default planning surface. Preserve the historical research loader's scope.
+    for item in load_research(include_candidates=True)["cities"]:
+        if not include_candidates and item["id"] not in BASES and item["id"] in _data23_ids():
+            continue
         if item["id"] in seen:
             continue
         segments=[line for line in rail["segments"] if line["from"]==item["id"]]

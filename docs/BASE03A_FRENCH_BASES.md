@@ -1,0 +1,7 @@
+# BASE03A — Expandir planejamento para as 20 cidades francesas
+
+PR dependente de BASE02 (#340, HEAD d0c3da7). A política explícita TripPlan admite exatamente as 20 cidades francesas da pesquisa vigente (16 do snapshot de 30 e quatro DATA23). As 14 estrangeiras continuam exploratórias; nenhum novo país ou destino adicionado.
+
+A identidade de origem não depende de existir como destino no catálogo de atrações. base_place reutiliza identidade e coordenadas já catalogadas (atrações, exploração, DATA23); coordenadas não encontradas permanecem nulas. Mapas omitem o pino da base ausente, distâncias ficam desconhecidas. Nenhum dado novo ou coordenada estimada, nenhum destino artificial, nenhum preço ou tempo ferroviário operacional inventado. Preserva 72 pares históricos e os contratos DATA23. A seleção continua explícita. O catálogo de visitas existente permanece independente; habilitar uma origem não cria atrações locais.
+
+Reutiliza a projeção parcial BASE02 para todas as novas origens, orçamento comum e persistência existente. Testes verificam conjunto de 20, exclusão das estrangeiras, todos os novos guias e orçamento parcial, identidade sem coordenadas e integridade dos datasets. A regressão BASE01 percorre criação, calendário e roundtrip das 20. Revisar consumidores adicionais e executar AppTests de cidades sem coordenadas/novas candidatas antes de aprovar. Não houve teste local ou GCS real. Este draft não pode ser integrado antes do BASE02; depois do squash da dependência, atualizar base para main e revalidar CI do diff isolado.
