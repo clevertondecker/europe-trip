@@ -58,6 +58,7 @@ def project_decision_sufficiency(report):
     counts = Counter()
     batches = defaultdict(list)
     blockers = defaultdict(lambda: defaultdict(set))
+    scenario = defaultdict(set)
 
     def research(base, kind, topic, gap, *, mandatory=False, priority="P2", action=None):
         if not mandatory and not ready:
@@ -71,11 +72,12 @@ def project_decision_sufficiency(report):
 
     for base, row in sorted(rows.items()):
         economic = row["economics_and_stay"]
-        context = economic.get("decision_research_context", {})
+        context = economic["decision_research_context"]
         for gap in sorted(row["gaps"], key=lambda g: g["destination_id"]):
             dest = gap["destination_id"]
             mandatory = (base, "core_route", dest) in baseline_keys
-            decisive = gap["must_visit"] or row["sensitivity"]["could_change_recommended_proximity_or_coverage"]
+            # Collective sensitivity is not evidence of individual route impact.
+            decisive = gap["must_visit"]
             action = {"disputed": "resolve_conflict", "partial": "complete_documentation",
                       "inconclusive": "complete_documentation", "unknown": "discover_evidence"}.get(
                           gap["outcome"], "review_evidence")
@@ -93,25 +95,28 @@ def project_decision_sufficiency(report):
                      priority="P1" if stay else "P2")
 
         for component in economic["missing_components"]:
-            reasons = []
+            reason = None
             if component not in ("housing", "intercity"):
                 # A supplied snapshot is not proof of a production feed. Keep
                 # record gaps distinct from the missing input in production.
-                status = context.get("full_window_record_status", {}).get(component, "input_not_configured")
-                reasons.append({
+                status = context["full_window_record_status"][component]
+                reason = {
                     "input_not_configured": "full_window_producer_not_configured",
                     "no_records": "full_window_input_empty",
                     "component_without_records": "full_window_component_without_records",
                     "city_without_records": "full_window_city_without_records",
                     "basket_incompatible": "full_window_basket_incompatible",
                     "matching_record": "full_window_record_not_reflected",
-                }[status])
-            if component in ("intercity", "extra_hotel") and context.get("unresolved_nonlocal_visit_ids"):
-                reasons.append("visit_dates_or_grouping")
-            if reasons:
-                counts["blocked_documentary"] += 1
-                for reason in reasons:
-                    blockers[reason][base].add(component)
+                }[status]
+            needs_scenario = (component in ("intercity", "extra_hotel")
+                              and bool(context["unresolved_nonlocal_visit_ids"]))
+            if needs_scenario:
+                scenario[base].add(component)
+            if reason:
+                counts["data_input_blocked"] += 1
+                blockers[reason][base].add(component)
+            elif needs_scenario:
+                counts["scenario_only_blocked"] += 1
             else:
                 research(base, "stay" if component == "housing" else "cost", base,
                          {"kind": "cost_component", "component": component, "baseline": False},
@@ -127,7 +132,7 @@ def project_decision_sufficiency(report):
     research_batches = []
     for (priority, kind, topic, action), items in sorted(batches.items()):
         # One stay investigation per city; one route batch per destination/action.
-        # Attach each source once per city inside its batch, retaining provenance.
+        # Deduplicate identical source/origin/status triples, retaining provenance.
         base_ids = sorted({item["base_id"] for item in items})
         research_batches.append({
             "kind": kind, "topic_id": topic, "priority": priority, "action": action,
@@ -144,16 +149,21 @@ def project_decision_sufficiency(report):
 
     return {
         "gap_counts": {k: counts[k] for k in ("research_now", "deferred_research",
-                                               "blocked_documentary", "future_confirmation")},
+                                               "data_input_blocked", "scenario_only_blocked",
+                                               "future_confirmation")},
         "research_batches": research_batches,
         "shared_blockers": [
             {"reason": reason, "affected_components_by_base": {
                 base: sorted(components) for base, components in sorted(affected.items())}}
             for reason, affected in sorted(blockers.items())
         ],
+        # One scenario decision, possibly overlapping data-input gaps.
+        "visit_scenario_affected_components": {
+            base: sorted(components) for base, components in sorted(scenario.items())},
         "limitations": [
             "Gap counts are not research effort; a batch can address multiple gaps.",
-            "Shared blockers can overlap; count blocked gaps only once.",
+            "Scenario dependencies can overlap data-input gaps; counts are disjoint.",
+            "Only input_not_configured establishes a missing input; supplied records do not establish a working producer.",
             "City evidence, cost gaps and operational flags remain in the canonical report.",
             "DATA46B gate is unchanged; no ranking or finalist selection.",
             "Editorial priorities and collective bounds are not marginal decision impacts.",
