@@ -53,6 +53,7 @@ def _render_monthly_housing_offers(view):
         "contract_eligibility_uncertain": "Elegibilidade contratual incerta",
         "already_rented": "Já alugado — apenas histórico",
         "couple_price_uncertain": "Tarifa para duas pessoas não confirmada",
+        "maximum_stay_unknown": "Duração máxima não publicada",
     }
 
     def utility_label(utilities):
@@ -95,7 +96,7 @@ def _render_monthly_housing_offers(view):
                             "Mínimo dias": ref.get("min_stay_days"),
                             "Alugado desde": ref.get("historical_rented_since"),
                             "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
-                                             else str(ref["max_stay_months"])),
+                                             else "Desconhecido" if ref["max_stay_months"] is None else str(ref["max_stay_months"])),
                             "Localidade": ref["location"]["municipality"],
                             "Estado da fonte": status_names[ref["source_status"]],
                             "Consulta": ref["checked_at"], "Reconferência": ref["source_rechecked_at"],
