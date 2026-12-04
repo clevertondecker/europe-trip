@@ -54,13 +54,15 @@ def monthly_reference_terms(row, window):
     maximum = row["max_stay_months"]
     minimum_days = row.get("min_stay_days")
     terms = rec06_monthly_terms({
-        "minimum_months": 0 if minimum_days is not None else row["min_stay_months"],
+        "minimum_months": row["min_stay_months"] if row["min_stay_months"] is not None else 0,
         "maximum_months": maximum if type(maximum) is int else None,
         "monthly_eur_incl_charges": row["advertised_monthly"],
     }, window)
     if minimum_days is not None:
         start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
         terms["minimum_met"] = (end - start).days >= minimum_days
+    if row["min_stay_months"] is None and minimum_days is None:
+        terms["minimum_met"] = None
     applicable = (row["evidence_state"] == "qualified"
                   and (minimum_days is None or row.get("platform") == "flatio")
                   and (type(maximum) is int or maximum == "unlimited")
