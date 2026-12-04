@@ -40,7 +40,7 @@ def _render_monthly_housing_offers(view):
                f'{market["qualified"]} qualificados e {market["preliminary"]} preliminares · '
                f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
                f'Entre os preliminares: {market.get("historical_rented", 0)} imóveis já alugados (referência histórica). '
-               "Preços pedidos em EUR/mês, sem janela de reserva. "
+               "Preços anunciados em EUR/mês ou média por 30 dias, sem janela de reserva. "
                "Não são cotações de 60 noites nem custos integrais confirmados.")
     utility_names = {"water": "Água", "electricity": "Energia", "heating": "Aquecimento", "internet": "Internet"}
     status_names = {"indexed_snapshot": "Snapshot indexado", "individual_rechecked": "Página individual reconferida",
@@ -74,6 +74,7 @@ def _render_monthly_housing_offers(view):
         for group in groups:
             stats = group["stats"]
             summary.append({"Cidade-base": name, "Plataforma": group["platform"],
+                            "Unidade": "Média/30 dias" if group["price_basis"] == "advertised_average_per_30_days" else "Mês",
                             "Utilidades": utility_label(group["utilities"]), "Amostra": group["count"],
                             "Mínimo": stats["min"], "Média": stats["mean"], "Mediana": stats["median"],
                             "Máximo": stats["max"], "Adicionais sazonais": surcharge_label(group["seasonal_surcharges"])})
@@ -81,7 +82,8 @@ def _render_monthly_housing_offers(view):
             details.append({"Cidade-base": name, "Imóvel": ref["name"],
                             "Qualidade": ("Histórico — já alugado" if ref.get("historical_rented_since") else
                                           "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar"),
-                            "EUR/mês anunciado": ref["advertised_monthly"],
+                            "EUR anunciado": ref["advertised_monthly"],
+                            "Unidade": "Média/30 dias" if ref["price_basis"] == "advertised_average_per_30_days" else "Mês",
                             "Utilidades": utility_label(ref["utilities"]),
                             "Adicionais sazonais": surcharge_label(ref["seasonal_surcharges"]),
                             "Encargos mensais EUR": ref["charges_monthly"],
