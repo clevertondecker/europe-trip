@@ -95,7 +95,7 @@ render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_bas
     def test_source_backed_city_centers_and_finance_scope(self):
         from base_scenario_model import _base_coordinate_rows
         from base_scenario_impact import scenario_impact
-        rows=_base_coordinate_rows()
+        rows=[row for row in _base_coordinate_rows() if row["country"]=="França"]
         self.assertEqual(len({x["id"] for x in rows}),len(rows))
         for row in rows:
             self.assertIn(row["id"],BASES)

@@ -131,9 +131,8 @@ def _visit_explanation(visit:dict,plan:dict,attractions:dict,routes:dict)->dict:
                 "warning":"Divida em dias ou reveja tempo de visita",
                 "source":route.get("source_url"),"oneway_minutes":minutes}
     return {"eligible":True,
-            "reason":"Férias ou fim de semana; ida histórica "
-                     +(str(minutes)+" min entre estações" if minutes is not None
-                       else "local com transporte a verificar"),
+            "reason":"Férias ou fim de semana; visita local com transporte a verificar" if local else
+                     "Férias ou fim de semana; ida histórica "+str(minutes)+" min entre estações",
             "warning":"Sem retorno, última milha, abertura ou tarifas regulares verificadas para 2027",
             "source":route.get("source_url"),
             "oneway_minutes":minutes}

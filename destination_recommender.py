@@ -90,6 +90,7 @@ def recommend_destinations(plan:dict,catalog:dict,routes:dict,profile:str|None=N
               "Algumas atrações combinam com seus interesses" if preferred else
               "Opção baseada no catálogo de atrações pesquisado",
               f"Trem histórico: {mins} min por trecho (estação a estação)" if mins is not None
+                else "Passeio local; acesso urbano a verificar" if local
                 else "Tempo ferroviário ainda não verificado"],
           "confidence":"parcial" if evidence_missing else "histórico",
           "priority":"Quero visitar" if preferred else "Sugestão",
