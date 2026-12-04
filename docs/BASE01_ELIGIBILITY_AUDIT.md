@@ -29,7 +29,11 @@ A suíte BASE01 emite matriz individual REC04 e verifica as três classes experi
 | continuity_archive_model.make_archive/validate_archive/import_archive; validate_flow_backup | Validação canônica de plano bloqueia backup de base não admitida | Testar roundtrip sintético/local e persistência GCS fake antes de habilitar |
 | app.py, base_change_ui, city_decision_ui, planning_context_ui, travel_advisor_ui, attractions_ui | Superfícies de seleção e projeções precisam ser revisadas individualmente | Inventário de call sites e AppTests antes de alterar allowlist |
 
-A lista é uma primeira trilha de consumidores, não um grep exaustivo. Sem clone local por DNS; CI executará experimentos sintéticos. Sem teste autenticado ou GCS real. Não inferir que todo consumidor aceitará nova base apenas porque orçamento puro consegue calcular subtotal.
+O teste de inventário estático emite referências de todos os módulos Python raiz a BASES, VALID_BASES, SUPPORTED_ROUTE_BASES, flags de capacidade e funções de entrada relevantes. O resultado é uma trilha reproduzível de revisão, não um grafo transitivo exaustivo; verificar também consumidores por literal, UI e import dinâmico. Sem clone local por DNS; CI executará experimentos sintéticos. Sem teste autenticado ou GCS real. Não inferir que todo consumidor aceitará nova base apenas porque orçamento puro consegue calcular subtotal.
+
+## Revisão dos experimentos
+
+A [CI inicial](https://github.com/clevertondecker/europe-trip/actions/runs/47354823012) passou 1.904 testes: REC04 confirmou 34 opções, quatro oficiais; referências históricas de ida Colmar→Strasbourg 27 min, Freiburg→Strasbourg 64 min, Basel sem valor no adaptador consultado. Isso não representa viabilidade em 2027. O novo teste relaxa apenas a validação do TripPlan, em escopo temporário, e exercita Colmar com catálogo real, passeio, calendário, orçamento parcial, projeção de simulação, arquivo de continuidade e transporte GCS simulado; testa separadamente os bloqueios de places_for_base, validate_routes e scenario_impact. A CI do novo HEAD deverá confirmar os resultados. Sem alteração do código produtivo. O número de candidatas deixa de ser uma assertiva fixa; continua medido e confrontado com o catálogo.
 
 ## Piloto proposto: Colmar (a aprovar)
 
@@ -45,4 +49,4 @@ Já é destino na matriz clássica (identidade e coordenadas), cidade francesa e
 - DATA47E: recalcular DATA47D no catálogo e priorizar lacunas capazes de alterar escolhas, não 100%. Pode ocorrer em paralelo apenas se pesquisa executável e relevante.
 - ARCH-B amplo, expansão do catálogo e UX134 ficam em espera. Consolidação pontual dentro de integração, sem duplicar políticas.
 
-Os experimentos deste PR não simulam uma nova base oficialmente aprovada nem executam GCS real. Métricas DATA47D não recalculadas nesta etapa; devem ser verificadas antes da pesquisa dirigida.
+Os experimentos deste PR não habilitam uma nova base em produção nem executam GCS real. Métricas DATA47D não recalculadas nesta etapa; devem ser verificadas antes da pesquisa dirigida.
