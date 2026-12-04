@@ -3520,6 +3520,25 @@
       "location_source_url": "https://startblock.eu/coworking/",
       "source_locator": "Flex Desk registration page L44–69: EUR 220/month net, minimum 1 month, 30-day notice, automatic renewal, unlimited Internet, 24/7. Provider page Flex Desk L51–61 and footer L255–257.",
       "note": "Posto flexível, EUR 220 por pessoa/mês sem IVA de 19%. Renova automaticamente, mínimo um mês, aviso de 30 dias. Posto fixo anunciado por EUR 330/mês, não misturar preços. Confirmar dois postos simultâneos e datas de 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "luxembourg_city",
+      "name": "Paladium — Le Pal’Art, poste dédié (a partir de)",
+      "address": "20 Rue des Peupliers, 2328 Hamm, Luxembourg",
+      "price_eur": 349,
+      "minimum_months": 0,
+      "source_url": "https://www.paladium.lu/lieux/le-palart/",
+      "location_source_url": "https://www.paladium.lu/lieux/le-palart/",
+      "source_locator": "L92–96 endereço; L174–195 posto dedicado a partir de 349 EUR HT/mês, acesso 24/7 e Wi-Fi; L298–309 contratos mensais sem compromisso, caução de um mês e cancelamento por e-mail até último dia do mês. https://www.paladium.lu/location-de-bureaux/dedie/ confirma serviços.",
+      "note": "Tarifa inicial anunciada, não preço fixo de um posto disponível. EUR 349/pessoa/mês sem IVA, caução de um mês, contrato mensal sem fidelidade; confirmar elegibilidade sem domiciliação empresarial, eventuais condições de cancelamento e dois postos nas datas. Não usar promoção EUR 189 com termos conflitantes nem a oferta expirada de escritório privativo. Preço efetivo e disponibilidade de 2027 não verificados."
     }
   ]
 }
