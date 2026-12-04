@@ -51,20 +51,21 @@ class WorkflowDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             preview_settings(plan2,{"italy_days":8})
 
-    def test_exploratory_city_can_never_become_official_from_comparison(self):
+    def test_foreign_city_comparison_is_read_only_until_confirmation(self):
         plan=new_plan()
         before=deepcopy(plan)
         comparison=compare_alternative(plan,{
             "base_city":"offenburg","total_days":72,
             "budget_scenario":"60k"})
         self.assertEqual(plan,before)
-        self.assertFalse(comparison["can_apply_official"])
+        self.assertTrue(comparison["can_apply_official"])
         self.assertEqual(comparison["alternative"]["base_city"],"offenburg")
         self.assertEqual(comparison["official"]["base_city"],"mulhouse")
         self.assertIn("hospedagem de 2027",comparison["not_quoted"])
         self.assertIn("passeios escolhidos",comparison["unchanged"])
-        with self.assertRaises(ValueError):
-            preview_settings(plan,{"base_city":"offenburg"})
+        review=preview_settings(plan,{"base_city":"offenburg"})
+        self.assertEqual(approve_settings(plan,review),before)
+        self.assertEqual(approve_settings(plan,review,confirmed=True)["base_city"],"offenburg")
 
     def test_historical_plan_recovery_and_three_itinerary_activities(self):
         plan=new_plan()
