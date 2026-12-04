@@ -50,6 +50,10 @@ class LogisticsAuditTests(unittest.TestCase):
         self.assertEqual(other["reference_minutes"], 42)
         self.assertIsNone(other["primary_minutes"])
         self.assertTrue(other["qualified_without_primary_time"])
+        self.assertFalse(other["consumer_gaps"]["discovery_documented_time_filter"])
+        self.assertFalse(other["consumer_gaps"]["recommender_verified_time_filter"])
+        self.assertFalse(other["consumer_gaps"]["smart_calendar_time_gate"])
+        self.assertTrue(other["consumer_gaps"]["integral_reference_presentation_opportunity"])
 
     def test_scope_and_legacy_difference_do_not_become_missing_research(self):
         cell = {"category": "historical", "display_min": 85}
@@ -67,10 +71,36 @@ class LogisticsAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_pair("a", "c", cell, scope="core")
 
+    def test_same_duration_different_source_date_and_scope(self):
+        raw = {"source_url": "https://example.org/historical", "source_date": "2026-10-01"}
+        cell = {"category": "historical", "display_min": 85,
+                "display_basis": "legacy_historical", "source_url": "https://example.org/overlay",
+                "checked_at": "2026-11-01"}
+        route = {"mode": "rail_candidate", "train_minutes_one_way": 85,
+                 "source_url": "https://example.org/other", "retrieved_at": "2026-09-01",
+                 "minutes_scope": "station_to_station"}
+        row = audit_pair("a", "b", cell, scope="core", route=route, raw=raw)
+        self.assertEqual(row["reference_source"], raw["source_url"])
+        self.assertEqual(row["reference_basis"], raw["source_date"])
+        self.assertEqual(row["reference_display_source"], cell["source_url"])
+        self.assertFalse(row["qualified_time_differs_from_primary"])
+        self.assertTrue(row["primary_source_differs"])
+        self.assertTrue(row["primary_date_differs"])
+        indicative = {**cell, "category": "reference_only", "display_basis": "gap_reference",
+                      "comparability": "indicative_only_not_station_comparable"}
+        row = audit_pair("a", "b", indicative, scope="core", route=route, raw=raw,
+                         comparison_cell=cell)
+        self.assertTrue(row["primary_scope_needs_review"])
+        self.assertTrue(row["comparison_projection_differs"])
+        self.assertEqual(row["reference_basis"], cell["checked_at"])
+        no_date = {k: v for k, v in indicative.items() if k != "checked_at"}
+        self.assertIsNone(audit_pair("a", "b", no_date, scope="core", route=route,
+                                     raw=raw)["reference_basis"])
+
     def test_live_all_bases_and_pair_conservation(self):
         catalog, routes = load_attractions(), load_base_routes()
         before = deepcopy((catalog, routes))
-        report = build_audit()
+        report = build_audit(catalog=catalog, routes=routes)
         scope, totals = report["scope"], report["totals"]
         self.assertEqual(set(scope["bases"]), BASES)
         self.assertEqual(len(BASES), 34)
@@ -86,21 +116,44 @@ class LogisticsAuditTests(unittest.TestCase):
         for city, data in report["by_base"].items():
             self.assertEqual(data["core_pairs"], len(catalog["destinations"]), city)
             self.assertEqual(sum(data["evidence"].values()), data["pairs"], city)
-        # Compare the batched projection against the actual nested display
-        # resolver for representative new origins, including the alias.
+        # All Luxembourg aliases, every integral option and every actual
+        # comparison-vs-planning difference, plus representative ordinary,
+        # disputed and composed-service pairs. Use the production resolver
+        # as an independent oracle, not an assertion on the injected payload.
         lookup = {(r["base_id"], r["destination_id"]): r for r in report["pairs"]}
-        for base, dest in (("lille", "strasbourg"), ("offenburg", "strasbourg"),
-                           ("luxembourg_city", "luxembourg")):
-            row = lookup[(base, dest)]
-            actual = route_for(routes, base, dest)
-            self.assertEqual(row["primary_minutes"], actual["train_minutes_one_way"])
-            reference = planning_route_reference(base, dest)
-            self.assertEqual(row["category"], reference["category"])
-            if row["evidence"] == "qualified_rail":
-                self.assertTrue(reference["planning_usable"])
-                self.assertEqual(row["reference_minutes"], reference["minutes"])
-            if row["evidence"] == "qualified_integral":
-                self.assertEqual(row["reference_minutes"], reference["integral_option"]["duration_min"])
+        sample = {("lille", "strasbourg"), ("offenburg", "strasbourg"),
+                  ("luxembourg_city", "interlaken"), ("luxembourg_city", "obernai"),
+                  ("luxembourg_city", "belfort")}
+        sample.update(key for key, row in lookup.items()
+                      if "luxembourg_city" == key[0] or "luxembourg" == key[1]
+                      or row["evidence"] == "qualified_integral"
+                      or row["comparison_projection_differs"])
+        for evidence in ("disputed", "unresolved", "qualified_rail"):
+            sample.update([key for key, row in lookup.items()
+                           if row["evidence"] == evidence][:5])
+        for base, dest in sorted(sample):
+            with self.subTest(base=base, dest=dest):
+                row = lookup[(base, dest)]
+                reference = planning_route_reference(base, dest)
+                self.assertEqual(row["category"], reference["category"])
+                self.assertEqual(row["status"], reference["status"])
+                self.assertEqual(row["reference_display_source"], reference["source"])
+                self.assertEqual(row["reference_display_basis"], reference["basis"])
+                self.assertEqual(row["comparability"], reference["comparability"])
+                self.assertFalse(reference["valid_for_2027"])
+                if row["scope"] == "core":
+                    actual = route_for(routes, base, dest)
+                    self.assertEqual(row["primary_minutes"], actual["train_minutes_one_way"])
+                    self.assertEqual(row["nested_reference_attached"],
+                                     actual.get("planning_reference") is not None)
+                if row["evidence"] == "qualified_rail":
+                    self.assertTrue(reference["planning_usable"])
+                    self.assertEqual(row["reference_minutes"], reference["minutes"])
+                elif row["evidence"] == "qualified_integral":
+                    self.assertEqual(row["reference_minutes"], reference["integral_option"]["duration_min"])
+        self.assertEqual(totals["core_qualified_without_primary_time"],
+                         totals["core_qualified_rail_without_primary_time"]
+                         + totals["core_qualified_integral_without_primary_time"])
         self.assertEqual((catalog, routes), before)
         print("LOG01A_TOTALS", json.dumps(totals, sort_keys=True))
         for base, data in report["by_base"].items():
