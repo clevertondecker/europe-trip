@@ -1,0 +1,137 @@
+"""LOG01B: actual production consumers, not injected resolvers."""
+from copy import deepcopy
+import json
+from time import perf_counter
+import unittest
+
+from attractions_model import load_base_routes, route_for
+from base_change_model import known_route, planning_route_reference
+from rail_pair_projection_model import selected_duration
+from rail_reference_projection_model import decorate_comparison
+from rec06_base_research_model import current_projection_options
+from rec10_recommendation_policy import select_integral_option, usable_time
+from tools.log01a_logistics_audit import build_audit
+from trip01_supplemental_discovery import build_exploration_discovery
+from trip_plan_model import BASES
+from ux503_destination_base_comparison_model import build_destination_matrix
+from ux97_comparison_visual_ui import _cell_html
+
+
+FOUR = {"angers": 307, "annecy": 442, "le_mans": 243, "rennes": 303}
+
+
+class SharedResolutionTests(unittest.TestCase):
+    def test_precedence_and_duration_provenance(self):
+        old = {"minimum_oneway_min": 42, "source_url": "https://example.org/old",
+               "evidence_date": "2026-11-10", "source_dataset": "old",
+               "origin_station": "A", "destination_station": "B",
+               "observation_type": "operator_minimum"}
+        row = {"source_url": old["source_url"], "source_date": old["evidence_date"],
+               "source_dataset": "old", "observations": [old]}
+        extra = {"mode": "multimodal", "kind": "secondary_complete_option",
+                 "duration_kind": "published_option_duration", "duration_min": 99,
+                 "source_url": "https://example.org/integral", "checked_at": "2026-12-01",
+                 "origin_station": "C", "destination_station": "D", "notes": "Example"}
+        cell = {"category": "historical", "display_basis": "legacy_historical",
+                "display_min": 42, "source_url": "https://example.org/recheck",
+                "checked_at": "2026-12-01", "rec06_reference": extra}
+        before = deepcopy((cell, row))
+        self.assertIsNone(select_integral_option(cell))
+        ref = selected_duration(cell, row)
+        self.assertEqual((ref["minutes"], ref["source_url"], ref["checked_at"],
+                          ref["origin_station"], ref["destination_station"]),
+                         (42, old["source_url"], old["evidence_date"], "A", "B"))
+        self.assertTrue(ref["qualified"])
+        self.assertEqual((cell, row), before)
+        disputed = {**cell, "status": "crosscheck_pending"}
+        self.assertFalse(selected_duration(disputed, row)["qualified"])
+        self.assertIsNone(select_integral_option(disputed))
+        indicative = {**cell, "category": "reference_only", "display_basis": "gap_reference",
+                      "source_url": "https://example.org/new", "gap_checked_at": "2026-12-02"}
+        self.assertEqual(selected_duration(indicative, row)["source_url"], indicative["source_url"])
+        self.assertIsNone(select_integral_option(indicative))
+        for bad in (None, 0, True, -1, 1.5, "42"):
+            self.assertIsNone(selected_duration({**cell, "display_min": bad}, row))
+        integral = selected_duration({"category": "no_time", "display_min": None,
+                                      "rec06_reference": extra}, row)
+        self.assertEqual((integral["mode"], integral["minutes"], integral["source_url"],
+                          integral["checked_at"], integral["origin_station"]),
+                         ("multimodal", 99, extra["source_url"], extra["checked_at"], "C"))
+        self.assertIsNone(selected_duration({"category": "local", "rec06_reference": extra}, row))
+
+    def test_four_actual_luxembourg_pairs_and_legacy_contract(self):
+        discovery = build_exploration_discovery()
+        matrix = build_destination_matrix(list(FOUR), ["luxembourg"], discovery=discovery)
+        cells = decorate_comparison(matrix, **current_projection_options())["cells"]
+        routes = load_base_routes()
+        before = deepcopy(routes)
+        for base, duration in FOUR.items():
+            with self.subTest(base=base):
+                cell = cells[(base, "luxembourg")]
+                ref = planning_route_reference(base, "luxembourg")
+                self.assertEqual(ref, planning_route_reference(base, "luxembourg_city"))
+                self.assertEqual(ref["selected_duration"], cell["selected_duration"])
+                self.assertEqual(ref["integral_option"]["duration_min"], duration)
+                self.assertEqual(ref["source"], ref["integral_option"]["source_url"])
+                self.assertEqual(ref["basis"], "2026-12-01")
+                self.assertIsNone(ref["minutes"])
+                self.assertFalse(ref["planning_usable"])
+                self.assertFalse(ref["valid_for_2027"])
+                self.assertIn("Conexão integral publicada", _cell_html(cell))
+                route = route_for(routes, base, "luxembourg")
+                self.assertEqual(route["planning_reference"], ref)
+                self.assertIsNone(route["train_minutes_one_way"])
+                self.assertIsNone(route["fare_eur_person_oneway"])
+                self.assertFalse(route["weekend_return_verified"])
+                legacy = known_route(base, "luxembourg")
+                self.assertIsNone(legacy["minutes"])
+                self.assertIsNone(legacy["fare"])
+        self.assertEqual(routes, before)
+        self.assertEqual(len(routes["routes"]), 72)
+        for route in routes["routes"]:
+            self.assertEqual(route_for(routes, route["base_id"], route["destination_id"]), route)
+
+    def test_real_batch_and_unit_parity_and_baseline(self):
+        start = perf_counter()
+        baseline = build_audit(legacy_planning_keys=True)
+        baseline_seconds = perf_counter() - start
+        start = perf_counter()
+        current = build_audit()
+        current_seconds = perf_counter() - start
+        self.assertEqual(baseline["scope"]["bases"], current["scope"]["bases"])
+        self.assertEqual(baseline["scope"]["destinations"], current["scope"]["destinations"])
+        self.assertEqual(baseline["totals"]["pairs"], current["totals"]["pairs"])
+        differences = [r for r in baseline["pairs"] if r["comparison_projection_differs"]]
+        for row in differences:
+            print("LOG01B_BEFORE_DIFFERENCE", json.dumps(row, ensure_ascii=False, sort_keys=True))
+        self.assertTrue(set((b, "luxembourg") for b in FOUR) <=
+                        {(r["base_id"], r["destination_id"]) for r in differences})
+        after = {(r["base_id"], r["destination_id"]): r for r in current["pairs"]}
+        for b in FOUR:
+            self.assertFalse(after[(b, "luxembourg")]["comparison_projection_differs"])
+            self.assertEqual(after[(b, "luxembourg")]["evidence"], "qualified_integral")
+        # All pairs use the real comparison and planning consumers.
+        scope = current["scope"]
+        discovery = build_exploration_discovery()
+        start = perf_counter()
+        matrix = build_destination_matrix(sorted(BASES), scope["destinations"], discovery=discovery)
+        cells = decorate_comparison(matrix, **current_projection_options())["cells"]
+        batch_seconds = perf_counter() - start
+        start = perf_counter()
+        for key, cell in cells.items():
+            with self.subTest(pair=key):
+                ref = planning_route_reference(*key)
+                self.assertEqual(ref["selected_duration"], cell["selected_duration"])
+                self.assertEqual(ref["category"], cell["category"])
+                self.assertEqual(ref["status"], cell["status"])
+                self.assertFalse(ref["valid_for_2027"])
+        unit_seconds = perf_counter() - start
+        print("LOG01B_BEFORE", json.dumps(baseline["totals"], sort_keys=True))
+        print("LOG01B_AFTER", json.dumps(current["totals"], sort_keys=True))
+        print("LOG01B_TIMING", json.dumps({"baseline_audit_seconds": baseline_seconds,
+              "current_audit_seconds": current_seconds, "batch_seconds": batch_seconds,
+              "unit_seconds": unit_seconds, "pairs": len(cells)}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -211,7 +211,7 @@ def summarize(rows):
     }
 
 
-def build_audit(*, catalog=None, routes=None):
+def build_audit(*, catalog=None, routes=None, legacy_planning_keys=False):
     catalog = load_attractions() if catalog is None else catalog
     routes = load_base_routes() if routes is None else routes
     discovery = build_exploration_discovery(catalog=catalog)
@@ -228,18 +228,20 @@ def build_audit(*, catalog=None, routes=None):
     matrix = build_destination_matrix(bases, destinations, discovery=discovery, research=research)
     options = current_projection_options()
     comparison_cells = decorate_comparison(matrix, **options)["cells"]
-    # The production planning resolver uses canonical_place for both keys
-    # before projection. Preserve the original comparison separately:
-    # composed service station bindings deliberately depend on exact keys.
+    # Reproduce the pre-LOG01B key behavior when requested; do not erase
+    # the four original divergences from the diagnostic baseline.
     inputs = {(r["base_id"], r["destination_id"]): r for r in matrix["rows"]}
-    canonical_rows = [{**r, "base_id": canonical_place(r["base_id"]),
-                       "destination_id": canonical_place(r["destination_id"])}
-                      for r in matrix["rows"]]
-    cells = decorate_comparison({"rows": canonical_rows}, **options)["cells"]
+    planning_key = lambda b, d: (canonical_place(b),
+                                 canonical_place(d) if legacy_planning_keys
+                                 else canonical_destination_id(d))
+    planning_rows = [{**r, "base_id": planning_key(r["base_id"], r["destination_id"])[0],
+                      "destination_id": planning_key(r["base_id"], r["destination_id"])[1]}
+                     for r in matrix["rows"]]
+    cells = decorate_comparison({"rows": planning_rows}, **options)["cells"]
     rows = []
     for base in bases:
         for destination in destinations:
-            cell = cells[(canonical_place(base), canonical_place(destination))]
+            cell = cells[planning_key(base, destination)]
             original = inputs[(base, destination)]
             raw = {"source_url": original["source_url"], "source_date": original["source_date"]}
             item = core.get(destination)
@@ -250,21 +252,25 @@ def build_audit(*, catalog=None, routes=None):
                 # This audit never consumes that injected payload as a route.
                 route = route_for(routes, base, item["id"],
                                   reference_resolver=lambda b, d: reference_view(
-                                      cells[(canonical_place(b), canonical_place(d))], raw))
+                                      cells[planning_key(b, d)], raw))
                 scope, kind = "core", item["kind"]
             else:
                 route = None
                 scope = "supplemental" if destination in supplemental else "discovery_only"
                 kind = None
-            rows.append(audit_pair(base, destination, cell, scope=scope, route=route, kind=kind,
-                                   raw=raw, comparison_cell=comparison_cells[(base, destination)]))
+            row = audit_pair(base, destination, cell, scope=scope, route=route, kind=kind,
+                             raw=raw, comparison_cell=comparison_cells[(base, destination)])
+            if row["comparison_projection_differs"]:
+                row["comparison_reference"] = reference_view(comparison_cells[(base, destination)], raw)
+                row["planning_reference"] = reference_view(cell, raw)
+            rows.append(row)
     grouped = {base: [] for base in bases}
     for row in rows:
         grouped[row["base_id"]].append(row)
     return {"scope": {"bases": bases, "destinations": destinations,
                       "core_destination_ids": sorted(core),
                       "supplemental_destination_ids": sorted(supplemental - set(core)),
-                      "excluded_stage": "Itália"},
+                      "excluded_stage": "Itália", "legacy_planning_keys": legacy_planning_keys},
             "totals": summarize(rows),
             "by_base": {base: summarize(grouped[base]) for base in bases},
             "pairs": rows}
@@ -273,8 +279,10 @@ def build_audit(*, catalog=None, routes=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary-only", action="store_true", help="omit pair details")
+    parser.add_argument("--legacy-planning-keys", action="store_true",
+                        help="reproduce pre-LOG01B normalized pair keys")
     args = parser.parse_args()
-    report = build_audit()
+    report = build_audit(legacy_planning_keys=args.legacy_planning_keys)
     if args.summary_only:
         report.pop("pairs")
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))

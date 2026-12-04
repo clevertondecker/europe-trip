@@ -49,30 +49,36 @@ def _rail_inputs():
 
 
 def planning_route_reference(base_id: str, dest_id: str) -> dict:
-    """Live research projection for display only, using the shared pair contract.
+    """Use the same public pair keys and live overlays as UX503.
 
-    Do not reuse the historical comparator's reduced row: it omits the
-    divergent-source flag and the live REC06 overlay.
+    Canonical research identity belongs to get_rail_evidence; exact catalog
+    keys remain necessary for REC06's station-bound references.
     """
     from rail_pair_projection_model import pair_projection_row
     from rec06_base_research_model import current_projection_options
-    from rec10_recommendation_policy import usable_time, select_integral_option
+    from rec10_recommendation_policy import select_integral_option
     rail, exploration, _, _ = _rail_inputs()
-    origin, destination = canonical_place(base_id), canonical_place(dest_id)
+    origin, destination = canonical_place(base_id), _canonical_destination(dest_id)
     raw = get_rail_evidence(origin, destination, rail=rail, exploration=exploration)
     row = pair_projection_row(origin, destination, raw)
     cell = decorate_comparison({"rows": [row]}, **current_projection_options())["cells"][(origin, destination)]
+    selected = cell["selected_duration"]
     integral = select_integral_option(cell)
     option = integral[1] if integral else None
+    rail_selected = selected is not None and selected["mode"] == "rail"
     return {
-        "category": cell["category"], "minutes": cell["display_min"],
-        "source": option["source_url"] if option else cell.get("source_url"),
-        "basis": (option.get("checked_at") or option.get("source_checked_at")) if option else
+        "category": cell["category"],
+        # Keep the existing railway-only field; the integral option has its
+        # own duration, and never contributes a train time.
+        "minutes": selected["minutes"] if rail_selected else None,
+        "source": selected["source_url"] if selected else cell.get("source_url"),
+        "basis": selected["checked_at"] if selected else
                  (cell.get("gap_checked_at") or cell.get("checked_at") or raw.get("source_date")),
         "label": cell["label"], "status": cell["status"],
         "comparability": cell.get("comparability", "unknown"),
-        "planning_usable": usable_time(cell),
+        "planning_usable": bool(rail_selected and selected["qualified"]),
         "integral_option": option,
+        "selected_duration": selected,
         "valid_for_2027": False,
     }
 
@@ -88,7 +94,11 @@ def planning_reference_label(reference: dict) -> str:
 
 
 def known_route(base_id:str,dest_id:str)->dict:
-    """Adapt the shared REC01/UX503 resolution, preserving provenance."""
+    """Historical base-change comparison; do not substitute live service durations.
+
+    LOG01B shares live selection with UX503, not this older minimum/metadata
+    comparison. Preserve the latter until a like-for-like migration is justified.
+    """
     rail,exploration,legacy,study=_rail_inputs()
     origin,destination=canonical_place(base_id),canonical_place(dest_id)
     raw=get_rail_evidence(origin,destination,rail=rail,exploration=exploration)

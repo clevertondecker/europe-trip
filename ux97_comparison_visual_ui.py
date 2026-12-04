@@ -31,7 +31,9 @@ def _cell_html(cell: dict) -> str:
     kind=cell["category"]
     if kind not in LABELS:
         raise ValueError("Categoria documental desconhecida")
-    value=cell.get("display_min")
+    selected = cell.get("selected_duration")
+    value = (selected["minutes"] if selected and selected["mode"] == "rail"
+             else cell.get("display_min"))
     if kind in TIMED:
         if type(value) is not int or value<=0:
             raise ValueError("Tempo de ida inconsistente")
@@ -53,7 +55,10 @@ def _cell_html(cell: dict) -> str:
             # Unsynchronised segment sums belong only in the detailed evidence panel.
             status_label = "Conexão pendente"
     extra = cell.get("rec06_reference")
-    if kind == "no_time" and extra and extra["mode"] == "multimodal":
+    if kind == "no_time" and selected and selected["mode"] == "multimodal":
+        amount = '<span>~' + _safe(format_minutes(selected["minutes"])) + ' · Conexão integral publicada</span>'
+        status_label = "Não comparável"
+    elif kind == "no_time" and extra and extra["mode"] == "multimodal":
         amount = '<span>~' + _safe(format_minutes(extra["duration_min"])) + ' · Conexão integral publicada</span>'
         status_label = "Não comparável"
     notes=(

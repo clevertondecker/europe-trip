@@ -519,6 +519,11 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                             if evidence.get("station_comparability") == "station_named_in_route_page"
                             else None))),
         }
+        # Only the live projection carries this additional coherent
+        # observation. Historical reports keep their exact contracts.
+        if rec06_overlay is not None:
+            from rail_pair_projection_model import selected_duration
+            cells[key]["selected_duration"] = selected_duration(cells[key], row)
     if sum(categories.values()) != len(cells):
         raise AssertionError("comparative coverage overlaps")
     return {
