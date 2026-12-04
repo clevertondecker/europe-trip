@@ -9,3 +9,8 @@ Testes de modelo percorrem as 14 novas bases: confirmação, identidade, guias/l
 ## Revisão crítica
 
 Separadas pendências de passeios (`missing`, `has_unknown_outing_costs`) das provisões locais (`local_budget_pending`); `has_unknown_costs` agora agrega ambas, inclusive roteiro estrangeiro vazio. Aviso de país é compartilhado pelo orçamento oficial, resumo compacto, simulação e consultor, sem reprecificação. Adicionadas 11 coordenadas GeoNames (registro individual, data 2026-12-04, ponto urbano aproximado), completando as origens internacionais, sem alterar datasets históricos. Rótulos reutilizam a formatação existente e preservam períodos serializados. Testes adicionais: referência financeira sem passeios, proveniência geográfica, alias Luxemburgo no recomendador/otimizador/calendário inteligente/consultor, períodos e AppTest dos três países com persistência simulada. Não executados ainda. O BASE03A falhou na CI 47392200794, e precisa ser corrigido na branch própria antes de validar este PR; não mascarar essas regressões alterando a dependência neste diff. Sem acesso ao GCS real.
+
+
+## Validação antecipada sobre main
+
+Incorporadas as correções de escopo histórico e de testes da branch BASE03A (cacdf75) preservando os 30 registros nas auditorias e 34 no catálogo atual. O PR permanece draft e será temporariamente direcionado a main para disparar o workflow existente sem modificar a infraestrutura. O diff inclui o BASE03A até a integração da dependência; não deve ser mergeado antes dela. Reconciliar com main após o squash de BASE03A e reexecutar a CI.

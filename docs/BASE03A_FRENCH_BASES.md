@@ -9,3 +9,8 @@ Reutiliza a projeção parcial BASE02 para todas as novas origens, orçamento co
 ## Revisão BASE03A
 
 BASE02 integrado com CI aprovada; a árvore da main após squash foi conferida como idêntica ao HEAD d0c3da7. Branch atualizada com a main como segundo pai, sem reescrever histórico. A exploração de todas as cidades permanece disponível em modo somente leitura para origens estrangeiras, com DATA16 projetando dinamicamente o produto de origens e hubs (34 × 3 na versão atual). Sete referências de centros urbanos GeoNames foram adicionadas em arquivo separado, com URL e data; ausência de coordenada ainda é testada com fixture, sem imputação. Impacto financeiro identifica provisão de moradia geral versus referência editorial. Teste de interface cobre Freiburg sem mutação, e Lille/Belfort/Angers com adoção explícita, passeios, calendário, orçamento e recuperação simulada. CI do novo HEAD pendente; não há teste GCS real.
+
+
+## Correção da CI 47392200794
+
+A primeira execução teve 15 falhas e 3 erros. `base_options()` volta a preservar as 30 origens históricas, com `include_candidates=True` explícito nas interfaces atuais de planejamento, consultor e macroexploração. DATA9/10/13 não mudam denominadores. DATA23 continua no catálogo atual com elegibilidade oficial explícita; testes de pesquisa somente leitura passam a usar bases estrangeiras ainda não habilitadas. Provisão financeira geral fica explícita nas novas bases. AppTests reutilizam a jornada de adoção BASE02 já validada, incluindo confirmação, passeio, calendário e persistência; mapa ausente testa a interação real do checkbox. Nova CI integral pendente. Não foram removidos testes nem alteradas as métricas históricas.

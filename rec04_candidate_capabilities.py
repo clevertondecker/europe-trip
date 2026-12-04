@@ -9,6 +9,7 @@ from base_scenario_model import base_options
 from base_research_expanded_model import load_research
 from trip_plan_model import BASES
 from base_scenario_impact import SUPPORTED_ROUTE_BASES
+from attractions_model import VALID_BASES
 
 
 def candidate_capabilities(*, options=None, research=None):
@@ -42,6 +43,8 @@ def candidate_capabilities(*, options=None, research=None):
             "budget_note":(
                 "Provisões gerais da referência francesa, não cotação local de 2027"
                 if detailed and row["country"]!="França" else
+                "Referência parcial do roteiro e provisões gerais, não cotação local de 2027"
+                if detailed and city not in VALID_BASES else
                 "Referência parcial do roteiro e custos históricos, não cotação local de 2027"
                 if detailed else
                 "Somente cenário hipotético com provisões gerais; custo local não pesquisado"),

@@ -81,10 +81,15 @@ class UX114ExplicitReviewTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],before)
 
     def test_research_only_candidates_cannot_start_review(self):
-        app=self.ready(("lille","freiburg"))
-        self.assertNotIn("ux114_open_review",{b.key for b in app.button})
-        self.assertTrue(any("Somente pesquisa" in x.value for x in app.caption))
-        self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
+        # All 34 current cities are eligible; exercise the fallback under a
+        # restricted policy rather than pretending a supported city is not eligible.
+        from unittest.mock import patch
+        from trip_plan_model import BASES
+        with patch("trip_plan_model.BASES", BASES-{"offenburg","freiburg"}):
+            app=self.ready(("offenburg","freiburg"))
+            self.assertNotIn("ux114_open_review",{b.key for b in app.button})
+            self.assertTrue(any("Somente pesquisa" in x.value for x in app.caption))
+            self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
 
     def test_partial_and_empty_catalog_never_silently_replace_destinations(self):
         supported,missing=_review_destinations(("paris","unsupported_ux114","colmar"))

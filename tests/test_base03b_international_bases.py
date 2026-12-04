@@ -21,7 +21,7 @@ class InternationalBasesTests(unittest.TestCase):
         cities=load_research(include_candidates=True)["cities"]
         self.assertEqual(BASES,{x["id"] for x in cities})
         self.assertEqual(len(BASES),34)
-        self.assertEqual(BASES,{x["id"] for x in base_options() if x["official_supported"]})
+        self.assertEqual(BASES,{x["id"] for x in base_options(include_candidates=True) if x["official_supported"]})
         self.assertEqual(BASES,{k for k,v in candidate_capabilities().items() if v["official_plan_supported"]})
         catalog,routes=load_attractions(),load_base_routes()
         original=deepcopy((catalog,routes))

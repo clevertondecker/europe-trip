@@ -168,7 +168,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     _recover_saved_plan()
     p=_prepare_plan()
     from base_scenario_model import base_options
-    base_labels={x["id"]:x for x in base_options()}
+    base_labels={x["id"]:x for x in base_options(include_candidates=True)}
     if "advisor_restore_notice" in st.session_state:
         st.success(st.session_state.pop("advisor_restore_notice"))
     if "advisor_restore_error" in st.session_state:
