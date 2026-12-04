@@ -263,7 +263,13 @@ def stay_reference_context(row, basket, coworking):
         "remote_work_negative_or_unresolved": [
             {"source_url": x["source_url"], "advertised_internet": x["advertised_internet"],
              "note": x["remote_work_note"]}
-            for x in h["rec06_listings"] if x.get("advertised_internet") != "included"],
+            for x in h["rec06_listings"] if x.get("advertised_internet") != "included"] + [
+            {"source_url": x["source_url"], "advertised_internet": "included" if x["utilities"].get("internet") is True else "unknown",
+             "note": "Sinal documental de infraestrutura; não verifica aptidão do imóvel ou da cidade.",
+             "remote_work_signal": x["remote_work_signal"]}
+            for x in h.get("monthly_references", []) if x.get("remote_work_signal")
+            and (x["remote_work_signal"]["workspace_advertised"] is False
+                 or x["remote_work_signal"]["upload_mbps"] is None)],
         "coworking_reference": coworking,
     }
 
