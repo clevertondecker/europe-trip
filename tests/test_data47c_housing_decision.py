@@ -56,9 +56,36 @@ def assert_data47d_catalogue(self, after):
                  int(not r["economics_and_stay"]["booking_confirmed"]) for r in rows)
     self.assertEqual(sum(counts.values()), total)
     self.assertEqual(counts["research_now"], len(items))
+    # Check the exploration contract against canonical rows, not a second
+    # artificial catalogue. Baseline remains conserved even when gate is false.
+    core = set(after["minimum_screening"]["core_destination_ids"])
+    expected_exploration = []
+    for row in rows:
+        base = row["base_id"]
+        ready = row["minimum_screening"]["ready_for_deeper_comparison"]
+        preferred = row["previously_preferred"]
+        sensitive = row["sensitivity"]["could_change_recommended_proximity_or_coverage"]
+        positive = row["observed_logistics_signal"] in (
+            "competitive_logistics", "potentially_competitive")
+        economic = row["economics_and_stay"]
+        for gap in row["gaps"]:
+            if gap["destination_id"] not in core and (ready or preferred or sensitive or gap["must_visit"]):
+                expected_exploration.append((base, "route", gap["destination_id"]))
+        if ready or preferred or positive:
+            if "housing" in economic["missing_components"]:
+                expected_exploration.append((base, "cost_component", "housing"))
+            if ("intercity" in economic["missing_components"]
+                    and not economic["decision_research_context"]["unresolved_nonlocal_visit_ids"]):
+                expected_exploration.append((base, "cost_component", "intercity"))
+            if economic["work_ready_expense_range_brl"] is None:
+                expected_exploration.append((base, "work_ready_housing_cost", None))
+    exploratory = [i for i in items if not i["baseline"]]
+    actual_exploration = [(i["base_id"], "route" if "destination_id" in i else i["kind"],
+                           i.get("destination_id", i.get("component"))) for i in exploratory]
+    self.assertCountEqual(actual_exploration, expected_exploration)
+    self.assertTrue(all(not r["excluded"] for r in rows))
     if not after["selective_deepening_allowed"]:
-        self.assertEqual(len(items), len(baseline))
-        self.assertTrue(all(i["baseline"] for i in items))
+        self.assertFalse(after["minimum_screening"]["all_candidates_screened"])
     blocked = {(base, component) for group in diagnostic["shared_blockers"]
                for base, components in group["affected_components_by_base"].items()
                for component in components}
@@ -79,7 +106,10 @@ def assert_data47d_catalogue(self, after):
         "baseline_complete_ids": after["minimum_screening"]["baseline_complete_ids"],
         "scenario_affected": len(scenario),
         "scenario_overlap": len(scenario & blocked),
-        # Measure alternatives without changing any canonical gates.
+        "baseline_research_gaps": len(baseline),
+        "exploratory_research_gaps": len(exploratory),
+        "exploratory_base_ids": sorted({i["base_id"] for i in exploratory}),
+        # Measure alternatives without changing any canonical selection gates.
         "exploratory_nonbaseline_route_gaps_by_ready_city": {
             r["base_id"]: sum((r["base_id"], "core_route", g["destination_id"]) not in expected
                               for g in r["gaps"])
