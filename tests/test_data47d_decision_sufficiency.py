@@ -28,6 +28,8 @@ def sample_report():
                 "remote_work_context_available": ready,
                 "two_person_remote_work_verified": False,
                 "booking_confirmed": False,
+                "decision_research_context": {"full_window_component_feed_supplied": True,
+                                              "unresolved_nonlocal_visit_ids": []},
             },
         }
     return {
@@ -179,3 +181,70 @@ class DecisionSufficiencyTests(unittest.TestCase):
                          {"urban_transport", "last_mile", "extra_hotel", "attractions"})
         self.assertTrue(all(not t["available_for_current_research"] for t in costs.values()))
         self.assertIsNone(result["cities"][1]["complete_cost_range_brl"])
+
+
+    def test_prerequisites_not_executable_even_after_uniform_baseline(self):
+        source = sample_report()
+        source["selective_deepening_allowed"] = True
+        source["research_phase"] = "deeper_comparison"
+        source["minimum_screening"]["research_tasks"] = []
+        for row in source["bases"]:
+            row["minimum_screening"]["ready_for_deeper_comparison"] = True
+            row["gaps"] = []
+            e = row["economics_and_stay"]
+            e["missing_components"] = ["housing", "intercity", "groceries", "extra_hotel"]
+            e["documented_ranges_brl"] = {k: None for k in e["missing_components"]}
+            e["decision_research_context"] = {
+                "full_window_component_feed_supplied": False,
+                "unresolved_nonlocal_visit_ids": ["bern"],
+            }
+        result = project_decision_sufficiency(source)
+        costs = {t["component"]: t for t in result["research_queue"]
+                 if t["base_id"] == "a" and t["kind"] == "cost_component"}
+        self.assertTrue(costs["housing"]["available_for_current_research"])
+        self.assertEqual(costs["groceries"]["prerequisite_blockers"],
+                         ["full_window_component_feed_missing"])
+        self.assertEqual(costs["intercity"]["prerequisite_blockers"],
+                         ["nonlocal_visit_dates_or_grouping_unresolved"])
+        self.assertEqual(len(costs["extra_hotel"]["prerequisite_blockers"]), 2)
+        for component in ("intercity", "groceries", "extra_hotel"):
+            self.assertFalse(costs[component]["available_for_current_research"])
+            self.assertEqual(costs[component]["research_action"], "resolve_prerequisites")
+
+    def test_preliminary_negative_and_pair_specific_leads(self):
+        source = sample_report()
+        b = source["bases"][0]
+        e = b["economics_and_stay"]
+        e["housing_price_reference_count"] = 0
+        e["decision_research_context"].update({
+            "housing_leads": [{"source_url": "https://example.org/preliminary",
+                               "origin": "monthly_reference", "status": "preliminary"}],
+            "route_leads": {"paris": [{"source_url": "https://example.org/route",
+                                     "origin": "historical_source_url", "status": "disputed"}]},
+        })
+        e["remote_work_negative_or_unresolved"] = [
+            {"source_url": "https://example.org/negative"}]
+        source["minimum_screening"]["research_tasks"].append(
+            {"base_id": "b", "kind": "housing_price_reference"})
+        b["gaps"][0]["outcome"] = "disputed"
+        source["minimum_screening"]["research_tasks"][0]["outcome"] = "disputed"
+        b["gaps"][1]["outcome"] = "partial"
+        result = project_decision_sufficiency(source)
+        tasks = [t for t in result["research_queue"] if t["base_id"] == "b"]
+        housing = next(t for t in tasks if t["kind"] == "housing_price_reference")
+        self.assertEqual(housing["source_hint_details"][0]["status"], "preliminary")
+        remote = next(t for t in tasks if t["kind"] == "remote_work_context")
+        self.assertIn("https://example.org/negative", remote["source_hints"])
+        paris = next(t for t in tasks if t["destination_id"] == "paris")
+        self.assertEqual(paris["research_action"], "resolve_conflict")
+        self.assertEqual(paris["source_hints"], ["https://example.org/route"])
+        bern = next(t for t in tasks if t["destination_id"] == "bern")
+        self.assertEqual(bern["research_action"], "complete_documentation")
+        self.assertEqual(bern["source_hints"], [])
+        self.assertEqual(next(t for t in tasks if t["destination_id"] == "wengen")
+                         ["research_action"], "discover_evidence")
+        self.assertEqual(result["cities"][1]["housing_price_reference_count"], 0)
+        links = next(g for g in result["stay_investigation_links"] if g["base_id"] == "b")
+        self.assertTrue(links["shared_investigation_only"])
+        self.assertTrue(any(t["available_for_current_research"] for t in links["tasks"]))
+        self.assertTrue(any(not t["available_for_current_research"] for t in links["tasks"]))
