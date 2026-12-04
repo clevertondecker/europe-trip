@@ -75,7 +75,8 @@ def main():
     scope = confirm_scope(wishes, ids, discovery)
     for name, overlay in (("data39a_overlay_on_current_engine", frozen_overlay()), ("live", load_rec06())):
         result = recommend_bases(wishes, scope, discovery=discovery, research=research,
-                                 projection_options={"rec06_overlay": overlay})
+                                 projection_options={"rec06_overlay": overlay,
+                                                     "include_selected_duration": name == "live"})
         cities = {c["base_id"]: c for c in result["candidates"]}
         rows = list(inventory(cities))
         report = {"projection": name, **summarize(rows),

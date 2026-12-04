@@ -6,10 +6,15 @@ unknown and no research-only city is silently promoted into the official plan.
 """
 from __future__ import annotations
 
+import logging
+
 import streamlit as st
 
 from base_research_expanded_model import observed_housing
 from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_range_label
+
+
+_LOG = logging.getLogger(__name__)
 
 
 PILOT_BASES = frozenset({"mulhouse", "strasbourg", "freiburg"})
@@ -173,29 +178,45 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
     try:
         round2=load_round2()
         panorama = project_comparison_panorama(projection, research, round2)
-    except (KeyError, ValueError, TypeError, OSError):
+    except (KeyError, ValueError, TypeError, OSError, ImportError):
+        _LOG.exception("UX113 documentary panorama unavailable")
         st.info("Moradia e rotina indisponíveis nesta pesquisa. A matriz ferroviária permanece válida.")
         return
     plan=st.session_state.get("advisor_plan")
     economic=None
+    economic_import_failed=False
     try:
-        from rec08_economic_comparison_ui import project_comparison_economics
+        # Resolve both entrypoints together; never reload modules in a
+        # shared Streamlit worker or substitute a different economic scope.
+        from rec08_economic_comparison_ui import (
+            project_comparison_economics, render_from_comparison,
+        )
         economic=project_comparison_economics(projection,research,plan)
+    except ImportError:
+        economic_import_failed=True
+        _LOG.exception("UX113 REC08 import or dependency unavailable")
     except (KeyError,ValueError,TypeError,OSError):
-        pass
+        _LOG.exception("UX113 REC08 projection unavailable")
     decision_slot=st.container()
     st.markdown("#### Moradia, alimentação e trabalho remoto")
     st.caption("Referências pesquisadas em 2026, não cotações de hospedagem ou custos confirmados de 2027.")
     housing_tab, routine_tab = st.tabs(["Moradia e alimentação", "Trabalho e rotina"])
     with housing_tab:
-        from rec08_economic_comparison_ui import render_from_comparison
-        try:
-            if economic is None:
-                st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
-            else:
+        if economic is not None:
+            try:
                 render_from_comparison(projection,research,plan,result=economic)
-        except (KeyError,ValueError,TypeError,OSError):
+            except ImportError:
+                economic=None
+                economic_import_failed=True
+                _LOG.exception("UX113 REC08 renderer import or dependency unavailable")
+            except (KeyError,ValueError,TypeError,OSError):
+                economic=None
+                _LOG.exception("UX113 REC08 renderer unavailable")
+        if economic is None:
             st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
+            if economic_import_failed:
+                st.caption("Módulo econômico indisponível ou incompatível com a versão atual. "
+                           "Se persistir após atualizar a página, reinicie o aplicativo.")
         st.dataframe(panorama["living"], hide_index=True, width="stretch")
         st.caption(f'{panorama["covered_living_count"]} de {len(panorama["base_ids"])} '
                    "cidades têm indicadores locais de alimentação e aluguel residencial. "
@@ -246,5 +267,6 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
                 decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses,
                     local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
                 render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]})
-            except (KeyError,ValueError,TypeError,OSError):
+            except (KeyError,ValueError,TypeError,OSError,ImportError):
+                _LOG.exception("UX113 REC09 decision synthesis unavailable")
                 st.info("Síntese da decisão indisponível; comparações individuais preservadas.")

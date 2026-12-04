@@ -73,8 +73,14 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                         connectivity_overlay=None, priority_overlay=None,
                         lille_overlay=None, data13_overlay=None, supplemental_overlay=None,
                         candidate_overlay=None, data25_overlay=None, data26c_overlay=None,
-                        rec06_overlay=None):
-    """All matrix categories are mutually exclusive, including custom baskets."""
+                        rec06_overlay=None, include_selected_duration=True):
+    """All categories are exclusive; frozen audits may opt out of live provenance.
+
+    An explicit REC06 overlay can be either current or frozen. The selection
+    and qualification of durations are unchanged in both modes; only the
+    additional LOG01B metadata is excluded when reproducing a historical
+    diagnostic contract.
+    """
     refs = references if references is not None else load_route_references()
     gaps = gap_overlay if gap_overlay is not None else _cached_route_gaps()
     connectivity = (connectivity_overlay if connectivity_overlay is not None
@@ -519,9 +525,9 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                             if evidence.get("station_comparability") == "station_named_in_route_page"
                             else None))),
         }
-        # Only the live projection carries this additional coherent
-        # observation. Historical reports keep their exact contracts.
-        if rec06_overlay is not None:
+        # An overlay alone does not establish that an audit is contemporary.
+        # Historical reproducibility callers explicitly opt out of LOG01B.
+        if rec06_overlay is not None and include_selected_duration:
             from rail_pair_projection_model import selected_duration
             cells[key]["selected_duration"] = selected_duration(cells[key], row)
     if sum(categories.values()) != len(cells):

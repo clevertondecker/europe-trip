@@ -1,11 +1,14 @@
 """UX113: selected-base projections are documentary and never select a stay."""
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
+from copy import deepcopy
+from types import ModuleType
+import sys
 
 from base_research_expanded_model import load_research
 from city_research_round2 import load_round2
 from ux113_comparison_panorama_ui import (
-    coworking_night_status,project_comparison_panorama
+    coworking_night_status,project_comparison_panorama,render_comparison_panorama
 )
 
 
@@ -25,6 +28,48 @@ class UX113PanoramaTests(unittest.TestCase):
                 for base in bases
             },
         }
+
+    def test_economic_import_failure_preserves_documentary_panels(self):
+        # A retained/incomplete REC08 module or transitive ImportError
+        # must not hide real housing/routine evidence or synthesize a result.
+        for failure in ("missing_module", "missing_project", "missing_renderer",
+                        "projection_import", "render_import"):
+            with self.subTest(failure=failure):
+                module = ModuleType("rec08_economic_comparison_ui")
+                if failure != "missing_project":
+                    module.project_comparison_economics = MagicMock(
+                        return_value={"base_ids": ["lille", "angers"]})
+                    if failure == "projection_import":
+                        module.project_comparison_economics.side_effect = ImportError("dependency")
+                if failure != "missing_renderer":
+                    module.render_from_comparison = MagicMock()
+                    if failure == "render_import":
+                        module.render_from_comparison.side_effect = ImportError("dependency")
+                projection = self.projection(["lille", "angers"])
+                before = deepcopy(projection)
+                state = {"advisor_plan": {"base_city": "lille"}}
+                original_state = deepcopy(state)
+                expected = project_comparison_panorama(projection, self.research, self.cost)
+                with patch.dict(sys.modules, {"rec08_economic_comparison_ui":
+                                None if failure == "missing_module" else module}), \
+                     patch("ux113_comparison_panorama_ui.st") as st, \
+                     patch("rec09_base_fit_model.compose_base_decision") as compose:
+                    st.session_state = state
+                    st.tabs.return_value = [MagicMock(), MagicMock()]
+                    st.checkbox.return_value = False
+                    with self.assertLogs("ux113_comparison_panorama_ui", "ERROR"):
+                        render_comparison_panorama(projection, self.research, recommendation={})
+                    self.assertEqual(st.dataframe.call_count, 2)
+                    self.assertEqual(st.dataframe.call_args_list[0].args[0], expected["living"])
+                    self.assertEqual(st.dataframe.call_args_list[1].args[0], expected["routine"])
+                    self.assertTrue(st.link_button.called)
+                    self.assertTrue(any("Comparação econômica indisponível" in c.args[0]
+                                        for c in st.info.call_args_list))
+                    compose.assert_not_called()
+                    if failure == "render_import":
+                        module.render_from_comparison.assert_called_once()
+                self.assertEqual(state, original_state)
+                self.assertEqual(projection, before)
 
     def test_mixed_dining_modalities_remain_separate(self):
         evidence = {"dinner_confirmation": "explicit", "location_locator": "Address",
