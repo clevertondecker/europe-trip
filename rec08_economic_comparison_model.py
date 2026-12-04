@@ -585,7 +585,7 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
                 monthly=_money(housing_monthly[base])
                 if monthly is not None:
                     fields["housing"]={"basis":"manual_hypothesis",
-                        "amount":round(monthly_stay_amount(monthly,nights),2),
+                        "amount":round(monthly_stay_amount(float(monthly),nights),2),
                         "assumption":"Aluguel mensal manual do casal; pró-rata de 30 noites"}
             if use_groceries:
                 g=row["groceries_hypothesis"]
