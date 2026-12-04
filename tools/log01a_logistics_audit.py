@@ -132,7 +132,7 @@ def audit_pair(base, destination, cell, *, scope, route=None, kind=None,
     return {
         "base_id": base, "destination_id": destination, "scope": scope,
         "catalog_kind": kind, "evidence": evidence, "category": category,
-        "status": cell.get("status"), "comparability": cell.get("comparability"),
+        "status": cell.get("status"), "comparability": ref["comparability"],
         "reference_minutes": minutes,
         "reference_source": ref["source"], "reference_basis": ref["basis_date"],
         "reference_display_source": ref["display_source"],
