@@ -36,6 +36,79 @@ def context(*records, rec06=()):
                                                for r in records]}}
 
 
+def assert_data47d_catalogue(self, after):
+    # DATA47D consumes the same canonical catalogue audit, not another projection.
+    diagnostic = after["decision_sufficiency"]
+    self.assertEqual(diagnostic["base_count"], after["base_count"])
+    self.assertEqual(diagnostic["scope"], after["scope"])
+    self.assertEqual(diagnostic["economic_basket"], after["economic_basket"])
+    self.assertEqual(diagnostic["selective_deepening_allowed"],
+                     after["selective_deepening_allowed"])
+    queue = diagnostic["research_queue"]
+    def task_key(t):
+        return (t["base_id"], t["kind"], t.get("destination_id"))
+    self.assertEqual({task_key(t) for t in queue if t["phase"] == "baseline"},
+                     {task_key(t) for t in after["minimum_screening"]["research_tasks"]})
+    expected_routes = {(r["base_id"], g["destination_id"])
+                       for r in after["bases"] for g in r["gaps"]}
+    actual_routes = [(t["base_id"], t["destination_id"]) for t in queue
+                     if t["kind"] in ("route", "core_route")]
+    self.assertEqual(set(actual_routes), expected_routes)
+    self.assertEqual(len(actual_routes), len(expected_routes))
+    for canonical, projected in zip(after["bases"], diagnostic["cities"]):
+        self.assertEqual(canonical["base_id"], projected["base_id"])
+        self.assertEqual(canonical["economics_and_stay"]["documented_ranges_brl"],
+                         projected["documented_ranges_brl"])
+        self.assertEqual(canonical["economics_and_stay"]["complete_cost_range_brl"],
+                         projected["complete_cost_range_brl"])
+    self.assertFalse(diagnostic["finalists_selected"])
+    self.assertFalse(diagnostic["official_plan_modified"])
+    # Every task remains represented exactly once in the primary batches.
+    def full_task_key(t):
+        return (t["base_id"], t["kind"], t["destination_id"], t["component"])
+    self.assertCountEqual(
+        [full_task_key(t) for group in diagnostic["research_groups"] for t in group["tasks"]],
+        [full_task_key(t) for t in queue])
+    self.assertEqual(sum(diagnostic["task_counts_by_priority"].values()), len(queue))
+    self.assertEqual(sum(diagnostic["task_counts_by_purpose"].values()), len(queue))
+    for task in queue:
+        self.assertEqual(task["required_for_uniform_baseline"], task["phase"] == "baseline")
+        self.assertEqual(task["available_for_current_research"],
+                         (task["phase"] == "baseline" or (
+                             task["phase"] == "deeper_comparison"
+                             and after["selective_deepening_allowed"]))
+                         and not task["prerequisite_blockers"])
+        if task["phase"] == "operational_confirmation":
+            self.assertEqual(task["priority"], "P4")
+            self.assertEqual(task["purpose"], "operational_confirmation")
+    for task in queue:
+        if task["prerequisite_blockers"]:
+            self.assertFalse(task["available_for_current_research"])
+            self.assertEqual(task["research_action"], "resolve_prerequisites")
+        if task["destination_id"]:
+            self.assertIn(task["research_action"], ("discover_evidence", "complete_documentation",
+                                                    "resolve_conflict", "review_evidence"))
+    self.assertTrue(any(t["prerequisite_blockers"] for t in queue))
+    self.assertTrue(any(t["source_hints"] for t in queue if t["phase"] == "baseline"))
+    print("DATA47D_RESEARCH_PRIORITIES", json.dumps({
+        "by_priority": diagnostic["task_counts_by_priority"],
+        "by_purpose": diagnostic["task_counts_by_purpose"],
+        "by_action": diagnostic["task_counts_by_action"],
+        "by_blocker": diagnostic["task_counts_by_blocker"],
+        "stay_link_count": len(diagnostic["stay_investigation_links"]),
+        "available_by_priority": dict(Counter(t["priority"] for t in queue
+                                             if t["available_for_current_research"])),
+        "groups": [{k: g[k] for k in ("phase", "priority", "topic_type", "topic_id", "task_count", "research_action", "available_for_current_research")}
+                   for g in diagnostic["research_groups"]],
+        "shared_source_group_count": len(diagnostic["shared_source_groups"]),
+    }, sort_keys=True))
+    print("DATA47D_DECISION_SUFFICIENCY", json.dumps({
+        "base_count": diagnostic["base_count"],
+        "baseline_complete": len(after["minimum_screening"]["baseline_complete_ids"]),
+        "task_counts_by_phase": diagnostic["task_counts_by_phase"],
+    }, sort_keys=True))
+
+
 class Data47cHousingDecisionTests(unittest.TestCase):
     def test_monthly_bounds_and_no_total(self):
         r = record()
@@ -132,63 +205,7 @@ class Data47cHousingDecisionTests(unittest.TestCase):
                 return audit_candidates(candidates, ids, research, must_visit_ids=("paris",))
 
         before, after = run(previous), run(sources)
-        # DATA47D consumes the same canonical catalogue audit, not another projection.
-        diagnostic = after["decision_sufficiency"]
-        self.assertEqual(diagnostic["base_count"], len(candidates))
-        self.assertEqual(diagnostic["scope"], after["scope"])
-        self.assertEqual(diagnostic["economic_basket"], after["economic_basket"])
-        self.assertEqual(diagnostic["selective_deepening_allowed"],
-                         after["selective_deepening_allowed"])
-        queue = diagnostic["research_queue"]
-        def task_key(t):
-            return (t["base_id"], t["kind"], t.get("destination_id"))
-        self.assertEqual({task_key(t) for t in queue if t["phase"] == "baseline"},
-                         {task_key(t) for t in after["minimum_screening"]["research_tasks"]})
-        expected_routes = {(r["base_id"], g["destination_id"])
-                           for r in after["bases"] for g in r["gaps"]}
-        actual_routes = [(t["base_id"], t["destination_id"]) for t in queue
-                         if t["kind"] in ("route", "core_route")]
-        self.assertEqual(set(actual_routes), expected_routes)
-        self.assertEqual(len(actual_routes), len(expected_routes))
-        for canonical, projected in zip(after["bases"], diagnostic["cities"]):
-            self.assertEqual(canonical["base_id"], projected["base_id"])
-            self.assertEqual(canonical["economics_and_stay"]["documented_ranges_brl"],
-                             projected["documented_ranges_brl"])
-            self.assertEqual(canonical["economics_and_stay"]["complete_cost_range_brl"],
-                             projected["complete_cost_range_brl"])
-        self.assertFalse(diagnostic["finalists_selected"])
-        self.assertFalse(diagnostic["official_plan_modified"])
-        # Every task remains represented exactly once in the primary batches.
-        def full_task_key(t):
-            return (t["base_id"], t["kind"], t["destination_id"], t["component"])
-        self.assertCountEqual(
-            [full_task_key(t) for group in diagnostic["research_groups"] for t in group["tasks"]],
-            [full_task_key(t) for t in queue])
-        self.assertEqual(sum(diagnostic["task_counts_by_priority"].values()), len(queue))
-        self.assertEqual(sum(diagnostic["task_counts_by_purpose"].values()), len(queue))
-        for task in queue:
-            self.assertEqual(task["required_for_uniform_baseline"], task["phase"] == "baseline")
-            self.assertEqual(task["available_for_current_research"],
-                             task["phase"] == "baseline" or (
-                                 task["phase"] == "deeper_comparison"
-                                 and after["selective_deepening_allowed"]))
-            if task["phase"] == "operational_confirmation":
-                self.assertEqual(task["priority"], "P4")
-                self.assertEqual(task["purpose"], "operational_confirmation")
-        print("DATA47D_RESEARCH_PRIORITIES", json.dumps({
-            "by_priority": diagnostic["task_counts_by_priority"],
-            "by_purpose": diagnostic["task_counts_by_purpose"],
-            "available_by_priority": dict(Counter(t["priority"] for t in queue
-                                                 if t["available_for_current_research"])),
-            "groups": [{k: g[k] for k in ("phase", "priority", "topic_type", "topic_id", "task_count")}
-                       for g in diagnostic["research_groups"]],
-            "shared_source_group_count": len(diagnostic["shared_source_groups"]),
-        }, sort_keys=True))
-        print("DATA47D_DECISION_SUFFICIENCY", json.dumps({
-            "base_count": diagnostic["base_count"],
-            "baseline_complete": len(after["minimum_screening"]["baseline_complete_ids"]),
-            "task_counts_by_phase": diagnostic["task_counts_by_phase"],
-        }, sort_keys=True))
+        assert_data47d_catalogue(self, after)
         def tasks(r):
             return {(t["base_id"], t["kind"], t.get("destination_id"))
                     for t in r["minimum_screening"]["research_tasks"]}
