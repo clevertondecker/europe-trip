@@ -33,7 +33,7 @@ def positive_minutes(value):
     return type(value) is int and value > 0
 
 
-def reference_view(cell, raw=None):
+def reference_view(cell, raw=None, *, legacy=False):
     """Diagnostic view of the selected cell; no new source selection."""
     raw = raw or {}
     integral = select_integral_option(cell)
@@ -52,21 +52,32 @@ def reference_view(cell, raw=None):
     # observation is not provenance of the selected duration.
     if not historical and not option:
         basis = cell.get("gap_checked_at") or cell.get("checked_at")
-    return {
+    live = not legacy and "selected_duration" in cell
+    selected = cell.get("selected_duration") if live else None
+    if selected is not None:
+        source, basis = selected["source_url"], selected["checked_at"]
+    rail_selected = (selected is not None and selected["reference_type"] == "rail_time")
+    result = {
         "category": cell["category"], "status": cell.get("status"),
-        "minutes": cell.get("display_min"), "label": cell.get("label"),
-        "planning_usable": usable_time(cell), "integral_option": option,
+        "minutes": (selected["minutes"] if rail_selected else None) if live else cell.get("display_min"),
+        "label": cell.get("label"),
+        "planning_usable": (rail_selected and selected["qualified"]) if live else usable_time(cell),
+        "integral_option": option,
         "comparability": cell.get("comparability", "unknown"),
         "display_source": display_source, "display_basis_date": display_basis,
         "source": source, "basis_date": basis,
         "duration_basis": cell.get("display_basis"),
         "station_comparability": cell.get("station_comparability"),
-        "service_date": option.get("service_date") if option else cell.get("service_date"),
+        "service_date": (selected["service_date"] if selected is not None
+                         else option.get("service_date") if option else cell.get("service_date")),
     }
+    if live:
+        result["selected_duration"] = selected
+    return result
 
 
 def audit_pair(base, destination, cell, *, scope, route=None, kind=None,
-               raw=None, comparison_cell=None):
+               raw=None, comparison_cell=None, legacy=False):
     """Compare the canonical cell and actual route_for primary field.
 
     Consumer flags are static input-gate diagnostics, not execution of the
@@ -76,13 +87,22 @@ def audit_pair(base, destination, cell, *, scope, route=None, kind=None,
         raise ValueError("Invalid catalog scope")
     if (scope == "core") != (route is not None):
         raise ValueError("Only core pairs have a route_for contract")
-    ref = reference_view(cell, raw)
+    ref = reference_view(cell, raw, legacy=legacy)
     option = ref["integral_option"]
     category = cell["category"]
     disputed = time_evidence_disputed(cell)
     if category == "local":
         evidence = "local"
         minutes = None
+    elif "selected_duration" in ref:
+        selected = ref["selected_duration"]
+        if selected is not None and selected["qualified"]:
+            evidence = ("qualified_integral" if selected["reference_type"] == "integral"
+                        else "qualified_rail")
+            minutes = selected["minutes"]
+        else:
+            evidence = "disputed" if disputed else "unresolved"
+            minutes = None
     elif usable_time(cell) and positive_minutes(cell.get("display_min")):
         evidence = "qualified_rail"
         minutes = cell["display_min"]
@@ -128,7 +148,7 @@ def audit_pair(base, destination, cell, *, scope, route=None, kind=None,
                       and (ref["comparability"] == "indicative_only_not_station_comparable"
                            or ref["duration_basis"] not in (None, "legacy_historical")))
     comparison_diff = (comparison_cell is not None
-                       and reference_view(comparison_cell, raw) != ref)
+                       and reference_view(comparison_cell, raw, legacy=legacy) != ref)
     return {
         "base_id": base, "destination_id": destination, "scope": scope,
         "catalog_kind": kind, "evidence": evidence, "category": category,
@@ -140,6 +160,7 @@ def audit_pair(base, destination, cell, *, scope, route=None, kind=None,
         "reference_duration_basis": ref["duration_basis"],
         "reference_station_comparability": ref["station_comparability"],
         "reference_service_date": ref["service_date"],
+        **({"selected_duration": ref["selected_duration"]} if "selected_duration" in ref else {}),
         "comparison_projection_differs": comparison_diff,
         "primary_state": primary_state, "primary_minutes": primary,
         "primary_source": route.get("source_url") if route else None,
@@ -252,17 +273,19 @@ def build_audit(*, catalog=None, routes=None, legacy_planning_keys=False):
                 # This audit never consumes that injected payload as a route.
                 route = route_for(routes, base, item["id"],
                                   reference_resolver=lambda b, d: reference_view(
-                                      cells[planning_key(b, d)], raw))
+                                      cells[planning_key(b, d)], raw, legacy=legacy_planning_keys))
                 scope, kind = "core", item["kind"]
             else:
                 route = None
                 scope = "supplemental" if destination in supplemental else "discovery_only"
                 kind = None
             row = audit_pair(base, destination, cell, scope=scope, route=route, kind=kind,
-                             raw=raw, comparison_cell=comparison_cells[(base, destination)])
+                             raw=raw, comparison_cell=comparison_cells[(base, destination)],
+                             legacy=legacy_planning_keys)
             if row["comparison_projection_differs"]:
-                row["comparison_reference"] = reference_view(comparison_cells[(base, destination)], raw)
-                row["planning_reference"] = reference_view(cell, raw)
+                row["comparison_reference"] = reference_view(comparison_cells[(base, destination)], raw,
+                                                                    legacy=legacy_planning_keys)
+                row["planning_reference"] = reference_view(cell, raw, legacy=legacy_planning_keys)
             rows.append(row)
     grouped = {base: [] for base in bases}
     for row in rows:

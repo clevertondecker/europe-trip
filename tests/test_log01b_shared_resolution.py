@@ -10,11 +10,11 @@ from rail_pair_projection_model import selected_duration
 from rail_reference_projection_model import decorate_comparison
 from rec06_base_research_model import current_projection_options
 from rec10_recommendation_policy import select_integral_option
-from rec11_evidence_model import classify_evidence
+from rec11_evidence_model import classify_evidence, selected_provenance
 from base_recommendation_evidence_model import build_recommendation_matrix
 from base_recommendation_model import evaluate_matrix
 from ux502_destination_interests_model import empty_interests, set_interest
-from tools.log01a_logistics_audit import build_audit
+from tools.log01a_logistics_audit import build_audit, audit_pair
 from trip01_supplemental_discovery import build_exploration_discovery
 from trip_plan_model import BASES
 from ux503_destination_base_comparison_model import build_destination_matrix
@@ -46,6 +46,18 @@ class SharedResolutionTests(unittest.TestCase):
                           ref["origin_station"], ref["destination_station"]),
                          (42, old["source_url"], old["evidence_date"], "A", "B"))
         self.assertTrue(ref["qualified"])
+        self.assertEqual(ref["reference_type"], "rail_time")
+        # Historical source kind must not be borrowed from an attached recheck.
+        live = {**cell, "selected_duration": ref, "source_kind": "secondary_recheck"}
+        q = {"local_ids": [], "rail_ids": ["b"], "integral_other_minutes": {}}
+        selected = selected_provenance(live, q, "b")
+        self.assertEqual(selected["kind"], "operator_minimum")
+        self.assertEqual(selected["source_url"], old["source_url"])
+        audit = audit_pair("a", "b", live, scope="discovery_only",
+                           raw={"source_url": "https://example.org/wrong", "source_date": "2026-01-01"})
+        self.assertEqual(audit["reference_source"], ref["source_url"])
+        self.assertEqual(audit["reference_basis"], ref["checked_at"])
+        self.assertEqual(audit["selected_duration"], ref)
         self.assertEqual((cell, row), before)
         disputed = {**cell, "status": "crosscheck_pending"}
         self.assertFalse(selected_duration(disputed, row)["qualified"])
@@ -69,7 +81,45 @@ class SharedResolutionTests(unittest.TestCase):
         self.assertEqual((integral["mode"], integral["minutes"], integral["source_url"],
                           integral["checked_at"], integral["origin_station"]),
                          ("multimodal", 99, extra["source_url"], extra["checked_at"], "C"))
+        self.assertEqual(integral["reference_type"], "integral")
+        self.assertEqual(integral["comparability"], "not_comparable_as_rail_minimum")
         self.assertIsNone(selected_duration({"category": "local", "rec06_reference": extra}, row))
+
+    def test_integral_modality_is_not_a_rail_minimum(self):
+        # A full review is not the unsynchronised segment corridor.
+        review = {"accepted_for_display": True, "endpoint_status": "destination_explicit_in_option",
+                  "duration_kind": "minimum", "duration_min": 331,
+                  "source_url": "https://example.org/option", "notes": "Full option"}
+        cell = {"category": "no_time", "display_min": None,
+                "village_connection": {"mode": "rail", "full_journey_review": review}}
+        selected = selected_duration(cell, {})
+        self.assertEqual(selected["reference_type"], "integral")
+        self.assertEqual(selected["mode"], "unknown")
+        explicit = selected_duration({**cell, "village_connection": {
+            **cell["village_connection"], "full_journey_review": {**review, "mode": "rail"}}}, {})
+        self.assertEqual(explicit["mode"], "rail")
+        self.assertEqual(explicit["reference_type"], "integral")
+        self.assertNotIn("ux97-cell-time", _cell_html({**cell, "selected_duration": explicit}))
+        actual = planning_route_reference("metz", "wengen")
+        self.assertEqual(actual["selected_duration"]["reference_type"], "integral")
+        self.assertEqual(actual["selected_duration"]["mode"], "unknown")
+        self.assertEqual(actual["selected_duration"]["minutes"], 331)
+        self.assertIsNone(actual["minutes"])
+        self.assertFalse(actual["planning_usable"])
+        bus = {"mode": "multimodal", "kind": "official_bus_timetable",
+               "duration_kind": "service_duration", "duration_min": 42,
+               "source_url": "https://example.org/bus", "origin_station": "A",
+               "destination_station": "B", "notes": "Published bus"}
+        bus_cell = {"category": "no_time", "display_min": None, "rec06_reference": bus}
+        self.assertEqual(selected_duration(bus_cell, {})["mode"], "bus")
+        pending = {**bus_cell, "rec06_reference": {**bus, "source_crosscheck": {"status": "pending"}},
+                   "selected_duration": None}
+        self.assertIsNone(selected_duration(pending, {}))
+        html = _cell_html(pending)
+        self.assertIn("Não qualificada", html)
+        self.assertNotIn("42 min", html)
+        self.assertNotIn("Conexão integral publicada", html)
+        self.assertIn("Referência documental nos detalhes", html)
 
     def test_four_actual_luxembourg_pairs_and_legacy_contract(self):
         discovery = build_exploration_discovery()

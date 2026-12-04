@@ -65,7 +65,7 @@ def planning_route_reference(base_id: str, dest_id: str) -> dict:
     selected = cell["selected_duration"]
     integral = select_integral_option(cell)
     option = integral[1] if integral else None
-    rail_selected = selected is not None and selected["mode"] == "rail"
+    rail_selected = selected is not None and selected["reference_type"] == "rail_time"
     return {
         "category": cell["category"],
         # Keep the existing railway-only field; the integral option has its
@@ -89,6 +89,10 @@ def planning_reference_label(reference: dict) -> str:
         return "Referência de pesquisa (ida): " + reference["label"] + "; não habilita agendamento automático."
     integral = reference.get("integral_option")
     if integral:
+        selected = reference.get("selected_duration")
+        if selected is not None:
+            return (f"Opção integral: {integral['duration_min']} min; não comparável como mínimo "
+                    "ferroviário; retorno e operação a verificar.")
         return f"Opção integral não ferroviária: {integral['duration_min']} min; retorno e operação a verificar."
     return "Pesquisa logística pendente: " + reference["label"] + "; não usar como duração de calendário."
 

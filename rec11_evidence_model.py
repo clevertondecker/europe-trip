@@ -21,7 +21,7 @@ def selected_provenance(cell, q, d):
         # supplementary/rechecked source metadata. Historical projections
         # retain their frozen diagnostic contract.
         selected = cell.get("selected_duration")
-        if selected is not None and (selected["mode"] != "rail"
+        if selected is not None and (selected["reference_type"] != "rail_time"
                                      or selected["minutes"] != cell["display_min"]
                                      or not selected["qualified"]):
             raise ValueError("rail selection mismatch")
@@ -29,7 +29,8 @@ def selected_provenance(cell, q, d):
                 "source_url":selected["source_url"] if selected is not None else cell.get("source_url"),
                 "minutes":cell["display_min"],
                 "crosscheck":(row.get("source_crosscheck") or {}).get("status","absent") if rec06 else "not_in_rec06_contract",
-                "kind":row.get("kind") if rec06 else cell.get("source_kind"),
+                "kind":(selected["source_kind"] if selected is not None
+                        else row.get("kind") if rec06 else cell.get("source_kind")),
                 "duration_kind":(selected["duration_kind"] if selected is not None
                                  else row.get("duration_kind") if rec06 else cell.get("fastest_provenance"))}
     if d not in q["integral_other_minutes"]:
@@ -43,8 +44,16 @@ def selected_provenance(cell, q, d):
                   if family == "rec06_nonrail" else "not_in_rec06_contract")
     if row["duration_min"] != minutes or not row["source_url"]:
         raise ValueError("selected integral source mismatch")
+    selected = cell.get("selected_duration")
+    if selected is not None and (selected["reference_type"] != "integral"
+                                 or selected["minutes"] != minutes
+                                 or selected["source_url"] != row["source_url"]
+                                 or not selected["qualified"]):
+        raise ValueError("integral selection mismatch")
     return {"family":family,"source_url":row["source_url"],"minutes":minutes,
-            "crosscheck":crosscheck,"kind":row.get("kind"),"duration_kind":row.get("duration_kind")}
+            "crosscheck":crosscheck,
+            "kind":selected["source_kind"] if selected is not None else row.get("kind"),
+            "duration_kind":selected["duration_kind"] if selected is not None else row.get("duration_kind")}
 
 
 

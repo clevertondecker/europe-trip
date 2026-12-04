@@ -47,15 +47,25 @@ def selected_duration(cell: dict, row: dict) -> dict | None:
         if integral is None:
             return None
         kind, option = integral
+        # REC10's integral bucket is a comparison category, not a
+        # transportation mode. The village review is independent of
+        # the parent corridor's separate, unsynchronised segments.
+        mode = option.get("mode")
+        if kind == "rec06_nonrail" and option.get("kind") == "official_bus_timetable":
+            mode = "bus"
+        if mode not in {"rail", "bus", "rail_bus", "multimodal"}:
+            mode = "unknown"
         return {
-            "mode": "multimodal", "minutes": option["duration_min"],
+            "reference_type": "integral", "mode": mode, "minutes": option["duration_min"],
             "source_url": option["source_url"],
             "checked_at": option.get("checked_at") or option.get("source_checked_at"),
             "service_date": option.get("service_date"),
             "duration_kind": option["duration_kind"],
+            "source_kind": option.get("kind") or option.get("source_kind"),
             "origin_station": option.get("origin_station"),
             "destination_station": option.get("destination_station"),
             "scope": "integral_option_not_rail_minimum",
+            "comparability": "not_comparable_as_rail_minimum",
             "qualified": True, "provenance": kind,
         }
     minutes = cell.get("display_min")
@@ -76,7 +86,8 @@ def selected_duration(cell: dict, row: dict) -> dict | None:
         origin = observation.get("origin_station")
         destination = observation.get("destination_station")
         service = observation.get("service_date")
-        semantics = observation.get("observation_type") or "historical_minimum"
+        source_kind = observation.get("observation_type")
+        semantics = source_kind or "historical_minimum"
         scope = "historical_station_to_station"
     else:
         source = cell.get("source_url")
@@ -91,20 +102,26 @@ def selected_duration(cell: dict, row: dict) -> dict | None:
             extra = cell["rec06_reference"]
             service = extra.get("service_date")
             semantics = extra.get("duration_kind")
+            source_kind = extra.get("kind")
         elif basis == "gap_reference":
             service = cell.get("gap_service_date")
             semantics = cell.get("gap_evidence_type")
+            source_kind = semantics
         elif basis == "indicative_published_city_minimum":
             service = None
             semantics = cell.get("fastest_provenance")
+            source_kind = cell.get("source_kind")
         else:
             service = None
-            semantics = cell.get("source_kind") or basis
+            source_kind = cell.get("source_kind")
+            semantics = source_kind or basis
         scope = cell.get("station_comparability", "unknown")
     return {
-        "mode": "rail", "minutes": minutes, "source_url": source,
+        "reference_type": "rail_time", "mode": "rail", "minutes": minutes, "source_url": source,
         "checked_at": date, "service_date": service, "duration_kind": semantics,
+        "source_kind": source_kind,
         "origin_station": origin, "destination_station": destination,
-        "scope": scope, "qualified": usable_time(cell),
+        "scope": scope, "comparability": cell.get("comparability", "unknown"),
+        "qualified": usable_time(cell),
         "provenance": row.get("source_dataset") if historical else cell.get("display_basis"),
     }

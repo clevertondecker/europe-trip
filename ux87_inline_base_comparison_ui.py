@@ -247,8 +247,11 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
                 st.caption(cell["typical_label"])
                 selected_duration = cell.get("selected_duration")
                 if selected_duration:
-                    modality = ("Ferroviária" if selected_duration["mode"] == "rail"
-                                else "Integral não ferroviária")
+                    mode_label = {"rail": "Ferroviária", "bus": "Ônibus",
+                                  "rail_bus": "Trem e ônibus", "multimodal": "Multimodal",
+                                  "unknown": "Modalidade não determinada"}[selected_duration["mode"]]
+                    modality = ("Integral · " + mode_label
+                                if selected_duration["reference_type"] == "integral" else mode_label)
                     st.caption("Referência selecionada de ida: " + modality + " · "
                                + format_minutes(selected_duration["minutes"]))
                     st.caption("Consulta da referência selecionada: "
@@ -260,6 +263,9 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
                     if not selected_duration["qualified"]:
                         st.caption("Referência exibida para revisão; não qualificada pelo REC10.")
                 extra = cell.get("rec06_reference")
+                if "selected_duration" in cell and selected_duration is None and (
+                        extra or (cell.get("village_connection") or {}).get("full_journey_review")):
+                    st.caption("Referências documentais abaixo não selecionadas pelo REC10.")
                 if extra:
                     from ux105_base_city_context import render_rec06_route_detail
                     render_rec06_route_detail(extra)
