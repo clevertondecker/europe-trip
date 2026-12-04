@@ -316,4 +316,6 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
                               preferred_bases=preferred_bases,
                               must_visit_ids=must_visit_ids)
     report["economic_basket"] = basket
+    from data47d_decision_sufficiency_model import project_decision_sufficiency
+    report["decision_sufficiency"] = project_decision_sufficiency(report)
     return report
