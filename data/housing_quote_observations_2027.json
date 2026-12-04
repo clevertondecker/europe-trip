@@ -2594,6 +2594,54 @@
       "source_rechecked_at": null,
       "evidence_issues": [],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "karlsruhe",
+      "platform": "immoscout24",
+      "listing_id": "173261977",
+      "name": "Zigarrenlagerei — Bureau",
+      "source_url": "https://www.immobilienscout24.de/expose/173261977",
+      "checked_at": "2026-12-03",
+      "source_locator": "Scout-ID 173261977, Objekt-ID 211259_d46fd8ef; L28–89: address, EUR 2150/month, 58 m², two persons, min 1/max 6 months, separate bedroom, kitchen, bathroom, furnished. Operator https://zigarrenlagerei.de/apartment-bureau/ L11–58, L99–105: same unit, EUR 1890/month for 1–2 months, internet/ancillary costs included, possible cleaning and city tax.",
+      "snapshot_age": "today",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 58,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 6,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 2150,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Individual Bureau unit, Wilhelmstraße 47, Karlsruhe-Südstadt. Portal advertiser Spacest lists EUR 2150/month including ancillary costs. Direct operator publishes EUR 1890/month for 1–2 months (EUR 1790 for 3–4 months, EUR 1690 for 5–6 months); distinct sales channels, same property, not two observations. Retain portal asking price and note direct alternative; reconfirm actual applicable price. Deposit EUR 2000 conditional on bookings with minimum two months, applicability to 59 nights unresolved. Final cleaning and local tax may apply. Internet included per direct operator; other utility components not itemized. No date-specific booking, full price or two workstations confirmed.",
+      "location": {
+        "municipality": "Karlsruhe",
+        "country": "Alemanha",
+        "basis": "Identical named unit and address on individual listing and operator site."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [],
+      "seasonal_surcharges": []
     }
   ]
 }
