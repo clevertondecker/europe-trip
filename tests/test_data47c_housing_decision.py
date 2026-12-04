@@ -9,7 +9,9 @@ from base_research_expanded_model import load_research
 from base_recommendation_model import recommend_bases
 from city_research_round2 import load_round2, validate_round2, coworking_references
 from data26a_housing_evidence_model import project_housing_evidence
-from housing_finance_model import monthly_reference_terms
+from housing_finance_model import monthly_reference_terms, monthly_group_applicable_count
+from ux132c2_living_coverage_model import build_living_view
+from ux133a_coverage_model import base_rows
 from rec08_economic_comparison_model import housing_window, load_economic_sources, project_economics
 from recommendation_scope_model import confirm_scope
 from tools.audit_rec11_evidence import read
@@ -47,6 +49,30 @@ class Data47cHousingDecisionTests(unittest.TestCase):
         self.assertNotIn("amount", terms)
         self.assertFalse(monthly_reference_terms(record(maximum="extension_by_arrangement"), housing_window())["applicable"])
         self.assertFalse(monthly_reference_terms(record(state="preliminary"), housing_window())["applicable"])
+
+    def test_group_count_distinguishes_stay_bounds(self):
+        a = {**record(), "platform": "morningcroissant"}
+        b = {**record("991002", maximum=12), "platform": "morningcroissant"}
+        group = {"records": [a, b]}
+        window = {"checkin": "2027-09-29", "checkout": "2027-11-30"}
+        refs = [{**r, "stay_terms": monthly_reference_terms(r, window)} for r in (a, b)]
+        self.assertEqual(monthly_group_applicable_count(group, refs), 1)
+        short = {"checkin": "2027-09-29", "checkout": "2027-10-28"}
+        self.assertEqual(monthly_group_applicable_count(group, [
+            {**r, "stay_terms": monthly_reference_terms(r, short)} for r in (a, b)]), 0)
+
+    def test_current_coworking_and_negative_signal(self):
+        view = build_living_view()
+        rows = {r["id"]: r for r in base_rows(view)}
+        self.assertEqual(rows["freiburg"]["coworking"], "Referência documental")
+        self.assertFalse(rows["freiburg"]["audited"])
+        self.assertNotEqual(rows["belfort"]["coworking"], "Referência documental")
+        signal = {"download_mbps": 1, "upload_mbps": None, "workspace_advertised": False}
+        row = {**record(), "remote_work_signal": signal}
+        with patch("tools.candidate_coverage_audit.planning_references", return_value=[]):
+            result = stay_reference_context(context(row), housing_window(), None)
+        self.assertFalse(result["remote_work_context_available"])
+        self.assertEqual(result["remote_work_negative_or_unresolved"][0]["remote_work_signal"], signal)
 
     def test_audit_gate_and_dedup(self):
         r = record()
