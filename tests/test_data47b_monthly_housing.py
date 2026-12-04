@@ -161,6 +161,26 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_unknown_maximum_is_preliminary_not_unlimited(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="roomlala", listing_id="991003",
+                   source_url="https://www.roomlala.be/listing/test-991003",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   max_stay_months=None, evidence_issues=["maximum_stay_unknown"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertIsNone(terms["maximum_met"])
+        self.assertFalse(terms["applicable"])
+        for changes in ({"evidence_issues": []}, {"max_stay_months": "unlimited"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
     def test_roomlala_unresolved_couple_surcharge_is_preliminary(self):
         row = offer()
         row.update(platform="roomlala", listing_id="991001",
