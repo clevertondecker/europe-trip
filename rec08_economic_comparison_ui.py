@@ -62,9 +62,9 @@ def render_economic_comparison(result,names=None):
                "não são totais comparáveis.")
     monthly_groups = [{"Base": row["name"], "Plataforma": g["platform"],
                        "Moeda": g["currency"], "Modalidade": g["price_basis"],
-                       "Imóveis": g["count"], "Mínimo/mês": g["stats"]["min"],
-                       "Mediana/mês": g["stats"]["median"], "Média amostral/mês": g["stats"]["mean"],
-                       "Máximo/mês": g["stats"]["max"],
+                       "Imóveis": g["count"], "Unidade": "Média/30 dias" if g["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                       "Mínimo": g["stats"]["min"], "Mediana": g["stats"]["median"],
+                       "Média amostral": g["stats"]["mean"], "Máximo": g["stats"]["max"],
                        "Contas": ", ".join(f"{k}: {v}" for k,v in g["utilities"].items()),
                        "Adicionais sazonais": str(g["seasonal_surcharges"])}
                       for row in result["cities"].values()
@@ -88,7 +88,8 @@ def render_economic_comparison(result,names=None):
             for x in h.get("monthly_references", []):
                 status = ("Histórico — já alugado" if x.get("historical_rented_since") else
                           "Qualificado" if x["evidence_state"] == "qualified" else "Preliminar")
-                st.write(f'{x["name"]}: {x["currency"]} {_amount(x["advertised_monthly"])}/mês · {status}')
+                unit = "média/30 dias" if x["price_basis"] == "advertised_average_per_30_days" else "mês"
+                st.write(f'{x["name"]}: {x["currency"]} {_amount(x["advertised_monthly"])} · {unit} · {status}')
                 minimum = (f'{x["min_stay_days"]} dias' if x.get("min_stay_days") is not None
                            else f'{x["min_stay_months"]} mês(es)')
                 maximum = x["max_stay_months"]
