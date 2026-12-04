@@ -8,15 +8,23 @@ Ajudar duas pessoas a escolher uma cidade-base para trabalho remoto e passeios. 
 
 - Uma projeção somente de leitura do relatório DATA46B. A cidade, seus sinais, as lacunas por componente, as referências, os limites coletivos REC10 e as confirmações futuras continuam no relatório canônico.
 - Contabilizar separadamente lacunas que permitem pesquisa agora, pesquisa adiada pelo gate, lacunas documentais bloqueadas e confirmação futura. Não confundir lacunas com esforço.
-- Lotes exclusivos das pesquisas atualmente liberadas: moradia e contexto remoto por cidade (mesma investigação, requisitos validados separadamente), rotas por destino/prioridade/ação, custo diário por cidade. Leads com origem e status explícitos; não elevar evidência. P1/P2/P3 são ordem editorial, não ranking nem estimativa causal. P4 não precisa de prioridade porque confirmações futuras não são pesquisa atual.
+- Lotes exclusivos das pesquisas atualmente liberadas: moradia e contexto remoto por cidade (mesma investigação, requisitos validados separadamente), rotas por destino/prioridade/ação, custo diário por cidade. Leads com origem e status explícitos; não elevar evidência. P1/P2/P3 são ordem editorial, não ranking nem estimativa causal. Rotas obrigatórias recebem P1; sensibilidade coletiva não eleva isoladamente todas as rotas da cidade. P4 não precisa de prioridade porque confirmações futuras não são pesquisa atual.
 - Remover projeção duplicada de cidades, índice separado de fontes, vínculos redundantes, flags e contadores de propósito/fase/ação por tarefa. Não há consumidor de produção desses campos novos no PR; os testes passam a verificar conservação de lacunas, escopo, agrupamento e gate.
 - Distinguir ausência de entrada do produtor em REC08, entrada vazia, ausência de registros para componente ou cidade, cesta incompatível e registro coincidente. Uma coleção fornecida não demonstra um produtor funcional. REC08 continua validando registros efetivamente aplicáveis. O loader atual não fornece totais integrais das seis rubricas adicionais.
-- Consolidar bloqueios compartilhados com mapa de componentes afetados por cidade, sem tarefas artificiais. Datas/agrupamentos de visitas não resolvidos são decisão de cenário, não pesquisa de preço. Uma rubrica pode ter dois bloqueios, mas conta como uma lacuna.
+- Consolidar bloqueios de entrada documental por razão e componentes afetados por cidade. Apenas a ausência da entrada indica falta de configuração; registros vazios/incompatíveis são diagnósticos do snapshot, não prova de inexistência de produtor. Datas/agrupamentos ficam em um mapa separado de decisão de cenário. Contagens disjuntas: data_input_blocked e scenario_only_blocked; a sobreposição continua visível no mapa. Uma rubrica conta como uma lacuna. O consumidor exige o contrato explícito do produtor em vez de inferir configuração ausente de uma chave faltante.
 - Preservar integralmente a triagem mínima e o gate DATA46B; nenhuma pesquisa DATA47E, alteração de dados, cálculo de orçamento, roteiro, ou merge nesta rodada.
 
 ## Medição de referência
 
 CI do HEAD 1801291 (run 47340403960): 1.903 testes, três skips, sucesso. Catálogo: 34 cidades, seis com baseline completa, 485 lacunas (73 baseline, 344 aprofundamento, 68 confirmações). Reagrupamento calculado sobre os 34 relatórios DATA46B dessa execução: 73 lacunas pesquisáveis em 41 lotes (22 moradia/trabalho, 12 rotas, 7 custo cotidiano); 106 pesquisas adiadas, 238 lacunas bloqueadas distintas (204 por ausência de entrada do produtor e 68 por cenário, sobreposição de 34), 68 confirmações futuras. A nova CI deve conferir esses números, sem fixá-los no modelo.
+
+## Revisão do gate (proposta, não implementada)
+
+- A — manter: preserva comparabilidade uniforme, mas impede investigações úteis inclusive nas seis cidades com baseline completa (medição anterior).
+- B — permitir exploração por cidade com baseline completa: regra simples, preserva todas as cidades e permite avançar incrementalmente, porém privilegia locais já documentados.
+- C — relevância decisória: preferir investigação explícita de destinos obrigatórios, alternativas de hospedagem e incertezas capazes de alterar uma comparação. Usar limites REC10 apenas como limites coletivos, sem score por rota; não excluir indeterminadas. Recomendação: B como regra mínima de exploração e C como critério editorial, sem transformar exploração em seleção.
+- A CI imprime os IDs de baseline completa e as lacunas de rotas fora do núcleo para cidades prontas e sensíveis; esses conjuntos podem se sobrepor e não são ranking. Não liberam tarefas no relatório produtivo.
+- A decisão sobre finalistas permanece separada. Não alterar contratos DATA46B, REC05, REC10 ou REC09 até aprovação da política de exploração.
 
 ## Próxima decisão de arquitetura (proposta, não implementada)
 
