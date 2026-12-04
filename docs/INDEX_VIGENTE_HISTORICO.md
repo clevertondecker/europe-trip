@@ -1,6 +1,6 @@
 # Índice documental — Nossa Europa 2027
 
-**Atualizado:** 04/12/2026 · **referência:** `main` em `12f3fa4` (antes deste incremento ARCH-A).
+O código e os checks da branch integrada prevalecem sobre descrições históricas.
 
 Este índice distingue **documentação operacional vigente**, **snapshots de pesquisa** e **relatórios históricos**. A data e o estado indicados abaixo não significam que uma rota, preço, horário ou reserva sejam válidos para 2027.
 
@@ -45,21 +45,18 @@ Inventário inicial por responsabilidade, não uma proposta de mover diretórios
 | Trabalho remoto e custo de vida | Perfis de cidade, comparação econômica e cobertura | `dq20_urban_life_model.py`, `dq21_living_model.py`, `rec08_economic_comparison_model.py`, `rec09_base_fit_model.py`, `data24_d004_audit_model.py` |
 | Financeiro | `app.py`, `budget_sections_ui.py`, `rec08_economic_comparison_ui.py` | `official_budget_model.py`, `unified_budget.py`, `money_units.py`, `ux44_finance_comparison_model.py`; premissas Drive e projeções do plano |
 | Roteiro e calendário | `itinerary_flow_ui.py`, `ux_planning_journey_ui.py`, `smart_calendar_ui.py` | `trip_plan_model.py`, `planning_session.py`, `itinerary_flow_model.py`, `calendar_assignment_validation.py`, `ux48_weekend_groups_model.py` |
-| Pesquisa e evidências | `ux132_coverage_page.py`, `rec05_priority_research_ui.py` | DATA24 e D-004, `ux133a_coverage_model.py`, `evidence_validation.py`, `rec05_priority_research_model.py`; diagnóstico editorial não é pendência do roteiro |
+| Pesquisa e evidências | `ux132_coverage_page.py`, `rec05_priority_research_ui.py`, `tools/candidate_coverage_audit.py` | DATA24 e D-004, `ux133a_coverage_model.py`, `evidence_validation.py`, `rec05_priority_research_model.py`, `data47d_decision_sufficiency_model.py` (auditoria offline); diagnóstico editorial, suficiência decisória e pendências do roteiro têm escopos distintos |
 | Interface e navegação | `app.py`, `ux64_navigation_ui.py`, `ux504_guided_journey_ui.py` | `ux_navigation.py`, `ux64_navigation_model.py`, `ux_widget_state.py`, `rec03a_session.py`, `rec03b_handoffs.py` |
 | Persistência e estado | `continuity_ui.py`, `planning_session.py`, `sidebar_account_ui.py` | `planning_store.py`, `plan_read_models.py`, `continuity_archive_model.py`, `private_continuity_store.py`, `public_plan_safety.py` |
 | Integrações externas | `app.py`, `drive_sync.py`, `commons_client.py` | Drive somente leitura, GCS privado e fontes/fotos públicas; credenciais fora do repositório |
 | Pesquisa e auditoria offline | `tools/`, `scripts/`, CI | `tools/validate_research_data.py`, `tools/audit_root_module_reachability.py`, `tools/candidate_coverage_audit.py`; evidências em data/ e docs/audits/ |
 
-## Estado de referência e limites de ARCH-A
+## Limites da arquitetura e da auditoria
 
-- A árvore Git de `12f3fa4` contém 1.056 arquivos: 281 na raiz (254 módulos Python), 315 em tests/ e 310 em docs/. `app.py` tem 1.857 linhas. São indicadores de inventário, não metas de redução.
-- [CI da main](https://github.com/clevertondecker/europe-trip/actions/runs/47252740371): 1.894 testes em 614,370 s; único módulo raiz reportado como inalcançável: `arch14_macro_coverage_cache` (allowlist histórica).
-- O cache ARCH14 foi isolado como ferramenta diagnóstica em tools/, preservando o benchmark e testes. Ele não acelera a página UX133A. O microbenchmark da main mediu 195,463 ms frio, 0,303 ms quente e 271,117 ms após invalidação; não mede rerun real nem justifica cache novo.
-- `app.py` concentra bootstrap, restauração, sincronização Drive, callbacks e despacho de páginas. As extrações ARCH12 existentes continuam; reduzir linhas por transferência mecânica não é objetivo.
-- A fachada `routes7_comparison_projection.py` reexporta a projeção compartilhada, sem motor concorrente. Mantê-la até demonstrar que consumidores não precisam do contrato de importação.
-- O PR [#336](https://github.com/clevertondecker/europe-trip/pull/336) trata suficiência decisória; [#287](https://github.com/clevertondecker/europe-trip/pull/287) trata múltiplos roteiros privados. Ambos estavam draft na referência de 04/12; este incremento não altera seus arquivos.
-- Próximo passo: validar consumidores e casos de restauração antes de consolidar estados; medir chamadas e tempos da UX133A/REC06 no fluxo real antes de otimizar. Não há evidência atual de gargalo produtivo suficiente para justificar cache novo.
+- `app.py` concentra bootstrap, restauração, sincronização Drive, callbacks e despacho de páginas; reutilizar as extrações ARCH12 sem transferir código por estética.
+- A fachada `routes7_comparison_projection.py` reexporta a projeção compartilhada, sem motor concorrente. Preservar o contrato de importação enquanto houver consumidores.
+- A auditoria de alcance da CI verifica imports dos módulos raiz; não certifica a utilidade de toda ferramenta, nem cobre automaticamente imports dinâmicos não literais. Antes de remover código, verificar referências, finalidade operacional, scripts, testes e compatibilidade.
+- O histórico de inventário e limpeza está em [ARCH15E / ARCH-A](ARCH15E_ORPHAN_MODULES_AUDIT.md). O estado dos PRs e da CI deve ser consultado diretamente no GitHub.
 
 ## Documentação histórica, preservar sem reescrever
 
@@ -71,7 +68,7 @@ Inventário inicial por responsabilidade, não uma proposta de mover diretórios
 | [UX503_DESTINATION_LED_BASE_COMPARISON.md](UX503_DESTINATION_LED_BASE_COMPARISON.md) | Entrega da comparação por wishlist; consultar código para alterações posteriores |
 | [ARCH14_PERFORMANCE_BASELINE.md](ARCH14_PERFORMANCE_BASELINE.md) | Microbenchmark de CI da época, não SLA de produção |
 | [ARCH10B_DOCUMENTARY_EQUIVALENCE.md](ARCH10B_DOCUMENTARY_EQUIVALENCE.md) | Auditoria de paridade; não converter divergências documentais silenciosamente |
-| Relatórios `RELATORIO_*`, prompts `PROMPT_*` | Registro histórico de decisões, não requisitos automaticamente vigentes |
+| [Arquivo histórico](archive/README.md), relatórios `RELATORIO_*`, prompts `PROMPT_*` | Registro histórico de decisões, não requisitos automaticamente vigentes |
 
 ## Semântica que não deve ser perdida
 

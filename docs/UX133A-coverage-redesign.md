@@ -1,6 +1,6 @@
 # UX133A — Cobertura de dados: proposta revisada (03/12/2026)
 
-**Registro histórico da proposta de 03/12/2026.** Na main `12f3fa4`, a implementação UX133A já está presente em `ux132_coverage_page.py` e `ux133a_coverage_model.py`; os detalhes abaixo descrevem a proposta original, não o estado vigente. Substitui o plano inicial do PR #334. A branch será sincronizada com main após o merge da DATA47B (#333, 744228a). O redesign não altera dados, regras de negócio ou decisões da viagem.
+**Registro histórico da proposta de 03/12/2026.** Na main `12f3fa4`, a implementação UX133A já está presente em `ux132_coverage_page.py` e `ux133a_coverage_model.py`; os detalhes abaixo descrevem a proposta original, não o estado vigente. A proposta substituía o plano inicial do PR #334 e previa sincronização após DATA47B (#333, 744228a). O redesign não altera dados, regras de negócio ou decisões da viagem.
 
 ## 1. Objetivo e diagnóstico verificado
 

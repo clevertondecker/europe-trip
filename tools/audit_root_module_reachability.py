@@ -3,12 +3,14 @@
 
 Static AST imports include imports inside functions. Literal dynamic imports
 are included; nonliteral dynamic imports require explicit review.
-Tests are deliberately not production entry points.
+Tests are deliberately not production entry points. All Python files in tools/
+and scripts/ are traversal roots: reachability here does not establish that a
+tool has operational consumers or is useful. Review those separately before
+moving or deleting code; do not move dead modules merely to pass this check.
 """
 from __future__ import annotations
 import argparse
 import ast
-from collections import defaultdict
 from pathlib import Path
 import subprocess
 
