@@ -336,6 +336,10 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "flatio":
+        identity_ok = (url.hostname in ("flatio.com", "www.flatio.com")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/rent/apartment/" + ident + r"-[a-z0-9-]+/?", url.path))
     elif platform == "hc24":
         identity_ok = (url.hostname in ("hc24.de", "www.hc24.de")
                        and re.fullmatch(r"we[0-9]+", ident)
@@ -380,9 +384,10 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
+                                          else "advertised_average_per_30_days" if platform == "flatio"
                                           else "advertised_monthly_total_undecomposed")):
             raise ValueError("Anúncio fora do recorte documental")
         _validate_monthly_source_identity(row)
@@ -402,6 +407,13 @@ def _validate_monthly_offers(payload, cities):
                     or not 1 <= row["min_stay_days"] <= 59
                     or "already_rented" not in row["evidence_issues"]):
                 raise ValueError("Referência histórica HC24 inválida")
+        elif platform == "flatio":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or row["max_stay_months"] != "unlimited"
+                    or "historical_rented_since" in row):
+                raise ValueError("Referência Flatio exige duração em dias e máximo ilimitado publicado")
         elif (type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1
               or "min_stay_days" in row or "historical_rented_since" in row):
             raise ValueError("Permanência mensal ou campos históricos inválidos")
