@@ -9,7 +9,11 @@ from base_change_model import known_route, planning_route_reference
 from rail_pair_projection_model import selected_duration
 from rail_reference_projection_model import decorate_comparison
 from rec06_base_research_model import current_projection_options
-from rec10_recommendation_policy import select_integral_option, usable_time
+from rec10_recommendation_policy import select_integral_option
+from rec11_evidence_model import classify_evidence
+from base_recommendation_evidence_model import build_recommendation_matrix
+from base_recommendation_model import evaluate_matrix
+from ux502_destination_interests_model import empty_interests, set_interest
 from tools.log01a_logistics_audit import build_audit
 from trip01_supplemental_discovery import build_exploration_discovery
 from trip_plan_model import BASES
@@ -50,6 +54,14 @@ class SharedResolutionTests(unittest.TestCase):
                       "source_url": "https://example.org/new", "gap_checked_at": "2026-12-02"}
         self.assertEqual(selected_duration(indicative, row)["source_url"], indicative["source_url"])
         self.assertIsNone(select_integral_option(indicative))
+        gap = {**indicative, "gap_evidence_type": "official_route_minimum",
+               "fastest_provenance": "snapshot_only_unreproduced"}
+        self.assertEqual(selected_duration(gap, row)["duration_kind"], "official_route_minimum")
+        rec06_rail = {**indicative, "display_basis": "rec06_rail_reference",
+                      "rec06_reference": {"duration_kind": "composed_schedule_elapsed",
+                                          "service_date": "2026-12-02"}}
+        self.assertEqual(selected_duration(rec06_rail, row)["duration_kind"],
+                         "composed_schedule_elapsed")
         for bad in (None, 0, True, -1, 1.5, "42"):
             self.assertIsNone(selected_duration({**cell, "display_min": bad}, row))
         integral = selected_duration({"category": "no_time", "display_min": None,
@@ -90,6 +102,25 @@ class SharedResolutionTests(unittest.TestCase):
         self.assertEqual(len(routes["routes"]), 72)
         for route in routes["routes"]:
             self.assertEqual(route_for(routes, route["base_id"], route["destination_id"]), route)
+
+    def test_actual_rec02_rec10_rec11_use_the_same_integral_options(self):
+        discovery = build_exploration_discovery()
+        wishes = set_interest(empty_interests(), "luxembourg", "must_visit", discovery)
+        matrix = build_recommendation_matrix(wishes, ["luxembourg"], discovery=discovery,
+                                             projection_options=current_projection_options())
+        result = evaluate_matrix(matrix)
+        candidates = {c["base_id"]: c for c in result["candidates"]}
+        for base, duration in FOUR.items():
+            with self.subTest(base=base):
+                cell = matrix["evidence"]["cells"][(base, "luxembourg")]
+                q = candidates[base]["qualification"]
+                self.assertEqual(q["integral_other_minutes"]["luxembourg"], duration)
+                self.assertNotIn("luxembourg", q["rail_ids"])
+                diagnosis = classify_evidence(cell, q, "luxembourg")
+                self.assertEqual(diagnosis["selected"]["minutes"], duration)
+                self.assertEqual(diagnosis["selected"]["source_url"],
+                                 planning_route_reference(base, "luxembourg")["source"])
+                self.assertIn(diagnosis["level"], ("A", "B", "C"))
 
     def test_real_batch_and_unit_parity_and_baseline(self):
         start = perf_counter()

@@ -83,8 +83,23 @@ def selected_duration(cell: dict, row: dict) -> dict | None:
         date = cell.get("gap_checked_at") or cell.get("checked_at")
         origin = cell.get("published_origin_station")
         destination = cell.get("published_arrival_station") or cell.get("arrival_station")
-        service = cell.get("service_date") or cell.get("gap_service_date")
-        semantics = cell.get("fastest_provenance") or cell.get("source_kind") or cell.get("display_basis")
+        basis = cell.get("display_basis")
+        # Some additive overlays retain ROUTES7 metadata for the source
+        # panel. Never borrow the old snapshot's fastest_provenance for a
+        # newly selected minimum or sample.
+        if basis == "rec06_rail_reference":
+            extra = cell["rec06_reference"]
+            service = extra.get("service_date")
+            semantics = extra.get("duration_kind")
+        elif basis == "gap_reference":
+            service = cell.get("gap_service_date")
+            semantics = cell.get("gap_evidence_type")
+        elif basis == "indicative_published_city_minimum":
+            service = None
+            semantics = cell.get("fastest_provenance")
+        else:
+            service = None
+            semantics = cell.get("source_kind") or basis
         scope = cell.get("station_comparability", "unknown")
     return {
         "mode": "rail", "minutes": minutes, "source_url": source,

@@ -17,11 +17,21 @@ def selected_provenance(cell, q, d):
     if d in q["rail_ids"]:
         row = cell.get("rec06_reference") or {}
         rec06 = cell.get("display_basis") == "rec06_rail_reference"
+        # Live cells explicitly separate the selected duration from
+        # supplementary/rechecked source metadata. Historical projections
+        # retain their frozen diagnostic contract.
+        selected = cell.get("selected_duration")
+        if selected is not None and (selected["mode"] != "rail"
+                                     or selected["minutes"] != cell["display_min"]
+                                     or not selected["qualified"]):
+            raise ValueError("rail selection mismatch")
         return {"family":"rec06_rail" if rec06 else "other_rail_projection",
-                "source_url":cell.get("source_url"),"minutes":cell["display_min"],
+                "source_url":selected["source_url"] if selected is not None else cell.get("source_url"),
+                "minutes":cell["display_min"],
                 "crosscheck":(row.get("source_crosscheck") or {}).get("status","absent") if rec06 else "not_in_rec06_contract",
                 "kind":row.get("kind") if rec06 else cell.get("source_kind"),
-                "duration_kind":row.get("duration_kind") if rec06 else cell.get("fastest_provenance")}
+                "duration_kind":(selected["duration_kind"] if selected is not None
+                                 else row.get("duration_kind") if rec06 else cell.get("fastest_provenance"))}
     if d not in q["integral_other_minutes"]:
         return None
     minutes = q["integral_other_minutes"][d]
