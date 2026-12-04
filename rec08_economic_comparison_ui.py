@@ -91,7 +91,7 @@ def render_economic_comparison(result,names=None):
                 unit = "média/30 dias" if x["price_basis"] == "advertised_average_per_30_days" else "mês"
                 st.write(f'{x["name"]}: {x["currency"]} {_amount(x["advertised_monthly"])} · {unit} · {status}')
                 minimum = (f'{x["min_stay_days"]} dias' if x.get("min_stay_days") is not None
-                           else f'{x["min_stay_months"]} mês(es)')
+                           else "desconhecida" if x["min_stay_months"] is None else f'{x["min_stay_months"]} mês(es)')
                 maximum = x["max_stay_months"]
                 st.caption(f'Estadia mínima: {minimum} · máxima: {maximum if maximum is not None else "desconhecida"} mês(es) · '
                            + ("limites documentais compatíveis" if x["stay_terms"]["applicable"]
