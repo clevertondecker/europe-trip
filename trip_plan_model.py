@@ -7,7 +7,7 @@ from copy import deepcopy
 from datetime import date,timedelta
 from uuid import uuid4
 
-BASES={"mulhouse","strasbourg","metz","nancy"}
+BASES={"mulhouse","strasbourg","metz","nancy","colmar"}
 PROFILES={"balanced","economy","experience"}
 SCHEMA_VERSION=1
 

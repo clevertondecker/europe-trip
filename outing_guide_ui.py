@@ -100,7 +100,13 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
                    ("documentado" if route["weekend_return_verified"]
                     else "a confirmar em horários oficiais")+
                    " · Pesquisa da rota: "+str(guide["route_checked_at"]))
-        st.markdown("[Consultar fonte ferroviária]("+guide["route_source"]+")")
+        if guide["route_source"]:
+            st.markdown("[Consultar fonte ferroviária]("+guide["route_source"]+")")
+        reference=route.get("planning_reference")
+        if reference and reference["category"]=="reference_only" and reference["minutes"] is not None:
+            st.caption(f"Referência indicativa de ida: {reference['minutes']} min; estação e viabilidade a confirmar.")
+            if reference["source"]:
+                st.markdown("[Consultar referência indicativa]("+reference["source"]+")")
 
         st.markdown("#### Principais pontos do passeio")
         st.caption("Ordem de apresentação do catálogo, não uma rota a pé otimizada. "

@@ -44,7 +44,7 @@ class BaseEligibilityAuditTests(unittest.TestCase):
         catalog, routes = load_attractions(), load_base_routes()
         plan = new_plan()
         before = deepcopy(plan)
-        for city in ("colmar", "freiburg", "basel"):
+        for city in ("freiburg", "basel"):
             with self.subTest(city=city):
                 ref = known_route(city, "strasbourg")
                 self.assertIn("minutes", ref)
@@ -101,9 +101,8 @@ class BaseEligibilityAuditTests(unittest.TestCase):
                     matches += 1
         self.assertGreater(matches, 0)
 
-    def test_pilot_after_only_plan_gate_is_relaxed(self):
-        # Replace only the schema's set, never mutate the shared production set.
-        # Other modules importing the original set remain intentionally unchanged.
+    def test_pilot_now_supported_with_historical_matrix_unchanged(self):
+        # Reuse the BASE01 pilot against the actual newly supported city.
         import trip_plan_model
         import attractions_model
         from private_continuity_store import PrivateArchiveStore
@@ -112,8 +111,8 @@ class BaseEligibilityAuditTests(unittest.TestCase):
         catalog, routes = load_attractions(), load_base_routes()
         original = set(trip_plan_model.BASES)
         city = "colmar"
-        self.assertNotIn(city, original)
-        with patch.object(trip_plan_model, "BASES", original | {city}):
+        self.assertIn(city, original)
+        with patch.object(trip_plan_model, "BASES", original.copy()):
             plan = new_plan(base=city)
             attraction = next(a for a in catalog["attractions"] if a["destination_id"] == "strasbourg")
             plan = set_package(plan, "strasbourg", [attraction["id"]])
@@ -133,15 +132,12 @@ class BaseEligibilityAuditTests(unittest.TestCase):
             simulation = advisor_projection(load_data(), False, plan, costs, 6.3, 7.1)
             self.assertTrue(simulation["has_unknown_costs"])
             self.assertEqual(simulation["city_rent_mode"], "budget_baseline")
-            # Legacy facade still blocks a detailed projection.
-            self.assertIsNone(scenario_impact(plan, load_data(), False, city)["total_brl"])
-            with self.assertRaisesRegex(ValueError, "Cidade-base inválida"):
-                places_for_base(catalog, routes, city)
-            with patch.object(attractions_model, "VALID_BASES", original | {city}):
-                with self.assertRaisesRegex(ValueError, "Rota ausente"):
-                    places_for_base(catalog, routes, city)
-                with self.assertRaisesRegex(ValueError, "Matriz base"):
-                    attractions_model.validate_routes(routes)
+            impact=scenario_impact(plan, load_data(), False, city)
+            self.assertIsNotNone(impact["total_brl"])
+            self.assertFalse(impact["ready"])
+            self.assertEqual(len(places_for_base(catalog, routes, city)),len(catalog["destinations"]))
+            self.assertNotIn(city, attractions_model.VALID_BASES)
+            attractions_model.validate_routes(routes)
             raw = export_archive(make_archive(plan, catalog), catalog)
             self.assertEqual(import_archive(raw, catalog)["plan"], plan)
             with patch("private_continuity_store.Credentials.from_service_account_info"), patch("private_continuity_store.AuthorizedSession") as session:
@@ -155,7 +151,6 @@ class BaseEligibilityAuditTests(unittest.TestCase):
                 loaded, generation = store.load()
                 self.assertEqual(generation, 7)
                 self.assertEqual(import_archive(loaded, catalog)["plan"], plan)
-            print("BASE01_PILOT", city, "plan/calendar/partial_budget/archive/mock_gcs ok; legacy matrix blocked")
+            print("BASE01_PILOT", city, "plan/calendar/partial_budget/archive/mock_gcs ok; historical matrix unchanged")
         self.assertEqual(trip_plan_model.BASES, original)
-        with self.assertRaises(ValueError):
-            new_plan(base=city)
+        self.assertEqual(new_plan(base=city)["base_city"],city)

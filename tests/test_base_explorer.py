@@ -25,7 +25,9 @@ class BaseExplorerModelTests(unittest.TestCase):
         bases={x["id"] for x in self.catalog["bases"]}
         self.assertEqual(len(bases),8)
         self.assertTrue({"lille","arras","dijon","reims"}<=bases)
-        self.assertTrue(BASES<=bases)
+        self.assertEqual(BASES-bases,{"colmar"})
+        from base_scenario_model import base_options
+        self.assertTrue(BASES <= {x["id"] for x in base_options()})
         self.assertNotIn("lille",BASES)
         self.assertTrue(all(not x["return_verified_2027"] for x in
                             self.catalog["routes"]))

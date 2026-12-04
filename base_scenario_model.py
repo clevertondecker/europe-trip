@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from base_explorer_model import load_exploration
 from base_research_expanded_model import load_research,load_rail
+from trip_plan_model import BASES
 
 
 def base_options(data: dict | None = None, *, include_candidates:bool=False) -> list[dict]:
@@ -20,7 +21,7 @@ def base_options(data: dict | None = None, *, include_candidates:bool=False) -> 
         with_fare = sum(r["fare_from_eur_person_oneway"] is not None for r in rows)
         output.append({
             "id": item["id"], "name": item["name"], "country": item["country"],
-            "official_supported": bool(item["official_base"]),
+            "official_supported": item["id"] in BASES,
             "routes": len(rows), "time_coverage": with_time,
             "fare_coverage": with_fare,
             # These are research coverage labels, never booking readiness.
@@ -40,7 +41,7 @@ def base_options(data: dict | None = None, *, include_candidates:bool=False) -> 
                     if r["destination_id"] not in historical_destinations]
         output.append({
             "id":item["id"],"name":item["name"],"country":item["country"],
-            "official_supported":False,
+            "official_supported":item["id"] in BASES,
             "routes":len(segments)+len(additional),
             "time_coverage":sum(x.get("fastest_minutes") is not None for x in segments)+len(additional),
             "fare_coverage":sum(x.get("advertised_fare_from_eur_person_oneway") is not None for x in segments),

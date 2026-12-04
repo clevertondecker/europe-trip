@@ -8,7 +8,10 @@ from base_scenario_model import base_options,choose_exploratory_base
 from attractions_model import load_attractions,load_base_routes,package_cost
 from advisor_finance import advisor_projection
 
-SUPPORTED_ROUTE_BASES=frozenset({"mulhouse","strasbourg","metz","nancy"})
+from trip_plan_model import BASES
+
+# Partial projections work without complete historical fares.
+SUPPORTED_ROUTE_BASES=frozenset(BASES)
 
 
 def scenario_impact(plan:dict,trip_data:dict,finance_live:bool,base_id:str,
