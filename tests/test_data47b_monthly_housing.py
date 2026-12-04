@@ -161,6 +161,29 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_roomlala_unresolved_couple_surcharge_is_preliminary(self):
+        row = offer()
+        row.update(platform="roomlala", listing_id="991001",
+                   source_url="https://www.roomlala.fr/listing/test-991001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   evidence_issues=["couple_price_uncertain"],
+                   min_stay_months=None, min_stay_days=3, max_stay_months=3)
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        for changes in ({"evidence_issues": []},
+                        {"min_stay_days": True},
+                        {"min_stay_months": 1},
+                        {"max_stay_months": "unlimited"},
+                        {"source_url": "https://www.roomlala.fr/listing/test-991002"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+        monthly = {**row, "min_stay_months": 1}
+        del monthly["min_stay_days"]
+        self.assertEqual(self.project(monthly)["preliminary"], 1)
+
     def test_flatio_price_and_minimum_in_days_are_not_calendar_months(self):
         from housing_finance_model import monthly_reference_terms
         from rec08_economic_comparison_model import housing_window
