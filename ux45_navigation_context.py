@@ -8,7 +8,7 @@ from copy import deepcopy
 
 EXPLORER_KEYS=("scenario_base_selected","explore_countries","explore_categories",
                "explore_route_filter","explore_ticket_filter",
-               "explore_interest_filter","explore_max_minutes",
+               "explore_interest_filter","explore_max_minutes","explore_limit_duration",
                "attractions_scenario_base","ux_mode")
 DISCOVERY_KEYS=("workspace_destination_search","workspace_destination_country",
                 "workspace_destination_category","workspace_discovery_sort",

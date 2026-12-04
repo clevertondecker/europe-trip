@@ -6,10 +6,11 @@ Station-to-station time is *not* door-to-door time; unknown costs stay unknown.
 from __future__ import annotations
 
 from attractions_model import (package_cost, route_for,
-                               approximate_feasibility, line_of_sight_km, route_consultation)
+                               line_of_sight_km, route_consultation, consultation_feasibility)
 
 def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
-                       attraction_ids:list[str],*,travelers:int=2)->dict:
+                       attraction_ids:list[str],*,travelers:int=2,
+                       consultation_reference=None)->dict:
     destinations={d["id"]:d for d in catalog["destinations"]}
     attractions={a["id"]:a for a in catalog["attractions"]}
     if destination_id not in destinations:
@@ -22,17 +23,19 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
     base_id=plan["base_city"]
     from base_scenario_model import base_place
     origin=base_place(base_id,catalog=catalog)
-    route=route_for(routes,base_id,destination_id)
+    route=(route_for(routes,base_id,destination_id) if consultation_reference is None else
+           route_for(routes,base_id,destination_id,
+                     reference_resolver=lambda b,d:consultation_reference))
+    consultation=route_consultation(route,reference=consultation_reference)
     selected=[attractions[key] for key in attraction_ids]
     cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers,
-                      reference_resolver=lambda b,d: route.get("planning_reference"))
+                      reference_resolver=lambda b,d: consultation["reference"])
     other=[a for a in catalog["attractions"]
            if a["destination_id"]==destination_id and a["id"] not in attraction_ids
            and plan.get("preferences",{}).get(a["id"])!="Descartar"]
     other.sort(key=lambda a:(0 if a["category"] in {"história","arquitetura","natureza",
                                                        "foto/paisagem"} else 1,a["name"]))
     route_mins=route["train_minutes_one_way"]
-    consultation=route_consultation(route)
     is_local=consultation["category"]=="local"
     visit_mins=sum(a["visit_minutes"] for a in selected)
     known_transport={"EUR":0.,"CHF":0.}
@@ -51,7 +54,7 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
             required_checks.append("Tempo ferroviário e operação na data específica de 2027")
         if route["transfers"] is None:required_checks.append("Conexões e modalidade na data da viagem")
         if route["first_last_mile_minutes"] is None:required_checks.append("Deslocamento estação ↔ atrações")
-        if not route["weekend_return_verified"]:required_checks.append("Último trem/retorno e horários do dia")
+        if not route["weekend_return_verified"]:required_checks.append("Último retorno e horários do dia")
         if route["fare_type"]=="discount_carte_fluo":
             required_checks.append("Elegibilidade e custo do cartão Carte Fluo")
     else:
@@ -77,10 +80,7 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
         "distance_straight_km":line_of_sight_km(origin,destination),
         "fare_eur_person_oneway":route["fare_eur_person_oneway"],
         "fare_type":route["fare_type"],
-        "feasibility":("Referência de ida disponível; viabilidade e retorno a confirmar"
-                       if consultation["qualified_duration"] and route_mins is None
-                       and destination["kind"]!="overnight"
-                       else approximate_feasibility(destination,route)),
+        "feasibility":consultation_feasibility(destination,consultation),
         "known_cost":cost["known_by_currency"],
         "known_transport":known_transport,"known_admission":known_admission,
         "breakdown":cost["breakdown"],

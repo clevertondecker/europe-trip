@@ -8,7 +8,7 @@ import pydeck as pdk
 
 from destination_labels import place_label
 from outing_guide_model import additional_estimate
-from attractions_model import consultation_duration_label
+from attractions_model import consultation_duration_label, consultation_headline, consultation_metric
 from research_cost_ui import render_researched_outing
 from planning_session import select_package
 
@@ -65,18 +65,13 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
     view=guide["consultation"]
     selected_duration=view["selected_duration"]
     a,b,c=st.columns(3,gap="small")
-    if mins is not None or guide["local"]:
-        a.metric("Trem de ida",str(mins)+" min" if mins is not None else "Local",
-                 help="Registro histórico; não confirma operação em 2027.")
-    elif selected_duration:
-        a.metric("Referência de ida",str(selected_duration["minutes"])+" min",
-                 help=consultation_duration_label(view))
-    else:
-        a.metric("Trem de ida","Não verificado")
+    metric_label,metric_value=consultation_metric(view)
+    a.metric(metric_label,metric_value,help="Referência de consulta; não confirma operação em 2027.")
     b.metric("Visita às atrações",str(guide["visit_minutes_editorial"])+" min")
     c.metric("Custos conhecidos (casal)",
              _money(guide["known_cost"]["EUR"]*eurfx+
                     guide["known_cost"]["CHF"]*chffx))
+    st.caption(consultation_headline(view))
     st.caption("Tempo de visita editorial; duração logística de ida conforme o escopo da fonte, "
                "sem confirmação de operação em 2027. O subtotal é histórico e incompleto.")
     with st.expander("Ver guia completo: como chegar, atrações e custos",expanded=False):
@@ -89,11 +84,14 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
             st.write(f"Registro histórico: **{mins} min de ida**; "
                      f"**{guide['roundtrip_train_minutes_station_only']} min** "
                      "como estimativa ilustrativa simétrica, não retorno verificado.")
-        elif not guide["local"] and selected_duration is None:
-            st.warning("Referência de duração qualificada indisponível. "
-                       "Não é possível calcular o deslocamento total.")
+        if not guide["local"] and view["qualified_duration"] is None:
+            st.warning("Sem duração de ida qualificada para planejamento. "
+                       "Os registros documentais abaixo não confirmam o deslocamento total.")
         if selected_duration:
-            st.write(consultation_duration_label(view))
+            if view["qualified_duration"]:
+                st.write(consultation_duration_label(view))
+            else:
+                st.warning(consultation_duration_label(view))
             st.caption("Consulta: "+str(selected_duration["checked_at"] or "data desconhecida")+
                        " · Tipo: "+str(selected_duration["duration_kind"] or "não informado")+
                        " · Serviço: "+str(selected_duration["service_date"] or "data não informada"))
@@ -125,7 +123,7 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
                     else "a confirmar em horários oficiais")+
                    " · Pesquisa da rota: "+str(guide["route_checked_at"] or "sem observação comparável"))
         if guide["route_source"]:
-            st.markdown("[Consultar fonte ferroviária]("+guide["route_source"]+")")
+            st.markdown("[Consultar fonte histórica]("+guide["route_source"]+")")
         reference=view["reference"]
         if reference and selected_duration is None and reference.get("source"):
             st.markdown("[Consultar fonte documental pendente]("+reference["source"]+")")

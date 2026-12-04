@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
-from attractions_model import load_attractions,load_base_routes
+from attractions_model import load_attractions,load_base_routes,consultation_metric
 from trip_plan_model import new_plan
 from outing_guide_model import build_outing_guide,additional_estimate
 
@@ -74,6 +74,27 @@ render_outing_guide(guide,key_prefix="log01c1_test")
         self.assertTrue(any("fonte da referência de ida" in x.value for x in app.markdown))
         self.assertFalse(any("614 min" in x.value for x in app.markdown))
 
+    def test_disputed_guide_does_not_highlight_unqualified_duration(self):
+        app=AppTest.from_string("""
+from attractions_model import load_attractions, load_base_routes, route_consultation
+from outing_guide_model import build_outing_guide
+from outing_guide_ui import render_outing_guide
+from trip_plan_model import new_plan
+from copy import deepcopy
+catalog=load_attractions()
+plan=new_plan()
+plan["base_city"]="angers"
+guide=build_outing_guide(plan,catalog,load_base_routes(),"luxembourg",["lux_bock"])
+ref=deepcopy(guide["consultation"]["reference"])
+ref["selected_duration"]["qualified"]=False
+guide["consultation"]=route_consultation(guide["route"],reference=ref)
+render_outing_guide(guide,key_prefix="disputed")
+""",default_timeout=100).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any(x.label=="Referência de ida" and x.value=="Em revisão" for x in app.metric))
+        self.assertFalse(any(x.value=="307 min" for x in app.metric))
+        self.assertTrue(any("307 min" in x.value and "não qualificada" in x.value for x in app.warning))
+
     def test_incomplete_costs_and_what_if_are_never_official_prices(self):
         plan=new_plan()
         saved=deepcopy(plan)
@@ -126,13 +147,21 @@ class OutingGuideUITests(unittest.TestCase):
         app.multiselect(key="outing_new_attractions").set_value(ids[:2]).run()
         app.button(key="outing_add_save").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any(m.label=="Trem de ida" and m.value=="18 min" for m in app.metric))
+        current_guide=build_outing_guide(app.session_state["advisor_plan"],catalog,
+                                        load_base_routes(),"colmar",ids[:2])
+        label,value=consultation_metric(current_guide["consultation"])
+        self.assertTrue(any(m.label==label and m.value==value for m in app.metric))
+        self.assertTrue(any("Registro histórico: **18 min de ida**" in m.value for m in app.markdown))
         original=deepcopy(app.session_state["advisor_plan"])
         app.selectbox(key="advisor_base").set_value("strasbourg").run()
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
         app.button(key="advisor_confirm_base").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any(m.label=="Trem de ida" and m.value=="32 min" for m in app.metric))
+        current_guide=build_outing_guide(app.session_state["advisor_plan"],catalog,
+                                        load_base_routes(),"colmar",ids[:2])
+        label,value=consultation_metric(current_guide["consultation"])
+        self.assertTrue(any(m.label==label and m.value==value for m in app.metric))
+        self.assertTrue(any("Registro histórico: **32 min de ida**" in m.value for m in app.markdown))
         self.assertEqual(app.session_state["advisor_plan"]["packages"],original["packages"])
         app.checkbox(key="official_guide_colmar_extra_enabled").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -155,7 +184,7 @@ class OutingGuideUITests(unittest.TestCase):
         self.assertIn("discovery_guide_toggle_colmar",{c.key for c in app.checkbox})
         app.checkbox(key="discovery_guide_toggle_colmar").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any(m.label=="Trem de ida" for m in app.metric))
+        self.assertTrue(any(m.label in ("Trem de ida","Referência de ida","Acesso local") for m in app.metric))
         self.assertEqual(app.session_state["advisor_plan"]["packages"],{})
         app.button(key="ux_sidebar_nav_2").click().run()
         app.segmented_control(key="ux_section").set_value("Melhorar meu roteiro").run()

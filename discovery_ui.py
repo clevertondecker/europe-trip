@@ -11,7 +11,8 @@ from planning_session import accept_approved_plan,commit_outing,active_plan
 from ux45_outing_contract import preview_outing
 from itinerary_flow_model import period_options,FRANCE_STAGE,UNASSIGNED
 from destination_labels import place_label, country_flag
-from attractions_model import package_cost
+from attractions_model import (package_cost,route_for,route_consultation,
+                               consultation_headline,consultation_duration_label)
 from advisor_finance import advisor_projection
 from scenario_board_ui import render_scenario_boards
 from outing_guide_model import build_outing_guide
@@ -41,7 +42,12 @@ def _go_to_my_outings():
                 section="Melhorar meu roteiro",destination_id=destination)
 
 
-def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_city_rent):
+def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_city_rent,
+                       *,reference=None):
+    route=route_for(routes,rec["base_city"],rec["destination_id"],
+                    reference_resolver=lambda b,d:reference) if reference is not None else route_for(
+                        routes,rec["base_city"],rec["destination_id"])
+    consultation=route_consultation(route,reference=reference)
     with st.container(border=True):
         header,detail=st.columns([1,2],gap="medium")
         with header:
@@ -52,10 +58,13 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
         with detail:
             st.markdown("#### "+place_label(rec["name"],rec["country"],show_country=True))
             minutes=rec["train_minutes_one_way"]
-            st.caption("Partida: "+str(rec["base_city"]).capitalize()+" · "+
-                       rec["trip_type"]+" · "+(
-                f"Trem {minutes} min por trecho (histórico)" if minutes is not None
-                else "Tempo de trem não verificado — limite escolhido não verificável"))
+            st.caption("Partida: "+str(rec["base_city"]).capitalize()+" · "+rec["trip_type"])
+            st.write(consultation_headline(consultation))
+            if minutes is not None:
+                st.caption(f"Filtro/ranking atual: registro histórico de {minutes} min por trecho.")
+            elif consultation["category"]!="local":
+                st.caption("Filtro/ranking legado: sem duração primária; a referência de consulta "
+                           "não altera a elegibilidade nesta etapa.")
             fare=rec.get("fare_eur_person_oneway")
             if fare is not None:
                 conditional=(" · desconto Carte Fluo condicionado" if
@@ -82,13 +91,25 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
             if st.checkbox("Ver guia: trajeto, pontos e custos",
                            key="discovery_guide_toggle_"+rec["destination_id"]):
                 guide=build_outing_guide(plan,catalog,routes,rec["destination_id"],
-                                         rec["selected_attractions"])
+                                         rec["selected_attractions"],
+                                         consultation_reference=consultation["reference"])
                 render_outing_guide(guide,key_prefix="discovery_guide_"+rec["destination_id"],
                                     eurfx=eurfx,chffx=chffx)
             with st.expander("Fontes e dados a confirmar"):
                 st.markdown("[Informações oficiais do destino]("+rec["source_url"]+")")
-                st.markdown("[Fonte da conexão]("+rec["route_source"]+")")
-                for missing in rec["missing"]:st.caption("• "+missing)
+                if rec["route_source"]:
+                    st.markdown("[Fonte histórica da conexão]("+rec["route_source"]+")")
+                selected=consultation["selected_duration"]
+                if selected:
+                    st.caption(consultation_duration_label(consultation))
+                    st.caption("Consulta: "+str(selected["checked_at"] or "data desconhecida"))
+                    if selected["source_url"]:
+                        st.markdown("[Fonte da referência de ida]("+selected["source_url"]+")")
+                for missing in rec["missing"]:
+                    if missing=="Tempo ferroviário sem verificação" and consultation["qualified_duration"]:
+                        st.caption("• Duração primária ainda ausente; operação na data da viagem a verificar")
+                    else:
+                        st.caption("• "+missing)
             a,b=st.columns(2)
             with a:
                 if st.button("Revisar inclusão no roteiro",
@@ -278,9 +299,12 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
                 "Aumente o tempo de deslocamento ou habilite pernoites.")
     else:
         st.caption(f"{len(places)} destinos candidatos, ordenados por adequação ao perfil escolhido.")
-        for rec in places[:count]:
+        from base_change_model import planning_route_references
+        visible=places[:count]
+        references=planning_route_references(plan["base_city"],[rec["destination_id"] for rec in visible])
+        for rec in visible:
             _render_suggestion(rec,plan,catalog,routes,trip_data,live,
-                               eurfx,chffx,use_city_rent)
+                               eurfx,chffx,use_city_rent,reference=references[rec["destination_id"]])
         if len(places)>count and st.button("Ver mais destinos",key="workspace_discovery_more"):
             st.session_state["workspace_discovery_count"]=count+page_size
             st.rerun()

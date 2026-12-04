@@ -322,10 +322,51 @@ def consultation_duration_label(view):
             mode = {"rail": "trem", "bus": "ônibus", "rail_bus": "trem e ônibus",
                     "multimodal": "multimodal", "unknown": "modalidade não determinada"}
             label += " (" + mode.get(selected.get("mode"), "modalidade não determinada") + ")"
-        return f"{label}: {selected['minutes']} min · " + (
-            "pesquisa qualificada, operação a verificar" if selected.get("qualified") is True
-            else "em revisão, não qualificada")
+        if selected["reference_type"] == "integral":
+            scope = "opção integral; não comparável como mínimo ferroviário"
+        elif selected.get("comparability") == "indicative_only_not_station_comparable":
+            scope = "indicativa; não comparável como mínimo entre estações"
+        else:
+            scope = {
+                "historical_station_to_station": "registro histórico entre estações",
+                "city_level_ambiguous": "referência entre cidades; estações a verificar",
+                "station_named_in_route_page": "estações citadas na fonte; conferir serviço",
+                "reviewed_named_station_chain": "cadeia de estações documentada",
+            }.get(selected.get("scope"), "escopo entre estações a verificar")
+        status = ("pesquisa qualificada, operação a verificar" if selected.get("qualified") is True
+                  else "em revisão, não qualificada")
+        return f"{label}: {selected['minutes']} min · {scope} · {status}"
     return "Referência de duração qualificada indisponível"
+
+
+def consultation_headline(view):
+    """The filter and the prominent value use exactly the qualified selection."""
+    if view["category"] == "disputed":
+        return "Referência de duração em revisão; não qualificada"
+    return consultation_duration_label(view)
+
+
+def consultation_metric(view):
+    """Compact prominent value; disputed/history-only numbers stay in details."""
+    if view["category"] == "local":
+        return "Acesso local", "A verificar"
+    qualified = view["qualified_duration"]
+    if qualified is not None:
+        return ("Trem de ida" if qualified["reference_type"] == "rail_time"
+                else "Referência de ida", f"{qualified['minutes']} min")
+    return "Referência de ida", ("Em revisão" if view["category"] == "disputed"
+                                  else "Não qualificada")
+
+
+def consultation_feasibility(destination, view):
+    """Consultation is not the operational eligibility or legacy heuristic."""
+    if destination["kind"] == "overnight":
+        return "Pernoite recomendado investigar"
+    if view["category"] == "local":
+        return "Visita local, horário a verificar"
+    if view["qualified_duration"]:
+        return "Referência de ida disponível; viabilidade e retorno a confirmar"
+    return "Viabilidade não comprovada"
 
 
 def attraction_cost(ticket: dict, people: int = 2) -> float | None:

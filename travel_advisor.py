@@ -28,11 +28,11 @@ def assess_plan(plan,attractions,routes,budget=None):
                 # Editorial one-way thresholds, not day-trip eligibility.
                 if qualified["minutes"]>150:
                     entries.append(_risk("LONG_TRAVEL","WARNING",
-                        "Referência de ida superior a 2h30; avaliar pernoite",dest,qualified["source_url"],
+                        consultation_duration_label(view)+"; acima de 2h30 (limiar editorial de ida)",dest,qualified["source_url"],
                         "Comparar uma noite na região; critério editorial"))
                 elif qualified["minutes"]>60:
                     entries.append(_risk("MODERATE_TRAVEL","INFO",
-                        "Referência de ida superior a 1h; reservar tempo de planejamento",dest,qualified["source_url"],
+                        consultation_duration_label(view)+"; acima de 1h (limiar editorial de ida)",dest,qualified["source_url"],
                         "Verificar tempos porta a porta; critério editorial"))
             elif selected:
                 entries.append(_risk("ROUTE_DISPUTED","WARNING",
@@ -46,7 +46,7 @@ def assess_plan(plan,attractions,routes,budget=None):
                 entries.append(_risk("ROUTE_UNKNOWN","WARNING",
                     "Referência de duração qualificada indisponível",dest,source,
                     "Pesquisar conexões, bilhetes e último retorno"))
-        if r["mode"]!="local" and not r["weekend_return_verified"]:
+        if view["category"]!="local" and not r["weekend_return_verified"]:
             entries.append(_risk("RETURN_UNVERIFIED","WARNING",
                 "Último retorno e serviço de fim de semana não confirmados",dest,source,
                 "Consultar grade para data específica"))

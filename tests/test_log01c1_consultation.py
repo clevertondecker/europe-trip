@@ -6,7 +6,11 @@ from copy import deepcopy
 from time import perf_counter
 
 from attractions_model import (load_attractions, load_base_routes, route_for, package_cost,
-    consultation_places_for_base, consultation_matches, route_consultation)
+    places_for_base, consultation_places_for_base, consultation_matches, route_consultation,
+    consultation_headline, consultation_metric, consultation_duration_label)
+from advisor_presentation import present_risks
+from advisor_finance import advisor_projection
+from data_model import load_data
 from base_change_model import planning_route_reference, planning_route_references
 from outing_guide_model import build_outing_guide
 from travel_advisor import assess_plan
@@ -22,16 +26,35 @@ class ConsultationTests(unittest.TestCase):
         baseline = {(r["base_id"], r["destination_id"]): r for r in audit["pairs"]
                     if r["scope"] == "core"}
         counts = Counter()
+        timings = Counter()
+        trip = load_data()
         start = perf_counter()
         attractions = {d["id"]: next(a["id"] for a in catalog["attractions"]
                         if a["destination_id"] == d["id"]) for d in catalog["destinations"]}
         for base in sorted(BASES):
+            tick = perf_counter()
+            legacy_items = places_for_base(catalog, routes, base)
+            timings["legacy_places_seconds"] += perf_counter()-tick
+            tick = perf_counter()
             items = consultation_places_for_base(catalog, routes, base)
+            timings["consultation_places_seconds"] += perf_counter()-tick
+            self.assertEqual([i["route"] for i in legacy_items],[i["route"] for i in items])
             plan = new_plan()
             plan["base_city"] = base
             plan["packages"] = {d: [a] for d, a in attractions.items()}
             saved = deepcopy(plan)
+            tick = perf_counter()
             risks = assess_plan(plan, catalog, routes)
+            timings["advisor_seconds"] += perf_counter()-tick
+            cards = {card["id"]:card for card in present_risks(risks)}
+            refs = {i["destination"]["id"]:i["consultation"]["reference"] for i in items}
+            ids = list(attractions.values())
+            old_cost = package_cost(catalog, routes, base, ids)
+            new_cost = package_cost(catalog, routes, base, ids, reference_resolver=lambda b,d:refs[d])
+            self.assertEqual(old_cost,new_cost)
+            self.assertEqual(advisor_projection(trip,False,plan,old_cost,6.3,7.1),
+                             advisor_projection(trip,False,plan,new_cost,6.3,7.1))
+            counts["financial_projections_equal"] += 1
             risks_by_dest = {}
             for risk in risks:
                 risks_by_dest.setdefault(risk["affected"], set()).add(risk["code"])
@@ -42,14 +65,38 @@ class ConsultationTests(unittest.TestCase):
                     self.assertEqual(route["train_minutes_one_way"], old["primary_minutes"])
                     self.assertFalse(view["valid_for_2027"])
                     self.assertTrue(consultation_matches(view))
+                    tick = perf_counter()
                     guide = build_outing_guide(plan, catalog, routes, dest, [attractions[dest]])
+                    timings["guide_seconds"] += perf_counter()-tick
                     self.assertEqual(guide["consultation"], view)
+                    costs = package_cost(catalog,routes,base,[attractions[dest]])
+                    self.assertEqual(guide["known_cost"],costs["known_by_currency"])
+                    self.assertEqual(guide["cost_missing"],costs["missing"])
+                    self.assertEqual(guide["breakdown"],costs["breakdown"])
+                    self.assertEqual(guide["conditional"],costs["conditional"])
+                    counts["guide_finance_equal"] += 1
                     self.assertEqual(guide["train_minutes_one_way"], route["train_minutes_one_way"])
                     self.assertEqual(guide["fare_eur_person_oneway"], route["fare_eur_person_oneway"])
                     self.assertFalse(guide["quote_complete_for_2027"])
                     if route["train_minutes_one_way"] is None:
                         self.assertIsNone(guide["roundtrip_train_minutes_station_only"])
                     qualified = view["qualified_duration"]
+                    self.assertEqual(view["selected_duration"],old["selected_duration"])
+                    if qualified:
+                        self.assertEqual(consultation_metric(view)[1], f"{qualified['minutes']} min")
+                        self.assertIn(f"{qualified['minutes']} min", consultation_headline(view))
+                        self.assertTrue(consultation_matches(view,access=qualified["reference_type"],
+                                                             max_minutes=qualified["minutes"]))
+                        self.assertEqual(cards["ROUTE_REFERENCE:"+dest]["source"],qualified["source_url"])
+                        self.assertIn(consultation_duration_label(view),cards["ROUTE_REFERENCE:"+dest]["summary"])
+                        if qualified["minutes"]>150:
+                            self.assertIn(consultation_duration_label(view),cards["LONG_TRAVEL:"+dest]["summary"])
+                        elif qualified["minutes"]>60:
+                            self.assertIn(consultation_duration_label(view),cards["MODERATE_TRAVEL:"+dest]["summary"])
+                    elif view["category"]=="disputed":
+                        self.assertEqual(consultation_metric(view)[1],"Em revisão")
+                        self.assertNotIn(" min",consultation_headline(view))
+                        self.assertEqual(cards["ROUTE_DISPUTED:"+dest]["confidence"],"parcial")
                     if old["qualified_without_primary_time"]:
                         self.assertIsNotNone(qualified)
                         self.assertEqual(qualified["minutes"], old["reference_minutes"])
@@ -82,8 +129,10 @@ class ConsultationTests(unittest.TestCase):
         self.assertEqual(counts["guide"], 345)
         self.assertEqual(counts["advisor"], 345)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
+        self.assertEqual(counts["financial_projections_equal"],34)
+        self.assertEqual(counts["guide_finance_equal"],612)
         print("LOG01C1_CONSUMPTION", json.dumps({**counts,"pairs":len(baseline),
-              "elapsed_seconds":perf_counter()-start},sort_keys=True))
+              "elapsed_seconds":perf_counter()-start, "consumer_timings_seconds":dict(timings)},sort_keys=True))
 
     def test_aliases_and_direction_and_integral_filters(self):
         for base, duration in {"angers":307,"annecy":442,"le_mans":243,"rennes":303}.items():
@@ -111,6 +160,31 @@ class ConsultationTests(unittest.TestCase):
         self.assertEqual(view["category"],"disputed")
         self.assertFalse(consultation_matches(view,access="rail_time"))
         self.assertTrue(consultation_matches(view,access="pending"))
+        self.assertEqual(consultation_metric(view)[1],"Em revisão")
+        self.assertNotIn("80 min",consultation_headline(view))
+        self.assertIn("80 min",consultation_duration_label(view))
+
+    def test_scope_and_advisor_presentation(self):
+        rail={"minutes":85,"reference_type":"rail_time","qualified":True,
+              "scope":"city_level_ambiguous","comparability":"indicative_only_not_station_comparable"}
+        route={"base_id":"a","destination_id":"b","train_minutes_one_way":120}
+        view=route_consultation(route,reference={"selected_duration":rail})
+        self.assertIn("não comparável como mínimo entre estações",consultation_headline(view))
+        self.assertIn("85 min",consultation_headline(view))
+        self.assertNotIn("120 min",consultation_headline(view))
+        self.assertEqual(consultation_metric(view),("Trem de ida","85 min"))
+        self.assertTrue(consultation_matches(view,access="rail_time",max_minutes=90))
+        integral={**rail,"reference_type":"integral","mode":"bus","minutes":307}
+        view=route_consultation(route,reference={"selected_duration":integral})
+        msg=consultation_duration_label(view)
+        self.assertIn("ônibus",msg)
+        self.assertIn("não comparável como mínimo ferroviário",msg)
+        risk={"code":"LONG_TRAVEL","affected":"b","severity":"WARNING",
+              "message":msg,"source":"https://example.org","resolution":"Revisar pernoite"}
+        card=present_risks([risk])[0]
+        self.assertEqual(card["summary"],msg)
+        self.assertNotIn("tempo conhecido no trem",card["summary"])
+        self.assertEqual(card["confidence"],"parcial")
 
 
 if __name__=="__main__":
