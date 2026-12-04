@@ -54,6 +54,8 @@ def _render_monthly_housing_offers(view):
         "already_rented": "Já alugado — apenas histórico",
         "couple_price_uncertain": "Tarifa para duas pessoas não confirmada",
         "maximum_stay_unknown": "Duração máxima não publicada",
+        "minimum_stay_unknown": "Duração mínima não publicada",
+        "minimum_stay_incompatible": "Duração mínima superior ao período de referência",
     }
 
     def utility_label(utilities):
