@@ -161,6 +161,26 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_tourism_reference_with_conflicting_versions_stays_preliminary(self):
+        row = offer()
+        row.update(base_id="haguenau", platform="explore_grand_est",
+                   listing_id="chez-xavier-moder",
+                   source_url="https://www.explore-grandest.com/offres/hebergements/locations-vacances/gite-2-pieces-dans-une-maison-au-bord-de-la-moder-a-haguenau/",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   location={"municipality": "Haguenau", "country": "França", "basis": "Test locality"},
+                   min_stay_months=None, min_stay_days=3, max_stay_months=None,
+                   evidence_issues=["maximum_stay_unknown", "conflicting_versions"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        for changes in ({"evidence_issues": ["maximum_stay_unknown"]},
+                        {"max_stay_months": 3},
+                        {"source_url": "https://www.explore-grandest.com/"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
     def test_unknown_maximum_is_preliminary_not_unlimited(self):
         from housing_finance_model import monthly_reference_terms
         from rec08_economic_comparison_model import housing_window
