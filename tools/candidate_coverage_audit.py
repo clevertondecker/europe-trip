@@ -252,7 +252,9 @@ def stay_reference_context(row, basket, coworking):
             {"source_url": x["source_url"], "expense_brl": x["expense_brl"],
              "checked_at": x["checked_at"], "basis": "same_window_documentary_observation"}
             for x in quotes] + [
-            {"source_url": x["source_url"], "monthly_eur": x["advertised_monthly"],
+            {"source_url": x["source_url"],
+             ("average_eur_per_30_days" if x.get("price_basis") == "advertised_average_per_30_days"
+              else "monthly_eur"): x["advertised_monthly"],
              "checked_at": x["checked_at"], "basis": "monthly_documentary_reference"}
             for x in monthly],
         "historical_price_context_count": len(prices),
