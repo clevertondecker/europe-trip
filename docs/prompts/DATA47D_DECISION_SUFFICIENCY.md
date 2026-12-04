@@ -26,6 +26,30 @@ CI do HEAD 1801291 (run 47340403960): 1.903 testes, três skips, sucesso. Catál
 - A CI imprime os IDs de baseline completa e as lacunas de rotas fora do núcleo para cidades prontas e sensíveis; esses conjuntos podem se sobrepor e não são ranking. Não liberam tarefas no relatório produtivo.
 - A decisão sobre finalistas permanece separada. Não alterar contratos DATA46B, REC05, REC10 ou REC09 até aprovação da política de exploração.
 
+## Medição das alternativas e da simplificação
+
+Recalculado sobre os 34 registros DATA46B_BASE emitidos pela CI bem-sucedida 47340403960 (HEAD 1801291); não é uma nova execução da CI. As alterações não modificam catálogo ou gates.
+
+| Indicador | HEAD 1801291 | Revisão atual (recalculado) |
+|---|---:|---:|
+| Lacunas documentais (sem confirmação operacional) | 417 | 417 |
+| Lacunas pesquisáveis agora | 73 | 73 |
+| Lotes de pesquisa imediata | não comparável | 36 (22 stay, 7 route, 7 daily_cost) |
+| Lacunas de aprofundamento adiadas | 106 | 106 |
+| Causa estrutural compartilhada (entrada ausente) | 1 | 1 |
+| Lacunas de entrada financeira | 204 | 204 |
+| Lacunas de cenário | 68 | 68 (34 exclusivamente; 34 sobrepostas) |
+| Confirmações futuras | 68 | 68 |
+| Baselines completas | 6 | 6 |
+| Chaves de saída DATA47D | 19 | 5 |
+| Linhas do modelo produtivo DATA47D | 315 | 171 |
+
+A: mantém 73 lacunas abertas para pesquisa e impede aprofundamento exploratório. B: as seis cidades com baseline completa são Colmar, Karlsruhe, Lille, Metz, Mulhouse e Strasbourg. Liberaria adicionalmente 14 lacunas investigáveis (12 de moradia/work-ready, duas rotas fora do núcleo), sem alterar lacunas de entrada ou de cenário. C: o limite coletivo de logística indica 11 cidades, dez ainda sem baseline completa; suas 14 rotas fora do núcleo incluem uma de Karlsruhe. Não são 14 impactos individuais demonstrados. Não usar esse limite para excluir as demais; Sélestat, por exemplo, já tem sinal logístico competitivo, mas baseline incompleta. A avaliação econômica continua dependendo de hipóteses explícitas comparáveis.
+
+A proposta B+C é apenas exploração, sem seleção definitiva: manter baseline em todas, pesquisar simultaneamente moradia nas cidades prontas e lacunas com justificativa decisória nas indeterminadas. Evitar promover recomendações ou criar uma fila persistente. REC05 segue responsável pela pesquisa personalizada da wishlist, REC08 pelas rubricas e comparações econômicas, REC09 pela composição da decisão, REC10 pela qualificação logística, DATA46B pela triagem editorial e UX133A pela cobertura; UX37/UX504 seguem responsáveis pelas ações do planejamento. DATA47D só resume o diagnóstico editorial e não substitui nenhuma dessas políticas. Não há integração UI nova neste PR.
+
+A medição final e a integração adicional com snapshots REC08 fornecidos dependem da CI do HEAD final.
+
 ## Próxima decisão de arquitetura (proposta, não implementada)
 
 O gate global de DATA46B é útil para impedir seleção enviesada por cobertura desigual, mas desproporcional para impedir investigação exploratória. Propor uma rodada separada de avaliação: manter baseline comparável para todas, permitir aprofundamento exploratório de bases escolhidas pelo usuário e de cidades com sinal logístico promissor ou incerteza capaz de mudar a classificação. Manter investigações relevantes das indeterminadas; não descartar cidades com lacunas. Não confundir exploração com finalistas ou decisão definitiva. Reavaliar a exigência de baseline completa para decisão somente com evidência de que incertezas restantes não podem alterar a escolha. REC10 não muda. Não criar um score, nova política de ranking ou workflow genérico.
