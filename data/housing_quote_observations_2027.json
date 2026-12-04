@@ -2398,6 +2398,55 @@
         "duration_by_arrangement"
       ],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "esch",
+      "platform": "flatio",
+      "listing_id": "104556",
+      "name": "Industrial Apartment in Belval",
+      "source_url": "https://www.flatio.com/rent/apartment/104556-esch-sur-alzette",
+      "checked_at": "2026-12-03",
+      "source_locator": "L7–33 and L45–62: whole furnished apartment, 4 people, 1 bedroom, 1 bathroom, kitchen, 70 m²; L35–43: download 1 Mbps, upload unknown; L130–162: average rent per 30 days EUR 3093, deposit EUR 0, utilities/internet included, service fee requires dates, min 30 days, unlimited maximum; L300: city Esch-sur-Alzette.",
+      "snapshot_age": "today",
+      "price_basis": "advertised_average_per_30_days",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "size_m2": 70,
+      "bedrooms": 1,
+      "min_stay_months": null,
+      "min_stay_days": 30,
+      "max_stay_months": "unlimited",
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 3093,
+      "refundable_deposit": 0,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Preço médio publicado por 30 dias, não aluguel fixo por mês civil; taxa de serviço exige selecionar datas, não incluída por inferência. Contas e internet anunciadas incluídas; zero caução publicado. A página indica download de 1 Mbps e upload sem dados, mesa de trabalho não disponível na lista de equipamentos: evidência negativa para trabalho remoto simultâneo. Início anunciado 07/02/2027, não confirma disponibilidade nas datas da viagem. A plataforma identifica Esch-sur-Alzette/Belval; endereço exato não publicado, confirmar município antes da reserva.",
+      "location": {
+        "municipality": "Esch-sur-Alzette",
+        "country": "Luxemburgo",
+        "basis": "Localidade Esch-sur-Alzette declarada pelo endereço URL e pela página individual Flatio, que descreve Belval. Endereço exato não publicado."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [],
+      "seasonal_surcharges": []
     }
   ]
 }
