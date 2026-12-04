@@ -604,7 +604,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         if dest["country"] not in selected_countries or not relevant:
             continue
         if transport_filter=="Apenas trem documentado / local" and (
-            r["train_minutes_one_way"] is None and base!=dest["id"]):
+            r["train_minutes_one_way"] is None and r["mode"]!="local"):
             continue
         if transport_filter=="Pernoite em estudo" and dest["kind"]!="overnight":
             continue
@@ -639,7 +639,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         else:
             st.caption("Coordenadas da base não catalogadas; o mapa mostra apenas destinos pesquisados.")
         markers.extend([{**it["destination"],"status":"candidata" if it["destination"]["kind"]=="overnight" else "opcional",
-                         "description":"Destino pesquisado"} for it in filtered if it["destination"]["id"]!=base])
+                         "description":"Destino pesquisado"} for it in filtered if it["route"]["mode"]!="local"])
         st.markdown("<div class='page-section'>Mapa dos destinos pesquisados</div>",
                     unsafe_allow_html=True)
         map_view(markers,height=360,show_labels=False,center=(48.0,7.4),zoom=5.8)

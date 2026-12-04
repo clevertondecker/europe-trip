@@ -116,7 +116,7 @@ def _visit_explanation(visit:dict,plan:dict,attractions:dict,routes:dict)->dict:
         return {"eligible":False,"reason":"Roteiro com pernoite requer bloco próprio",
                 "warning":"Pernoite e retorno a pesquisar","source":None,"oneway_minutes":None}
     route=route_for(routes,plan["base_city"],dest)
-    local=dest==plan["base_city"]
+    local=route["mode"]=="local"
     minutes=route.get("train_minutes_one_way")
     if not local and minutes is None:
         return {"eligible":False,"reason":"Tempo de deslocamento não pesquisado",

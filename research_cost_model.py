@@ -192,8 +192,8 @@ def compare_city_bases(plan:dict,catalog:dict,routes:dict,
         budget=selected_trip_research(draft,catalog,routes,eur_fx,chf_fx,source)
         minutes=0;missing_routes=[];known_intercity=0
         for destination in draft["packages"]:
-            if destination==base:continue
             travel=route_for(routes,base,destination)
+            if travel["mode"]=="local":continue
             one_way=travel["train_minutes_one_way"]
             if one_way is None:missing_routes.append(destination)
             else:

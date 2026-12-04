@@ -36,7 +36,7 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3):
             continue
         route=route_for(routes,plan["base_city"],dest)
         oneway=route["train_minutes_one_way"]
-        if dest!=plan["base_city"] and (type(oneway) is not int or oneway<=0):
+        if route["mode"]!="local" and (type(oneway) is not int or oneway<=0):
             unresolved.append({"destination":dest,"reason":"Tempo de deslocamento não verificado"})
             continue
         length=sum(a["visit_minutes"] for a in attractions["attractions"] if a["id"] in ids)
@@ -45,7 +45,7 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3):
             continue
         # A zero here is strictly a rail sorting penalty for a local outing,
         # never an estimate of walking / urban travel.
-        jobs.append((dest,oneway if dest!=plan["base_city"] else 0))
+        jobs.append((dest,oneway if route["mode"]!="local" else 0))
     # Stable deterministic sort; optional priorities cannot remove mandatory selections.
     if profile=="economy": jobs.sort(key=lambda x:(x[1],x[0]))
     elif profile=="experience":jobs.sort(key=lambda x:(-x[1],x[0]))
@@ -101,10 +101,11 @@ def score_proposal(proposal,plan,routes,profile):
     # an explicit heuristic penalty, not as a known duration.
     outbound_mins = 0
     for dest in proposal["placed"]:
-        if dest == plan["base_city"]:
+        route = route_for(routes, plan["base_city"], dest)
+        if route["mode"] == "local":
             # A local destination needs no intercity train; local transit is unknown.
             continue
-        minutes = route_for(routes, plan["base_city"], dest)["train_minutes_one_way"]
+        minutes = route["train_minutes_one_way"]
         if type(minutes) is not int or minutes <= 0:
             raise ValueError("Cannot score a proposed outing with unknown outbound rail time")
         outbound_mins += minutes

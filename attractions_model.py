@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from math import atan2, cos, radians, sin, sqrt, isfinite
 from evidence_validation import is_https_url, parse_iso_date
+from destination_identity import canonical_destination_id
 from copy import deepcopy
 from pathlib import Path
 from collections import defaultdict
@@ -194,7 +195,7 @@ def _partial_planning_route(base, dest, *, reference_resolver=None):
     estimates, so keep it unknown until a separate, appropriate qualification
     exists. Research remains available with its original provenance.
     """
-    local = base == dest
+    local = canonical_destination_id(base) == canonical_destination_id(dest)
     reference = None
     if not local:
         if reference_resolver is None:
@@ -285,7 +286,7 @@ def package_cost(attractions: dict, routes: dict, base: str,
             route = route_for(routes,base,dest)
         except ValueError:
             route = None  # Newly researched city: no historical rail fare.
-        if base == dest:
+        if canonical_destination_id(base) == canonical_destination_id(dest):
             missing.append(f"Transporte urbano em {dest}")
         elif route is None or route["fare_eur_person_oneway"] is None:
             missing.append(f"Transporte entre {base} e {dest}")
@@ -321,7 +322,7 @@ def approximate_feasibility(dest: dict, route: dict) -> str:
     """Unverified operational label, not a Sunday timetable check."""
     if dest["kind"] == "overnight":
         return "Pernoite recomendado investigar"
-    if dest["id"] == route["base_id"]:
+    if canonical_destination_id(dest["id"]) == canonical_destination_id(route["base_id"]):
         return "Visita local, horário a verificar"
     if route["train_minutes_one_way"] is None:
         return "Viabilidade não comprovada"
