@@ -45,7 +45,7 @@ def project_decision_sufficiency(report):
 
     A batch can address several independent gaps but never closes them by
     association. Later research remains visible in the canonical city rows.
-    The DATA46B global gate is unchanged.
+    The DATA46B selection gate is unchanged. Exploration is not selection.
     """
     rows = {r["base_id"]: r for r in report["bases"]}
     baseline = report["minimum_screening"]["research_tasks"]
@@ -60,8 +60,9 @@ def project_decision_sufficiency(report):
     blockers = defaultdict(lambda: defaultdict(set))
     scenario = defaultdict(set)
 
-    def research(base, kind, topic, gap, *, mandatory=False, priority="P2", action=None):
-        if not mandatory and not ready:
+    def research(base, kind, topic, gap, *, mandatory=False, exploratory=False,
+                 priority="P2", action=None):
+        if not mandatory and not exploratory:
             counts["deferred_research"] += 1
             return
         counts["research_now"] += 1
@@ -73,6 +74,17 @@ def project_decision_sufficiency(report):
     for base, row in sorted(rows.items()):
         economic = row["economics_and_stay"]
         context = economic["decision_research_context"]
+        # B: a complete city baseline permits exploration independently.
+        # C: use existing explicit preference and observed logistics signals.
+        # The collective REC10 bound only permits route investigation, not
+        # marginal priority or proof that a particular pair changes a decision.
+        city_ready = row["minimum_screening"]["ready_for_deeper_comparison"]
+        preferred = row["previously_preferred"]
+        positive = row["observed_logistics_signal"] in (
+            "competitive_logistics", "potentially_competitive")
+        explore_cost = city_ready or preferred or positive
+        explore_routes = (city_ready or preferred
+                          or row["sensitivity"]["could_change_recommended_proximity_or_coverage"])
         for gap in sorted(row["gaps"], key=lambda g: g["destination_id"]):
             dest = gap["destination_id"]
             mandatory = (base, "core_route", dest) in baseline_keys
@@ -82,7 +94,8 @@ def project_decision_sufficiency(report):
                       "inconclusive": "complete_documentation", "unknown": "discover_evidence"}.get(
                           gap["outcome"], "review_evidence")
             research(base, "route", dest, {**gap, "baseline": mandatory},
-                     mandatory=mandatory, priority="P1" if decisive else "P2" if mandatory else "P3",
+                     mandatory=mandatory, exploratory=explore_routes or decisive,
+                     priority="P1" if decisive else "P2" if mandatory else "P3",
                      action=action)
 
         for task in baseline:
@@ -120,11 +133,12 @@ def project_decision_sufficiency(report):
             else:
                 research(base, "stay" if component == "housing" else "cost", base,
                          {"kind": "cost_component", "component": component, "baseline": False},
+                         exploratory=explore_cost,
                          priority="P1" if component in ("housing", "intercity") else "P2")
 
         if economic["work_ready_expense_range_brl"] is None:
             research(base, "stay", base, {"kind": "work_ready_housing_cost", "baseline": False},
-                     priority="P1")
+                     exploratory=explore_cost, priority="P1")
         # These flags are already visible on the canonical city row.
         counts["future_confirmation"] += int(not economic["two_person_remote_work_verified"])
         counts["future_confirmation"] += int(not economic["booking_confirmed"])
@@ -142,8 +156,10 @@ def project_decision_sufficiency(report):
                 for base in base_ids
             },
         })
-    # Prefer mandatory destinations within a priority, then group work by topic.
+    # Keep baseline work visible ahead of purely exploratory batches; mixed
+    # stay investigations can address baseline and deeper gaps together.
     research_batches.sort(key=lambda b: (
+        not any(i["baseline"] for i in b["items"]),
         b["priority"], not any(i.get("must_visit") for i in b["items"]),
         -len(b["items"]), b["kind"], b["topic_id"], b["action"]))
 
@@ -165,7 +181,8 @@ def project_decision_sufficiency(report):
             "Scenario dependencies can overlap data-input gaps; counts are disjoint.",
             "Only input_not_configured establishes a missing input; supplied records do not establish a working producer.",
             "City evidence, cost gaps and operational flags remain in the canonical report.",
-            "DATA46B gate is unchanged; no ranking or finalist selection.",
+            "DATA46B selection gate is unchanged; exploration can run in parallel with baseline.",
+            "Exploration uses per-city baseline, explicit preference, observed logistics and collective route bounds; it is not selection.",
             "Editorial priorities and collective bounds are not marginal decision impacts.",
         ],
     }
