@@ -2,8 +2,98 @@
 
 No new qualification policy, prices, scores, or persistence.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from copy import deepcopy
+
+
+# Editorial order of research, not REC10 qualification or a city score.
+_PHASE_ORDER = {"baseline": 0, "deeper_comparison": 1, "operational_confirmation": 2}
+_COST_PRIORITIES = {
+    "housing": ("P1", "decision_critical_cost"),
+    "intercity": ("P1", "decision_critical_cost"),
+    "groceries": ("P2", "everyday_cost"),
+    "dining": ("P2", "everyday_cost"),
+    "urban_transport": ("P3", "complementary_cost"),
+    "last_mile": ("P3", "complementary_cost"),
+    "extra_hotel": ("P3", "complementary_cost"),
+    "attractions": ("P3", "complementary_cost"),
+}
+
+
+def _priority(task, sensitivity):
+    if task["phase"] == "operational_confirmation":
+        return "P4", "operational_confirmation"
+    if task["destination_id"] is not None:
+        if task["evidence"].get("must_visit"):
+            return "P1", "mandatory_destination"
+        if sensitivity["could_change_recommended_proximity_or_coverage"]:
+            return "P1", "collective_qualification_bound"
+        if task["phase"] == "baseline":
+            return "P2", "uniform_core_route"
+        return "P3", "other_unresolved_route"
+    if task["kind"] in ("housing_price_reference", "remote_work_context",
+                        "work_ready_housing_cost"):
+        return "P1", "decision_critical_stay"
+    if task["kind"] == "city_specific_daily_cost_reference":
+        return "P2", "everyday_cost"
+    if task["kind"] == "cost_component":
+        # Unknown future components require explicit editorial review.
+        return _COST_PRIORITIES.get(task["component"], ("P2", "unclassified_cost"))
+    raise ValueError("Unclassified DATA47D task")
+
+
+def _source_hints(task, economic):
+    """Existing relevant URLs are leads to revisit, never proof of a missing fact."""
+    kind, component = task["kind"], task["component"]
+    urls = []
+    if kind in ("housing_price_reference", "work_ready_housing_cost", "verify_booking") or component == "housing":
+        urls.extend(x.get("source_url") for x in economic.get("housing_price_reference_examples", []))
+    if kind in ("remote_work_context", "verify_remote_work", "work_ready_housing_cost"):
+        urls.extend(economic.get("remote_work_context_sources", []))
+    if kind == "city_specific_daily_cost_reference" or component == "dining":
+        reference = economic.get("dining_reference") or {}
+        urls.append(reference.get("source_url"))
+        urls.extend(x.get("source_url") for x in reference.get("direct_dinner_menus", []))
+    from evidence_validation import is_https_url
+    return sorted({url for url in urls if isinstance(url, str) and is_https_url(url)})
+
+
+def _task_ref(task):
+    return {k: task[k] for k in ("base_id", "kind", "destination_id", "component")}
+
+
+def _research_groups(queue):
+    """Batch within phase/priority, with a separate non-additive source index."""
+    grouped = defaultdict(list)
+    by_source = defaultdict(list)
+    for task in queue:
+        topic = ("destination", task["destination_id"]) if task["destination_id"] else (
+            ("cost_component", task["component"]) if task["component"] else ("subject", task["kind"]))
+        key = (task["phase"], task["priority"], *topic)
+        grouped[key].append(task)
+        for url in task["source_hints"]:
+            by_source[(task["phase"], task["priority"], url)].append(task)
+    groups = []
+    for (phase, priority, topic_type, topic_id), members in grouped.items():
+        groups.append({
+            "phase": phase, "priority": priority, "topic_type": topic_type, "topic_id": topic_id,
+            "task_count": len(members),
+            "base_ids": sorted({t["base_id"] for t in members}),
+            "tasks": [_task_ref(t) for t in members],
+            "available_for_current_research": members[0]["available_for_current_research"],
+        })
+    groups.sort(key=lambda g: (_PHASE_ORDER[g["phase"]], g["priority"],
+                               -g["task_count"], g["topic_type"], g["topic_id"]))
+    shared_sources = []
+    for (phase, priority, url), members in by_source.items():
+        if len(members) > 1:
+            shared_sources.append({"phase": phase, "priority": priority, "source_url": url,
+                                   "tasks": [_task_ref(t) for t in members],
+                                   "task_count": len(members),
+                                   "available_for_current_research": members[0]["available_for_current_research"]})
+    shared_sources.sort(key=lambda g: (_PHASE_ORDER[g["phase"]], g["priority"],
+                                      -g["task_count"], g["source_url"]))
+    return groups, shared_sources
 
 
 def project_decision_sufficiency(report):
@@ -25,6 +115,7 @@ def project_decision_sufficiency(report):
 
     tasks = {}
     city_rows = []
+    by_base = {row["base_id"]: row for row in rows}
 
     def add(base, kind, phase, reason, *, destination=None, component=None, evidence=None):
         key = (base, kind, destination, component)
@@ -37,6 +128,16 @@ def project_decision_sufficiency(report):
             "available_for_current_research": phase == "baseline" or (
                 phase == "deeper_comparison" and ready),
         }
+        task = tasks[key]
+        row = by_base[base]
+        priority, priority_reason = _priority(task, row["sensitivity"])
+        task.update({
+            "priority": priority, "priority_reason": priority_reason,
+            "purpose": ("operational_confirmation" if phase == "operational_confirmation"
+                        else "base_decision" if priority in ("P1", "P2") else "complementary_planning"),
+            "required_for_uniform_baseline": phase == "baseline",
+            "source_hints": _source_hints(task, row["economics_and_stay"]),
+        })
 
     # The canonical baseline determines mandatory work; do not reconstruct it.
     baseline_routes = set()
@@ -107,12 +208,11 @@ def project_decision_sufficiency(report):
             "booking_confirmed": economic["booking_confirmed"],
         })
 
-    phase_order = {"baseline": 0, "deeper_comparison": 1, "operational_confirmation": 2}
-    reason_order = {"mandatory_destination": 0, "uniform_documentary_baseline": 1,
-                    "collective_qualification_bound": 2}
     queue = sorted(tasks.values(), key=lambda t: (
-        phase_order[t["phase"]], reason_order.get(t["reason"], 3),
-        t["base_id"], t["kind"], t["destination_id"] or "", t["component"] or ""))
+        _PHASE_ORDER[t["phase"]], t["priority"],
+        t["priority_reason"] != "mandatory_destination",
+        t["destination_id"] or "", t["kind"], t["component"] or "", t["base_id"]))
+    groups, shared_sources = _research_groups(queue)
     return {
         "scope": sorted(scope),
         "economic_basket": deepcopy(report["economic_basket"]),
@@ -122,11 +222,17 @@ def project_decision_sufficiency(report):
         "cities": city_rows,
         "research_queue": queue,
         "task_counts_by_phase": dict(Counter(t["phase"] for t in queue)),
+        "task_counts_by_priority": dict(Counter(t["priority"] for t in queue)),
+        "task_counts_by_purpose": dict(Counter(t["purpose"] for t in queue)),
+        "research_groups": groups,
+        "shared_source_groups": shared_sources,
         "global_ranking": False,
         "finalists_selected": False,
         "official_plan_modified": False,
         "limitations": [
-            "Research queue only; phase order does not rank cities.",
+            "Research queue only; phase and editorial priority do not rank cities.",
+            "All baseline tasks remain mandatory; priorities only order work within a phase.",
+            "Grouped tasks require independent validation; shared source index is non-additive.",
             "The qualification bound is collective, not an individual route impact.",
             "Documented ranges retain REC08 scope; no monthly price is promoted to a total.",
             "No operational confirmation follows from documentary screening.",
