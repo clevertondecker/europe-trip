@@ -274,6 +274,47 @@ def stay_reference_context(row, basket, coworking):
     }
 
 
+
+def decision_research_context(row, candidate, sources):
+    """Read-only leads and prerequisites from the very same REC08/REC01 snapshot."""
+    housing = row["housing"]
+    leads = []
+    def lead(url, origin, status):
+        if is_https_url(url):
+            leads.append({"source_url": url, "origin": origin, "status": status})
+
+    for x in housing["monthly_references"]:
+        lead(x["source_url"], "monthly_reference",
+             x["evidence_state"] if x["stay_terms"]["applicable"] else "terms_incompatible")
+    for x in housing["documentary_candidates"]:
+        lead(x["source_url"], "documentary_candidate", x["status"])
+    for x in housing["historical_offers"]:
+        lead(x.get("listing_url") or x.get("catalogue_url"), "historical_offer", "historical")
+    for x in housing["rec06_listings"]:
+        lead(x["source_url"], "rec06_listing",
+             "documentary" if x["housing_monthly_terms"]["applicable"] else "terms_incompatible")
+
+    # Pair-specific evidence only. A historical or conflicting source is a lead,
+    # not a usable route or a confirmation of operating hours.
+    route_leads = {}
+    for dest, cell in candidate["evidence"].items():
+        route_leads[dest] = [
+            {"source_url": cell[k], "origin": k, "status": cell.get("status") or "unknown"}
+            for k in ("source_url", "reference_source_url", "historical_source_url")
+            if is_https_url(cell.get(k))
+        ]
+    unresolved_visits = sorted(x["destination_id"] for x in row["intercity"]["visits"]
+                               if not x["local"] and x["visit"]["kind"] not in ("dated_day", "dated_span"))
+    return {
+        "housing_leads": leads,
+        "route_leads": route_leads,
+        "unresolved_nonlocal_visit_ids": unresolved_visits,
+        # REC08 has a seam for supplied full-window records, but its production
+        # loader does not currently provide that input.
+        "full_window_component_feed_supplied": "full_window_components" in sources,
+    }
+
+
 def audit_candidates(candidates, destinations, research, *, preferred_bases=(), rec06_overlay=None,
                      must_visit_ids=()):
     """Reuse REC08 for every profile with one source snapshot and one basket.
@@ -311,6 +352,7 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "dining_reference": row["dining_reference"],
             "two_person_remote_work_verified": False,
             "booking_confirmed": h["booking_confirmed"],
+            "decision_research_context": decision_research_context(row, candidates[base], sources),
         }
     report = candidate_report(candidates, destinations, profiles, economics,
                               preferred_bases=preferred_bases,
