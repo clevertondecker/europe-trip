@@ -1,5 +1,6 @@
 """UX132C2: focused research gaps, not a second city profile or budget."""
 import streamlit as st
+from data26a_housing_evidence_model import monthly_price_scope_label
 
 from ux132c2_living_coverage_model import (
     indicator_rows, complementary_coworking,
@@ -56,6 +57,7 @@ def _render_monthly_housing_offers(view):
         "maximum_stay_unknown": "Duração máxima não publicada",
         "minimum_stay_unknown": "Duração mínima não publicada",
         "minimum_stay_incompatible": "Duração mínima superior ao período de referência",
+        "price_duration_tiered": "Tarifa varia por duração — não extrapolar",
     }
 
     def utility_label(utilities):
@@ -87,6 +89,8 @@ def _render_monthly_housing_offers(view):
                             "Qualidade": ("Histórico — já alugado" if ref.get("historical_rented_since") else
                                           "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar"),
                             "EUR anunciado": ref["advertised_monthly"],
+                            "Escopo da tarifa": monthly_price_scope_label(ref),
+                            "Ressalva de preço": ref.get("price_source_caveat"),
                             "Unidade": "Média/30 dias" if ref["price_basis"] == "advertised_average_per_30_days" else "Mês",
                             "Utilidades": utility_label(ref["utilities"]),
                             "Adicionais sazonais": surcharge_label(ref["seasonal_surcharges"]),
