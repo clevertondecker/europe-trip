@@ -29,7 +29,35 @@ def listing_key(url):
             return "morningcroissant:"+match.group(1)
     if host.startswith("airbnb.") and re.fullmatch(r"/rooms/\d+/?",p.path):
         return "airbnb:"+p.path.rstrip("/").split("/")[-1]
+    if host == "flatio.com":
+        match=re.fullmatch(r"/rent/apartment/(\d+)-[a-z0-9-]+/?", p.path)
+        if match:
+            return "flatio:"+match.group(1)
+    if host == "immobilienscout24.de":
+        match=re.fullmatch(r"/expose/(\d+)/?", p.path)
+        if match:
+            return "immoscout24:"+match.group(1)
     return host+p.path.rstrip("/") + ("?"+p.query if p.query else "")
+
+
+def known_property_key(url):
+    """Only established individual listing identities; never group catalogues."""
+    key=listing_key(url)
+    return key if key and key.startswith(("morningcroissant:", "airbnb:", "flatio:", "immoscout24:")) else None
+
+
+def group_property_observations(rows):
+    """Group same-property observations without merging different price scopes."""
+    counts={}
+    for row in rows:
+        key=known_property_key(row.get("source_url"))
+        row["property_key"]=key
+        if key is not None:
+            group=(row["base_id"], key)
+            counts[group]=counts.get(group,0)+1
+    for row in rows:
+        row["related_observations"]=counts.get((row["base_id"],row["property_key"]),1)
+    return rows
 
 def rec06_monthly_terms(row,window):
     """One policy for documented stay bounds and short-stay surcharge."""
@@ -104,6 +132,64 @@ def _matches(row, window):
     return (row["checkin"],row["checkout"])==(window["checkin"],window["checkout"])
 
 
+def monthly_finance_rows(records, window, seen):
+    """DATA47B -> FIN02 estimate, shared with REC08. Validated public rows only.
+
+    REC06 aliases retain their established conditions; qualified monthly
+    records suppress older direct listing aliases even when incompatible.
+    Do not infer special tariffs, additional fee classification or availability.
+    """
+    rows = []
+    for x in records:
+        if x.get("evidence_state") != "qualified":
+            continue
+        key = listing_key(x["source_url"])
+        if key in seen:
+            continue
+        seen.add(key)
+        terms = monthly_reference_terms(x, window)
+        if (not terms["applicable"] or x.get("private_entire_unit") is not True
+                or x.get("furnished") is not True or (x.get("capacity") or 0) < 2
+                or x.get("price_terms") or x.get("seasonal_surcharges")
+                or x.get("other_fee") is not None):
+            continue
+        basis = x["price_basis"]
+        if basis not in ("advertised_calendar_month_with_listed_charges",
+                         "advertised_monthly_total_undecomposed",
+                         "advertised_average_per_30_days"):
+            continue
+        unit = "30_nights" if basis == "advertised_average_per_30_days" else "month"
+        utilities = x["utilities"]
+        included = [k for k, v in utilities.items() if v is True]
+        excluded = [k for k, v in utilities.items() if v is False]
+        unknown = [k for k, v in utilities.items() if v is None]
+        notes = [
+            "DATA47B: consulta " + x["checked_at"] + "; anúncio histórico, não cotação de 2027.",
+            "Preço anunciado da unidade; confirmar tarifa para dois adultos e condições do contrato.",
+            ("Média publicada por 30 dias; hipótese proporcional por noite."
+             if unit == "30_nights" else
+             "Preço mensal anunciado; pró-rata de 30 noites é hipótese, não regra contratual."),
+            "Utilidades incluídas: " + (", ".join(included) or "não discriminadas"),
+            "Utilidades excluídas: " + (", ".join(excluded) or "nenhuma explicitada"),
+            "Utilidades desconhecidas: " + (", ".join(unknown) or "nenhuma"),
+            "Taxas obrigatórias completas, disponibilidade, internet e espaço de trabalho não verificados.",
+        ]
+        rows.append(_row("monthly_data47b", x["platform"] + ":" + x["listing_id"],
+                         x["base_id"], x["name"], x["currency"], x["source_url"], x["checked_at"],
+                         amount=x["advertised_monthly"], unit=unit,
+                         components={"cleaning_fee": x["cleaning_fee"]},
+                         deposit=x["refundable_deposit"], applicable=True,
+                         requires_confirmation=True, limitations=notes,
+                         contract_terms="Limites anunciados: mínimo " + str(
+                             x.get("min_stay_days") or x["min_stay_months"]) +
+                             (" dias" if x.get("min_stay_days") is not None else " mês(es)") +
+                             "; máximo " + str(x["max_stay_months"]) + ".",
+                         utilities_included=included, utilities_excluded=excluded,
+                         monthly_reference= x,
+                         planning_window=[window["checkin"], window["checkout"]]))
+    return rows
+
+
 def housing_finance_options(window, research, evidence, rec06, market_records=(), simple_quotes=(), plan_id=None):
     """Adapters consume validated source projections, never mutate storage or infer availability."""
     start,end=map(date.fromisoformat,(window["checkin"],window["checkout"]))
@@ -147,6 +233,9 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                          deposit=x.get("deposit_eur"),applicable=terms["applicable"],
                           utilities_included=x["utilities_included"],utilities_excluded=x["utilities_excluded"],
                          limitations=notes,contract_terms=contract))
+    for base, records in evidence.get("monthly_offers", {}).get("records_by_base", {}).items():
+        if base in cities:
+            rows.extend(monthly_finance_rows(records, window, seen_direct))
     for base,city in cities.items():
         for x in city["housing_offers"]:
             direct=x.get("listing_url")
@@ -207,7 +296,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                                       "Utilizar somente como hipótese de aluguel, não como total inclusivo."],**scope))
     for row in rows:
         row["planning_window"]=[window["checkin"],window["checkout"]]
-    return rows
+    return group_property_observations(rows)
 
 
 def evidence_token(row,window,context):
@@ -249,6 +338,8 @@ def housing_finance_hypothesis(row,window,*,eur_fx,chf_fx,charged_months=None,su
         amount=float(housing_quote_amount(row["quote"],charged_months=charged_months))
     elif row["unit"]=="month":
         amount=monthly_stay_amount(row["amount"],window["nights"],charged_months)
+    elif row["unit"]=="30_nights":
+        amount=monthly_stay_amount(row["amount"],window["nights"])
     elif row["unit"]=="night":
         amount=row["amount"]*window["nights"]
     elif row["unit"]=="stay":
@@ -288,7 +379,11 @@ def missing_supplement_fields(row):
         allowed.extend(k for k in FEE_FIELDS if row["components"].get(k) is None)
     # Assisted inclusive mandatory fees do not imply all utilities or internet.
     # Structured prices explicitly account for utility totals.
-    if row["kind"]!="structured" and row["components"].get("utilities_total") is None:
+    all_monthly_utilities_included = (row["kind"] == "monthly_data47b" and
+        all(row["monthly_reference"]["utilities"].get(k) is True
+            for k in ("water", "electricity", "heating", "internet")))
+    if (row["kind"]!="structured" and not all_monthly_utilities_included
+            and row["components"].get("utilities_total") is None):
         allowed.append("utilities_total")
     if row["deposit"] is None:
         allowed.append("refundable_deposit")

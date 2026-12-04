@@ -382,7 +382,19 @@ def _adopt_housing_reference(base,opt,key):
     _adopt(base,"housing",opt["amount_eur"],opt["source_url"],opt["limitations"],key)
     state=st.session_state
     row=state["rec08_hypotheses"][base]
-    row["housing"]["housing_origin"].update(_handoff_origin(opt,state))
+    origin=row["housing"]["housing_origin"]
+    origin.update(_handoff_origin(opt,state))
+    if opt.get("monthly_data47b"):
+        origin.update(kind="monthly_data47b", checked_at=opt["checked_at"],
+                      reference_token=opt["reference_token"],
+                      utilities_included=opt["utilities_included"],
+                      utilities_excluded=opt["utilities_excluded"],
+                      utilities_fully_included=opt["utilities_fully_included"])
+        if origin["utilities_fully_included"]:
+            from rec08_economic_comparison_model import accepted_estimate
+            row["utilities_internet"]=accepted_estimate(0,opt["source_url"],
+                "Zero adicional: contas e internet já incluídas no preço anunciado; confirmar contrato.")
+            state[key+"_"+base+"_utilities_internet"]="0"
 
 
 def _adopt_market(base,opt,key):
@@ -514,7 +526,8 @@ def render_manual_basket(projection, *, read_only=False):
                 state.pop(listing_key,None)
             pick=st.selectbox("Referência de imóvel (não é cotação)",[None,*by_id],
                 format_func=lambda n:"Escolha uma amostra, sem seleção automática" if n is None else
-                f'{by_id[n]["name"]} · €{by_id[n]["monthly_eur"]:g}/30 noites',
+                f'{by_id[n]["name"]} · €{by_id[n]["monthly_eur"]:g}/'+
+                ('mês anunciado' if by_id[n].get('price_unit')=='month' else '30 noites'),
                 key=listing_key)
             if pick is not None:
                 opt=by_id[pick]
@@ -527,8 +540,11 @@ def render_manual_basket(projection, *, read_only=False):
                 else:
                     if opt.get("requires_confirmation"):
                         st.caption("Capacidade e estadia ainda não confirmadas. Adote apenas como hipótese se considerar adequada ao casal.")
+                    confirmed = (not opt.get("monthly_data47b") or st.checkbox(
+                        "Confirmo a hipótese para dois adultos e o período; não é cotação.",
+                        key=key+"_"+base+"_monthly_ack_"+opt["reference_token"]))
                     st.button("Adotar esta estimativa de moradia",key=key+"_"+base+"_adopt_housing",
-                              on_click=_adopt_housing_reference,args=(base,opt,key))
+                              on_click=_adopt_housing_reference,args=(base,opt,key),disabled=not confirmed)
                 if opt["cleaning_eur"] is not None:
                     st.caption(f'Limpeza anunciada: €{opt["cleaning_eur"]:g}; demais taxas continuam pendentes.')
                 if opt["deposit_eur"] is not None:
@@ -587,9 +603,16 @@ def render_manual_basket(projection, *, read_only=False):
                 state[field]=str(existing["amount"]) if existing else ""
         if deposit not in state:
             state[deposit]=str(saved["deposit"]) if saved.get("deposit") is not None else ""
+        origin=(saved.get("housing") or {}).get("housing_origin") or {}
+        included=origin.get("utilities_fully_included") is True
+        if included:
+            st.caption("Contas e internet já incluídas na referência adotada; nenhum custo adicional nesta hipótese.")
+        elif origin.get("kind")=="monthly_data47b":
+            st.caption("Informe somente contas adicionais não incluídas no preço anunciado; confira as condições da fonte.")
         for k in fields:
             st.text_input(LABELS[k]+" (€ total)",key=key+"_"+base+"_"+k,
-                          placeholder="Desconhecido",on_change=_save_city,args=(base,fields,deposit,key))
+                          placeholder="Desconhecido",on_change=_save_city,args=(base,fields,deposit,key),
+                          disabled=included and k=="utilities_internet")
         st.text_input("Caução (€; fora do custo)",key=deposit,placeholder="Desconhecido",
                       on_change=_save_city,args=(base,fields,deposit,key))
         _render_hypothesis_summary(projection)
