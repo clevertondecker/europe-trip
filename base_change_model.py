@@ -63,13 +63,16 @@ def planning_route_reference(base_id: str, dest_id: str) -> dict:
     row = pair_projection_row(origin, destination, raw)
     cell = decorate_comparison({"rows": [row]}, **current_projection_options())["cells"][(origin, destination)]
     integral = select_integral_option(cell)
+    option = integral[1] if integral else None
     return {
         "category": cell["category"], "minutes": cell["display_min"],
-        "source": cell.get("source_url"), "basis": cell.get("gap_checked_at") or cell.get("checked_at") or raw.get("source_date"),
+        "source": option["source_url"] if option else cell.get("source_url"),
+        "basis": (option.get("checked_at") or option.get("source_checked_at")) if option else
+                 (cell.get("gap_checked_at") or cell.get("checked_at") or raw.get("source_date")),
         "label": cell["label"], "status": cell["status"],
         "comparability": cell.get("comparability", "unknown"),
         "planning_usable": usable_time(cell),
-        "integral_option": integral[1] if integral else None,
+        "integral_option": option,
         "valid_for_2027": False,
     }
 

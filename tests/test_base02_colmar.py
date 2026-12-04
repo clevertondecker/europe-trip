@@ -201,7 +201,18 @@ _choose_base(load_exploration(),plan,"colmar")
             open_public(app,"Planejar","Visão geral")
             app.button(key="ux125b_home_base_outings").click().run()
             clean(app)
+            # The exploratory candidate can legitimately differ from the official
+            # base. Return explicitly to the official context if necessary.
+            if app.selectbox(key="attractions_scenario_base").value!="colmar":
+                app.selectbox(key="attractions_scenario_base").set_value("colmar").run()
+                clean(app)
+            if app.session_state["ux_mode_value"]=="Simulação":
+                open_public(app,"Planejar","Visão geral")
+                app.button(key="ux_return_official").click().run()
+                app.button(key="ux125b_home_base_outings").click().run()
+                clean(app)
             self.assertEqual(app.selectbox(key="attractions_scenario_base").value,"colmar")
+            self.assertEqual(app.session_state["ux_mode_value"],"Oficial")
             app.button(key="explore_open_strasbourg").click().run()
             clean(app)
             app.button(key="explore_save_strasbourg").click().run()

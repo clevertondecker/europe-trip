@@ -531,7 +531,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                "tarifas de trem e de ingressos são exemplos publicados em 2026, não bilhetes de 2027. "
                "Trocar a cidade-base não aprova a decisão D-004.")
     # The exploratory city is shared with the comparison and finance pages.
-    # The attractions route matrix currently supports four official bases only.
+    # The historical matrix is frozen; new official bases use a partial planning view.
     from base_scenario_model import base_options, hypothetical_city_name
     from exploratory_selection import sync_city_widget, set_city_from_widget
     options=base_options()
