@@ -22,3 +22,16 @@ Atue como Staff Software Engineer. Europe Trip é um aplicativo pessoal: melhora
 - Separar contexto documental de confirmação para dois trabalhadores e reserva; não promover preço mensal a custo integral.
 - Testes de caso completo/incompleto, sem mutação, determinismo, escopo e preservação dos campos canônicos; CI e review antes de merge.
 - Sem novas pesquisas nem alterações de dados nesta etapa. Não mergear sem autorização.
+
+
+## Revisão de priorização após medição do catálogo (04/12/2026)
+A CI aprovada da DATA47C (run 47250954575) registrou 34 cidades, 6 com baseline completa, 73 tarefas obrigatórias (35 rotas, 17 hospedagem, 14 contexto remoto, 7 custo diário), 73 pares não resolvidos no total e nenhum custo integral documentado. A ordem original por fase/cidade não era suficiente para dirigir a pesquisa.
+
+- P1: destino obrigatório, limite coletivo REC10 que ainda pode mudar a qualificação, referências de hospedagem/trabalho remoto e custos integrais de hospedagem/deslocamento intermunicipal.
+- P2: demais rotas do núcleo, referências de custo diário e componentes supermercado/restaurante.
+- P3: outras rotas e componentes complementares (transporte urbano, last mile, hotel adicional, atrações); a prioridade é editorial e não declara que essas despesas são dispensáveis.
+- P4: confirmação operacional para dois trabalhadores e de reserva. Não autorizada pela fila.
+- Fase precede prioridade: baseline inteira permanece obrigatória; aprofundamento continua bloqueado pelo gate DATA46B. Não autorizar pesquisas seletivas, excluir cidades ou converter prioridade em ranking.
+- Cada tarefa pertence exatamente a um lote primário por fase, prioridade e destino ou assunto/componente. Ordenar lotes pela prioridade, depois quantidade de tarefas (oportunidade de organização, não ganho garantido).
+- Índice separado, não aditivo, de URLs explícitas já conhecidas e pertinentes às tarefas da mesma fase/prioridade. Não inventar fonte comum; compartilhar fonte ou destino não comprova que uma consulta resolverá todos os itens.
+- Propósito separado (decisão de base, planejamento complementar, confirmação operacional). Preservar razões originais da triagem, as lacunas, valores desconhecidos e os limites de sensibilidade. Testes de paridade, não duplicação e disponibilidade por fase; imprimir medição por prioridade, propósito e lotes na CI. Não coletar dados novos neste incremento.
