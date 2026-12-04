@@ -78,6 +78,24 @@ class MonthlyHousingTests(unittest.TestCase):
         self.assertEqual((only["covered"], only["qualified_covered"]), (1, 0))
         self.assertNotIn("metz", only["by_base"])
 
+    def test_price_scope_and_remote_signal_guards(self):
+        for ident, issue in (("108576607", "maximum_stay_unknown"),
+                             ("115372129", "maximum_stay_unknown"),
+                             ("3564246769", "published_window_outside_trip")):
+            row = deepcopy(next(r for r in self.public["monthly_offers"] if r["listing_id"] == ident))
+            row["max_stay_months"] = 3
+            row["evidence_issues"].remove(issue)
+            self.assertEqual(self.project(row)["qualified"], 0)
+            row["evidence_issues"] = []
+            with self.assertRaises(ValueError):
+                self.project(row)
+        row = offer()
+        row["remote_work_signal"] = {"download_mbps": 1, "upload_mbps": None, "workspace_advertised": False}
+        self.assertEqual(self.project(row)["qualified"], 1)
+        row["remote_work_signal"]["download_mbps"] = True
+        with self.assertRaises(ValueError):
+            self.project(row)
+
     def test_invalid_conditions(self):
         for field, value in (("capacity", 1), ("bedrooms", 2), ("min_stay_months", 3),
                              ("max_stay_months", 1), ("furnished", False),
