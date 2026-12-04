@@ -361,6 +361,14 @@ def compare_explicit_hypotheses(projection, entries):
     result={}
     for base in projection["base_ids"]:
         supplied=deepcopy(entries[base])
+        housing=supplied.get("housing") or {}
+        origin=housing.get("housing_origin") or {}
+        if origin.get("utilities_fully_included") is True:
+            extra=supplied.get("utilities_internet") or {}
+            if extra.get("amount") not in (None, ""):
+                from ux44_finance_comparison_model import _money
+                if _money(extra["amount"]) != 0:
+                    raise ValueError("Contas já incluídas na referência de moradia")
         provenance={}
         for k,v in supplied.items():
             if k=="deposit" or v is None:
@@ -419,7 +427,8 @@ def planning_references(row,basket):
     """Offer-level hypotheses, never auto-selected minimum or booked expense."""
     nights=basket["nights"]
     options=[]
-    from housing_finance_model import listing_key, monthly_stay_amount, monthly_finance_rows
+    from housing_finance_model import (listing_key, monthly_stay_amount, monthly_finance_rows,
+                                       missing_supplement_fields, evidence_token)
     window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
@@ -455,12 +464,18 @@ def planning_references(row,basket):
                         "deposit_eur":option["deposit"], "requires_confirmation":True,
                         "monthly_data47b":True, "price_unit":option["unit"],
                         "checked_at":option["checked_at"],
+                        "utilities_included":list(option["utilities_included"]),
+                        "utilities_excluded":list(option["utilities_excluded"]),
+                        "utilities_fully_included":"utilities_total" not in missing_supplement_fields(option),
+                        "reference_token":evidence_token(option, basket, row.get("base_id")),
                         "limitations":" ".join(option["limitations"])})
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
         if (not source or (x.get("listing_url") and listing_key(source) in seen)
                 or x.get("two_adults_confirmed") is False):
             continue
+        if x.get("listing_url"):
+            seen.add(listing_key(source))
         options.append({"name":x["observed_title_or_address"],"monthly_eur":x["monthly_eur"],
                         "amount_eur":round(monthly_stay_amount(x["monthly_eur"],nights),2),"source_url":source,
                         "finance_id":"historical_expanded:"+str(row.get("base_id") or "")+":"+str(x["listing_ref"]),

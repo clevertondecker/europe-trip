@@ -59,9 +59,11 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.info("Nenhuma referência documental para estas cidades. Isso não significa custo zero.")
             return None
         table=[]
+        visible=sorted(visible, key=lambda r:(r["base_id"],r.get("property_key") or r["id"],r["kind"]))
         for row in visible:
             h=housing_finance_hypothesis(row,window,eur_fx=eur_fx,chf_fx=chf_fx) if row["applicable"] else None
             table.append({"Cidade":names[row["base_id"]],"Imóvel":row["name"],
+                          "Identidade do imóvel":row.get("property_key"),
                           "Evidência":LABELS[row["kind"]],
                           "Preço original":("Não informado" if row["amount"] is None else
                             f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"] or "?"}'),
@@ -72,8 +74,9 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                           "Compatibilidade":"A confirmar" if row["requires_confirmation"] else "Hipótese aplicável" if h else "Pendente"})
         st.dataframe(table,hide_index=True,width="stretch")
         st.caption("A tabela não ranqueia nem compara totais incompletos como equivalentes. "
+                   "Observações com a mesma identidade são do mesmo imóvel, não alternativas independentes. "
                    "Apenas a cidade selecionada na simulação pode fornecer uma hipótese de substituição.")
-        applicable={x["id"]:x for x in rows if x["base_id"]==base_id and x["applicable"]}
+        applicable={x["id"]:x for x in visible if x["base_id"]==base_id and x["applicable"]}
         if st.session_state.get(ns+"selected") not in applicable:
             st.session_state.pop(ns+"selected",None)
         if handoff and handoff["id"] in applicable:
@@ -85,6 +88,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                 st.button("Reutilizar imóvel do comparador",key=ns+"handoff",on_click=lambda: st.session_state.update({ns+"selected":handoff["id"]}))
         selected=st.selectbox("Referência para a cidade simulada",[None,*applicable],
                               format_func=lambda x:"Manter provisão / informar manualmente" if x is None else
+                              ((applicable[x].get("property_key")+" · ") if applicable[x].get("related_observations",1)>1 else "")+
                               applicable[x]["name"]+" · "+LABELS[applicable[x]["kind"]],key=ns+"selected")
         if selected is None or selected not in applicable:
             return None

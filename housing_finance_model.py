@@ -29,7 +29,35 @@ def listing_key(url):
             return "morningcroissant:"+match.group(1)
     if host.startswith("airbnb.") and re.fullmatch(r"/rooms/\d+/?",p.path):
         return "airbnb:"+p.path.rstrip("/").split("/")[-1]
+    if host == "flatio.com":
+        match=re.fullmatch(r"/rent/apartment/(\d+)-[a-z0-9-]+/?", p.path)
+        if match:
+            return "flatio:"+match.group(1)
+    if host == "immobilienscout24.de":
+        match=re.fullmatch(r"/expose/(\d+)/?", p.path)
+        if match:
+            return "immoscout24:"+match.group(1)
     return host+p.path.rstrip("/") + ("?"+p.query if p.query else "")
+
+
+def known_property_key(url):
+    """Only established individual listing identities; never group catalogues."""
+    key=listing_key(url)
+    return key if key and key.startswith(("morningcroissant:", "airbnb:", "flatio:", "immoscout24:")) else None
+
+
+def group_property_observations(rows):
+    """Group same-property observations without merging different price scopes."""
+    counts={}
+    for row in rows:
+        key=known_property_key(row.get("source_url"))
+        row["property_key"]=key
+        if key is not None:
+            group=(row["base_id"], key)
+            counts[group]=counts.get(group,0)+1
+    for row in rows:
+        row["related_observations"]=counts.get((row["base_id"],row["property_key"]),1)
+    return rows
 
 def rec06_monthly_terms(row,window):
     """One policy for documented stay bounds and short-stay surcharge."""
@@ -268,7 +296,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
                                       "Utilizar somente como hipótese de aluguel, não como total inclusivo."],**scope))
     for row in rows:
         row["planning_window"]=[window["checkin"],window["checkout"]]
-    return rows
+    return group_property_observations(rows)
 
 
 def evidence_token(row,window,context):
