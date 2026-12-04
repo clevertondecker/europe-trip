@@ -2642,6 +2642,107 @@
       "source_rechecked_at": null,
       "evidence_issues": [],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "saint_louis",
+      "platform": "roomlala",
+      "listing_id": "55651",
+      "name": "Studio S 101",
+      "source_url": "https://www.roomlala.fr/listing/studio-s-101-meuble-tout-equipe-courts-sejours-possibles-55651",
+      "checked_at": "2026-12-03",
+      "source_locator": "L32–81 and L121–180: entire studio, 25 m², two guests, one bedroom, 800 EUR/month, duration 1–12 months, deposit 100, cleaning 25, additional guest 2 EUR (frequency unspecified), kitchenette, shower and internet.",
+      "snapshot_age": "last week",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 25,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 12,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 800,
+      "refundable_deposit": 100,
+      "cleaning_fee": 25,
+      "other_fee": null,
+      "utility_scope": "unknown",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Tarifa-base anunciada EUR 800/mês, suplemento de EUR 2 a partir do segundo locatário sem periodicidade documentada. Dois leitos individuais e capacidade para duas pessoas. Wi-Fi de alta velocidade anunciado, inclusão no preço e desempenho não confirmados. Regras de silêncio 22h–8h. Formulário inclui mensagem genérica sobre meses completos; confirmar condições reais de 59 noites com anfitrião. Não é preço confirmado para casal.",
+      "location": {
+        "municipality": "Saint-Louis",
+        "country": "França",
+        "basis": "Município declarado no anúncio individual; endereço exato após reserva."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "couple_price_uncertain"
+      ],
+      "seasonal_surcharges": []
+    },
+    {
+      "base_id": "arras",
+      "platform": "roomlala",
+      "listing_id": "28130",
+      "name": "ARRAS Studio 2e Clair 2 grd Vélux",
+      "source_url": "https://www.roomlala.fr/listing/arras-studio-2e-clair-2-grd-velux-28130",
+      "checked_at": "2026-12-03",
+      "source_locator": "L34–91, L133–182 and L205–218: entire studio 24 m², 2 guests, furnished, kitchen/private shower, 607 EUR/month, 3 nights to 3 months, deposit 800 EUR, cleaning 14 EUR, extra guest 4 EUR without frequency.",
+      "snapshot_age": "last month",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 24,
+      "bedrooms": 0,
+      "min_stay_months": null,
+      "max_stay_months": 3,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 607,
+      "refundable_deposit": 800,
+      "cleaning_fee": 14,
+      "other_fee": null,
+      "utility_scope": "unknown",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Tarifa-base EUR 607/mês; adicional de EUR 4 para o segundo locatário sem periodicidade publicada. Estúdio, ficha indica um quarto mas descrição explicita cama na peça principal. Fibra anunciada, escopo de contas desconhecido. Anfitrião descreve adequação a pessoas com atividade fora do imóvel, exige silêncio 22h–8h; confirmar permissão de trabalho remoto. Mensagem genérica de meses completos no formulário não comprova regra efetiva. Preço final de duas pessoas não confirmado.",
+      "location": {
+        "municipality": "Arras",
+        "country": "França",
+        "basis": "Município declarado no anúncio individual; endereço exato após reserva."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "couple_price_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "min_stay_days": 3
     }
   ]
 }
