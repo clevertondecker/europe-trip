@@ -217,14 +217,16 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             if economic_import_failed:
                 st.caption("Módulo econômico indisponível ou incompatível com a versão atual. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
-        st.dataframe(panorama["living"], hide_index=True, width="stretch")
+        with st.expander("Indicadores locais e amostras históricas",expanded=False):
+            st.dataframe(panorama["living"], hide_index=True, width="stretch")
         st.caption(f'{panorama["covered_living_count"]} de {len(panorama["base_ids"])} '
                    "cidades têm indicadores locais de alimentação e aluguel residencial. "
                    "Campos vazios significam pesquisa ausente. "
                    "As amostras de anúncios são heterogêneas; não equivalem a "
                    "hospedagem mobiliada para duas pessoas por 56–60 noites.")
     with routine_tab:
-        st.dataframe(panorama["routine"], hide_index=True, width="stretch")
+        st.dataframe([{k:("Pendente" if v is None else v) for k,v in row.items()}
+                      for row in panorama["routine"]], hide_index=True, width="stretch")
         st.caption("Coworking e horários são referências dos provedores. "
                    "Internet no imóvel, acesso ao turno noturno e condições para 2027 não confirmados.")
     with st.expander("Fontes e limitações de custos", expanded=False):
