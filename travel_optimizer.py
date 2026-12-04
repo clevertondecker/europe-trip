@@ -12,7 +12,7 @@ def available_days(plan):
             and "Trabalho remoto" not in d["activity"]]
 
 def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*,
-                     use_research_references=False,include_unresolved_only=False):
+                     use_research_references=False,include_unresolved_only=False,weekend_groups=None):
     """Heuristic: prioritize verified short rail, vacation for long/Alps.
 
     Unknown connections remain unresolved rather than placed optimistically.
@@ -22,8 +22,11 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*
     if not plan["packages"]:
         return []
     by_dest={d["id"]:d for d in attractions["destinations"]}
+    from ux48_weekend_groups_model import planning_constraints
+    from destination_identity import outing_destination_id
+    grouped,blocked_dates=planning_constraints(weekend_groups,plan,attractions)
     days=available_days(plan)
-    taken=set(plan.get("assignments",{}))
+    taken=set(plan.get("assignments",{}))|blocked_dates
     eligible=[x for x in days if x["date"] not in taken]
     jobs=[]
     unresolved=[]
@@ -34,6 +37,9 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*
         refs=planning_route_references(plan["base_city"],[d for d in plan["packages"] if d in by_dest])
     for dest, ids in plan["packages"].items():
         if dest in plan["assignments"].values():continue
+        if outing_destination_id(dest) in grouped:
+            unresolved.append({"destination":dest,"reason":"Organize este destino na viagem agrupada."})
+            continue
         if dest not in by_dest:
             unresolved.append({"destination":dest,"reason":"Destino desconhecido"})
             continue
@@ -88,7 +94,7 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*
             reserved.add(selected["date"])
             placed.append(dest)
         proposals.append({
-           "proposal_id":f"{plan['plan_id']}:r{plan['revision']}:{profile}:{variant}",
+           "proposal_id":f"{plan['plan_id']}:r{plan['revision']}:{profile}:{variant}"+(":research" if use_research_references else ""),
            "base_revision":plan["revision"],"base_city":plan["base_city"],
            "assignments":mapping,"placed":placed,
            "unresolved":variant_unresolved,"profile":profile,
@@ -105,8 +111,10 @@ def propose_schedule(plan,attractions,routes,profile="balanced",max_variants=3,*
     seen=set()
     for candidate in proposals:
         if candidate["assignments"]==plan["assignments"] and not (
-                use_research_references and include_unresolved_only and candidate["unresolved"]):
+                include_unresolved_only and candidate["unresolved"]):
             continue
+        if not candidate["placed"]:
+            candidate["status"]="diagnostic_only"
         signature=tuple(sorted(candidate["assignments"].items()))
         if signature in seen:
             continue

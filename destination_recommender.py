@@ -11,7 +11,7 @@ from money_units import known_eur_equivalent
 
 CATEGORY_INTEREST={"natureza","foto/paisagem","história","arquitetura","museu","gastronomia"}
 def recommend_destinations(plan:dict,catalog:dict,routes:dict,profile:str|None=None,
-                           max_travel_minutes:int=180,allow_overnight:bool=False,
+                           max_travel_minutes:int|None=180,allow_overnight:bool=False,
                            limit:int=11,
                            include_unverified_routes:bool=True,
                            eur_fx:float=6.3,chf_fx:float=7.1,*,
@@ -47,7 +47,7 @@ def recommend_destinations(plan:dict,catalog:dict,routes:dict,profile:str|None=N
         overnight=d["kind"]=="overnight"
         if overnight and not allow_overnight:
             continue
-        if filter_minutes is not None and filter_minutes>max_travel_minutes:
+        if max_travel_minutes is not None and filter_minutes is not None and filter_minutes>max_travel_minutes:
             continue
         # An unknown duration cannot pass a numeric maximum by assumption.
         # Retain historical behavior for other callers unless explicitly filtered.

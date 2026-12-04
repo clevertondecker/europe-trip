@@ -170,7 +170,8 @@ def _draft(plan:dict,assignments:dict,italy_dates:dict,changes:list,
 
 def suggest_calendar(plan:dict,catalog:dict,routes:dict,
                      preferences:dict|None=None,*,max_options:int=3,
-                     weekend_groups=None,stage=None,use_research_references=False)->list[dict]:
+                     weekend_groups=None,stage=None,use_research_references=False,
+                     include_unresolved_only=False)->list[dict]:
     """Suggestions never commit. Existing dated choices are untouched."""
     validate_plan(plan)
     validate_calendar_preferences(preferences)
@@ -181,17 +182,8 @@ def suggest_calendar(plan:dict,catalog:dict,routes:dict,
     days=availability_matrix(plan,preferences)
     if stage not in (None,ITALY_STAGE,FRANCE_STAGE):
         raise ValueError("Etapa inválida")
-    reserved=set()
-    grouped=set()
-    if weekend_groups is not None:
-        from ux48_weekend_groups_model import validate_groups, _trip_days, _rest_days
-        sidecar=validate_groups(weekend_groups,plan,catalog)
-        for group in sidecar["groups"]:
-            grouped.update(group["destinations"])
-            if group["start_date"]:
-                reserved.update(_trip_days(group["start_date"],group["nights"]))
-        for start in sidecar["rest_weekends"]:
-            reserved.update(_rest_days(start))
+    from ux48_weekend_groups_model import planning_constraints
+    grouped,reserved=planning_constraints(weekend_groups,plan,catalog)
     jobs=[row for row in rows if not row["exact_dates"] and
           (stage is None or row["stage"]==stage)]
     if not jobs:return []
@@ -247,12 +239,15 @@ def suggest_calendar(plan:dict,catalog:dict,routes:dict,
                             **({"planning_reference":insight["planning_reference"]}
                                if insight.get("planning_reference") else {}),
                             "conditional":True,"reservation":False})
-        if not changes:continue
+        if not changes and not (include_unresolved_only and unresolved):continue
         signature=tuple(sorted((x["destination_id"],x["to_date"]) for x in changes))
         if signature in signatures:continue
         signatures.add(signature)
-        proposals.append(_draft(plan,assignments,italy_dates,changes,unresolved,
-                                variant))
+        draft=_draft(plan,assignments,italy_dates,changes,unresolved,variant)
+        draft["research_mode"]=use_research_references
+        if not changes:
+            draft["status"]="diagnostic_only"
+        proposals.append(draft)
     return proposals
 
 

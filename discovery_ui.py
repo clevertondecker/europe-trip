@@ -202,7 +202,8 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
             plan,catalog,routes,trip_data,sync_sources["finance"]["status"]=="live",
             eurfx,chffx,use_city_rent=use_city_rent,
             allow_overnight=st.session_state.get("advisor_discovery_overnight",False),
-            use_research_references=research_mode)
+            use_research_references=research_mode,
+            weekend_groups=st.session_state.get("ux48_weekend_groups"))
         render_scenario_boards(
             plan,scenarios,catalog,routes,trip_data,
             sync_sources["finance"]["status"]=="live",
@@ -254,9 +255,9 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
                "de excursões; não são somados duas vezes.")
     col1,col2=st.columns(2)
     with col1:
-        max_minutes=st.selectbox("Tempo máximo de trem por trecho", [70,120,180,300],
+        max_minutes=st.selectbox("Tempo máximo de trem por trecho", [70,120,180,300,None],
                                   index=2,key="advisor_discovery_max",
-                                  format_func=lambda n:f"Até {n} minutos documentados")
+                                  format_func=lambda n:"Sem limite de duração" if n is None else f"Até {n} minutos documentados")
     with col2:
         overnight=st.checkbox("Incluir destinos com possível pernoite",
                               value=False,key="advisor_discovery_overnight")

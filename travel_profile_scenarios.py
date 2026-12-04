@@ -15,7 +15,7 @@ PROFILE_LABELS={"economy":"Econômico","balanced":"Equilibrado","experience":"Ap
 def build_profile_scenarios(plan:dict,catalog:dict,routes:dict,
                             financial_data:dict,source_live:bool,
                             eur_fx:float,chf_fx:float,use_city_rent:bool=True,
-                            allow_overnight:bool=False,*,use_research_references=False)->list[dict]:
+                            allow_overnight:bool=False,*,use_research_references=False,weekend_groups=None)->list[dict]:
     """Generate candidate budgets from actual attractions, never % multipliers."""
     options=[]
     for profile in ("economy","balanced","experience"):
@@ -46,7 +46,7 @@ def build_profile_scenarios(plan:dict,catalog:dict,routes:dict,
                                      eur_fx,chf_fx,use_city_rent=use_city_rent)
         itinerary=propose_schedule(proposal,catalog,routes,profile=profile,max_variants=1,
                                    use_research_references=use_research_references,
-                                   include_unresolved_only=use_research_references)
+                                   include_unresolved_only=True,weekend_groups=weekend_groups)
         best=itinerary[0] if itinerary else None
         options.append({
             "profile":profile,"label":PROFILE_LABELS[profile],

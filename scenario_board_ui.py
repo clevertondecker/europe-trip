@@ -190,7 +190,8 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
     st.caption("Alterar o modo de pesquisa recalcula as datas; as atrações editadas são preservadas. "
                "Use Restaurar sugestão original para recriar a composição pelo modo atual.")
     sim=reprice_board(board,plan,catalog,routes,trip_data,source_live,
-                      eurfx,chffx,use_city_rent,use_research_references=use_research)
+                      eurfx,chffx,use_city_rent,use_research_references=use_research,
+                      weekend_groups=st.session_state.get("ux48_weekend_groups"))
     totals=sim["finance"]["result"]
     details=sim["detail"]
     a,b,c,d=st.columns(4)
@@ -284,6 +285,8 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
         st.caption("A redução no subtotal histórico não é economia garantida no orçamento geral.")
     if sim["unresolved"]:
         st.caption(f"{len(sim['unresolved'])} destino(s) ainda sem data sugerida no calendário.")
+        for pending in sim["unresolved"]:
+            st.caption(pending["destination"]+" — "+pending["reason"])
     if sim["research_mode"]:
         st.caption("Datas de pesquisa são provisórias: ida, retorno, acesso e abertura precisam de confirmação.")
     with st.expander("Comparar composição original e personalizada"):
@@ -334,6 +337,10 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
                 try:
                     candidate=board_to_approval(board,plan,sim)
                     updated=approve_profile_scenario(plan,candidate,approved=True)
+                    from ux48_weekend_groups_model import validate_groups
+                    sidecar=st.session_state.get("ux48_weekend_groups")
+                    if sidecar is not None:
+                        validate_groups(sidecar,updated,catalog)
                     accept_approved_plan(updated)
                     for key in list(st.session_state):
                         if key.startswith("scenario_edit_") or key.startswith("scenario_review_"):

@@ -89,8 +89,11 @@ def recommendations(plan,attractions,routes,risks):
         nearby=[]
         from base_change_model import planning_route_references
         base=plan["base_city"]
-        candidates=[d for d in ("colmar","strasbourg","nancy","metz","basel")
-                    if d!=base and d not in plan.get("excluded_destinations",[])]
+        from destination_identity import outing_destination_id
+        unavailable={outing_destination_id(d) for d in
+                     [base,*plan["packages"],*plan.get("excluded_destinations",[])]}
+        candidates=[d["id"] for d in attractions["destinations"]
+                    if d["kind"]!="overnight" and outing_destination_id(d["id"]) not in unavailable]
         references=planning_route_references(base,candidates)
         for dest in candidates:
             rr=route_for(routes,base,dest,reference_resolver=lambda b,d:references[d])
