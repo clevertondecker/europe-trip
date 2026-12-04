@@ -2893,6 +2893,58 @@
         "maximum_stay_unknown"
       ],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "haguenau",
+      "platform": "explore_grand_est",
+      "listing_id": "chez-xavier-moder",
+      "name": "Gîte Chez Xavier — maison au bord de la Moder",
+      "source_url": "https://www.explore-grandest.com/offres/hebergements/locations-vacances/gite-2-pieces-dans-une-maison-au-bord-de-la-moder-a-haguenau/",
+      "size_m2": 60,
+      "bedrooms": 1,
+      "advertised_monthly": 820,
+      "utility_scope": "unknown",
+      "snapshot_age": "regional tourism page 2 months; local tourism page today; older listing last year",
+      "source_locator": "L34–50, L65–88, L123–150: unit, 2–3 guests, private kitchen/bath, EUR 820/month, EUR 205/additional week, EUR 40 cleaning, address. Official tourist office https://visithaguenau.alsace/fr/gites-et-meubles-de-tourisme/gite-chez-xavier/216003666 L60–104, L115–120: 60 m², 1 bedroom plus optional bedroom, same address. Older https://www.vivaweek.com/fr/appartement-haguenau-bas-rhin/283813 L41–88: 2 people, minimum 3 nights, maximum 3 months and EUR 650/month; conflicting historical price. Paruvendu listing https://www.paruvendu.fr/location-vacances/ville/haguenau-67500/1281954195A1KHOFVI000 L154–173 describes 76 m² / two bedrooms; do not assume identical terms.",
+      "notes": "Portal regional publica EUR 820 por mês para a unidade de dois cômodos e EUR 205 por semana adicional; taxa de limpeza EUR 40, terceira pessoa EUR 160/mês. Turismo municipal confirma um dormitório principal e quarto adicional opcional, 60 m². O anúncio antigo publica EUR 650/mês e máximo 3 meses; outro anúncio na mesma propriedade descreve 76 m² e dois dormitórios. Não transferir limite máximo, utilidades, caução ou tarifas entre versões. Três noites é a menor faixa de preço regional e mínimo do anúncio antigo, a reconfirmar. Wi-Fi anunciado sem velocidade ou escopo de inclusão; seguro de responsabilidade solicitado. Disponibilidade e preço integral para 2027 não confirmados.",
+      "checked_at": "2026-12-03",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "min_stay_months": null,
+      "max_stay_months": null,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "refundable_deposit": null,
+      "cleaning_fee": 40,
+      "other_fee": null,
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "location": {
+        "municipality": "Haguenau",
+        "country": "França",
+        "basis": "Endereço 3 Boulevard Pasteur, confirmado pelos dois portais de turismo."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "maximum_stay_unknown",
+        "conflicting_versions"
+      ],
+      "seasonal_surcharges": [],
+      "min_stay_days": 3
     }
   ]
 }
