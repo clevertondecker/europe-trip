@@ -161,6 +161,49 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_incomplete_price_context_never_satisfies_stay_gate(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="pap", listing_id="r991001",
+                   source_url="https://www.pap.fr/annonces/appartement-metz-r991001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   min_stay_months=None, max_stay_months=None,
+                   capacity=None,
+                   evidence_issues=["minimum_stay_unknown", "maximum_stay_unknown",
+                                    "occupancy_uncertain"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        terms = monthly_reference_terms(result["records_by_base"]["metz"][0], housing_window())
+        self.assertIsNone(terms["minimum_met"])
+        self.assertIsNone(terms["maximum_met"])
+        self.assertFalse(terms["applicable"])
+        self.assertFalse(terms["complete_expense"])
+        for issue in row["evidence_issues"]:
+            with self.subTest(issue=issue), self.assertRaises(ValueError):
+                self.project({**row, "evidence_issues": [i for i in row["evidence_issues"] if i != issue]})
+        incompatible = {**row, "platform": "hc24", "listing_id": "aa991002",
+                        "source_url": "https://www.hc24.de/de/expose/aa991002/",
+                        "capacity": 2, "min_stay_days": 90,
+                        "evidence_issues": ["minimum_stay_incompatible", "maximum_stay_unknown"]}
+        result = self.project(incompatible)
+        self.assertEqual(result["qualified"], 0)
+        self.assertFalse(monthly_reference_terms(
+            result["records_by_base"]["metz"][0], housing_window())["minimum_met"])
+        with self.assertRaises(ValueError):
+            self.project({**incompatible, "min_stay_days": 30})
+        for platform, ident, url in (
+            ("clevacances", "991003", "https://www.clevacances.com/fr/hebergement/991003-test"),
+            ("leboncoin", "991004", "https://www.leboncoin.fr/ad/locations/991004"),
+            ("kleinanzeigen", "991005", "https://www.kleinanzeigen.de/s-anzeige/test/991005-203-9360"),
+        ):
+            with self.subTest(platform=platform):
+                self.assertEqual(self.project({**row, "platform": platform,
+                    "listing_id": ident, "source_url": url})["preliminary"], 1)
+
     def test_tourism_reference_with_conflicting_versions_stays_preliminary(self):
         row = offer()
         row.update(base_id="haguenau", platform="explore_grand_est",
