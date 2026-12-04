@@ -3558,6 +3558,25 @@
       "location_source_url": "https://www.weforge.fr/coworking-angers/",
       "source_locator": "L63–76: local e pré-aviso de 15 dias sem compromisso; L124–146: plano Office, posto dedicado, fibra/Wi-Fi, acesso 24/7, a partir de 290 EUR HT/mês; L297–305: horário e endereço.",
       "note": "Tarifa inicial do plano Office dedicado, não preço garantido. Sem fidelidade, pré-aviso de 15 dias. Não confundir com Cowork Gare de EUR 110 HT/mês, limitado a dias úteis 9h–18h (L89–110). Confirmar elegibilidade, disponibilidade de dois postos e tarifa em 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "freiburg",
+      "name": "Grünhof Augustinerplatz — Vollzeit FlexDesk",
+      "address": "Augustinerplatz 2, 79098 Freiburg im Breisgau, Germany",
+      "price_eur": 299,
+      "minimum_months": 0,
+      "source_url": "https://gruenhof.org/coworking/memberships/",
+      "location_source_url": "https://gruenhof.org/coworking/standorte/augustinerplatz/",
+      "source_locator": "Tarifas L127–145, L199: Vollzeit EUR 299/mês sem IVA, dias ilimitados; FAQ https://gruenhof.org/coworking/ L308–312 e L355–359 confirma chave 24/7 incluída e pré-aviso de um mês até fim do mês; AGB https://gruenhof.org/agb/agb-coworking/ L87, L97–98 confirma duração indeterminada, WLAN e ausência de garantia de assento; local L69, L100–115 confirma endereço, fibra e cabines.",
+      "note": "Tarifa mensal por membro FlexDesk, não posto dedicado; escolha livre sem garantia de assento em local específico. Acesso ilimitado com chave 24/7, duração indeterminada, cancelamento com um mês de antecedência ao fim do mês. Confirmar dois acessos, elegibilidade e condições individuais, inclusive eventual tarifa empresarial e datas 2027. Não confundir com FixDesk (pré-aviso de três meses)."
     }
   ]
 }
