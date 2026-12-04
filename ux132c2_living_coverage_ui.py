@@ -52,6 +52,7 @@ def _render_monthly_housing_offers(view):
         "source_redirected": "Fonte redirecionada", "published_window_outside_trip": "Janela publicada não cobre viagem",
         "contract_eligibility_uncertain": "Elegibilidade contratual incerta",
         "already_rented": "Já alugado — apenas histórico",
+        "couple_price_uncertain": "Tarifa para duas pessoas não confirmada",
     }
 
     def utility_label(utilities):
