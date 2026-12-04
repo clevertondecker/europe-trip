@@ -50,7 +50,7 @@ class DecisionSufficiencyTests(unittest.TestCase):
         self.assertEqual(report, before)
         self.assertEqual(result["gap_counts"], {
             "research_now": 3, "deferred_research": 5,
-            "blocked_documentary": 6, "future_confirmation": 4,
+            "data_input_blocked": 4, "scenario_only_blocked": 2, "future_confirmation": 4,
         })
         batches = result["research_batches"]
         self.assertEqual(len(batches), 2)
@@ -72,12 +72,12 @@ class DecisionSufficiencyTests(unittest.TestCase):
         result = project_decision_sufficiency(sample_report(ready=True))
         self.assertEqual(result["gap_counts"], {
             "research_now": 5, "deferred_research": 0,
-            "blocked_documentary": 6, "future_confirmation": 4,
+            "data_input_blocked": 4, "scenario_only_blocked": 2, "future_confirmation": 4,
         })
         blockers = {b["reason"]: b["affected_components_by_base"] for b in result["shared_blockers"]}
         self.assertEqual(blockers["full_window_producer_not_configured"],
                          {"a": ["extra_hotel", "groceries"], "b": ["extra_hotel", "groceries"]})
-        self.assertEqual(blockers["visit_dates_or_grouping"],
+        self.assertEqual(result["visit_scenario_affected_components"],
                          {"a": ["extra_hotel", "intercity"], "b": ["extra_hotel", "intercity"]})
         for batch in result["research_batches"]:
             if batch["kind"] == "stay":
@@ -139,4 +139,18 @@ class DecisionSufficiencyTests(unittest.TestCase):
         blockers = {b["reason"]: b["affected_components_by_base"] for b in result["shared_blockers"]}
         self.assertEqual(blockers["full_window_city_without_records"], {"a": ["groceries"]})
         self.assertEqual(blockers["full_window_basket_incompatible"], {"b": ["groceries"]})
-        self.assertEqual(result["gap_counts"]["blocked_documentary"], 6)
+        self.assertEqual(result["gap_counts"]["data_input_blocked"], 4)
+        self.assertEqual(result["gap_counts"]["scenario_only_blocked"], 2)
+
+    def test_missing_producer_contract_is_not_silently_classified(self):
+        report = sample_report()
+        del report["bases"][0]["economics_and_stay"]["decision_research_context"]["full_window_record_status"]
+        with self.assertRaises(KeyError):
+            project_decision_sufficiency(report)
+
+    def test_collective_route_sensitivity_is_not_individual_priority(self):
+        report = sample_report(ready=True)
+        report["bases"][0]["sensitivity"]["could_change_recommended_proximity_or_coverage"] = True
+        result = project_decision_sufficiency(report)
+        route = next(b for b in result["research_batches"] if b["kind"] == "route")
+        self.assertEqual(route["priority"], "P3")
