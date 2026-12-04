@@ -9,6 +9,7 @@ def sample_report(*, ready=False):
     def row(base):
         return {
             "base_id": base,
+            "previously_preferred": False,
             "minimum_screening": {"ready_for_deeper_comparison": ready or base == "a"},
             "observed_logistics_signal": "documented_logistics_disadvantage" if base == "b" else "indeterminate",
             "sensitivity": {"could_change_recommended_proximity_or_coverage": base == "a"},
@@ -49,12 +50,12 @@ class DecisionSufficiencyTests(unittest.TestCase):
         result = project_decision_sufficiency(report)
         self.assertEqual(report, before)
         self.assertEqual(result["gap_counts"], {
-            "research_now": 3, "deferred_research": 5,
+            "research_now": 5, "deferred_research": 3,
             "data_input_blocked": 4, "scenario_only_blocked": 2, "future_confirmation": 4,
         })
         batches = result["research_batches"]
-        self.assertEqual(len(batches), 2)
-        stay = next(b for b in batches if b["kind"] == "stay")
+        self.assertEqual(len(batches), 3)
+        stay = next(b for b in batches if b["kind"] == "stay" and b["topic_id"] == "b")
         self.assertEqual(stay["topic_id"], "b")
         self.assertEqual({i["kind"] for i in stay["items"]},
                          {"housing_price_reference", "remote_work_context"})
@@ -62,7 +63,12 @@ class DecisionSufficiencyTests(unittest.TestCase):
         self.assertEqual(route["topic_id"], "paris")
         self.assertEqual(route["priority"], "P1")
         self.assertEqual(route["action"], "resolve_conflict")
-        self.assertTrue(all(i["baseline"] for b in batches for i in b["items"]))
+        exploratory = [i for b in batches for i in b["items"] if not i["baseline"]]
+        self.assertEqual({i["base_id"] for i in exploratory}, {"a"})
+        self.assertEqual({i["kind"] for i in exploratory},
+                         {"cost_component", "work_ready_housing_cost"})
+        self.assertTrue(all(any(i["baseline"] for i in b["items"]) for b in batches[:2]))
+        self.assertFalse(any(i["baseline"] for i in batches[-1]["items"]))
         # A disadvantaged city is not excluded; the other city is not promoted.
         self.assertEqual(report["bases"][0]["observed_logistics_signal"],
                          "documented_logistics_disadvantage")
@@ -97,7 +103,8 @@ class DecisionSufficiencyTests(unittest.TestCase):
         })
         e["remote_work_negative_or_unresolved"] = [{"source_url": "https://example.org/negative"}]
         result = project_decision_sufficiency(report)
-        stay = next(b for b in result["research_batches"] if b["kind"] == "stay")
+        stay = next(b for b in result["research_batches"]
+                    if b["kind"] == "stay" and b["topic_id"] == "b")
         self.assertEqual({x["status"] for x in stay["sources_by_base"]["b"]},
                          {"historical", "negative_or_unresolved"})
         route = next(b for b in result["research_batches"] if b["kind"] == "route")
@@ -149,8 +156,42 @@ class DecisionSufficiencyTests(unittest.TestCase):
             project_decision_sufficiency(report)
 
     def test_collective_route_sensitivity_is_not_individual_priority(self):
-        report = sample_report(ready=True)
+        report = sample_report()
         report["bases"][0]["sensitivity"]["could_change_recommended_proximity_or_coverage"] = True
         result = project_decision_sufficiency(report)
-        route = next(b for b in result["research_batches"] if b["kind"] == "route")
+        route = next(b for b in result["research_batches"] if b["topic_id"] == "bern")
         self.assertEqual(route["priority"], "P3")
+        self.assertFalse(route["items"][0]["baseline"])
+        self.assertEqual(result["gap_counts"]["research_now"], 6)
+        self.assertFalse(report["selective_deepening_allowed"])
+
+    def test_positive_logistics_allows_stay_exploration_not_finalist_selection(self):
+        report = sample_report()
+        report["bases"][0]["observed_logistics_signal"] = "potentially_competitive"
+        before = deepcopy(report)
+        result = project_decision_sufficiency(report)
+        stay = next(b for b in result["research_batches"] if b["topic_id"] == "b")
+        self.assertEqual(len(stay["items"]), 4)
+        self.assertEqual(sum(i["baseline"] for i in stay["items"]), 2)
+        self.assertEqual(result["gap_counts"]["research_now"], 7)
+        self.assertFalse(any(b["topic_id"] == "bern" for b in result["research_batches"]))
+        self.assertEqual(report, before)
+
+    def test_explicit_preference_allows_exploration_but_not_blocked_costs(self):
+        report = sample_report()
+        report["bases"][0]["previously_preferred"] = True
+        result = project_decision_sufficiency(report)
+        self.assertEqual(result["gap_counts"], {
+            "research_now": 8, "deferred_research": 0,
+            "data_input_blocked": 4, "scenario_only_blocked": 2, "future_confirmation": 4,
+        })
+        self.assertFalse(report["selective_deepening_allowed"])
+        self.assertTrue(any(b["topic_id"] == "bern" for b in result["research_batches"]))
+
+    def test_required_route_exploration_does_not_depend_on_city_signal(self):
+        report = sample_report()
+        report["bases"][0]["gaps"][1]["must_visit"] = True
+        result = project_decision_sufficiency(report)
+        route = next(b for b in result["research_batches"] if b["topic_id"] == "bern")
+        self.assertEqual(route["priority"], "P1")
+        self.assertEqual(result["gap_counts"]["research_now"], 6)
