@@ -1,43 +1,43 @@
-# DATA47D — Suficiência de dados para decisão
+# DATA47D — Suficiência de dados para decidir a base
 
-## Objetivo
-Atue como Staff Software Engineer. Europe Trip é um aplicativo pessoal: melhorar a escolha de uma base para duas pessoas em trabalho remoto, não maximizar cobertura a qualquer custo. Partir da main após DATA47C (#335). As 34 cidades continuam no universo; nenhuma é excluída por falta de dados.
+## Objetivo e limite
 
-## Contratos e arquitetura
-- Consumir o relatório de tools/candidate_coverage_audit.py (DATA46B), que já combina REC10, REC02, REC08 e referências de hospedagem/trabalho remoto. Não recalcular os gates, tempos, preços, identidade, nem implementar um score concorrente.
-- Preservar integralmente o gate de triagem uniforme e `selective_deepening_allowed`. Ordenar pendências por natureza, não cidades por preferência. Todos os itens de baseline permanecem obrigatórios, inclusive cidades com desvantagem logística documentada.
-- Separar lacunas de rotas obrigatórias, outras rotas que podem mudar os limites de qualificação (limites coletivos, não prova de efeito marginal individual), demais rotas e componentes econômicos/operacionais. Não confundir contexto documental com confirmação operacional.
-- Projetar custos documentados em BRL por componente e janela; valores ausentes continuam null. Não converter mensalidades ou ADR em cotações, não somar faixas parciais como totais, não substituir hipóteses explícitas REC08 ou FIN02. Não modificar o orçamento ou ranking oficiais. Não afirmar comparabilidade de hospedagem sem faixa work-ready.
-- Projeção pura, determinística, sem acesso à rede, sem nova base persistida e sem mutação de inputs. Cesta e escopo explícitos. Manter evidências negativas e desconhecidas distinguíveis no relatório de origem.
+Ajudar duas pessoas a escolher uma cidade-base para trabalho remoto e passeios. Não perseguir cobertura integral ou a completude de uma fila. DATA46B, REC10, REC08 e REC09 continuam sendo os contratos canônicos. Nenhuma cidade excluída por falta de dados; sem nova nota, ranking, finalistas ou orçamento oficial.
 
-## Incrementos
-1. Modelo de suficiência e fila de pesquisa derivada da auditoria canônica. Incluir todas as lacunas da baseline, todas as rotas não resolvidas, componentes de custo faltantes e confirmação de trabalho remoto/reserva, com fase e motivo. Não afirmar que uma tarefa futura está pronta para execução quando a baseline permanece incompleta; confirmações operacionais são posteriores. Preservar os sinais REC10 e os limites existentes, não gerar finalistas.
-2. Integração read-only à saída de audit_candidates, teste sintético e de integração com o catálogo real. Medir estado atual sem fixar contagens de cobertura em produção.
-3. Próximo incremento: UX de diagnóstico em Comparar bases ou cobertura, somente após inspecionar fluxo e escopo ativo. Usar dados canônicos; para cestas personalizadas não reutilizar a auditoria editorial como se fosse o plano. Apresentar motivo, fonte/limitação, diferença entre custo documental e cotação e próximos passos. Não criar pesquisa privada ou cache de dados de viagem.
-4. Posteriormente: comparação de intervalos/sensibilidade financeira apenas em escopo comum por REC08 e hipóteses explícitas, com testes de paridade e sem ranking global; pesquisa dirigida DATA47E somente após revisão do diagnóstico.
+## Entrega deste PR (revisão do HEAD 1801291)
 
-## Aceite do primeiro incremento
-- Toda cidade e toda tarefa de baseline preservadas; nenhuma seleção/exclusão, mesmo para desvantagem documentada; não liberar aprofundamento seletivo antes do gate.
-- Rotas obrigatórias fora do núcleo continuam visíveis; não duplicar a mesma tarefa de rota; ausência de dado não equivale a zero nem derrota.
-- Separar contexto documental de confirmação para dois trabalhadores e reserva; não promover preço mensal a custo integral.
-- Testes de caso completo/incompleto, sem mutação, determinismo, escopo e preservação dos campos canônicos; CI e review antes de merge.
-- Sem novas pesquisas nem alterações de dados nesta etapa. Não mergear sem autorização.
+- Uma projeção somente de leitura do relatório DATA46B. A cidade, seus sinais, as lacunas por componente, as referências, os limites coletivos REC10 e as confirmações futuras continuam no relatório canônico.
+- Contabilizar separadamente lacunas que permitem pesquisa agora, pesquisa adiada pelo gate, lacunas documentais bloqueadas e confirmação futura. Não confundir lacunas com esforço.
+- Lotes exclusivos das pesquisas atualmente liberadas: moradia e contexto remoto por cidade (mesma investigação, requisitos validados separadamente), rotas por destino/prioridade/ação, custo diário por cidade. Leads com origem e status explícitos; não elevar evidência. P1/P2/P3 são ordem editorial, não ranking nem estimativa causal. P4 não precisa de prioridade porque confirmações futuras não são pesquisa atual.
+- Remover projeção duplicada de cidades, índice separado de fontes, vínculos redundantes, flags e contadores de propósito/fase/ação por tarefa. Não há consumidor de produção desses campos novos no PR; os testes passam a verificar conservação de lacunas, escopo, agrupamento e gate.
+- Distinguir ausência de entrada do produtor em REC08, entrada vazia, ausência de registros para componente ou cidade, cesta incompatível e registro coincidente. Uma coleção fornecida não demonstra um produtor funcional. REC08 continua validando registros efetivamente aplicáveis. O loader atual não fornece totais integrais das seis rubricas adicionais.
+- Consolidar bloqueios compartilhados com mapa de componentes afetados por cidade, sem tarefas artificiais. Datas/agrupamentos de visitas não resolvidos são decisão de cenário, não pesquisa de preço. Uma rubrica pode ter dois bloqueios, mas conta como uma lacuna.
+- Preservar integralmente a triagem mínima e o gate DATA46B; nenhuma pesquisa DATA47E, alteração de dados, cálculo de orçamento, roteiro, ou merge nesta rodada.
 
+## Medição de referência
 
-## Revisão de priorização após medição do catálogo (04/12/2026)
-A CI aprovada da DATA47C (run 47250954575) registrou 34 cidades, 6 com baseline completa, 73 tarefas obrigatórias (35 rotas, 17 hospedagem, 14 contexto remoto, 7 custo diário), 73 pares não resolvidos no total e nenhum custo integral documentado. A ordem original por fase/cidade não era suficiente para dirigir a pesquisa.
+CI do HEAD 1801291 (run 47340403960): 1.903 testes, três skips, sucesso. Catálogo: 34 cidades, seis com baseline completa, 485 lacunas (73 baseline, 344 aprofundamento, 68 confirmações). Reagrupamento calculado sobre os 34 relatórios DATA46B dessa execução: 73 lacunas pesquisáveis em 41 lotes (22 moradia/trabalho, 12 rotas, 7 custo cotidiano); 106 pesquisas adiadas, 238 lacunas bloqueadas distintas (204 por ausência de entrada do produtor e 68 por cenário, sobreposição de 34), 68 confirmações futuras. A nova CI deve conferir esses números, sem fixá-los no modelo.
 
-- P1: destino obrigatório, limite coletivo REC10 que ainda pode mudar a qualificação, referências de hospedagem/trabalho remoto e custos integrais de hospedagem/deslocamento intermunicipal.
-- P2: demais rotas do núcleo, referências de custo diário e componentes supermercado/restaurante.
-- P3: outras rotas e componentes complementares (transporte urbano, last mile, hotel adicional, atrações); a prioridade é editorial e não declara que essas despesas são dispensáveis.
-- P4: confirmação operacional para dois trabalhadores e de reserva. Não autorizada pela fila.
-- Fase precede prioridade: baseline inteira permanece obrigatória; aprofundamento continua bloqueado pelo gate DATA46B. Não autorizar pesquisas seletivas, excluir cidades ou converter prioridade em ranking.
-- Cada tarefa pertence exatamente a um lote primário por fase, prioridade e destino ou assunto/componente. Ordenar lotes pela prioridade, depois quantidade de tarefas (oportunidade de organização, não ganho garantido).
-- Índice separado, não aditivo, de URLs explícitas já conhecidas e pertinentes às tarefas da mesma fase/prioridade. Não inventar fonte comum; compartilhar fonte ou destino não comprova que uma consulta resolverá todos os itens.
-- Propósito separado (decisão de base, planejamento complementar, confirmação operacional). Preservar razões originais da triagem, as lacunas, valores desconhecidos e os limites de sensibilidade. Testes de paridade, não duplicação e disponibilidade por fase; imprimir medição por prioridade, propósito e lotes na CI. Não coletar dados novos neste incremento.
+## Próxima decisão de arquitetura (proposta, não implementada)
 
-## Ajustes do review 6189359174
-- Preservar a contagem de lacunas e distinguir ações de descoberta, complementação, reconciliação e resolução de pré-requisitos. Custos sem feed integral REC08 e custos intermunicipais/hotel adicional com visitas não datadas ou agrupamento indefinido não são pesquisas imediatamente executáveis, mesmo após a baseline. Os bloqueios são cumulativos; não habilitam novos dados nem alteram o REC08.
-- Usar leads do mesmo snapshot: anúncios preliminares/históricos e incompatíveis, contexto remoto negativo e URLs específicas do par de rota. Origem e estado explícitos; não elevar evidências.
-- Lotes primários particionados também por ação e disponibilidade. Índices de fontes e vínculos moradia/trabalho por cidade são não aditivos e não autorizam tarefas futuras. Os vínculos indicam oportunidade de investigação conjunta, não equivalência de imóveis ou fechamento automático.
-- Assertions de integração separadas em helper com o mesmo catálogo, testes sintéticos de bloqueios e leads. Medir ações, bloqueios e vínculos pela CI. Sem pesquisa externa, dados novos, mudança de critérios ou merge.
+O gate global de DATA46B é útil para impedir seleção enviesada por cobertura desigual, mas desproporcional para impedir investigação exploratória. Propor uma rodada separada de avaliação: manter baseline comparável para todas, permitir aprofundamento exploratório de bases escolhidas pelo usuário e de cidades com sinal logístico promissor ou incerteza capaz de mudar a classificação. Manter investigações relevantes das indeterminadas; não descartar cidades com lacunas. Não confundir exploração com finalistas ou decisão definitiva. Reavaliar a exigência de baseline completa para decisão somente com evidência de que incertezas restantes não podem alterar a escolha. REC10 não muda. Não criar um score, nova política de ranking ou workflow genérico.
+
+## Comparação financeira proporcional (proposta, não implementada)
+
+REC08 já tem planning_references, compare_explicit_hypotheses, shared_categories e common_subtotals; FIN02 já separa custo, caução, taxas, utilidades e adoção explícita no orçamento; REC09 compõe evidências e relações por pares. Reutilizar esses caminhos, não construir outro cálculo.
+
+1. Planejamento: mesmas noites, dois adultos, apartamento inteiro, condições e frequência de viagens explicitadas. Cenários baixo/base/alto com hipóteses escolhidas pelo usuário; comparar rubricas compartilhadas quando parciais. Sem valor desconhecido igual a zero, sem selecionar automaticamente o anúncio mais barato.
+2. Documentação: reduzir a incerteza dos fatores que diferenciam cidades (moradia e adequação remota, viagens obrigatórias, transporte local quando relevante). Referência mensal não é cotação de 59 noites. Usar estimativas comuns para supermercado, refeições e itens de escopo realmente comum quando fizer sentido; documentar a base da hipótese, não presumir igualdade de preços. Atrações idênticas podem ser neutras em diferença de base, mas continuam no orçamento. Frequência e pernoites dependem do cenário. Só construir um produtor de totais documentais se demonstrado necessário.
+3. Contratação: cotação nas datas, termos, taxas, disponibilidade, dois espaços de trabalho/internet, confirmação de retorno e reservas. Não promover evidência nem aplicar valores ao orçamento sem escolha explícita.
+
+Exemplo de teste de sensibilidade: calcular a diferença de aluguel no período e quanto uma hipótese de custo de deslocamento teria de mudar para compensá-la, usando apenas rubricas equivalentes do REC08; variar premissas explicitamente, sem concluir vencedor global com custos incompletos.
+
+## Interface e próximos incrementos
+
+- Cobertura (ux132_coverage_page / ux133a): visão documental e blocos de lacunas, sem lista de centenas de tarefas; se integrar DATA47D, identificar a cesta editorial e os bloqueios compartilhados. Não aplicar automaticamente o recorte de 11 destinos ao plano personalizado.
+- Comparar bases (REC08/REC09): seleção de 2–5 bases, escopo do usuário, evidências de logística, moradia, custos documentais e cenários explícitos já existentes. Acrescentar somente um resumo de vantagens condicionais, incertezas decisivas e próximos passos, após validação do contrato de exploração. Não mostrar contagem de lacunas como qualidade da base.
+- Primeiro validar CI e review do modelo simplificado; depois aprovar a evolução do gate; depois experimentar cenários nas telas existentes; somente então direcionar DATA47E para as lacunas que podem mudar a decisão.
+
+## Aceite
+
+Conservação de lacunas, baseline e semântica canônica; teste de entradas vazias e incompatíveis e de bloqueios sobrepostos; pesquisa agrupada sem liberação indevida; evidências e orçamento intactos; CI aprovada e review antes de merge autorizado. Nenhum resultado hipotético tratado como confirmação.
