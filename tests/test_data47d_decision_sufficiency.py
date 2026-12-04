@@ -37,7 +37,7 @@ def sample_report():
         "selective_deepening_allowed": False,
         "research_phase": "uniform_baseline_research",
         "minimum_screening": {"research_tasks": [
-            {"base_id": "b", "kind": "core_route", "destination_id": "paris", "must_visit": True},
+            {"base_id": "b", "kind": "core_route", "destination_id": "paris", "must_visit": True, "outcome": "unknown"},
             {"base_id": "b", "kind": "remote_work_context"},
         ]},
         "economic_basket": {"nights": 59, "travelers": 2},
@@ -116,7 +116,7 @@ class DecisionSufficiencyTests(unittest.TestCase):
         b = source["bases"][0]
         b["sensitivity"]["could_change_recommended_proximity_or_coverage"] = True
         source["minimum_screening"]["research_tasks"].append({
-            "base_id": "b", "kind": "core_route", "destination_id": "bern", "must_visit": False})
+            "base_id": "b", "kind": "core_route", "destination_id": "bern", "must_visit": False, "outcome": "unknown"})
         result = project_decision_sufficiency(source)
         tasks = result["research_queue"]
         bern = next(t for t in tasks if t["destination_id"] == "bern")
@@ -146,7 +146,7 @@ class DecisionSufficiencyTests(unittest.TestCase):
         a["gaps"] = [{"destination_id": "paris", "must_visit": True, "outcome": "unknown"}]
         a["minimum_screening"]["ready_for_deeper_comparison"] = False
         source["minimum_screening"]["research_tasks"].append({
-            "base_id": "a", "kind": "core_route", "destination_id": "paris", "must_visit": True})
+            "base_id": "a", "kind": "core_route", "destination_id": "paris", "must_visit": True, "outcome": "unknown"})
         result = project_decision_sufficiency(source)
         def key(t):
             return tuple(t[k] for k in ("base_id", "kind", "destination_id", "component"))
