@@ -11,7 +11,8 @@ import pandas as pd
 
 from attractions_model import (
     load_attractions, load_base_routes, places_for_base, route_for,
-    package_cost, approximate_feasibility, schedule_visit)
+    package_cost, approximate_feasibility, schedule_visit,
+    consultation_places_for_base, consultation_matches, consultation_duration_label)
 from calendar_model import calendar_plan
 from planning_session import active_plan
 from explorer_mutation_guard import can_edit, schedule_outing, unschedule_outing, SimulationWriteBlocked
@@ -566,7 +567,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         _render_research_only_outings(base,attractions)
         return
     origin=base_place(base,catalog=attractions)
-    available=places_for_base(attractions,routes,base)
+    available=consultation_places_for_base(attractions,routes,base)
     country_options=sorted({p["destination"]["country"] for p in available})
     category_options=sorted(_attraction_filters(attractions))
     with st.expander("Filtrar países, atrações e tipo de viagem",expanded=False):
@@ -579,7 +580,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                                                default=category_options,key="explore_categories", placeholder="Escolha uma ou mais opções")
         with c:
             transport_filter=st.selectbox(
-                "Acesso",["Todos","Apenas trem documentado / local","Pernoite em estudo"],
+                "Acesso",["Todos","Apenas trem documentado / local","Referência integral qualificada",
+                          "Pesquisa logística pendente","Pernoite em estudo"],
+                help="Trem documentado exige referência qualificada; local não tem tempo presumido.",
                 key="explore_route_filter")
         x,y=st.columns(2,gap="medium")
         with x:
@@ -590,9 +593,15 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
             interest_filter=st.selectbox(
                 "Minha preferência",["Todas","Quero visitar","Opcional","Descartar"],
                 key="explore_interest_filter")
-        max_minutes=st.slider("Tempo máximo de trem conhecido por trecho (minutos)",
-                              20,180,180,10,key="explore_max_minutes",
-                              help="Não equivale ao tempo porta a porta. Rotas sem tempo confirmado ficam visíveis em Todos.")
+        access={"Apenas trem documentado / local":"rail_time",
+                "Referência integral qualificada":"integral",
+                "Pesquisa logística pendente":"pending"}.get(transport_filter,"all")
+        limited=st.checkbox("Limitar duração da referência de ida",value=False,
+                            key="explore_limit_duration",disabled=access not in ("rail_time","integral"))
+        max_minutes=st.slider("Tempo máximo da referência de ida (minutos)",
+                              20,1440,180,10,key="explore_max_minutes",
+                              disabled=not limited or access not in ("rail_time","integral"),
+                              help="Aplicado apenas ao tipo escolhido; não equivale a tempo porta a porta.") if limited and access in ("rail_time","integral") else None
     filtered=[]
     for item in available:
         dest=item["destination"]
@@ -608,12 +617,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                        or marks_for_filter.get(x["id"],"Opcional")==interest_filter)]
         if dest["country"] not in selected_countries or not relevant:
             continue
-        if transport_filter=="Apenas trem documentado / local" and (
-            r["train_minutes_one_way"] is None and r["mode"]!="local"):
+        if not consultation_matches(item["consultation"],access=access,max_minutes=max_minutes):
             continue
         if transport_filter=="Pernoite em estudo" and dest["kind"]!="overnight":
-            continue
-        if r["train_minutes_one_way"] is not None and r["train_minutes_one_way"]>max_minutes:
             continue
         filtered.append({**item,"filtered_attractions":relevant})
     packages=_selected_packages()
@@ -624,9 +630,10 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         ("Destinos exibidos",len(filtered),"Inclui cidades e região alpina"),
         ("Atrações encontradas",sum(len(x["filtered_attractions"]) for x in filtered),
          "Filtro por categoria aplicado"),
-        ("Rotas com tempo publicado",sum(
-            x["route"]["train_minutes_one_way"] is not None for x in filtered),
-         "Tempo estação a estação"),
+        ("Referências qualificadas",sum(
+            x["consultation"]["qualified_duration"] is not None for x in filtered),
+         "Ferroviárias: "+str(sum(x["consultation"]["category"]=="rail_time" for x in filtered))+
+         " · Integrais: "+str(sum(x["consultation"]["category"]=="integral" for x in filtered))),
         ("Opções alpinas",sum(x["destination"]["kind"]=="overnight" for x in filtered),
          "Pernoite pode ser necessário")
     ]
@@ -681,21 +688,22 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         for col,item in zip(st.columns(2,gap="medium"),filtered[start:start+2]):
             d=item["destination"]
             r=item["route"]
+            view=item["consultation"]
             km=item["distance_straight_km"]
             example_ids=[a["id"] for a in item["filtered_attractions"][:3]]
             partial=package_cost(attractions,routes,base,example_ids)
             def fmt(cost):return f"€{cost:.2f}"
             if r["train_minutes_one_way"] is not None:
-                travel_label=f"{r['train_minutes_one_way']} min no trem/trecho (ida)"
+                travel_label=f"{r['train_minutes_one_way']} min no trem/trecho (ida, histórico)"
                 fare=(f"Desde €{r['fare_eur_person_oneway']:.2f} por pessoa, "
                       "só ida, histórico e condicional; volta a verificar"
                       if r["fare_eur_person_oneway"] is not None else
                       "Tarifa de ida e volta não pesquisada")
-            elif d["id"]==base:
+            elif view["category"]=="local":
                 travel_label="Na cidade-base"
                 fare="Transporte local a verificar"
             else:
-                travel_label="Trem/tempo a verificar"
+                travel_label=consultation_duration_label(view)
                 fare="Tarifa ida+volta a verificar"
             with col:
                 with st.container(border=True):
@@ -705,13 +713,24 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                                (f"{km:.1f} km em linha reta (NÃO é distância de trem)" if km is not None else "Distância em linha reta não catalogada"))
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))
-                    reference=r.get("planning_reference")
-                    if reference:
-                        from base_change_model import planning_reference_label
-                        st.caption(planning_reference_label(reference))
-                        if reference.get("source"):
-                            st.markdown("[Fonte da pesquisa]("+reference["source"]+")")
-                    st.caption(approximate_feasibility(d,r))
+                    selected=view["selected_duration"]
+                    if view["primary_minutes"] is not None and selected:
+                        st.caption(consultation_duration_label(view))
+                    if view["primary_source"]:
+                        st.caption("Registro histórico consultado em "+str(view["primary_checked_at"] or "data desconhecida"))
+                        st.markdown("[Fonte histórica]("+view["primary_source"]+")")
+                    if selected:
+                        st.caption("Pesquisa consultada em "+str(selected["checked_at"] or "data desconhecida"))
+                        if selected["source_url"]:
+                            st.markdown("[Fonte da referência de ida]("+selected["source_url"]+")")
+                    elif (view["reference"] or {}).get("source"):
+                        st.markdown("[Fonte documental pendente]("+view["reference"]["source"]+")")
+                    if d["kind"]=="overnight" or view["primary_minutes"] is not None or view["category"]=="local":
+                        st.caption(approximate_feasibility(d,r))
+                    elif view["qualified_duration"]:
+                        st.caption("Referência disponível; viabilidade do passeio e retorno a confirmar.")
+                    else:
+                        st.caption("Viabilidade não comprovada")
                     if not partial["complete"]:
                         st.caption(f"Conhecido nas 3 atrações exibidas: "
                                    f"€{partial['known_by_currency']['EUR']:.2f} e "
