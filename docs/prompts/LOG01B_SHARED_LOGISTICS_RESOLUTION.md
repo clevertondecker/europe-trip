@@ -2,7 +2,7 @@
 
 ## Estado e dependência
 
-Proposta para implementação, ainda não executada. BASE03B (#342) integrada à main; 34 bases oficiais, matriz legada de 4 × 18 = 72 pares e 612 pares dirigidos no catálogo principal. LOG01A (#343), HEAD 5955048, ainda em validação na CI 47404681701 na abertura deste documento. Não confundir escopo de 612 pares com cobertura de evidência útil. Não pressupor resultados da auditoria. Este PR é inicialmente draft de prompt, empilhado sobre a branch da LOG01A; após o merge da dependência, reconciliar com a main, atualizar a base do PR e verificar que o diff contém somente LOG01B.
+Proposta para implementação, ainda não executada. BASE03B (#342) integrada à main; 34 bases oficiais, matriz legada de 4 × 18 = 72 pares e 612 pares dirigidos no catálogo principal. LOG01A (#343) integrada à main no commit 168477f10b2b04ab6c2be431f8797339a838d31f após aprovação da CI 47407984971 do HEAD b2c2234 (1.944 testes, 0 falhas, 3 skips). Baseline confirmada: 2.006 pares, 612 núcleo, 68 suplementares, 1.326 apenas descoberta; 356 qualificados no núcleo, 341 sem duração primária (262 ferroviários, 79 integrais), 299 com referência aninhada, 188 candidatos ferroviários não-pernoite afetados pela guarda de duração; 4 diferenças entre projeções. Esses números são diagnóstico e não confirmação operacional. Reproduzir a auditoria antes de implementar. Não confundir escopo de 612 pares com cobertura de evidência útil. Não pressupor resultados da auditoria. Este PR permanece draft de prompt; a dependência foi integrada e a branch é reconciliada com a main antes da implementação. O diff isolado deve conter somente LOG01B.
 
 ## Papel e objetivo
 

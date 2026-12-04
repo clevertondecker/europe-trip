@@ -41,6 +41,11 @@ class LogisticsAuditTests(unittest.TestCase):
         local = audit_pair("luxembourg_city", "luxembourg", {"category": "local"},
                            scope="core", route={"mode": "local", "train_minutes_one_way": None})
         self.assertEqual(local["evidence"], "local")
+        # Local cells intentionally omit comparability. Preserve the same
+        # unknown sentinel as the production planning reference.
+        self.assertEqual(local["comparability"], "unknown")
+        self.assertIsNone(local["primary_minutes"])
+        self.assertFalse(local["return_verified_in_primary"])
         self.assertIsNone(local["reference_minutes"])
         self.assertFalse(local["local_identity_mismatch"])
         with patch("tools.log01a_logistics_audit.select_integral_option",
