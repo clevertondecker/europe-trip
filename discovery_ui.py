@@ -60,7 +60,13 @@ def _render_suggestion(rec,plan,catalog,routes,trip_data,live,eurfx,chffx,use_ci
             minutes=rec["train_minutes_one_way"]
             st.caption("Partida: "+str(rec["base_city"]).capitalize()+" · "+rec["trip_type"])
             st.write(consultation_headline(consultation))
-            if minutes is not None:
+            if rec.get("research_mode"):
+                filtered=rec.get("qualified_rail_filter_minutes")
+                if filtered is not None:
+                    st.caption(f"Filtro/ranking: referência ferroviária de ida de {filtered} min; operação a confirmar.")
+                elif consultation["category"]!="local":
+                    st.caption("Candidato em pesquisa; não satisfaz o limite ferroviário.")
+            elif minutes is not None:
                 st.caption(f"Filtro/ranking atual: registro histórico de {minutes} min por trecho.")
             elif consultation["category"]!="local":
                 st.caption("Filtro/ranking legado: sem duração primária; a referência de consulta "
@@ -184,10 +190,19 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
                      *,view="discover"):
     """Show only the active task. Never render both catalog and heavy boards."""
     if view in ("board", "budget"):
+        def reset_review():
+            for key in list(st.session_state):
+                if key.startswith("scenario_review_"):
+                    st.session_state.pop(key,None)
+        research_mode=(st.checkbox("Usar referências qualificadas nas simulações de roteiro",
+                            value=False,key="scenario_research_mode",on_change=reset_review,
+                            help="Muda sugestões e rascunhos, não preços ou operação confirmada.")
+                       if view=="board" else False)
         scenarios=build_profile_scenarios(
             plan,catalog,routes,trip_data,sync_sources["finance"]["status"]=="live",
             eurfx,chffx,use_city_rent=use_city_rent,
-            allow_overnight=st.session_state.get("advisor_discovery_overnight",False))
+            allow_overnight=st.session_state.get("advisor_discovery_overnight",False),
+            use_research_references=research_mode)
         render_scenario_boards(
             plan,scenarios,catalog,routes,trip_data,
             sync_sources["finance"]["status"]=="live",
@@ -250,10 +265,13 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
         value=False,key="advisor_discovery_unverified",
         help="Esses destinos não passaram no filtro de duração: é preciso "
              "confirmar conexões e horários antes de escolhê-los.")
+    use_research=st.checkbox("Usar referências qualificadas no filtro e na recomendação",
+                             value=False,key="advisor_discovery_research",
+                             help="Pesquisa de ida, não operação confirmada. Opções integrais não passam no limite ferroviário.")
     places=recommend_destinations(plan,catalog,routes,profile=plan["profile"],
                                  max_travel_minutes=max_minutes,allow_overnight=overnight,
                                  include_unverified_routes=include_unknown,
-                                 eur_fx=eurfx,chf_fx=chffx)
+                                 eur_fx=eurfx,chf_fx=chffx,use_research_references=use_research)
     categories_by_dest={}
     for attraction in catalog["attractions"]:
         categories_by_dest.setdefault(attraction["destination_id"],set()).add(attraction["category"])
@@ -284,12 +302,12 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
     if sort=="Nome (A–Z)":
         places.sort(key=lambda x:x["name"].casefold())
     elif sort=="Trem mais curto conhecido":
-        places.sort(key=lambda x:(x["train_minutes_one_way"] is None,
-                    x["train_minutes_one_way"] if x["train_minutes_one_way"] is not None else 0,
-                    x["name"]))
+        time_key="qualified_rail_filter_minutes" if use_research else "train_minutes_one_way"
+        places.sort(key=lambda x:(x[time_key] is None,
+                    x[time_key] if x[time_key] is not None else 0,x["name"]))
     page_size=6
     filter_signature=(plan["base_city"],plan["profile"],query,selected_country,
-                      category,sort,max_minutes,overnight,include_unknown)
+                      category,sort,max_minutes,overnight,include_unknown,use_research)
     if st.session_state.get("workspace_discovery_filters")!=filter_signature:
         st.session_state["workspace_discovery_filters"]=filter_signature
         st.session_state["workspace_discovery_count"]=page_size
@@ -301,7 +319,9 @@ def render_discovery(plan,catalog,routes,trip_data,sync_sources,eurfx,chffx,use_
         st.caption(f"{len(places)} destinos candidatos, ordenados por adequação ao perfil escolhido.")
         from base_change_model import planning_route_references
         visible=places[:count]
-        references=planning_route_references(plan["base_city"],[rec["destination_id"] for rec in visible])
+        references=({rec["destination_id"]:rec["consultation"]["reference"] for rec in visible}
+                    if use_research else planning_route_references(plan["base_city"],
+                        [rec["destination_id"] for rec in visible]))
         for rec in visible:
             _render_suggestion(rec,plan,catalog,routes,trip_data,live,
                                eurfx,chffx,use_city_rent,reference=references[rec["destination_id"]])

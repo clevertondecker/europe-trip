@@ -654,12 +654,15 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         st.caption("O otimizador só aloca passeios de duração compatível e com tempo de trem "
                    "conhecido ou locais. Alpes e conexões não pesquisadas ficam pendentes, "
                    "não são colocados arbitrariamente em um dia.")
+        use_research=st.checkbox("Considerar referências ferroviárias qualificadas no rascunho",
+                                 value=False,key="advisor_research_drafts",
+                                 help="Margem editorial de 7h para ida + visitas; retorno a verificar.")
         if not p["packages"]:
             st.info("Você ainda não escolheu passeios. Veja as recomendações acima e clique em "
                     "'Quero visitar' para começar; depois será possível organizar as datas.")
             st.session_state.pop("advisor_proposals",None)
         elif st.button("Encontrar uma organização melhor",key="advisor_generate",width="stretch"):
-            new_proposals=propose_schedule(p,catalog,routes,profile)
+            new_proposals=propose_schedule(p,catalog,routes,profile,use_research_references=use_research)
             st.session_state["advisor_proposals"]=new_proposals
             if not new_proposals:
                 st.info("Seus passeios já estão organizados ou faltam informações de horários "
@@ -686,10 +689,17 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                     st.warning(str(comparison["unresolved_count"])+" passeio(s) ainda precisam de pesquisa: "+
                                "; ".join(x["destination"]+" — "+x["reason"]
                                          for x in comparison["unresolved"]))
+                if proposal.get("research_mode"):
+                    st.warning("Datas provisórias baseadas em referências de ida; não confirmam viabilidade ou retorno.")
+                    for dest,insight in proposal.get("provisional_references",{}).items():
+                        st.caption(bydest[dest]["name"]+" · "+insight["reason"])
+                        if insight["source"]:st.markdown("[Fonte da referência]("+insight["source"]+")")
                 with st.expander("Como comparamos esta opção"):
                     score=proposal["score"]
-                    st.caption(f"Pontuação relativa: {score['relative_score']:.1f}. "
-                               f"Trem documentado somente de ida: {score['known_outbound_train_minutes']} min. "
+                    duration=(f"Referências de ida somadas: {score['research_outbound_train_minutes']} min. "
+                              if proposal.get("research_mode") else
+                              f"Trem documentado somente de ida: {score['known_outbound_train_minutes']} min. ")
+                    st.caption(f"Pontuação relativa: {score['relative_score']:.1f}. "+duration+
                                "O retorno e o acesso local são desconhecidos; a penalidade da "
                                "pontuação usa hipótese simétrica, não viagem confirmada para 2027.")
                 c1,c2=st.columns(2)

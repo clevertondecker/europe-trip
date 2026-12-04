@@ -21,6 +21,7 @@ from outing_cost_evidence import load_outing_evidence,evidence_for_outing
 from draft_controls_ui import render_draft_controls
 from predefined_budget_ui import render_predefined_budget_adoption
 from outing_guide_model import build_outing_guide
+from attractions_model import route_consultation,consultation_headline
 from outing_guide_ui import render_outing_guide
 from research_cost_ui import render_research_profiles
 from reconciled_trip_ui import render_reconciled_profiles,render_grocery_and_weekend_examples
@@ -64,9 +65,10 @@ def _render_destination(profile:str,board:dict,row:dict,catalog:dict,plan:dict,
             if row["attractions"]:
                 st.write(" · ".join(a["name"] for a in row["attractions"][:2])+
                          (" · ..." if len(row["attractions"])>2 else ""))
+            st.caption(consultation_headline(route_consultation(row["route"])))
             minutes=row["route"]["train_minutes_one_way"]
-            st.caption(("Trem de ida: "+str(minutes)+" minutos (estação a estação), volta a conferir"
-                        if minutes is not None else "Tempo ferroviário não confirmado"))
+            if minutes is not None:
+                st.caption(f"Registro histórico separado: {minutes} min de ida")
             st.caption("Custos conhecidos para duas pessoas: "+_currency(
                 row["known"]["EUR"],row["known"]["CHF"]))
             if row["missing"]:
@@ -184,8 +186,11 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
     restored=render_draft_controls(board,plan,catalog,profile=profile)
     if restored is not None:
         _update(profile,restored)
+    use_research=scenario.get("research_mode",False)
+    st.caption("Alterar o modo de pesquisa recalcula as datas; as atrações editadas são preservadas. "
+               "Use Restaurar sugestão original para recriar a composição pelo modo atual.")
     sim=reprice_board(board,plan,catalog,routes,trip_data,source_live,
-                      eurfx,chffx,use_city_rent)
+                      eurfx,chffx,use_city_rent,use_research_references=use_research)
     totals=sim["finance"]["result"]
     details=sim["detail"]
     a,b,c,d=st.columns(4)
@@ -278,7 +283,9 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
     if sim["known_delta_brl"]<0:
         st.caption("A redução no subtotal histórico não é economia garantida no orçamento geral.")
     if sim["unresolved"]:
-        st.caption(f"{len(sim['unresolved'])} destino(s) ainda sem data segura no calendário.")
+        st.caption(f"{len(sim['unresolved'])} destino(s) ainda sem data sugerida no calendário.")
+    if sim["research_mode"]:
+        st.caption("Datas de pesquisa são provisórias: ida, retorno, acesso e abertura precisam de confirmação.")
     with st.expander("Comparar composição original e personalizada"):
         original=board["original_packages"]
         for dest in sorted(set(original)|set(board["packages"])):
@@ -313,6 +320,11 @@ def render_scenario_boards(plan:dict,scenarios:list[dict],catalog:dict,routes:di
             st.markdown("**Novas datas propostas:**")
             for day,dest in sorted(dates.items()):
                 st.write("• "+day+" · "+names.get(dest,dest))
+                insight=sim["provisional_references"].get(dest)
+                if insight:
+                    st.caption(insight["reason"]+" · retorno a confirmar")
+                    if insight["source"]:
+                        st.markdown("[Fonte da referência de ida]("+insight["source"]+")")
         else:
             st.caption("Nenhuma nova data atribuída.")
         yes,no=st.columns(2)

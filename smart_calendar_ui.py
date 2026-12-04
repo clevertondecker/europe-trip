@@ -220,11 +220,16 @@ def _suggest(plan,catalog,routes,preferences):
     st.caption("Um rascunho não muda o plano. Férias e fins de semana são "
                "priorizados; instalação e expediente ficam protegidos. "
                "As viagens com retorno desconhecido continuam condicionais.")
+    use_research=st.checkbox("Considerar referências ferroviárias qualificadas em rascunhos",
+                             value=False,key="ux35_research_drafts",
+                             help="Ida + visitas até 7h como margem editorial; retorno e horários não confirmados. "
+                                  "Opções integrais e pernoites precisam de bloco próprio.")
     if st.button("Sugerir dias",key="ux35_suggest",type="primary"):
         try:
             plans=suggest_calendar(plan,catalog,routes,preferences,
                                    weekend_groups=st.session_state.get("ux48_weekend_groups"),
-                                   stage=st.session_state.get("ux35_stage"))
+                                   stage=st.session_state.get("ux35_stage"),
+                                   use_research_references=use_research)
             st.session_state["ux35_proposals"]=plans
             st.session_state.pop("ux35_review_proposal",None)
             if not plans:

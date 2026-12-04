@@ -15,7 +15,7 @@ from calendar_assignment_validation import validate_new_assignments
 from itinerary_flow_model import selected_rows,ITALY_STAGE,FRANCE_STAGE
 from planning_store import change_plan
 from trip_plan_model import validate_plan
-from attractions_model import route_for
+from attractions_model import route_for,route_consultation,provisional_day_input
 
 DEFAULT_PREFERENCES={"timezone":"Europe/Paris","work_start":None,
                      "work_end":None,"allow_evenings":False}
@@ -102,7 +102,7 @@ def assess_day(plan:dict,visit:dict,day:str,evidence:dict|None=None,
             "booking_confirmed":False}
 
 
-def _visit_explanation(visit:dict,plan:dict,attractions:dict,routes:dict)->dict:
+def _visit_explanation(visit:dict,plan:dict,attractions:dict,routes:dict,*,reference=None)->dict:
     if visit["stage"]==ITALY_STAGE:
         return {"eligible":True,"reason":"Férias italianas: 1 lugar por dia",
                 "warning":"Horário, ingressos, transfer e reservas italianas não verificados",
@@ -115,10 +115,19 @@ def _visit_explanation(visit:dict,plan:dict,attractions:dict,routes:dict)->dict:
     if by_dest[dest].get("kind")=="overnight":
         return {"eligible":False,"reason":"Roteiro com pernoite requer bloco próprio",
                 "warning":"Pernoite e retorno a pesquisar","source":None,"oneway_minutes":None}
-    route=route_for(routes,plan["base_city"],dest)
+    route=(route_for(routes,plan["base_city"],dest,reference_resolver=lambda b,d:reference)
+           if reference is not None else route_for(routes,plan["base_city"],dest))
+    if reference is not None:
+        durations={a["id"]:a["visit_minutes"] for a in attractions["attractions"]}
+        total=sum(durations.get(a,0) for a in visit["attractions"])
+        insight=provisional_day_input(route_consultation(route,reference=reference),total)
+        return {"eligible":insight["eligible"],"reason":insight["reason"],
+                "warning":"Rascunho condicional; retorno, última milha, abertura e tarifas de 2027 a confirmar",
+                "source":insight["source"],"oneway_minutes":insight["minutes"],
+                "planning_reference":insight["reference"]}
     local=route["mode"]=="local"
     minutes=route.get("train_minutes_one_way")
-    if not local and minutes is None:
+    if not local and (type(minutes) is not int or minutes<=0):
         return {"eligible":False,"reason":"Tempo de deslocamento não pesquisado",
                 "warning":"Ausência de dado não significa destino inviável",
                 "source":route.get("source_url"),"oneway_minutes":None}
@@ -161,7 +170,7 @@ def _draft(plan:dict,assignments:dict,italy_dates:dict,changes:list,
 
 def suggest_calendar(plan:dict,catalog:dict,routes:dict,
                      preferences:dict|None=None,*,max_options:int=3,
-                     weekend_groups=None,stage=None)->list[dict]:
+                     weekend_groups=None,stage=None,use_research_references=False)->list[dict]:
     """Suggestions never commit. Existing dated choices are untouched."""
     validate_plan(plan)
     validate_calendar_preferences(preferences)
@@ -187,6 +196,14 @@ def suggest_calendar(plan:dict,catalog:dict,routes:dict,
           (stage is None or row["stage"]==stage)]
     if not jobs:return []
     jobs.sort(key=lambda r:(r["stage"]!=ITALY_STAGE,r["name"]))
+    refs={}
+    if use_research_references:
+        from base_change_model import planning_route_references
+        known={d["id"] for d in catalog["destinations"]}
+        refs=planning_route_references(plan["base_city"],[r["id"] for r in jobs
+                    if r["stage"]==FRANCE_STAGE and r["id"] in known and r["id"] not in grouped])
+    insights={visit["id"]:_visit_explanation(visit,plan,catalog,routes,
+                reference=refs.get(visit["id"])) for visit in jobs if visit["id"] not in grouped}
     proposals=[];signatures=set()
     for variant in range(max_options):
         assignments=deepcopy(plan.get("assignments",{}))
@@ -198,7 +215,7 @@ def suggest_calendar(plan:dict,catalog:dict,routes:dict,
             if visit["id"] in grouped:
                 unresolved.append({"destination_id":visit["id"],"reason":"Organize este destino na viagem agrupada."})
                 continue
-            insight=_visit_explanation(visit,plan,catalog,routes)
+            insight=insights[visit["id"]]
             if not insight["eligible"]:
                 unresolved.append({"destination_id":visit["id"],
                                    "reason":insight["reason"]})
@@ -227,6 +244,8 @@ def suggest_calendar(plan:dict,catalog:dict,routes:dict,
                             "reason":insight["reason"],
                             "warnings":[insight["warning"]],
                             "source":insight["source"],
+                            **({"planning_reference":insight["planning_reference"]}
+                               if insight.get("planning_reference") else {}),
                             "conditional":True,"reservation":False})
         if not changes:continue
         signature=tuple(sorted((x["destination_id"],x["to_date"]) for x in changes))

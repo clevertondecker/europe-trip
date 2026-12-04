@@ -87,17 +87,24 @@ def recommendations(plan,attractions,routes,risks):
     # Long unknown Alpine excursions can be compared with published nearby rail.
     if any(x["code"]=="OVERNIGHT" for x in risks):
         nearby=[]
-        for dest in ("colmar","strasbourg","nancy","metz","basel"):
-            if dest==plan["base_city"] or dest in plan.get("excluded_destinations",[]):continue
-            rr=route_for(routes,plan["base_city"],dest)
-            if rr["train_minutes_one_way"] is not None and rr["train_minutes_one_way"]<=70:
-                nearby.append(dest)
+        from base_change_model import planning_route_references
+        base=plan["base_city"]
+        candidates=[d for d in ("colmar","strasbourg","nancy","metz","basel")
+                    if d!=base and d not in plan.get("excluded_destinations",[])]
+        references=planning_route_references(base,candidates)
+        for dest in candidates:
+            rr=route_for(routes,base,dest,reference_resolver=lambda b,d:references[d])
+            view=route_consultation(rr,reference=references[dest])
+            qualified=view["qualified_duration"]
+            if qualified and qualified["reference_type"]=="rail_time" and qualified["minutes"]<=70:
+                nearby.append((dest,qualified))
         if nearby:
             output.append({"id":"ALTERNATIVES:NEARBY","severity":"INFO",
-                "title":"Há passeios próximos com trem pesquisado: "+", ".join(nearby),
-                "reason":"Alternativas não substituem automaticamente atrações prioritárias; custos completos ainda não confirmados",
-                "evidence":"data/base_destination_routes_2027.json",
-                "destination":nearby[0],"status":"proposed","auto_apply":False})
+                "title":"Há referências ferroviárias de ida até 70 min: "+", ".join(d for d,_ in nearby),
+                "reason":"Alternativas condicionais; não substituem prioridades, não confirmam retorno ou custos",
+                "evidence":nearby[0][1]["source_url"],
+                "destination":nearby[0][0],"status":"proposed","auto_apply":False,
+                "references":[{"destination":d,**ref} for d,ref in nearby]})
     return output
 
 def objective_weights(profile):

@@ -15,13 +15,14 @@ PROFILE_LABELS={"economy":"Econômico","balanced":"Equilibrado","experience":"Ap
 def build_profile_scenarios(plan:dict,catalog:dict,routes:dict,
                             financial_data:dict,source_live:bool,
                             eur_fx:float,chf_fx:float,use_city_rent:bool=True,
-                            allow_overnight:bool=False)->list[dict]:
+                            allow_overnight:bool=False,*,use_research_references=False)->list[dict]:
     """Generate candidate budgets from actual attractions, never % multipliers."""
     options=[]
     for profile in ("economy","balanced","experience"):
         suggestions=recommend_destinations(plan,catalog,routes,profile=profile,
                                            allow_overnight=allow_overnight,limit=11,
-                                           eur_fx=eur_fx,chf_fx=chf_fx)
+                                           eur_fx=eur_fx,chf_fx=chf_fx,
+                                           use_research_references=use_research_references)
         # Existing chosen excursions cannot be silently removed.
         proposal=deepcopy(plan)
         proposal["profile"]=profile
@@ -43,7 +44,9 @@ def build_profile_scenarios(plan:dict,catalog:dict,routes:dict,
         cost=package_cost(catalog,routes,plan["base_city"],all_ids)
         financial=advisor_projection(financial_data,source_live,proposal,cost,
                                      eur_fx,chf_fx,use_city_rent=use_city_rent)
-        itinerary=propose_schedule(proposal,catalog,routes,profile=profile,max_variants=1)
+        itinerary=propose_schedule(proposal,catalog,routes,profile=profile,max_variants=1,
+                                   use_research_references=use_research_references,
+                                   include_unresolved_only=use_research_references)
         best=itinerary[0] if itinerary else None
         options.append({
             "profile":profile,"label":PROFILE_LABELS[profile],
@@ -54,6 +57,8 @@ def build_profile_scenarios(plan:dict,catalog:dict,routes:dict,
             "proposal_packages":deepcopy(proposal["packages"]),
             "preview_assignments":best["assignments"] if best else deepcopy(plan["assignments"]),
             "unresolved":best["unresolved"] if best else [],
+            "research_mode":use_research_references,
+            "provisional_references":best.get("provisional_references",{}) if best else {},
             "scheduled_count":len(best["assignments"]) if best else len(plan["assignments"]),
             "known_cost_by_currency":cost["known_by_currency"],
             "missing_costs":cost["missing"],
