@@ -95,8 +95,10 @@ def base_rows(view):
                        "food": dining.get(ident, {}).get("status", "Sem referência"),
                        "food_usable": dining.get(ident, {}).get("usable", False),
                        "internet": internet,
-                       "coworking": "Não auditado" if w is None else
-                                    "Referência" if w["coworking"] or w.get("pack_reference") else "Pendente",
+                       "coworking": ("Referência documental" if ident in view.get("coworking_references", {})
+                                     and view["coworking_references"][ident].get("price_basis") == "per_person_month_excluding_vat" else
+                                     "Não auditado" if w is None else
+                                     "Referência" if w["coworking"] or w.get("pack_reference") else "Pendente"),
                        "climate": "Não auditado" if d is None else
                                   "Normais históricas" if (d["climate"] or {}).get("months_9_10_11") is not None else "Pendente"})
     return result
