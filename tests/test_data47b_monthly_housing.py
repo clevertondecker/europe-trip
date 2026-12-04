@@ -161,6 +161,34 @@ class MonthlyHousingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(row)
 
+    def test_flatio_price_and_minimum_in_days_are_not_calendar_months(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="flatio", listing_id="991001",
+                   source_url="https://www.flatio.com/rent/apartment/991001-metz",
+                   price_basis="advertised_average_per_30_days",
+                   rent_monthly=None, charges_monthly=None, min_stay_months=None,
+                   min_stay_days=30, max_stay_months="unlimited")
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 1)
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertTrue(terms["applicable"])
+        self.assertFalse(terms["complete_expense"])
+        self.assertFalse(monthly_reference_terms(record, {
+            "checkin": "2027-09-29", "checkout": "2027-10-28"})["applicable"])
+        self.assertTrue(monthly_reference_terms(record, {
+            "checkin": "2027-09-29", "checkout": "2027-10-29"})["applicable"])
+        self.assertEqual(result["by_base"]["metz"][0]["price_basis"], "advertised_average_per_30_days")
+        self.assertEqual(len(self.project(offer(), row)["by_base"]["metz"]), 2)
+        for changes in ({"price_basis": "advertised_monthly_total_undecomposed"},
+                        {"min_stay_days": True}, {"min_stay_months": 1},
+                        {"max_stay_months": 2},
+                        {"source_url": "https://www.flatio.com/rent/apartment/991002-metz"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
     def test_rented_hc24_history_is_not_a_qualified_offer(self):
         from housing_finance_model import monthly_reference_terms
         from rec08_economic_comparison_model import housing_window
