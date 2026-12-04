@@ -182,7 +182,13 @@ _choose_base(load_exploration(),plan,"colmar")
         store.save.return_value=10
         def clean(app):
             self.assertFalse(app.exception,[e.message for e in app.exception])
-        with patch("continuity_ui._private_store",return_value=store):
+        # Production constructs a fresh store for each object. The plan mock
+        # is intentionally not shared with independently scoped collections.
+        # Those optional collections are not part of this journey.
+        with patch("continuity_ui._private_store",return_value=store), \
+             patch("private_city_studies_ui._study_store",return_value=None), \
+             patch("quote_research_ui._store",return_value=None), \
+             patch("housing_assisted_ui._store",return_value=None):
             app=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
             clean(app)
             original=deepcopy(app.session_state["advisor_plan"])
