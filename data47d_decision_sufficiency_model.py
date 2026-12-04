@@ -95,10 +95,17 @@ def project_decision_sufficiency(report):
         for component in economic["missing_components"]:
             reasons = []
             if component not in ("housing", "intercity"):
-                # Production REC08 has a validation seam, not a producer of
-                # stay-wide documentary totals. Injected snapshots do not prove
-                # infrastructure. Revisit this rule only when a producer is wired.
-                reasons.append("full_window_producer_not_configured")
+                # A supplied snapshot is not proof of a production feed. Keep
+                # record gaps distinct from the missing input in production.
+                status = context.get("full_window_record_status", {}).get(component, "input_not_configured")
+                reasons.append({
+                    "input_not_configured": "full_window_producer_not_configured",
+                    "no_records": "full_window_input_empty",
+                    "component_without_records": "full_window_component_without_records",
+                    "city_without_records": "full_window_city_without_records",
+                    "basket_incompatible": "full_window_basket_incompatible",
+                    "matching_record": "full_window_record_not_reflected",
+                }[status])
             if component in ("intercity", "extra_hotel") and context.get("unresolved_nonlocal_visit_ids"):
                 reasons.append("visit_dates_or_grouping")
             if reasons:
