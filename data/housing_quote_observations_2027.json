@@ -2184,7 +2184,8 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Total anunciado EUR 2000; componentes publicados não reconciliam o total; tratamento da vaga e taxas não confirmado."
     },
     {
       "base_id": "lorrach",
@@ -2454,7 +2455,12 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "remote_work_signal": {
+        "download_mbps": 1,
+        "upload_mbps": null,
+        "workspace_advertised": false
+      }
     },
     {
       "base_id": "thionville",
@@ -2503,7 +2509,8 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Quadro anuncia caução zero; descrição exige bloqueio EUR 500 ou seguro. Caução e taxas efetivas desconhecidas."
     },
     {
       "base_id": "thionville",
@@ -2552,7 +2559,8 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Quadro anuncia caução zero; descrição exige bloqueio EUR 500 ou seguro. Caução e taxas efetivas desconhecidas."
     },
     {
       "base_id": "liege",
@@ -2601,7 +2609,12 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "remote_work_signal": {
+        "download_mbps": 41,
+        "upload_mbps": 29,
+        "workspace_advertised": null
+      }
     },
     {
       "base_id": "karlsruhe",
@@ -2649,7 +2662,8 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_source_caveat": "Portal EUR 2150/mês; operador direto EUR 1890/mês para 1–2 meses. Mesma unidade, canais distintos; não misturar nem inferir preço efetivo."
     },
     {
       "base_id": "saint_louis",
@@ -2699,7 +2713,12 @@
       "evidence_issues": [
         "couple_price_uncertain"
       ],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
     },
     {
       "base_id": "arras",
@@ -2750,7 +2769,12 @@
         "couple_price_uncertain"
       ],
       "seasonal_surcharges": [],
-      "min_stay_days": 3
+      "min_stay_days": 3,
+      "price_terms": {
+        "scope": "couple_unconfirmed",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
     },
     {
       "base_id": "namur",
@@ -3212,7 +3236,12 @@
         "couple_price_uncertain"
       ],
       "seasonal_surcharges": [],
-      "min_stay_days": 90
+      "min_stay_days": 90,
+      "price_terms": {
+        "scope": "single_person",
+        "couple_monthly": null,
+        "monthly_by_duration": []
+      }
     },
     {
       "base_id": "colmar",
@@ -3308,9 +3337,15 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [
-        "maximum_stay_unknown"
+        "maximum_stay_unknown",
+        "couple_price_uncertain"
       ],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "single_person",
+        "couple_monthly": 1130,
+        "monthly_by_duration": []
+      }
     },
     {
       "base_id": "saarbrucken",
@@ -3358,9 +3393,15 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [
-        "maximum_stay_unknown"
+        "maximum_stay_unknown",
+        "couple_price_uncertain"
       ],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "single_person",
+        "couple_monthly": 1085,
+        "monthly_by_duration": []
+      }
     },
     {
       "base_id": "freiburg",
@@ -3458,9 +3499,28 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [
-        "published_window_outside_trip"
+        "published_window_outside_trip",
+        "price_duration_tiered"
       ],
-      "seasonal_surcharges": []
+      "seasonal_surcharges": [],
+      "price_terms": {
+        "scope": "duration_tier",
+        "couple_monthly": null,
+        "monthly_by_duration": [
+          {
+            "months": 1,
+            "amount": 1350
+          },
+          {
+            "months": 2,
+            "amount": 1300
+          },
+          {
+            "months": 3,
+            "amount": 1250
+          }
+        ]
+      }
     }
   ]
 }
