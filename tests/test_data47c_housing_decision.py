@@ -62,14 +62,32 @@ def assert_data47d_catalogue(self, after):
     blocked = {(base, component) for group in diagnostic["shared_blockers"]
                for base, components in group["affected_components_by_base"].items()
                for component in components}
-    self.assertEqual(counts["blocked_documentary"], len(blocked))
+    scenario = {(base, component)
+                for base, components in diagnostic["visit_scenario_affected_components"].items()
+                for component in components}
+    self.assertEqual(counts["data_input_blocked"], len(blocked))
+    self.assertEqual(counts["scenario_only_blocked"], len(scenario - blocked))
     self.assertTrue(blocked <= {(r["base_id"], k) for r in rows
                                 for k in r["economics_and_stay"]["missing_components"]})
+    self.assertTrue(scenario <= {(r["base_id"], k) for r in rows
+                                  for k in r["economics_and_stay"]["missing_components"]})
     self.assertFalse(after["finalists_selected"])
     self.assertFalse(after["official_plan_modified"])
     print("DATA47D_DECISION_SUFFICIENCY", json.dumps({
         "base_count": len(rows),
         "baseline_complete": len(after["minimum_screening"]["baseline_complete_ids"]),
+        "baseline_complete_ids": after["minimum_screening"]["baseline_complete_ids"],
+        "scenario_affected": len(scenario),
+        "scenario_overlap": len(scenario & blocked),
+        # Measure alternatives without changing any canonical gates.
+        "exploratory_nonbaseline_route_gaps_by_ready_city": {
+            r["base_id"]: sum((r["base_id"], "core_route", g["destination_id"]) not in expected
+                              for g in r["gaps"])
+            for r in rows if r["minimum_screening"]["ready_for_deeper_comparison"]},
+        "exploratory_nonbaseline_route_gaps_by_sensitive_city": {
+            r["base_id"]: sum((r["base_id"], "core_route", g["destination_id"]) not in expected
+                              for g in r["gaps"])
+            for r in rows if r["sensitivity"]["could_change_recommended_proximity_or_coverage"]},
         "gap_counts": counts,
         "research_batches": len(batches),
         "batches_by_kind": dict(Counter(b["kind"] for b in batches)),
@@ -176,6 +194,44 @@ class Data47cHousingDecisionTests(unittest.TestCase):
 
         before, after = run(previous), run(sources)
         assert_data47d_catalogue(self, after)
+        # Real loader -> REC08 -> DATA46B producer -> DATA47D consumer.
+        absent = next(g["affected_components_by_base"]
+                      for g in after["decision_sufficiency"]["shared_blockers"]
+                      if g["reason"] == "full_window_producer_not_configured")
+        self.assertNotIn("full_window_components", sources)
+        for row in after["bases"]:
+            expected_components = sorted(set(row["economics_and_stay"]["missing_components"])
+                                         - {"housing", "intercity"})
+            self.assertEqual(absent.get(row["base_id"], []), expected_components)
+
+        # A supplied but mismatched record must not become financial evidence.
+        # An applicable valid record must disappear from the missing-input report.
+        base, other = sorted(candidates)[:2]
+        basket = after["economic_basket"]
+        valid = {"base_id": base, "component": "groceries", "basket": basket,
+                 "basis": "documented_full_component", "unit": "couple_full_basket",
+                 "all_mandatory_costs_included": True, "nonoverlapping_scope": True,
+                 "source_url": "https://example.org/test-groceries",
+                 "checked_at": "2026-12-03", "currency": "EUR", "amount": 400}
+        mismatched = {**valid, "base_id": other,
+                      "basket": {**basket, "nights": basket["nights"] - 1}}
+        supplied = run({**sources, "full_window_components": [valid, mismatched]})
+        by_base = {r["base_id"]: r["economics_and_stay"] for r in supplied["bases"]}
+        self.assertNotIn("groceries", by_base[base]["missing_components"])
+        self.assertIsNotNone(by_base[base]["documented_ranges_brl"]["groceries"])
+        self.assertIsNone(by_base[other]["documented_ranges_brl"]["groceries"])
+        groups = {g["reason"]: g["affected_components_by_base"]
+                  for g in supplied["decision_sufficiency"]["shared_blockers"]}
+        self.assertNotIn("full_window_producer_not_configured", groups)
+        self.assertIn("groceries", groups["full_window_basket_incompatible"][other])
+        third = sorted(candidates)[2]
+        self.assertIn("groceries", groups["full_window_city_without_records"][third])
+        self.assertIn("dining", groups["full_window_component_without_records"][base])
+        self.assertTrue(all("groceries" not in g.get(base, []) for g in groups.values()))
+        with self.assertRaises(ValueError):
+            project_economics([base], ids, research=research,
+                              sources={**sources, "full_window_components": [{**valid, "amount": None}]})
+
         def tasks(r):
             return {(t["base_id"], t["kind"], t.get("destination_id"))
                     for t in r["minimum_screening"]["research_tasks"]}
