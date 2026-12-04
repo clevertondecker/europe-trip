@@ -62,7 +62,8 @@ def render_attraction_dialog(destination_id: str, base: str, catalog: dict, rout
         duration = sum(by_attr[x]["visit_minutes"] for x in picked)
         st.caption(f"Duração nas atrações: {duration // 60}h{duration % 60:02d}; "
                    "deslocamentos e filas não incluídos.")
-        costs = package_cost(catalog, routes, base, picked)
+        costs = package_cost(catalog, routes, base, picked,
+                             reference_resolver=lambda b,d:view["reference"])
         st.caption(f"Custos conhecidos (casal): € {costs['known_by_currency']['EUR']:.2f} "
                    f"· CHF {costs['known_by_currency']['CHF']:.2f}. "
                    "Valores incompletos e históricos, não cotações de 2027.")

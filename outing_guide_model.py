@@ -24,7 +24,8 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
     origin=base_place(base_id,catalog=catalog)
     route=route_for(routes,base_id,destination_id)
     selected=[attractions[key] for key in attraction_ids]
-    cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers)
+    cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers,
+                      reference_resolver=lambda b,d: route.get("planning_reference"))
     other=[a for a in catalog["attractions"]
            if a["destination_id"]==destination_id and a["id"] not in attraction_ids
            and plan.get("preferences",{}).get(a["id"])!="Descartar"]

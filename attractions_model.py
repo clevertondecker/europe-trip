@@ -338,7 +338,8 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
-                 planned_destination_ids: list[str] | None = None) -> dict:
+                 planned_destination_ids: list[str] | None = None,
+                 reference_resolver=None) -> dict:
     """One round-trip intercity fare per destination, never per attraction."""
     if travelers < 1 or travelers > 20:
         raise ValueError("Número de viajantes inválido")
@@ -365,7 +366,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
     breakdown = []
     for dest, items in grouped.items():
         try:
-            route = route_for(routes,base,dest)
+            route = (route_for(routes,base,dest) if reference_resolver is None else
+                     route_for(routes,base,dest,reference_resolver=reference_resolver))
         except ValueError:
             route = None  # Newly researched city: no historical rail fare.
         if canonical_destination_id(base) == canonical_destination_id(dest):

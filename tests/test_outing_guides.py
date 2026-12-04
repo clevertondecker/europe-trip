@@ -44,6 +44,36 @@ class OutingGuideModelTests(unittest.TestCase):
         self.assertTrue(any("Tempo ferroviário" in item for item in unknown["missing"]))
         self.assertEqual(before["packages"],plan["packages"])
 
+    def test_integral_reference_guide_shows_duration_without_return_estimate(self):
+        plan=new_plan()
+        plan["base_city"]="angers"
+        ids=[a["id"] for a in self.catalog["attractions"]
+             if a["destination_id"]=="luxembourg"][:1]
+        guide=build_outing_guide(plan,self.catalog,self.routes,"luxembourg",ids)
+        self.assertEqual(guide["consultation"]["qualified_duration"]["minutes"],307)
+        self.assertEqual(guide["consultation"]["category"],"integral")
+        self.assertIsNone(guide["train_minutes_one_way"])
+        self.assertIsNone(guide["roundtrip_train_minutes_station_only"])
+        self.assertIsNone(guide["fare_eur_person_oneway"])
+        self.assertFalse(guide["route"]["weekend_return_verified"])
+        self.assertIn("Conexão integral na data específica de 2027",guide["missing"])
+        app=AppTest.from_string("""
+from attractions_model import load_attractions, load_base_routes
+from outing_guide_model import build_outing_guide
+from outing_guide_ui import render_outing_guide
+from trip_plan_model import new_plan
+catalog=load_attractions()
+plan=new_plan()
+plan["base_city"]="angers"
+ids=[a["id"] for a in catalog["attractions"] if a["destination_id"]=="luxembourg"][:1]
+guide=build_outing_guide(plan,catalog,load_base_routes(),"luxembourg",ids)
+render_outing_guide(guide,key_prefix="log01c1_test")
+""",default_timeout=100).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any(x.label=="Referência de ida" and x.value=="307 min" for x in app.metric))
+        self.assertTrue(any("fonte da referência de ida" in x.value for x in app.markdown))
+        self.assertFalse(any("614 min" in x.value for x in app.markdown))
+
     def test_incomplete_costs_and_what_if_are_never_official_prices(self):
         plan=new_plan()
         saved=deepcopy(plan)

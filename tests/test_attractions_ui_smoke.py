@@ -22,6 +22,28 @@ class ExplorerSmokeTests(unittest.TestCase):
         app.selectbox(key="attractions_scenario_base").set_value("mulhouse").run()
         self.assertEqual(len(app.exception),0,[e.message for e in app.exception])
 
+    def test_integral_filter_has_no_implicit_180_minute_cap(self):
+        app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=100).run()
+        open_public(app,"Planejar","Visão geral")
+        app.button(key="ux125b_home_base_outings").click().run()
+        app.selectbox(key="attractions_scenario_base").set_value("angers").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertIn("explore_open_luxembourg",{b.key for b in app.button})
+        app.selectbox(key="explore_route_filter").set_value("Referência integral qualificada").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertIn("explore_open_luxembourg",{b.key for b in app.button})
+        self.assertTrue(any("Referência integral de ida" in x.value and "307 min" in x.value
+                            for x in app.markdown))
+        app.checkbox(key="explore_limit_duration").check().run()
+        app.slider(key="explore_max_minutes").set_value(300).run()
+        self.assertNotIn("explore_open_luxembourg",{b.key for b in app.button})
+        app.slider(key="explore_max_minutes").set_value(310).run()
+        self.assertIn("explore_open_luxembourg",{b.key for b in app.button})
+        app.selectbox(key="explore_route_filter").set_value("Apenas trem documentado / local").run()
+        self.assertNotIn("explore_open_luxembourg",{b.key for b in app.button})
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
+
     def test_choose_and_save_destination(self):
         app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=60).run()
         open_public(app,"Planejar","Visão geral")

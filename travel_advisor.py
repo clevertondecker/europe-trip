@@ -59,7 +59,8 @@ def assess_plan(plan,attractions,routes,budget=None):
                 "Região alpina: pernoite pode ser necessário",dest,dest_index[dest]["source_url"],
                 "Comparar hotel e trem completo antes de aprovar"))
     known=package_cost(attractions,routes,base,
-       [x for ids in plan["packages"].values() for x in ids])
+       [x for ids in plan["packages"].values() for x in ids],
+       reference_resolver=lambda b,d:refs.get(d))
     if known["missing"]:
         entries.append(_risk("MISSING_PRICES","WARNING",
             f"{len(known['missing'])} componentes sem preço completo","budget","",

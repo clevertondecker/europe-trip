@@ -624,7 +624,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         filtered.append({**item,"filtered_attractions":relevant})
     packages=_selected_packages()
     all_selected=[x for selected in packages.values() for x in selected]
-    cost=package_cost(attractions,routes,base,all_selected)
+    consultation_refs={x["destination"]["id"]:x["consultation"]["reference"] for x in available}
+    cost=package_cost(attractions,routes,base,all_selected,
+                      reference_resolver=lambda b,d:consultation_refs.get(d))
 
     counts=[
         ("Destinos exibidos",len(filtered),"Inclui cidades e região alpina"),
@@ -691,7 +693,8 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
             view=item["consultation"]
             km=item["distance_straight_km"]
             example_ids=[a["id"] for a in item["filtered_attractions"][:3]]
-            partial=package_cost(attractions,routes,base,example_ids)
+            partial=package_cost(attractions,routes,base,example_ids,
+                                 reference_resolver=lambda b,d:consultation_refs.get(d))
             def fmt(cost):return f"€{cost:.2f}"
             if r["train_minutes_one_way"] is not None:
                 travel_label=f"{r['train_minutes_one_way']} min no trem/trecho (ida, histórico)"
