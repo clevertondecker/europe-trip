@@ -108,3 +108,74 @@ class DecisionSufficiencyTests(unittest.TestCase):
         source["minimum_screening"]["research_tasks"][0]["destination_id"] = "outside"
         with self.assertRaises(ValueError):
             project_decision_sufficiency(source)
+
+    def test_priority_does_not_override_baseline_gate(self):
+        source = sample_report()
+        b = source["bases"][0]
+        b["sensitivity"]["could_change_recommended_proximity_or_coverage"] = True
+        source["minimum_screening"]["research_tasks"].append({
+            "base_id": "b", "kind": "core_route", "destination_id": "bern", "must_visit": False})
+        result = project_decision_sufficiency(source)
+        tasks = result["research_queue"]
+        bern = next(t for t in tasks if t["destination_id"] == "bern")
+        self.assertEqual(bern["priority"], "P1")
+        self.assertEqual(bern["priority_reason"], "collective_qualification_bound")
+        self.assertTrue(bern["required_for_uniform_baseline"])
+        wengen = next(t for t in tasks if t["destination_id"] == "wengen")
+        self.assertEqual(wengen["priority"], "P1")
+        self.assertFalse(wengen["available_for_current_research"])
+        self.assertTrue(all(t["priority"] == "P4" and not t["available_for_current_research"]
+                            for t in tasks if t["phase"] == "operational_confirmation"))
+        self.assertTrue(all(t["purpose"] == "operational_confirmation"
+                            for t in tasks if t["priority"] == "P4"))
+        self.assertEqual(sum(result["task_counts_by_priority"].values()), len(tasks))
+        self.assertEqual(sum(result["task_counts_by_purpose"].values()), len(tasks))
+
+    def test_grouping_is_lossless_and_reuses_only_explicit_sources(self):
+        source = sample_report()
+        url = "https://example.org/listing/1"
+        for city in source["bases"]:
+            economic = city["economics_and_stay"]
+            economic["housing_price_reference_examples"] = [{"source_url": url}]
+            economic["missing_components"].append("housing")
+            economic["documented_ranges_brl"]["housing"] = None
+        # Add a second unresolved pair for the same destination in a different city.
+        a = source["bases"][1]
+        a["gaps"] = [{"destination_id": "paris", "must_visit": True, "outcome": "unknown"}]
+        a["minimum_screening"]["ready_for_deeper_comparison"] = False
+        source["minimum_screening"]["research_tasks"].append({
+            "base_id": "a", "kind": "core_route", "destination_id": "paris", "must_visit": True})
+        result = project_decision_sufficiency(source)
+        def key(t):
+            return tuple(t[k] for k in ("base_id", "kind", "destination_id", "component"))
+        queue = result["research_queue"]
+        members = [key(t) for group in result["research_groups"] for t in group["tasks"]]
+        self.assertCountEqual(members, [key(t) for t in queue])
+        paris = next(g for g in result["research_groups"] if g["topic_id"] == "paris")
+        self.assertEqual(paris["base_ids"], ["a", "b"])
+        self.assertEqual(paris["task_count"], 2)
+        sources = result["shared_source_groups"]
+        self.assertTrue(sources)
+        self.assertTrue(all(g["source_url"] == url for g in sources))
+        for g in sources:
+            self.assertTrue(all(t["phase"] == g["phase"] and t["priority"] == g["priority"]
+                                for t in queue if key(t) in {key(x) for x in g["tasks"]}))
+        self.assertTrue(all(not g["available_for_current_research"] for g in sources))
+
+    def test_cost_priorities_are_not_financial_estimates(self):
+        source = sample_report()
+        e = source["bases"][0]["economics_and_stay"]
+        e["missing_components"] = ["housing", "intercity", "groceries", "dining",
+                                   "urban_transport", "last_mile", "extra_hotel", "attractions"]
+        e["documented_ranges_brl"] = {k: None for k in e["missing_components"]}
+        result = project_decision_sufficiency(source)
+        costs = {t["component"]: t for t in result["research_queue"]
+                 if t["base_id"] == "b" and t["kind"] == "cost_component"}
+        self.assertEqual({k for k, t in costs.items() if t["priority"] == "P1"},
+                         {"housing", "intercity"})
+        self.assertEqual({k for k, t in costs.items() if t["priority"] == "P2"},
+                         {"groceries", "dining"})
+        self.assertEqual({k for k, t in costs.items() if t["priority"] == "P3"},
+                         {"urban_transport", "last_mile", "extra_hotel", "attractions"})
+        self.assertTrue(all(not t["available_for_current_research"] for t in costs.values()))
+        self.assertIsNone(result["cities"][1]["complete_cost_range_brl"])
