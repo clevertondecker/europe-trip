@@ -3539,6 +3539,25 @@
       "location_source_url": "https://www.paladium.lu/lieux/le-palart/",
       "source_locator": "L92–96 endereço; L174–195 posto dedicado a partir de 349 EUR HT/mês, acesso 24/7 e Wi-Fi; L298–309 contratos mensais sem compromisso, caução de um mês e cancelamento por e-mail até último dia do mês. https://www.paladium.lu/location-de-bureaux/dedie/ confirma serviços.",
       "note": "Tarifa inicial anunciada, não preço fixo de um posto disponível. EUR 349/pessoa/mês sem IVA, caução de um mês, contrato mensal sem fidelidade; confirmar elegibilidade sem domiciliação empresarial, eventuais condições de cancelamento e dois postos nas datas. Não usar promoção EUR 189 com termos conflitantes nem a oferta expirada de escritório privativo. Preço efetivo e disponibilidade de 2027 não verificados."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-03",
+      "base_id": "angers",
+      "name": "WeForge Angers Centre — Office (a partir de)",
+      "address": "25 rue Lenepveu, 49100 Angers, France",
+      "price_eur": 290,
+      "minimum_months": 0,
+      "source_url": "https://www.weforge.fr/coworking-angers/",
+      "location_source_url": "https://www.weforge.fr/coworking-angers/",
+      "source_locator": "L63–76: local e pré-aviso de 15 dias sem compromisso; L124–146: plano Office, posto dedicado, fibra/Wi-Fi, acesso 24/7, a partir de 290 EUR HT/mês; L297–305: horário e endereço.",
+      "note": "Tarifa inicial do plano Office dedicado, não preço garantido. Sem fidelidade, pré-aviso de 15 dias. Não confundir com Cowork Gare de EUR 110 HT/mês, limitado a dias úteis 9h–18h (L89–110). Confirmar elegibilidade, disponibilidade de dois postos e tarifa em 2027."
     }
   ]
 }
