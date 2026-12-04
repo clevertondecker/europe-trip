@@ -1389,9 +1389,8 @@ elif page == "Orçamento":
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
         st.markdown("#### Referência histórica do planejamento")
-        if official["country_budget_gap"]:
-            st.warning("A referência oficial foi construída para a França. A estadia em "+
-                       official["base_country"]+" usa provisões gerais até revisar custos locais.")
+        if official["country_budget_notice"]:
+            st.warning(official["country_budget_notice"])
         if not official["outings_available"]:
             st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
         st.caption("Projeção parcial da viagem · mesma referência de Planejar e Visão financeira")
@@ -1408,7 +1407,7 @@ elif page == "Orçamento":
                 column.markdown(markup,unsafe_allow_html=True)
         if official["margin"]<0:
             st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
-        if official["has_unknown_costs"]:
+        if official["has_unknown_outing_costs"]:
             st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
         if official["planned_days"]!=official["reference_days"]:
             st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
@@ -1490,9 +1489,10 @@ elif page == "Orçamento":
                 on_change=set_city_from_widget,args=("ux94_simulation_city",),disabled=not custom)
             selected_city=hypothetical_city_name(selected_base_id,exploratory_options)
             selected_country=next(x["country"] for x in exploratory_options if x["id"]==selected_base_id)
-            if selected_country!="França":
-                st.warning("Simulação para "+selected_country+": despesas não substituídas por hipóteses explícitas "
-                           "continuam como provisões da referência francesa, não preços locais.")
+            from official_budget_model import country_budget_notice
+            notice=country_budget_notice(selected_country)
+            if notice:
+                st.warning(notice)
             st.caption("Esta escolha é apenas para a simulação. "
                        "O plano oficial continua em "+active_plan()["base_city"].capitalize()+".")
             from rec08_economic_comparison_model import housing_window
@@ -1636,7 +1636,7 @@ elif page == "Orçamento":
                 "fx_eur":fx if custom and fx_override else REFERENCE_EUR_BRL,
                 "fx_chf":chf_fx if custom else REFERENCE_CHF_BRL,
                 "base":current_plan["base_city"],
-                "incomplete":official["has_unknown_costs"],
+                "incomplete":official["has_unknown_outing_costs"],
                 "destinations":official_cities}
             st.caption("Passeios importados do roteiro oficial. Os custos destas "
                        "atrações ainda não foram recalculados para a base hipotética "

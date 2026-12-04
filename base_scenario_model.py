@@ -21,7 +21,9 @@ def _data23_ids():
 def _base_coordinate_rows():
     """Additive city-center references; frozen research snapshots are unchanged."""
     path = Path(__file__).resolve().parent / "data" / "base03a_city_centers_2026_12.json"
-    return json.loads(path.read_text(encoding="utf-8"))["cities"]
+    international = path.with_name("base03b_city_centers_2026_12.json")
+    return (json.loads(path.read_text(encoding="utf-8"))["cities"] +
+            json.loads(international.read_text(encoding="utf-8"))["cities"])
 
 
 def base_country(base_id: str, *, research=None) -> str:

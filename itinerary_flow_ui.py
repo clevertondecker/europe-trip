@@ -393,6 +393,8 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
     snapshot=official_budget_for_plan(trip_data,finance_live,plan,catalog=catalog)
+    if snapshot["country_budget_notice"]:
+        st.warning(snapshot["country_budget_notice"])
     if not snapshot["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
     st.caption("**Orçamento oficial:** projeção do casal "+

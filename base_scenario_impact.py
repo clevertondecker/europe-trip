@@ -5,7 +5,7 @@ Never reassigns TripPlan; unavailable fares and rentals remain pending, not zero
 from __future__ import annotations
 from copy import deepcopy
 from base_scenario_model import base_options,choose_exploratory_base,base_country
-from official_budget_model import planned_outing_costs
+from official_budget_model import planned_outing_costs, local_budget_pending, country_budget_notice
 from advisor_finance import advisor_projection
 
 from trip_plan_model import BASES
@@ -48,5 +48,7 @@ def scenario_impact(plan:dict,trip_data:dict,finance_live:bool,base_id:str,
         "base_country":country,
         "budget_reference_country":"França",
         "country_budget_gap":country!="França",
+        "local_budget_pending":local_budget_pending(country),
+        "country_budget_notice":country_budget_notice(country),
         "reason":"Projeção histórica e parcial, não cotação de 2027",
     }

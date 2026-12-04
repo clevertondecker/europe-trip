@@ -40,6 +40,8 @@ def candidate_capabilities(*, options=None, research=None):
                 ["Aluguel mobiliado e caução para 2027 não cotados",
                  "Retorno ferroviário, frequência e última milha a confirmar"],
             "budget_note":(
+                "Provisões gerais da referência francesa, não cotação local de 2027"
+                if detailed and row["country"]!="França" else
                 "Referência parcial do roteiro e custos históricos, não cotação local de 2027"
                 if detailed else
                 "Somente cenário hipotético com provisões gerais; custo local não pesquisado"),

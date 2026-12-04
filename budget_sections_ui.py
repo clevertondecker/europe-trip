@@ -32,13 +32,11 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
             column.markdown(markup,unsafe_allow_html=True)
     st.caption("Dois viajantes · Itália e "+official["base_country"]+" · valores de referência, "
                "não reservas nem preços finais de setembro–novembro de 2027.")
-    if official["country_budget_gap"]:
-        st.warning("A planilha original usa premissas de estadia na França. Para "+
-                   official["base_country"]+", os valores são provisões de referência, "
-                   "não custos locais cotados; a margem não é economia confirmada.")
+    if official["country_budget_notice"]:
+        st.warning(official["country_budget_notice"])
     if official["margin"] < 0:
         st.warning("A projeção parcial excede o teto.")
-    if official["has_unknown_costs"]:
+    if official["has_unknown_outing_costs"]:
         st.caption("Há componentes de passeio com preço pendente; a margem não é dinheiro livre.")
     if official["planned_days"] != official["reference_days"]:
         st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
@@ -80,8 +78,10 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
     labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
             "transport":"Transporte local","excursions":"Passeios"}
     from base_scenario_model import base_country
-    if base_country(plan["base_city"])!="França":
-        st.warning("Verbas históricas da França, não preços locais da base selecionada.")
+    from official_budget_model import country_budget_notice
+    notice=country_budget_notice(base_country(plan["base_city"]))
+    if notice:
+        st.warning(notice)
     st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
                   for k in ("rent","groceries","dining","transport","excursions")],
                  hide_index=True,width="stretch",height=240)

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "source": "GeoNames",
+  "note": "Approximate populated-place points, not lodging or station coordinates.",
+  "cities": [
+    {
+      "id": "offenburg",
+      "country": "Alemanha",
+      "lat": 48.47377,
+      "lon": 7.94495,
+      "source_url": "https://www.geonames.org/2857798/offenburg.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "kehl",
+      "country": "Alemanha",
+      "lat": 48.57297,
+      "lon": 7.81523,
+      "source_url": "https://www.geonames.org/2891951/kehl.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "karlsruhe",
+      "country": "Alemanha",
+      "lat": 49.00937,
+      "lon": 8.40444,
+      "source_url": "https://www.geonames.org/2892794/karlsruhe.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "saarbrucken",
+      "country": "Alemanha",
+      "lat": 49.23262,
+      "lon": 7.00982,
+      "source_url": "https://www.geonames.org/2842647/saarbruecken.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "trier",
+      "country": "Alemanha",
+      "lat": 49.75565,
+      "lon": 6.63935,
+      "source_url": "https://www.geonames.org/2821164/trier.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "lorrach",
+      "country": "Alemanha",
+      "lat": 47.61497,
+      "lon": 7.66457,
+      "source_url": "https://www.geonames.org/2875881/loerrach.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "aachen",
+      "country": "Alemanha",
+      "lat": 50.77664,
+      "lon": 6.08342,
+      "source_url": "https://www.geonames.org/3247449/aachen.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "arlon",
+      "country": "Bélgica",
+      "lat": 49.68333,
+      "lon": 5.81667,
+      "source_url": "https://www.geonames.org/2803073/arlon.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "liege",
+      "country": "Bélgica",
+      "lat": 50.63373,
+      "lon": 5.56749,
+      "source_url": "https://www.geonames.org/2792413/liege.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "namur",
+      "country": "Bélgica",
+      "lat": 50.4669,
+      "lon": 4.86746,
+      "source_url": "https://www.geonames.org/2790471/namur.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "esch",
+      "country": "Luxemburgo",
+      "lat": 49.49583,
+      "lon": 5.98056,
+      "source_url": "https://www.geonames.org/2960596/esch-sur-alzette.html",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    }
+  ]
+}

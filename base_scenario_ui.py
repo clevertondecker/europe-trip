@@ -32,9 +32,8 @@ def render_scenario_impact(plan:dict,trip_data:dict,finance_live:bool)->None:
                      f"{result['total_brl']:,.0f}")
             b.metric("Bilhetes conhecidos (R$)",
                      f"{result['known_tickets_brl']:,.0f}" if result["known_tickets_brl"] is not None else "Não validado")
-            if result.get("country_budget_gap"):
-                st.warning("A provisão original é francesa; não representa o custo de vida em "+
-                           result["base_country"]+".")
+            if result.get("country_budget_notice"):
+                st.warning(result["country_budget_notice"])
             if result["city_rent_mode"]=="budget_baseline":
                 st.warning("Moradia: provisão geral do orçamento, não uma estimativa local de aluguel. "
                            "Não interprete esse total como economia da cidade. Consulte as evidências "
