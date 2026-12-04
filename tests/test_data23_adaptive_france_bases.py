@@ -93,11 +93,14 @@ class DynamicBaseCatalogTests(unittest.TestCase):
                 self.assertEqual(comparison["summaries"][0]["documented_time_count"],0)
                 self.assertFalse(comparison["official_plan_modified"])
 
-    def test_other_pages_include_all_cities_and_no_official_promotion(self):
+    def test_other_pages_include_all_cities_and_explicit_official_eligibility(self):
         options={r["id"]:r for r in base_options(include_candidates=True)}
         self.assertTrue(REQUIRED_IDS <= set(options))
         self.assertTrue(REQUIRED_IDS.isdisjoint({r["id"] for r in base_options()}))
-        self.assertTrue(all(not options[x]["official_supported"] for x in REQUIRED_IDS))
+        from trip_plan_model import BASES
+        self.assertTrue(REQUIRED_IDS <= BASES)
+        self.assertTrue(all(options[x]["official_supported"] for x in REQUIRED_IDS))
+        self.assertEqual({x for x,row in options.items() if row["official_supported"]},BASES)
         for city_id in REQUIRED_IDS:
             self.assertEqual(options[city_id]["routes"],len(expanded_rail_routes(city_id)))
             self.assertEqual(options[city_id]["time_coverage"],len(base_routes(city_id)))

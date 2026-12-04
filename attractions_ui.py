@@ -62,7 +62,9 @@ def _render_research_only_outings(base_id: str, catalog: dict) -> None:
     """Read-only general catalog; no undocumented journey is called feasible."""
     from outing_base_coverage_model import preview_for_base
 
-    coverage = preview_for_base(base_id, catalog=catalog)
+    from base_scenario_model import base_options
+    coverage = preview_for_base(base_id, catalog=catalog,
+                                options=base_options(include_candidates=True))
     st.info(
         f"Catálogo geral: os {coverage['catalog_destinations']} destinos e {coverage['catalog_attractions']} atrações não foram pesquisados "
         "individualmente como passeios viáveis saindo de " +
@@ -336,7 +338,10 @@ def _render_dq32_macro_opportunities(base_id: str) -> None:
         one_way_minutes, table_rows, visible_destinations,
     )
 
-    overview = opportunity_overview(base_id)
+    from base_scenario_model import base_options
+    from base_research_expanded_model import load_research
+    overview = opportunity_overview(base_id, options=base_options(include_candidates=True),
+                                    research=load_research(include_candidates=True))
     st.markdown("### Descubra lugares para conhecer")
     st.caption("Pesquise destinos saindo de " + overview["base_name"] +
                ". As durações são mínimas publicadas de **ida**, não tempos "

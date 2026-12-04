@@ -12,11 +12,6 @@ from pathlib import Path
 import json
 
 
-def _data23_ids():
-    from data23_france_candidates_model import REQUIRED_IDS
-    return REQUIRED_IDS
-
-
 def _base_coordinate_rows():
     """Additive city-center references; frozen research snapshots are unchanged."""
     path = Path(__file__).resolve().parent / "data" / "base03a_city_centers_2026_12.json"
@@ -48,7 +43,10 @@ def base_place(base_id: str, *, catalog=None, exploration=None, research=None) -
 
 
 def base_options(data: dict | None = None, *, include_candidates:bool=False) -> list[dict]:
-    """One source for explored French bases; labels reflect evidence coverage."""
+    """Historical 30-city scope by default; request the current catalogue explicitly.
+
+    Official eligibility is metadata, not a filter or scope expansion.
+    """
     source = data if data is not None else load_exploration()
     routes = source["routes"]
     output = []
@@ -68,11 +66,9 @@ def base_options(data: dict | None = None, *, include_candidates:bool=False) -> 
         })
     seen={row["id"] for row in output}
     rail=load_rail()
-    # DATA23 French candidates are now officially supported even on the
-    # default planning surface. Preserve the historical research loader's scope.
-    for item in load_research(include_candidates=True)["cities"]:
-        if not include_candidates and item["id"] not in BASES and item["id"] in _data23_ids():
-            continue
+    # The historical 30-city research scope is independent of official
+    # eligibility. Current planning consumers opt into the full catalogue.
+    for item in load_research(include_candidates=include_candidates)["cities"]:
         if item["id"] in seen:
             continue
         segments=[line for line in rail["segments"] if line["from"]==item["id"]]

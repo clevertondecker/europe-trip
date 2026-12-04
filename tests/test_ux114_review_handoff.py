@@ -81,7 +81,7 @@ class UX114ExplicitReviewTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],before)
 
     def test_research_only_candidates_cannot_start_review(self):
-        app=self.ready(("lille","freiburg"))
+        app=self.ready(("offenburg","freiburg"))
         self.assertNotIn("ux114_open_review",{b.key for b in app.button})
         self.assertTrue(any("Somente pesquisa" in x.value for x in app.caption))
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
