@@ -292,7 +292,30 @@ class LivingNavigationTests(unittest.TestCase):
         app.selectbox(key="ux133a_city").select(outside).run()
         self.assertFalse(app.exception)
         self.assertTrue(any("fora da auditoria histórica" in c.value for c in app.caption))
-        self.assertTrue(any("EUR/mês anunciado" in d.value.columns for d in app.dataframe))
+        def assert_public_prices(base):
+            frames = [d.value for d in app.dataframe
+                      if {"EUR anunciado", "Unidade", "Imóvel", "Fonte"} <= set(d.value.columns)]
+            self.assertEqual(len(frames), 1)
+            actual = frames[0]
+            expected = view["housing_monthly_offers"]["records_by_base"][base]
+            self.assertEqual(len(actual), len(expected))
+            self.assertCountEqual(
+                list(zip(actual["Fonte"], actual["EUR anunciado"], actual["Unidade"])),
+                [(r["source_url"], r["advertised_monthly"],
+                  "Média/30 dias" if r["price_basis"] == "advertised_average_per_30_days"
+                  else "Mês") for r in expected])
+
+        assert_public_prices(outside)
+        # Exercise both price bases, without depending on catalog insertion order.
+        for basis in ("advertised_average_per_30_days",
+                      "advertised_calendar_month_with_listed_charges"):
+            base = next((ident for ident, records in
+                         view["housing_monthly_offers"]["records_by_base"].items()
+                         if any(r["price_basis"] == basis for r in records)), None)
+            self.assertIsNotNone(base, f"Missing coverage for {basis}")
+            app.selectbox(key="ux133a_city").select(base).run()
+            self.assertFalse(app.exception)
+            assert_public_prices(base)
 
     def test_scope_selection_domain_independence_and_return(self):
         app = AppTest.from_string(APP, default_timeout=90).run()
