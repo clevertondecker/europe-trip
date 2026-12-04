@@ -21,6 +21,25 @@ class StayScenarioTests(unittest.TestCase):
         options=scenario_housing_options(projection)
         self.assertTrue(options["colmar"])
         self.assertTrue(options["strasbourg"])
+        from housing_finance_model import listing_key, monthly_stay_amount
+        identity="morningcroissant:45779"
+        aliases=[o for o in options["colmar"] if listing_key(o["source_url"])==identity]
+        self.assertEqual(len(aliases),1)
+        self.assertEqual(aliases[0]["scenario_price_basis"],"rec06_precedence")
+        self.assertEqual(aliases[0]["monthly_eur"],1180)
+        self.assertEqual(aliases[0]["amount_eur"],round(monthly_stay_amount(1180,59),2))
+        self.assertEqual(aliases[0]["deposit_eur"],1900)
+        self.assertEqual(aliases[0]["cleaning_eur"],150)
+        self.assertFalse(aliases[0].get("utilities_fully_included",False))
+        self.assertNotIn("morningcroissant:34077",
+                         {listing_key(o["source_url"]) for o in options["colmar"]})
+        # A stricter REC06 term must still suppress the qualified alias.
+        incompatible=deepcopy(projection)
+        for item in incompatible["cities"]["colmar"]["housing"]["rec06_listings"]:
+            if listing_key(item["source_url"])==identity:
+                item["housing_monthly_terms"]["applicable"]=False
+        self.assertNotIn(identity,{listing_key(o["source_url"]) for o in
+                                  scenario_housing_options(incompatible)["colmar"]})
         empty=compare_stay_scenarios(projection,dinner_eur=60)
         for scenario in empty["scenarios"].values():
             for city in scenario["comparison"]["cities"].values():
@@ -28,6 +47,7 @@ class StayScenarioTests(unittest.TestCase):
                 self.assertIsNone(city["hypothetical_full_basket_eur"])
             self.assertFalse(scenario["comparison"]["lowest_hypothetical_bases"])
         picks={base:next(iter(values))["finance_id"] for base,values in options.items()}
+        picks["colmar"]=aliases[0]["finance_id"]
         result=compare_stay_scenarios(projection,housing_ids=picks,dinner_eur=60)
         self.assertEqual(list(result["scenarios"]),list(STAY_SCENARIOS))
         self.assertEqual([x["dinners"] for x in result["scenarios"].values()],[8,16,24])
@@ -38,6 +58,10 @@ class StayScenarioTests(unittest.TestCase):
             self.assertEqual(comp["cities"]["colmar"]["categories"]["dining"]["amount_eur"],
                              scenario["dinners"]*60)
             self.assertIsNone(comp["cities"]["colmar"]["categories"]["outings"])
+            self.assertEqual(comp["cities"]["colmar"]["categories"]["housing"]["amount_eur"],
+                             aliases[0]["amount_eur"])
+            self.assertIsNone(comp["cities"]["colmar"]["categories"]["utilities_internet"])
+            self.assertIsNone(comp["cities"]["colmar"]["categories"]["fees"])
         self.assertEqual((plan,projection),original)
         with self.assertRaises(ValueError):
             compare_stay_scenarios(projection,housing_ids={"colmar":"invalid"},dinner_eur=60)

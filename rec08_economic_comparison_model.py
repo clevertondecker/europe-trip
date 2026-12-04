@@ -527,14 +527,44 @@ STAY_SCENARIOS = {"economy": ("Econômico", 4), "balanced": ("Intermediário", 8
 
 
 def scenario_housing_options(projection):
-    """Only existing FIN02-qualified EUR monthly options for this window.
+    """FIN02-qualified EUR monthly identities with REC08 price precedence.
 
-    A displayed sample range is not a market average or an equivalent
-    property comparison. No offer is chosen automatically.
+    The newer monthly record qualifies the identity/window; REC06 can be
+    the authoritative estimate for its short-stay tariff. Never reintroduce
+    an alias that REC08 suppressed, or use preliminary/expanded offers.
+    A sample range is not a market average. No automatic selection.
     """
-    return {base:[o for o in planning_references(row,projection["basket"])
-                  if o.get("monthly_data47b")]
-            for base,row in projection["cities"].items()}
+    from housing_finance_model import listing_key, monthly_finance_rows
+    result={}
+    basket=projection["basket"]
+    for base,row in projection["cities"].items():
+        housing=row["housing"]
+        eligible={listing_key(r["source_url"]):r for r in
+                  monthly_finance_rows(housing.get("monthly_references",[]),basket,set())
+                  if r["currency"]=="EUR"}
+        options=[]
+        for option in planning_references(row,basket):
+            if option.get("monthly_data47b"):
+                options.append({**option,"scenario_price_basis":"monthly_reference"})
+            elif option["finance_id"].startswith("historical_rec06:"):
+                identity=listing_key(option["source_url"])
+                if identity not in eligible:
+                    continue
+                # Preserve REC08/FIN02 precedence and its conservative
+                # treatment of fees/utilities, not the indexed base price.
+                source=next((x for x in housing["rec06_listings"]
+                             if listing_key(x["source_url"])==identity),None)
+                if (source is None or (source.get("advertised_capacity") or 0)<2
+                        or not (source.get("housing_monthly_terms") or {}).get("applicable")):
+                    continue
+                options.append({**option,"scenario_price_basis":"rec06_precedence",
+                    "checked_at":source["checked_at"],
+                    "identity_source_url":eligible[identity]["source_url"],
+                    "limitations":option["limitations"]+
+                        " Referência histórica detalhada prevalece sobre anúncio da mesma unidade; "
+                        "sobretaxa de curta duração considerada quando aplicável."})
+        result[base]=options
+    return result
 
 
 def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None,

@@ -670,6 +670,9 @@ def render_stay_scenarios(projection,plan=None):
                 selections[base]=choice
                 st.caption(eur(o["amount_eur"],missing="Pendente")+" para o período · pró-rata de 30 noites")
                 st.markdown("[Fonte do anúncio]("+o["source_url"]+")")
+                if o.get("scenario_price_basis")=="rec06_precedence":
+                    st.caption("Referência detalhada da mesma unidade; considera a sobretaxa de curta duração quando aplicável.")
+                    st.markdown("[Anúncio correspondente da unidade]("+o["identity_source_url"]+")")
                 st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
     a,c=st.columns(2)
     with a:
