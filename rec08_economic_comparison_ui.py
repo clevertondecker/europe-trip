@@ -1,5 +1,7 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
+from housing_finance_model import monthly_group_applicable_count
+from data26a_housing_evidence_model import monthly_price_scope_label
 from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
 
 def _amount(value):
@@ -62,7 +64,7 @@ def render_economic_comparison(result,names=None):
                "não são totais comparáveis.")
     monthly_groups = [{"Base": row["name"], "Plataforma": g["platform"],
                        "Moeda": g["currency"], "Modalidade": g["price_basis"],
-                       "Imóveis": g["count"], "Unidade": "Média/30 dias" if g["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                       "Imóveis": g["count"], "Limites compatíveis": monthly_group_applicable_count(g, row["housing"]["monthly_references"]), "Unidade": "Média/30 dias" if g["price_basis"] == "advertised_average_per_30_days" else "Mês",
                        "Mínimo": g["stats"]["min"], "Mediana": g["stats"]["median"],
                        "Média amostral": g["stats"]["mean"], "Máximo": g["stats"]["max"],
                        "Contas": ", ".join(f"{k}: {v}" for k,v in g["utilities"].items()),
@@ -72,7 +74,7 @@ def render_economic_comparison(result,names=None):
     if monthly_groups:
         st.markdown("**Anúncios mensais qualificados — DATA47B**")
         st.caption("Grupos documentais separados por plataforma, moeda, modalidade e contas. "
-                   "Amostras não representativas; não comprovam a janela, taxas completas nem trabalho remoto.")
+                   "Estatísticas do grupo documental integral; limites compatíveis contam somente as durações da janela selecionada. Não comprovam disponibilidade, taxas completas nem trabalho remoto.")
         st.dataframe(monthly_groups, hide_index=True, width="stretch")
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
@@ -100,6 +102,9 @@ def render_economic_comparison(result,names=None):
                 st.caption("Contas: " + ", ".join(
                     f'{k}: ' + ("incluída" if v is True else "excluída" if v is False else "desconhecida")
                     for k,v in x["utilities"].items()))
+                st.caption(monthly_price_scope_label(x))
+                if x.get("price_source_caveat"):
+                    st.caption(x["price_source_caveat"])
                 st.caption(x["notes"] + " · Internet e dois postos de trabalho não verificados. "
                            "Não é cotação datada nem custo integral.")
                 if x["evidence_issues"]:
