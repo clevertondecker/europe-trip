@@ -1313,7 +1313,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Local tourist tax extra for seasonal stays; parking extra; photos are typical residence unit, not contractual.",
+      "notes": "Local tourist tax extra for seasonal stays; parking extra; photos are typical residence unit, not contractual. Review 2026-12-03: a página descreve unidade-tipo de residência e fotografias não contratuais; não confirma identidade de apartamento específico. Mantida como referência de categoria, fora da amostra individual qualificada.",
       "location": {
         "municipality": "Colmar",
         "country": "França",
@@ -1327,7 +1327,9 @@
       },
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
-      "evidence_issues": [],
+      "evidence_issues": [
+        "unit_identity_inferred"
+      ],
       "seasonal_surcharges": []
     },
     {
@@ -1409,7 +1411,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Weekly cleaning included; paid parking, laundry and seasonal tourist tax extra. Maximum 1 year.",
+      "notes": "Weekly cleaning included; paid parking, laundry and seasonal tourist tax extra. Maximum 1 year. Review 2026-12-03: a página descreve unidade-tipo de residência e fotografias não contratuais; não confirma identidade de apartamento específico. Mantida como referência de categoria, fora da amostra individual qualificada.",
       "location": {
         "municipality": "Besançon",
         "country": "França",
@@ -1423,7 +1425,9 @@
       },
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
-      "evidence_issues": [],
+      "evidence_issues": [
+        "unit_identity_inferred"
+      ],
       "seasonal_surcharges": []
     },
     {
@@ -1553,7 +1557,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Core utilities included; provider advises personal internet subscription for intensive videoconferencing; parking and optional services extra. Photos typical.",
+      "notes": "Core utilities included; provider advises personal internet subscription for intensive videoconferencing; parking and optional services extra. Photos typical. Review 2026-12-03: a página descreve unidade-tipo de residência e fotografias não contratuais; não confirma identidade de apartamento específico. Mantida como referência de categoria, fora da amostra individual qualificada.",
       "location": {
         "municipality": "Reims",
         "country": "França",
@@ -1567,7 +1571,9 @@
       },
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
-      "evidence_issues": [],
+      "evidence_issues": [
+        "unit_identity_inferred"
+      ],
       "seasonal_surcharges": []
     },
     {
@@ -1649,7 +1655,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Core utilities included; residence photos typical, not contractual; maximum 1 year. Rechecked 2026-12-03: previous observed rent €890 and deposit €780; current source €875 including charges and deposit €765. Description explicitly allows one person, structured capacity says two; preliminary only.",
+      "notes": "Core utilities included; residence photos typical, not contractual; maximum 1 year. Rechecked 2026-12-03: previous observed rent €890 and deposit €780; current source €875 including charges and deposit €765. Description explicitly allows one person, structured capacity says two; preliminary only. Nova conferência do índice (snapshot de cerca de um mês, não substituir observação individual mais recente): €890 (€780 + €110) e caução €780. Descrição ainda limita uma pessoa; ficha indica duas. Ressalva preservada.",
       "location": {
         "municipality": "Le Mans",
         "country": "França",
@@ -1850,7 +1856,7 @@
       "refundable_deposit": 500,
       "cleaning_fee": 0,
       "utility_scope": "all",
-      "notes": "Water, electricity, heating and internet included; parking excluded. Convertible sofa bed, shared coworking and laundry services advertised. Photos of typical residence unit, not contractual. No dates or contractual eligibility confirmed.",
+      "notes": "Water, electricity, heating and internet included; parking excluded. Convertible sofa bed, shared coworking and laundry services advertised. Photos of typical residence unit, not contractual. No dates or contractual eligibility confirmed. Review 2026-12-03: a página descreve unidade-tipo de residência e fotografias não contratuais; não confirma identidade de apartamento específico. Mantida como referência de categoria, fora da amostra individual qualificada.",
       "location": {
         "municipality": "Angers",
         "country": "França",
@@ -1864,7 +1870,9 @@
       },
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
-      "evidence_issues": [],
+      "evidence_issues": [
+        "unit_identity_inferred"
+      ],
       "seasonal_surcharges": []
     },
     {
@@ -3205,6 +3213,54 @@
       ],
       "seasonal_surcharges": [],
       "min_stay_days": 90
+    },
+    {
+      "base_id": "colmar",
+      "platform": "morningcroissant",
+      "listing_id": "45779",
+      "name": "Alsace Chic Colmar",
+      "source_url": "https://www.morningcroissant.fr/appartement/alsace-chic-colmar-45779",
+      "checked_at": "2026-12-03",
+      "source_locator": "L27–60, L61–147: Colmar, 54 m², unidade mobiliada inteira, 2 pessoas, quarto separado, cozinha/banheiro, EUR 950 + 130, depósito EUR 1900, limpeza EUR 150, 1 mês a ilimitado; L351–360 regras. Fonte indexada, consultar preço atual e condições.",
+      "snapshot_age": "4 weeks",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 54,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": "unlimited",
+      "rent_monthly": 950,
+      "charges_monthly": 130,
+      "advertised_monthly": 1080,
+      "refundable_deposit": 1900,
+      "cleaning_fee": 150,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Apartamento individual anunciado para duas pessoas, um posto de trabalho descrito. Água e internet incluídas; eletricidade e aquecimento excluídos. Mesma identidade do candidato REC06 Alsace Chic (não contar duas vezes na triagem); preço de referência indexado, não substitui a tarifa REC06 para curta duração nem comprova preço completo/2027. Regras de silêncio 22h–8h. Sem verificação de dois postos.",
+      "location": {
+        "municipality": "Colmar",
+        "country": "França",
+        "basis": "Município e unidade individual descritos nas L27–45 do anúncio."
+      },
+      "utilities": {
+        "water": true,
+        "electricity": false,
+        "heating": false,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [],
+      "seasonal_surcharges": []
     }
   ]
 }
