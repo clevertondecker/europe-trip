@@ -1,6 +1,7 @@
 """BASE03A: official French origins are independent of destination inventory."""
 import unittest
 from copy import deepcopy
+from unittest.mock import patch, Mock
 from base_scenario_model import base_place, base_options
 from base_research_expanded_model import load_research
 from trip_plan_model import BASES, new_plan
@@ -28,7 +29,8 @@ class FrenchBaseExpansionTests(unittest.TestCase):
         for base in sorted(french):
             identity=base_place(base,catalog=catalog)
             self.assertEqual(identity["country"],"França")
-            self.assertEqual(identity["lat"] is None,identity["lon"] is None)
+            self.assertIsNotNone(identity["lat"])
+            self.assertIsNotNone(identity["lon"])
             self.assertTrue(identity["name"])
         self.assertEqual(catalog,before)
 
@@ -53,10 +55,11 @@ class FrenchBaseExpansionTests(unittest.TestCase):
 
     def test_missing_coordinates_never_become_zero_distance(self):
         catalog,routes=load_attractions(),load_base_routes()
-        origin=base_place("belfort",catalog=catalog)
-        self.assertIsNone(origin["lat"])
-        self.assertIsNone(origin["lon"])
-        self.assertTrue(all(row["distance_straight_km"] is None for row in places_for_base(catalog,routes,"belfort")))
+        with patch("base_scenario_model._base_coordinate_rows",return_value=[]):
+            origin=base_place("belfort",catalog=catalog)
+            self.assertIsNone(origin["lat"])
+            self.assertIsNone(origin["lon"])
+            self.assertTrue(all(row["distance_straight_km"] is None for row in places_for_base(catalog,routes,"belfort")))
         self.assertIsNotNone(base_place("angers",catalog=catalog)["lat"])
         self.assertEqual(len(routes["routes"]),72)
         with self.assertRaises(ValueError):
@@ -73,17 +76,101 @@ catalog=load_attractions()
 aid=next(a["id"] for a in catalog["attractions"] if a["destination_id"]=="strasbourg")
 render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_base_routes(),"strasbourg",[aid]),key_prefix="base03a")
 """
-        app=AppTest.from_string(script,default_timeout=90).run()
-        self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any("Coordenadas da cidade-base não catalogadas" in x.value for x in app.caption))
+        with patch("base_scenario_model._base_coordinate_rows",return_value=[]):
+            app=AppTest.from_string(script,default_timeout=90).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Coordenadas da cidade-base não catalogadas" in x.value for x in app.caption))
 
-    def test_data23_base_is_selectable_in_public_settings(self):
-        from streamlit.testing.v1 import AppTest
+    def test_research_only_foreign_origin_preserves_official_plan(self):
         from pathlib import Path
+        from streamlit.testing.v1 import AppTest
         from tests.nav_helpers import open_public
         app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120).run()
+        original=deepcopy(app.session_state["advisor_plan"])
         open_public(app,"Planejar","Visão geral")
-        app.button(key="workflow_open_settings").click().run()
+        app.button(key="ux125b_home_base_outings").click().run()
+        app.selectbox(key="attractions_scenario_base").set_value("freiburg").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any(any("Angers" in str(option) for option in widget.options)
-                            for widget in app.selectbox))
+        self.assertEqual(app.selectbox(key="attractions_scenario_base").value,"freiburg")
+        self.assertTrue(any(x.key=="explore_readonly_rail_group" for x in app.selectbox))
+        self.assertFalse(any((x.key or "").startswith("explore_save_") for x in app.button))
+        self.assertEqual(app.session_state["advisor_plan"],original)
+
+    def test_source_backed_city_centers_and_finance_scope(self):
+        from base_scenario_model import _base_coordinate_rows
+        from base_scenario_impact import scenario_impact
+        rows=_base_coordinate_rows()
+        self.assertEqual(len({x["id"] for x in rows}),len(rows))
+        for row in rows:
+            self.assertIn(row["id"],BASES)
+            self.assertEqual(row["country"],"França")
+            self.assertTrue(row["source_url"].startswith("https://www.geonames.org/"))
+            self.assertTrue(row["checked_at"])
+            self.assertEqual(row["scope"],"approximate_city_center")
+        for city in ("lille","belfort","angers"):
+            result=scenario_impact(new_plan(),load_data(),False,city)
+            self.assertEqual(result["city_rent_mode"],"budget_baseline")
+            self.assertIsNone(result["rent_eur_month_reference_2026"])
+            self.assertFalse(result["ready"])
+
+    def test_representative_new_bases_full_planning(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        from tests.nav_helpers import open_public
+        from continuity_archive_model import import_archive
+        from data_model import money_brl
+        root=Path(__file__).resolve().parents[1]
+        for city in ("lille","belfort","angers"):
+            with self.subTest(city=city):
+                store=Mock()
+                store.load.return_value=None
+                store.save.return_value=10
+                with patch("continuity_ui._private_store",return_value=store), patch("private_city_studies_ui._study_store",return_value=None), patch("quote_research_ui._store",return_value=None), patch("housing_assisted_ui._store",return_value=None):
+                    app=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+                    original=deepcopy(app.session_state["advisor_plan"])
+                    open_public(app,"Planejar","Visão geral")
+                    app.button(key="workflow_open_settings").click().run()
+                    selector=next(x for x in app.selectbox if x.label=="Cidade-base atual (do plano oficial)")
+                    selector.set_value(city).run()
+                    next(x for x in app.button if x.label=="Revisar as mudanças").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(app.session_state["advisor_plan"],original)
+                    app.button(key="workflow_settings_confirm").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(app.session_state["advisor_plan"]["base_city"],city)
+                    open_public(app,"Planejar","Visão geral")
+                    app.button(key="ux125b_home_base_outings").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(app.selectbox(key="attractions_scenario_base").value,city)
+                    app.button(key="explore_open_strasbourg").click().run()
+                    aid=next(a["id"] for a in load_attractions()["attractions"] if a["destination_id"]=="strasbourg")
+                    app.multiselect(key="explore_package_select_strasbourg").set_value([aid]).run()
+                    app.button(key="explore_save_strasbourg").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(app.session_state["advisor_plan"]["packages"]["strasbourg"],[aid])
+                    app.button(key="explore_schedule_add").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertIn("strasbourg",app.session_state["advisor_plan"]["assignments"].values())
+                    open_public(app,"Planejar","Organizar")
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    plan=deepcopy(app.session_state["advisor_plan"])
+                    official=official_budget_for_plan(load_data(),False,plan)
+                    self.assertTrue(official["has_unknown_costs"])
+                    open_public(app,"Orçamento","Visão financeira")
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertTrue(any("Total oficial estimado" in x.value and money_brl(official["total"]) in x.value for x in app.markdown))
+                    open_public(app,"Orçamento","Simulações")
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(app.selectbox(key="ux94_simulation_city").value,city)
+                    self.assertEqual(app.session_state["advisor_plan"],plan)
+                    open_public(app,"Planejar","Visão geral")
+                    app.button(key="ux75_private_save_now").click().run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    self.assertEqual(store.save.call_count,1)
+                    raw,_=store.save.call_args.args
+                    self.assertEqual(import_archive(raw,load_attractions())["plan"],plan)
+                    store.load.return_value=(raw,10)
+                    restored=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+                    self.assertFalse(restored.exception,[e.message for e in restored.exception])
+                    self.assertEqual(restored.session_state["advisor_plan"],plan)
+                    self.assertEqual(store.save.call_count,1)

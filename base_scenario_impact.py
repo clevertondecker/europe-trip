@@ -43,5 +43,6 @@ def scenario_impact(plan:dict,trip_data:dict,finance_live:bool,base_id:str,
         "missing":list(costs.get("missing",[]))+
                   ["Hospedagem de 2027 não cotada"],
         "rent_eur_month_reference_2026":finance["rent_eur_month"],
+        "city_rent_mode":finance["city_rent_mode"],
         "reason":"Projeção histórica e parcial, não cotação de 2027",
     }

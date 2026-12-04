@@ -8,7 +8,7 @@ from rail_reference_projection_model import decorate_comparison
 HUBS=("selestat","offenburg","dijon")
 
 def hub_references(origin,*,rail=None,exploration=None):
-    if origin not in {x["id"] for x in base_options()}:
+    if origin not in {x["id"] for x in base_options(include_candidates=True)}:
         raise ValueError("Unknown base city")
     rail=rail if rail is not None else load_rail_evidence()
     exploration=exploration if exploration is not None else load_exploration()
@@ -52,5 +52,5 @@ def attraction_references(origin,*,data=None,rail=None,exploration=None):
 def all_base_hubs():
     rail=load_rail_evidence()
     exploration=load_exploration()
-    return [v for b in base_options() for v in hub_references(
+    return [v for b in base_options(include_candidates=True) for v in hub_references(
         b["id"],rail=rail,exploration=exploration).values()]

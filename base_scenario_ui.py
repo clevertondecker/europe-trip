@@ -32,6 +32,12 @@ def render_scenario_impact(plan:dict,trip_data:dict,finance_live:bool)->None:
                      f"{result['total_brl']:,.0f}")
             b.metric("Bilhetes conhecidos (R$)",
                      f"{result['known_tickets_brl']:,.0f}" if result["known_tickets_brl"] is not None else "Não validado")
+            if result["city_rent_mode"]=="budget_baseline":
+                st.warning("Moradia: provisão geral do orçamento, não uma estimativa local de aluguel. "
+                           "Não interprete esse total como economia da cidade. Consulte as evidências "
+                           "DATA47B nas simulações e adote explicitamente uma hipótese, se aplicável.")
+            else:
+                st.caption("Moradia: referência editorial mensal de 2026, não cotação para 2027.")
             st.warning("Projeção baseada nas premissas atuais e em preços de 2026. "
                        "Não significa que o custo total de 2027 esteja confirmado.")
         if result["missing"]:

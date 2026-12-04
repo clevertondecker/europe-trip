@@ -2,10 +2,12 @@ import unittest
 from data16_vicinity_logistics_model import HUBS,hub_references,attraction_references,all_base_hubs
 from data16_commons_photo_model import parse_metadata
 class DATA16LogisticsTests(unittest.TestCase):
-    def test_all_30_bases_to_three_hubs_and_no_invented_total(self):
+    def test_all_current_bases_to_three_hubs_and_no_invented_total(self):
+        from base_scenario_model import base_options
+        expected={(b["id"],hub) for b in base_options(include_candidates=True) for hub in HUBS}
         rows=all_base_hubs()
-        self.assertEqual(len(rows),90)
-        self.assertEqual(len({(r["origin_id"],r["hub_id"]) for r in rows}),90)
+        self.assertEqual(len(rows),len(expected))
+        self.assertEqual({(r["origin_id"],r["hub_id"]) for r in rows},expected)
         for row in rows:
             self.assertIsNone(row["total_oneway_min"])
             self.assertFalse(row["return_verified_2027"])

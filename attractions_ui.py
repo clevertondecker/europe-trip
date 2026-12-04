@@ -64,7 +64,7 @@ def _render_research_only_outings(base_id: str, catalog: dict) -> None:
 
     coverage = preview_for_base(base_id, catalog=catalog)
     st.info(
-        "Catálogo geral: os 14 destinos e 65 atrações não foram pesquisados "
+        f"Catálogo geral: os {coverage['catalog_destinations']} destinos e {coverage['catalog_attractions']} atrações não foram pesquisados "
         "individualmente como passeios viáveis saindo de " +
         coverage["base_name"] + ". Esta consulta é exploratória e não "
         "altera as escolhas do roteiro oficial.")
@@ -197,7 +197,7 @@ def _render_data16_research(base_id):
         return
     with st.expander("Novas atrações com fotos e logística · Sélestat, Offenburg, Dijon",expanded=True):
         research=load_data16()
-        options={b["id"]:b["name"] for b in base_options()}
+        options={b["id"]:b["name"] for b in base_options(include_candidates=True)}
         st.caption("Pesquisa exploratória, não constitui roteiro confirmado. Os tempos "
                    "são mínimos publicados de ida entre cidades; a última milha "
                    "até cada atração e os retornos de 2027 permanecem desconhecidos.")
@@ -252,7 +252,7 @@ def _render_data16_research(base_id):
                         st.caption(escape(attraction["notes"]))
                         st.link_button("Fonte turística",attraction["source_url"],
                                        width="stretch")
-        if st.checkbox("Exibir matriz das 30 cidades-base × três regiões",
+        if st.checkbox(f"Exibir matriz das {len(options)} cidades-base × três regiões",
                        value=False,key="data16_show_matrix"):
             data=_data16_matrix()
             st.dataframe(pd.DataFrame([{
@@ -260,7 +260,7 @@ def _render_data16_research(base_id):
                 "Mínimo ida (min)":x["rail_to_hub_min"],
                 "Evidência":x["evidence_label"],"Fonte":x["source_url"]
             } for x in data]),hide_index=True,width="stretch")
-            st.caption("90 relações entre cidades; não são 90 passeios completos. "
+            st.caption(f"{len(data)} relações entre cidades; não são passeios completos. "
                        "Tempos ausentes são desconhecidos, não inexistentes.")
 
 
@@ -534,10 +534,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
     # The historical matrix is frozen; new official bases use a partial planning view.
     from base_scenario_model import base_options, hypothetical_city_name
     from exploratory_selection import sync_city_widget, set_city_from_widget
-    options=base_options()
+    options=base_options(include_candidates=True)
     from trip_plan_model import BASES
     from base_scenario_model import base_place
-    options=[entry for entry in options if entry["id"] in BASES]
     ids=[entry["id"] for entry in options]
     candidate=st.session_state.get("scenario_base_selected",active_plan()["base_city"])
     if candidate not in ids:
@@ -550,7 +549,6 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         args=("attractions_scenario_base",))
     st.session_state["scenario_base_selected"]=base
     official_base=active_plan()["base_city"]
-    origin=base_place(base,catalog=attractions)
     official_origin=base_place(official_base,catalog=attractions)
     editable=can_edit(base, active_plan(), st.session_state.get("ux_mode", "Oficial"))
     if not editable:
@@ -559,10 +557,10 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 ". As seleções de passeios oficiais não podem ser alteradas "
                 "por engano ao avaliar outra cidade.")
     _render_dq32_macro_opportunities(base)
-    from trip_plan_model import BASES
     if base not in BASES:
         _render_research_only_outings(base,attractions)
         return
+    origin=base_place(base,catalog=attractions)
     available=places_for_base(attractions,routes,base)
     country_options=sorted({p["destination"]["country"] for p in available})
     category_options=sorted(_attraction_filters(attractions))
