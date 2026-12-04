@@ -1,6 +1,6 @@
 """User-controlled exploration of new French home bases, separate from TripPlan.
 
-No new base is implicitly approved. Existing four bases may be adopted with a
+No new base is implicitly approved. Supported bases may be adopted with a
 separate explicit confirmation; new bases stay as session-only shortlists.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from base_research_expanded_model import load_research, find_city, observed_hous
 from base_scenario_store import make_scenario, scenario_export, scenario_import
 from exploratory_selection import sync_city_widget, set_city_from_widget
 
-EXISTING_BASES=frozenset({"mulhouse","strasbourg","metz","nancy"})
+from trip_plan_model import BASES as EXISTING_BASES
 
 
 def _format_eur(value:float)->str:
@@ -214,7 +214,7 @@ def _choose_base(data:dict,plan:dict,base_id:str)->None:
             st.info("Em estudo nesta sessão: "+favorite["name"])
         if base_id not in EXISTING_BASES:
             st.warning("Esta cidade ainda não pode ser aplicada ao roteiro oficial "
-                       "sem cadastrar hospedagem, atrações e trajetos de todas as telas. "
+                       "até que os contratos de planejamento sejam habilitados. "
                        "Você pode guardá-la como favorita para uma futura proposta.")
         elif base_id==plan["base_city"]:
             st.caption("Esta já é a cidade-base do seu roteiro.")

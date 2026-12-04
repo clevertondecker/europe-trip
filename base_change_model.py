@@ -48,6 +48,45 @@ def _rail_inputs():
     return load_rail_evidence(),load_exploration(),load_base_routes(),load_five_base_evidence()
 
 
+def planning_route_reference(base_id: str, dest_id: str) -> dict:
+    """Live research projection for display only, using the shared pair contract.
+
+    Do not reuse the historical comparator's reduced row: it omits the
+    divergent-source flag and the live REC06 overlay.
+    """
+    from rail_pair_projection_model import pair_projection_row
+    from rec06_base_research_model import current_projection_options
+    from rec10_recommendation_policy import usable_time, select_integral_option
+    rail, exploration, _, _ = _rail_inputs()
+    origin, destination = canonical_place(base_id), canonical_place(dest_id)
+    raw = get_rail_evidence(origin, destination, rail=rail, exploration=exploration)
+    row = pair_projection_row(origin, destination, raw)
+    cell = decorate_comparison({"rows": [row]}, **current_projection_options())["cells"][(origin, destination)]
+    integral = select_integral_option(cell)
+    option = integral[1] if integral else None
+    return {
+        "category": cell["category"], "minutes": cell["display_min"],
+        "source": option["source_url"] if option else cell.get("source_url"),
+        "basis": (option.get("checked_at") or option.get("source_checked_at")) if option else
+                 (cell.get("gap_checked_at") or cell.get("checked_at") or raw.get("source_date")),
+        "label": cell["label"], "status": cell["status"],
+        "comparability": cell.get("comparability", "unknown"),
+        "planning_usable": usable_time(cell),
+        "integral_option": option,
+        "valid_for_2027": False,
+    }
+
+
+def planning_reference_label(reference: dict) -> str:
+    """The REC10 decision controls the label; no new quality score."""
+    if reference.get("planning_usable"):
+        return "Referência de pesquisa (ida): " + reference["label"] + "; não habilita agendamento automático."
+    integral = reference.get("integral_option")
+    if integral:
+        return f"Opção integral não ferroviária: {integral['duration_min']} min; retorno e operação a verificar."
+    return "Pesquisa logística pendente: " + reference["label"] + "; não usar como duração de calendário."
+
+
 def known_route(base_id:str,dest_id:str)->dict:
     """Adapt the shared REC01/UX503 resolution, preserving provenance."""
     rail,exploration,legacy,study=_rail_inputs()

@@ -185,8 +185,10 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     with st.expander("Configurações do planejamento",expanded=True):
         a,b,c=st.columns(3,gap="medium")
         with a:
-            base=st.selectbox("Base hipotética",["mulhouse","strasbourg","metz","nancy"],
-                              index=["mulhouse","strasbourg","metz","nancy"].index(p["base_city"]),
+            from trip_plan_model import BASES
+            official_options=[d["id"] for d in catalog["destinations"] if d["id"] in BASES]
+            base=st.selectbox("Base hipotética",official_options,
+                              index=official_options.index(p["base_city"]),
                               key="advisor_base",format_func=lambda x:place_label(bydest[x]["name"],bydest[x]["country"]))
         with b:
             profile=st.selectbox("Estilo de viagem",["balanced","economy","experience"],

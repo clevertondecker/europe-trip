@@ -66,17 +66,20 @@ class ResearchPriceTests(unittest.TestCase):
         self.assertEqual(other["scenario_status"],"insufficient_data")
         self.assertEqual(original["packages"],self.plan["packages"])
 
-    def test_four_base_comparison_does_not_treat_unknown_routes_as_fast_or_free(self):
+    def test_official_base_comparison_does_not_treat_unknown_routes_as_fast_or_free(self):
         self.plan["packages"]={"colmar":self.colmar_ids}
         old=deepcopy(self.plan)
         rows=compare_city_bases(self.plan,self.catalog,self.routes,6.3,7.1,
                                 self.evidence)
-        self.assertEqual(len(rows),4)
+        from trip_plan_model import BASES
+        self.assertEqual({row["base"] for row in rows}, BASES)
+        self.assertEqual(len(rows),len(BASES))
         by={row["base"]:row for row in rows}
         self.assertEqual(by["mulhouse"]["known_train_roundtrip_minutes"],36)
         self.assertEqual(by["strasbourg"]["known_train_roundtrip_minutes"],64)
         self.assertIn("colmar",by["metz"]["unknown_duration_destinations"])
         self.assertEqual(by["metz"]["priced_outings"],0)
+        self.assertEqual(by["colmar"]["known_train_roundtrip_minutes"],0)  # local rail only
         self.assertTrue(by["metz"]["not_full_cost"])
         self.assertEqual(old,self.plan)
 

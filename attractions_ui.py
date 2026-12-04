@@ -531,7 +531,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                "tarifas de trem e de ingressos são exemplos publicados em 2026, não bilhetes de 2027. "
                "Trocar a cidade-base não aprova a decisão D-004.")
     # The exploratory city is shared with the comparison and finance pages.
-    # The attractions route matrix currently supports four official bases only.
+    # The historical matrix is frozen; new official bases use a partial planning view.
     from base_scenario_model import base_options, hypothetical_city_name
     from exploratory_selection import sync_city_widget, set_city_from_widget
     options=base_options()
@@ -554,7 +554,8 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 ". As seleções de passeios oficiais não podem ser alteradas "
                 "por engano ao avaliar outra cidade.")
     _render_dq32_macro_opportunities(base)
-    if base not in {"mulhouse","strasbourg","metz","nancy"}:
+    from trip_plan_model import BASES
+    if base not in BASES:
         _render_research_only_outings(base,attractions)
         return
     available=places_for_base(attractions,routes,base)
@@ -692,6 +693,12 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                                f"{km:.1f} km em linha reta (NÃO é distância de trem)")
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))
+                    reference=r.get("planning_reference")
+                    if reference:
+                        from base_change_model import planning_reference_label
+                        st.caption(planning_reference_label(reference))
+                        if reference.get("source"):
+                            st.markdown("[Fonte da pesquisa]("+reference["source"]+")")
                     st.caption(approximate_feasibility(d,r))
                     if not partial["complete"]:
                         st.caption(f"Conhecido nas 3 atrações exibidas: "

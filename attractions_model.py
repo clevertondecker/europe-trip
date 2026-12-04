@@ -17,6 +17,7 @@ DOCUMENTARY_REVIEWS = ROOT / "data" / "attraction_documentary_reviews_2026_11.js
 ROUTES = ROOT / "data" / "base_destination_routes_2027.json"
 VALID_TICKET_STATUS = {"operator_published", "unknown", "not_applicable"}
 VALID_CURRENCIES = {"EUR", "CHF"}
+# Frozen historical dataset scope, not the TripPlan eligibility policy.
 VALID_BASES = {"mulhouse", "strasbourg", "metz", "nancy"}
 
 
@@ -174,11 +175,49 @@ def validate_routes(data: dict) -> None:
             raise ValueError("Tarifa histórica não vale como cotação 2027")
 
 
-def route_for(routes: dict, base: str, dest: str) -> dict:
+def route_for(routes: dict, base: str, dest: str, *, reference_resolver=None) -> dict:
     for r in routes["routes"]:
         if r["base_id"] == base and r["destination_id"] == dest:
             return r
-    raise ValueError("Rota ausente na matriz")
+    from trip_plan_model import BASES
+    # Do not mask a broken historical matrix or an unknown destination.
+    if base not in BASES or base in VALID_BASES or dest not in routes["destinations"]:
+        raise ValueError("Rota ausente na matriz")
+    return _partial_planning_route(base, dest, reference_resolver=reference_resolver)
+
+
+def _partial_planning_route(base, dest, *, reference_resolver=None):
+    """A planning placeholder; no automatic rail/return admission from research.
+
+    REC10 usable and REC11 A/B/C are not an operational timetable contract.
+    The legacy station-time field drives automatic scheduling and return
+    estimates, so keep it unknown until a separate, appropriate qualification
+    exists. Research remains available with its original provenance.
+    """
+    local = base == dest
+    reference = None
+    if not local:
+        if reference_resolver is None:
+            from base_change_model import planning_route_reference
+            reference_resolver = planning_route_reference
+        reference = reference_resolver(base, dest)
+    return {
+        "id": f"{base}__{dest}", "base_id": base, "destination_id": dest,
+        "mode": "local" if local else "unknown",
+        "departure_point": None, "arrival_point": None,
+        "train_minutes_one_way": None, "minutes_scope": "unknown",
+        "distance_km": None, "distance_kind": "unknown",
+        "transfers": None, "first_last_mile_minutes": None,
+        "roundtrip_last_train": None, "weekend_return_verified": False,
+        "fare_eur_person_oneway": None, "fare_type": "unknown",
+        "normal_fare_eur_person_oneway": None, "fluo_card_cost_eur": None,
+        "source_url": None, "retrieved_at": None, "eligible_2027": False,
+        "status": "local_to_check" if local else "research_pending",
+        "missing": ["local_travel_cost", "local_travel_minutes"] if local else
+            ["fare", "last_mile", "return_last_train", "date_specific_schedule", "station_time"],
+        "notes": "Projeção parcial; sem cotação ou retorno confirmado para 2027.",
+        "planning_reference": reference,
+    }
 
 
 def line_of_sight_km(base: dict, destination: dict) -> float:
@@ -190,13 +229,14 @@ def line_of_sight_km(base: dict, destination: dict) -> float:
     return round(6371 * 2 * atan2(sqrt(q), sqrt(1-q)), 1)
 
 
-def places_for_base(attractions: dict, routes: dict, base: str) -> list[dict]:
-    if base not in VALID_BASES:
+def places_for_base(attractions: dict, routes: dict, base: str, *, reference_resolver=None) -> list[dict]:
+    from trip_plan_model import BASES
+    if base not in BASES:
         raise ValueError("Cidade-base inválida")
     names = {d["id"]:d for d in attractions["destinations"]}
     return [{
         "destination":d,
-        "route":route_for(routes,base,d["id"]),
+        "route":route_for(routes,base,d["id"],reference_resolver=reference_resolver),
         "distance_straight_km":line_of_sight_km(names[base],d),
         "attractions_count":sum(a["destination_id"]==d["id"] for a in attractions["attractions"]),
     } for d in attractions["destinations"]]

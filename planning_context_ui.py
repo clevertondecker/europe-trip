@@ -109,12 +109,11 @@ def _form_settings(plan:dict)->None:
                                         max_value=30,value=plan["vacation_days"],step=1)
                 setup=y.number_input("Instalação (dias)",min_value=1,max_value=5,
                                      value=plan["setup_days"],step=1)
+            from trip_plan_model import BASES
+            official_options=sorted(x for x in names if x in BASES)
             city=st.selectbox("Cidade-base atual (do plano oficial)",
-                              sorted([x for x in names if x in
-                                      {"mulhouse","strasbourg","metz","nancy"}]),
-                              index=sorted([x for x in names if x in
-                                      {"mulhouse","strasbourg","metz","nancy"}]).index(
-                                          plan["base_city"]),
+                              official_options,
+                              index=official_options.index(plan["base_city"]),
                               format_func=lambda k:names[k])
             st.caption("Outras cidades permanecem candidatas: compare antes, "
                        "sem mudar automaticamente a cidade-base oficial.")
