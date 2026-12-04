@@ -75,6 +75,13 @@ def monthly_reference_terms(row, window):
             "complete_expense": False}
 
 
+def monthly_group_applicable_count(group, references):
+    """Count compatible documentary stay bounds without changing historical statistics."""
+    applicable = {(r["platform"], r["listing_id"]) for r in references
+                  if r["stay_terms"]["applicable"]}
+    return sum((r["platform"], r["listing_id"]) in applicable for r in group["records"])
+
+
 def structured_price_eligible(record):
     q,e=record["quote"],record["evaluation"]
     return (e["expense_total"] is not None and q["mandatory_fees_verified"] is True
