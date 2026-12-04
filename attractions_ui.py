@@ -698,7 +698,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 with st.container(border=True):
                     _destination_photo(d)
                     st.markdown(f"### {escape(d['name'])} · {escape(d['country'])}")
-                    st.caption(f"{len(item['filtered_attractions'])} atrações catalogadas · "
+                    st.caption(f"{len(item['filtered_attractions'])} atrações catalogadas · " +
                                (f"{km:.1f} km em linha reta (NÃO é distância de trem)" if km is not None else "Distância em linha reta não catalogada"))
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))

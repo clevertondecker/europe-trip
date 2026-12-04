@@ -61,3 +61,29 @@ class FrenchBaseExpansionTests(unittest.TestCase):
         self.assertEqual(len(routes["routes"]),72)
         with self.assertRaises(ValueError):
             route_for(routes,"freiburg","strasbourg")
+
+
+    def test_unknown_origin_map_and_guide_render(self):
+        from streamlit.testing.v1 import AppTest
+        script="""from trip_plan_model import new_plan
+from attractions_model import load_attractions,load_base_routes
+from outing_guide_model import build_outing_guide
+from outing_guide_ui import render_outing_guide
+catalog=load_attractions()
+aid=next(a["id"] for a in catalog["attractions"] if a["destination_id"]=="strasbourg")
+render_outing_guide(build_outing_guide(new_plan(base="belfort"),catalog,load_base_routes(),"strasbourg",[aid]),key_prefix="base03a")
+"""
+        app=AppTest.from_string(script,default_timeout=90).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Coordenadas da cidade-base não catalogadas" in x.value for x in app.caption))
+
+    def test_data23_base_is_selectable_in_public_settings(self):
+        from streamlit.testing.v1 import AppTest
+        from pathlib import Path
+        from tests.nav_helpers import open_public
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120).run()
+        open_public(app,"Planejar","Visão geral")
+        app.button(key="workflow_open_settings").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any(any("Angers" in str(option) for option in widget.options)
+                            for widget in app.selectbox))
