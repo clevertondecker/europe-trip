@@ -28,14 +28,25 @@ class ResearchPlanningTests(unittest.TestCase):
             plan=new_plan(base=base)
             items=consultation_places_for_base(self.catalog,self.routes,base)
             recs={r["destination_id"]:r for r in recommend_destinations(plan,self.catalog,self.routes,
-                max_travel_minutes=1440,allow_overnight=True,limit=100,
+                max_travel_minutes=None,allow_overnight=True,limit=100,
                 include_unverified_routes=False,use_research_references=True)}
             for item in items:
                 dest=item["destination"]["id"]
                 view=item["consultation"]
                 ids=[a for a in self.catalog["attractions"] if a["destination_id"]==dest]
-                duration=min(a["visit_minutes"] for a in ids)
+                attr=min(ids,key=lambda a:a["visit_minutes"])
+                duration=attr["visit_minutes"]
                 insight=provisional_day_input(view,duration)
+                single=deepcopy(plan)
+                single["packages"]={dest:[attr["id"]]}
+                optimizer=propose_schedule(single,self.catalog,self.routes,max_variants=1,
+                                           use_research_references=True)
+                calendar=suggest_calendar(single,self.catalog,self.routes,max_options=1,
+                                          use_research_references=True)
+                expected=insight["eligible"] and item["destination"]["kind"]!="overnight"
+                self.assertEqual(bool(optimizer),expected,(base,dest,"optimizer"))
+                self.assertEqual(bool(calendar),expected,(base,dest,"calendar"))
+                counts["pairs_exercised"]+=1
                 qualified=view["qualified_duration"]
                 if view["category"]=="local":
                     self.assertIsNone(insight["minutes"])
@@ -46,8 +57,14 @@ class ResearchPlanningTests(unittest.TestCase):
                     self.assertEqual(recs[dest]["train_minutes_one_way"],item["route"]["train_minutes_one_way"])
                     if item["route"]["train_minutes_one_way"] is None:
                         counts["recovered_rail_filter"]+=1
-                        if insight["eligible"] and item["destination"]["kind"]!="overnight":
-                            counts["provisional_ordinary_rail"]+=1
+                        if item["destination"]["kind"]!="overnight":
+                            counts["ordinary_rail_candidates"]+=1
+                            if insight["eligible"]:
+                                counts["provisional_ordinary_rail"]+=1
+                                counts["optimizer_admitted"]+=int(bool(optimizer))
+                                counts["calendar_admitted"]+=int(bool(calendar))
+                            else:
+                                counts["editorial_guard_exclusions"]+=1
                 else:
                     self.assertNotIn(dest,recs)
                     self.assertFalse(insight["eligible"])
@@ -57,6 +74,10 @@ class ResearchPlanningTests(unittest.TestCase):
         self.assertEqual(counts["integral_not_admitted_as_rail"],83)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
         self.assertLessEqual(counts["provisional_ordinary_rail"],188)
+        self.assertEqual(counts["ordinary_rail_candidates"],188)
+        self.assertEqual(counts["pairs_exercised"],612)
+        self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
+        self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])
         print("LOG01C2_CANDIDATES",dict(counts))
 
     def test_real_research_draft_and_explicit_approval(self):
@@ -140,10 +161,11 @@ from smart_calendar_ui import _suggest
 from attractions_model import load_attractions,load_base_routes
 from trip_plan_model import new_plan
 import streamlit as st
-plan=new_plan(base="angers")
-plan["packages"]={"luxembourg":["lux_bock"]}
-st.session_state["test_plan"]=plan
-_suggest(plan,load_attractions(),load_base_routes(),None)
+if "test_plan" not in st.session_state:
+    plan=new_plan(base="angers")
+    plan["packages"]={"luxembourg":["lux_bock"]}
+    st.session_state["test_plan"]=plan
+_suggest(st.session_state["test_plan"],load_attractions(),load_base_routes(),None)
 """,default_timeout=90).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         original=deepcopy(app.session_state["test_plan"])
@@ -151,4 +173,38 @@ _suggest(plan,load_attractions(),load_base_routes(),None)
         app.button(key="ux35_suggest").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["test_plan"],original)
-        self.assertEqual(app.session_state["ux35_proposals"],[])
+        self.assertEqual(app.session_state["ux35_proposals"][0]["status"],"diagnostic_only")
+        self.assertTrue(any("integral" in x.value.lower() for x in app.warning))
+        self.assertNotIn("ux35_review",{b.key for b in app.button})
+        app.checkbox(key="ux35_research_drafts").uncheck().run()
+        self.assertFalse(app.session_state.get("ux35_proposals",[]))
+        self.assertEqual(app.session_state["test_plan"],original)
+
+    def test_shared_weekend_constraints_and_no_mutation(self):
+        from ux48_weekend_groups_model import (empty_groups,create_group,available_weekends,
+                                               set_rest_weekend,planning_constraints,validate_groups)
+        plan=new_plan()
+        for dest in ("colmar","strasbourg"):
+            plan["packages"][dest]=[next(a["id"] for a in self.catalog["attractions"]
+                                         if a["destination_id"]==dest)]
+        state=empty_groups(plan)
+        free=[r["start"] for r in available_weekends(state,plan,self.catalog)
+              if r["status"]=="livre · não reservado"]
+        state=create_group(state,plan,self.catalog,name="Colmar",destinations=["colmar"],
+                           start_date=free[0],nights=1)
+        state=set_rest_weekend(state,plan,self.catalog,free[1],True)
+        before=deepcopy((plan,state))
+        grouped,reserved=planning_constraints(state,plan,self.catalog)
+        self.assertEqual(grouped,{"colmar"})
+        for mode in (False,True):
+            for prop in propose_schedule(plan,self.catalog,self.routes,weekend_groups=state,
+                                         use_research_references=mode,include_unresolved_only=True):
+                self.assertNotIn("colmar",prop["placed"])
+                self.assertFalse(set(prop["assignments"])&reserved)
+                validate_groups(state,{**plan,"assignments":prop["assignments"]},self.catalog)
+            for prop in suggest_calendar(plan,self.catalog,self.routes,weekend_groups=state,
+                                         use_research_references=mode,include_unresolved_only=True):
+                self.assertNotIn("colmar",[x["destination_id"] for x in prop["changes"]])
+                self.assertFalse(set(prop["assignments"])&reserved)
+                validate_groups(state,{**plan,"assignments":prop["assignments"]},self.catalog)
+        self.assertEqual((plan,state),before)
