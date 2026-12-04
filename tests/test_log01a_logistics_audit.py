@@ -142,8 +142,12 @@ class LogisticsAuditTests(unittest.TestCase):
                 reference = planning_route_reference(base, dest)
                 self.assertEqual(row["category"], reference["category"])
                 self.assertEqual(row["status"], reference["status"])
-                self.assertEqual(row["reference_display_source"], reference["source"])
-                self.assertEqual(row["reference_display_basis"], reference["basis"])
+                if reference["selected_duration"] is not None:
+                    self.assertEqual(row["reference_source"], reference["source"])
+                    self.assertEqual(row["reference_basis"], reference["basis"])
+                else:
+                    self.assertEqual(row["reference_display_source"], reference["source"])
+                    self.assertEqual(row["reference_display_basis"], reference["basis"])
                 self.assertEqual(row["comparability"], reference["comparability"])
                 self.assertFalse(reference["valid_for_2027"])
                 if row["scope"] == "core":

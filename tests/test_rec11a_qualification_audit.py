@@ -136,7 +136,10 @@ class Rec11aAuditTest(unittest.TestCase):
             self.assertTrue(all(t>=1200 for t in waits))
             self.assertTrue(row["external"])
             self.assertTrue(all(e["table_date"] != row["service_date"] for e in row["external"]))
-        baseline = calculate(overlay)
+        baseline = calculate(overlay, include_selected_duration=False)
+        self.assertTrue(all("selected_duration" not in cell
+                            for candidate in baseline.values()
+                            for cell in candidate["evidence"].values()))
         baseline_before = deepcopy(baseline)
         original_overlay = deepcopy(overlay)
         actual = pair_sets(baseline, ids)
@@ -162,7 +165,12 @@ class Rec11aAuditTest(unittest.TestCase):
         for b,d in expected_keys:
             self.assertEqual(baseline[b]["evidence"][d]["category"], "no_time")
         live_overlay = load_rec06()
-        live = calculate(live_overlay) if live_overlay != overlay else baseline
+        # Even if datasets happen to be identical, the live provenance
+        # contract is distinct from the historical diagnostic snapshot.
+        live = calculate(live_overlay)
+        self.assertTrue(all("selected_duration" in cell
+                            for candidate in live.values()
+                            for cell in candidate["evidence"].values()))
         live_rows = audit_pairs(live,ids)
         for label,inventory,projected,source in (
             ("data39a_overlay_on_current_engine",rows,baseline,overlay),
@@ -197,7 +205,8 @@ class Rec11aAuditTest(unittest.TestCase):
                         paris_wishes = set_interest(paris_wishes,d,"interested",discovery)
                 paris_scope = confirm_scope(paris_wishes,ids,discovery)
                 evaluated = recommend_bases(paris_wishes,paris_scope,discovery=discovery,research=research,
-                                            projection_options={"rec06_overlay":overlay})
+                                            projection_options={"rec06_overlay":overlay,
+                                                                "include_selected_duration":False})
                 current = {c["base_id"]:c for c in evaluated["candidates"]}
             else:
                 current = baseline

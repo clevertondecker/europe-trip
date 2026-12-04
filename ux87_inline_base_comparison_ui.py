@@ -245,7 +245,27 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
                 st.markdown("**"+projection["names"][base]+"**")
                 st.caption(cell["label"])
                 st.caption(cell["typical_label"])
+                selected_duration = cell.get("selected_duration")
+                if selected_duration:
+                    mode_label = {"rail": "Ferroviária", "bus": "Ônibus",
+                                  "rail_bus": "Trem e ônibus", "multimodal": "Multimodal",
+                                  "unknown": "Modalidade não determinada"}[selected_duration["mode"]]
+                    modality = ("Integral · " + mode_label
+                                if selected_duration["reference_type"] == "integral" else mode_label)
+                    st.caption("Referência selecionada de ida: " + modality + " · "
+                               + format_minutes(selected_duration["minutes"]))
+                    st.caption("Consulta da referência selecionada: "
+                               + str(selected_duration["checked_at"] or "Não informada"))
+                    endpoints = [selected_duration.get("origin_station"),
+                                 selected_duration.get("destination_station")]
+                    if all(endpoints):
+                        st.caption("Estações da referência selecionada: " + " → ".join(endpoints))
+                    if not selected_duration["qualified"]:
+                        st.caption("Referência exibida para revisão; não qualificada pelo REC10.")
                 extra = cell.get("rec06_reference")
+                if "selected_duration" in cell and selected_duration is None and (
+                        extra or (cell.get("village_connection") or {}).get("full_journey_review")):
+                    st.caption("Referências documentais abaixo não selecionadas pelo REC10.")
                 if extra:
                     from ux105_base_city_context import render_rec06_route_detail
                     render_rec06_route_detail(extra)
@@ -267,7 +287,9 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
                 if cell.get("fastest_provenance")=="snapshot_only_unreproduced":
                     st.warning("Referência original não reproduzida nesta consulta.")
                 seen=set()
-                sources=[("Fonte histórica",cell.get("historical_source_url")),
+                sources=[("Fonte da duração selecionada",
+                          (selected_duration or {}).get("source_url")),
+                         ("Fonte histórica",cell.get("historical_source_url")),
                          ("Fonte da referência",cell.get("reference_source_url")),
                          ("Fonte",cell.get("source_url"))]
                 sources.extend(("Observação histórica alternativa",o.get("source_url")) for o in route.get("observations",[]))

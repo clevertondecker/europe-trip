@@ -31,7 +31,9 @@ def _cell_html(cell: dict) -> str:
     kind=cell["category"]
     if kind not in LABELS:
         raise ValueError("Categoria documental desconhecida")
-    value=cell.get("display_min")
+    selected = cell.get("selected_duration")
+    value = (selected["minutes"] if selected and selected["reference_type"] == "rail_time"
+             else cell.get("display_min"))
     if kind in TIMED:
         if type(value) is not int or value<=0:
             raise ValueError("Tempo de ida inconsistente")
@@ -53,9 +55,23 @@ def _cell_html(cell: dict) -> str:
             # Unsynchronised segment sums belong only in the detailed evidence panel.
             status_label = "Conexão pendente"
     extra = cell.get("rec06_reference")
-    if kind == "no_time" and extra and extra["mode"] == "multimodal":
+    if kind == "no_time" and selected and selected["reference_type"] == "integral":
+        qualifier = ("Referência integral secundária" if selected["provenance"] == "village_integral"
+                     else "Conexão integral publicada")
+        amount = '<span>~' + _safe(format_minutes(selected["minutes"])) + ' · ' + qualifier + '</span>'
+        status_label = "Não comparável"
+    elif kind == "no_time" and "selected_duration" in cell:
+        # Live projection explicitly has no qualified integral reference.
+        # Documentary alternatives remain in the native source panel.
+        if (review and review.get("accepted_for_display")) or (extra and extra["mode"] == "multimodal"):
+            amount = "<span>Referência documental nos detalhes</span>"
+            status_label = "Não qualificada"
+    elif kind == "no_time" and extra and extra["mode"] == "multimodal":
+        # Preserve the historical visual contract for cells without LOG01B.
         amount = '<span>~' + _safe(format_minutes(extra["duration_min"])) + ' · Conexão integral publicada</span>'
         status_label = "Não comparável"
+    if selected and not selected["qualified"]:
+        status_label += " · não qualificada"
     notes=(
         bool(cell.get("legacy_divergent_sources"))
         or bool(cell.get("station_caveat"))

@@ -17,7 +17,10 @@ class Rec11EvidenceTest(unittest.TestCase):
         calculate, *_ = projection_context(ids)
         for name, overlay in (("data39a_overlay_on_current_engine", frozen_overlay()),
                               ("live", load_rec06())):
-            cities = calculate(overlay)
+            cities = calculate(overlay, include_selected_duration=(name == "live"))
+            self.assertTrue(all(("selected_duration" in cell) == (name == "live")
+                                for candidate in cities.values()
+                                for cell in candidate["evidence"].values()))
             before = deepcopy(cities)
             sets = pair_sets(cities, ids)
             rows = list(inventory(cities))

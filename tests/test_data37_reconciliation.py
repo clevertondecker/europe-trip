@@ -20,9 +20,10 @@ def projection_context(destination_ids):
     for d in destination_ids:
         wishes=set_interest(wishes,d,"interested",discovery)
     scope=confirm_scope(wishes,destination_ids,discovery)
-    def calculate(overlay):
+    def calculate(overlay, *, include_selected_duration=True):
         result=recommend_bases(wishes,scope,discovery=discovery,research=research,
-                               projection_options={"rec06_overlay":overlay})
+                               projection_options={"rec06_overlay":overlay,
+                                                   "include_selected_duration":include_selected_duration})
         return {c["base_id"]:c for c in result["candidates"]}
     return calculate, wishes, scope, discovery, research
 
