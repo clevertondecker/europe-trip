@@ -3411,6 +3411,56 @@
         "unit_identity_inferred"
       ],
       "seasonal_surcharges": []
+    },
+    {
+      "base_id": "saarbrucken",
+      "platform": "kleinanzeigen",
+      "listing_id": "3564246769",
+      "name": "Quartier81 — St. Arnual",
+      "source_url": "https://www.kleinanzeigen.de/s-anzeige/moeblierte-wohnung-in-saarbruecken-st-arnual-wohnen-auf-zeit/3564246769-199-27351",
+      "checked_at": "2026-12-03",
+      "source_locator": "L72–101: 50 m², Unterkunft inteira mobiliada, prazo 1–3 meses, início anunciado até fim de março de 2027; L102–129: dormitório separado, cozinha/banheiro, mesa, WLAN, até 2 pessoas, tarifas mensais escalonadas de EUR 1350/1300/1250 para 1/2/3 meses.",
+      "snapshot_age": "last week; listing dated 2026-11-07",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "size_m2": 50,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "max_stay_months": 3,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "advertised_monthly": 1350,
+      "refundable_deposit": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "utility_scope": "unknown",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "notes": "Preço de 1 mês EUR 1350; 2 meses EUR 1300/mês; 3 meses EUR 1250/mês (valor do cabeçalho). Tarifas dependem da duração, não extrapolar a 59 noites. Anúncio indica início até fim de março de 2027, incompatível com janela pretendida mesmo para três meses; reserva vinculada a Airbnb/Booking, taxas finais não verificadas. Pacote anunciado como tudo incluído, componentes de utilidades não discriminados. WLAN e mesa anunciadas, sem verificação operacional.",
+      "location": {
+        "municipality": "Saarbrücken",
+        "country": "Alemanha",
+        "basis": "Saargemünder Straße, 66119 Saarbrücken St. Arnual, na página individual."
+      },
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "published_window_outside_trip"
+      ],
+      "seasonal_surcharges": []
     }
   ]
 }
