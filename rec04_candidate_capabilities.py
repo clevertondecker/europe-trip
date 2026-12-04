@@ -35,7 +35,8 @@ def candidate_capabilities(*, options=None, research=None):
             "rental_quote_2027_available":False,
             "missing":(
                 ["Cesta detalhada de passeios e tarifas por base não disponível"]
-                if not detailed else [])+
+                if not detailed else
+                ["Tarifas e conexões dos passeios podem estar incompletas"])+
                 ["Aluguel mobiliado e caução para 2027 não cotados",
                  "Retorno ferroviário, frequência e última milha a confirmar"],
             "budget_note":(

@@ -69,8 +69,8 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
         st.markdown("#### Como chegar de "+guide["base_name"])
         st.write("**"+("Visita local" if guide["local"] else "Modalidade em pesquisa: trem")+"** · "+
                  guide["feasibility"])
-        st.caption("Origem: "+route["departure_point"]+
-                   " · Chegada: "+route["arrival_point"])
+        st.caption("Origem: "+(route["departure_point"] or "a verificar")+
+                   " · Chegada: "+(route["arrival_point"] or "a verificar"))
         if mins is not None:
             st.write(f"Tempo publicado: **{mins} min de ida**; "
                      f"**{guide['roundtrip_train_minutes_station_only']} min** "
@@ -99,7 +99,7 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
         st.caption("Retorno no dia/fim de semana: "+
                    ("documentado" if route["weekend_return_verified"]
                     else "a confirmar em horários oficiais")+
-                   " · Pesquisa da rota: "+str(guide["route_checked_at"]))
+                   " · Pesquisa da rota: "+str(guide["route_checked_at"] or "sem observação comparável"))
         if guide["route_source"]:
             st.markdown("[Consultar fonte ferroviária]("+guide["route_source"]+")")
         reference=route.get("planning_reference")

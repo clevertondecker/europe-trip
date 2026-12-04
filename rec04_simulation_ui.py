@@ -22,8 +22,8 @@ def render_simulation_context(plan):
             st.warning("Orçamento específico da cidade ainda indisponível. "
                        "A simulação abaixo usa provisões gerais, não preço local.")
         else:
-            st.info("Matriz de passeios disponível, mas moradia e transporte em 2027 "
-                    "ainda não estão confirmados.")
+            st.info("Planejamento e projeção parcial de passeios disponíveis; moradia e transporte "
+                    "em 2027 ainda não estão confirmados.")
         st.caption("Pendências: "+"; ".join(cap["missing"]))
         if ctx.get("scope"):
             from rec08_economic_comparison_ui import render_from_simulation

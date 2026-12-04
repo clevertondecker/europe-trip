@@ -71,3 +71,37 @@ class Base02Tests(unittest.TestCase):
             self.assertIsNone(guide["train_minutes_one_way"])
             self.assertIn("Transporte entre colmar e strasbourg",guide["cost_missing"])
             self.assertFalse(guide["route"]["weekend_return_verified"])
+
+
+    def test_guide_with_unknown_route_renders(self):
+        from streamlit.testing.v1 import AppTest
+        script="""from trip_plan_model import new_plan
+from attractions_model import load_attractions, load_base_routes
+from outing_guide_model import build_outing_guide
+from outing_guide_ui import render_outing_guide
+catalog=load_attractions()
+aid=next(a["id"] for a in catalog["attractions"] if a["destination_id"]=="strasbourg")
+guide=build_outing_guide(new_plan(base="colmar"),catalog,load_base_routes(),"strasbourg",[aid])
+render_outing_guide(guide,key_prefix="base02_test")
+"""
+        app=AppTest.from_string(script,default_timeout=90).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+
+    def test_colmar_selection_requires_confirmation(self):
+        from streamlit.testing.v1 import AppTest
+        script="""import streamlit as st
+from planning_session import active_plan
+from base_explorer_model import load_exploration
+from base_explorer_ui import _choose_base
+plan=active_plan()
+_choose_base(load_exploration(),plan,"colmar")
+"""
+        app=AppTest.from_string(script,default_timeout=90).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        original=deepcopy(app.session_state["advisor_plan"])
+        self.assertTrue(app.button(key="base_explore_apply").disabled)
+        app.checkbox(key="base_explore_apply_confirmation_colmar").check().run()
+        app.button(key="base_explore_apply").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"]["base_city"],"colmar")
+        self.assertEqual(app.session_state["advisor_plan"]["revision"],original["revision"]+1)

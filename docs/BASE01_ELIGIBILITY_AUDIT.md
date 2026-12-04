@@ -50,3 +50,5 @@ Já é destino na matriz clássica (identidade e coordenadas), cidade francesa e
 - ARCH-B amplo, expansão do catálogo e UX134 ficam em espera. Consolidação pontual dentro de integração, sem duplicar políticas.
 
 Os experimentos deste PR não habilitam uma nova base em produção nem executam GCS real. Métricas DATA47D não recalculadas nesta etapa; devem ser verificadas antes da pesquisa dirigida.
+
+**Nota BASE02:** esta auditoria registra o estado histórico de 04/12/2026 anterior à habilitação de Colmar. Os experimentos passam a ser regressões do piloto real no PR BASE02, sem alterar a matriz documental congelada.
