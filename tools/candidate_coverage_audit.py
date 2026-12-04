@@ -148,6 +148,8 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
     all_screened = all(r["minimum_screening"]["ready_for_deeper_comparison"] for r in rows)
     return {
         "scope": sorted(ids), "base_count": len(rows), "previously_preferred": sorted(preferred),
+        # Legacy names: these describe the uniform formal comparison gate.
+        # DATA47D exploratory investigations are independent of this gate.
         "research_phase": "deeper_comparison" if all_screened else "uniform_baseline_research",
         "selective_deepening_allowed": all_screened,
         "minimum_screening": {
@@ -189,6 +191,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             "Fixed audited basket; not a complete personalized wishlist.",
             "Minimum screening uses identical core destinations and reference dimensions for every city. Historical price and work context are not verified availability or work readiness.",
             "Do not select finalists while the common documentary baseline is incomplete; a completed baseline still does not demonstrate the best city.",
+            "research_phase and selective_deepening_allowed refer to formal common screening, not permission for DATA47D exploratory research.",
             "REC02 minima compare only their explicit common destination set; indicative options are not minima.",
             "Bounds are counts of unknown outcomes, not predicted travel times or proof of REC10 qualification.",
             "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
@@ -255,7 +258,7 @@ def stay_reference_context(row, basket, coworking):
             {"source_url": x["source_url"],
              ("average_eur_per_30_days" if x.get("price_basis") == "advertised_average_per_30_days"
               else "monthly_eur"): x["advertised_monthly"],
-             "checked_at": x["checked_at"], "basis": "monthly_documentary_reference"}
+             "checked_at": x["checked_at"], "basis": x["stay_terms"]["basis"]}
             for x in monthly],
         "historical_price_context_count": len(prices),
         "remote_work_context_available": bool(work),
@@ -303,15 +306,33 @@ def decision_research_context(row, candidate, sources, basket):
             leads.append({"source_url": url, "origin": origin, "status": status})
 
     for x in housing["monthly_references"]:
-        lead(x["source_url"], "monthly_reference",
-             x["evidence_state"] if x["stay_terms"]["applicable"] else "terms_incompatible")
+        terms = x["stay_terms"]
+        # Applicability combines evidence quality, platform rules and duration.
+        # Only an explicit failed bound supports a duration incompatibility.
+        if terms["minimum_met"] is False or terms["maximum_met"] is False:
+            status = "terms_incompatible"
+        elif terms["minimum_met"] is None or terms["maximum_met"] is None:
+            status = "terms_unknown"
+        elif x["evidence_state"] != "qualified":
+            status = x["evidence_state"]
+        elif not terms["applicable"]:
+            status = "terms_unknown"
+        else:
+            status = x["evidence_state"]
+        lead(x["source_url"], "monthly_reference", status)
     for x in housing["documentary_candidates"]:
         lead(x["source_url"], "documentary_candidate", x["status"])
     for x in housing["historical_offers"]:
         lead(x.get("listing_url") or x.get("catalogue_url"), "historical_offer", "historical")
     for x in housing["rec06_listings"]:
-        lead(x["source_url"], "rec06_listing",
-             "documentary" if x["housing_monthly_terms"]["applicable"] else "terms_incompatible")
+        terms = x["housing_monthly_terms"]
+        if terms["minimum_met"] is False or terms["maximum_met"] is False:
+            status = "terms_incompatible"
+        elif not terms["applicable"]:
+            status = "terms_unknown"
+        else:
+            status = "planning_estimate"
+        lead(x["source_url"], "rec06_listing", status)
 
     # Pair-specific evidence only. A historical or conflicting source is a lead,
     # not a usable route or a confirmation of operating hours.
