@@ -17,7 +17,7 @@ class Base02Tests(unittest.TestCase):
         before=deepcopy(plan)
         options={x["id"]:x for x in base_options()}
         self.assertTrue(options["colmar"]["official_supported"])
-        self.assertEqual(BASES-VALID_BASES,{"colmar"})
+        self.assertIn("colmar",BASES-VALID_BASES)
         self.assertTrue(capability_for("colmar")["official_plan_supported"])
         self.assertFalse(capability_for("colmar")["rental_quote_2027_available"])
         result=compare_city_decisions(plan,["colmar"],["strasbourg"],

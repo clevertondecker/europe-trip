@@ -91,7 +91,7 @@ def return_to_edit()->None:
 
 
 def _form_settings(plan:dict)->None:
-    names={x["id"]:x["name"] for x in base_options()}
+    names={x["id"]:x["name"] for x in base_options(include_candidates=True)}
     with st.container(border=True):
         st.markdown("### Configurar minha viagem")
         st.caption("Suas escolhas atuais são a referência. Alterações são revisadas "
@@ -204,7 +204,7 @@ def _form_settings(plan:dict)->None:
 
 
 def _form_alternative(plan:dict)->None:
-    labels={x["id"]:x["name"] for x in base_options()}
+    labels={x["id"]:x["name"] for x in base_options(include_candidates=True)}
     with st.container(border=True):
         st.markdown("### Comparar alternativa")
         st.caption("Referência: meu plano atual. Nenhuma simulação modifica o TripPlan.")
@@ -320,7 +320,7 @@ def render_context(plan:dict,*,area:str)->None:
         return
 
     if planning or budget_simulation:
-        names={x["id"]:x["name"] for x in base_options()}
+        names={x["id"]:x["name"] for x in base_options(include_candidates=True)}
         if state.get("ux_mode_value")=="Simulação":
             candidate=state.get("scenario_base_selected",plan["base_city"])
             st.caption("Simulação ativa · "+names.get(candidate,candidate)

@@ -30,18 +30,23 @@ def _render_map(guide:dict)->None:
     destination=guide["destination"]
     points=[{"name":destination["name"],"role":"Cidade do passeio",
              "lat":destination["lat"],"lon":destination["lon"],"color":[198,132,58]}]
-    if not guide["local"]:
+    origin_known=base.get("lat") is not None and base.get("lon") is not None
+    if not guide["local"] and origin_known:
         points.append({"name":base["name"],"role":"Cidade-base",
                        "lat":base["lat"],"lon":base["lon"],"color":[42,117,108]})
     st.caption("Marcadores aproximados dos centros das cidades. O mapa não desenha "
                "uma rota de trem ou caminho entre atrações; coordenadas das atrações "
                "ainda não foram verificadas.")
+    if not origin_known:
+        st.caption("Coordenadas da cidade-base não catalogadas; apenas o destino aparece no mapa.")
+    center_lat=(base["lat"]+destination["lat"])/2 if origin_known else destination["lat"]
+    center_lon=(base["lon"]+destination["lon"])/2 if origin_known else destination["lon"]
     layer=pdk.Layer("ScatterplotLayer",data=points,get_position="[lon,lat]",
                     get_fill_color="color",get_radius=9000,radius_min_pixels=10,
                     radius_max_pixels=14,pickable=True)
     deck=pdk.Deck(map_style="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-                  initial_view_state=pdk.ViewState(latitude=(base["lat"]+destination["lat"])/2,
-                                                   longitude=(base["lon"]+destination["lon"])/2,
+                  initial_view_state=pdk.ViewState(latitude=center_lat,
+                                                   longitude=center_lon,
                                                    zoom=9 if not guide["local"] else 10),
                   layers=[layer],tooltip={"html":"<b>{name}</b><br>{role}"})
     st.pydeck_chart(deck,height=260,width="stretch")
@@ -87,7 +92,7 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
         elif not guide["local"]:
             st.caption("Tarifa da conexão entre a base e o destino ainda não cotada.")
         st.caption("Distância em linha reta (não a rota): "+
-                   str(guide["distance_straight_km"])+" km. ")
+                   (str(guide["distance_straight_km"])+" km." if guide["distance_straight_km"] is not None else "não catalogada"))
         st.caption("Distância ferroviária/rodoviária: "+
                    (f"{guide['distance_km_documented']} km documentados" if
                     guide["distance_km_documented"] is not None else "não verificada")+

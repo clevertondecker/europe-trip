@@ -20,8 +20,8 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
            for key in attraction_ids):
         raise ValueError("Atração não pertence ao destino escolhido")
     base_id=plan["base_city"]
-    if base_id not in destinations:
-        raise ValueError("Cidade-base não existe no catálogo")
+    from base_scenario_model import base_place
+    origin=base_place(base_id,catalog=catalog)
     route=route_for(routes,base_id,destination_id)
     selected=[attractions[key] for key in attraction_ids]
     cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers)
@@ -59,8 +59,8 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
     distance_kind=route["distance_kind"]
     return {
         "profile":plan.get("profile","balanced"),
-        "base_id":base_id,"base_name":destinations[base_id]["name"],
-        "base":destinations[base_id],
+        "base_id":base_id,"base_name":origin["name"],
+        "base":origin,
         "destination_id":destination_id,"destination":destination,
         "route":route,"selected":selected,"optional":other,
         "visit_minutes_editorial":visit_mins,
@@ -68,7 +68,7 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
         "train_minutes_one_way":route_mins,
         "distance_km_documented":distance if distance_kind!="unknown" else None,
         "distance_kind":distance_kind,
-        "distance_straight_km":line_of_sight_km(destinations[base_id],destination),
+        "distance_straight_km":line_of_sight_km(origin,destination),
         "fare_eur_person_oneway":route["fare_eur_person_oneway"],
         "fare_type":route["fare_type"],
         "feasibility":approximate_feasibility(destination,route),

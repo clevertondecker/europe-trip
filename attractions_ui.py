@@ -62,9 +62,11 @@ def _render_research_only_outings(base_id: str, catalog: dict) -> None:
     """Read-only general catalog; no undocumented journey is called feasible."""
     from outing_base_coverage_model import preview_for_base
 
-    coverage = preview_for_base(base_id, catalog=catalog)
+    from base_scenario_model import base_options
+    coverage = preview_for_base(base_id, catalog=catalog,
+                                options=base_options(include_candidates=True))
     st.info(
-        "Catálogo geral: os 14 destinos e 65 atrações não foram pesquisados "
+        f"Catálogo geral: os {coverage['catalog_destinations']} destinos e {coverage['catalog_attractions']} atrações não foram pesquisados "
         "individualmente como passeios viáveis saindo de " +
         coverage["base_name"] + ". Esta consulta é exploratória e não "
         "altera as escolhas do roteiro oficial.")
@@ -197,7 +199,7 @@ def _render_data16_research(base_id):
         return
     with st.expander("Novas atrações com fotos e logística · Sélestat, Offenburg, Dijon",expanded=True):
         research=load_data16()
-        options={b["id"]:b["name"] for b in base_options()}
+        options={b["id"]:b["name"] for b in base_options(include_candidates=True)}
         st.caption("Pesquisa exploratória, não constitui roteiro confirmado. Os tempos "
                    "são mínimos publicados de ida entre cidades; a última milha "
                    "até cada atração e os retornos de 2027 permanecem desconhecidos.")
@@ -252,7 +254,7 @@ def _render_data16_research(base_id):
                         st.caption(escape(attraction["notes"]))
                         st.link_button("Fonte turística",attraction["source_url"],
                                        width="stretch")
-        if st.checkbox("Exibir matriz das 30 cidades-base × três regiões",
+        if st.checkbox(f"Exibir matriz das {len(options)} cidades-base × três regiões",
                        value=False,key="data16_show_matrix"):
             data=_data16_matrix()
             st.dataframe(pd.DataFrame([{
@@ -260,7 +262,7 @@ def _render_data16_research(base_id):
                 "Mínimo ida (min)":x["rail_to_hub_min"],
                 "Evidência":x["evidence_label"],"Fonte":x["source_url"]
             } for x in data]),hide_index=True,width="stretch")
-            st.caption("90 relações entre cidades; não são 90 passeios completos. "
+            st.caption(f"{len(data)} relações entre cidades; não são passeios completos. "
                        "Tempos ausentes são desconhecidos, não inexistentes.")
 
 
@@ -336,7 +338,10 @@ def _render_dq32_macro_opportunities(base_id: str) -> None:
         one_way_minutes, table_rows, visible_destinations,
     )
 
-    overview = opportunity_overview(base_id)
+    from base_scenario_model import base_options
+    from base_research_expanded_model import load_research
+    overview = opportunity_overview(base_id, options=base_options(include_candidates=True),
+                                    research=load_research(include_candidates=True))
     st.markdown("### Descubra lugares para conhecer")
     st.caption("Pesquise destinos saindo de " + overview["base_name"] +
                ". As durações são mínimas publicadas de **ida**, não tempos "
@@ -534,7 +539,9 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
     # The historical matrix is frozen; new official bases use a partial planning view.
     from base_scenario_model import base_options, hypothetical_city_name
     from exploratory_selection import sync_city_widget, set_city_from_widget
-    options=base_options()
+    options=base_options(include_candidates=True)
+    from trip_plan_model import BASES
+    from base_scenario_model import base_place
     ids=[entry["id"] for entry in options]
     candidate=st.session_state.get("scenario_base_selected",active_plan()["base_city"])
     if candidate not in ids:
@@ -547,17 +554,18 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
         args=("attractions_scenario_base",))
     st.session_state["scenario_base_selected"]=base
     official_base=active_plan()["base_city"]
+    official_origin=base_place(official_base,catalog=attractions)
     editable=can_edit(base, active_plan(), st.session_state.get("ux_mode", "Oficial"))
     if not editable:
         st.info("Simulação independente: o roteiro oficial permanece em "+
-                by_id[official_base]["name"]+
+                official_origin["name"]+
                 ". As seleções de passeios oficiais não podem ser alteradas "
                 "por engano ao avaliar outra cidade.")
     _render_dq32_macro_opportunities(base)
-    from trip_plan_model import BASES
     if base not in BASES:
         _render_research_only_outings(base,attractions)
         return
+    origin=base_place(base,catalog=attractions)
     available=places_for_base(attractions,routes,base)
     country_options=sorted({p["destination"]["country"] for p in available})
     category_options=sorted(_attraction_filters(attractions))
@@ -630,7 +638,11 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                         f"<div class='page-stat__hint'>{escape(subtitle)}</div></div>",
                         unsafe_allow_html=True)
     if filtered:
-        markers=[{**by_id[base],"status":"roteiro_proposto","description":"Base hipotética"}]
+        markers=[]
+        if origin["lat"] is not None and origin["lon"] is not None:
+            markers.append({**origin,"status":"roteiro_proposto","description":"Base hipotética"})
+        else:
+            st.caption("Coordenadas da base não catalogadas; o mapa mostra apenas destinos pesquisados.")
         markers.extend([{**it["destination"],"status":"candidata" if it["destination"]["kind"]=="overnight" else "opcional",
                          "description":"Destino pesquisado"} for it in filtered if it["destination"]["id"]!=base])
         st.markdown("<div class='page-section'>Mapa dos destinos pesquisados</div>",
@@ -689,8 +701,8 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 with st.container(border=True):
                     _destination_photo(d)
                     st.markdown(f"### {escape(d['name'])} · {escape(d['country'])}")
-                    st.caption(f"{len(item['filtered_attractions'])} atrações catalogadas · "
-                               f"{km:.1f} km em linha reta (NÃO é distância de trem)")
+                    st.caption(f"{len(item['filtered_attractions'])} atrações catalogadas · " +
+                               (f"{km:.1f} km em linha reta (NÃO é distância de trem)" if km is not None else "Distância em linha reta não catalogada"))
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))
                     reference=r.get("planning_reference")
@@ -806,7 +818,7 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                 "fx_eur":euro_fx,"fx_chf":franc_fx,
                 "base":base,"incomplete":not current_cost["complete"],
                 "destinations":list(packages)}
-            st.session_state["unified_city"]=by_id[base]["name"]
+            st.session_state["unified_city"]=origin["name"]
             st.session_state["main_navigation"]="Orçamento"
         st.button("Comparar no orçamento sem dupla contagem →",
                   key="explore_to_budget",width="stretch",

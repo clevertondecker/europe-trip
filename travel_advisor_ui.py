@@ -167,6 +167,8 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     byattr={a["id"]:a for a in catalog["attractions"]}
     _recover_saved_plan()
     p=_prepare_plan()
+    from base_scenario_model import base_options
+    base_labels={x["id"]:x for x in base_options(include_candidates=True)}
     if "advisor_restore_notice" in st.session_state:
         st.success(st.session_state.pop("advisor_restore_notice"))
     if "advisor_restore_error" in st.session_state:
@@ -186,10 +188,10 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         a,b,c=st.columns(3,gap="medium")
         with a:
             from trip_plan_model import BASES
-            official_options=[d["id"] for d in catalog["destinations"] if d["id"] in BASES]
+            official_options=[x for x in base_labels if x in BASES]
             base=st.selectbox("Base hipotética",official_options,
                               index=official_options.index(p["base_city"]),
-                              key="advisor_base",format_func=lambda x:place_label(bydest[x]["name"],bydest[x]["country"]))
+                              key="advisor_base",format_func=lambda x:place_label(base_labels[x]["name"],base_labels[x]["country"]))
         with b:
             profile=st.selectbox("Estilo de viagem",["balanced","economy","experience"],
                 index=["balanced","economy","experience"].index(p["profile"]),
@@ -226,7 +228,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     st.caption(f"**{saved_label}** · {saved_hint}")
     profile_name={"economy":"Econômico","balanced":"Equilibrado",
                   "experience":"Aproveitar ao máximo"}[p["profile"]]
-    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · Referência histórica R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
+    st.caption(f"**{place_label(base_labels[p['base_city']]['name'],base_labels[p['base_city']]['country'])} · {profile_name} · Referência histórica R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
     if st.session_state.get("advisor_last_saved_at"):
         st.caption("Último salvamento: "+
                    friendly_timestamp(st.session_state["advisor_last_saved_at"]))
@@ -257,7 +259,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     result=financial["result"]
     known_brl=financial["known_billets_brl"]
     if financial["rent_eur_month"] is not None:
-        st.caption(f"Referência de moradia em {bydest[p['base_city']]['name']}: "
+        st.caption(f"Referência de moradia em {base_labels[p['base_city']]['name']}: "
                    f"€ {financial['rent_eur_month']:,.0f}/mês (pesquisa de 2026). "
                    "No orçamento, substitui a verba original de aluguel, sem duplicar.")
     else:

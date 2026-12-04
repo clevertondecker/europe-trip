@@ -131,7 +131,7 @@ class OutingExplorerNavigationTests(unittest.TestCase):
         app.button(key="ux125b_home_base_outings").click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
 
-        app.selectbox(key="attractions_scenario_base").set_value("lille").run()
+        app.selectbox(key="attractions_scenario_base").set_value("freiburg").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("Catálogo geral" in x.value for x in app.info))
         self.assertTrue(any("menores tempos históricos publicados" in x.value.lower()
@@ -144,11 +144,11 @@ class OutingExplorerNavigationTests(unittest.TestCase):
 
         app.selectbox(key="attractions_scenario_base").set_value("mulhouse").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
-        self.assertFalse(any("Catálogo geral: os 14 destinos" in x.value
+        self.assertFalse(any("Catálogo geral:" in x.value
                              for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],original)
 
-        app.selectbox(key="attractions_scenario_base").set_value("lille").run()
+        app.selectbox(key="attractions_scenario_base").set_value("freiburg").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertEqual(app.session_state["advisor_plan"],original)
 

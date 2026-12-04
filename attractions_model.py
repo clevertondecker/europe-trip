@@ -220,8 +220,10 @@ def _partial_planning_route(base, dest, *, reference_resolver=None):
     }
 
 
-def line_of_sight_km(base: dict, destination: dict) -> float:
+def line_of_sight_km(base: dict, destination: dict) -> float | None:
     """Haversine air distance only: never use it as rail/road distance."""
+    if any(point.get(key) is None for point in (base,destination) for key in ("lat","lon")):
+        return None
     a1, a2 = radians(base["lat"]), radians(destination["lat"])
     dl = radians(destination["lon"] - base["lon"])
     dp = a2-a1
@@ -233,11 +235,12 @@ def places_for_base(attractions: dict, routes: dict, base: str, *, reference_res
     from trip_plan_model import BASES
     if base not in BASES:
         raise ValueError("Cidade-base inválida")
-    names = {d["id"]:d for d in attractions["destinations"]}
+    from base_scenario_model import base_place
+    origin = base_place(base,catalog=attractions)
     return [{
         "destination":d,
         "route":route_for(routes,base,d["id"],reference_resolver=reference_resolver),
-        "distance_straight_km":line_of_sight_km(names[base],d),
+        "distance_straight_km":line_of_sight_km(origin,d),
         "attractions_count":sum(a["destination_id"]==d["id"] for a in attractions["attractions"]),
     } for d in attractions["destinations"]]
 

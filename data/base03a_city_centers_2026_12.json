@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "source": "GeoNames",
+  "note": "Approximate populated-place points, not lodging or station coordinates.",
+  "cities": [
+    {
+      "id": "belfort",
+      "country": "França",
+      "lat": 47.64218,
+      "lon": 6.85385,
+      "source_url": "https://www.geonames.org/3033791",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "besancon",
+      "country": "França",
+      "lat": 47.248778,
+      "lon": 6.018152,
+      "source_url": "https://www.geonames.org/advanced-search.html?country=FR&q=Frankrike",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "selestat",
+      "country": "França",
+      "lat": 48.26195,
+      "lon": 7.4489,
+      "source_url": "https://www.geonames.org/search.html?country=FR&q=Grand+Est&startRow=50",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "saint_louis",
+      "country": "França",
+      "lat": 47.592065,
+      "lon": 7.559227,
+      "source_url": "https://www.geonames.org/search.html?q=Elsass&startRow=0",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "thionville",
+      "country": "França",
+      "lat": 49.359936,
+      "lon": 6.160439,
+      "source_url": "https://www.geonames.org/advanced-search.html?country=FR&q=Grand+Est",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "haguenau",
+      "country": "França",
+      "lat": 48.815568022624426,
+      "lon": 7.790508270263672,
+      "source_url": "https://www.geonames.org/advanced-search.html?featureClass=P&q=&startRow=3400",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "saverne",
+      "country": "França",
+      "lat": 48.74164427828175,
+      "lon": 7.362213134765625,
+      "source_url": "https://www.geonames.org/search.html?q=Elsass&startRow=0",
+      "checked_at": "2026-12-04",
+      "scope": "approximate_city_center"
+    }
+  ]
+}

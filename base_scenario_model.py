@@ -8,10 +8,45 @@ from __future__ import annotations
 from base_explorer_model import load_exploration
 from base_research_expanded_model import load_research,load_rail
 from trip_plan_model import BASES
+from pathlib import Path
+import json
+
+
+def _base_coordinate_rows():
+    """Additive city-center references; frozen research snapshots are unchanged."""
+    path = Path(__file__).resolve().parent / "data" / "base03a_city_centers_2026_12.json"
+    return json.loads(path.read_text(encoding="utf-8"))["cities"]
+
+
+def base_place(base_id: str, *, catalog=None, exploration=None, research=None) -> dict:
+    """Official base identity, independent of whether it is a visit destination.
+
+    Coordinates come only from catalogued records or sourced city-center
+    references, never from nearby destinations or guessed points.
+    """
+    if base_id not in BASES:
+        raise ValueError("Cidade-base inválida")
+    research = research if research is not None else load_research(include_candidates=True)
+    city = next((x for x in research["cities"] if x["id"] == base_id), None)
+    if city is None:
+        raise ValueError("Identidade da cidade-base ausente")
+    exploration = exploration if exploration is not None else load_exploration()
+    candidates = [*(catalog or {}).get("destinations", []), *exploration["bases"],
+                  *exploration["destinations"], city, *_base_coordinate_rows()]
+    point = next((x for x in candidates if x["id"] == base_id
+                  and x.get("country") == city["country"]
+                  and type(x.get("lat")) in (int,float) and -90 <= x["lat"] <= 90
+                  and type(x.get("lon")) in (int,float) and -180 <= x["lon"] <= 180), None)
+    return {"id": base_id, "name": city["name"], "country": city["country"],
+            "lat": point["lat"] if point else None, "lon": point["lon"] if point else None,
+            "coordinate_source_url": point.get("source_url") if point else None}
 
 
 def base_options(data: dict | None = None, *, include_candidates:bool=False) -> list[dict]:
-    """One source for explored French bases; labels reflect evidence coverage."""
+    """Historical 30-city scope by default; request the current catalogue explicitly.
+
+    Official eligibility is metadata, not a filter or scope expansion.
+    """
     source = data if data is not None else load_exploration()
     routes = source["routes"]
     output = []
@@ -31,6 +66,8 @@ def base_options(data: dict | None = None, *, include_candidates:bool=False) -> 
         })
     seen={row["id"] for row in output}
     rail=load_rail()
+    # The historical 30-city research scope is independent of official
+    # eligibility. Current planning consumers opt into the full catalogue.
     for item in load_research(include_candidates=include_candidates)["cities"]:
         if item["id"] in seen:
             continue
