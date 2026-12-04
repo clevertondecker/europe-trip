@@ -103,10 +103,11 @@ def render_outing_guide(guide:dict,*,key_prefix:str,
         if guide["route_source"]:
             st.markdown("[Consultar fonte ferroviária]("+guide["route_source"]+")")
         reference=route.get("planning_reference")
-        if reference and reference["category"]=="reference_only" and reference["minutes"] is not None:
-            st.caption(f"Referência indicativa de ida: {reference['minutes']} min; estação e viabilidade a confirmar.")
-            if reference["source"]:
-                st.markdown("[Consultar referência indicativa]("+reference["source"]+")")
+        if reference:
+            from base_change_model import planning_reference_label
+            st.caption(planning_reference_label(reference))
+            if reference.get("source"):
+                st.markdown("[Consultar fonte da pesquisa]("+reference["source"]+")")
 
         st.markdown("#### Principais pontos do passeio")
         st.caption("Ordem de apresentação do catálogo, não uma rota a pé otimizada. "

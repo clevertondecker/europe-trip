@@ -31,7 +31,7 @@ def render_scenario_impact(plan:dict,trip_data:dict,finance_live:bool)->None:
             a.metric("Projeção histórica e parcial (R$)",
                      f"{result['total_brl']:,.0f}")
             b.metric("Bilhetes conhecidos (R$)",
-                     f"{result['known_tickets_brl']:,.0f}")
+                     f"{result['known_tickets_brl']:,.0f}" if result["known_tickets_brl"] is not None else "Não validado")
             st.warning("Projeção baseada nas premissas atuais e em preços de 2026. "
                        "Não significa que o custo total de 2027 esteja confirmado.")
         if result["missing"]:

@@ -182,22 +182,25 @@ def selected_trip_research(plan:dict,catalog:dict,routes:dict,
 def compare_city_bases(plan:dict,catalog:dict,routes:dict,
                        eur_fx:float,chf_fx:float,
                        data:dict|None=None)->list[dict]:
-    """Compare unchanged official outings across four bases, preserving unknowns."""
+    """Compare the same attraction packages across all official bases."""
     from attractions_model import route_for
     source=data if data is not None else load_research()
     result=[]
-    for base in ("mulhouse","strasbourg","metz","nancy"):
+    from trip_plan_model import BASES
+    for base in sorted(BASES):
         draft={**plan,"base_city":base}
         budget=selected_trip_research(draft,catalog,routes,eur_fx,chf_fx,source)
-        minutes=0;missing_routes=[]
+        minutes=0;missing_routes=[];known_intercity=0
         for destination in draft["packages"]:
             if destination==base:continue
             travel=route_for(routes,base,destination)
             one_way=travel["train_minutes_one_way"]
             if one_way is None:missing_routes.append(destination)
-            else:minutes+=one_way*2
+            else:
+                minutes+=one_way*2
+                known_intercity+=1
         result.append({
-            "base":base,"known_train_roundtrip_minutes":minutes,
+            "base":base,"known_train_roundtrip_minutes":None if missing_routes and not known_intercity else minutes,
             "unknown_duration_destinations":missing_routes,
             "researched_partial_brl":budget["priced_subtotal_brl"],
             "priced_outings":budget["priced_count"],

@@ -60,7 +60,7 @@ class Base02Tests(unittest.TestCase):
         ref={"category":"reference_only","minutes":27,"source":"https://example.org/reference",
              "basis":"2026-12-04","origin_station":"Colmar","destination_station":"Strasbourg",
              "transfers":0,"fare":10}
-        with patch("base_change_model.known_route",return_value=ref):
+        with patch("base_change_model.planning_route_reference",return_value=ref):
             route=route_for(routes,"colmar","strasbourg")
             self.assertIsNone(route["train_minutes_one_way"])
             self.assertIsNone(route["fare_eur_person_oneway"])
@@ -105,3 +105,134 @@ _choose_base(load_exploration(),plan,"colmar")
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"colmar")
         self.assertEqual(app.session_state["advisor_plan"]["revision"],original["revision"]+1)
+
+
+    def test_historical_label_is_not_operational_permission(self):
+        routes=load_base_routes()
+        for category in ("historical","reference_only","no_time"):
+            for usable in (False,True):
+                reference={"category":category,"minutes":27,"source":"https://example.org/rail",
+                           "basis":"2026-12-04","label":"27 min","planning_usable":usable,
+                           "origin_station":"Colmar","destination_station":"Strasbourg",
+                           "comparability":"indicative_only_not_station_comparable"}
+                resolver=lambda base,dest: reference
+                with self.subTest(category=category,usable=usable):
+                    route=route_for(routes,"colmar","strasbourg",reference_resolver=resolver)
+                    self.assertIsNone(route["train_minutes_one_way"])
+                    self.assertIsNone(route["fare_eur_person_oneway"])
+                    self.assertFalse(route["weekend_return_verified"])
+                    self.assertEqual(route["planning_reference"],reference)
+        # No resolver call for a local or a legacy route.
+        def forbidden(*args):
+            raise AssertionError("legacy or local should not invoke research")
+        route_for(routes,"colmar","colmar",reference_resolver=forbidden)
+        route_for(routes,"mulhouse","colmar",reference_resolver=forbidden)
+
+    def test_shared_financial_scope_includes_undated_destinations(self):
+        from official_budget_model import planned_outing_costs, official_budget_for_plan
+        from itinerary_flow_model import upsert_choice
+        from base_scenario_impact import scenario_impact
+        catalog=load_attractions()
+        plan=upsert_choice(new_plan(),catalog,"strasbourg",[])
+        original=deepcopy(plan)
+        for base in sorted(BASES):
+            draft={**plan,"base_city":base}
+            costs=planned_outing_costs(draft)
+            official=official_budget_for_plan(load_data(),False,draft)
+            impact=scenario_impact(plan,load_data(),False,base)
+            self.assertEqual(impact["destination_ids"],official["destination_ids"])
+            self.assertIn("strasbourg",impact["destination_ids"])
+            self.assertIn("Atividades a definir em strasbourg",costs["missing"])
+            self.assertTrue(set(costs["missing"])<=set(impact["missing"]))
+            self.assertFalse(impact["ready"])
+        self.assertEqual(plan,original)
+        invalid={**plan,"packages":{"removed-city":[]}}
+        for base in sorted(BASES):
+            impact=scenario_impact(invalid,load_data(),False,base)
+            self.assertFalse(impact["outings_available"])
+            self.assertIsNone(impact["known_tickets_brl"])
+            self.assertIn("Passeios do plano não validados no catálogo atual",impact["missing"])
+
+    def test_reference_projection_benchmark(self):
+        from time import perf_counter
+        from statistics import median
+        catalog,routes=load_attractions(),load_base_routes()
+        for base in ("mulhouse","colmar"):
+            samples=[]
+            for _ in range(3):
+                start=perf_counter()
+                result=places_for_base(catalog,routes,base)
+                samples.append((perf_counter()-start)*1000)
+                self.assertEqual(len(result),len(catalog["destinations"]))
+            print("BASE02_ROUTE_BENCHMARK",base,
+                  "first_ms",round(samples[0],3),"repeat_median_ms",round(median(samples[1:]),3),
+                  "pairs",len(result))
+
+    def test_full_app_colmar_adoption_outing_budget_and_private_restore(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        from tests.nav_helpers import open_public
+        from unittest.mock import Mock
+        from official_budget_model import official_budget_for_plan
+        from continuity_archive_model import import_archive
+        from data_model import money_brl
+        root=Path(__file__).resolve().parents[1]
+        store=Mock()
+        store.load.return_value=None
+        store.save.return_value=10
+        def clean(app):
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        with patch("continuity_ui._private_store",return_value=store):
+            app=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+            clean(app)
+            original=deepcopy(app.session_state["advisor_plan"])
+            open_public(app,"Explorar","Comparar bases")
+            app.button(key="ux125b_open_base_studies").click().run()
+            app.segmented_control(key="ux_compare_mode").set_value("Estudos de troca").run()
+            app.multiselect(key="ux34_candidates").set_value(["colmar"]).run()
+            clean(app)
+            app.button(key="ux34_open_review").click().run()
+            self.assertTrue(app.button(key="ux34_confirm_apply").disabled)
+            self.assertEqual(app.session_state["advisor_plan"],original)
+            app.checkbox(key="ux34_apply_ack").check().run()
+            app.button(key="ux34_confirm_apply").click().run()
+            clean(app)
+            self.assertEqual(app.session_state["advisor_plan"]["base_city"],"colmar")
+            open_public(app,"Planejar","Visão geral")
+            app.button(key="ux125b_home_base_outings").click().run()
+            clean(app)
+            self.assertEqual(app.selectbox(key="attractions_scenario_base").value,"colmar")
+            app.button(key="explore_open_strasbourg").click().run()
+            clean(app)
+            app.button(key="explore_save_strasbourg").click().run()
+            clean(app)
+            self.assertIn("strasbourg",app.session_state["advisor_plan"]["packages"])
+            app.button(key="explore_schedule_add").click().run()
+            clean(app)
+            self.assertIn("strasbourg",app.session_state["advisor_plan"]["assignments"].values())
+            open_public(app,"Planejar","Meus destinos")
+            open_public(app,"Planejar","Organizar")
+            plan=deepcopy(app.session_state["advisor_plan"])
+            official=official_budget_for_plan(load_data(),False,plan)
+            self.assertTrue(official["has_unknown_costs"])
+            open_public(app,"Orçamento","Visão financeira")
+            self.assertTrue(any("Total oficial estimado" in m.value and money_brl(official["total"]) in m.value for m in app.markdown))
+            open_public(app,"Orçamento","Simulações")
+            self.assertEqual(app.selectbox(key="ux94_simulation_city").value,"colmar")
+            app.checkbox(key="ux127_custom_simulation").check().run()
+            clean(app)
+            next(x for x in app.checkbox if x.label=="Consultar evidências de moradia").check().run()
+            clean(app)
+            self.assertTrue(any(x.label=="Referência para a cidade simulada" for x in app.selectbox))
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+            open_public(app,"Planejar","Visão geral")
+            app.button(key="ux75_private_save_now").click().run()
+            clean(app)
+            self.assertEqual(store.save.call_count,1)
+            raw,_=store.save.call_args.args
+            self.assertEqual(import_archive(raw,load_attractions())["plan"],plan)
+            store.load.return_value=(raw,10)
+            restored=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+            clean(restored)
+            self.assertEqual(restored.session_state["advisor_plan"],plan)
+            self.assertEqual(store.save.call_count,1)

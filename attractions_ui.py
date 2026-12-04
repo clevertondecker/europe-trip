@@ -694,10 +694,11 @@ def render_explorer(trip_data: dict, sync_sources: dict, map_view) -> None:
                     st.markdown(f"**{escape(travel_label)}**  \n{escape(fare)}")
                     st.caption(" · ".join(a["name"] for a in item["filtered_attractions"][:3]))
                     reference=r.get("planning_reference")
-                    if reference and reference["category"]=="reference_only" and reference["minutes"] is not None:
-                        st.caption(f"Referência indicativa de ida: {reference['minutes']} min; não equivale a tempo ferroviário confirmado.")
-                        if reference["source"]:
-                            st.markdown("[Fonte indicativa]("+reference["source"]+")")
+                    if reference:
+                        from base_change_model import planning_reference_label
+                        st.caption(planning_reference_label(reference))
+                        if reference.get("source"):
+                            st.markdown("[Fonte da pesquisa]("+reference["source"]+")")
                     st.caption(approximate_feasibility(d,r))
                     if not partial["complete"]:
                         st.caption(f"Conhecido nas 3 atrações exibidas: "

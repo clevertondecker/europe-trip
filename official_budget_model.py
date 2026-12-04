@@ -38,8 +38,8 @@ def official_budget_projection(data, source_live, plan, costs):
             "source": french["source"]}
 
 
-def official_budget_for_plan(data, source_live, plan, catalog=None, routes=None):
-    """Use the same France outing scope for every official screen."""
+def planned_outing_costs(plan, catalog=None, routes=None):
+    """Canonical France outing scope and conservative fallback, for both modes."""
     from attractions_model import load_attractions, load_base_routes, package_cost
     from itinerary_flow_model import selected_rows, FRANCE_STAGE
     catalog = load_attractions() if catalog is None else catalog
@@ -67,8 +67,13 @@ def official_budget_for_plan(data, source_live, plan, catalog=None, routes=None)
         costs = {"known_by_currency": {"EUR": 0., "CHF": 0.},
                  "missing": ["Passeios do plano não validados no catálogo atual"],
                  "available": False}
-    return official_budget_projection(data, source_live, plan, costs)
+    return costs
 
+
+def official_budget_for_plan(data, source_live, plan, catalog=None, routes=None):
+    """Use the same France outing scope for every official screen."""
+    return official_budget_projection(data, source_live, plan,
+                                      planned_outing_costs(plan, catalog, routes))
 
 
 def official_simulation_result(snapshot):
