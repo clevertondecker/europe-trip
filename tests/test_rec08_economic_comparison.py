@@ -59,7 +59,14 @@ class EconomicTests(unittest.TestCase):
         self.assertFalse(any(listing_key(x["source_url"])==listing_key(listing["source_url"])
                              for x in planning_references(row,basket)))
         ctx=stay_reference_context(row,basket,None)
-        self.assertEqual(ctx["housing_price_reference_count"],0)
+        # DATA47C can add independent qualified properties in Lille; the
+        # incompatible REC06 alias itself must never re-enter the audit.
+        self.assertFalse(any(listing_key(x["source_url"]) == listing_key(listing["source_url"])
+                             for x in ctx["housing_price_reference_examples"]))
+        self.assertEqual(ctx["housing_price_reference_count"],
+                         len(ctx["housing_price_reference_examples"]))
+        self.assertTrue(all(x["basis"] == "monthly_documentary_reference"
+                            for x in ctx["housing_price_reference_examples"]))
         self.assertFalse(ctx["remote_work_context_available"])
         self.assertFalse(h["booking_confirmed"])
 

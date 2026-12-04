@@ -78,6 +78,24 @@ class MonthlyHousingTests(unittest.TestCase):
         self.assertEqual((only["covered"], only["qualified_covered"]), (1, 0))
         self.assertNotIn("metz", only["by_base"])
 
+    def test_price_scope_and_remote_signal_guards(self):
+        for ident, issue in (("108576607", "maximum_stay_unknown"),
+                             ("115372129", "maximum_stay_unknown"),
+                             ("3564246769", "published_window_outside_trip")):
+            row = deepcopy(next(r for r in self.public["monthly_offers"] if r["listing_id"] == ident))
+            row["max_stay_months"] = 3
+            row["evidence_issues"].remove(issue)
+            self.assertEqual(self.project(row)["qualified"], 0)
+            row["evidence_issues"] = []
+            with self.assertRaises(ValueError):
+                self.project(row)
+        row = offer()
+        row["remote_work_signal"] = {"download_mbps": 1, "upload_mbps": None, "workspace_advertised": False}
+        self.assertEqual(self.project(row)["qualified"], 1)
+        row["remote_work_signal"]["download_mbps"] = True
+        with self.assertRaises(ValueError):
+            self.project(row)
+
     def test_invalid_conditions(self):
         for field, value in (("capacity", 1), ("bedrooms", 2), ("min_stay_months", 3),
                              ("max_stay_months", 1), ("furnished", False),
@@ -160,6 +178,190 @@ class MonthlyHousingTests(unittest.TestCase):
         row["charges_monthly"] = 0
         with self.assertRaises(ValueError):
             self.project(row)
+
+    def test_incomplete_price_context_never_satisfies_stay_gate(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="pap", listing_id="r991001",
+                   source_url="https://www.pap.fr/annonces/appartement-metz-r991001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   min_stay_months=None, max_stay_months=None,
+                   capacity=None,
+                   evidence_issues=["minimum_stay_unknown", "maximum_stay_unknown",
+                                    "occupancy_uncertain"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        terms = monthly_reference_terms(result["records_by_base"]["metz"][0], housing_window())
+        self.assertIsNone(terms["minimum_met"])
+        self.assertIsNone(terms["maximum_met"])
+        self.assertFalse(terms["applicable"])
+        self.assertFalse(terms["complete_expense"])
+        for issue in row["evidence_issues"]:
+            with self.subTest(issue=issue), self.assertRaises(ValueError):
+                self.project({**row, "evidence_issues": [i for i in row["evidence_issues"] if i != issue]})
+        incompatible = {**row, "platform": "hc24", "listing_id": "aa991002",
+                        "source_url": "https://www.hc24.de/de/expose/aa991002/",
+                        "capacity": 2, "min_stay_days": 90,
+                        "evidence_issues": ["minimum_stay_incompatible", "maximum_stay_unknown"]}
+        result = self.project(incompatible)
+        self.assertEqual(result["qualified"], 0)
+        self.assertFalse(monthly_reference_terms(
+            result["records_by_base"]["metz"][0], housing_window())["minimum_met"])
+        with self.assertRaises(ValueError):
+            self.project({**incompatible, "min_stay_days": 30})
+        for platform, ident, url in (
+            ("clevacances", "991003", "https://www.clevacances.com/fr/hebergement/991003-test"),
+            ("leboncoin", "991004", "https://www.leboncoin.fr/ad/locations/991004"),
+            ("kleinanzeigen", "991005", "https://www.kleinanzeigen.de/s-anzeige/test/991005-203-9360"),
+        ):
+            with self.subTest(platform=platform):
+                self.assertEqual(self.project({**row, "platform": platform,
+                    "listing_id": ident, "source_url": url})["preliminary"], 1)
+
+    def test_tourism_reference_with_conflicting_versions_stays_preliminary(self):
+        row = offer()
+        row.update(base_id="haguenau", platform="explore_grand_est",
+                   listing_id="chez-xavier-moder",
+                   source_url="https://www.explore-grandest.com/offres/hebergements/locations-vacances/gite-2-pieces-dans-une-maison-au-bord-de-la-moder-a-haguenau/",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   location={"municipality": "Haguenau", "country": "França", "basis": "Test locality"},
+                   min_stay_months=None, min_stay_days=3, max_stay_months=None,
+                   evidence_issues=["maximum_stay_unknown", "conflicting_versions"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        for changes in ({"evidence_issues": ["maximum_stay_unknown"]},
+                        {"max_stay_months": 3},
+                        {"source_url": "https://www.explore-grandest.com/"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
+    def test_unknown_maximum_is_preliminary_not_unlimited(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="roomlala", listing_id="991003",
+                   source_url="https://www.roomlala.be/listing/test-991003",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   max_stay_months=None, evidence_issues=["maximum_stay_unknown"])
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertIsNone(terms["maximum_met"])
+        self.assertFalse(terms["applicable"])
+        for changes in ({"evidence_issues": []}, {"max_stay_months": "unlimited"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
+    def test_roomlala_unresolved_couple_surcharge_is_preliminary(self):
+        row = offer()
+        row.update(platform="roomlala", listing_id="991001",
+                   source_url="https://www.roomlala.fr/listing/test-991001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None,
+                   evidence_issues=["couple_price_uncertain"],
+                   min_stay_months=None, min_stay_days=3, max_stay_months=3)
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        for changes in ({"evidence_issues": []},
+                        {"min_stay_days": True},
+                        {"min_stay_months": 1},
+                        {"max_stay_months": "unlimited"},
+                        {"source_url": "https://www.roomlala.fr/listing/test-991002"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+        monthly = {**row, "min_stay_months": 1}
+        del monthly["min_stay_days"]
+        self.assertEqual(self.project(monthly)["preliminary"], 1)
+
+    def test_flatio_price_and_minimum_in_days_are_not_calendar_months(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="flatio", listing_id="991001",
+                   source_url="https://www.flatio.com/rent/apartment/991001-metz",
+                   price_basis="advertised_average_per_30_days",
+                   rent_monthly=None, charges_monthly=None, min_stay_months=None,
+                   min_stay_days=30, max_stay_months="unlimited")
+        result = self.project(row)
+        self.assertEqual(result["qualified"], 1)
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertTrue(terms["applicable"])
+        self.assertFalse(terms["complete_expense"])
+        self.assertFalse(monthly_reference_terms(record, {
+            "checkin": "2027-09-29", "checkout": "2027-10-28"})["applicable"])
+        self.assertTrue(monthly_reference_terms(record, {
+            "checkin": "2027-09-29", "checkout": "2027-10-29"})["applicable"])
+        self.assertEqual(result["by_base"]["metz"][0]["price_basis"], "advertised_average_per_30_days")
+        self.assertEqual(len(self.project(offer(), row)["by_base"]["metz"]), 2)
+        for changes in ({"price_basis": "advertised_monthly_total_undecomposed"},
+                        {"min_stay_days": True}, {"min_stay_months": 1},
+                        {"max_stay_months": 2},
+                        {"source_url": "https://www.flatio.com/rent/apartment/991002-metz"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+
+    def test_rented_hc24_history_is_not_a_qualified_offer(self):
+        from housing_finance_model import monthly_reference_terms
+        from rec08_economic_comparison_model import housing_window
+        row = offer()
+        row.update(platform="hc24", listing_id="we991001",
+                   source_url="https://www.hc24.de/de/expose/we991001/",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None, min_stay_months=None,
+                   min_stay_days=30, max_stay_months=None,
+                   evidence_issues=["already_rented"], historical_rented_since="2026-11-01")
+        result = self.project(row)
+        self.assertEqual(result["historical_rented"], 1)
+        self.assertEqual(result["historical_rented_covered"], 1)
+        self.assertEqual(result["qualified"], 0)
+        self.assertEqual(result["preliminary"], 1)
+        self.assertEqual(result["by_base"], {})
+        record = result["records_by_base"]["metz"][0]
+        terms = monthly_reference_terms(record, housing_window())
+        self.assertTrue(terms["minimum_met"])
+        self.assertFalse(terms["applicable"])
+        self.assertIsNone(terms["maximum_met"])
+        self.assertEqual(terms["basis"], "historical_rented_reference")
+        for changes in ({"historical_rented_since": None},
+                        {"historical_rented_since": "2027-01-01"},
+                        {"min_stay_days": True}, {"min_stay_months": 1},
+                        {"evidence_issues": []},
+                        {"source_url": "https://www.hc24.de/de/expose/we991002/"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.project({**row, **changes})
+        self.assertEqual(self.project(offer(), row)["qualified"], 1)
+
+    def test_immoscout_individual_monthly_reference(self):
+        row = offer()
+        row.update(platform="immoscout24", listing_id="170000001",
+                   source_url="https://www.immobilienscout24.de/expose/170000001",
+                   price_basis="advertised_monthly_total_undecomposed",
+                   rent_monthly=None, charges_monthly=None)
+        record = self.project(row)["records_by_base"]["metz"][0]
+        self.assertEqual(record["evidence_state"], "qualified")
+        self.assertIsNone(record["available_on_dates"])
+        self.assertIsNone(record["mandatory_fees_complete"])
+        for url in ("https://www.immobilienscout24.de/expose/170000002",
+                    "https://www.immobilienscout24.de/Suche/170000001",
+                    "https://example.org/expose/170000001",
+                    "https://www.immobilienscout24.de/expose/170000001?other=1"):
+            broken = deepcopy(row)
+            broken["source_url"] = url
+            with self.assertRaises(ValueError):
+                self.project(broken)
 
     def test_platform_identity_rejects_changed_listing(self):
         # Use real inventory only as schema/identity smoke tests, not fixed price fixtures.

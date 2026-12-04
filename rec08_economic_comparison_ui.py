@@ -1,5 +1,7 @@
 """Shared REC08 view within comparison and the existing REC04 handoff."""
 import streamlit as st
+from housing_finance_model import monthly_group_applicable_count
+from data26a_housing_evidence_model import monthly_price_scope_label
 from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
 
 def _amount(value):
@@ -60,6 +62,20 @@ def render_economic_comparison(result,names=None):
                   for row in result["cities"].values()],hide_index=True,width="stretch")
     st.caption("Referências unitárias históricas de 2026, inclusive anúncios não aplicáveis à janela; "
                "não são totais comparáveis.")
+    monthly_groups = [{"Base": row["name"], "Plataforma": g["platform"],
+                       "Moeda": g["currency"], "Modalidade": g["price_basis"],
+                       "Imóveis": g["count"], "Limites compatíveis": monthly_group_applicable_count(g, row["housing"]["monthly_references"]), "Unidade": "Média/30 dias" if g["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                       "Mínimo": g["stats"]["min"], "Mediana": g["stats"]["median"],
+                       "Média amostral": g["stats"]["mean"], "Máximo": g["stats"]["max"],
+                       "Contas": ", ".join(f"{k}: {v}" for k,v in g["utilities"].items()),
+                       "Adicionais sazonais": str(g["seasonal_surcharges"])}
+                      for row in result["cities"].values()
+                      for g in row["housing"].get("monthly_reference_groups", [])]
+    if monthly_groups:
+        st.markdown("**Anúncios mensais qualificados — DATA47B**")
+        st.caption("Grupos documentais separados por plataforma, moeda, modalidade e contas. "
+                   "Estatísticas do grupo documental integral; limites compatíveis contam somente as durações da janela selecionada. Não comprovam disponibilidade, taxas completas nem trabalho remoto.")
+        st.dataframe(monthly_groups, hide_index=True, width="stretch")
     with st.expander("Premissas, valores e fontes da comparação econômica",expanded=False):
         for base,row in result["cities"].items():
             st.markdown("**"+row["name"]+"**")
@@ -71,6 +87,34 @@ def render_economic_comparison(result,names=None):
                 st.write(f'{x["listing_id"]}: {x["currency"]} {_amount(x["expense"])} · caução {_amount(x["deposit"])} · caixa {_amount(x["cash_brl"])} BRL')
                 st.caption("Infraestrutura: "+str(x["amenities"])+" · pendências: "+", ".join(x["missing_requirements"]))
                 st.markdown("[Cotação documental — não verificada ao vivo]("+x["source_url"]+")")
+            for x in h.get("monthly_references", []):
+                status = ("Histórico — já alugado" if x.get("historical_rented_since") else
+                          "Qualificado" if x["evidence_state"] == "qualified" else "Preliminar")
+                unit = "média/30 dias" if x["price_basis"] == "advertised_average_per_30_days" else "mês"
+                st.write(f'{x["name"]}: {x["currency"]} {_amount(x["advertised_monthly"])} · {unit} · {status}')
+                minimum = (f'{x["min_stay_days"]} dias' if x.get("min_stay_days") is not None
+                           else "desconhecida" if x["min_stay_months"] is None else f'{x["min_stay_months"]} mês(es)')
+                maximum = x["max_stay_months"]
+                st.caption(f'Estadia mínima: {minimum} · máxima: {maximum if maximum is not None else "desconhecida"} mês(es) · '
+                           + ("limites documentais compatíveis" if x["stay_terms"]["applicable"]
+                              else "compatibilidade não estabelecida")
+                           + f' · caução {_amount(x["refundable_deposit"])} · limpeza {_amount(x["cleaning_fee"])}')
+                st.caption("Contas: " + ", ".join(
+                    f'{k}: ' + ("incluída" if v is True else "excluída" if v is False else "desconhecida")
+                    for k,v in x["utilities"].items()))
+                st.caption(monthly_price_scope_label(x))
+                if x.get("price_source_caveat"):
+                    st.caption(x["price_source_caveat"])
+                st.caption(x["notes"] + " · Internet e dois postos de trabalho não verificados. "
+                           "Não é cotação datada nem custo integral.")
+                if x["evidence_issues"]:
+                    st.caption("Ressalvas: " + ", ".join(x["evidence_issues"]))
+                st.markdown("[Fonte do anúncio mensal]("+x["source_url"]+")")
+            work = row.get("coworking_reference")
+            if work and work.get("price_basis") == "per_person_month_excluding_vat":
+                st.write(f'{work["name"]}: €{_amount(work["price_eur"])}/pessoa/mês, sem IVA · {work["schedule"]}')
+                st.caption(work["note"] + " Alternativa documental; não comprova internet da moradia.")
+                st.markdown("[Fonte do coworking]("+work["source_url"]+")")
             for x in h["documentary_candidates"]:
                 st.write(x["name"]+" · candidato DATA26A, não cotação.")
                 st.caption(x["amenities"]+" · "+x["advertised_internet"]+"; internet e disponibilidade não verificadas.")

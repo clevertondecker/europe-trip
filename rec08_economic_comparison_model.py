@@ -113,7 +113,15 @@ def _housing(base,city,basket,sources):
                             "missing_requirements":record["missing_requirements"],"independently_verified":False,
                             "amenities":{k:q.get(k) for k in ("internet_verified","work_space_verified",
                                         "kitchen_verified","laundry_verified","station_access_verified")}})
-    return {"historical_summary":observed_housing(city),"historical_offers":deepcopy(city["housing_offers"]),
+    # Keep the canonical DATA47B groups separate from historical prices and
+    # same-window quotes. No extrapolated total, financial adoption or booking.
+    from housing_finance_model import monthly_reference_terms
+    monthly = sources.get("monthly_housing", {})
+    references = [{**deepcopy(x), "stay_terms": monthly_reference_terms(x, basket)}
+                  for x in monthly.get("records_by_base", {}).get(base, [])]
+    return {"monthly_references": references,
+            "monthly_reference_groups": deepcopy(monthly.get("by_base", {}).get(base, [])),
+            "historical_summary":observed_housing(city),"historical_offers":deepcopy(city["housing_offers"]),
             "rec06_listings":listings,"same_window_observations":matched,
             "documentary_candidates":deepcopy(sources.get("housing_candidates",{}).get("by_base",{}).get(base,[])),
             "documented_expense_range_brl":_range([x["expense_brl"] for x in matched]),
@@ -229,6 +237,7 @@ def load_economic_sources(research):
     housing=project_housing_evidence(research=research)
     return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(),"round2":load_round2(),
             "housing":housing["quotes"],"housing_candidates":housing["candidates"],
+            "monthly_housing":housing["monthly_offers"],
             "rail_quotes":load_rail_fares(),"fares":load_fare_references(),"rec06":load_rec06()}
 
 def _full_window_evidence(base,basket,sources):
@@ -279,8 +288,9 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
     market=market_projection(market_observations or [],list(cities),market_window)
     common=sources["market"]["market"]["common_costs"]
     grocery=round(float(Decimal(str(common["groceries_eur_week_couple"]))*basket["nights"]/7),2)
-    from city_research_round2 import dining_references
+    from city_research_round2 import dining_references, coworking_references
     dining=dining_references(sources.get("round2",{}))
+    coworking=coworking_references(sources.get("round2",{}))
     rows={}
     for base in base_ids:
         local={outing_destination_id(x) for x in (local_by_base or {}).get(base,[])}
@@ -306,6 +316,7 @@ def project_economics(base_ids,destination_ids,*,research,plan=None,local_by_bas
             eur_fx=REFERENCE_EUR_BRL)["cities"][base]
         rows[base]={"base_id":base,"name":cities[base]["name"],"housing":housing,"intercity":rail,"urban":_urban(base,basket,sources),
                     "dining_reference":deepcopy(dining.get(base)),
+                    "coworking_reference":deepcopy(coworking.get(base)),
                     "groceries_hypothesis":{"amount_eur":grocery,"amount_brl":illustrative["known_subtotal_brl"],
                         "weekly_eur_couple":common["groceries_eur_week_couple"],"source_url":common["source_url"],
                         "checked_at":sources["market"]["market"]["checked_at"],

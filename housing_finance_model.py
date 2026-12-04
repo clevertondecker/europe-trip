@@ -45,6 +45,43 @@ def rec06_monthly_terms(row,window):
             "minimum_met":minimum,"maximum_met":maximum,"surcharge_applies":applies,
             "monthly":round(row["monthly_eur_incl_charges"]+(surcharge if applies else 0),2)}
 
+def monthly_reference_terms(row, window):
+    """DATA47B monthly asking-price bounds, not a total or a booking.
+    
+    Input must come from the validated DATA26A projection. Negotiated
+    extensions and preliminary records never satisfy the minimum gate.
+    """
+    maximum = row["max_stay_months"]
+    minimum_days = row.get("min_stay_days")
+    terms = rec06_monthly_terms({
+        "minimum_months": row["min_stay_months"] if row["min_stay_months"] is not None else 0,
+        "maximum_months": maximum if type(maximum) is int else None,
+        "monthly_eur_incl_charges": row["advertised_monthly"],
+    }, window)
+    if minimum_days is not None:
+        start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
+        terms["minimum_met"] = (end - start).days >= minimum_days
+    if row["min_stay_months"] is None and minimum_days is None:
+        terms["minimum_met"] = None
+    applicable = (row["evidence_state"] == "qualified"
+                  and (minimum_days is None or row.get("platform") == "flatio")
+                  and (type(maximum) is int or maximum == "unlimited")
+                  and terms["minimum_met"] and terms["maximum_met"] is not False)
+    return {"minimum_met": terms["minimum_met"],
+            "maximum_met": True if maximum == "unlimited" else terms["maximum_met"],
+            "applicable": applicable,
+            "basis": ("historical_rented_reference" if row.get("historical_rented_since")
+                      else "monthly_documentary_reference"),
+            "complete_expense": False}
+
+
+def monthly_group_applicable_count(group, references):
+    """Count compatible documentary stay bounds without changing historical statistics."""
+    applicable = {(r["platform"], r["listing_id"]) for r in references
+                  if r["stay_terms"]["applicable"]}
+    return sum((r["platform"], r["listing_id"]) in applicable for r in group["records"])
+
+
 def structured_price_eligible(record):
     q,e=record["quote"],record["evaluation"]
     return (e["expense_total"] is not None and q["mandatory_fees_verified"] is True

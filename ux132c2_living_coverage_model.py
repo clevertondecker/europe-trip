@@ -5,7 +5,7 @@ from data24_d004_audit_model import build_living_evidence, living_counts
 from ux132_coverage_shared import search_key
 from city_market import project_market_evidence
 from data26a_housing_evidence_model import project_housing_evidence
-from city_research_round2 import load_round2, dining_references, dining_reference_usable, dining_reference_label
+from city_research_round2 import load_round2, dining_references, dining_reference_usable, dining_reference_label, coworking_references
 
 INDICATORS = (
     ("Moradia", "Amostra histórica", "with_historical_housing"),
@@ -27,7 +27,9 @@ def build_living_view(*, research=None, five=None, housing_observations=None, ma
     market_evidence = project_market_evidence(market)
     view = build_living_evidence(research, five, market=market_evidence["market"])
     view["base_names"] = {r["id"]: r["name"] for r in research["cities"]}
-    dining = dining_references(load_round2())
+    round2 = load_round2()
+    dining = dining_references(round2)
+    view["coworking_references"] = coworking_references(round2)
     view["dining_coverage"] = [
         {"id": ident, "name": name, "reference": dining.get(ident),
          "usable": dining_reference_usable(dining.get(ident)),

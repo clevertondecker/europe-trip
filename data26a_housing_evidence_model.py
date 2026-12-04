@@ -239,7 +239,7 @@ _MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
 _MONTHLY_ISSUES = frozenset({
     "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
     "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
-    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain", "maximum_stay_unknown", "minimum_stay_unknown", "minimum_stay_incompatible", "price_duration_tiered",
 })
 
 
@@ -284,6 +284,61 @@ def _validate_monthly_evidence(row, city):
         raise ValueError("Prorrogação negociável exige ressalva")
     if (status == "redirected") != ("source_redirected" in issues):
         raise ValueError("Fonte redirecionada exige ressalva")
+    rented_since = row.get("historical_rented_since")
+    if ("already_rented" in issues) != (rented_since is not None):
+        raise ValueError("Imóvel alugado exige data histórica documentada")
+    if rented_since is not None and parse_iso_date(rented_since) > checked:
+        raise ValueError("Data de locação posterior à consulta")
+    if ("maximum_stay_unknown" in issues) != (row["max_stay_months"] is None and status != "redirected" and "already_rented" not in issues):
+        raise ValueError("Duração máxima desconhecida exige ressalva explícita")
+    if ("minimum_stay_unknown" in issues) != (row["min_stay_months"] is None and row.get("min_stay_days") is None):
+        raise ValueError("Duração mínima desconhecida exige ressalva explícita")
+    terms = row.get("price_terms")
+    if "price_terms" in row:
+        if not isinstance(terms, dict) or set(terms) != {"scope", "couple_monthly", "monthly_by_duration"}:
+            raise ValueError("Escopo de tarifa mensal inválido")
+        scope, couple, tiers = terms["scope"], terms["couple_monthly"], terms["monthly_by_duration"]
+        if scope not in ("single_person", "couple_unconfirmed", "duration_tier", "two_people"):
+            raise ValueError("Escopo de ocupação inválido")
+        if couple is not None and (type(couple) not in (int, float) or not isfinite(couple) or couple <= 0):
+            raise ValueError("Tarifa de casal inválida")
+        if not isinstance(tiers, list):
+            raise ValueError("Faixas de duração inválidas")
+        if scope == "duration_tier":
+            if couple is not None or len(tiers) < 2 or "price_duration_tiered" not in issues:
+                raise ValueError("Tarifa por duração exige ressalva independente")
+            for tier in tiers:
+                if (not isinstance(tier, dict) or set(tier) != {"months", "amount"}
+                        or type(tier["months"]) is not int or tier["months"] <= 0
+                        or type(tier["amount"]) not in (int, float) or not isfinite(tier["amount"])
+                        or tier["amount"] <= 0):
+                    raise ValueError("Faixa de tarifa inválida")
+            if (len({t["months"] for t in tiers}) != len(tiers)
+                    or not any(t["amount"] == row["advertised_monthly"] for t in tiers)):
+                raise ValueError("Faixas não correspondem à tarifa registrada")
+        elif tiers:
+            raise ValueError("Faixas exigem escopo por duração")
+        elif scope in ("single_person", "couple_unconfirmed"):
+            if "couple_price_uncertain" not in issues:
+                raise ValueError("Tarifa-base não pode ser qualificada para casal")
+            if scope == "couple_unconfirmed" and couple is not None:
+                raise ValueError("Não inferir tarifa de casal")
+            if scope == "single_person" and couple is not None and couple < row["advertised_monthly"]:
+                raise ValueError("Adicional de ocupação incoerente")
+        elif couple != row["advertised_monthly"]:
+            raise ValueError("Tarifa registrada deve corresponder ao casal")
+    if "remote_work_signal" in row:
+        signal = row["remote_work_signal"]
+        if not isinstance(signal, dict) or set(signal) != {"download_mbps", "upload_mbps", "workspace_advertised"}:
+            raise ValueError("Sinal documental de trabalho remoto inválido")
+        for key in ("download_mbps", "upload_mbps"):
+            value = signal[key]
+            if value is not None and (type(value) not in (int, float) or not isfinite(value) or value < 0):
+                raise ValueError("Velocidade anunciada inválida")
+        if signal["workspace_advertised"] is not None and type(signal["workspace_advertised"]) is not bool:
+            raise ValueError("Espaço de trabalho anunciado inválido")
+    if "price_source_caveat" in row and not _text(row["price_source_caveat"]):
+        raise ValueError("Ressalva de fonte inválida")
     surcharges = row["seasonal_surcharges"]
     if not isinstance(surcharges, list):
         raise ValueError("Adicionais sazonais devem ser uma lista")
@@ -297,6 +352,23 @@ def _validate_monthly_evidence(row, city):
                 or any(type(m) is not int or not 1 <= m <= 12 for m in months)
                 or sorted(set(months)) != months):
             raise ValueError("Adicional sazonal incoerente")
+
+
+def monthly_price_scope_label(row):
+    terms = row.get("price_terms", {})
+    scope = terms.get("scope")
+    if scope == "single_person":
+        couple = terms["couple_monthly"]
+        return ("Tarifa-base para uma pessoa; casal anunciado: EUR " + str(couple)
+                if couple is not None else "Tarifa-base para uma pessoa; casal a confirmar")
+    if scope == "duration_tier":
+        return "Tarifa por duração: " + "; ".join(
+            f'{t["months"]} mês(es): EUR {t["amount"]}/mês' for t in terms["monthly_by_duration"])
+    if scope == "couple_unconfirmed" or "couple_price_uncertain" in row.get("evidence_issues", []):
+        return "Tarifa-base; preço para casal a confirmar"
+    if scope == "two_people":
+        return "Tarifa para duas pessoas"
+    return "Preço anunciado da unidade; confirmar condições do casal"
 
 
 def _qualified_monthly_offer(row):
@@ -331,6 +403,39 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "explore_grand_est":
+        identity_ok = (url.hostname in ("www.explore-grandest.com", "explore-grandest.com")
+                       and row["base_id"] == "haguenau" and ident == "chez-xavier-moder"
+                       and url.path.rstrip("/") == "/offres/hebergements/locations-vacances/gite-2-pieces-dans-une-maison-au-bord-de-la-moder-a-haguenau")
+    elif platform == "clevacances":
+        identity_ok = (url.hostname in ("www.clevacances.com", "clevacances.com")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/fr/hebergement/" + ident + r"-[a-z0-9-]+/?", url.path))
+    elif platform == "pap":
+        identity_ok = (url.hostname in ("www.pap.fr", "pap.fr")
+                       and re.fullmatch(r"r[0-9]+", ident)
+                       and url.path.startswith("/annonces/")
+                       and url.path.rstrip("/").endswith("-" + ident))
+    elif platform == "leboncoin":
+        identity_ok = (url.hostname in ("www.leboncoin.fr", "leboncoin.fr")
+                       and ident.isascii() and ident.isdigit()
+                       and url.path.rstrip("/") == "/ad/locations/" + ident)
+    elif platform == "roomlala":
+        identity_ok = (url.hostname in ("www.roomlala.fr", "roomlala.fr", "www.roomlala.be", "roomlala.be")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/listing/[^/]+-" + ident + r"/?", url.path))
+    elif platform == "flatio":
+        identity_ok = (url.hostname in ("flatio.com", "www.flatio.com")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/rent/apartment/" + ident + r"-[a-z0-9-]+/?", url.path))
+    elif platform == "hc24":
+        identity_ok = (url.hostname in ("hc24.de", "www.hc24.de")
+                       and re.fullmatch(r"(?:we|aa)[0-9]+", ident)
+                       and url.path.rstrip("/") == "/de/expose/" + ident)
+    elif platform == "immoscout24":
+        identity_ok = (url.hostname in ("immobilienscout24.de", "www.immobilienscout24.de")
+                       and ident.isascii() and ident.isdigit()
+                       and url.path.rstrip("/") == "/expose/" + ident)
     elif platform == "rentmovo":
         identity_ok = (url.hostname in ("rentmovo.com", "www.rentmovo.com")
                        and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", ident)
@@ -338,7 +443,7 @@ def _validate_monthly_source_identity(row):
     else:
         identity_ok = (url.hostname in ("kleinanzeigen.de", "www.kleinanzeigen.de")
                        and ident.isascii() and ident.isdigit()
-                       and re.fullmatch(r"/s-anzeige/[^/]+/" + ident + r"-199-[0-9]+/?", url.path))
+                       and re.fullmatch(r"/s-anzeige/[^/]+/" + ident + r"-(?:199|203)-[0-9]+/?", url.path))
     if not identity_ok or url.query or url.fragment:
         raise ValueError("URL individual incompatível com o identificador")
 
@@ -359,16 +464,18 @@ def _validate_monthly_offers(payload, cities):
               "evidence_issues", "seasonal_surcharges"}
     seen = set()
     for row in rows:
-        if not isinstance(row, dict) or set(row) != fields:
+        if (not isinstance(row, dict) or not fields <= set(row)
+                or set(row) - fields - {"min_stay_days", "historical_rented_since", "price_terms", "remote_work_signal", "price_source_caveat"}):
             raise ValueError("Contrato de anúncio mensal inválido")
         if any(not _text(row[k]) for k in ("base_id", "listing_id", "name",
                                            "source_locator", "snapshot_age", "notes")):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio", "roomlala", "explore_grand_est", "clevacances", "pap", "leboncoin")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
+                                          else "advertised_average_per_30_days" if platform == "flatio"
                                           else "advertised_monthly_total_undecomposed")):
             raise ValueError("Anúncio fora do recorte documental")
         _validate_monthly_source_identity(row)
@@ -377,14 +484,62 @@ def _validate_monthly_offers(payload, cities):
         for key in ("private_entire_unit", "furnished", "private_bathroom", "kitchen"):
             if row[key] is not True:
                 raise ValueError("Amostra exige unidade inteira mobiliada com cozinha e banheiro")
-        if (type(row["capacity"]) is not int or row["capacity"] < 2
-                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)
-                or type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1):
+        unknown_capacity = (row["capacity"] is None and "occupancy_uncertain" in row["evidence_issues"])
+        if ((not unknown_capacity and (type(row["capacity"]) is not int or row["capacity"] < 2))
+                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
+        # Historical HC24 prices publish a minimum in days, not calendar months.
+        # This narrow admission is not a relaxation of the qualified-offer gate.
+        if ("minimum_stay_unknown" in row["evidence_issues"]
+                and platform in ("clevacances", "pap", "leboncoin", "kleinanzeigen")):
+            if row["min_stay_months"] is not None or "min_stay_days" in row:
+                raise ValueError("Não inferir duração mínima ausente")
+        elif platform == "hc24" and "minimum_stay_incompatible" in row["evidence_issues"]:
+            if (row["min_stay_months"] is not None or type(row.get("min_stay_days")) is not int
+                    or row["min_stay_days"] <= 59 or row["max_stay_months"] is not None):
+                raise ValueError("Referência de prazo incompatível inválida")
+        elif platform == "hc24":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or "already_rented" not in row["evidence_issues"]):
+                raise ValueError("Referência histórica HC24 inválida")
+        elif platform == "explore_grand_est":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or row["max_stay_months"] is not None
+                    or not {"maximum_stay_unknown", "conflicting_versions"} <= set(row["evidence_issues"])
+                    or "historical_rented_since" in row):
+                raise ValueError("Referência turística exige ressalvas sobre preço e duração")
+        elif platform == "roomlala":
+            # Base tariff with unresolved per-guest surcharge: preliminary only.
+            minimum_days = row.get("min_stay_days")
+            valid_minimum = ((type(row["min_stay_months"]) is int and row["min_stay_months"] == 1
+                              and "min_stay_days" not in row)
+                             or (row["min_stay_months"] is None and type(minimum_days) is int
+                                 and 1 <= minimum_days <= 59))
+            if (not valid_minimum or not {"couple_price_uncertain", "maximum_stay_unknown"}.intersection(row["evidence_issues"])
+                    or "historical_rented_since" in row
+                    or (row["max_stay_months"] is not None and type(row["max_stay_months"]) is not int)):
+                raise ValueError("Referência Roomlala preliminar exige duração e ressalva documental")
+        elif platform == "flatio":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or row["max_stay_months"] != "unlimited"
+                    or "historical_rented_since" in row):
+                raise ValueError("Referência Flatio exige duração em dias e máximo ilimitado publicado")
+        elif (type(row["min_stay_months"]) is not int or row["min_stay_months"] != 1
+              or "min_stay_days" in row or "historical_rented_since" in row):
+            raise ValueError("Permanência mensal ou campos históricos inválidos")
         maximum = row["max_stay_months"]
         if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb", "jupas"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
-        if maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
+        unknown_maximum = (maximum is None and platform in ("roomlala", "immoscout24", "immowelt", "explore_grand_est",
+                                                "clevacances", "pap", "leboncoin", "kleinanzeigen", "hc24")
+                           and "maximum_stay_unknown" in row["evidence_issues"])
+        if not (platform == "hc24" and maximum is None) and not unknown_maximum and maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
         for key in ("size_m2", "rent_monthly", "charges_monthly", "advertised_monthly",
                     "refundable_deposit", "cleaning_fee", "other_fee"):
@@ -450,10 +605,15 @@ def summarize_monthly_offers(by_base, records_by_base, cities):
     """Aggregate already validated records and qualified groups for any city scope."""
     qualified_count = sum(g["count"] for groups in by_base.values() for g in groups)
     documented = sum(len(records) for records in records_by_base.values())
+    historical = {base: [r for r in records if "already_rented" in r["evidence_issues"]]
+                  for base, records in records_by_base.items()}
+    historical = {base: records for base, records in historical.items() if records}
     return {"by_base": dict(by_base), "records_by_base": dict(records_by_base),
             "covered": len(records_by_base), "qualified_covered": len(by_base),
             "total": len(cities), "documented": documented, "qualified": qualified_count,
             "preliminary": documented - qualified_count,
+            "historical_rented": sum(len(records) for records in historical.values()),
+            "historical_rented_covered": len(historical),
             "with_three_same_scope": sum(any(g["count"] >= 3 for g in groups) for groups in by_base.values()),
             "missing_qualified_base_ids": sorted(set(cities) - set(by_base)),
             "complete_quotes_from_monthly_offers": 0, "official_plan_modified": False}
