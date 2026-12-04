@@ -15,7 +15,9 @@ from ux133a_coverage_model import base_rows
 from rec08_economic_comparison_model import housing_window, load_economic_sources, project_economics
 from recommendation_scope_model import confirm_scope
 from tools.audit_rec11_evidence import read
-from tools.candidate_coverage_audit import audit_candidates, stay_reference_context
+from tools.candidate_coverage_audit import (audit_candidates, candidate_report,
+                                             decision_research_context, stay_reference_context)
+from data47d_decision_sufficiency_model import project_decision_sufficiency
 from trip01_supplemental_discovery import build_exploration_discovery
 from ux502_destination_interests_model import empty_interests, set_interest
 
@@ -141,6 +143,26 @@ class Data47cHousingDecisionTests(unittest.TestCase):
         self.assertFalse(monthly_reference_terms(record(maximum="extension_by_arrangement"), housing_window())["applicable"])
         self.assertFalse(monthly_reference_terms(record(state="preliminary"), housing_window())["applicable"])
 
+    def test_research_leads_distinguish_evidence_quality_and_stay_bounds(self):
+        window = housing_window()
+        cases = [
+            (record("991011"), "qualified"),
+            (record("991012", state="preliminary"), "preliminary"),
+            (record("991013", maximum=1), "terms_incompatible"),
+            (record("991014", maximum="extension_by_arrangement", state="preliminary"),
+             "terms_unknown"),
+            ({**record("991015", state="preliminary"), "min_stay_months": None},
+             "terms_unknown"),
+        ]
+        monthly = [{**r, "stay_terms": monthly_reference_terms(r, window)} for r, _ in cases]
+        row = {"base_id": "a", "missing_components": [],
+               "housing": {"monthly_references": monthly, "documentary_candidates": [],
+                           "historical_offers": [], "rec06_listings": []},
+               "intercity": {"visits": []}}
+        diagnostic = decision_research_context(row, {"evidence": {}}, {}, window)
+        self.assertEqual({r["source_url"]: r["status"] for r in diagnostic["housing_leads"]},
+                         {r["source_url"]: status for r, status in cases})
+
     def test_group_count_distinguishes_stay_bounds(self):
         a = {**record(), "platform": "morningcroissant"}
         b = {**record("991002", maximum=12), "platform": "morningcroissant"}
@@ -224,6 +246,35 @@ class Data47cHousingDecisionTests(unittest.TestCase):
 
         before, after = run(previous), run(sources)
         assert_data47d_catalogue(self, after)
+        # Expand the mandatory set through the real recommendation and DATA46B
+        # producers, keeping the same economic basket and evidence.
+        core = set(after["minimum_screening"]["core_destination_ids"])
+        new_required = next(g["destination_id"] for row in after["bases"]
+                            for g in row["gaps"] if g["destination_id"] not in core)
+        mandatory_wishes = set_interest(deepcopy(wishes), new_required, "must_visit", discovery)
+        mandatory_rec = recommend_bases(
+            mandatory_wishes, confirm_scope(mandatory_wishes, ids, discovery),
+            discovery=discovery, research=research,
+            projection_options={"rec06_overlay": sources["rec06"]})
+        mandatory_candidates = {c["base_id"]: c for c in mandatory_rec["candidates"]}
+        mandatory_report = candidate_report(
+            mandatory_candidates, ids,
+            {c["id"]: c for c in research["cities"] if c["id"] in mandatory_candidates},
+            {r["base_id"]: r["economics_and_stay"] for r in after["bases"]},
+            must_visit_ids=("paris", new_required))
+        self.assertIn(new_required, mandatory_report["minimum_screening"]["core_destination_ids"])
+        mandatory_pairs = {r["base_id"] for r in mandatory_report["bases"]
+                           if any(g["destination_id"] == new_required for g in r["gaps"])}
+        self.assertTrue(mandatory_pairs)
+        mandatory_summary = project_decision_sufficiency(mandatory_report)
+        required_items = [(b, item) for b in mandatory_summary["research_batches"]
+                          for item in b["items"] if item.get("destination_id") == new_required]
+        self.assertCountEqual([item["base_id"] for _, item in required_items], mandatory_pairs)
+        self.assertTrue(all(item["baseline"] and item["must_visit"] and b["priority"] == "P1"
+                            for b, item in required_items))
+        self.assertFalse(mandatory_report["finalists_selected"])
+        self.assertFalse(mandatory_report["selective_deepening_allowed"])
+
         # Real loader -> REC08 -> DATA46B producer -> DATA47D consumer.
         absent = next(g["affected_components_by_base"]
                       for g in after["decision_sufficiency"]["shared_blockers"]
