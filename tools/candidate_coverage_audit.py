@@ -275,7 +275,26 @@ def stay_reference_context(row, basket, coworking):
 
 
 
-def decision_research_context(row, candidate, sources):
+def full_window_record_status(sources, base, component, basket):
+    """Describe supplied records, not the existence of a working producer."""
+    if "full_window_components" not in sources:
+        return "input_not_configured"
+    records = sources["full_window_components"]
+    if not records:
+        return "no_records"
+    component_records = [r for r in records if r.get("component") == component]
+    if not component_records:
+        return "component_without_records"
+    city_records = [r for r in component_records if r.get("base_id") == base]
+    if not city_records:
+        return "city_without_records"
+    if not any(r.get("basket") == basket for r in city_records):
+        return "basket_incompatible"
+    # REC08, not this diagnostic, validates applicable records.
+    return "matching_record"
+
+
+def decision_research_context(row, candidate, sources, basket):
     """Read-only leads and prerequisites from the very same REC08/REC01 snapshot."""
     housing = row["housing"]
     leads = []
@@ -309,9 +328,10 @@ def decision_research_context(row, candidate, sources):
         "housing_leads": leads,
         "route_leads": route_leads,
         "unresolved_nonlocal_visit_ids": unresolved_visits,
-        # REC08 has a seam for supplied full-window records, but its production
-        # loader does not currently provide that input.
-        "full_window_component_feed_supplied": "full_window_components" in sources,
+        "full_window_record_status": {
+            component: full_window_record_status(sources, row["base_id"], component, basket)
+            for component in row["missing_components"] if component not in ("housing", "intercity")
+        },
     }
 
 
@@ -352,7 +372,7 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "dining_reference": row["dining_reference"],
             "two_person_remote_work_verified": False,
             "booking_confirmed": h["booking_confirmed"],
-            "decision_research_context": decision_research_context(row, candidates[base], sources),
+            "decision_research_context": decision_research_context(row, candidates[base], sources, projection["basket"]),
         }
     report = candidate_report(candidates, destinations, profiles, economics,
                               preferred_bases=preferred_bases,
