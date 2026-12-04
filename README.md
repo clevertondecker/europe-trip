@@ -1,53 +1,35 @@
 # Nossa Europa 2027 — Streamlit + Drive
 
-App de lua de mel Itália → França, com mapa, orçamento, cronograma e pesquisas. Repositório de código: `clevertondecker/europe-trip`. Os arquivos oficiais da viagem continuam no **Google Drive**.
+Aplicativo pessoal para planejar a lua de mel Itália → França, escolher uma cidade-base para trabalho remoto, organizar passeios e comparar custos. Os documentos oficiais continuam no Google Drive; pesquisa versionada, hipóteses e decisões privadas têm responsabilidades distintas.
 
-> **Estado vigente (18/11/2026):** a navegação já inclui UX 5.0, os contratos
-> DATA 8 e a pesquisa ferroviária DATA 9.1. As seções datadas mais abaixo
-> documentam etapas históricas; não devem ser interpretadas como versões atuais
-> nem como disponibilidade de trens ou preços para 2027. Consulte o
-> [índice de documentos vigentes e históricos](docs/INDEX_VIGENTE_HISTORICO.md).
->
-> **Limite atual:** os 30 cenários de cidade-base e 46 destinos exploratórios
-> somam 1.380 pares no snapshot de 18/11/2026, dos quais 1.262 ainda não
-> têm duração de ida documentada. Um mínimo de ida não comprova retorno,
-> última milha, janela de atração ou excursão realizável. O motor temporal
-> multicritério continua uma PoC isolada, não uma função da interface pública.
+**Referência operacional:** main `12f3fa4` (04/12/2026). Consulte o [índice vigente e histórico](docs/INDEX_VIGENTE_HISTORICO.md) para contratos e mapa de domínios. Os registros de 2026 não garantem horários, preços ou disponibilidade em 2027.
 
+## Navegação vigente
 
-## Navegação vigente — UX 5.0 e DATA 9.1
-
-A interface atual organiza o planejamento em **quatro áreas**, com controles de apoio dentro das atividades, sem precisar mudar de aplicativo:
-
-| Área | Atividades | Para que serve |
+| Área | Atividades públicas | Finalidade |
 |---|---|---|
-| **Minha viagem** | Resumo · Pendências · Decisões | Continuar o planejamento, recuperar cópias privadas e revisar próximos passos |
-| **Explorar** | Cidades-base · Comparar · Passeios · Mapa | Pesquisar lugares e testar alternativas sem mudar a base oficial |
-| **Meu roteiro** | Meu planejamento · Organizar viagem · Melhorar meu roteiro | Escolher atrações, distribuir períodos/datas e revisar o roteiro |
-| **Orçamento** | Resumo financeiro · Simulações · Detalhamento | Ver provisões, simular condições e pesquisar cotações privadas |
+| Explorar | Descobrir · Minha lista · Comparar bases · Cobertura dos dados · Mapa | Conhecer destinos, selecionar interesses e investigar alternativas sem alterar o plano oficial |
+| Planejar | Visão geral · Meus destinos · Organizar | Escolher e organizar visitas, revisar o plano |
+| Orçamento | Visão financeira · Simulações | Revisar estimativas, cotações, hipóteses e orçamento |
 
-### Cotações e estudos privados
+A navegação anterior permanece acessível em **Fontes e ferramentas**, para compatibilidade. Os rótulos públicos são definidos em `ux64_navigation_model.py`; o roteador legado está em `ux_navigation.py`.
 
-- Em **Orçamento → Detalhamento**, cadastre ou edite cotações de hospedagem, transportes e passeios. Em **Resumo financeiro**, você pode carregar a coleção e consultar impactos **hipotéticos** quando os períodos e as premissas forem equivalentes.
-- Em **Explorar → Comparar**, compare as cidades e gerencie os estudos privados. A comparação não modifica o `TripPlan`.
-- Em **Minha viagem → Resumo**, use a cópia de segurança e o salvamento privado do roteiro. O backup do roteiro, os estudos e as cotações possuem coleções distintas. O indicador de salvo não deve ser confundido com uma reserva.
-- Para continuar um passeio em edição, utilize **Meu roteiro → Meu planejamento**. O retorno contextual do Orçamento preserva os filtros de sessão quando disponíveis.
-
-**Limitações:** estes valores são fontes históricas ou cotações pesquisadas, não disponibilidade garantida para 2027. Dados desconhecidos não equivalem a custo zero. O app não confirma reservas nem registra pagamentos.
-
-A versão antiga do workspace foi documentada em [RELATORIO_REDESIGN_WORKSPACE_ROTEIRO_2027.md](RELATORIO_REDESIGN_WORKSPACE_ROTEIRO_2027.md), mantido como histórico. Para validar localmente, execute `python -m compileall -q .` e `python -m unittest discover -s tests -v`. Testes de navegador desktop/mobile e GCS real exigem ambiente autorizado e não são substituídos pelo Streamlit AppTest.
+- Compare cidades pelo escopo de destinos selecionado; uma sugestão ou cidade exploratória não é uma decisão oficial.
+- A cobertura dos dados (UX133A) distingue diagnóstico e pendências, com recortes próprios de cidades-base, transporte e atrações. Cobertura documental não equivale à suficiência para decisão, qualidade ou viabilidade.
+- No orçamento, diferencie estimativas, referências, cotações e compromissos. Valores desconhecidos não equivalem a zero, caução não é automaticamente despesa, e simular não significa contratar.
+- O `TripPlan` é o plano oficial da aplicação; mudanças exigem ação explícita. O salvamento privado está disponível na barra lateral. Estudos, cotações e backup têm contratos próprios; o aplicativo não confirma reservas ou pagamentos.
 
 ## O que sincroniza
 
-| Tela | Fonte | Tipo |
+| Informação | Fonte | Tipo |
 |---|---|---|
-| Decisões | 01_ESTADO_ATUAL (Google Doc) | Leitura Drive, até 5 min de cache |
-| Pendências | 03_PENDENCIAS (Google Doc) | Leitura Drive, até 5 min de cache |
+| Decisões (acesso anterior) | 01_ESTADO_ATUAL (Google Doc) | Leitura Drive, até 5 min de cache |
+| Pendências (acesso anterior) | 03_PENDENCIAS (Google Doc) | Leitura Drive, até 5 min de cache |
 | Orçamento e cenários | 03 PREMISSAS do XLSM, validando 02 ORÇAMENTO | Recalcula a partir das premissas, até 5 min |
 | Roteiro | 04 ROTEIRO E TRABALHO do XLSM | Leitura Drive, até 5 min |
 | Mapa | Catálogo geográfico local; status da cidade-base D-004 do Doc | Híbrido; cidades não são reservas |
 
-Em cada seção aparece a origem, data da fonte e/ou aviso de fallback. Simulações **não são cotações reais para 2027**. O fluxo é *somente leitura*, preservando os documentos originais.
+Em cada seção aparece a origem, data da fonte e/ou aviso de fallback. Simulações **não são cotações reais para 2027**. A sincronização com os documentos do Drive é *somente leitura*; a persistência privada do plano é um fluxo separado.
 
 ## Ativar no Streamlit Community Cloud (uma vez)
 
@@ -76,11 +58,18 @@ Para revogar acesso, remova a permissão da conta de serviço nos três arquivos
 
 ```bash
 python -m unittest discover -s tests -v
-python -m compileall -q app.py data_model.py drive_sync.py
+python -m compileall -q .
+python tools/validate_research_data.py
+python tools/audit_root_module_reachability.py
 streamlit run app.py
 ```
 
 O script usa apenas Python padrão para inspecionar o ZIP/OOXML do XLSM e o Google Drive API para buscar os arquivos. Ele nunca grava no XLSM.
+
+
+## Histórico de implementação (não operacional)
+
+As seções seguintes preservam entregas de novembro de 2026, números, nomes de telas e referências de sua época. Não são instruções vigentes. Para usar o aplicativo hoje, consulte a navegação acima e o índice documental.
 
 ## Evolução 1 — Comparador de cidades francesas
 

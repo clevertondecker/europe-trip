@@ -1,5 +1,7 @@
 # ARCH15E — Decisões e evidências
 
+> Registro histórico. ARCH-A reavaliou a exceção ARCH14 contra a CI de `12f3fa4` e moveu o cache para `tools/`, mantendo testes e benchmark; não integrou a projeção à UX133A. A tabela original permanece para rastreabilidade.
+
 Baseline: HEAD `53da382`, CI [46177163334](https://github.com/clevertondecker/europe-trip/actions/runs/46177163334), job 141078364811. Histórico Git completo; referências coletadas por git grep -n -w no conteúdo versionado. A análise AST encontrou precisamente os nove módulos abaixo. Não foi realizado grep em arquivos não versionados.
 
 | Módulo | Origem | Intenção original | Decisão |

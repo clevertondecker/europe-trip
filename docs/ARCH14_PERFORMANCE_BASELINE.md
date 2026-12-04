@@ -1,5 +1,7 @@
 # ARCH 1.4 — Performance baseada em medição
 
+> **Histórico:** ARCH-A moveu o adaptador para `tools/arch14_macro_coverage_cache.py` para preservar o benchmark sem manter um módulo produtivo sem consumidor conhecido. A UX133A não utiliza esse cache. As medições abaixo descrevem a implementação original.
+
 A tela `Explorar → Comparar → Pesos das 30 cidades` construía as métricas
 macro do DQ3.2 a cada rerun do Streamlit, carregando repetidamente fontes e
 fazendo o join completo entre 30 cidades e destinos. Criamos um adaptador

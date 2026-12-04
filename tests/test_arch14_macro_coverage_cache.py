@@ -1,8 +1,7 @@
 import unittest
-from copy import deepcopy
 from time import perf_counter
 
-from arch14_macro_coverage_cache import (
+from tools.arch14_macro_coverage_cache import (
     macro_coverage_rows, cached_macro_coverage_rows,
 )
 from base_scenario_model import base_options

@@ -13,16 +13,15 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-# UX132 uses distinct documentary coverage; retaining the historical cache for explicit review.
-ALLOWLIST = {
-    "arch14_macro_coverage_cache": "Historical DQ32 macro opportunity cache; UX132 uses DATA24 and separate attraction/living projections, not equivalent. Retained pending explicit product decision.",
-}
+# No known unreachable root module is intentionally retained.
+ALLOWLIST = {}
 SYMBOLS = (
     "upsert_flexible_choice", "remove_flexible_choice", "delete_package",
     "active_plan_view", "PrivateQuoteStore", "validate_predefined_budget",
     "close_overlays", "_draft_all", "lot_coverage", "_by_city", "_format_brl",
     "MANUAL_KEYS", "DEPARTURE_MIN_DATE", "SOURCE_URL", "RECHECK", "LEGACY",
     "OFFICIAL_FARE_BASES", "VALID_DISTANCE_KINDS", "VALID_MODES",
+    "arch14_macro_coverage_cache", "cached_macro_coverage_rows",
 )
 
 
