@@ -257,6 +257,9 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         eurfx,chffx,use_city_rent)
     scenario=financial["scenario"]
     result=financial["result"]
+    if base_labels[p["base_city"]]["country"]!="França":
+        st.warning("Custos gerais de estadia partem da referência francesa; "
+                   "não são estimativas locais confirmadas para "+base_labels[p["base_city"]]["country"]+".")
     known_brl=financial["known_billets_brl"]
     if financial["rent_eur_month"] is not None:
         st.caption(f"Referência de moradia em {base_labels[p['base_city']]['name']}: "

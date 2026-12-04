@@ -30,8 +30,12 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     with st.container(key="ux84_finance_metrics"):
         for column,markup in zip(st.columns(3,gap="small"),cards):
             column.markdown(markup,unsafe_allow_html=True)
-    st.caption("Dois viajantes · Itália e França · valores de referência, "
+    st.caption("Dois viajantes · Itália e "+official["base_country"]+" · valores de referência, "
                "não reservas nem preços finais de setembro–novembro de 2027.")
+    if official["country_budget_gap"]:
+        st.warning("A planilha original usa premissas de estadia na França. Para "+
+                   official["base_country"]+", os valores são provisões de referência, "
+                   "não custos locais cotados; a margem não é economia confirmada.")
     if official["margin"] < 0:
         st.warning("A projeção parcial excede o teto.")
     if official["has_unknown_costs"]:
@@ -75,6 +79,9 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
                "são exibidas na aba Simulações, sem sobrescrever o orçamento oficial.")
     labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
             "transport":"Transporte local","excursions":"Passeios"}
+    from base_scenario_model import base_country
+    if base_country(plan["base_city"])!="França":
+        st.warning("Verbas históricas da França, não preços locais da base selecionada.")
     st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
                   for k in ("rent","groceries","dining","transport","excursions")],
                  hide_index=True,width="stretch",height=240)

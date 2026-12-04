@@ -17,6 +17,8 @@ def official_budget_projection(data, source_live, plan, costs):
     to itinerary days are shown as context, not silently repriced by simulator
     assumptions. Unknown excursion prices are not zero or a saving.
     """
+    from base_scenario_model import base_country
+    country = base_country(plan["base_city"])
     scenario = get_scenario(data, plan["budget_scenario"])
     baseline = calculate_scenario(scenario)
     french = resolve_french_budget(scenario, source_live)
@@ -27,6 +29,9 @@ def official_budget_projection(data, source_live, plan, costs):
     total = round(baseline["total"] + overage, 2)
     margin = round(scenario["cap_brl"] - total, 2)
     return {"scenario": scenario, "baseline": baseline, "french": french,
+             "base_country": country, "budget_reference_country": "França",
+             "local_budget_confirmed": False,
+             "country_budget_gap": country != "França",
             "total": total, "margin": margin, "cap": scenario["cap_brl"],
             "known_excursions_overage_brl": overage,
             "missing": tuple(costs.get("missing", ())),

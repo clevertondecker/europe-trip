@@ -293,7 +293,7 @@ with st.sidebar:
     st.markdown("""<div class='sidebar-brand'>
       <small>TRAVEL JOURNAL · 2027</small>
       <strong>✧ Nossa Europa</strong>
-      <span>Lua de mel & temporada na França</span></div>""", unsafe_allow_html=True)
+      <span>Lua de mel & temporada europeia</span></div>""", unsafe_allow_html=True)
     # Native buttons provide real hit targets, icons, keyboard focus and a
     # visible active state without relying on Streamlit radio DOM internals.
     # UX_AREAS and ux_area remain the only navigation source of truth.
@@ -1316,7 +1316,7 @@ elif page == "Roteiro":
             vacation_days=st.slider("Férias iniciais (dias)",20,30,25,key="itinerary_vacation_days")
         italy_days=st.slider("Etapa italiana (dias)",8,12,int(data["italy_days_approx"]),
                              key="itinerary_italy_days")
-        setup_days=st.slider("Instalação na França (dias)",3,5,4,key="itinerary_setup_days")
+        setup_days=st.slider("Instalação na cidade-base (dias)",3,5,4,key="itinerary_setup_days")
         fields={"departure_date":depart.isoformat(),"total_days":total_days,
                 "italy_days":italy_days,"vacation_days":vacation_days,
                 "setup_days":setup_days}
@@ -1389,6 +1389,9 @@ elif page == "Orçamento":
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
         st.markdown("#### Referência histórica do planejamento")
+        if official["country_budget_gap"]:
+            st.warning("A referência oficial foi construída para a França. A estadia em "+
+                       official["base_country"]+" usa provisões gerais até revisar custos locais.")
         if not official["outings_available"]:
             st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
         st.caption("Projeção parcial da viagem · mesma referência de Planejar e Visão financeira")
@@ -1472,7 +1475,7 @@ elif page == "Orçamento":
             # Restore the durable duration rather than the scenario default on re-entry.
             st.session_state["unified_stay"] = max(40,min(80,int(
                 st.session_state.get("ux_days_value",french["french_days"]))))
-            stay = st.slider("Dias na França",min_value=40,max_value=80,
+            stay = st.slider("Dias na cidade-base",min_value=40,max_value=80,
                              step=1,key="unified_stay",
                              on_change=_ux_budget_days_changed,disabled=not custom)
             exploratory_options=base_options(include_candidates=True)
@@ -1486,6 +1489,10 @@ elif page == "Orçamento":
                 format_func=lambda key:hypothetical_city_name(key,exploratory_options),
                 on_change=set_city_from_widget,args=("ux94_simulation_city",),disabled=not custom)
             selected_city=hypothetical_city_name(selected_base_id,exploratory_options)
+            selected_country=next(x["country"] for x in exploratory_options if x["id"]==selected_base_id)
+            if selected_country!="França":
+                st.warning("Simulação para "+selected_country+": despesas não substituídas por hipóteses explícitas "
+                           "continuam como provisões da referência francesa, não preços locais.")
             st.caption("Esta escolha é apenas para a simulação. "
                        "O plano oficial continua em "+active_plan()["base_city"].capitalize()+".")
             from rec08_economic_comparison_model import housing_window

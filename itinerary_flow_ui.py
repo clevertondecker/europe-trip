@@ -112,6 +112,7 @@ def _stage_label(stage:str)->str:
 
 def _period_label(value:str)->str:
     return {"Durante a estadia na França":"Durante a temporada europeia",
+             "Instalação na França":"Instalação na cidade-base",
             "Primeiro fim de semana na França":
                 "Primeiro fim de semana da temporada europeia"}.get(value,value)
 
@@ -353,7 +354,7 @@ def _selected_stage(rows:list[dict],stage:str,catalog:dict)->None:
             st.button("Revisar proposta italiana",key="flow_italy_starter",
                       on_click=_navigate,args=("Meu roteiro","Itália"))
         else:
-            st.info("Nenhum lugar escolhido na etapa francesa. "
+            st.info("Nenhum lugar escolhido na temporada europeia. "
                     "Você pode adicionar passeios mesmo sem decidir a cidade-base.")
         return
     count=st.session_state.get("flow_visible_"+stage,4)
