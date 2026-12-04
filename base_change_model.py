@@ -48,20 +48,35 @@ def _rail_inputs():
     return load_rail_evidence(),load_exploration(),load_base_routes(),load_five_base_evidence()
 
 
-def planning_route_reference(base_id: str, dest_id: str) -> dict:
-    """Use the same public pair keys and live overlays as UX503.
+def planning_route_references(base_id: str, destination_ids) -> dict:
+    """Resolve a directed set of public destination keys once per operation.
 
-    Canonical research identity belongs to get_rail_evidence; exact catalog
-    keys remain necessary for REC06's station-bound references.
+    No cache or new policy: the individual API delegates to the same live
+    projection. Original requested keys (including aliases) are retained.
     """
     from rail_pair_projection_model import pair_projection_row
     from rec06_base_research_model import current_projection_options
-    from rec10_recommendation_policy import select_integral_option
+    requested = list(dict.fromkeys(destination_ids))
+    if not requested:
+        return {}
+    origin = canonical_place(base_id)
     rail, exploration, _, _ = _rail_inputs()
-    origin, destination = canonical_place(base_id), _canonical_destination(dest_id)
-    raw = get_rail_evidence(origin, destination, rail=rail, exploration=exploration)
-    row = pair_projection_row(origin, destination, raw)
-    cell = decorate_comparison({"rows": [row]}, **current_projection_options())["cells"][(origin, destination)]
+    ids = list(dict.fromkeys(_canonical_destination(d) for d in requested))
+    raw = {d: get_rail_evidence(origin, d, rail=rail, exploration=exploration) for d in ids}
+    rows = [pair_projection_row(origin, d, raw[d]) for d in ids]
+    cells = decorate_comparison({"rows": rows}, **current_projection_options())["cells"]
+    from copy import deepcopy
+    references = {d: _planning_reference(cells[origin, d], raw[d]) for d in ids}
+    return {d: deepcopy(references[_canonical_destination(d)]) for d in requested}
+
+
+def planning_route_reference(base_id: str, dest_id: str) -> dict:
+    """Single-pair compatibility API; shared batch projection."""
+    return planning_route_references(base_id, [dest_id])[dest_id]
+
+
+def _planning_reference(cell, raw):
+    from rec10_recommendation_policy import select_integral_option
     selected = cell["selected_duration"]
     integral = select_integral_option(cell)
     option = integral[1] if integral else None

@@ -1,7 +1,7 @@
 """Deterministic risk analysis and evidence-aware advice, no AI provider."""
 from __future__ import annotations
 from decimal import Decimal
-from attractions_model import package_cost,route_for
+from attractions_model import package_cost,route_for,route_consultation,consultation_duration_label
 
 def _risk(code,severity,message,affected,source="",resolution=""):
     return {"code":code,"severity":severity,"message":message,
@@ -12,23 +12,41 @@ def assess_plan(plan,attractions,routes,budget=None):
     entries=[]
     base=plan["base_city"]
     dest_index={d["id"]:d for d in attractions["destinations"]}
+    from base_change_model import planning_route_references
+    refs=planning_route_references(base,plan["packages"])
     for dest,ids in plan["packages"].items():
-        r=route_for(routes,base,dest)
+        r=route_for(routes,base,dest,reference_resolver=lambda b,d:refs[d])
         source=r["source_url"]
-        if r["train_minutes_one_way"] is None and r["mode"]!="local":
-            entries.append(_risk("ROUTE_UNKNOWN","WARNING",
-                "Tempo e trajeto ferroviário não verificados",dest,source,
-                "Pesquisar conexões, bilhetes e último retorno"))
-        elif r["train_minutes_one_way"] is not None:
-            if r["train_minutes_one_way"]>150:
-                entries.append(_risk("LONG_TRAVEL","WARNING",
-                    "Trecho ferroviário superior a 2h30; avaliar pernoite",dest,source,
-                    "Comparar uma noite na região"))
-            elif r["train_minutes_one_way"]>60:
-                entries.append(_risk("MODERATE_TRAVEL","INFO",
-                    "Deslocamento exige planejamento de dia inteiro",dest,source,
-                    "Verificar tempos porta a porta"))
-        if r["mode"]!="local" and not r["weekend_return_verified"]:
+        view=route_consultation(r,reference=refs[dest])
+        qualified=view["qualified_duration"]
+        selected=view["selected_duration"]
+        if view["category"]!="local":
+            if qualified:
+                entries.append(_risk("ROUTE_REFERENCE","INFO",
+                    consultation_duration_label(view),dest,qualified["source_url"],
+                    "Confirmar serviço na data, conexões e retorno"))
+                # Editorial one-way thresholds, not day-trip eligibility.
+                if qualified["minutes"]>150:
+                    entries.append(_risk("LONG_TRAVEL","WARNING",
+                        consultation_duration_label(view)+"; acima de 2h30 (limiar editorial de ida)",dest,qualified["source_url"],
+                        "Comparar uma noite na região; critério editorial"))
+                elif qualified["minutes"]>60:
+                    entries.append(_risk("MODERATE_TRAVEL","INFO",
+                        consultation_duration_label(view)+"; acima de 1h (limiar editorial de ida)",dest,qualified["source_url"],
+                        "Verificar tempos porta a porta; critério editorial"))
+            elif selected:
+                entries.append(_risk("ROUTE_DISPUTED","WARNING",
+                    consultation_duration_label(view),dest,selected["source_url"],
+                    "Reconciliar evidências antes de utilizar duração"))
+            elif view["primary_minutes"] is not None:
+                entries.append(_risk("ROUTE_HISTORICAL","INFO",
+                    f"Registro histórico de ida: {view['primary_minutes']} min; referência atual não qualificada",
+                    dest,source,"Confirmar serviço na data específica"))
+            else:
+                entries.append(_risk("ROUTE_UNKNOWN","WARNING",
+                    "Referência de duração qualificada indisponível",dest,source,
+                    "Pesquisar conexões, bilhetes e último retorno"))
+        if view["category"]!="local" and not r["weekend_return_verified"]:
             entries.append(_risk("RETURN_UNVERIFIED","WARNING",
                 "Último retorno e serviço de fim de semana não confirmados",dest,source,
                 "Consultar grade para data específica"))
@@ -41,7 +59,8 @@ def assess_plan(plan,attractions,routes,budget=None):
                 "Região alpina: pernoite pode ser necessário",dest,dest_index[dest]["source_url"],
                 "Comparar hotel e trem completo antes de aprovar"))
     known=package_cost(attractions,routes,base,
-       [x for ids in plan["packages"].values() for x in ids])
+       [x for ids in plan["packages"].values() for x in ids],
+       reference_resolver=lambda b,d:refs.get(d))
     if known["missing"]:
         entries.append(_risk("MISSING_PRICES","WARNING",
             f"{len(known['missing'])} componentes sem preço completo","budget","",

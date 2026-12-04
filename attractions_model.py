@@ -246,6 +246,129 @@ def places_for_base(attractions: dict, routes: dict, base: str, *, reference_res
     } for d in attractions["destinations"]]
 
 
+def route_consultation(route: dict, *, reference=None) -> dict:
+    """Read-only LOG01C1 view. Never replace primary time, fare or return.
+
+    The live selection is the only qualified filter input. Historic
+    primary values remain separately available even if live evidence
+    is disputed or absent. Local mobility is not zero.
+    """
+    local = (canonical_destination_id(route["base_id"]) ==
+             canonical_destination_id(route["destination_id"]))
+    primary = route.get("train_minutes_one_way")
+    if type(primary) is not int or primary <= 0 or local:
+        primary = None
+    if not local and reference is None:
+        reference = route.get("planning_reference")
+        if reference is None:
+            from base_change_model import planning_route_reference
+            reference = planning_route_reference(route["base_id"], route["destination_id"])
+    reference = None if local else reference
+    selected = (reference or {}).get("selected_duration")
+    valid = (isinstance(selected, dict) and type(selected.get("minutes")) is int
+             and selected["minutes"] > 0
+             and selected.get("reference_type") in ("rail_time", "integral"))
+    if not valid:
+        selected = None
+    qualified = selected if selected and selected.get("qualified") is True else None
+    category = ("local" if local else qualified["reference_type"] if qualified else
+                "disputed" if selected is not None else "pending")
+    return {"category": category, "primary_minutes": primary,
+            "primary_source": route.get("source_url") if primary is not None else None,
+            "primary_checked_at": route.get("retrieved_at") if primary is not None else None,
+            "reference": reference, "selected_duration": selected,
+            "qualified_duration": qualified, "valid_for_2027": False}
+
+
+def consultation_places_for_base(attractions, routes, base):
+    """Batch references for both historical and partial catalog rows."""
+    from base_change_model import planning_route_references
+    refs = planning_route_references(base, [d["id"] for d in attractions["destinations"]])
+    items = places_for_base(attractions, routes, base,
+                           reference_resolver=lambda b, d: refs[d])
+    return [{**item, "consultation": route_consultation(
+        item["route"], reference=refs[item["destination"]["id"]])} for item in items]
+
+
+def consultation_matches(view, *, access="all", max_minutes=None):
+    """Filter only qualified durations within the requested scope.
+
+    No implicit cap, no cross-scope duration comparison. Local access
+    is admitted by the rail/local filter but never treated as zero.
+    """
+    category = view["category"]
+    if access == "all":
+        return True
+    if access == "pending":
+        return category in ("pending", "disputed")
+    if access not in ("rail_time", "integral"):
+        raise ValueError("Filtro logístico inválido")
+    if category == "local":
+        return access == "rail_time"
+    if category != access:
+        return False
+    return max_minutes is None or view["qualified_duration"]["minutes"] <= max_minutes
+
+
+def consultation_duration_label(view):
+    """A single presentation label, independent of tariff/return fields."""
+    if view["category"] == "local":
+        return "Visita local · deslocamento a verificar"
+    selected = view["selected_duration"]
+    if selected:
+        label = ("Referência ferroviária de ida" if selected["reference_type"] == "rail_time"
+                 else "Referência integral de ida")
+        if selected["reference_type"] == "integral":
+            mode = {"rail": "trem", "bus": "ônibus", "rail_bus": "trem e ônibus",
+                    "multimodal": "multimodal", "unknown": "modalidade não determinada"}
+            label += " (" + mode.get(selected.get("mode"), "modalidade não determinada") + ")"
+        if selected["reference_type"] == "integral":
+            scope = "opção integral; não comparável como mínimo ferroviário"
+        elif selected.get("comparability") == "indicative_only_not_station_comparable":
+            scope = "indicativa; não comparável como mínimo entre estações"
+        else:
+            scope = {
+                "historical_station_to_station": "registro histórico entre estações",
+                "city_level_ambiguous": "referência entre cidades; estações a verificar",
+                "station_named_in_route_page": "estações citadas na fonte; conferir serviço",
+                "reviewed_named_station_chain": "cadeia de estações documentada",
+            }.get(selected.get("scope"), "escopo entre estações a verificar")
+        status = ("pesquisa qualificada, operação a verificar" if selected.get("qualified") is True
+                  else "em revisão, não qualificada")
+        return f"{label}: {selected['minutes']} min · {scope} · {status}"
+    return "Referência de duração qualificada indisponível"
+
+
+def consultation_headline(view):
+    """The filter and the prominent value use exactly the qualified selection."""
+    if view["category"] == "disputed":
+        return "Referência de duração em revisão; não qualificada"
+    return consultation_duration_label(view)
+
+
+def consultation_metric(view):
+    """Compact prominent value; disputed/history-only numbers stay in details."""
+    if view["category"] == "local":
+        return "Acesso local", "A verificar"
+    qualified = view["qualified_duration"]
+    if qualified is not None:
+        return ("Trem de ida" if qualified["reference_type"] == "rail_time"
+                else "Referência de ida", f"{qualified['minutes']} min")
+    return "Referência de ida", ("Em revisão" if view["category"] == "disputed"
+                                  else "Não qualificada")
+
+
+def consultation_feasibility(destination, view):
+    """Consultation is not the operational eligibility or legacy heuristic."""
+    if destination["kind"] == "overnight":
+        return "Pernoite recomendado investigar"
+    if view["category"] == "local":
+        return "Visita local, horário a verificar"
+    if view["qualified_duration"]:
+        return "Referência de ida disponível; viabilidade e retorno a confirmar"
+    return "Viabilidade não comprovada"
+
+
 def attraction_cost(ticket: dict, people: int = 2) -> float | None:
     if ticket["status"] == "not_applicable":
         return 0.0   # Outside/public-place visit; does not imply free interior activities.
@@ -256,7 +379,8 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
-                 planned_destination_ids: list[str] | None = None) -> dict:
+                 planned_destination_ids: list[str] | None = None,
+                 reference_resolver=None) -> dict:
     """One round-trip intercity fare per destination, never per attraction."""
     if travelers < 1 or travelers > 20:
         raise ValueError("Número de viajantes inválido")
@@ -283,7 +407,8 @@ def package_cost(attractions: dict, routes: dict, base: str,
     breakdown = []
     for dest, items in grouped.items():
         try:
-            route = route_for(routes,base,dest)
+            route = (route_for(routes,base,dest) if reference_resolver is None else
+                     route_for(routes,base,dest,reference_resolver=reference_resolver))
         except ValueError:
             route = None  # Newly researched city: no historical rail fare.
         if canonical_destination_id(base) == canonical_destination_id(dest):

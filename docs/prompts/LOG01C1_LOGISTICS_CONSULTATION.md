@@ -1,0 +1,9 @@
+# LOG01C1 — Consumo de referências em consulta e apresentação
+
+Baseline main 99bd6e7 (LOG01B #344): 34 bases, 2.006 pares, 612 núcleo, 360 qualificados, 345 sem duração primária (262 ferroviários, 83 integrais), 303 aninhados e 42 sem referência aninhada. Zero divergências. Objetivo: disponibilizar evidências já qualificadas, sem promover campos primários nem alterar TripPlan v1.
+
+## Escopo e critérios
+- Auditoria dos consumidores reais: app.py render_explorer é acessível por Planejar/Visão geral via pesquisa de passeios, UX501 permanece independente de base. Guia compartilhado, diálogo, consultor; recomendador e calendário/otimizador ficam LOG01C2. Discovery_ui baseado em sugestões existentes não altera seus critérios.
+- Resolução em lote no contrato existente base_change_model; single delega; referência de consulta separada em attractions_model, sem alterar route_for nem datasets. Preservar fontes, datas, tipo, modalidade, escopo e qualificação; local não é zero, disputado não satisfaz filtro, integral não é mínimo ferroviário.
+- Filtros da tela por base: todos sem cap, ferroviário/local ou integral qualificados com limite opcional por tipo, pendências e pernoite. Contadores coerentes. Cartões/diálogo/guia exibem referência e fonte, histórico separado; retorno e tarifa não inferidos. Guia mantém estimativa histórica simétrica explicitamente rotulada, nunca amplia a novos casos. Consultor distingue referências qualificadas, disputadas e ausentes; heurísticas 60/150 minutos editoriais; recomendações automáticas não mudam.
+- Testar 34 bases/612 pares com consumidores reais, 345 referências, 42 legadas, 4 Luxemburgo, aliases, direcionalidade, dados históricos imutáveis, fontes/datas, desconhecidos e disputados, filtros, integridade financeira, UI AppTest, CI integral e métricas antes/depois. Não redefinir LOG01A; não criar novos módulos de produção, políticas, datasets ou cache. Não mergear sem review/CI/autorização.
