@@ -1,0 +1,24 @@
+# DATA47D — Suficiência de dados para decisão
+
+## Objetivo
+Atue como Staff Software Engineer. Europe Trip é um aplicativo pessoal: melhorar a escolha de uma base para duas pessoas em trabalho remoto, não maximizar cobertura a qualquer custo. Partir da main após DATA47C (#335). As 34 cidades continuam no universo; nenhuma é excluída por falta de dados.
+
+## Contratos e arquitetura
+- Consumir o relatório de tools/candidate_coverage_audit.py (DATA46B), que já combina REC10, REC02, REC08 e referências de hospedagem/trabalho remoto. Não recalcular os gates, tempos, preços, identidade, nem implementar um score concorrente.
+- Preservar integralmente o gate de triagem uniforme e `selective_deepening_allowed`. Ordenar pendências por natureza, não cidades por preferência. Todos os itens de baseline permanecem obrigatórios, inclusive cidades com desvantagem logística documentada.
+- Separar lacunas de rotas obrigatórias, outras rotas que podem mudar os limites de qualificação (limites coletivos, não prova de efeito marginal individual), demais rotas e componentes econômicos/operacionais. Não confundir contexto documental com confirmação operacional.
+- Projetar custos documentados em BRL por componente e janela; valores ausentes continuam null. Não converter mensalidades ou ADR em cotações, não somar faixas parciais como totais, não substituir hipóteses explícitas REC08 ou FIN02. Não modificar o orçamento ou ranking oficiais. Não afirmar comparabilidade de hospedagem sem faixa work-ready.
+- Projeção pura, determinística, sem acesso à rede, sem nova base persistida e sem mutação de inputs. Cesta e escopo explícitos. Manter evidências negativas e desconhecidas distinguíveis no relatório de origem.
+
+## Incrementos
+1. Modelo de suficiência e fila de pesquisa derivada da auditoria canônica. Incluir todas as lacunas da baseline, todas as rotas não resolvidas, componentes de custo faltantes e confirmação de trabalho remoto/reserva, com fase e motivo. Não afirmar que uma tarefa futura está pronta para execução quando a baseline permanece incompleta; confirmações operacionais são posteriores. Preservar os sinais REC10 e os limites existentes, não gerar finalistas.
+2. Integração read-only à saída de audit_candidates, teste sintético e de integração com o catálogo real. Medir estado atual sem fixar contagens de cobertura em produção.
+3. Próximo incremento: UX de diagnóstico em Comparar bases ou cobertura, somente após inspecionar fluxo e escopo ativo. Usar dados canônicos; para cestas personalizadas não reutilizar a auditoria editorial como se fosse o plano. Apresentar motivo, fonte/limitação, diferença entre custo documental e cotação e próximos passos. Não criar pesquisa privada ou cache de dados de viagem.
+4. Posteriormente: comparação de intervalos/sensibilidade financeira apenas em escopo comum por REC08 e hipóteses explícitas, com testes de paridade e sem ranking global; pesquisa dirigida DATA47E somente após revisão do diagnóstico.
+
+## Aceite do primeiro incremento
+- Toda cidade e toda tarefa de baseline preservadas; nenhuma seleção/exclusão, mesmo para desvantagem documentada; não liberar aprofundamento seletivo antes do gate.
+- Rotas obrigatórias fora do núcleo continuam visíveis; não duplicar a mesma tarefa de rota; ausência de dado não equivale a zero nem derrota.
+- Separar contexto documental de confirmação para dois trabalhadores e reserva; não promover preço mensal a custo integral.
+- Testes de caso completo/incompleto, sem mutação, determinismo, escopo e preservação dos campos canônicos; CI e review antes de merge.
+- Sem novas pesquisas nem alterações de dados nesta etapa. Não mergear sem autorização.
