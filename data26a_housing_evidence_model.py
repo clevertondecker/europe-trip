@@ -239,7 +239,7 @@ _MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
 _MONTHLY_ISSUES = frozenset({
     "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
     "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
-    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain",
 })
 
 
@@ -336,6 +336,10 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "roomlala":
+        identity_ok = (url.hostname in ("www.roomlala.fr", "roomlala.fr", "www.roomlala.be", "roomlala.be")
+                       and ident.isascii() and ident.isdigit()
+                       and re.fullmatch(r"/listing/[^/]+-" + ident + r"/?", url.path))
     elif platform == "flatio":
         identity_ok = (url.hostname in ("flatio.com", "www.flatio.com")
                        and ident.isascii() and ident.isdigit()
@@ -384,7 +388,7 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio", "roomlala")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_average_per_30_days" if platform == "flatio"
@@ -407,6 +411,16 @@ def _validate_monthly_offers(payload, cities):
                     or not 1 <= row["min_stay_days"] <= 59
                     or "already_rented" not in row["evidence_issues"]):
                 raise ValueError("Referência histórica HC24 inválida")
+        elif platform == "roomlala":
+            # Base tariff with unresolved per-guest surcharge: preliminary only.
+            minimum_days = row.get("min_stay_days")
+            valid_minimum = ((type(row["min_stay_months"]) is int and row["min_stay_months"] == 1
+                              and "min_stay_days" not in row)
+                             or (row["min_stay_months"] is None and type(minimum_days) is int
+                                 and 1 <= minimum_days <= 59))
+            if (not valid_minimum or "couple_price_uncertain" not in row["evidence_issues"]
+                    or "historical_rented_since" in row or type(row["max_stay_months"]) is not int):
+                raise ValueError("Referência Roomlala preliminar exige limites e ressalva de tarifa do casal")
         elif platform == "flatio":
             if (row["min_stay_months"] is not None
                     or type(row.get("min_stay_days")) is not int
