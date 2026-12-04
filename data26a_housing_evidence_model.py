@@ -338,6 +338,10 @@ def _validate_monthly_source_identity(row):
         identity_ok = (url.hostname in ("immowelt.de", "www.immowelt.de")
                        and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident)
                        and url.path.rstrip("/") == "/expose/" + ident)
+    elif platform == "explore_grand_est":
+        identity_ok = (url.hostname in ("www.explore-grandest.com", "explore-grandest.com")
+                       and row["base_id"] == "haguenau" and ident == "chez-xavier-moder"
+                       and url.path.rstrip("/") == "/offres/hebergements/locations-vacances/gite-2-pieces-dans-une-maison-au-bord-de-la-moder-a-haguenau")
     elif platform == "roomlala":
         identity_ok = (url.hostname in ("www.roomlala.fr", "roomlala.fr", "www.roomlala.be", "roomlala.be")
                        and ident.isascii() and ident.isdigit()
@@ -390,7 +394,7 @@ def _validate_monthly_offers(payload, cities):
             raise ValueError("Identidade ou evidência de anúncio ausente")
         platform = row["platform"]
         decomposed = platform in ("morningcroissant", "immoweb")
-        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio", "roomlala")
+        if (row["base_id"] not in cities or platform not in ("morningcroissant", "immowelt", "kleinanzeigen", "rentmovo", "immoweb", "le_cocoon", "jupas", "immoscout24", "hc24", "flatio", "roomlala", "explore_grand_est")
                 or row["currency"] != "EUR"
                 or row["price_basis"] != ("advertised_calendar_month_with_listed_charges" if decomposed
                                           else "advertised_average_per_30_days" if platform == "flatio"
@@ -413,6 +417,14 @@ def _validate_monthly_offers(payload, cities):
                     or not 1 <= row["min_stay_days"] <= 59
                     or "already_rented" not in row["evidence_issues"]):
                 raise ValueError("Referência histórica HC24 inválida")
+        elif platform == "explore_grand_est":
+            if (row["min_stay_months"] is not None
+                    or type(row.get("min_stay_days")) is not int
+                    or not 1 <= row["min_stay_days"] <= 59
+                    or row["max_stay_months"] is not None
+                    or not {"maximum_stay_unknown", "conflicting_versions"} <= set(row["evidence_issues"])
+                    or "historical_rented_since" in row):
+                raise ValueError("Referência turística exige ressalvas sobre preço e duração")
         elif platform == "roomlala":
             # Base tariff with unresolved per-guest surcharge: preliminary only.
             minimum_days = row.get("min_stay_days")
@@ -437,7 +449,7 @@ def _validate_monthly_offers(payload, cities):
         maximum = row["max_stay_months"]
         if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb", "jupas"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
-        unknown_maximum = (maximum is None and platform in ("roomlala", "immoscout24", "immowelt")
+        unknown_maximum = (maximum is None and platform in ("roomlala", "immoscout24", "immowelt", "explore_grand_est")
                            and "maximum_stay_unknown" in row["evidence_issues"])
         if not (platform == "hc24" and maximum is None) and not unknown_maximum and maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
