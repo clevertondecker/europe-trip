@@ -239,7 +239,7 @@ _MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
 _MONTHLY_ISSUES = frozenset({
     "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
     "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
-    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain", "maximum_stay_unknown", "minimum_stay_unknown", "minimum_stay_incompatible",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain", "maximum_stay_unknown", "minimum_stay_unknown", "minimum_stay_incompatible", "price_duration_tiered",
 })
 
 
@@ -293,6 +293,52 @@ def _validate_monthly_evidence(row, city):
         raise ValueError("Duração máxima desconhecida exige ressalva explícita")
     if ("minimum_stay_unknown" in issues) != (row["min_stay_months"] is None and row.get("min_stay_days") is None):
         raise ValueError("Duração mínima desconhecida exige ressalva explícita")
+    terms = row.get("price_terms")
+    if "price_terms" in row:
+        if not isinstance(terms, dict) or set(terms) != {"scope", "couple_monthly", "monthly_by_duration"}:
+            raise ValueError("Escopo de tarifa mensal inválido")
+        scope, couple, tiers = terms["scope"], terms["couple_monthly"], terms["monthly_by_duration"]
+        if scope not in ("single_person", "couple_unconfirmed", "duration_tier", "two_people"):
+            raise ValueError("Escopo de ocupação inválido")
+        if couple is not None and (type(couple) not in (int, float) or not isfinite(couple) or couple <= 0):
+            raise ValueError("Tarifa de casal inválida")
+        if not isinstance(tiers, list):
+            raise ValueError("Faixas de duração inválidas")
+        if scope == "duration_tier":
+            if couple is not None or len(tiers) < 2 or "price_duration_tiered" not in issues:
+                raise ValueError("Tarifa por duração exige ressalva independente")
+            for tier in tiers:
+                if (not isinstance(tier, dict) or set(tier) != {"months", "amount"}
+                        or type(tier["months"]) is not int or tier["months"] <= 0
+                        or type(tier["amount"]) not in (int, float) or not isfinite(tier["amount"])
+                        or tier["amount"] <= 0):
+                    raise ValueError("Faixa de tarifa inválida")
+            if (len({t["months"] for t in tiers}) != len(tiers)
+                    or not any(t["amount"] == row["advertised_monthly"] for t in tiers)):
+                raise ValueError("Faixas não correspondem à tarifa registrada")
+        elif tiers:
+            raise ValueError("Faixas exigem escopo por duração")
+        elif scope in ("single_person", "couple_unconfirmed"):
+            if "couple_price_uncertain" not in issues:
+                raise ValueError("Tarifa-base não pode ser qualificada para casal")
+            if scope == "couple_unconfirmed" and couple is not None:
+                raise ValueError("Não inferir tarifa de casal")
+            if scope == "single_person" and couple is not None and couple < row["advertised_monthly"]:
+                raise ValueError("Adicional de ocupação incoerente")
+        elif couple != row["advertised_monthly"]:
+            raise ValueError("Tarifa registrada deve corresponder ao casal")
+    if "remote_work_signal" in row:
+        signal = row["remote_work_signal"]
+        if not isinstance(signal, dict) or set(signal) != {"download_mbps", "upload_mbps", "workspace_advertised"}:
+            raise ValueError("Sinal documental de trabalho remoto inválido")
+        for key in ("download_mbps", "upload_mbps"):
+            value = signal[key]
+            if value is not None and (type(value) not in (int, float) or not isfinite(value) or value < 0):
+                raise ValueError("Velocidade anunciada inválida")
+        if signal["workspace_advertised"] is not None and type(signal["workspace_advertised"]) is not bool:
+            raise ValueError("Espaço de trabalho anunciado inválido")
+    if "price_source_caveat" in row and not _text(row["price_source_caveat"]):
+        raise ValueError("Ressalva de fonte inválida")
     surcharges = row["seasonal_surcharges"]
     if not isinstance(surcharges, list):
         raise ValueError("Adicionais sazonais devem ser uma lista")
@@ -306,6 +352,23 @@ def _validate_monthly_evidence(row, city):
                 or any(type(m) is not int or not 1 <= m <= 12 for m in months)
                 or sorted(set(months)) != months):
             raise ValueError("Adicional sazonal incoerente")
+
+
+def monthly_price_scope_label(row):
+    terms = row.get("price_terms", {})
+    scope = terms.get("scope")
+    if scope == "single_person":
+        couple = terms["couple_monthly"]
+        return ("Tarifa-base para uma pessoa; casal anunciado: EUR " + str(couple)
+                if couple is not None else "Tarifa-base para uma pessoa; casal a confirmar")
+    if scope == "duration_tier":
+        return "Tarifa por duração: " + "; ".join(
+            f'{t["months"]} mês(es): EUR {t["amount"]}/mês' for t in terms["monthly_by_duration"])
+    if scope == "couple_unconfirmed" or "couple_price_uncertain" in row.get("evidence_issues", []):
+        return "Tarifa-base; preço para casal a confirmar"
+    if scope == "two_people":
+        return "Tarifa para duas pessoas"
+    return "Preço anunciado da unidade; confirmar condições do casal"
 
 
 def _qualified_monthly_offer(row):
@@ -402,7 +465,7 @@ def _validate_monthly_offers(payload, cities):
     seen = set()
     for row in rows:
         if (not isinstance(row, dict) or not fields <= set(row)
-                or set(row) - fields - {"min_stay_days", "historical_rented_since"}):
+                or set(row) - fields - {"min_stay_days", "historical_rented_since", "price_terms", "remote_work_signal", "price_source_caveat"}):
             raise ValueError("Contrato de anúncio mensal inválido")
         if any(not _text(row[k]) for k in ("base_id", "listing_id", "name",
                                            "source_locator", "snapshot_age", "notes")):
