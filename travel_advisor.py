@@ -92,12 +92,18 @@ def recommendations(plan,attractions,routes,risks):
         from destination_identity import outing_destination_id
         unavailable={outing_destination_id(d) for d in
                      [base,*plan["packages"],*plan.get("excluded_destinations",[])]}
+        if attractions is None:
+            from attractions_model import load_attractions
+            attractions=load_attractions()
         candidates=[d["id"] for d in attractions["destinations"]
                     if d["kind"]!="overnight" and outing_destination_id(d["id"]) not in unavailable]
         references=planning_route_references(base,candidates)
         for dest in candidates:
-            rr=route_for(routes,base,dest,reference_resolver=lambda b,d:references[d])
-            view=route_consultation(rr,reference=references[dest])
+            # Alternatives need only the qualified live selection, not the
+            # primary route or legacy matrix. The old API allows no catalog
+            # or route matrix; consult the real catalog and shared resolver.
+            view=route_consultation({"base_id":base,"destination_id":dest},
+                                    reference=references[dest])
             qualified=view["qualified_duration"]
             if qualified and qualified["reference_type"]=="rail_time" and qualified["minutes"]<=70:
                 nearby.append((dest,qualified))
