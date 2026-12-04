@@ -7,30 +7,30 @@ Ajudar duas pessoas a escolher uma cidade-base para trabalho remoto e passeios. 
 ## Entrega deste PR (revisão do HEAD 1801291)
 
 - Uma projeção somente de leitura do relatório DATA46B. A cidade, seus sinais, as lacunas por componente, as referências, os limites coletivos REC10 e as confirmações futuras continuam no relatório canônico.
-- Contabilizar separadamente lacunas que permitem pesquisa agora, pesquisa adiada pelo gate, lacunas documentais bloqueadas e confirmação futura. Não confundir lacunas com esforço.
+- Contabilizar separadamente lacunas que permitem pesquisa agora, pesquisa exploratória ainda não justificada, lacunas documentais bloqueadas e confirmação futura. Não confundir lacunas com esforço.
 - Lotes exclusivos das pesquisas atualmente liberadas: moradia e contexto remoto por cidade (mesma investigação, requisitos validados separadamente), rotas por destino/prioridade/ação, custo diário por cidade. Leads com origem e status explícitos; não elevar evidência. P1/P2/P3 são ordem editorial, não ranking nem estimativa causal. Rotas obrigatórias recebem P1; sensibilidade coletiva não eleva isoladamente todas as rotas da cidade. P4 não precisa de prioridade porque confirmações futuras não são pesquisa atual.
 - Remover projeção duplicada de cidades, índice separado de fontes, vínculos redundantes, flags e contadores de propósito/fase/ação por tarefa. Não há consumidor de produção desses campos novos no PR; os testes passam a verificar conservação de lacunas, escopo, agrupamento e gate.
 - Distinguir ausência de entrada do produtor em REC08, entrada vazia, ausência de registros para componente ou cidade, cesta incompatível e registro coincidente. Uma coleção fornecida não demonstra um produtor funcional. REC08 continua validando registros efetivamente aplicáveis. O loader atual não fornece totais integrais das seis rubricas adicionais.
 - Consolidar bloqueios de entrada documental por razão e componentes afetados por cidade. Apenas a ausência da entrada indica falta de configuração; registros vazios/incompatíveis são diagnósticos do snapshot, não prova de inexistência de produtor. Datas/agrupamentos ficam em um mapa separado de decisão de cenário. Contagens disjuntas: data_input_blocked e scenario_only_blocked; a sobreposição continua visível no mapa. Uma rubrica conta como uma lacuna. O consumidor exige o contrato explícito do produtor em vez de inferir configuração ausente de uma chave faltante.
-- Preservar integralmente a triagem mínima e o gate DATA46B; nenhuma pesquisa DATA47E, alteração de dados, cálculo de orçamento, roteiro, ou merge nesta rodada.
+- Preservar integralmente a triagem mínima e o gate de seleção DATA46B; nenhuma pesquisa DATA47E, alteração de dados, cálculo de orçamento, roteiro, ou merge nesta rodada.
 
 ## Medição de referência
 
 CI do HEAD 1801291 (run 47340403960): 1.903 testes, três skips, sucesso. Catálogo: 34 cidades, seis com baseline completa, 485 lacunas (73 baseline, 344 aprofundamento, 68 confirmações). Reagrupamento calculado sobre os 34 relatórios DATA46B dessa execução: 73 lacunas pesquisáveis em 41 lotes (22 moradia/trabalho, 12 rotas, 7 custo cotidiano); 106 pesquisas adiadas, 238 lacunas bloqueadas distintas (204 por ausência de entrada do produtor e 68 por cenário, sobreposição de 34), 68 confirmações futuras. A nova CI deve conferir esses números, sem fixá-los no modelo.
 
-## Revisão do gate (proposta, não implementada)
+## Revisão do gate (alternativas avaliadas antes da aprovação)
 
 - A — manter: preserva comparabilidade uniforme, mas impede investigações úteis inclusive nas seis cidades com baseline completa (medição anterior).
 - B — permitir exploração por cidade com baseline completa: regra simples, preserva todas as cidades e permite avançar incrementalmente, porém privilegia locais já documentados.
 - C — relevância decisória: preferir investigação explícita de destinos obrigatórios, alternativas de hospedagem e incertezas capazes de alterar uma comparação. Usar limites REC10 apenas como limites coletivos, sem score por rota; não excluir indeterminadas. Recomendação: B como regra mínima de exploração e C como critério editorial, sem transformar exploração em seleção.
-- A CI imprime os IDs de baseline completa e as lacunas de rotas fora do núcleo para cidades prontas e sensíveis; esses conjuntos podem se sobrepor e não são ranking. Não liberam tarefas no relatório produtivo.
-- A decisão sobre finalistas permanece separada. Não alterar contratos DATA46B, REC05, REC10 ou REC09 até aprovação da política de exploração.
+- A CI imprime os IDs de baseline completa e as lacunas de rotas fora do núcleo para cidades prontas e sensíveis; esses conjuntos podem se sobrepor e não são ranking.
+- A decisão sobre finalistas permanece separada. A exploração B+C aprovada abaixo altera somente DATA47D.
 
 ## Medição das alternativas e da simplificação
 
 Recalculado sobre os 34 registros DATA46B_BASE emitidos pela CI bem-sucedida 47340403960 (HEAD 1801291); não é uma nova execução da CI. As alterações não modificam catálogo ou gates.
 
-| Indicador | HEAD 1801291 | Revisão atual (recalculado) |
+| Indicador | HEAD 1801291 | Revisão pré-B+C (recalculado) |
 |---|---:|---:|
 | Lacunas documentais (sem confirmação operacional) | 417 | 417 |
 | Lacunas pesquisáveis agora | 73 | 73 |
@@ -50,9 +50,17 @@ A proposta B+C é apenas exploração, sem seleção definitiva: manter baseline
 
 A medição final e a integração adicional com snapshots REC08 fornecidos dependem da CI do HEAD final.
 
-## Próxima decisão de arquitetura (proposta, não implementada)
+## Política B+C aprovada e implementada
 
-O gate global de DATA46B é útil para impedir seleção enviesada por cobertura desigual, mas desproporcional para impedir investigação exploratória. Propor uma rodada separada de avaliação: manter baseline comparável para todas, permitir aprofundamento exploratório de bases escolhidas pelo usuário e de cidades com sinal logístico promissor ou incerteza capaz de mudar a classificação. Manter investigações relevantes das indeterminadas; não descartar cidades com lacunas. Não confundir exploração com finalistas ou decisão definitiva. Reavaliar a exigência de baseline completa para decisão somente com evidência de que incertezas restantes não podem alterar a escolha. REC10 não muda. Não criar um score, nova política de ranking ou workflow genérico.
+O gate global DATA46B conserva seu contrato e não libera finalistas, recomendações ou adoção de valores. DATA47D não o usa como bloqueio para exploração:
+
+- Baseline de todas as cidades continua pesquisável; nenhum candidato é excluído. Lotes com baseline aparecem antes de lotes exclusivamente exploratórios.
+- B: baseline completa de uma cidade permite aprofundar suas rotas e custos investigáveis.
+- C: preferência explícita já recebida por DATA46B permite aprofundar essa cidade mesmo com baseline incompleta. Um sinal observado competitivo/potencialmente competitivo permite investigar moradia/custos; um limite coletivo REC10 sensível permite investigar rotas restantes, sem atribuir impacto individual. Rotas obrigatórias sempre podem ser investigadas. As demais continuam no universo e na baseline.
+- Bloqueios de entrada REC08, decisões de cenário e confirmações futuras não são liberados por B+C. Não há promoção de evidência, ranking, exclusão, finalistas, orçamento ou alteração de REC05/08/09/10.
+- O marcador existente baseline diferencia itens obrigatórios da exploração. Não adicionar novas flags, scoring ou fila persistente. Agrupar moradia baseline e aprofundamento numa mesma investigação quando elegível.
+
+Recalculando a regra sobre os 34 registros da CI histórica 47340403960, sem preferências explícitas: 73 lacunas de baseline + 45 exploratórias (30 de moradia/work-ready em 15 cidades e 15 rotas em sete cidades) = 118 pesquisáveis em 50 lotes (30 stay, 13 route, 7 daily_cost), 61 adiadas, 204 de entrada, 34 exclusivamente de cenário e 68 futuras. A exploração alcança 18 cidades, não uma lista de finalistas; o total segue 485. Contagens dependem de confirmação pela CI do HEAD atual. Nenhuma pesquisa ou evidência foi adicionada nesta alteração.
 
 ## Comparação financeira proporcional (proposta, não implementada)
 
@@ -68,7 +76,7 @@ Exemplo de teste de sensibilidade: calcular a diferença de aluguel no período 
 
 - Cobertura (ux132_coverage_page / ux133a): visão documental e blocos de lacunas, sem lista de centenas de tarefas; se integrar DATA47D, identificar a cesta editorial e os bloqueios compartilhados. Não aplicar automaticamente o recorte de 11 destinos ao plano personalizado.
 - Comparar bases (REC08/REC09): seleção de 2–5 bases, escopo do usuário, evidências de logística, moradia, custos documentais e cenários explícitos já existentes. Acrescentar somente um resumo de vantagens condicionais, incertezas decisivas e próximos passos, após validação do contrato de exploração. Não mostrar contagem de lacunas como qualidade da base.
-- Primeiro validar CI e review do modelo simplificado; depois aprovar a evolução do gate; depois experimentar cenários nas telas existentes; somente então direcionar DATA47E para as lacunas que podem mudar a decisão.
+- Validar CI e review do modelo simplificado e da política de exploração aprovada; depois experimentar cenários nas telas existentes; somente então direcionar DATA47E para as lacunas que podem mudar a decisão.
 
 ## Aceite
 
