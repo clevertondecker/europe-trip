@@ -514,7 +514,8 @@ def render_manual_basket(projection, *, read_only=False):
                 state.pop(listing_key,None)
             pick=st.selectbox("Referência de imóvel (não é cotação)",[None,*by_id],
                 format_func=lambda n:"Escolha uma amostra, sem seleção automática" if n is None else
-                f'{by_id[n]["name"]} · €{by_id[n]["monthly_eur"]:g}/30 noites',
+                f'{by_id[n]["name"]} · €{by_id[n]["monthly_eur"]:g}/'+
+                ('mês anunciado' if by_id[n].get('price_unit')=='month' else '30 noites'),
                 key=listing_key)
             if pick is not None:
                 opt=by_id[pick]
@@ -527,8 +528,11 @@ def render_manual_basket(projection, *, read_only=False):
                 else:
                     if opt.get("requires_confirmation"):
                         st.caption("Capacidade e estadia ainda não confirmadas. Adote apenas como hipótese se considerar adequada ao casal.")
+                    confirmed = (not opt.get("monthly_data47b") or st.checkbox(
+                        "Confirmo a hipótese para dois adultos e o período; não é cotação.",
+                        key=key+"_"+base+"_monthly_ack_"+pick))
                     st.button("Adotar esta estimativa de moradia",key=key+"_"+base+"_adopt_housing",
-                              on_click=_adopt_housing_reference,args=(base,opt,key))
+                              on_click=_adopt_housing_reference,args=(base,opt,key),disabled=not confirmed)
                 if opt["cleaning_eur"] is not None:
                     st.caption(f'Limpeza anunciada: €{opt["cleaning_eur"]:g}; demais taxas continuam pendentes.')
                 if opt["deposit_eur"] is not None:

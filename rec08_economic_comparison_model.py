@@ -419,7 +419,7 @@ def planning_references(row,basket):
     """Offer-level hypotheses, never auto-selected minimum or booked expense."""
     nights=basket["nights"]
     options=[]
-    from housing_finance_model import listing_key, monthly_stay_amount
+    from housing_finance_model import listing_key, monthly_stay_amount, monthly_finance_rows
     window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
@@ -440,6 +440,22 @@ def planning_references(row,basket):
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
                         "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
                         "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
+    for option in monthly_finance_rows(row["housing"].get("monthly_references", []), basket, seen):
+        # REC08/UX44's existing explicit hypothesis contract is EUR-only.
+        # FIN02 retains original currencies; no implicit FX assumption here.
+        if option["currency"] != "EUR":
+            continue
+        x = option["monthly_reference"]
+        options.append({"name":option["name"], "monthly_eur":option["amount"],
+                        "amount_eur":round(monthly_stay_amount(option["amount"], nights),2),
+                        "source_url":option["source_url"], "finance_id":option["id"],
+                        "finance_window":window, "basis":"planning_estimate",
+                        "size_m2":x["size_m2"], "bedrooms":x["bedrooms"],
+                        "cleaning_eur":option["components"]["cleaning_fee"],
+                        "deposit_eur":option["deposit"], "requires_confirmation":True,
+                        "monthly_data47b":True, "price_unit":option["unit"],
+                        "checked_at":option["checked_at"],
+                        "limitations":" ".join(option["limitations"])})
     for x in row["housing"]["historical_offers"]:
         source=x.get("listing_url") or x.get("catalogue_url")
         if (not source or (x.get("listing_url") and listing_key(source) in seen)

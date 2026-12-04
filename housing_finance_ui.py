@@ -9,7 +9,7 @@ from housing_finance_model import housing_finance_options, housing_finance_hypot
 from data_model import money_brl
 
 LABELS={"candidate":"Candidato sem preço","historical_rec06":"Anúncio histórico REC06",
-        "historical_expanded":"Anúncio histórico","structured":"Observação estruturada DATA26A",
+        "historical_expanded":"Anúncio histórico","monthly_data47b":"Referência mensal DATA47B","structured":"Observação estruturada DATA26A",
         "assisted":"Pesquisa assistida HOUSING01","simple":"Cotação simples UX38"}
 COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
             "mandatory_taxes":"Tributos","utilities_total":"Utilidades (contas e internet)",
@@ -68,7 +68,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                           "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else None,
                           "Escopo":("Total inclusivo declarado/documental" if h and h["complete_expense"] else
                                    "Hipótese parcial · "+("mensalidades informadas" if row["unit"]=="month" and row["quantity"]>1 else
-                                   "pró-rata de 30 noites" if row["unit"]=="month" else "por noite" if row["unit"]=="night" else "estadia") if h else "Não aplicável"),
+                                   "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Não aplicável"),
                           "Compatibilidade":"A confirmar" if row["requires_confirmation"] else "Hipótese aplicável" if h else "Pendente"})
         st.dataframe(table,hide_index=True,width="stretch")
         st.caption("A tabela não ranqueia nem compara totais incompletos como equivalentes. "
