@@ -62,6 +62,13 @@ O gate global DATA46B conserva seu contrato e não libera finalistas, recomenda�
 
 Recalculando a regra sobre os 34 registros da CI histórica 47340403960, sem preferências explícitas: 73 lacunas de baseline + 45 exploratórias (30 de moradia/work-ready em 15 cidades e 15 rotas em sete cidades) = 118 pesquisáveis em 50 lotes (30 stay, 13 route, 7 daily_cost), 61 adiadas, 204 de entrada, 34 exclusivamente de cenário e 68 futuras. A exploração alcança 18 cidades, não uma lista de finalistas; o total segue 485. Contagens dependem de confirmação pela CI do HEAD atual. Nenhuma pesquisa ou evidência foi adicionada nesta alteração.
 
+## Ajustes do review final
+
+- Leads de preço preservam o basis canônico, inclusive planning_estimate, sem promovê-lo a evidência documental. Limites de duração explicitamente não atendidos são incompatíveis; limites desconhecidos/negociáveis são desconhecidos, não rejeições. Evidência preliminar com limites conhecidos não é incompatível apenas por não satisfazer o gate. Nenhuma dessas etiquetas confirma disponibilidade.
+- Campos legados research_phase e selective_deepening_allowed continuam representando a comparação formal uniforme do DATA46B. Não controlam a exploração do DATA47D; sem renomear campos ou alterar consumidores existentes.
+- Regressão de destino obrigatório adicional usa recomendação e produtor DATA46B sobre o catálogo real: toda rota faltante para esse destino entra na baseline e tem P1. Não simular destino obrigatório fora da baseline como caso normal.
+- Tarifas preliminares sem datas ficam para investigação proporcional via hipóteses REC08; não confundir com custo integral documentado.
+
 ## Comparação financeira proporcional (proposta, não implementada)
 
 REC08 já tem planning_references, compare_explicit_hypotheses, shared_categories e common_subtotals; FIN02 já separa custo, caução, taxas, utilidades e adoção explícita no orçamento; REC09 compõe evidências e relações por pares. Reutilizar esses caminhos, não construir outro cálculo.
