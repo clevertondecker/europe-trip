@@ -198,13 +198,14 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
     except (KeyError,ValueError,TypeError,OSError):
         _LOG.exception("UX113 REC08 projection unavailable")
     decision_slot=st.container()
+    preview=None
     st.markdown("#### Moradia, alimentação e trabalho remoto")
     st.caption("Referências pesquisadas em 2026, não cotações de hospedagem ou custos confirmados de 2027.")
     housing_tab, routine_tab = st.tabs(["Moradia e alimentação", "Trabalho e rotina"])
     with housing_tab:
         if economic is not None:
             try:
-                render_from_comparison(projection,research,plan,result=economic)
+                preview=render_from_comparison(projection,research,plan,result=economic)
             except ImportError:
                 economic=None
                 economic_import_failed=True
@@ -268,7 +269,8 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
                 from ux105_base_city_context import context_for_base
                 decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses,
                     local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
-                render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]})
+                render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},
+                                preview=preview)
             except (KeyError,ValueError,TypeError,OSError,ImportError):
                 _LOG.exception("UX113 REC09 decision synthesis unavailable")
                 st.info("Síntese da decisão indisponível; comparações individuais preservadas.")

@@ -1,3 +1,12 @@
 # DATA47E — Cenários comparáveis para escolher cidade-base
 
 Base: main 3e5eb1c (LOG01C1). PR independente de LOG01C2 e LOG01D. Objetivo: tornar Comparar bases útil antes de haver cotações completas de 2027. Reutilizar REC08/UX44/FIN02; distinguir subtotal equivalente, hipótese integral, custo documental e caução. Mostrar cenários lado a lado para o casal e janela real do plano, com quantidades comuns. Hipóteses editoriais transparentes (4/8/12 jantares por 30 noites; €60 comum editável, não preço local). Moradia: apenas opções mensais EUR qualificadas e aplicáveis pelo FIN02; nenhum mínimo automaticamente adotado, amostras não equivalentes. Supermercado comum histórico e passes já modelados; não inferir retorno, taxas, utilidades ou coworking. Complementos manuais opcionais. Não alterar plano, hipóteses adotadas existentes, orçamento, datasets ou recomendação global. Tabelas documentais em detalhes. Testes: 34 bases, escopos 2–5, janela/casal, sem promoção, sem zero implícito, valores iguais e fontes, incompletude e imutabilidade. Não mergear antes de review e CI.
+
+
+## Complemento — transformar a pesquisa em decisão
+1. Mostrar o resumo inicial lado a lado (logística, moradia para a janela, subtotal equivalente, coworking, imperdíveis pendentes), não repetir blocos textuais por cidade.
+2. Exibir imediatamente faixa de amostras qualificadas e diferença entre aluguéis para a estadia inteira; não calcular média de mercado, não escolher mínimo, não extrapolar faixa a outras rubricas.
+3. Permitir hipótese mensal manual inclusive sem anúncio, e complemento de urbano quando não há período modelado. Não misturar anúncio e hipótese manual. Vazio continua desconhecido, zero somente explícito.
+4. Comparar os três perfis com as mesmas frequências e rubricas; preço comum de jantar é hipótese editorial editável, não indicador local. Mostrar diferença em euros e reais somente sobre subtotal equivalente, com possibilidade explícita de inversão por pendências. Separar caução.
+5. Reutilizar a prévia temporária no resumo REC09 via retorno do renderer, sem alimentar hipóteses adotadas, sem ranking ou orçamento global. Manter fontes e detalhes acessíveis sob demanda; evitar expander aninhado. Limiar editorial de 5 min apenas para descrever pequena diferença logística, não alterar recomendação.
+6. Verificar a formatação com os helpers existentes, preservar fallback UX113, testes de igualdade REC08, 34 cidades e grupos de 2–5, AppTest de edição de hipótese e ausência de mutação. CI integral e review final; não mergear automaticamente.

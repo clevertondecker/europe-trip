@@ -61,7 +61,9 @@ class UX113PanoramaTests(unittest.TestCase):
                         render_comparison_panorama(projection, self.research, recommendation={})
                     self.assertEqual(st.dataframe.call_count, 2)
                     self.assertEqual(st.dataframe.call_args_list[0].args[0], expected["living"])
-                    self.assertEqual(st.dataframe.call_args_list[1].args[0], expected["routine"])
+                    self.assertEqual(st.dataframe.call_args_list[1].args[0],
+                                     [{k:("Pendente" if v is None else v) for k,v in row.items()}
+                                      for row in expected["routine"]])
                     self.assertTrue(st.link_button.called)
                     self.assertTrue(any("Comparação econômica indisponível" in c.args[0]
                                         for c in st.info.call_args_list))

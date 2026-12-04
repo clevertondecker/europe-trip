@@ -537,8 +537,9 @@ def scenario_housing_options(projection):
             for base,row in projection["cities"].items()}
 
 
-def compare_stay_scenarios(projection, *, housing_ids=None, dinner_eur=None,
-                           use_groceries=True, use_urban=True, extra_entries=None):
+def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None,
+                           dinner_eur=None, use_groceries=True, use_urban=True,
+                           extra_entries=None):
     """Same quantities/window across cities; reuse REC08/UX44 arithmetic.
 
     Dinner price is an explicit common manual assumption, not city evidence.
@@ -548,9 +549,13 @@ def compare_stay_scenarios(projection, *, housing_ids=None, dinner_eur=None,
     from decimal import ROUND_HALF_UP
     from housing_finance_model import monthly_stay_amount
     housing_ids=housing_ids or {}
+    housing_monthly=housing_monthly or {}
     extra_entries=extra_entries or {}
-    if set(housing_ids)-set(projection["base_ids"]) or set(extra_entries)-set(projection["base_ids"]):
+    if any(set(values)-set(projection["base_ids"]) for values in
+           (housing_ids,housing_monthly,extra_entries)):
         raise ValueError("Cidade fora do escopo")
+    if set(housing_ids)&set(housing_monthly):
+        raise ValueError("Escolha anúncio ou hipótese mensal manual, não ambos")
     price=_money(dinner_eur)
     options=scenario_housing_options(projection)
     results={}
@@ -576,6 +581,12 @@ def compare_stay_scenarios(projection, *, housing_ids=None, dinner_eur=None,
                         "Contas integralmente incluídas na referência selecionada")
                 if chosen["deposit_eur"] is not None:
                     fields["deposit"]=chosen["deposit_eur"]
+            elif base in housing_monthly:
+                monthly=_money(housing_monthly[base])
+                if monthly is not None:
+                    fields["housing"]={"basis":"manual_hypothesis",
+                        "amount":round(monthly_stay_amount(monthly,nights),2),
+                        "assumption":"Aluguel mensal manual do casal; pró-rata de 30 noites"}
             if use_groceries:
                 g=row["groceries_hypothesis"]
                 fields["groceries"]=accepted_estimate(g["amount_eur"],g["source_url"],
@@ -590,7 +601,7 @@ def compare_stay_scenarios(projection, *, housing_ids=None, dinner_eur=None,
             # Manual supplements are full-stay amounts. Prevent contradictory
             # replacement of scenario-defined housing/food quantities.
             supplied=extra_entries.get(base,{})
-            if set(supplied)-{"fees","utilities_internet","outings"}:
+            if set(supplied)-{"fees","utilities_internet","outings","urban_transport"}:
                 raise ValueError("Complemento fora das rubricas permitidas")
             fields.update(deepcopy(supplied))
             entries[base]=fields
@@ -599,5 +610,44 @@ def compare_stay_scenarios(projection, *, housing_ids=None, dinner_eur=None,
         # basket is supplied; differences only for identical categories.
         results[key]={"label":label,"dinners":count,"dinners_per_30_nights":frequency,
                       "comparison":comparison}
-    return {"scenarios":results,"housing_options":options,"basket":deepcopy(projection["basket"]),
+    # Sample spread, not market distribution. No implicit selection,
+    # minimum adoption, or extrapolation to full living cost.
+    sensitivity={}
+    for base,items in options.items():
+        monthly=[o["monthly_eur"] for o in items]
+        amounts=[o["amount_eur"] for o in items]
+        sensitivity[base]={"count":len(items),"monthly_range_eur":_range(monthly),
+            "stay_range_eur":_range(amounts),
+            "sample_spread_eur":round(max(amounts)-min(amounts),2) if len(amounts)>1 else None}
+    return {"scenarios":results,"housing_options":options,"housing_sensitivity":sensitivity,
+            "basket":deepcopy(projection["basket"]),
             "official_plan_modified":False,"applied_to_official_budget":False}
+
+
+def stay_scenario_summary(report, style):
+    """Directed differences with identical included rubrics, not a ranking."""
+    from itertools import combinations
+    current=report["scenarios"][style]
+    comp=current["comparison"]
+    shared=comp["shared_subtotals_eur"]
+    categories=[x["category"] for x in comp["shared_categories"]]
+    rows={}
+    for base,city in comp["cities"].items():
+        rows[base]={"shared_eur":shared.get(base),
+                    "housing_eur":(city["categories"]["housing"] or {}).get("amount_eur"),
+                    "missing_categories":list(city["missing_categories"]),
+                    "deposit_eur":city["deposit_cash_hold_eur"],
+                    "full_hypothetical_eur":city["hypothetical_full_basket_eur"]}
+    pairs=[]
+    for a,b in combinations(rows,2):
+        if a in shared and b in shared:
+            delta=round(shared[a]-shared[b],2)
+            pairs.append({"base_ids":[a,b],"difference_eur":delta,
+                "difference_brl":round(delta*REFERENCE_EUR_BRL,2),
+                "shared_categories":list(categories),
+                "unmodeled_difference_can_reverse":not comp["all_baskets_complete"]})
+    return {"label":current["label"],"dinners":current["dinners"],
+            "rows":rows,"pairs":pairs,"shared_categories":categories,
+            "all_baskets_complete":comp["all_baskets_complete"],
+            "housing_sensitivity":deepcopy(report["housing_sensitivity"]),
+            "official_plan_modified":False}
