@@ -119,13 +119,17 @@ class AdvisorDomainTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 plan=self.make_plan()
                 plan["packages"]={"colmar":["colmar_venise"]}
-                with patch("travel_optimizer.route_for",
-                           return_value={"train_minutes_one_way":invalid}):
-                    self.assertEqual(propose_schedule(plan,self.catalog,self.routes),[])
-                    with self.assertRaises(ValueError):
-                        score_proposal(
-                            {"placed":["colmar"],"assignments":{},"unresolved":[]},
-                            plan,self.routes,"balanced")
+                for mode in (None, "rail", "unknown"):
+                    with self.subTest(mode=mode):
+                        route = {"train_minutes_one_way": invalid}
+                        if mode is not None:
+                            route["mode"] = mode
+                        with patch("travel_optimizer.route_for", return_value=route):
+                            self.assertEqual(propose_schedule(plan,self.catalog,self.routes),[])
+                            with self.assertRaises(ValueError):
+                                score_proposal(
+                                    {"placed":["colmar"],"assignments":{},"unresolved":[]},
+                                    plan,self.routes,"balanced")
 
     def test_missing_data_and_discount_are_flagged(self):
         p=self.make_plan()

@@ -14,3 +14,7 @@ Separadas pendências de passeios (`missing`, `has_unknown_outing_costs`) das pr
 ## Validação antecipada sobre main
 
 Incorporadas as correções de escopo histórico e de testes da branch BASE03A (cacdf75) preservando os 30 registros nas auditorias e 34 no catálogo atual. O PR permanece draft e será temporariamente direcionado a main para disparar o workflow existente sem modificar a infraestrutura. O diff inclui o BASE03A até a integração da dependência; não deve ser mergeado antes dela. Reconciliar com main após o squash de BASE03A e reexecutar a CI.
+
+## Correção da CI 47396006979
+
+A execução de 1.938 testes registrou 6 falhas, 7 erros de subtestes e 3 skips. Integra a correção compartilhada do BASE03A (4c16c0d) sem sobrescrever as regressões específicas internacionais: identidade do diálogo pelo catálogo de bases, estudos de troca com o catálogo completo, paridade da descoberta atual e preservação do denominador DATA11 histórico. No otimizador, somente modo explicitamente local dispensa a validação de tempo positivo; ausência do campo mode não causa KeyError em entradas inválidas. Teste ampliado para modos ausente, rail e unknown, sem retirar os casos inválidos existentes. Nenhuma alteração nos dados ou nas tarifas. CI integral do novo HEAD pendente; sem merge antes do #341.

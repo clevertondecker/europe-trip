@@ -14,3 +14,7 @@ BASE02 integrado com CI aprovada; a árvore da main após squash foi conferida c
 ## Correção da CI 47392200794
 
 A primeira execução teve 15 falhas e 3 erros. `base_options()` volta a preservar as 30 origens históricas, com `include_candidates=True` explícito nas interfaces atuais de planejamento, consultor e macroexploração. DATA9/10/13 não mudam denominadores. DATA23 continua no catálogo atual com elegibilidade oficial explícita; testes de pesquisa somente leitura passam a usar bases estrangeiras ainda não habilitadas. Provisão financeira geral fica explícita nas novas bases. AppTests reutilizam a jornada de adoção BASE02 já validada, incluindo confirmação, passeio, calendário e persistência; mapa ausente testa a interação real do checkbox. Nova CI integral pendente. Não foram removidos testes nem alteradas as métricas históricas.
+
+## Correção da CI 47395155131
+
+A execução de 1.930 testes identificou cinco falhas/erros. O diálogo de atrações resolve a identidade da origem pelo catálogo de bases, sem exigir que a origem seja também um destino. Os estudos de troca (UI, validação, impacto e persistência) usam explicitamente o catálogo atual, incluindo DATA23. A regressão DATA11 mantém o denominador histórico de 50 e confere a lista integral da interface atual contra a projeção de descoberta. O teste de catálogo distingue o escopo histórico do atual. Há cobertura de comparação, aprovação explícita e roundtrip de estudos para as quatro bases DATA23. Nenhum teste desabilitado ou evidência modificada. CI integral pendente.

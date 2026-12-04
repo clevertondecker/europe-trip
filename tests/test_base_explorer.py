@@ -21,13 +21,15 @@ class BaseExplorerModelTests(unittest.TestCase):
         self.plan=new_plan()
         self.trip_data=load_data()
 
-    def test_eight_bases_are_separate_from_official_plan_schema(self):
+    def test_eight_historical_bases_and_current_official_scope(self):
         bases={x["id"] for x in self.catalog["bases"]}
         self.assertEqual(len(bases),8)
         self.assertTrue({"lille","arras","dijon","reims"}<=bases)
         self.assertTrue(bases <= BASES)
         from base_scenario_model import base_options
-        self.assertTrue(BASES <= {x["id"] for x in base_options()})
+        current = base_options(include_candidates=True)
+        self.assertEqual(BASES, {x["id"] for x in current if x["official_supported"]})
+        self.assertTrue({x["id"] for x in base_options()} <= {x["id"] for x in current})
         self.assertIn("lille",BASES)
         self.assertTrue(all(not x["return_verified_2027"] for x in
                             self.catalog["routes"]))
