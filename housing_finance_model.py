@@ -61,9 +61,10 @@ def monthly_reference_terms(row, window):
     if minimum_days is not None:
         start, end = map(date.fromisoformat, (window["checkin"], window["checkout"]))
         terms["minimum_met"] = (end - start).days >= minimum_days
-    applicable = (row["evidence_state"] == "qualified" and minimum_days is None
+    applicable = (row["evidence_state"] == "qualified"
+                  and (minimum_days is None or row.get("platform") == "flatio")
                   and (type(maximum) is int or maximum == "unlimited")
-                  and terms["applicable"])
+                  and terms["minimum_met"] and terms["maximum_met"] is not False)
     return {"minimum_met": terms["minimum_met"],
             "maximum_met": True if maximum == "unlimited" else terms["maximum_met"],
             "applicable": applicable,
