@@ -24,7 +24,7 @@ def _leads(economic, kind, destination=None):
         for x in context.get("housing_leads", []):
             add(x["source_url"], x["origin"], x["status"])
         for x in economic.get("housing_price_reference_examples", []):
-            add(x.get("source_url"), "housing_price_reference", "documentary")
+            add(x.get("source_url"), "housing_price_reference", x["basis"])
         for url in economic.get("remote_work_context_sources", []):
             add(url, "remote_work_context", "documentary")
         for x in economic.get("remote_work_negative_or_unresolved", []):
@@ -49,8 +49,9 @@ def project_decision_sufficiency(report):
     """
     rows = {r["base_id"]: r for r in report["bases"]}
     baseline = report["minimum_screening"]["research_tasks"]
-    ready = report["selective_deepening_allowed"]
-    if ready != all(r["minimum_screening"]["ready_for_deeper_comparison"]
+    # Legacy DATA46B field gates formal comparison, not DATA47D exploration.
+    formal_comparison_allowed = report["selective_deepening_allowed"]
+    if formal_comparison_allowed != all(r["minimum_screening"]["ready_for_deeper_comparison"]
                     for r in rows.values()):
         raise ValueError("Inconsistent DATA46B baseline gate")
 
