@@ -148,6 +148,8 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
     all_screened = all(r["minimum_screening"]["ready_for_deeper_comparison"] for r in rows)
     return {
         "scope": sorted(ids), "base_count": len(rows), "previously_preferred": sorted(preferred),
+        # Legacy names: these describe the uniform formal comparison gate.
+        # DATA47D exploratory investigations are independent of this gate.
         "research_phase": "deeper_comparison" if all_screened else "uniform_baseline_research",
         "selective_deepening_allowed": all_screened,
         "minimum_screening": {
@@ -189,6 +191,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             "Fixed audited basket; not a complete personalized wishlist.",
             "Minimum screening uses identical core destinations and reference dimensions for every city. Historical price and work context are not verified availability or work readiness.",
             "Do not select finalists while the common documentary baseline is incomplete; a completed baseline still does not demonstrate the best city.",
+            "research_phase and selective_deepening_allowed refer to formal common screening, not permission for DATA47D exploratory research.",
             "REC02 minima compare only their explicit common destination set; indicative options are not minima.",
             "Bounds are counts of unknown outcomes, not predicted travel times or proof of REC10 qualification.",
             "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
@@ -255,7 +258,7 @@ def stay_reference_context(row, basket, coworking):
             {"source_url": x["source_url"],
              ("average_eur_per_30_days" if x.get("price_basis") == "advertised_average_per_30_days"
               else "monthly_eur"): x["advertised_monthly"],
-             "checked_at": x["checked_at"], "basis": "monthly_documentary_reference"}
+             "checked_at": x["checked_at"], "basis": x["stay_terms"]["basis"]}
             for x in monthly],
         "historical_price_context_count": len(prices),
         "remote_work_context_available": bool(work),
@@ -271,6 +274,85 @@ def stay_reference_context(row, basket, coworking):
             and (x["remote_work_signal"]["workspace_advertised"] is False
                  or x["remote_work_signal"]["upload_mbps"] is None)],
         "coworking_reference": coworking,
+    }
+
+
+
+def full_window_record_status(sources, base, component, basket):
+    """Describe supplied records, not the existence of a working producer."""
+    if "full_window_components" not in sources:
+        return "input_not_configured"
+    records = sources["full_window_components"]
+    if not records:
+        return "no_records"
+    component_records = [r for r in records if r.get("component") == component]
+    if not component_records:
+        return "component_without_records"
+    city_records = [r for r in component_records if r.get("base_id") == base]
+    if not city_records:
+        return "city_without_records"
+    if not any(r.get("basket") == basket for r in city_records):
+        return "basket_incompatible"
+    # REC08, not this diagnostic, validates applicable records.
+    return "matching_record"
+
+
+def decision_research_context(row, candidate, sources, basket):
+    """Read-only leads and prerequisites from the very same REC08/REC01 snapshot."""
+    housing = row["housing"]
+    leads = []
+    def lead(url, origin, status):
+        if is_https_url(url):
+            leads.append({"source_url": url, "origin": origin, "status": status})
+
+    for x in housing["monthly_references"]:
+        terms = x["stay_terms"]
+        # Applicability combines evidence quality, platform rules and duration.
+        # Only an explicit failed bound supports a duration incompatibility.
+        if terms["minimum_met"] is False or terms["maximum_met"] is False:
+            status = "terms_incompatible"
+        elif terms["minimum_met"] is None or terms["maximum_met"] is None:
+            status = "terms_unknown"
+        elif x["evidence_state"] != "qualified":
+            status = x["evidence_state"]
+        elif not terms["applicable"]:
+            status = "terms_unknown"
+        else:
+            status = x["evidence_state"]
+        lead(x["source_url"], "monthly_reference", status)
+    for x in housing["documentary_candidates"]:
+        lead(x["source_url"], "documentary_candidate", x["status"])
+    for x in housing["historical_offers"]:
+        lead(x.get("listing_url") or x.get("catalogue_url"), "historical_offer", "historical")
+    for x in housing["rec06_listings"]:
+        terms = x["housing_monthly_terms"]
+        if terms["minimum_met"] is False or terms["maximum_met"] is False:
+            status = "terms_incompatible"
+        elif not terms["applicable"]:
+            status = "terms_unknown"
+        else:
+            status = "planning_estimate"
+        lead(x["source_url"], "rec06_listing", status)
+
+    # Pair-specific evidence only. A historical or conflicting source is a lead,
+    # not a usable route or a confirmation of operating hours.
+    route_leads = {}
+    for dest, cell in candidate["evidence"].items():
+        route_leads[dest] = [
+            {"source_url": cell[k], "origin": k, "status": cell.get("status") or "unknown"}
+            for k in ("source_url", "reference_source_url", "historical_source_url")
+            if is_https_url(cell.get(k))
+        ]
+    unresolved_visits = sorted(x["destination_id"] for x in row["intercity"]["visits"]
+                               if not x["local"] and x["visit"]["kind"] not in ("dated_day", "dated_span"))
+    return {
+        "housing_leads": leads,
+        "route_leads": route_leads,
+        "unresolved_nonlocal_visit_ids": unresolved_visits,
+        "full_window_record_status": {
+            component: full_window_record_status(sources, row["base_id"], component, basket)
+            for component in row["missing_components"] if component not in ("housing", "intercity")
+        },
     }
 
 
@@ -311,9 +393,12 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "dining_reference": row["dining_reference"],
             "two_person_remote_work_verified": False,
             "booking_confirmed": h["booking_confirmed"],
+            "decision_research_context": decision_research_context(row, candidates[base], sources, projection["basket"]),
         }
     report = candidate_report(candidates, destinations, profiles, economics,
                               preferred_bases=preferred_bases,
                               must_visit_ids=must_visit_ids)
     report["economic_basket"] = basket
+    from data47d_decision_sufficiency_model import project_decision_sufficiency
+    report["decision_sufficiency"] = project_decision_sufficiency(report)
     return report
