@@ -132,6 +132,37 @@ class Data47cHousingDecisionTests(unittest.TestCase):
                 return audit_candidates(candidates, ids, research, must_visit_ids=("paris",))
 
         before, after = run(previous), run(sources)
+        # DATA47D consumes the same canonical catalogue audit, not another projection.
+        diagnostic = after["decision_sufficiency"]
+        self.assertEqual(diagnostic["base_count"], len(candidates))
+        self.assertEqual(diagnostic["scope"], after["scope"])
+        self.assertEqual(diagnostic["economic_basket"], after["economic_basket"])
+        self.assertEqual(diagnostic["selective_deepening_allowed"],
+                         after["selective_deepening_allowed"])
+        queue = diagnostic["research_queue"]
+        def task_key(t):
+            return (t["base_id"], t["kind"], t.get("destination_id"))
+        self.assertEqual({task_key(t) for t in queue if t["phase"] == "baseline"},
+                         {task_key(t) for t in after["minimum_screening"]["research_tasks"]})
+        expected_routes = {(r["base_id"], g["destination_id"])
+                           for r in after["bases"] for g in r["gaps"]}
+        actual_routes = [(t["base_id"], t["destination_id"]) for t in queue
+                         if t["kind"] in ("route", "core_route")]
+        self.assertEqual(set(actual_routes), expected_routes)
+        self.assertEqual(len(actual_routes), len(expected_routes))
+        for canonical, projected in zip(after["bases"], diagnostic["cities"]):
+            self.assertEqual(canonical["base_id"], projected["base_id"])
+            self.assertEqual(canonical["economics_and_stay"]["documented_ranges_brl"],
+                             projected["documented_ranges_brl"])
+            self.assertEqual(canonical["economics_and_stay"]["complete_cost_range_brl"],
+                             projected["complete_cost_range_brl"])
+        self.assertFalse(diagnostic["finalists_selected"])
+        self.assertFalse(diagnostic["official_plan_modified"])
+        print("DATA47D_DECISION_SUFFICIENCY", json.dumps({
+            "base_count": diagnostic["base_count"],
+            "baseline_complete": len(after["minimum_screening"]["baseline_complete_ids"]),
+            "task_counts_by_phase": diagnostic["task_counts_by_phase"],
+        }, sort_keys=True))
         def tasks(r):
             return {(t["base_id"], t["kind"], t.get("destination_id"))
                     for t in r["minimum_screening"]["research_tasks"]}
