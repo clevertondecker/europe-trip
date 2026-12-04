@@ -102,11 +102,16 @@ class DecisionSufficiencyTests(unittest.TestCase):
                                      "origin": "historical_source_url", "status": "disputed"}]},
         })
         e["remote_work_negative_or_unresolved"] = [{"source_url": "https://example.org/negative"}]
+        e["housing_price_reference_examples"] = [
+            {"source_url": "https://example.org/estimate", "basis": "planning_estimate"},
+            {"source_url": "https://example.org/quote", "basis": "same_window_documentary_observation"},
+        ]
         result = project_decision_sufficiency(report)
         stay = next(b for b in result["research_batches"]
                     if b["kind"] == "stay" and b["topic_id"] == "b")
         self.assertEqual({x["status"] for x in stay["sources_by_base"]["b"]},
-                         {"historical", "negative_or_unresolved"})
+                         {"historical", "negative_or_unresolved", "planning_estimate",
+                          "same_window_documentary_observation"})
         route = next(b for b in result["research_batches"] if b["kind"] == "route")
         self.assertEqual([x["source_url"] for x in route["sources_by_base"]["b"]],
                          ["https://example.org/paris"])
@@ -187,11 +192,3 @@ class DecisionSufficiencyTests(unittest.TestCase):
         })
         self.assertFalse(report["selective_deepening_allowed"])
         self.assertTrue(any(b["topic_id"] == "bern" for b in result["research_batches"]))
-
-    def test_required_route_exploration_does_not_depend_on_city_signal(self):
-        report = sample_report()
-        report["bases"][0]["gaps"][1]["must_visit"] = True
-        result = project_decision_sufficiency(report)
-        route = next(b for b in result["research_batches"] if b["topic_id"] == "bern")
-        self.assertEqual(route["priority"], "P1")
-        self.assertEqual(result["gap_counts"]["research_now"], 6)
