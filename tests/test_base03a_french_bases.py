@@ -34,6 +34,30 @@ class FrenchBaseExpansionTests(unittest.TestCase):
             self.assertTrue(identity["name"])
         self.assertEqual(catalog,before)
 
+    def test_data23_bases_can_be_compared_applied_and_restored_as_studies(self):
+        from city_decision_model import compare_city_decisions, review_base_application
+        from city_decision_store import make_city_draft, export_city_draft, import_city_draft
+        from planning_workflow_model import approve_settings
+        from data23_france_candidates_model import REQUIRED_IDS
+        data = load_data()
+        for candidate in sorted(REQUIRED_IDS):
+            with self.subTest(candidate=candidate):
+                plan = new_plan()
+                before = deepcopy(plan)
+                result = compare_city_decisions(plan, [candidate], ["strasbourg"],
+                                                {}, data, False, 60, 6.3)
+                self.assertTrue(result["candidates"][0]["official_supported"])
+                draft = make_city_draft("Teste BASE03A", result, "")
+                self.assertEqual(import_city_draft(export_city_draft(draft)), draft)
+                review = review_base_application(plan, result, candidate)
+                self.assertEqual(plan, before)
+                applied = approve_settings(plan, review, confirmed=True)
+                self.assertEqual(applied["base_city"], candidate)
+                reverse = compare_city_decisions(applied, ["mulhouse"], ["strasbourg"],
+                                                 {}, data, False, 60, 6.3)
+                self.assertEqual(reverse["official_base"], candidate)
+                self.assertEqual(plan, before)
+
     def test_all_new_origins_guide_and_budget_without_synthetic_routes(self):
         catalog,routes=load_attractions(),load_base_routes()
         before=deepcopy((catalog,routes))

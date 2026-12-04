@@ -25,7 +25,7 @@ MAX_ALTERNATIVES=2
 
 
 def names_and_bases()->dict:
-    return {b["id"]:b for b in base_options()}
+    return {b["id"]:b for b in base_options(include_candidates=True)}
 
 
 def shared_destinations(plan:dict)->list[str]:
@@ -156,7 +156,7 @@ def compare_city_decisions(plan:dict,alternatives:list[str],destinations:list[st
 
 
 def review_base_application(plan:dict,comparison:dict,candidate:str)->dict:
-    """Two-step reviewed application; only four supported official bases."""
+    """Two-step reviewed application; only explicitly supported official bases."""
     if comparison["plan_id"]!=plan["plan_id"] or comparison["plan_revision"]!=plan["revision"]:
         raise ValueError("Comparação antiga: o plano mudou")
     entry=next((x for x in comparison["candidates"] if x["id"]==candidate),None)

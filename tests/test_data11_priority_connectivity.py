@@ -93,7 +93,14 @@ class Data11PriorityConnectivityTests(unittest.TestCase):
         self.assertEqual(len(arlon), 1)
         self.assertEqual(int(arlon.iloc[0]["Mínimo de ida (min)"]), 197)
         self.assertEqual(str(arlon.iloc[0]["Evidência"]), "Referência indicativa")
-        self.assertEqual(len(table), 50)
+        from base_scenario_model import base_options
+        from base_research_expanded_model import load_research
+        current = opportunity_overview("mulhouse", options=base_options(include_candidates=True),
+                                       research=load_research(include_candidates=True))
+        self.assertCountEqual(table["Destino"], [r["name"] for r in current["destinations"]])
+        historical = opportunity_overview("mulhouse")
+        self.assertEqual(len(historical["destinations"]), 50)
+        self.assertTrue({r["name"] for r in historical["destinations"]} <= set(table["Destino"]))
 
     def test_dq32_frontend_receives_new_routes_and_correct_counts(self):
         overview = opportunity_overview("mulhouse")

@@ -141,7 +141,7 @@ SIMILARITY_THRESHOLD_MINUTES=15
 
 
 def destination_impact(plan:dict,candidate:str,dest_ids:list[str])->list[dict]:
-    all_bases={row["id"] for row in base_options()}
+    all_bases={row["id"] for row in base_options(include_candidates=True)}
     official=plan["base_city"]
     if official not in all_bases or candidate not in all_bases:
         raise ValueError("Cidade-base desconhecida")
