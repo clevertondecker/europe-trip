@@ -239,7 +239,7 @@ _MONTHLY_UTILITIES = ("water", "electricity", "heating", "internet")
 _MONTHLY_ISSUES = frozenset({
     "duration_by_arrangement", "capacity_conflict", "layout_ambiguous",
     "occupancy_uncertain", "conflicting_versions", "unit_identity_inferred",
-    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain",
+    "source_redirected", "published_window_outside_trip", "contract_eligibility_uncertain", "already_rented", "couple_price_uncertain", "maximum_stay_unknown",
 })
 
 
@@ -289,6 +289,8 @@ def _validate_monthly_evidence(row, city):
         raise ValueError("Imóvel alugado exige data histórica documentada")
     if rented_since is not None and parse_iso_date(rented_since) > checked:
         raise ValueError("Data de locação posterior à consulta")
+    if ("maximum_stay_unknown" in issues) != (row["max_stay_months"] is None and status != "redirected" and "already_rented" not in issues):
+        raise ValueError("Duração máxima desconhecida exige ressalva explícita")
     surcharges = row["seasonal_surcharges"]
     if not isinstance(surcharges, list):
         raise ValueError("Adicionais sazonais devem ser uma lista")
@@ -418,9 +420,10 @@ def _validate_monthly_offers(payload, cities):
                               and "min_stay_days" not in row)
                              or (row["min_stay_months"] is None and type(minimum_days) is int
                                  and 1 <= minimum_days <= 59))
-            if (not valid_minimum or "couple_price_uncertain" not in row["evidence_issues"]
-                    or "historical_rented_since" in row or type(row["max_stay_months"]) is not int):
-                raise ValueError("Referência Roomlala preliminar exige limites e ressalva de tarifa do casal")
+            if (not valid_minimum or not {"couple_price_uncertain", "maximum_stay_unknown"}.intersection(row["evidence_issues"])
+                    or "historical_rented_since" in row
+                    or (row["max_stay_months"] is not None and type(row["max_stay_months"]) is not int)):
+                raise ValueError("Referência Roomlala preliminar exige duração e ressalva documental")
         elif platform == "flatio":
             if (row["min_stay_months"] is not None
                     or type(row.get("min_stay_days")) is not int
@@ -434,7 +437,9 @@ def _validate_monthly_offers(payload, cities):
         maximum = row["max_stay_months"]
         if maximum == "extension_by_arrangement" and platform in ("morningcroissant", "rentmovo", "immoweb", "jupas"):
             raise ValueError("Permanência máxima deve seguir o campo publicado")
-        if not (platform == "hc24" and maximum is None) and maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
+        unknown_maximum = (maximum is None and platform in ("roomlala", "immoscout24", "immowelt")
+                           and "maximum_stay_unknown" in row["evidence_issues"])
+        if not (platform == "hc24" and maximum is None) and not unknown_maximum and maximum not in ("unlimited", "extension_by_arrangement") and (type(maximum) is not int or maximum < 2):
             raise ValueError("Permanência máxima insuficiente")
         for key in ("size_m2", "rent_monthly", "charges_monthly", "advertised_monthly",
                     "refundable_deposit", "cleaning_fee", "other_fee"):
