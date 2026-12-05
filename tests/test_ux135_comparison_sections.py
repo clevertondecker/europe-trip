@@ -215,3 +215,57 @@ class UX135Tests(unittest.TestCase):
                 result,style=_calculate_stay_report(projection,key,raw)
                 expected=compare_stay_scenarios(projection,dinner_eur=60,housing_ids={"colmar":offer})
                 self.assertEqual(stay_scenario_summary(result,style),stay_scenario_summary(expected,"balanced"))
+
+
+    def test_ux135c_reuses_qualified_options_per_rerun(self):
+        from unittest.mock import patch
+        from rec08_economic_comparison_model import scenario_housing_options,stay_scenario_summary
+        with patch("rec08_economic_comparison_model.scenario_housing_options",wraps=scenario_housing_options) as options, \
+             patch("rec08_economic_comparison_model.stay_scenario_summary",wraps=stay_scenario_summary) as summaries:
+            app=AppTest.from_string(APP,default_timeout=120).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,1)
+            options.reset_mock()
+            summaries.reset_mock()
+            app.segmented_control(key="ux135_area").set_value("Custos").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,3)
+            options.reset_mock()
+            summaries.reset_mock()
+            app.segmented_control(key="ux135_area").set_value("Resumo").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,1)
+
+    def test_ux135c_full_report_parity_for_local_qualified_options(self):
+        from copy import deepcopy
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics,scenario_housing_options,compare_stay_scenarios,_compare_stay_scenarios
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        research=load_research(include_candidates=True)
+        for count in (2,3,5):
+            with self.subTest(count=count):
+                p=project_economics(["colmar","strasbourg","mulhouse","lille","metz"][:count],["paris"],research=research)
+                before=deepcopy(p)
+                options=scenario_housing_options(p)
+                option_copy=deepcopy(options)
+                state={}
+                key,raw=_scenario_saved_inputs(p,None,state,options=options)
+                raw[key+"_colmar"]=options["colmar"][0]["finance_id"]
+                raw[key+"_strasbourg"]="__manual__"
+                raw[key+"_strasbourg_manual"]="1200"
+                raw[key+"_strasbourg_utility_scope"]="excluded"
+                raw[key+"_strasbourg_utilities_internet"]="90"
+                actual,style=_calculate_stay_report(p,key,raw,options=options)
+                expected=compare_stay_scenarios(p,dinner_eur=60,
+                    housing_ids={"colmar":options["colmar"][0]["finance_id"]},
+                    housing_monthly={"strasbourg":"1200"},housing_utility_scopes={"strasbourg":"excluded"},
+                    extra_entries={"strasbourg":{"utilities_internet":{"basis":"manual_hypothesis","amount":"90"}}})
+                self.assertEqual(actual,expected)
+                self.assertEqual(options,option_copy)
+                self.assertEqual(p,before)
+                self.assertEqual(style,"balanced")
+                with self.assertRaises(ValueError):
+                    _compare_stay_scenarios(p,options,housing_ids={"colmar":"invalid"})

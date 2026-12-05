@@ -11,6 +11,7 @@ from contextlib import ExitStack
 from functools import wraps
 import importlib
 import importlib.metadata
+import hashlib
 import json
 import math
 import os
@@ -68,6 +69,7 @@ class Probe:
     def __init__(self):
         self.calls = defaultdict(list)
         self.active = False
+        self.outputs = defaultdict(list)
 
     def wrap(self, label, fn):
         @wraps(fn)
@@ -76,13 +78,16 @@ class Probe:
                 return fn(*args, **kwargs)
             start = perf_counter()
             try:
-                return fn(*args, **kwargs)
+                value = fn(*args, **kwargs)
+                self.outputs[label].append(value)
+                return value
             finally:
                 self.calls[label].append((perf_counter() - start) * 1000)
         return timed
 
     def measure(self, app, action):
         self.calls.clear()
+        self.outputs.clear()
         self.active = True
         start = perf_counter()
         try:
@@ -91,11 +96,100 @@ class Probe:
             elapsed = (perf_counter() - start) * 1000
             self.active = False
         check(app)
-        return {"wall_ms": round(elapsed, 3), "functions": {
+        return {"wall_ms": round(elapsed, 3), "output_fingerprints": {
+            name: sorted({fingerprint(value) for value in values})
+            for name, values in self.outputs.items()
+        }, "render_fingerprint": render_fingerprint(app), "functions": {
             name: {"calls": len(self.calls[name]),
                    "inclusive_ms": round(sum(self.calls[name]), 3)}
             for name in (module + "." + fn for module, fn in TARGETS)
         }}
+
+
+def canonical(value):
+    """Stable representation of pure synthetic projections, including tuple keys."""
+    if isinstance(value, dict):
+        return {repr(k): canonical(v) for k,v in sorted(value.items(),key=lambda item:repr(item[0]))}
+    if isinstance(value, (tuple,list)):
+        return [canonical(v) for v in value]
+    if isinstance(value, (set,frozenset)):
+        return sorted((canonical(v) for v in value),key=repr)
+    if value is None or isinstance(value,(str,int,float,bool)):
+        return value
+    return str(value)
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(canonical(value),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+
+
+def render_fingerprint(app):
+    # Only user-visible content; excludes unstable widget IDs and chart protobuf IDs.
+    return fingerprint({
+        "markdown":[x.value for x in app.markdown],
+        "captions":[x.value for x in app.caption],
+        "info":[x.value for x in app.info],
+        "warnings":[x.value for x in app.warning],
+        "errors":[x.value for x in app.error],
+        "links":[(x.proto.label,x.proto.url) for x in app.get("link_button")],
+        "tables":[x.value.to_json(orient="split",date_format="iso") for x in app.dataframe],
+    })
+
+
+def install_probes(stack,probe,root):
+    # Import known consumers before patching so direct-import aliases can be
+    # instrumented by identity, irrespective of import order.
+    for module,_ in TARGETS:
+        importlib.import_module(module)
+    for consumer in ("rec08_economic_comparison_ui","log01d_fare_planning_ui","rec09_base_fit_ui"):
+        importlib.import_module(consumer)
+    for module,name in TARGETS:
+        mod=importlib.import_module(module)
+        # Same semantic calculation: optimized UI calls the private core,
+        # legacy UI calls the public function directly.
+        actual="_compare_stay_scenarios" if name=="compare_stay_scenarios" and hasattr(mod,"_compare_stay_scenarios") else name
+        fn=getattr(mod,actual)
+        wrapped=probe.wrap(module+"."+name,fn)
+        aliases=[]
+        for loaded in list(sys.modules.values()):
+            file=getattr(loaded,"__file__",None)
+            if not file or not Path(file).resolve().is_relative_to(root):
+                continue
+            for attr,value in list(vars(loaded).items()):
+                if value is fn:
+                    aliases.append((loaded,attr))
+        if not aliases:
+            raise RuntimeError("No instrumentable target: "+module+"."+actual)
+        for loaded,attr in aliases:
+            stack.enter_context(patch.object(loaded,attr,wrapped))
+
+
+def compare_reports(before,after):
+    for field in ("python","dependencies","repeats","destination_count"):
+        if before[field]!=after[field]:
+            raise RuntimeError("Incomparable benchmark environment: "+field)
+    if before["fixtures"].keys()!=after["fixtures"].keys():
+        raise RuntimeError("Incomparable fixture sets")
+    rows=[]
+    for n, fixture in before["fixtures"].items():
+        updated=after["fixtures"][n]
+        if fixture.keys()!=updated.keys():
+            raise RuntimeError("Incomparable operations")
+        for name,old in fixture.items():
+            new=updated[name]
+            if len(old["samples"])!=len(new["samples"]):
+                raise RuntimeError("Incomparable sample counts")
+            for a,b in zip(old["samples"],new["samples"]):
+                if a["render_fingerprint"]!=b["render_fingerprint"] or a["output_fingerprints"]!=b["output_fingerprints"]:
+                    raise RuntimeError(f"Parity changed: {n} bases / {name}")
+            old_ms=old["wall_ms"]["median"]
+            new_ms=new["wall_ms"]["median"]
+            rows.append({"bases":n,"operation":name,"before_ms":old_ms,"after_ms":new_ms,
+                         "delta_ms":round(new_ms-old_ms,3),
+                         "calls_before":{k:v["calls"]["median"] for k,v in old["functions"].items()},
+                         "calls_after":{k:v["calls"]["median"] for k,v in new["functions"].items()}})
+            print(f"UX135C PARITY OK {n} bases | {name} | {old_ms} -> {new_ms} ms",flush=True)
+    return {"before_sha":before["sha"],"after_sha":after["sha"],"parity":True,"operations":rows}
 
 
 def check(app):
@@ -203,10 +297,16 @@ def run_fixture(n, repeats, probe):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--compare",nargs=2,type=Path,metavar=("BEFORE","AFTER"))
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--output", type=Path, default=Path("ux135c-benchmark.json"))
     parser.add_argument("--bases", nargs="+", type=int, choices=(2, 3, 5), default=[2, 3, 5])
     args = parser.parse_args()
+    if args.compare:
+        before,after=(json.loads(path.read_text(encoding="utf-8")) for path in args.compare)
+        result=compare_reports(before,after)
+        args.output.write_text(json.dumps(result,indent=2),encoding="utf-8")
+        return
     if not 1 <= args.repeats <= 100:
         parser.error("repeats must be 1..100")
     root = args.repo.resolve()
@@ -221,10 +321,7 @@ def main():
               "method": "AppTest public REC03A; first comparison after scope confirmation; inclusive times overlap",
               "fixtures": {}}
     with ExitStack() as stack:
-        for module, name in TARGETS:
-            mod = importlib.import_module(module)
-            fn = getattr(mod, name)
-            stack.enter_context(patch.object(mod, name, probe.wrap(module+"."+name, fn)))
+        install_probes(stack,probe,root)
         for n in args.bases:
             report["fixtures"][str(n)] = run_fixture(n, args.repeats, probe)
             for name, row in report["fixtures"][str(n)].items():
