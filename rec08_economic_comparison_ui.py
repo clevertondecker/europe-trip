@@ -673,15 +673,16 @@ def reconcile_scenario_context(projection,plan,state):
     return "data47e_"+context
 
 
-def _scenario_saved_inputs(projection,plan,state):
+def _scenario_saved_inputs(projection,plan,state,*,options=None):
     """Raw inputs, never a cached financial result; revalidate offer identity."""
     from rec08_economic_comparison_model import scenario_housing_options
     key=reconcile_scenario_context(projection,plan,state)
     original=dict(state.get("data47e_inputs",{}))
     saved=dict(original)
-    for base,options in scenario_housing_options(projection).items():
+    options=scenario_housing_options(projection) if options is None else options
+    for base,items in options.items():
         widget=key+"_"+base
-        _reconcile_scenario_housing(saved,widget,{o["finance_id"]:o for o in options})
+        _reconcile_scenario_housing(saved,widget,{o["finance_id"]:o for o in items})
     for name in original.keys()-saved.keys():
         if name in state and state[name]==original[name]:
             state.pop(name,None)
@@ -702,12 +703,12 @@ def _scenario_extra_applicable(category,projection,base,urban,chosen,manual_scop
     return True
 
 
-def _calculate_stay_report(projection,key,values):
+def _calculate_stay_report(projection,key,values,*,options=None):
     """One translation of raw inputs into the existing DATA47E model."""
-    from rec08_economic_comparison_model import (scenario_housing_options,compare_stay_scenarios,
+    from rec08_economic_comparison_model import (scenario_housing_options,_compare_stay_scenarios,
         STAY_SCENARIOS,scenario_dining_references)
     housing_ids={}; housing_monthly={}; scopes={}; extras={}
-    options=scenario_housing_options(projection)
+    options=scenario_housing_options(projection) if options is None else options
     urban=values.get(key+"_urban",True)
     groceries=values.get(key+"_grocery",True)
     for base in projection["base_ids"]:
@@ -729,7 +730,7 @@ def _calculate_stay_report(projection,key,values):
             if value:
                 extras[base][category]={"basis":"manual_hypothesis","amount":value}
     local=scenario_dining_references(projection)
-    report=compare_stay_scenarios(projection,housing_ids=housing_ids,housing_monthly=housing_monthly,
+    report=_compare_stay_scenarios(projection,options,housing_ids=housing_ids,housing_monthly=housing_monthly,
         dinner_eur=values.get(key+"_dinner",60.0),use_groceries=groceries,use_urban=urban,
         extra_entries=extras,use_local_dining=bool(values.get(key+"_local_dining",False) and all(local.values())),
         dinner_frequencies={k:values.get(key+"_freq_"+k,n) for k,(_,n) in STAY_SCENARIOS.items()},
@@ -739,9 +740,12 @@ def _calculate_stay_report(projection,key,values):
 
 def preview_stay_scenarios(projection,plan=None):
     """Recompute without mounting financial widgets; invalid input has no preview."""
-    from rec08_economic_comparison_model import stay_scenario_summary
-    key,values=_scenario_saved_inputs(projection,plan,st.session_state)
-    report,style=_calculate_stay_report(projection,key,values)
+    from rec08_economic_comparison_model import stay_scenario_summary,scenario_housing_options
+    # The local options belong only to this projection/rerun, never session state.
+    reconcile_scenario_context(projection,plan,st.session_state)
+    options=scenario_housing_options(projection)
+    key,values=_scenario_saved_inputs(projection,plan,st.session_state,options=options)
+    report,style=_calculate_stay_report(projection,key,values,options=options)
     return stay_scenario_summary(report,style)
 
 
@@ -755,7 +759,9 @@ def render_stay_scenarios(projection,plan=None):
     from formatting import eur,brl
     b=projection["basket"]
     state=st.session_state
-    key,saved=_scenario_saved_inputs(projection,plan,state)
+    reconcile_scenario_context(projection,plan,state)
+    options=scenario_housing_options(projection)
+    key,saved=_scenario_saved_inputs(projection,plan,state,options=options)
     # Restore only absent widget values. Callbacks remove incompatible shadow
     # supplements too, so a cleared fee cannot return on the next rerun.
     for name,value in saved.items():
@@ -767,7 +773,6 @@ def render_stay_scenarios(projection,plan=None):
                "Prévia de planejamento, não cotação de 2027 nem alteração do orçamento.")
     result_slot=st.container()
     st.markdown("**Premissas editáveis**")
-    options=scenario_housing_options(projection)
     selections={}
     manual_scopes={}
     st.caption("Escolha um anúncio ou informe uma hipótese mensal por cidade. "
@@ -871,7 +876,7 @@ def render_stay_scenarios(projection,plan=None):
     values={name:state[name] for name in active_keys if name in state}
     state["data47e_inputs"]=values
     try:
-        report,style=_calculate_stay_report(projection,key,values)
+        report,style=_calculate_stay_report(projection,key,values,options=options)
     except (ValueError,TypeError,AttributeError) as exc:
         result_slot.warning("Resultado indisponível. Revise as hipóteses: "+str(exc))
         return
@@ -959,7 +964,7 @@ def render_stay_scenarios(projection,plan=None):
                            ("; despesas ausentes podem inverter a diferença." if pair["unmodeled_difference_can_reverse"] else
                             "; apenas nesta cesta hipotética."))
     # Uniform basis across every column: never mix full and partial totals.
-    profile_summaries=[stay_scenario_summary(report,k) for k in STAY_SCENARIOS]
+    profile_summaries=[summary if k==style else stay_scenario_summary(report,k) for k in STAY_SCENARIOS]
     st.dataframe([{"Perfil":item["label"],"Jantares":item["dinners"],
                    **{projection["cities"][base]["name"]:eur(row["shared_eur"],missing="Pendente")
                       for base,row in item["rows"].items()}}
