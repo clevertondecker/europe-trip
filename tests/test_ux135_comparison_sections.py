@@ -93,10 +93,39 @@ class UX135Tests(unittest.TestCase):
         state={}
         key,raw=_scenario_saved_inputs(p,None,state)
         report,style=_calculate_stay_report(p,key,raw)
-        self.assertEqual(stay_scenario_summary(report,style),stay_scenario_summary(compare_stay_scenarios(p),"balanced"))
+        self.assertEqual(stay_scenario_summary(report,style),stay_scenario_summary(compare_stay_scenarios(p,dinner_eur=60),"balanced"))
         raw[key+"_colmar"]="__manual__"
         raw[key+"_colmar_manual"]="1080"
         raw[key+"_colmar_utility_scope"]="excluded"
         report,style=_calculate_stay_report(p,key,raw)
-        expected=compare_stay_scenarios(p,housing_monthly={"colmar":"1080"},housing_utility_scopes={"colmar":"excluded"})
+        expected=compare_stay_scenarios(p,dinner_eur=60,housing_monthly={"colmar":"1080"},housing_utility_scopes={"colmar":"excluded"})
         self.assertEqual(stay_scenario_summary(report,style),stay_scenario_summary(expected,"balanced"))
+
+
+    def test_context_change_discards_inputs_even_without_editor(self):
+        from trip_plan_model import new_plan
+        from rec08_economic_comparison_model import comparison_basket
+        from rec08_economic_comparison_ui import reconcile_scenario_context
+        plan=new_plan()
+        p={"base_ids":["colmar","strasbourg"],"basket":comparison_basket(["paris"],plan)}
+        state={"rec03a_identity":"one"}
+        key=reconcile_scenario_context(p,plan,state)
+        state["data47e_inputs"]={key+"_colmar_manual":"1080"}
+        self.assertEqual(reconcile_scenario_context(p,plan,state),key)
+        self.assertIn("data47e_inputs",state)
+        changed={**p,"base_ids":["colmar","strasbourg","lille"]}
+        self.assertNotEqual(reconcile_scenario_context(changed,plan,state),key)
+        self.assertNotIn("data47e_inputs",state)
+        self.assertEqual(reconcile_scenario_context(p,plan,state),key)
+        self.assertNotIn("data47e_inputs",state)
+
+    def test_invalid_input_does_not_produce_stale_preview(self):
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        p=project_economics(["colmar","strasbourg"],["paris"],research=load_research(include_candidates=True))
+        key,raw=_scenario_saved_inputs(p,None,{})
+        raw[key+"_colmar"]="__manual__"
+        raw[key+"_colmar_manual"]="invalid"
+        with self.assertRaises(ValueError):
+            _calculate_stay_report(p,key,raw)

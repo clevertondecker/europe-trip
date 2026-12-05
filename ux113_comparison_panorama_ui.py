@@ -190,6 +190,21 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         for label,url in panorama["living_sources"]:
             if label.endswith(" · coworking"):
                 st.link_button(label,url)
+        # Housing/internet details belong here; a failure must not hide the
+        # independent coworking panel. No financial editor is mounted.
+        try:
+            from rec08_economic_comparison_ui import project_comparison_economics
+            from rec09_base_fit_model import stay_work_evidence
+            from rec09_base_fit_ui import render_work_details
+            economic=project_comparison_economics(projection,research,plan)
+            with st.expander("Condições dos imóveis para trabalho remoto",expanded=False):
+                for base in economic["base_ids"]:
+                    row=economic["cities"][base]
+                    render_work_details(row["name"],stay_work_evidence(row,None))
+                st.caption("Internet anunciada não comprova conexão estável nem dois postos de trabalho.")
+        except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+            # Routine remains independently usable.
+            st.caption("Detalhes de imóveis indisponíveis; referências de coworking acima permanecem válidas.")
         return
     economic=None
     try:
@@ -224,7 +239,7 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
                     st.warning("Hipóteses adotadas inválidas; revise em Custos.")
             decision=compose_base_decision(recommendation,economic,load_round2(),hypotheses=hypotheses,
                 local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
-            render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},preview=preview)
+            render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},preview=preview,include_work_details=False)
             return
         elif area=="Resumo":
             st.info("Síntese da decisão indisponível; consulte Logística e Custos.")

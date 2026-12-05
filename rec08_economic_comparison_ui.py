@@ -660,7 +660,7 @@ def _clear_scenario_utility(state,widget):
         state["data47e_inputs"].pop(key,None)
 
 
-def _scenario_context(projection,plan,state):
+def reconcile_scenario_context(projection,plan,state):
     from rec08_economic_comparison_model import economic_context
     context=economic_context(projection,(plan or {}).get("plan_id"),
                              state.get("rec03a_identity"),
@@ -676,7 +676,7 @@ def _scenario_context(projection,plan,state):
 def _scenario_saved_inputs(projection,plan,state):
     """Raw inputs, never a cached financial result; revalidate offer identity."""
     from rec08_economic_comparison_model import scenario_housing_options
-    key=_scenario_context(projection,plan,state)
+    key=reconcile_scenario_context(projection,plan,state)
     saved=dict(state.get("data47e_inputs",{}))
     for base,options in scenario_housing_options(projection).items():
         widget=key+"_"+base
