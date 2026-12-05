@@ -48,7 +48,17 @@ class GroupedOutingsTests(unittest.TestCase):
         legs=view["rows"][0]["legs"]
         self.assertEqual(legs[0]["status"],"local")
         self.assertIsNone(legs[0]["minutes"])
-        self.assertEqual(legs[-1]["status"],"unknown")
+        # An explicit published return is context, not an inferred reversal.
+        self.assertEqual(legs[-1]["status"],"corridor_context")
+        self.assertEqual(legs[-1]["origin_station"],"Lauterbrunnen")
+        self.assertEqual(legs[-1]["destination_station"],"Interlaken Ost")
+        self.assertEqual(legs[-1]["minutes"],23)
+        self.assertFalse(legs[-1]["return_verified"])
+        self.assertFalse(legs[-1]["valid_for_2027"])
+        # A different route with no directional return evidence stays unknown.
+        result=evaluate_matrix(fixture({"a":{"interlaken":90,"lauterbrunnen":120}}))
+        view=project_grouped_outings(result,["a"])
+        self.assertEqual(view["rows"][0]["legs"][-1]["status"],"unknown")
 
     def test_no_group_for_single_and_alias(self):
         result=evaluate_matrix(fixture({"a":{"interlaken":90,"paris":60}}))
@@ -90,7 +100,7 @@ import streamlit as st
 from rec12c_grouped_outings_ui import render_grouped_outing_preview
 result = st.session_state["fixture"]
 names = {d["id"]: d["name"] for d in result["destinations"]}
-render_grouped_outing_preview(result, names, ["a", "b"])
+render_grouped_outing_preview(result, names, ["a", "b"], lookup=lambda pairs: {})
 """, default_timeout=30)
         app.session_state["fixture"] = result
         app.run()
@@ -111,3 +121,102 @@ render_grouped_outing_preview(result, names, ["a", "b"])
         self.assertIn("**b · Colmar e Riquewihr**", headings)
         self.assertNotIn("**a · Alpes suíços · Jungfrau**", headings)
         self.assertEqual(app.session_state["fixture"], original)
+
+
+class DirectedRecoveryTests(unittest.TestCase):
+    def test_recovery_only_outside_matrix_and_no_reverse(self):
+        result = evaluate_matrix(fixture({"a":{"interlaken":134,"lauterbrunnen":200},
+                                          "interlaken":{"interlaken":"local","lauterbrunnen":None}}))
+        before = deepcopy(result)
+        requested = []
+        def lookup(pairs):
+            requested.extend(pairs)
+            return {("lauterbrunnen","a"): {"status":"recovered_reference","minutes":201,
+                "source_url":"https://example.test/return","valid_for_2027":False,"return_verified":False}}
+        view = project_grouped_outings(result,["a"],recover=True,lookup=lookup,group_id="jungfrau")
+        self.assertNotIn(("a","interlaken"),requested)
+        self.assertNotIn(("interlaken","lauterbrunnen"),requested)
+        self.assertEqual(len(requested),len(set(requested)))
+        self.assertEqual(view["rows"][0]["legs"][-1]["minutes"],201)
+        self.assertEqual(view["rows"][0]["independent_return_references"][0]["reference"]["status"],"unknown")
+        self.assertEqual(result,before)
+
+    def test_real_projection_accepts_pairs_outside_recommendation(self):
+        from rec12c_grouped_outings_model import recover_directed_references
+        result = recover_directed_references([("strasbourg","colmar"),("colmar","strasbourg"),
+                                               ("strasbourg","colmar"),("a_missing","b_missing")])
+        self.assertEqual(len(result),3)
+        self.assertEqual(result["strasbourg","colmar"]["status"],"recovered_reference")
+        self.assertTrue(result["strasbourg","colmar"]["projection_qualified"])
+        self.assertFalse(result["strasbourg","colmar"]["rec11_assessed"])
+        self.assertEqual(result["a_missing","b_missing"]["status"],"unknown")
+        self.assertTrue(all(not v["valid_for_2027"] for v in result.values()))
+
+
+    def test_rejected_reference_keeps_context_without_promoting_it(self):
+        from rec12c_grouped_outings_model import _directed_reference, directed_strategy_legs
+        rejected = {"status":"unusable_reference","minutes":None,"source_url":None,
+                    "valid_for_2027":False,"return_verified":False}
+        result = _directed_reference("interlaken","lauterbrunnen",{}, {},
+                                     allow_corridor=True,recovered={("interlaken","lauterbrunnen"):rejected})
+        self.assertEqual(result["status"],"unusable_reference")
+        self.assertIsNone(result["minutes"])
+        self.assertEqual(result["corridor_context"]["origin_station"],"Interlaken Ost")
+        self.assertEqual(directed_strategy_legs("a",["a","b"],strategy="individual"),
+                         [("a","a","entry"),("a","a","return"),("a","b","entry"),("b","a","return")])
+        self.assertEqual(directed_strategy_legs("a",["b","c"],strategy="reverse"),
+                         [("a","c","entry"),("c","b","internal"),("b","a","return")])
+
+    def test_real_panel_recovers_direction_without_mutating_result(self):
+        discovery=build_exploration_discovery()
+        interests,scope=example_scope(discovery)
+        result=recommend_bases(interests,scope,discovery=discovery,
+            research=load_research(include_candidates=True),projection_options=current_projection_options())
+        before=deepcopy(result)
+        app=AppTest.from_string("""
+import streamlit as st
+from rec12c_grouped_outings_ui import render_grouped_outing_preview
+r=st.session_state["fixture"]
+render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
+                             ["mulhouse","colmar","strasbourg"])
+""", default_timeout=45)
+        app.session_state["fixture"]=result
+        app.run()
+        app.checkbox(key="rec03a_rec12c_preview").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Retornos individuais" in c.value for c in app.caption))
+        app.selectbox(key="rec03a_rec12c_group").set_value("colmar_villages").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["fixture"],before)
+
+
+    def test_dated_corridor_samples_are_exact_and_context_only(self):
+        from datetime import time
+        from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
+        self.assertEqual(len(CORRIDOR_SAMPLES),4)
+        self.assertEqual(_directed_reference("obernai","strasbourg",{}, {},allow_corridor=True,
+                                            include_dated_context=False)["status"],"unknown")
+        for (a,b),sample in CORRIDOR_SAMPLES.items():
+            with self.subTest(pair=(a,b)):
+                ref=_directed_reference(a,b,{}, {},allow_corridor=False,recovered={})
+                self.assertEqual(ref["status"],"corridor_context")
+                start=time.fromisoformat(ref["departure_local"])
+                end=time.fromisoformat(ref["arrival_local"])
+                self.assertEqual(ref["minutes"],(end.hour*60+end.minute-start.hour*60-start.minute)%1440)
+                self.assertFalse(ref["valid_for_2027"])
+                self.assertFalse(ref["return_verified"])
+                self.assertEqual(ref["duration_kind"],"dated_service")
+        self.assertEqual(_directed_reference("riquewihr","colmar",{}, {},
+            allow_corridor=True)["destination_station"],"COLMAR - Gare SNCF")
+        self.assertEqual(_directed_reference("lauterbrunnen","interlaken",{}, {},
+            allow_corridor=True)["destination_station"],"Interlaken Ost")
+        selestat = _directed_reference("riquewihr","selestat",{}, {},allow_corridor=True)
+        self.assertEqual(selestat["minutes"],40)
+        self.assertEqual(selestat["source_kind"],"operator_timetable")
+        self.assertEqual(_directed_reference("selestat","riquewihr",{}, {},
+            allow_corridor=True)["status"],"unknown")
+        swiss = _directed_reference("lauterbrunnen","interlaken",{}, {},allow_corridor=True)
+        self.assertEqual(swiss["minutes"],23)
+        self.assertEqual(swiss["source_kind"],"operator_timetable")
+        self.assertEqual(_directed_reference("obernai","colmar",{}, {},
+            allow_corridor=True)["status"],"unknown")
