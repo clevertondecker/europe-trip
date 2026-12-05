@@ -54,15 +54,21 @@ def render_optional_housing_commitments(fx,city_id,*,disabled=False,tax_provisio
         fee=deposit=None
         applied=covered=0.
         if checked and not disabled:
+            st.caption("Os dois valores são independentes. Deixe em branco quando desconhecido; "
+                       "informe 0 somente quando essa for sua hipótese explícita.")
             fee=st.number_input("Taxas únicas não reembolsáveis (€)",
-                                min_value=0.,max_value=10000.,value=0.,step=50.,
-                                key="rec04_fees_"+city_id,disabled=suspended)
+                                min_value=0.,max_value=10000.,value=None,step=50.,
+                                key="rec04_fees_"+city_id,disabled=suspended,
+                                placeholder="Desconhecidas")
             deposit=st.number_input("Caução reembolsável (€)",
-                                    min_value=0.,max_value=15000.,value=0.,step=50.,
-                                    key="rec04_deposit_"+city_id,disabled=suspended)
+                                    min_value=0.,max_value=15000.,value=None,step=50.,
+                                    key="rec04_deposit_"+city_id,disabled=suspended,
+                                    placeholder="Desconhecida")
             mode=st.radio("Tratamento das taxas",("Inclusão ainda não reconciliada","Despesa adicional confirmada","Substituir parcela da provisão existente"),
-                          key="fin01_fee_mode_"+city_id,disabled=suspended)
-            if mode=="Despesa adicional confirmada":
+                          key="fin01_fee_mode_"+city_id,disabled=suspended or fee is None)
+            if fee is None:
+                st.caption("Taxas desconhecidas: nenhuma adição ou dedução aplicada.")
+            elif mode=="Despesa adicional confirmada":
                 applied=round(fee*fx,2)
             elif mode=="Substituir parcela da provisão existente":
                 if tax_provision_brl is None or tax_provision_brl<=0:
