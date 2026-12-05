@@ -128,7 +128,8 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
             self.assertFalse(q["must_pending_ids"])
             self.assertTrue(q["favorable_signal"])
             self.assertFalse(q["unfavorable_signal"])
-            self.assertGreaterEqual(q["near_scope"]["value"],0.5)
+            # REC12B uses the gradual contribution, not the factual <=120 min count.
+            self.assertGreaterEqual(q["proximity_scope"]["value"],0.5)
         for field in ("weighted_minimum_oneway","minimum_comparable_destination_ids",
                       "raw_rail_evidence"):
             self.assertEqual(c[field],prev[field],(base,field))
@@ -152,3 +153,34 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
                 self.assertNotIn(d,c["qualification"]["rail_ids"])
     if impact_label:
         print(impact_label, json.dumps(sorted(impact, key=lambda row: row["base_id"]), ensure_ascii=False))
+
+
+def rec12a_historical_pairs(test, live_pairs):
+    """Restore only REC12A's explicitly documented replacements, not arbitrary drift."""
+    replacements = {
+        ("dijon", "obernai"),
+        ("selestat", "interlaken"),
+        ("saint_louis", "interlaken"),
+        ("saint_louis", "freiburg"),
+    }
+    result = dict(live_pairs)
+    found = set()
+    for manifest in ("rec12a_priority_recovery_2026_12.json",
+                     "rec12a_fourth_round_2026_12.json"):
+        for entry in read(manifest)["admissions"]:
+            original = entry.get("original")
+            if original is None:
+                continue
+            record = entry["record"]
+            key = (record["base_id"], record["destination_id"])
+            test.assertIn(key, replacements)
+            test.assertNotIn(key, found)
+            test.assertEqual((original["base_id"], original["destination_id"]), key)
+            test.assertEqual(live_pairs[key], record)
+            test.assertFalse(record["valid_for_2027"] or record["return_verified"])
+            if original["mode"] != "noncomparable":
+                test.assertEqual(original["source_crosscheck"]["status"], "pending")
+            found.add(key)
+            result[key] = original
+    test.assertEqual(found, replacements)
+    return result
