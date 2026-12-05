@@ -420,6 +420,61 @@
       "url": "https://www.sncf-connect.com/fr-ch/train/horaires/mulhouse/zurich",
       "checked_at": "2026-12-05",
       "note": "Horários Mulhouse → Zürich HB, não aeroporto."
+    },
+    "sncf_round3_selestat_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/selestat/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_thionville_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/thionville/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_belfort_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/belfort/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_roissy-charles-de-gaulle_besancon": {
+      "url": "https://www.sncf-connect.com/train/horaires/roissy-charles-de-gaulle/besancon",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_luxembourg_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/luxembourg/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_mulhouse_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/mulhouse/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "flixbus_annecy_gva": {
+      "url": "https://global.flixbus.com/bus-routes/bus-annecy-geneva-airport",
+      "checked_at": "2026-12-05",
+      "note": "Operadora anuncia duração mínima de 45 min e preço desde €8,88 para Annecy → Geneva Airport. Valores não são necessariamente da mesma partida; não cotados para 2027."
+    },
+    "flixbus_gva_annecy": {
+      "url": "https://global.flixbus.com/bus-routes/bus-geneva-airport-annecy",
+      "checked_at": "2026-12-05",
+      "note": "Operadora anuncia duração mínima de 45 min e preço desde €11,88 no sentido Geneva Airport → Annecy. Valores não são necessariamente da mesma partida."
+    },
+    "bru_ice_return_press": {
+      "url": "https://pressroom.brusselsairport.be/deutsche-bahns-first-high-speed-train-at-brussels-airport-in-collaboration-with-brussels-airlines-for-a-combined-train-and-flight-ticket",
+      "checked_at": "2026-12-05",
+      "note": "Comunicado de 07/09/2026 confirma o ICE de Cologne via Aachen, Liège e Leuven até Brussels Airport e dois serviços diários por sentido na data do anúncio."
+    },
+    "sncf_round3_strasbourg_kehl": {
+      "url": "https://www.sncf-connect.com/train/horaires/strasbourg/kehl",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
+    },
+    "sncf_round3_entzheim_strasbourg": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/strasbourg",
+      "checked_at": "2026-12-05",
+      "note": "Horário oficial SNCF Connect consultado em 05/12/2026. Data e pontos efetivamente observados no registro. Não confirma 2027."
     }
   },
   "records": [
@@ -2423,6 +2478,331 @@
       "scope": "station_or_stop_to_airport_access",
       "note": "Referências de serviços até HB e aeroporto, sem conexão sincronizada; não transferir 15 min do sentido aeroporto → HB.",
       "review_status": "source_checked"
+    },
+    {
+      "base_id": "selestat",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Sélestat Gare",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_selestat_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        157,
+        157
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-11-25",
+        "departure": "06:52",
+        "arrival": "09:29",
+        "changes": 1
+      },
+      "evidence_extract": "2026-11-25 | Sélestat Gare → Aéroport Charles de Gaulle 2 TGV | 06:52–09:29 | 157 min | 1 troca(s)"
+    },
+    {
+      "base_id": "thionville",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Thionville Gare",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_thionville_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        152,
+        152
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-05",
+        "departure": "16:34",
+        "arrival": "19:06",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-05 | Thionville Gare → Aéroport Charles de Gaulle 2 TGV | 16:34–19:06 | 152 min | 1 troca(s)"
+    },
+    {
+      "base_id": "belfort",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Belfort-Montbéliard TGV",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_belfort_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. A estação TGV fica fora do centro de Belfort; acesso urbano ainda desconhecido.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        210,
+        210
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-01",
+        "departure": "12:27",
+        "arrival": "15:57",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-01 | Belfort-Montbéliard TGV → Aéroport Charles de Gaulle 2 TGV | 12:27–15:57 | 210 min | 1 troca(s)"
+    },
+    {
+      "base_id": "besancon",
+      "airport_code": "CDG",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Aéroport Charles de Gaulle 2 TGV",
+        "Besançon Viotte"
+      ],
+      "sources": [
+        "sncf_round3_roissy-charles-de-gaulle_besancon"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        312,
+        312
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-02",
+        "departure": "06:57",
+        "arrival": "12:09",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-02 | Aéroport Charles de Gaulle 2 TGV → Besançon Viotte | 06:57–12:09 | 312 min | 1 troca(s)"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Luxembourg Gare Centrale",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_luxembourg_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        165,
+        165
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "16:21",
+        "arrival": "19:06",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Luxembourg Gare Centrale → Aéroport Charles de Gaulle 2 TGV | 16:21–19:06 | 165 min | 1 troca(s)"
+    },
+    {
+      "base_id": "mulhouse",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Mulhouse Gare",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_mulhouse_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        183,
+        183
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "12:54",
+        "arrival": "15:57",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Mulhouse Gare → Aéroport Charles de Gaulle 2 TGV | 12:54–15:57 | 183 min | 1 troca(s)"
+    },
+    {
+      "base_id": "mulhouse",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Mulhouse Gare",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_round3_mulhouse_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado entre os pontos indicados; não inclui imóvel, acesso ao terminal ou espera pré-embarque. ",
+      "review_status": "source_checked",
+      "minutes_range": [
+        195,
+        195
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "08:45",
+        "arrival": "12:00",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Mulhouse Gare → Aéroport Charles de Gaulle 2 TGV | 08:45–12:00 | 195 min | 1 troca(s)"
+    },
+    {
+      "base_id": "annecy",
+      "airport_code": "GVA",
+      "direction": "to_airport",
+      "kind": "service",
+      "path": [
+        "Annecy bus stop",
+        "Geneva Airport (Bus Station)"
+      ],
+      "sources": [
+        "flixbus_annecy_gva"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Mínimo e preço desde publicados separadamente; trânsito, espera, acesso ao imóvel e disponibilidade não confirmados.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        45,
+        45
+      ],
+      "duration_basis": "operator_advertised_minimum",
+      "fare": {
+        "amount": 8.88,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "Duração mínima 45 min | preço desde EUR 8.88 | sentido to_airport. Não são oferta conjunta."
+    },
+    {
+      "base_id": "annecy",
+      "airport_code": "GVA",
+      "direction": "from_airport",
+      "kind": "service",
+      "path": [
+        "Geneva Airport (Bus Station)",
+        "Annecy bus stop"
+      ],
+      "sources": [
+        "flixbus_gva_annecy"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Mínimo e preço desde publicados separadamente; trânsito, espera, acesso ao imóvel e disponibilidade não confirmados.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        45,
+        45
+      ],
+      "duration_basis": "operator_advertised_minimum",
+      "fare": {
+        "amount": 11.88,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "Duração mínima 45 min | preço desde EUR 11.88 | sentido from_airport. Não são oferta conjunta."
+    },
+    {
+      "base_id": "aachen",
+      "airport_code": "BRU",
+      "direction": "to_airport",
+      "kind": "service",
+      "path": [
+        "Aachen",
+        "Brussels Airport-Zaventem station"
+      ],
+      "sources": [
+        "bru_ice_return_press"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "O sentido de chegada ao aeroporto está publicado; não inferir 74 minutos da direção inversa.",
+      "review_status": "source_checked",
+      "evidence_extract": "ICE inaugural de Cologne parou em Aachen antes de Brussels Airport em 07/09/2026; dois serviços por sentido anunciados."
+    },
+    {
+      "base_id": "liege",
+      "airport_code": "BRU",
+      "direction": "from_airport",
+      "kind": "service",
+      "path": [
+        "Brussels Airport-Zaventem station",
+        "Liège"
+      ],
+      "sources": [
+        "bru_ice",
+        "bru_ice_return_press"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Corredor ICE publicado em ambos os sentidos via Liège; não copiar o tempo publicado para ida.",
+      "review_status": "source_checked",
+      "evidence_extract": "ICE Cologne–Antwerp via Aachen, Liège, Leuven e aeroporto; serviços de retorno publicados."
+    },
+    {
+      "base_id": "kehl",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Entzheim Aéroport station",
+        "Strasbourg Gare",
+        "Kehl Bahnhof"
+      ],
+      "sources": [
+        "sncf_round3_entzheim_strasbourg",
+        "sncf_round3_strasbourg_kehl"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Serviços TER documentados separadamente; nenhuma conexão integral ou duração inferida.",
+      "review_status": "source_checked",
+      "evidence_extract": "06/12/2026 Entzheim Aéroport 08:16 → Strasbourg 08:24; Strasbourg 08:52 → Kehl 09:02. Referências individuais, não itinerário emitido."
+    },
+    {
+      "base_id": "arlon",
+      "airport_code": "LUX",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Luxembourg Airport terminal",
+        "Luxembourg Gare Centrale",
+        "Arlon Gare"
+      ],
+      "sources": [
+        "lux",
+        "sncb_lux"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus 29 para Gare Centrale e serviço regional Luxembourg–Arlon publicado pela SNCB. Horários não sincronizados.",
+      "review_status": "source_checked",
+      "evidence_extract": "Lux-Airport linha 29 Aéroport → Gare Centrale; SNCB lista ligação regional Luxembourg–Arlon–Libramont."
     }
   ],
   "research_leads": [

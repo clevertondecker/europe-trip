@@ -107,3 +107,23 @@ class AirportInventoryTests(unittest.TestCase):
         self.assertGreater(coverage["arrival_and_departure_bases"],9)
         self.assertGreater(coverage["timed_bases"],16)
         self.assertGreaterEqual(coverage["dated_sample_bases"],9)
+
+    def test_research_batch_meets_editorial_targets_without_promoting_complete_access(self):
+        report=airport_inventory_coverage()
+        target=(report["bases"]*4+4)//5
+        self.assertGreaterEqual(report["timed_bases"],target)
+        self.assertGreaterEqual(report["arrival_and_departure_bases"],target)
+        self.assertEqual(report["door_to_door_confirmed"],0)
+        inv=airport_access_inventory(["annecy","belfort","aachen","kehl"])
+        gva=next(o for o in inv["cities"][0]["airport_options"] if o["airport_code"]=="GVA")
+        fares={r["direction"]:r["fare"]["amount"] for r in gva["observations"] if r.get("fare")}
+        self.assertEqual(fares,{"to_airport":8.88,"from_airport":11.88})
+        self.assertIsNone(gva["complete_ground_fare_couple_eur"])
+        belfort=next(o for o in inv["cities"][1]["airport_options"] if o["airport_code"]=="CDG")
+        self.assertEqual(belfort["observations"][0]["path"][0],"Belfort-Montbéliard TGV")
+        self.assertIsNone(belfort["door_to_door_minutes"])
+        bru=next(o for o in inv["cities"][2]["airport_options"] if o["airport_code"]=="BRU")
+        self.assertTrue(all(r.get("minutes_range") is None for r in bru["observations"] if r["direction"]=="to_airport"))
+        sx=next(o for o in inv["cities"][3]["airport_options"] if o["airport_code"]=="SXB")
+        self.assertEqual(set(sx["directions"]),{"to_airport","from_airport"})
+        self.assertTrue(all(r.get("minutes_range") is None for r in sx["observations"]))
