@@ -624,6 +624,29 @@ def render_manual_basket(projection, *, read_only=False):
         _render_hypothesis_summary(projection)
 
 
+def _clear_scenario_housing_supplements(state, widget, *, clear_manual=False):
+    """Only the selected property's supplements are invalidated."""
+    for category in ("fees", "utilities_internet"):
+        state.pop(widget+"_"+category, None)
+    if clear_manual:
+        state.pop(widget+"_manual", None)
+
+
+def _reconcile_scenario_housing(state, widget, by_id):
+    """Discard a disappeared or changed offer rather than silently reprice it."""
+    from housing_finance_model import evidence_token
+    choice=state.get(widget)
+    token_key=widget+"_selected_evidence"
+    previous=state.get(token_key)
+    token=evidence_token(by_id[choice], None, widget) if choice in by_id else None
+    if (choice not in (None, "__manual__", *by_id)
+            or (previous is not None and previous[0]==choice and previous[1]!=token)):
+        state.pop(widget, None)
+        _clear_scenario_housing_supplements(state, widget, clear_manual=True)
+        choice,token=None,None
+    state[token_key]=(choice,token) if token is not None else None
+
+
 def render_stay_scenarios(projection,plan=None):
     """Read-only preview before the detailed REC08 evidence/editor."""
     from rec08_economic_comparison_model import (scenario_housing_options,
@@ -665,20 +688,18 @@ def render_stay_scenarios(projection,plan=None):
                     st.caption(f"{len(prices)} anúncio(s) · €{min(prices):g}–{max(prices):g} por mês/30 noites. "
                                "Amostra não representativa; imóveis podem diferir.")
                 widget=key+"_"+base
-                if st.session_state.get(widget) not in (None,"__manual__",*by_id):
-                    st.session_state.pop(widget,None)
-                def reset_housing_supplements(city=base):
-                    # Complements belong to the selected property. Never
-                    # carry utilities or stay fees to a different contract.
-                    for category in ("fees","utilities_internet"):
-                        state.pop(key+"_"+city+"_"+category,None)
+                _reconcile_scenario_housing(state, widget, by_id)
                 choice=st.selectbox("Imóvel de referência",[None,"__manual__",*by_id],
                     format_func=lambda k:"Sem hipótese de moradia" if k is None else
                     "Informar aluguel mensal manual" if k=="__manual__" else
                     f'{by_id[k]["name"]} · €{by_id[k]["monthly_eur"]:g}',
-                    key=widget,on_change=reset_housing_supplements)
+                    key=widget,on_change=_clear_scenario_housing_supplements,
+                    args=(state,widget),kwargs={"clear_manual":True})
+                # Record the selected evidence on the first render as well.
+                _reconcile_scenario_housing(state, widget, by_id)
                 if choice=="__manual__":
-                    amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual")
+                    amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual",
+                                         on_change=_clear_scenario_housing_supplements,args=(state,widget))
                     if amount.strip():
                         manual_housing[base]=amount.strip()
                 elif choice is not None:
@@ -689,6 +710,11 @@ def render_stay_scenarios(projection,plan=None):
                     if o.get("scenario_price_basis")=="rec06_precedence":
                         st.caption("Referência detalhada da mesma unidade; considera a sobretaxa de curta duração quando aplicável.")
                         st.markdown("[Anúncio correspondente da unidade]("+o["identity_source_url"]+")")
+                    if o.get("cleaning_eur") is not None:
+                        st.caption("Limpeza anunciada: "+eur(o["cleaning_eur"],missing="Pendente")+
+                                   ". Confirme se é adicional antes de incluí-la nas taxas.")
+                    if o.get("deposit_eur") is not None:
+                        st.caption("Caução anunciada: "+eur(o["deposit_eur"],missing="Pendente")+" (fora do custo).")
                     st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
     a,c=st.columns(2)
     with a:
@@ -793,7 +819,8 @@ def render_stay_scenarios(projection,plan=None):
         a,bname=projection["cities"][first]["name"],projection["cities"][second]["name"]
         delta=pair["difference_eur"]
         if delta==0:
-            st.caption(f"{a} e {bname}: mesmo subtotal nas rubricas compartilhadas.")
+            st.caption(f"{a} e {bname}: mesmo subtotal nas rubricas compartilhadas; "
+                       "isso não demonstra igualdade do custo de vida.")
         else:
             lower,higher=(a,bname) if delta<0 else (bname,a)
             st.caption(lower+" tem subtotal equivalente "+eur(abs(delta),missing="Pendente")+

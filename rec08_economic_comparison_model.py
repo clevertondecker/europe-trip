@@ -723,8 +723,10 @@ def stay_scenario_summary(report, style):
     # rent and utilities must be comparable as a group if inclusions differ.
     shared_items=comp["shared_categories"]
     categories=[x["category"] for x in shared_items]
-    scopes=[(c["input_provenance"].get("housing") or {}).get("housing_origin",{}).get("utility_scope")
-            for c in comp["cities"].values()]
+    origins=[(c["input_provenance"].get("housing") or {}).get("housing_origin",{})
+             for c in comp["cities"].values()]
+    scopes=[(origin.get("utility_scope"),origin.get("utilities_fully_included"))
+            for origin in origins]
     excluded=[]
     if "housing" in categories and "utilities_internet" not in categories and any(
             scope!=scopes[0] for scope in scopes[1:]):

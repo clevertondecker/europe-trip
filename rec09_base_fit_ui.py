@@ -87,7 +87,7 @@ def render_base_fit(decision,destinations,*,preview=None):
             a,b=pair["base_ids"]
             faster=a if pair["logistics"]["outcome"]=="win" else b
             cheaper=b if faster==a else a
-            basis="cesta hipotética completa" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
+            basis="cesta hipotética completa adotada (separada da prévia)" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
             st.caption(f'{names[faster]} tem mínimo ponderado {abs(pair["logistics"]["difference_min"]):.1f} min menor em {len(pair["logistics"]["destination_ids"])} trajetos de ida; '
                        f'{names[cheaper]} tem menor custo na {basis}. ' + (eur(abs(pair["hypothetical_difference_eur"]), missing="Não calculável")+" de diferença. " if pair["hypothetical_difference_eur"] is not None else "")+"Não é vantagem global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "
@@ -107,10 +107,10 @@ def render_base_fit(decision,destinations,*,preview=None):
                            " · Locais "+names[a]+": "+names_for(p["local_ids"])+
                            " · Locais "+names[b]+": "+names_for(p["peer_local_ids"]))
             if pair["hypothetical_difference_eur"] is not None:
-                st.caption(f'Diferença de cesta hipotética ({names[a]} menos {names[b]}): '
+                st.caption(f'Diferença de cesta hipotética adotada, não da prévia ({names[a]} menos {names[b]}): '
                            +eur(pair["hypothetical_difference_eur"], missing="Não calculável")+".")
             if pair["hypothetical_shared_categories"] and pair["hypothetical_difference_eur"] is None:
-                st.caption("Hipóteses parciais nas mesmas rubricas (não custo total):")
+                st.caption("Hipóteses adotadas parciais, separadas da prévia (não custo total):")
                 st.dataframe([{"Rubrica":LABELS[x["category"]],names[a]+" (€)":x["a_eur"],
                                names[b]+" (€)":x["b_eur"]}
                               for x in pair["hypothetical_shared_categories"]],hide_index=True,width="stretch")

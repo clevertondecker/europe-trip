@@ -160,6 +160,13 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
         # Supplements cannot follow a different selected property.
         fees=next(w for w in app.text_input if w.key.endswith("_colmar_fees"))
         fees.set_value("75").run()
+        # Editing the manual rent also invalidates property-specific charges.
+        field=next(w for w in app.text_input if w.key.endswith("_colmar_manual"))
+        field.set_value("1100").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_fees")).value,"")
+        fees=next(w for w in app.text_input if w.key.endswith("_colmar_fees"))
+        fees.set_value("75").run()
         widget=next(w for w in app.selectbox if w.key.endswith("_colmar"))
         widget.select_index(2).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -250,3 +257,21 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
             self.assertIsNone(comp["cities"]["lille"]["categories"]["fees"])
         print("DATA47E_MIXED_SCOPE",{"bases":4,"profiles":3,
               "shared":stay_scenario_summary(report,"balanced")["shared_categories"]})
+
+
+    def test_changed_or_removed_reference_invalidates_only_its_supplements(self):
+        from rec08_economic_comparison_ui import _reconcile_scenario_housing
+        key="data47e_context_colmar"
+        options={"offer":{"finance_id":"offer","amount_eur":2000,"utilities_included":[]}}
+        for changed in ({"offer":{"finance_id":"offer","amount_eur":2100,"utilities_included":[]}}, {}):
+            state={key:"offer",key+"_fees":"75",key+"_utilities_internet":"120",
+                   key+"_manual":"1000",key+"_outings":"200","other_fees":"50"}
+            _reconcile_scenario_housing(state,key,options)
+            _reconcile_scenario_housing(state,key,options)
+            self.assertEqual(state[key+"_fees"],"75")
+            _reconcile_scenario_housing(state,key,changed)
+            for suffix in ("","_fees","_utilities_internet","_manual"):
+                self.assertNotIn(key+suffix,state)
+            self.assertEqual(state[key+"_outings"],"200")
+            self.assertEqual(state["other_fees"],"50")
+            self.assertIsNone(state[key+"_selected_evidence"])
