@@ -193,7 +193,7 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
     def test_dated_corridor_samples_are_exact_and_context_only(self):
         from datetime import time
         from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
-        self.assertEqual(len(CORRIDOR_SAMPLES),7)
+        self.assertEqual(len(CORRIDOR_SAMPLES),11)
         self.assertEqual(_directed_reference("obernai","strasbourg",{}, {},allow_corridor=True,
                                             include_dated_context=False)["status"],"unknown")
         for (a,b),sample in CORRIDOR_SAMPLES.items():
@@ -229,5 +229,20 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
                 self.assertFalse(ref["return_verified"])
                 self.assertEqual(_directed_reference(dest,"obernai",{}, {},
                     allow_corridor=True)["status"],"unknown")
-        self.assertEqual(_directed_reference("obernai","saverne",{}, {},
+        for origin, dest, duration, source_kind in (
+            ("obernai","saverne",74,"operator_timetable"),
+            ("obernai","saint_louis",94,"operator_timetable"),
+            ("interlaken","mulhouse",159,"secondary_timetable"),
+            ("lauterbrunnen","mulhouse",188,"secondary_timetable"),
+        ):
+            with self.subTest(origin=origin,dest=dest):
+                ref = _directed_reference(origin,dest,{}, {},allow_corridor=False)
+                self.assertEqual(ref["status"],"corridor_context")
+                self.assertEqual(ref["minutes"],duration)
+                self.assertEqual(ref["source_kind"],source_kind)
+                self.assertFalse(ref["return_verified"])
+                self.assertFalse(ref["valid_for_2027"])
+                self.assertEqual(_directed_reference(dest,origin,{}, {},
+                    allow_corridor=True)["status"],"unknown")
+        self.assertEqual(_directed_reference("obernai","nancy",{}, {},
             allow_corridor=True)["status"],"unknown")
