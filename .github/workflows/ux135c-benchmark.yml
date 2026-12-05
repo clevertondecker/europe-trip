@@ -7,6 +7,8 @@ on:
       - '.github/workflows/ux135c-benchmark.yml'
       - 'docs/prompts/UX135C_MEASURED_PERFORMANCE.md'
       - 'rec03a_suggestions_ui.py'
+      - 'rec12c_grouped_outings_model.py'
+      - 'rec12c_grouped_outings_ui.py'
       - 'ux87_inline_base_comparison_ui.py'
       - 'rec08_economic_comparison_*.py'
       - 'rec09_base_fit_*.py'
