@@ -40,7 +40,8 @@ def audit(result, *, lookup=recover_directed_references):
     per_group=defaultdict(Counter)
     references = {}
     for b,strategy,gid,a,z,role in requests:
-        old=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal")
+        old=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal",
+                                include_dated_context=False)
         new=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal",recovered=recovered)
         references[(a,z,role=="internal")] = new
         counts[b,strategy][new["status"]]+=1

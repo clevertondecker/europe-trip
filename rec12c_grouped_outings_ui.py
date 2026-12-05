@@ -57,8 +57,10 @@ def render_grouped_outing_preview(result, names, selected, *, lookup=None):
                 if leg.get("checked_at") or leg.get("duration_kind"):
                     st.caption(" · ".join(str(x) for x in (leg.get("duration_kind"),leg.get("checked_at")) if x))
                 if leg.get("service_date"):
-                    st.caption(f'Amostra {leg["service_date"]}: {leg.get("departure_local","")} → '
-                               f'{leg.get("arrival_local","")} · {leg.get("service_label","")}; não confirma 2027.')
+                    schedule = (f' · {leg["departure_local"]} → {leg["arrival_local"]}'
+                                if leg.get("departure_local") and leg.get("arrival_local") else "")
+                    service = f' · {leg["service_label"]}' if leg.get("service_label") else ""
+                    st.caption(f'Amostra {leg["service_date"]}{schedule}{service}; não confirma 2027.')
                 if leg.get("notes"):
                     st.caption(leg["notes"])
                 context = leg.get("corridor_context")

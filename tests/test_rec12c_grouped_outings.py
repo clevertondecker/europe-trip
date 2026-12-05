@@ -184,6 +184,8 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
         from datetime import time
         from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
         self.assertEqual(len(CORRIDOR_SAMPLES),3)
+        self.assertEqual(_directed_reference("obernai","strasbourg",{}, {},allow_corridor=True,
+                                            include_dated_context=False)["status"],"unknown")
         for (a,b),sample in CORRIDOR_SAMPLES.items():
             with self.subTest(pair=(a,b)):
                 ref=_directed_reference(a,b,{}, {},allow_corridor=False,recovered={})

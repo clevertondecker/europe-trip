@@ -229,7 +229,8 @@ def _corridor_context(left,right,allow_corridor):
             **CORRIDOR_SAMPLES.get((left,right), {})}
 
 
-def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None):
+def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None,
+                        include_dated_context=True):
     """Use only explicit directed evidence; no reversal or segment sums."""
     left, right = canonical_destination_id(origin), canonical_destination_id(destination)
     if left == right:
@@ -240,7 +241,8 @@ def _directed_reference(origin, destination, candidates, scope, *, allow_corrido
     value = _candidate_reference(candidate, dest["id"]) if dest else None
     if value is not None:
         return value
-    context = _corridor_context(left,right,allow_corridor)
+    context = (_corridor_context(left,right,allow_corridor)
+               if include_dated_context or (left,right) not in CORRIDOR_SAMPLES else None)
     # A rejected matrix cell stays rejected; a second query must not bypass it.
     if recovered is not None and candidate is not None and dest is not None:
         cell = candidate["evidence"].get(dest["id"])
