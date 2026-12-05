@@ -61,6 +61,10 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assert_cards(app, "Margem simulada", margin)
         self.assertTrue(any("R$ 0,00 vs. oficial" in x.value for x in app.caption))
         self.assert_money_tables(app)
+        ledger=next(t.value for t in app.dataframe if "Origem" in t.value.columns and "Escopo e limitações" in t.value.columns)
+        self.assertTrue(any("Itália" in x for x in ledger["Categoria"]))
+        self.assertTrue(any("Reserva de emergência" in x for x in ledger["Categoria"]))
+        self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
         # UX125B: only the canonical simulator owns mode and duration.
         self.assertNotIn("ux_mode", {x.key for x in app.segmented_control})
         self.assertNotIn("ux_days", {x.key for x in app.number_input})

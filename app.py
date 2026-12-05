@@ -1676,15 +1676,6 @@ elif page == "Orçamento":
             use_budget_dining=use_budget_dining,reprice_euro_components=fx_override,
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False) if custom else official_simulation_result(official)
-        if custom:
-            st.markdown("#### Quanto reservar para esta viagem?")
-            st.caption("Despesas estimadas sem reserva: "+money_brl(result["expense_excluding_reserve_brl"])+
-                       ". Custos desconhecidos, contas e taxas não reconciliadas podem aumentar esse valor. "
-                       "O orçamento não é limitado pela referência histórica.")
-            if adopted_housing is not None:
-                st.caption("Hipótese de moradia utilizada: "+adopted_housing["name"]+" · "+
-                    ("total declarado/documental, não confirmado ao vivo" if adopted_housing["complete_expense"] else "despesa parcial, demais custos pendentes"))
-            render_housing_cashflow_note(result,housing_terms)
         st.markdown("#### Simulação")
         delta=round(result["total"]-official["total"],2)
         delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
@@ -1713,32 +1704,48 @@ elif page == "Orçamento":
         elif custom and target is not None:
             st.success("Há pelo menos 5% de margem adicional à reserva contabilizada, "
                        "mas isso ainda depende de cotações reais.")
-        st.markdown("<div class='page-section'>Como as escolhas alteram o orçamento</div>",unsafe_allow_html=True)
-        translate={"rent":"Aluguel","groceries":"Supermercado","dining":"Restaurantes e bares",
-                   "transport":"Transporte local","excursions":"Passeios"}
-        rows=[{"Categoria":translate[k],"Verba original (R$)":money_brl(french["amounts"][k]),
-               "Simulado (R$)":money_brl(result["new_components"][k]),
-               "Variação (R$)":money_brl(result["deltas"][k])} for k in
-              ("rent","groceries","dining","transport","excursions")]
+        # FIN03A: explain the same canonical result without re-running the calculator.
+        from budget_composition_ui import render_budget_composition
+        origins={}
         if custom:
-            extra_rows=[("Passagens e deslocamentos",flight_budget,flight_budget+result["flight_delta"],result["flight_delta"]),
-                        ("Reserva de emergência",scenario["emergency_reserve_brl"],result["reserve_already_in_total"],result["reserve_delta_brl"])]
-            utilities=adopted_housing["utilities_brl"] if adopted_housing is not None else 0.
-            identified_fees=result["housing_fee_brl"]-utilities
-            if identified_fees or result["included_housing_fee_brl"]:
-                extra_rows.append(("Taxas de hospedagem reconciliadas",result["included_housing_fee_brl"],identified_fees,round(identified_fees-result["included_housing_fee_brl"],2)))
-            if utilities:
-                extra_rows.append(("Contas e utilidades adicionais",0.,utilities,utilities))
-            rows.extend({"Categoria":label,"Verba original (R$)":money_brl(old),"Simulado (R$)":money_brl(new),"Variação (R$)":money_brl(delta)} for label,old,new,delta in extra_rows)
-            st.caption("Demais rubricas de referência (incluindo Itália e instalação) permanecem inalteradas. A tabela explica as variações em relação à referência selecionada, não à referência oficial de outro cenário.")
-        st.dataframe(pd.DataFrame(rows),width="stretch",hide_index=True)
-        st.caption("Moradia herdada é uma provisão proporcional; aluguel manual usa noites ou meses cobrados. Compras e transporte são ajustados pelos dias; "
-                   "passeios ajustados proporcionalmente apenas como hipótese; "
-                    "bares/restaurantes usam a verba da planilha, salvo hipótese explícita de saídas. "
-                   "Despesas não incluídas ou de preço desconhecido continuam fora da simulação. "
-                   "Na simulação personalizada, o câmbio reprecifica as quatro rubricas em euros "
-                   "quando a taxa efetiva de origem é conhecida; voos, Itália, passeios e outras "
-                   "rubricas em reais ficam como provisões sem decomposição cambial.")
+            if adopted_housing is not None:
+                kind=adopted_housing["kind"]
+                origin=("Cotação declarada adotada" if kind in ("structured","assisted","simple")
+                        else "Referência histórica adotada")
+                detail=adopted_housing["name"]+" · "+str(adopted_housing.get("source_url") or "fonte não informada")
+                detail+=" · consulta: "+str(adopted_housing.get("checked_at") or "data não informada")
+                detail+=" · "+str(adopted_housing.get("currency") or "moeda não informada")
+                origins["rent"]=(origin,detail+"; hipótese, não reserva.")
+            elif quoted_rent is not None:
+                billing=f"{charged_months} mensalidades" if charged_months is not None else f"{window['nights']} noites / 30"
+                origins["rent"]=("Hipótese manual",f"€ {quoted_rent:g} por mês · {billing} · câmbio R$ {fx:g}/€.")
+            if rent_delta:
+                origin,detail=origins.get("rent",("Provisão de referência","Provisão herdada."))
+                origins["rent"]=(origin+" + ajuste manual",detail+" Ajuste de moradia informado.")
+            if grocery_override is not None:
+                origins["groceries"]=("Hipótese manual",f"€ {grocery_override:g}/dia do casal · {stay} dias · R$ {fx:g}/€.")
+            if not use_budget_dining:
+                origins["dining"]=("Hipótese manual",f"{outings} saídas por semana · € {spend:g}/saída do casal · {stay} dias · R$ {fx:g}/€.")
+            if transit_delta:
+                origins["transport"]=("Provisão + ajuste manual","Transporte local com ajuste informado.")
+            if excursions_delta:
+                origins["excursions"]=("Provisão + ajuste manual","Verba de passeios ajustada; não inclui automaticamente retornos ou pernoites.")
+            if reserve_override is not None:
+                origins["reserve"]=True
+            if result["fx_repriced"]:
+                for key in ("rent","groceries","dining","transport"):
+                    if key not in origins:
+                        origins[key]=("Provisão reprecificada",f"{stay} dias · câmbio de origem R$ {reference_fx:g}/€ · hipótese R$ {fx:g}/€.")
+        render_budget_composition(scenario,french,result,custom=custom,origins=origins,
+            housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
+            country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
+            outing_missing=official["missing"],outings_available=official["outings_available"],
+            hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
+            catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
+            use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None)
+        st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
+                   "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
+                   "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente.")
         st.markdown("<div class='page-section'>Premissas históricas de referência</div>",unsafe_allow_html=True)
         st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}
                       for part in scenario["components"]],x="Categoria",y="Valor (R$)",
