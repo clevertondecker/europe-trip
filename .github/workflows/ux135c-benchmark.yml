@@ -12,6 +12,9 @@ on:
       - 'rec09_base_fit_*.py'
       - 'ux113_comparison_panorama_ui.py'
       - 'log01d_fare_planning_*.py'
+      - 'log02b3_connectivity_ui.py'
+      - 'dq21_travel_model.py'
+      - 'data/log02b*.json'
       - 'requirements.txt'
   workflow_dispatch:
 permissions:
