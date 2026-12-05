@@ -133,3 +133,17 @@ render_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","stras
         app.checkbox(key="ux127_custom_simulation").uncheck().run()
         clean()
         self.assertEqual(total(),baseline)
+
+    def test_benchmark_excludes_only_the_new_default_section(self):
+        from streamlit.testing.v1 import AppTest
+        from tools.benchmark_ux135_comparison import render_fingerprint
+        old_script='import streamlit as st\nst.markdown("Matriz antiga")\nst.dataframe([{"Antigo": 1}])\n'
+        new_section='from log02b3_connectivity_ui import render_comparison_access\nrender_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","strasbourg":"Strasbourg"})\n'
+        old=AppTest.from_string(old_script).run()
+        added=AppTest.from_string(old_script+new_section).run()
+        modified=AppTest.from_string(old_script.replace('{"Antigo": 1}','{"Antigo": 2}')+new_section).run()
+        for app in (old,added,modified):
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(render_fingerprint(old,legacy=True),render_fingerprint(added,legacy=True))
+        self.assertNotEqual(render_fingerprint(old),render_fingerprint(added))
+        self.assertNotEqual(render_fingerprint(old,legacy=True),render_fingerprint(modified,legacy=True))
