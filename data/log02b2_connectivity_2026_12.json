@@ -12,7 +12,7 @@
       "url": "https://www.flightconnections.com/flights-from-naples-nap",
       "kind": "secondary",
       "checked_at": "2026-12-05",
-      "note": "Mapa de rotas saindo de NAP, não oferta para 2027."
+      "note": "Mapa de rotas saindo de NAP, não oferta para 2027. Para NAP–SXB, informa temporada dezembro–janeiro; não prova ausência em outros períodos."
     },
     "easyjet": {
       "url": "https://www.easyjet.com/en/cheap-flights/timetables",
@@ -121,6 +121,66 @@
       "kind": "secondary",
       "checked_at": "2026-12-05",
       "note": "Faixa histórica USD 1050–1600 para ida e volta de uma semana; mercado de cidades, não trecho CDG–GRU nem tarifa só ida."
+    },
+    "sxb_inbound": {
+      "url": "https://www.flightconnections.com/flights-to-strasbourg-sxb",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Mapa de chegada indica easyJet a partir de Nápoles, sem delimitar temporada nessa página. A janela do mapa direcional NAP não é calendário definitivo."
+    },
+    "kayak_fra_gru": {
+      "url": "https://www.kayak.de/fl%C3%BCge/Frankfurt-Main-FRA/Sao-Paulo-Guarulhos-GRU",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Captura indexada ontem; ofertas de ida Jan–Mai, 1–2 escalas. Exemplos: €516 múltiplas empresas 17 Jan, €517 TAP 7 Fev, €518 Royal Air Maroc 19 Fev, €522 Air France 14 Mai, €523 LATAM 4 Mai, €536 Royal Air Maroc 30 Mai."
+    },
+    "kayak_cdg_gru": {
+      "url": "https://www.kayak.fr/vols/Paris-Charles-de-Gaulle-CDG/Sao-Paulo-SAO",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Captura indexada há ~3 semanas; seção somente ida mostra CDG–GRU: €446 Iberia 20 Mar, €451 Iberia 3 Abr, €464 Air France direto 17 Fev, €488 LATAM 16 Abr, €489 Air France direto 4 Mai, €504 ITA 23 Fev, €507 ITA 25 Nov. Datas exibidas sem ano explícito."
+    },
+    "kayak_bru_gru": {
+      "url": "https://www.kayak.de/fl%C3%BCge/Bruessel-National-BRU/Sao-Paulo-Guarulhos-GRU",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Captura indexada há ~3 meses; ofertas históricas de ida Ago–Jan com escala: Air Europa €423/426/470, ITA €471, TAP €534/551/555 e Iberia €1068. Datas sem ano explícito; não é consulta de disponibilidade atual."
+    },
+    "kayak_zrh_gru": {
+      "url": "https://www.kayak.de/fl%C3%BCge/Zuerich-ZRH/Sao-Paulo-Guarulhos-GRU",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Captura indexada há ~2 meses; ofertas históricas de ida Out–Mar: KLM €413, TAP €439/584, Air Europa €451, SWISS direto €619, ITA €924/1009. Datas sem ano explícito."
+    },
+    "rail_rome_basel": {
+      "url": "https://www.thetrainline.com/train-times/roma-termini-to-basel",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duração média publicada 9h39; destino urbano, não aeroporto; última perna até base não incluída."
+    },
+    "rail_nap_basel": {
+      "url": "https://www.thetrainline.com/en/train-times/naples-to-basel",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duração média publicada 11h31; mais rápido 8h45; referência indexada há ~1 mês, mercado urbano."
+    },
+    "rail_rome_paris": {
+      "url": "https://www.thetrainline.com/train-times/rome-to-paris",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duração média publicada 15h13; mercado urbano, não acesso à estação/aeroporto."
+    },
+    "rail_nap_zurich": {
+      "url": "https://www.thetrainline.com/en/train-times/naples-to-zurich",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duração média publicada 10h06; mercado urbano."
+    },
+    "rail_nap_paris": {
+      "url": "https://www.rome2rio.com/Train/Naples/Paris",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duração média publicada 14h40; mercado urbano, alternativa longa, sem itinerário definitivo."
     }
   },
   "routes": [
@@ -131,14 +191,16 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "rome",
         "easyjet"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -147,14 +209,16 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "nap_bsl",
         "easyjet"
       ],
       "minutes": 110,
       "minutes_basis": "advertised_minimum",
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
@@ -163,14 +227,16 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "rome_sxb",
         "easyjet"
       ],
       "minutes": 110,
       "minutes_basis": "advertised_minimum",
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -179,13 +245,20 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
-        "nap_sxb"
+        "nap_sxb",
+        "naples",
+        "sxb_inbound"
       ],
       "minutes": 115,
       "minutes_basis": "advertised_minimum",
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": [
+        12,
+        1
+      ],
+      "seasonality_note": "Mapa direcional NAP, consultado em 05/12/2026, informa dezembro–janeiro. Outras páginas indicam serviço em outros períodos; confirmar antes de usar em setembro, sem extrapolar para 2027."
     },
     {
       "origin": "FCO",
@@ -194,26 +267,30 @@
       "carriers": [
         "Luxair"
       ],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
       "destination": "LUX",
       "kind": "published_direct",
       "carriers": [],
-      "via": [],
       "source_ids": [
         "naples"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
@@ -223,13 +300,15 @@
         "Air France",
         "ITA Airways"
       ],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -238,52 +317,60 @@
       "carriers": [
         "Air France"
       ],
-      "via": [],
       "source_ids": [
         "naples"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
       "destination": "FRA",
       "kind": "published_direct",
       "carriers": [],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
       "destination": "FRA",
       "kind": "published_direct",
       "carriers": [],
-      "via": [],
       "source_ids": [
         "naples"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
       "destination": "ZRH",
       "kind": "published_direct",
       "carriers": [],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
@@ -292,13 +379,15 @@
       "carriers": [
         "Brussels Airlines"
       ],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -307,26 +396,30 @@
       "carriers": [
         "Brussels Airlines"
       ],
-      "via": [],
       "source_ids": [
         "naples"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
       "destination": "GVA",
       "kind": "published_direct",
       "carriers": [],
-      "via": [],
       "source_ids": [
         "rome_gva"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -335,14 +428,16 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "naples",
         "easyjet"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
@@ -351,13 +446,15 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "NAP",
@@ -366,13 +463,15 @@
       "carriers": [
         "easyJet"
       ],
-      "via": [],
       "source_ids": [
         "easyjet"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "FCO",
@@ -382,13 +481,15 @@
         "easyJet",
         "Volotea"
       ],
-      "via": [],
       "source_ids": [
         "rome"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "BSL_MLH_EAP",
@@ -398,32 +499,36 @@
         "Air France",
         "Lufthansa"
       ],
-      "via": [
-        "CDG",
-        "FRA"
-      ],
       "source_ids": [
         "bsl_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [
+        "CDG",
+        "FRA"
+      ],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "SXB",
       "destination": "GRU",
       "kind": "connection",
       "carriers": [],
-      "via": [
-        "FRA",
-        "MUC"
-      ],
       "source_ids": [
         "sxb_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [
+        "FRA",
+        "MUC"
+      ],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "LUX",
@@ -432,15 +537,17 @@
       "carriers": [
         "TAP Portugal"
       ],
-      "via": [
-        "LIS"
-      ],
       "source_ids": [
         "lux_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [
+        "LIS"
+      ],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "CDG",
@@ -450,13 +557,15 @@
         "Air France",
         "LATAM"
       ],
-      "via": [],
       "source_ids": [
         "cdg_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "BRU",
@@ -465,13 +574,15 @@
       "carriers": [
         "LATAM"
       ],
-      "via": [],
       "source_ids": [
         "bru_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": null
+      "start_month": null,
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     },
     {
       "origin": "GVA",
@@ -480,13 +591,15 @@
       "carriers": [
         "LATAM"
       ],
-      "via": [],
       "source_ids": [
         "gva_gru"
       ],
       "minutes": null,
       "minutes_basis": null,
-      "start_month": "2027-04"
+      "start_month": "2027-04",
+      "alternative_hubs": [],
+      "observed_service_months": null,
+      "seasonality_note": null
     }
   ],
   "rail_corridors": [
@@ -516,6 +629,51 @@
       ],
       "minutes": null,
       "minutes_basis": null
+    },
+    {
+      "origin": "Roma Termini",
+      "destination": "Basel",
+      "source_ids": [
+        "rail_rome_basel"
+      ],
+      "minutes": 579,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Napoli",
+      "destination": "Basel",
+      "source_ids": [
+        "rail_nap_basel"
+      ],
+      "minutes": 691,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Roma",
+      "destination": "Paris",
+      "source_ids": [
+        "rail_rome_paris"
+      ],
+      "minutes": 913,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Napoli",
+      "destination": "Zürich",
+      "source_ids": [
+        "rail_nap_zurich"
+      ],
+      "minutes": 606,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Napoli",
+      "destination": "Paris",
+      "source_ids": [
+        "rail_nap_paris"
+      ],
+      "minutes": 880,
+      "minutes_basis": "published_average"
     }
   ],
   "price_references": [
@@ -581,6 +739,106 @@
       "period": "Preço desde na consulta, sem data específica",
       "source_ids": [
         "rail_basel"
+      ]
+    },
+    {
+      "origin": "FRA",
+      "destination": "GRU",
+      "scope": "airport_pair",
+      "unit": "person_oneway",
+      "currency": "EUR",
+      "amounts": [
+        516,
+        536
+      ],
+      "basis": "observed_offer_range",
+      "period": "Amostras de ofertas publicadas em página indexada em 2026; consulta 05/12/2026; ver nota da fonte",
+      "sample_amounts": [
+        516,
+        517,
+        518,
+        522,
+        523,
+        536
+      ],
+      "source_ids": [
+        "kayak_fra_gru"
+      ]
+    },
+    {
+      "origin": "CDG",
+      "destination": "GRU",
+      "scope": "airport_pair",
+      "unit": "person_oneway",
+      "currency": "EUR",
+      "amounts": [
+        446,
+        507
+      ],
+      "basis": "observed_offer_range",
+      "period": "Amostras de ofertas publicadas em página indexada em 2026; consulta 05/12/2026; ver nota da fonte",
+      "sample_amounts": [
+        446,
+        451,
+        464,
+        488,
+        489,
+        504,
+        507
+      ],
+      "source_ids": [
+        "kayak_cdg_gru"
+      ]
+    },
+    {
+      "origin": "BRU",
+      "destination": "GRU",
+      "scope": "airport_pair",
+      "unit": "person_oneway",
+      "currency": "EUR",
+      "amounts": [
+        423,
+        1068
+      ],
+      "basis": "observed_offer_range",
+      "period": "Amostras de ofertas publicadas em página indexada em 2026; consulta 05/12/2026; ver nota da fonte",
+      "sample_amounts": [
+        423,
+        426,
+        470,
+        471,
+        534,
+        551,
+        555,
+        1068
+      ],
+      "source_ids": [
+        "kayak_bru_gru"
+      ]
+    },
+    {
+      "origin": "ZRH",
+      "destination": "GRU",
+      "scope": "airport_pair",
+      "unit": "person_oneway",
+      "currency": "EUR",
+      "amounts": [
+        413,
+        1009
+      ],
+      "basis": "observed_offer_range",
+      "period": "Amostras de ofertas publicadas em página indexada em 2026; consulta 05/12/2026; ver nota da fonte",
+      "sample_amounts": [
+        413,
+        439,
+        451,
+        584,
+        619,
+        924,
+        1009
+      ],
+      "source_ids": [
+        "kayak_zrh_gru"
       ]
     }
   ]

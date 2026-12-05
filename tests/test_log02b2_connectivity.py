@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 from dq21_travel_model import (load_connectivity_inventory,connectivity_by_base,
-    connectivity_coverage,load_travel_extension,airport_access_inventory)
+    connectivity_coverage,load_travel_extension,airport_access_inventory,route_month_context)
 from trip_plan_model import BASES
 
 class ConnectivityTests(unittest.TestCase):
@@ -47,6 +47,28 @@ class ConnectivityTests(unittest.TestCase):
         options[0]["italy_arrival"][0]["carriers"].clear()
         self.assertNotEqual(options[0]["italy_arrival"],options[1]["italy_arrival"])
         self.assertEqual(data,previous)
+    def test_season_and_alternative_hubs_and_prices(self):
+        data=load_connectivity_inventory()
+        nap=next(r for r in data["routes"] if (r["origin"],r["destination"])==("NAP","SXB"))
+        self.assertEqual(route_month_context(nap,9),"outside_observed_window")
+        self.assertEqual(route_month_context(nap,12),"observed_month")
+        rome=next(r for r in data["routes"] if (r["origin"],r["destination"])==("FCO","SXB"))
+        self.assertEqual(route_month_context(rome,9),"unknown")
+        hub=next(r for r in data["routes"] if (r["origin"],r["destination"])==("BSL_MLH_EAP","GRU"))
+        self.assertEqual(hub["alternative_hubs"],["CDG","FRA"])
+        self.assertNotIn("via",hub)
+        subset=connectivity_by_base(["haguenau"])
+        coverage=connectivity_coverage(subset)
+        self.assertEqual(coverage["naples_arrival_bases"],1)
+        self.assertEqual(coverage["september_naples_arrival_not_flagged_bases"],0)
+        self.assertEqual(coverage["september_arrival_not_flagged_bases"],1)
+        prices=[p for p in data["price_references"] if p["basis"]=="observed_offer_range"]
+        self.assertEqual({p["origin"] for p in prices},{"CDG","FRA","BRU","ZRH"})
+        self.assertTrue(all(p["unit"]=="person_oneway" and p["currency"]=="EUR" and
+                            p["destination"]=="GRU" for p in prices))
+        self.assertTrue(any(r["origin"]=="Napoli" for r in data["rail_corridors"]))
+        self.assertTrue(any(r["origin"]=="Roma Termini" for r in data["rail_corridors"]))
+
     def test_bad_evidence(self):
         original=load_connectivity_inventory()
         def invalid(change):
@@ -63,3 +85,6 @@ class ConnectivityTests(unittest.TestCase):
         invalid(lambda d:d["price_references"][0].update(amounts=[30,10]))
         invalid(lambda d:d["price_references"][0].update(unit="couple"))
         invalid(lambda d:next(r for r in d["routes"] if r["kind"]=="connection").update(minutes=500,minutes_basis="advertised_minimum"))
+        invalid(lambda d:d["routes"][0].update(observed_service_months=[13],seasonality_note="invalid"))
+        invalid(lambda d:next(r for r in d["routes"] if r["kind"]=="connection").update(alternative_hubs=["FRA","FRA"]))
+        invalid(lambda d:next(p for p in d["price_references"] if p["basis"]=="observed_offer_range").update(amounts=[1,10000]))
