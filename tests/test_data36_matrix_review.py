@@ -109,13 +109,17 @@ class Data36MatrixTests(unittest.TestCase):
         print("DATA36_RESULT", json.dumps({"denominator":len(matrix), **totals(after)}))
 
     def test_crosscheck_rejects_false_promotion(self):
-        overlay = load_rec06()["by_pair"]
+        # Preserve the deliberately pending DATA36 observations after live recovery.
+        from pathlib import Path
+        frozen = json.loads((Path(__file__).resolve().parents[1] / "docs/audits/data36_rec06_snapshot_2026_11.json").read_text(encoding="utf-8"))
+        overlay = validate_research(frozen)["by_pair"]
         for key in (("dijon","obernai"),("saint_louis","interlaken")):
             row = deepcopy(overlay[key])
             row["source_crosscheck"]["status"] = "corroborated"
             row["source_crosscheck"]["concordance"] = "same_duration_shared_operator_feed"
             with self.assertRaises(ValueError):
                 _validate_source_crosscheck(row)
+        overlay = load_rec06()["by_pair"]
         bus = deepcopy(overlay["besancon","freiburg"])
         bus["source_crosscheck"]["concordance"] = "same_duration_independent_source"
         with self.assertRaises(ValueError):

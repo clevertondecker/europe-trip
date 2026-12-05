@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "scope": "rec12a_lauterbrunnen_directed_research",
+  "checked_at": "2026-12-05",
+  "baseline_head": "44008fbbe0ac83ebbdbef9ff84674a037143a39e",
+  "policy": "Existing secondary_rail_summary contract; selected named-endpoint train summary and dated examples from Trainline. No source_crosscheck promotion, no independently confirmed itinerary, no guaranteed 2027 service. Discard inconsistent FAQ statements and do not merge incompatible dates or sources. Official final corridor context is not full route corroboration.",
+  "official_context": {
+    "source_url": "https://www.jungfrau.ch/en-gb/lauterbrunnen/",
+    "scope": "last_leg_corridor_only",
+    "observation": "Operator describes change at Interlaken Ost to Berner Oberland-Bahn for Lauterbrunnen. Does not validate durations of international routes."
+  },
+  "admissions": [
+    {
+      "record": {
+        "base_id": "colmar",
+        "destination_id": "lauterbrunnen",
+        "mode": "rail",
+        "duration_min": 213,
+        "average_min": 269,
+        "source_url": "https://www.thetrainline.com/en/train-times/colmar-to-lauterbrunnen",
+        "origin_station": "Colmar",
+        "destination_station": "Lauterbrunnen",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "notes": "REC12A: resumo ferroviário de estações nomeadas, mínimo 213 min, média 269 min. Tabela publicada de 2026-11-24: 10:23–13:56, 2 conexões. Acesso à página em 05/12/2026; resumo indicativo, sem verificação dos trechos individuais. Rome2Rio tem mínimo coincidente, mas FAQ inconsistente nos pontos finais; não usado como validação cruzada. Operador Jungfrau confirma apenas corredor Interlaken Ost–Lauterbrunnen. Não comprova retorno, operação ou 2027.",
+        "checked_at": "2026-12-05",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-11-24",
+          "departure_local": "10:23",
+          "arrival_local": "13:56",
+          "duration_min": 213,
+          "transfers": 2
+        }
+      },
+      "secondary_context": {
+        "source_url": "https://www.rome2rio.com/Train/Colmar-Station-France/Lauterbrunnen",
+        "observed_minimum": 213,
+        "accepted_for_crosscheck": false,
+        "notes": "Opened snapshot: route summary 213 min, dated rail examples 213 min; FAQ says arrival Interlaken Ost. Not accepted as independent or endpoint corroboration. Trainline generic operator list includes buses, but explicit railway summary and dated train table refer to named end stations; mode of individual legs not verified."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "record": {
+        "base_id": "strasbourg",
+        "destination_id": "lauterbrunnen",
+        "mode": "rail",
+        "duration_min": 245,
+        "average_min": 308,
+        "source_url": "https://www.thetrainline.com/en-us/train-times/strasbourg-to-lauterbrunnen",
+        "origin_station": "Strasbourg",
+        "destination_station": "Lauterbrunnen",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "notes": "REC12A: resumo ferroviário de estações nomeadas, mínimo 245 min, média 308 min. Tabela publicada de 2026-11-03: 10:21–14:26, 2 conexões. Acesso à página em 05/12/2026; resumo indicativo, sem verificação dos trechos individuais. Rome2Rio tem mínimo coincidente, mas FAQ inconsistente nos pontos finais; não usado como validação cruzada. Operador Jungfrau confirma apenas corredor Interlaken Ost–Lauterbrunnen. Não comprova retorno, operação ou 2027.",
+        "checked_at": "2026-12-05",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-11-03",
+          "departure_local": "10:21",
+          "arrival_local": "14:26",
+          "duration_min": 245,
+          "transfers": 2
+        }
+      },
+      "secondary_context": {
+        "source_url": "https://www.rome2rio.com/Train/Strasbourg-Station/Lauterbrunnen",
+        "observed_minimum": 245,
+        "accepted_for_crosscheck": false,
+        "notes": "Opened snapshot: 245 min minimum, SNCF/SBB/BOB examples, but FAQ arrival Interlaken Ost conflicts with page destination. No independent or endpoint corroboration."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "record": {
+        "base_id": "saint_louis",
+        "destination_id": "lauterbrunnen",
+        "mode": "rail",
+        "duration_min": 164,
+        "average_min": 212,
+        "source_url": "https://www.thetrainline.com/train-times/st-louis-to-lauterbrunnen",
+        "origin_station": "St-Louis",
+        "destination_station": "Lauterbrunnen",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "notes": "REC12A: resumo ferroviário de estações nomeadas, mínimo 164 min, média 212 min. Tabela publicada de 2026-12-15: 11:42–14:26, 2 conexões. Acesso à página em 05/12/2026; resumo indicativo, sem verificação dos trechos individuais. Rome2Rio tem mínimo coincidente, mas FAQ inconsistente nos pontos finais; não usado como validação cruzada. Operador Jungfrau confirma apenas corredor Interlaken Ost–Lauterbrunnen. Não comprova retorno, operação ou 2027.",
+        "checked_at": "2026-12-05",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-12-15",
+          "departure_local": "11:42",
+          "arrival_local": "14:26",
+          "duration_min": 164,
+          "transfers": 2
+        }
+      },
+      "secondary_context": {
+        "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Lauterbrunnen",
+        "observed_minimum": 164,
+        "accepted_for_crosscheck": false,
+        "notes": "Opened older snapshot: minimum 164 min but FAQ lists Basel SBB departure and Interlaken Ost arrival; excluded as corroboration. Trainline explicitly names St-Louis, SNCF/SBB and 113 km, consistent with French Alsace station rather than USA. Table refers to date after 2026 timetable change; not evidence of operation on 6 Dec."
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    }
+  ],
+  "unresolved": [
+    {
+      "base_id": "selestat",
+      "destination_id": "lauterbrunnen",
+      "source_url": "https://www.rome2rio.com/s/S%C3%A9lestat/Lauterbrunnen",
+      "observed_minutes": 269,
+      "observation": "Published option via Basel and Interlaken Ost, but FAQ arrival Basel Sbb. No consistent full named-endpoint railway table opened; retain only as research lead."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "lauterbrunnen",
+      "source_url": "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-lauterbrunnen",
+      "observed_minutes": 197,
+      "other_url": "https://www.rome2rio.com/Train/Freiburg-im-Breisgau/Lauterbrunnen",
+      "other_observed_minutes": 202,
+      "observation": "Trainline minimum 197, dated examples 199–230 min; Rome2Rio 202 min route duration and inconsistent FAQ arrival Interlaken Ost. Not same minimum/sample. Recheck named endpoints and actual route before admission."
+    }
+  ],
+  "policy_changed": false,
+  "operationally_confirmed": false
+}

@@ -90,8 +90,17 @@ def audit_results(live, without_rec06, include_pairs=False):
         if set(c["evidence"]) != destinations.keys() or set(old["evidence"]) != destinations.keys():
             raise ValueError("REC12 incomplete matrix")
         levels, attached_unassessed = Counter(), []
+        near_boundary = []
         for d, cell in sorted(c["evidence"].items()):
             item = classify_evidence(cell, q, d)
+            selected = item["selected"] or {}
+            minutes = selected.get("minutes")
+            # Diagnostic window only; never alters REC10 qualification.
+            if d in assessed and type(minutes) is int and 120 < minutes <= 135:
+                near_boundary.append({"destination_id": d, "minutes": minutes,
+                                      "minutes_above_120": minutes - 120,
+                                      "source_url": selected.get("source_url"),
+                                      "family": selected.get("family")})
             level = item["level"]
             levels[level] += 1
             level_counts[level] += 1
@@ -122,6 +131,7 @@ def audit_results(live, without_rec06, include_pairs=False):
             "documented": q["documented"], "mandatory": q["must_assessed"],
             "must_pending": q["must_pending_ids"], "near_scope": q["near_scope"],
             "near_ids": sorted(set(q["short_ids"]) | set(q["local_ids"])),
+            "near_boundary_121_to_135": sorted(near_boundary, key=lambda r: (r["minutes"], r["destination_id"])),
             "long_ids": q["long_ids"], "unassessed": sorted(destinations.keys() - assessed),
             "rec06_gain_ids": sorted(assessed - old_assessed),
             "rec06_loss_ids": sorted(old_assessed - assessed),

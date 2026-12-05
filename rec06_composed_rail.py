@@ -158,10 +158,13 @@ STATION_BINDINGS = {
   "Reims": ["fr:reims-central","reims","FR","reims","https://www.garesetconnexions.sncf/fr/gares-services/reims"],
   "Champagne-Ardenne Tgv": ["fr:champagne-ardenne-tgv","reims","FR","bezannes","https://www.garesetconnexions.sncf/fr/gares-services/champagne-ardenne-tgv"],
   "Besancon Viotte": ["fr:besancon-viotte","besancon","FR","besancon","https://www.garesetconnexions.sncf/fr/gares-services/besancon-viotte"],
+  "Selestat": ["fr:selestat-central", "selestat", "FR", "selestat", "https://www.garesetconnexions.sncf/fr/gares-services/selestat"],
+  "Saint-Louis": ["fr:saint-louis-central", "saint_louis", "FR", "saint-louis", "https://www.garesetconnexions.sncf/fr/gares-services/saint-louis/infos-pratiques"],
   "Dijon": ["fr:dijon-central","dijon","FR","dijon","https://www.garesetconnexions.sncf/fr/gares-services/dijon"],
   "Freiburg (Breisgau) Hbf": ["de:freiburg-breisgau-hbf","freiburg","DE","fribourg-en-brisgau","https://www.bahnhof.de/freiburg-breisgau-hbf"]
 }
 PAGE_NAMES = {
+  "Selestat": "Sélestat",
   "Besancon Viotte": "Besançon",
   "Freiburg (Breisgau) Hbf": "Fribourg-en-Brisgau",
   "Offenburg": "Offenbourg",
@@ -181,6 +184,8 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 96209", "Selestat", "Basel Sbb"),
+    ("TER 96209", "Saint-Louis", "Basel Sbb"),
     ("TER 30409", "Belfort-Ville", "Mulhouse"),
     ("TER 96209", "Mulhouse", "Basel Sbb"),
     ("TER 94206", "Besancon Viotte", "Dijon"),
@@ -271,6 +276,17 @@ def _validate_annual_reference(reference):
                     and reviewed["destination"] in STATION_BINDINGS
                     and reviewed["calendar_note"].strip()
                     and reviewed["operation_context"].strip())
+            additional = reviewed.get("additional_date_reviews", {})
+            require(isinstance(additional, dict))
+            for key, entry in additional.items():
+                extra = entry["calendar"]
+                extra_day = parse_iso_date(key)
+                require(key != cal["reviewed_service_date"]
+                        and extra == {**cal, "reviewed_service_date": key,
+                                      "weekday": extra_day.weekday()}
+                        and parse_iso_date(cal["valid_from"]) <= extra_day <= parse_iso_date(cal["valid_until"])
+                        and type(extra["weekday"]) is int
+                        and isinstance(entry["calendar_note"], str) and entry["calendar_note"].strip())
             sections, pages = reviewed["sections"], reviewed["calendar_pages"]
             require(isinstance(sections, list) and bool(sections)
                     and isinstance(pages, list) and bool(pages))
@@ -310,14 +326,17 @@ def _validate_annual_capture(capture, day, checked_at):
                                                 "recheck", "rail_mode_evidence"))
             and capture["locator"].strip())
     calendar = capture["annual_calendar"]
-    require(calendar == reference["calendar"]
+    date_review = reviewed.get("additional_date_reviews", {}).get(day.isoformat())
+    expected_calendar = date_review["calendar"] if date_review else reference["calendar"]
+    expected_note = date_review["calendar_note"] if date_review else reviewed["calendar_note"]
+    require(calendar == expected_calendar
             and type(calendar["weekday"]) is int
             and parse_iso_date(calendar["valid_from"]) <= day <= parse_iso_date(calendar["valid_until"])
             and day.isoformat() == calendar["reviewed_service_date"]
             and day.weekday() == calendar["weekday"])
     require(sections == reviewed["sections"]
             and capture["annual_calendar_pages"] == reviewed["calendar_pages"]
-            and capture["calendar_note"] == reviewed["calendar_note"]
+            and capture["calendar_note"] == expected_note
             and capture["operation_context"] == reviewed["operation_context"]
             and capture.get("operation_notice_url") == reviewed.get("operation_notice_url")
             and capture["source_url"] == sections[0]["source_url"]

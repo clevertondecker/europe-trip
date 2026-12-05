@@ -123,11 +123,13 @@ class ConsultationTests(unittest.TestCase):
             self.assertEqual(plan, saved)
         self.assertEqual((catalog,routes), before)
         self.assertEqual(len(routes["routes"]), 72)
-        self.assertEqual(counts["rail_time"], 262)
+        # REC12A adds six qualified core pairs (five overnight, one excursion).
+        self.assertEqual(counts["rail_time"], 268)
         self.assertEqual(counts["integral"], 83)
-        self.assertEqual(counts["recovered_legacy"], 42)
-        self.assertEqual(counts["guide"], 345)
-        self.assertEqual(counts["advisor"], 345)
+        # Strasbourg–Lauterbrunnen is the only new legacy matrix row.
+        self.assertEqual(counts["recovered_legacy"], 43)
+        self.assertEqual(counts["guide"], 351)
+        self.assertEqual(counts["advisor"], 351)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
         self.assertEqual(counts["financial_projections_equal"],34)
         self.assertEqual(counts["guide_finance_equal"],612)
