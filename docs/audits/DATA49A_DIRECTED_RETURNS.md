@@ -16,3 +16,21 @@ Sélestat direto; Colmar e Mulhouse publicados como itinerários completos com c
 
 ## Pendências
 Retornos completos da Suíça, Saverne e Saint-Louis e validação de semântica para eventual promoção futura. CI e auditoria pendentes; delta esperado +3 pares contextuais no inventário, não necessariamente +3 pares usados na projeção (precedência da evidência existente). Nenhuma alteração de orçamento, plano ou classificação. Não fazer merge antes de review e CI.
+
+
+## Rodada 2 — 05/12/2026
+Páginas diretas Obernai→Saverne e Obernai→Saint-Louis indisponíveis; itinerários oficiais para Nancy/Basel exibem paradas intermediárias exatas. Admitir somente prefixos explicitamente publicados (sem somar mínimos), como contexto histórico e sem assumir cotação direta. As duas amostras suíças são tabelas secundárias datadas, sem IDs de serviço/estações de troca, não confirmação de operadora. Os cabeçalhos de data e linhas foram verificados na mesma página; não utilizar datas do índice de busca.
+
+| Par | Data | Saída | Chegada | Min | Fonte |
+|---|---|---|---|---:|---|
+| Obernai → Saverne | 2026-09-20 | 17:59 | 19:13 | 74 | https://www.sncf-connect.com/train/horaires/obernai/nancy |
+| Obernai → Saint-Louis | 2026-11-05 | 19:26 | 21:00 | 94 | https://www.sncf-connect.com/train/horaires/obernai/bale |
+| Interlaken Ost → Mulhouse | 2026-10-27 | 16:04 | 18:43 | 159 | https://www.thetrainline.com/en/train-times/interlaken-ost-to-mulhouse |
+| Lauterbrunnen → Mulhouse | 2026-09-08 | 15:01 | 18:09 | 188 | https://www.thetrainline.com/en/train-times/lauterbrunnen-to-mulhouse |
+
+- Obernai → Saverne: Trecho inicial de itinerário publicado para Nancy; parada Saverne às 19:13, troca de 18 min em Strasbourg. Domingo histórico, não cotação direta ou horário de 2027.
+- Obernai → Saint-Louis: Trecho inicial de itinerário publicado para Basel SBB; parada Saint-Louis (não La Chaussée), troca de 11 min em Sélestat. Quinta-feira histórica, não horário de fim de semana ou de 2027.
+- Interlaken Ost → Mulhouse: Tabela datada de terça-feira, uma troca, sem identificação dos serviços ou estação de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027.
+- Lauterbrunnen → Mulhouse: Tabela datada de terça-feira, duas trocas, sem identificação dos serviços ou estações de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027.
+
+Localizadores: SNCF Nancy L21–24, L162–172; SNCF Basel L21–24, L365–380; Trainline Interlaken L204–218; Trainline Lauterbrunnen L196–210. Delta esperado do inventário: +4 contextos, dois oficiais e dois secundários; total DATA49A +7 frente à main. Nenhum retorno promovido a qualificado. CI/relatório real pendentes; ranking inalterado por desenho. Não iniciar REC12D2.
