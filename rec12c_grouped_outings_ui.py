@@ -58,6 +58,14 @@ def render_grouped_outing_preview(result, names, selected, *, lookup=None):
                     st.caption(" · ".join(str(x) for x in (leg.get("duration_kind"),leg.get("checked_at")) if x))
                 if leg.get("notes"):
                     st.caption(leg["notes"])
+                context = leg.get("corridor_context")
+                if context:
+                    st.caption("Contexto independente, não qualificado: "+_leg_reference_label(context)
+                               +" · "+context["origin_station"]+" → "+context["destination_station"])
+                    st.link_button("Consultar contexto", context["source_url"],
+                                   key=f'rec03a_rec12c_context_{row["base_id"]}_{row["group_id"]}_{index}')
+                if leg.get("diagnostic_flags"):
+                    st.caption("Limitações: "+", ".join(leg["diagnostic_flags"]))
                 if leg["source_url"]:
                     st.link_button("Consultar referência", leg["source_url"],
                                    key=f'rec03a_rec12c_link_{row["base_id"]}_{row["group_id"]}_{index}')

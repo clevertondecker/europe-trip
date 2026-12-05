@@ -141,3 +141,40 @@ class DirectedRecoveryTests(unittest.TestCase):
         self.assertFalse(result["strasbourg","colmar"]["rec11_assessed"])
         self.assertEqual(result["a_missing","b_missing"]["status"],"unknown")
         self.assertTrue(all(not v["valid_for_2027"] for v in result.values()))
+
+
+    def test_rejected_reference_keeps_context_without_promoting_it(self):
+        from rec12c_grouped_outings_model import _directed_reference, directed_strategy_legs
+        rejected = {"status":"unusable_reference","minutes":None,"source_url":None,
+                    "valid_for_2027":False,"return_verified":False}
+        result = _directed_reference("interlaken","lauterbrunnen",{}, {},
+                                     allow_corridor=True,recovered={("interlaken","lauterbrunnen"):rejected})
+        self.assertEqual(result["status"],"unusable_reference")
+        self.assertIsNone(result["minutes"])
+        self.assertEqual(result["corridor_context"]["origin_station"],"Interlaken Ost")
+        self.assertEqual(directed_strategy_legs("a",["a","b"],strategy="individual"),
+                         [("a","a","entry"),("a","a","return"),("a","b","entry"),("b","a","return")])
+        self.assertEqual(directed_strategy_legs("a",["b","c"],strategy="reverse"),
+                         [("a","c","entry"),("c","b","internal"),("b","a","return")])
+
+    def test_real_panel_recovers_direction_without_mutating_result(self):
+        discovery=build_exploration_discovery()
+        interests,scope=example_scope(discovery)
+        result=recommend_bases(interests,scope,discovery=discovery,
+            research=load_research(include_candidates=True),projection_options=current_projection_options())
+        before=deepcopy(result)
+        app=AppTest.from_string("""
+import streamlit as st
+from rec12c_grouped_outings_ui import render_grouped_outing_preview
+r=st.session_state["fixture"]
+render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
+                             ["mulhouse","colmar","strasbourg"])
+""", default_timeout=45)
+        app.session_state["fixture"]=result
+        app.run()
+        app.checkbox(key="rec03a_rec12c_preview").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Retornos individuais" in c.value for c in app.caption))
+        app.selectbox(key="rec03a_rec12c_group").set_value("colmar_villages").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["fixture"],before)

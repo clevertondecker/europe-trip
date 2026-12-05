@@ -42,6 +42,8 @@ def _candidate_reference(candidate, dest):
     selected = cell.get("selected_duration") or {}
     return {**value, "status": "local" if value["family"] == "local" else "indicative",
             "checked_at": selected.get("checked_at"), "mode": selected.get("mode"),
+            "service_date": selected.get("service_date"), "scope": selected.get("scope"),
+            "comparability": selected.get("comparability"),
             "valid_for_2027": False, "return_verified": False,
             "origin_station": selected.get("origin_station") if selected else (
                 (cell.get("rec06_reference") or {}).get("origin_station")
@@ -98,6 +100,7 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
     from rail_reference_projection_model import decorate_comparison
     from rec06_base_research_model import current_projection_options
     from evidence_validation import is_https_url
+    from rec10_recommendation_policy import time_evidence_disputed
 
     keys = sorted({(canonical_destination_id(a), canonical_destination_id(b))
                    for a,b in pairs if canonical_destination_id(a) != canonical_destination_id(b)})
@@ -133,12 +136,57 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
             "duration_kind": selected.get("duration_kind") if usable else None,
             "mode": selected.get("mode") if usable else None,
             "checked_at": selected.get("checked_at") if usable else None,
-            "provenance": selected.get("provenance") if usable else None,
+            "provenance": selected.get("provenance"),
+            "service_date": selected.get("service_date"),
+            "scope": selected.get("scope"), "comparability": selected.get("comparability"),
+            "documentary_sources": sorted({url for url in [
+                *(o.get("source_url") for o in row["observations"]),
+                cell.get("source_url"), cell.get("reference_source_url"),
+                (cell.get("rec06_reference") or {}).get("source_url"),
+                ((cell.get("village_connection") or {}).get("full_journey_review") or {}).get("source_url"),
+            ] if is_https_url(url)}),
+            "diagnostic_flags": [flag for flag, active in (
+                ("projection_disputed", time_evidence_disputed(cell)),
+                ("selected_duration_not_usable", bool(selected) and not usable),
+                ("no_selected_duration", not selected),
+            ) if active],
             "projection_qualified": bool(usable), "rec11_assessed": False,
             "evidence_present": present, "projection_status": cell["status"],
             "valid_for_2027": False, "return_verified": False,
         }
     return output
+
+
+def directed_strategy_legs(base, destinations, *, strategy="grouped"):
+    """Shared directed composition, retaining local legs."""
+    ids = list(destinations)
+    if not ids:
+        return []
+    if strategy == "individual":
+        return [(a,b,role) for d in ids
+                for a,b,role in ((base,d,"entry"),(d,base,"return"))]
+    if strategy not in ("grouped","reverse"):
+        raise ValueError("Estratégia desconhecida")
+    if strategy == "reverse":
+        ids.reverse()
+    return [(base,ids[0],"entry"), *((a,b,"internal") for a,b in zip(ids,ids[1:])),
+            (ids[-1],base,"return")]
+
+
+def outside_matrix_pairs(pairs, candidates, scope):
+    return {(a,b) for origin,destination in pairs
+            for a,b in [(canonical_destination_id(origin),canonical_destination_id(destination))]
+            if a != b and not (a in candidates and b in scope and
+                               scope[b]["id"] in candidates[a]["evidence"])}
+
+
+def _corridor_context(left,right,allow_corridor):
+    if not allow_corridor or (left,right) not in CORRIDOR_REFERENCES:
+        return None
+    duration,source,first,last,note = CORRIDOR_REFERENCES[left,right]
+    return {"status":"corridor_context","minutes":duration,"source_url":source,
+            "origin_station":first,"destination_station":last,"notes":note,
+            "checked_at":CORRIDOR_CHECKED_AT,"valid_for_2027":False,"return_verified":False}
 
 
 def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None):
@@ -152,6 +200,7 @@ def _directed_reference(origin, destination, candidates, scope, *, allow_corrido
     value = _candidate_reference(candidate, dest["id"]) if dest else None
     if value is not None:
         return value
+    context = _corridor_context(left,right,allow_corridor)
     # A rejected matrix cell stays rejected; a second query must not bypass it.
     if recovered is not None and candidate is not None and dest is not None:
         cell = candidate["evidence"].get(dest["id"])
@@ -163,16 +212,19 @@ def _directed_reference(origin, destination, candidates, scope, *, allow_corrido
             if present:
                 return {"status":"unusable_reference", "minutes":None, "source_url":None,
                         "evidence_present":True, "diagnostic_flags":reasons,
+                        "projection_status":cell.get("status"),
+                        "documentary_sources": sorted({url for url in (
+                            cell.get("source_url"),cell.get("reference_source_url"),
+                            (cell.get("rec06_reference") or {}).get("source_url"),
+                            ((cell.get("village_connection") or {}).get("full_journey_review") or {}).get("source_url")
+                        ) if isinstance(url,str) and url.startswith("https://")}),
+                        "corridor_context":context,
                         "valid_for_2027":False,"return_verified":False}
     alternative = (recovered or {}).get((left,right))
     if alternative and alternative["status"] != "unknown":
-        return alternative
-    if allow_corridor and (left, right) in CORRIDOR_REFERENCES:
-        minutes, source, first, last, note = CORRIDOR_REFERENCES[left, right]
-        return {"status": "corridor_context", "minutes": minutes, "source_url": source,
-                "origin_station": first, "destination_station": last,
-                "notes": note, "checked_at": CORRIDOR_CHECKED_AT,
-                "valid_for_2027": False, "return_verified": False}
+        return {**alternative, "corridor_context":context} if alternative["status"] == "unusable_reference" else alternative
+    if context is not None:
+        return context
     return {"status": "unknown", "minutes": None, "source_url": None,
             "valid_for_2027": False, "return_verified": False}
 
@@ -198,23 +250,16 @@ def project_grouped_outings(result, base_ids, *, recover=False, group_id=None, l
         for base in requested:
             for group in groups:
                 ids = [canonical_destination_id(d["id"]) for d in group["destinations"]]
-                pairs.update(zip(ids,ids[1:]))
-                pairs.add((base,ids[0]))
-                pairs.add((ids[-1],base))
-                pairs.update((d,base) for d in ids)
-        # Existing matrix cells must use their original selection, not a new lookup.
-        pairs = {(a,b) for a,b in pairs if a != b and
-                 not (a in candidates and b in scope and
-                      scope[b]["id"] in candidates[a]["evidence"])}
+                pairs.update((a,b) for a,b,_ in directed_strategy_legs(base,ids))
+                pairs.update((a,b) for a,b,_ in directed_strategy_legs(base,ids,strategy="individual"))
+        pairs = outside_matrix_pairs(pairs,candidates,scope)
     recovered = (lookup or recover_directed_references)(pairs) if recover and pairs else {} if recover else None
     rows = []
     for base in requested:
         candidate = candidates[base]
         for group in groups:
             ids = [d["id"] for d in group["destinations"]]
-            sequence = [(candidate["base_id"], ids[0], "entry")]
-            sequence += [(a, b, "internal") for a,b in zip(ids, ids[1:])]
-            sequence.append((ids[-1], candidate["base_id"], "return"))
+            sequence = directed_strategy_legs(candidate["base_id"],ids)
             legs = []
             for origin, dest, role in sequence:
                 ref = _directed_reference(origin, dest, candidates, scope,

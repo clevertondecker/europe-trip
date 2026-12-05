@@ -27,5 +27,9 @@ class Rec12dAuditTest(unittest.TestCase):
             self.assertEqual(sum(row["before"].values()),row["required_occurrences"])
             self.assertEqual(sum(row["after"].values()),row["required_occurrences"])
         self.assertFalse(report["ranking_modified"])
+        self.assertTrue(any(r["status"]=="recovered_reference" and r["source_url"]
+                            and "duration_kind" in r and "comparability" in r for r in report["references"]))
+        self.assertTrue(all(set(g["competitive_bases"]) <= set(g["affected_bases"])
+                            for g in report["research_gaps"]))
         self.assertEqual(result,before)
-        print("REC12D1_AUDIT "+json.dumps(report,ensure_ascii=False,separators=(",",":")))
+        print("REC12D1_AUDIT "+json.dumps({k:v for k,v in report.items() if k!="references"},ensure_ascii=False,separators=(",",":")))

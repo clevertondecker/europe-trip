@@ -8,7 +8,7 @@ from base_recommendation_model import recommend_bases
 from base_research_expanded_model import load_research
 from rec06_base_research_model import current_projection_options
 from rec12c_grouped_outings_model import (group_hypotheses, recover_directed_references,
-    _index, _directed_reference)
+    _index, _directed_reference, directed_strategy_legs, outside_matrix_pairs)
 from destination_identity import canonical_destination_id
 from tools.audit_rec12_recommendations import example_scope
 from trip01_supplemental_discovery import build_exploration_discovery
@@ -22,30 +22,27 @@ def audit(result, *, lookup=recover_directed_references):
               for g in preview["groups"]}
     requests = []
     for b in candidates:
-        for d in scope:
-            requests.extend((b,"individual",None,a,z,"entry" if a==b else "return")
-                            for a,z in ((b,d),(d,b)))
+        requests.extend((b,"individual",None,a,z,role)
+                        for a,z,role in directed_strategy_legs(b,scope,strategy="individual"))
         for strategy in ("grouped","reverse"):
             for gid, ids in groups.items():
-                order = ids if strategy=="grouped" else list(reversed(ids))
-                seq = [b,*order,b]
-                for i,(a,z) in enumerate(zip(seq,seq[1:])):
-                    requests.append((b,strategy,gid,a,z,"entry" if i==0 else
-                                     "return" if i==len(seq)-2 else "internal"))
+                requests.extend((b,strategy,gid,a,z,role)
+                                for a,z,role in directed_strategy_legs(b,ids,strategy=strategy))
             for d in preview["ungrouped"]:
                 dest=canonical_destination_id(d["id"])
                 requests.extend(((b,strategy,None,b,dest,"entry"),
                                  (b,strategy,None,dest,b,"return")))
-    pairs={(a,z) for _,_,_,a,z,_ in requests if a!=z and
-           not (a in candidates and z in scope and scope[z]["id"] in candidates[a]["evidence"])}
+    pairs=outside_matrix_pairs(((a,z) for _,_,_,a,z,_ in requests),candidates,scope)
     recovered=lookup(pairs)
     counts=defaultdict(Counter)
     prior=defaultdict(Counter)
     gaps=defaultdict(set)
     per_group=defaultdict(Counter)
+    references = {}
     for b,strategy,gid,a,z,role in requests:
         old=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal")
         new=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal",recovered=recovered)
+        references[(a,z,role=="internal")] = new
         counts[b,strategy][new["status"]]+=1
         prior[b,strategy][old["status"]]+=1
         if gid:
@@ -57,15 +54,19 @@ def audit(result, *, lookup=recover_directed_references):
           for (b,s),c in sorted(counts.items())]
     gaps_out=[{"origin_id":a,"destination_id":z,"affected_bases":sorted({x[0] for x in roles}),
                "affected_occurrences":len(roles),
+               "competitive_bases":sorted({x[0] for x in roles if candidates[x[0]]["qualification"]["category"] in ("recommended","promising")}),
                "includes_imperdível":any(scope.get(d,{}).get("priority")=="must_visit" for d in (a,z))}
               for (a,z),roles in gaps.items()]
-    gaps_out.sort(key=lambda x:(-len(x["affected_bases"]),-x["affected_occurrences"],x["origin_id"],x["destination_id"]))
+    gaps_out.sort(key=lambda x:(-len(x["competitive_bases"]),-int(x["includes_imperdível"]),
+                                -len(x["affected_bases"]),-x["affected_occurrences"],x["origin_id"],x["destination_id"]))
     return {"base_count":len(candidates),"destination_count":len(scope),
             "unique_pairs":len({(a,z) for _,_,_,a,z,_ in requests}),
             "outside_matrix_queries":len(pairs),"outside_matrix_statuses":dict(Counter(
                 v["status"] for v in recovered.values())),
             "rows":rows,"groups":[{"base_id":b,"strategy":s,"group":g,"statuses":dict(c)}
                                   for (b,s,g),c in sorted(per_group.items())],
+            "references":[{"origin_id":a,"destination_id":z,"internal_context_allowed":internal,**ref}
+                          for (a,z,internal),ref in sorted(references.items())],
             "research_gaps":gaps_out,"ranking_modified":False}
 
 
