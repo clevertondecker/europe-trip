@@ -18,3 +18,13 @@ pendentes; não afirmar que foram resolvidas.
 
 O teste compara o mesmo motor, com e sem a substituição, e exige exatamente
 um ganho sem perdas. Não há mudança de limiares, UX ou TripPlan.
+
+## Segunda rodada: domingo 6/12/2026
+Sélestat 08:11 e Saint-Louis 09:01, TER 96209 até Basel SBB 09:08;
+IC61 615 09:30–11:22 Interlaken West. Totais 191 e 141 min, 22 min de
+espera nominal. SNCF páginas direcionais abertas; tabelas oficiais suíças
+500 e 310 p.2 e legendas reavaliadas para domingo, não reaproveitamento
+cego da data de quinta. Obras BLS impedem continuar até Ost por trem.
+Mantidos os mínimos anteriores pendentes no manifesto. Validador permite
+somente datas adicionais explicitamente revisadas por serviço. Nenhuma
+mudança na política REC10. Ganho projetado acumulado +3; confirmar na CI.
