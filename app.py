@@ -1580,6 +1580,12 @@ elif page == "Orçamento":
                 else:
                     st.warning("Informe um aluguel maior que €0 para substituição. "
                                "Até lá, a verba geral do orçamento permanece como provisão.")
+            try:
+                from log02b3_connectivity_ui import render_budget_access
+                render_budget_access(selected_base_id,selected_city,window,fx,scenario)
+            except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+                logging.getLogger(__name__).exception("LOG02B3 budget references unavailable")
+                st.caption("Referências de chegada e retorno indisponíveis; a verba de passagens não foi alterada.")
             with st.expander("Alterações adicionais às outras verbas"):
                 st.caption("Ajustes negativos representam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
