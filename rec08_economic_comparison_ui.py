@@ -765,6 +765,8 @@ def render_stay_scenarios(projection,plan=None):
     st.markdown("#### Comparar o custo da estadia")
     st.caption(f'{b["nights"]} noites · {b["travelers"]} adultos · {b["checkin"]} a {b["checkout"]}. '
                "Prévia de planejamento, não cotação de 2027 nem alteração do orçamento.")
+    result_slot=st.container()
+    st.markdown("**Premissas editáveis**")
     options=scenario_housing_options(projection)
     selections={}
     manual_scopes={}
@@ -871,11 +873,39 @@ def render_stay_scenarios(projection,plan=None):
     try:
         report,style=_calculate_stay_report(projection,key,values)
     except (ValueError,TypeError,AttributeError) as exc:
-        st.warning("Revise as hipóteses: "+str(exc))
+        result_slot.warning("Resultado indisponível. Revise as hipóteses: "+str(exc))
         return
     current=report["scenarios"][style]
     comparison=current["comparison"]
     summary=stay_scenario_summary(report,style)
+    with result_slot:
+        st.markdown("**Resultado comparável · "+current["label"]+"**")
+        st.caption(f'{current["dinners"]} jantares do casal no período. Não é custo total da viagem.')
+        from ux44_finance_comparison_model import CATEGORIES
+        omitted=[LABELS[k] for k in CATEGORIES if k not in summary["shared_categories"]]
+        if omitted:
+            st.info("Comparação parcial: fora do subtotal equivalente — "+", ".join(omitted)+
+                    ". Despesas omitidas podem inverter a diferença; não há conclusão sobre o custo completo.")
+        elif comparison["all_baskets_complete"]:
+            st.caption("Cestas hipotéticas completas para estas premissas, não cotação ou recomendação definitiva.")
+        else:
+            st.info("Comparação parcial: ainda faltam despesas. Não há conclusão sobre o custo completo.")
+        shared={base:row["shared_eur"] for base,row in summary["rows"].items()
+                if row["shared_eur"] is not None}
+        if summary["excluded_non_equivalent"]:
+            st.info("Moradia/contas omitidas do subtotal equivalente quando inclusões diferem ou são desconhecidas e faltam complementos. "
+                    "Os valores individuais estão nos componentes abaixo.")
+        if shared:
+            st.caption("Comparação apenas das mesmas rubricas: "+", ".join(
+                LABELS[k] for k in summary["shared_categories"]))
+            st.dataframe([{"Cidade":projection["cities"][base]["name"],
+                           "Subtotal equivalente (€)":amount,
+                           "Subtotal equivalente (R$)":round(amount*REFERENCE_EUR_BRL,2),
+                           "Caução separada (€)":eur(comparison["cities"][base]["deposit_cash_hold_eur"],missing="Pendente"),
+                           "Rubricas pendentes":len(comparison["cities"][base]["missing_categories"])}
+                           for base,amount in shared.items()],hide_index=True,width="stretch")
+        else:
+            st.caption("Sem subtotal equivalente para todo o grupo; consulte os pares abaixo.")
     st.markdown("**Quanto a moradia pode mudar o custo**")
     st.dataframe([{"Cidade":projection["cities"][base]["name"],"Anúncios":sample["count"],
                    "Faixa de aluguel no período (€)":(" – ".join(eur(v,missing="Pendente") for v in sample["stay_range_eur"])
@@ -906,25 +936,14 @@ def render_stay_scenarios(projection,plan=None):
             for category,entry in sources.items():
                 st.markdown("["+LABELS[category]+"]("+entry["source_url"]+")")
                 st.caption(entry.get("assumption") or "Referência de planejamento")
-    shared={base:row["shared_eur"] for base,row in summary["rows"].items()
-            if row["shared_eur"] is not None}
-    if summary["excluded_non_equivalent"]:
-        st.info("Moradia/contas omitidas do subtotal equivalente quando inclusões diferem ou são desconhecidas e faltam complementos. "
-                "Os valores individuais continuam acima.")
-    if shared:
-        st.caption("Comparação apenas das mesmas rubricas: "+", ".join(
-            LABELS[k] for k in summary["shared_categories"]))
-        st.dataframe([{"Cidade":projection["cities"][base]["name"],
-                       "Subtotal equivalente (€)":amount,
-                       "Subtotal equivalente (R$)":round(amount*REFERENCE_EUR_BRL,2),
-                       "Caução separada (€)":eur(comparison["cities"][base]["deposit_cash_hold_eur"],missing="Pendente"),
-                       "Rubricas pendentes":len(comparison["cities"][base]["missing_categories"])}
-                       for base,amount in shared.items()],hide_index=True,width="stretch")
     with st.expander("Comparações financeiras por pares",expanded=len(projection["base_ids"])==2):
         st.caption("Cada par usa suas próprias rubricas equivalentes. Os subtotais entre pares diferentes não formam um ranking.")
         if not summary["pairs"]:
             st.caption("Nenhum par com rubricas equivalentes preenchidas.")
-        for pair in summary["pairs"]:
+        from ux_widget_state import select_comparison_pair
+        names={base:projection["cities"][base]["name"] for base in projection["base_ids"]}
+        selected_pair=select_comparison_pair(summary["pairs"],names,"ux135_cost_pair")
+        for pair in ([selected_pair] if selected_pair is not None else []):
             first,second=pair["base_ids"]
             a,bname=projection["cities"][first]["name"],projection["cities"][second]["name"]
             delta=pair["difference_eur"]
@@ -939,10 +958,6 @@ def render_stay_scenarios(projection,plan=None):
                            " ("+brl(abs(pair["difference_brl"]),missing="Pendente")+") menor que "+higher+
                            ("; despesas ausentes podem inverter a diferença." if pair["unmodeled_difference_can_reverse"] else
                             "; apenas nesta cesta hipotética."))
-    if not comparison["all_baskets_complete"]:
-        st.info("Comparação parcial: ainda faltam despesas. Não há cidade mais barata no custo completo.")
-    else:
-        st.caption("Cestas hipotéticas completas para estas premissas, não cotação ou recomendação definitiva.")
     # Uniform basis across every column: never mix full and partial totals.
     profile_summaries=[stay_scenario_summary(report,k) for k in STAY_SCENARIOS]
     st.dataframe([{"Perfil":item["label"],"Jantares":item["dinners"],
