@@ -9,6 +9,8 @@ import argparse
 from collections import defaultdict
 from contextlib import ExitStack
 from functools import wraps
+from fractions import Fraction
+from copy import deepcopy
 import importlib
 import importlib.metadata
 import hashlib
@@ -35,6 +37,10 @@ TARGETS = (
     ("ux113_comparison_panorama_ui", "project_comparison_panorama"),
     ("log01d_fare_planning_model", "project_fare_planning"),
 )
+RECOMMENDATION_TARGET = "rec03a_suggestions_ui.recommend_bases"
+BINARY_POLICY = "rec10_binary"
+GRADUAL_POLICY = "rec12b_gradual"
+
 BASES = ("colmar", "strasbourg", "mulhouse", "lille", "metz")
 DESTINATIONS = ("paris", "colmar", "basel", "strasbourg", "obernai")
 APP = """
@@ -101,7 +107,10 @@ class Probe:
         return {"wall_ms": round(elapsed, 3), "output_fingerprints": {
             name: sorted({fingerprint(value) for value in values})
             for name, values in self.outputs.items()
-        }, "render_fingerprint": render_fingerprint(app,legacy=True),
+        }, "binary_recommendation_fingerprints": sorted({
+            fingerprint(binary_recommendation_projection(value))
+            for value in self.outputs.get(RECOMMENDATION_TARGET, [])
+        }), "render_fingerprint": render_fingerprint(app,legacy=True),
             "full_render_fingerprint": render_fingerprint(app), "functions": {
             name: {"calls": len(self.calls[name]),
                    "inclusive_ms": round(sum(self.calls[name]), 3)}
@@ -187,12 +196,87 @@ def install_probes(stack,probe,root):
             stack.enter_context(patch.object(loaded,attr,wrapped))
 
 
+def binary_recommendation_projection(value):
+    """Reconstruct the previous qualification contract, not a broad allowlist.
+
+    Only the two new scores, the derived favorable flag/category/label/reason
+    and ordering within qualification sections may differ in REC12B.
+    All route evidence, coverage, priorities, other fields and comparisons
+    remain part of the fingerprint. Do not use this projection for same-policy
+    benchmarks, which retain exact full-output parity.
+    """
+    if not isinstance(value, dict) or "qualification_sections" not in value:
+        return value
+    candidates = value["candidates"]
+    gradual = ["proximity_scope" in c["qualification"] for c in candidates]
+    if not any(gradual):
+        return value
+    if not all(gradual):
+        raise RuntimeError("Mixed qualification policies in recommendation")
+    result = deepcopy(value)
+    sections = {key: [] for key in result["qualification_sections"]}
+    by_id = {}
+
+    def ratio(view):
+        return Fraction(view["numerator"], view["denominator"]) if view["denominator"] else Fraction(0)
+
+    labels = {
+        "recommended": "Recomendada para investigação logística",
+        "promising": "Cidade promissora",
+        "insufficient": "Pesquisa insuficiente",
+        "mixed": "Compatibilidade ainda não demonstrada",
+        "low": "Baixa compatibilidade logística",
+    }
+    for c in result["candidates"]:
+        q = c["qualification"]
+        assessed = q["assessed"]["numerator"]
+        near = q["near_scope"]["numerator"]
+        coverage = min(ratio(q["assessed"]), ratio(q["assessed_weighted"]))
+        favorable = bool(assessed) and Fraction(near, assessed) >= Fraction(1, 2)
+        pending, unfavorable = q["must_pending_ids"], q["unfavorable_signal"]
+        if coverage >= Fraction(4, 5) and not pending and unfavorable:
+            category, reason = "low", "Deslocamentos superiores a 3h predominam nas referências utilizáveis."
+        elif coverage < Fraction(1, 2) or pending:
+            category, reason = "insufficient", "Faltam referências utilizáveis para avaliar o escopo ou seus imperdíveis."
+        elif coverage >= Fraction(4, 5) and favorable and ratio(q["near_scope"]) >= Fraction(1, 2) and not unfavorable:
+            category, reason = "recommended", "Boa proximidade absoluta e cobertura suficiente dos destinos, inclusive imperdíveis."
+        elif favorable and not unfavorable:
+            category, reason = "promising", "Boa proximidade nos trajetos avaliados; ainda não há base para uma recomendação forte."
+        elif coverage < Fraction(4, 5):
+            category, reason = "insufficient", "A cobertura ainda não sustenta conclusão sobre a compatibilidade logística."
+        else:
+            category, reason = "mixed", "As referências disponíveis não demonstram proximidade suficientemente favorável."
+        del q["proximity_scope"]
+        del q["proximity_assessed"]
+        q.update(category=category, label=labels[category], reason=reason, favorable_signal=favorable)
+        sections[category].append(c["base_id"])
+        by_id[c["base_id"]] = c
+
+    def order(base):
+        c = by_id[base]
+        q = c["qualification"]
+        must = q["must_assessed"]
+        return (-ratio(must) if must["denominator"] else -1,
+                -ratio(q["near_scope"]), -ratio(q["assessed_weighted"]),
+                c["base_name"].casefold(), base)
+
+    for members in sections.values():
+        members.sort(key=order)
+    result["qualification_sections"] = sections
+    return result
+
+
 def compare_reports(before,after):
     for field in ("python","dependencies","repeats","destination_count","hash_seed"):
         if before[field]!=after[field]:
             raise RuntimeError("Incomparable benchmark environment: "+field)
     if before["fixtures"].keys()!=after["fixtures"].keys():
         raise RuntimeError("Incomparable fixture sets")
+    old_policy = before.get("qualification_policy", BINARY_POLICY)
+    new_policy = after.get("qualification_policy", BINARY_POLICY)
+    transition = (old_policy, new_policy) == (BINARY_POLICY, GRADUAL_POLICY)
+    if old_policy != new_policy and not transition:
+        raise RuntimeError("Unsupported qualification policy transition")
     rows=[]
     for n, fixture in before["fixtures"].items():
         updated=after["fixtures"][n]
@@ -207,6 +291,13 @@ def compare_reports(before,after):
                 after_outputs=b["output_fingerprints"]
                 changed=sorted(k for k in before_outputs.keys()|after_outputs.keys()
                                if before_outputs.get(k)!=after_outputs.get(k))
+                if transition and RECOMMENDATION_TARGET in changed:
+                    # Only the intended REC10 -> REC12B change can be reconciled.
+                    # The previous-policy projection must match the complete old
+                    # recommendation output, not merely a subset of its fields.
+                    projected = b["binary_recommendation_fingerprints"]
+                    if projected == before_outputs.get(RECOMMENDATION_TARGET):
+                        changed.remove(RECOMMENDATION_TARGET)
                 render_changed=a["render_fingerprint"]!=b["render_fingerprint"]
                 if render_changed or changed:
                     raise RuntimeError(f"Parity changed: {n} bases / {name} / sample {index}; "
@@ -222,7 +313,9 @@ def compare_reports(before,after):
                          "calls_before":{k:v["calls"]["median"] for k,v in old["functions"].items()},
                          "calls_after":{k:v["calls"]["median"] for k,v in new["functions"].items()}})
             print(f"UX135C PARITY OK {n} bases | {name} | {old_ms} -> {new_ms} ms",flush=True)
-    return {"before_sha":before["sha"],"after_sha":after["sha"],"parity":True,"operations":rows}
+    return {"before_sha":before["sha"],"after_sha":after["sha"],"parity":True,
+            "qualification_transition": "rec10_to_rec12b" if transition else None,
+            "operations":rows}
 
 
 def check(app):
@@ -358,8 +451,11 @@ def main():
     sys.path.insert(0, str(root))
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     probe = Probe()
+    policy_module = importlib.import_module("rec10_recommendation_policy")
+    qualification_policy = GRADUAL_POLICY if hasattr(policy_module, "PROXIMITY_FULL_UNITS") else BINARY_POLICY
     report = {"sha": sha, "python": platform.python_version(), "platform": platform.platform(),
               "dependencies": {p: importlib.metadata.version(p) for p in ("streamlit", "pandas")},
+              "qualification_policy": qualification_policy,
               "repeats": args.repeats, "destination_count": len(DESTINATIONS),
               "hash_seed": os.environ.get("PYTHONHASHSEED","random"),
               "method": "AppTest public REC03A; first comparison after scope confirmation; inclusive times overlap",

@@ -4,6 +4,7 @@ from base_recommendation_model import evaluate_matrix
 from rec03a_suggestions_ui import _featured_ids
 from test_rec02_recommendation import fixture
 from rec06_base_research_model import load_rec06
+from tools.audit_rec12_recommendations import binary_category
 from ux97_comparison_visual_ui import _cell_html
 
 class Rec06Tests(unittest.TestCase):
@@ -312,6 +313,7 @@ class Rec06Tests(unittest.TestCase):
 
     def test_data35_source_review_integrity(self):
         from datetime import date
+        from tools.audit_rec12_recommendations import binary_category
         baseline, review, overlay = self._data35_inputs()
         keys = {(r["base_id"], r["destination_id"]) for r in review["rows"]}
         self.assertEqual(len(keys), len(review["rows"]))
@@ -403,7 +405,7 @@ class Rec06Tests(unittest.TestCase):
             p, q = before[base]["qualification"], after[base]["qualification"]
             ref = expected[base]
             self.assertEqual((p["documented"]["numerator"], p["assessed"]["numerator"],
-                              p["category"], p["near_scope"]["numerator"]),
+                              binary_category(p), p["near_scope"]["numerator"]),
                              (ref["documented"], ref["assessed"], ref["qualification"], ref["near"]), base)
             for field, recorded in (("gap_ids","gaps"),("disputed_ids","disputed"),("inconclusive_ids","inconclusive")):
                 self.assertEqual(sorted(p[field]), sorted(ref[recorded]), (base, field))

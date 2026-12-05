@@ -128,7 +128,8 @@ def assert_minimum_comparison_and_projection_parity(self, rail_keys, secondary_k
             self.assertFalse(q["must_pending_ids"])
             self.assertTrue(q["favorable_signal"])
             self.assertFalse(q["unfavorable_signal"])
-            self.assertGreaterEqual(q["near_scope"]["value"],0.5)
+            # REC12B uses the gradual contribution, not the factual <=120 min count.
+            self.assertGreaterEqual(q["proximity_scope"]["value"],0.5)
         for field in ("weighted_minimum_oneway","minimum_comparable_destination_ids",
                       "raw_rail_evidence"):
             self.assertEqual(c[field],prev[field],(base,field))
