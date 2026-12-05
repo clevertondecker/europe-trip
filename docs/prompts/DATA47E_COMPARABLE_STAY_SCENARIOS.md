@@ -13,3 +13,7 @@ Base: main 3e5eb1c (LOG01C1). PR independente de LOG01C2 e LOG01D. Objetivo: tor
 
 ## Precedência documental
 Quando uma unidade mensal qualificada FIN02 também possui referência REC06, respeitar a seleção de planning_references, inclusive sobretaxa documentada de curta duração e deduplicação. Exigir elegibilidade da identidade mensal e termos REC06 aplicáveis; não reintroduzir alias suprimido ou promover anúncios preliminares. Diferenciar fonte de identidade e fonte da tarifa. Preservar testes de paridade documental abrindo o controle de detalhes na interface.
+
+
+## Consolidação após LOG01C2
+Sincronizar sem reescrever histórico, preservar a CI anterior. Reaproveitar a seleção FIN02/REC08 e a interseção UX44, adicionando somente guarda de escopo quando inclusão de contas difere. Nunca misturar custo completo e subtotal na tabela de perfis. Os perfis atuais variam restaurantes; explicitar e permitir ajustar frequências. Referência local de jantar somente se todas as cidades selecionadas tiverem agregado revisado (supported); fallback comum explícito, sem médias de menus. Aproveitar três passes com mês civil documentado exclusivamente na prévia; não inferir validade de Lille/Metz. Invalidar controles temporários na troca de conta, plano, janela, escopo e seleção. Não criar novos editores/persistência; REC08 mantém adoção explícita. Testar comparabilidade, fontes, duplicação e estado. Não mergear sem CI e review.

@@ -627,13 +627,22 @@ def render_manual_basket(projection, *, read_only=False):
 def render_stay_scenarios(projection,plan=None):
     """Read-only preview before the detailed REC08 evidence/editor."""
     from rec08_economic_comparison_model import (scenario_housing_options,
-        compare_stay_scenarios, stay_scenario_summary, STAY_SCENARIOS, economic_context)
+        compare_stay_scenarios, stay_scenario_summary, STAY_SCENARIOS, economic_context,
+        scenario_dining_references, scenario_urban_reference)
     from ux44_finance_comparison_model import LABELS
     from official_budget_model import REFERENCE_EUR_BRL
     from formatting import eur,brl
     b=projection["basket"]
-    key="data47e_"+economic_context(projection,(plan or {}).get("plan_id"),
-                                     projection["base_ids"])
+    state=st.session_state
+    context=economic_context(projection,(plan or {}).get("plan_id"),
+                             state.get("rec03a_identity"),
+                             {"scope":state.get("rec03a_scope"),"bases":projection["base_ids"]})
+    key="data47e_"+context
+    if state.get("data47e_context")!=context:
+        for stale in list(state.keys()):
+            if isinstance(stale,str) and stale.startswith("data47e_") and stale!="data47e_documentary_details":
+                state.pop(stale,None)
+        state["data47e_context"]=context
     st.markdown("#### Comparar o custo da estadia")
     st.caption(f'{b["nights"]} noites · {b["travelers"]} adultos · {b["checkin"]} a {b["checkout"]}. '
                "Prévia de planejamento, não cotação de 2027 nem alteração do orçamento.")
@@ -642,8 +651,10 @@ def render_stay_scenarios(projection,plan=None):
     manual_housing={}
     st.caption("Escolha um anúncio ou informe uma hipótese mensal por cidade. "
                "A faixa das amostras já ajuda a avaliar a moradia, sem selecionar um imóvel automaticamente.")
-    cols=st.columns(len(projection["base_ids"]))
-    for col,base in zip(cols,projection["base_ids"]):
+    # One or two columns per row, not five squeezed selectors.
+    for offset in range(0,len(projection["base_ids"]),2):
+      group=projection["base_ids"][offset:offset+2]
+      for col,base in zip(st.columns(len(group)),group):
         with col:
             st.markdown("**"+projection["cities"][base]["name"]+"**")
             by_id={o["finance_id"]:o for o in options[base]}
@@ -676,12 +687,25 @@ def render_stay_scenarios(projection,plan=None):
                 st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
     a,c=st.columns(2)
     with a:
-        style=st.radio("Cenário",list(STAY_SCENARIOS),
+        style=st.radio("Perfil de alimentação fora",list(STAY_SCENARIOS),
                        format_func=lambda k:STAY_SCENARIOS[k][0],index=1,horizontal=True,key=key+"_style")
+        st.caption("Os perfis variam pela frequência de restaurantes; demais premissas são mantidas.")
+    local=scenario_dining_references(projection)
+    all_local=all(local.values())
     with c:
+        use_local=st.checkbox("Usar referências locais revisadas de jantar",value=False,
+                              disabled=not all_local,key=key+"_local_dining")
+        if not all_local:
+            st.caption("Preço comum para manter equivalência: falta referência revisada em "+
+                       ", ".join(projection["cities"][base]["name"] for base,ref in local.items() if ref is None)+".")
         dinner=st.number_input("Hipótese comum por jantar do casal (€)",
                                min_value=0.0,max_value=1000.0,value=60.0,step=5.0,key=key+"_dinner",
+                               disabled=bool(use_local and all_local),
                                help="Valor ilustrativo editável, não pesquisa de preço municipal.")
+    with st.expander("Ajustar frequência dos três perfis",expanded=False):
+        freq={k:st.number_input(label+" · jantares por 30 noites",min_value=0,max_value=30,
+                               value=n,step=1,key=key+"_freq_"+k)
+              for k,(label,n) in STAY_SCENARIOS.items()}
     g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
     urban=st.checkbox("Usar passes urbanos com períodos documentados",value=True,key=key+"_urban")
     with st.expander("Complementar despesas ainda não pesquisadas",expanded=False):
@@ -691,8 +715,12 @@ def render_stay_scenarios(projection,plan=None):
         for base in projection["base_ids"]:
             st.markdown("**"+projection["cities"][base]["name"]+"**")
             extras[base]={}
+            chosen=next((o for o in options[base] if o["finance_id"]==selections.get(base)),None)
+            if chosen and chosen.get("utilities_included"):
+                st.caption("Já anunciado na moradia: "+", ".join(chosen["utilities_included"])+
+                           ". Informe somente contas adicionais, não as já incluídas.")
             for category in ("fees","utilities_internet","urban_transport","outings"):
-                if category=="urban_transport" and urban and (projection["cities"][base]["urban"] or {}).get("hypothetical_couple_eur") is not None:
+                if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],b):
                     st.caption("Passes urbanos já incluídos como hipótese.")
                     continue
                 chosen=next((o for o in options[base] if o["finance_id"]==selections.get(base)),None)
@@ -704,7 +732,8 @@ def render_stay_scenarios(projection,plan=None):
                     extras[base][category]={"basis":"manual_hypothesis","amount":value.strip()}
     try:
         report=compare_stay_scenarios(projection,housing_ids=selections,housing_monthly=manual_housing,dinner_eur=dinner,
-                                      use_groceries=g,use_urban=urban,extra_entries=extras)
+                                      use_groceries=g,use_urban=urban,extra_entries=extras,
+                                      use_local_dining=bool(use_local and all_local),dinner_frequencies=freq)
     except (ValueError,TypeError,AttributeError) as exc:
         st.warning("Revise as hipóteses: "+str(exc))
         return
@@ -720,7 +749,9 @@ def render_stay_scenarios(projection,plan=None):
     st.caption("Sensibilidade apenas do aluguel anunciado, com pró-rata de 30 noites. "
                "Não é faixa de custo total, nem imóveis equivalentes; taxas e condições podem variar.")
     st.caption(f'{current["label"]}: {current["dinners"]} jantares do casal no período; '
-               "mesma frequência e preço hipotético para todas as bases. Moradia permanece durante viagens.")
+               +("mesma frequência e referências locais revisadas." if report["dining_mode"]=="local_reviewed"
+                 else "mesma frequência e preço hipotético para todas as bases.")+
+               " Moradia permanece durante viagens.")
     rows=[]
     for category,label in LABELS.items():
         row={"Componente":label}
@@ -729,10 +760,14 @@ def render_stay_scenarios(projection,plan=None):
             row[projection["cities"][base]["name"]]=eur(item["amount_eur"],missing="Pendente") if item is not None else "Pendente"
         rows.append(row)
     st.dataframe(rows,hide_index=True,width="stretch")
-    shared=comparison["shared_subtotals_eur"]
+    shared={base:row["shared_eur"] for base,row in summary["rows"].items()
+            if row["shared_eur"] is not None}
+    if summary["excluded_non_equivalent"]:
+        st.info("Moradia/contas omitidas do subtotal equivalente quando as inclusões diferem e faltam complementos. "
+                "Os valores individuais continuam acima.")
     if shared:
         st.caption("Comparação apenas das mesmas rubricas: "+", ".join(
-            LABELS[i["category"]] for i in comparison["shared_categories"]))
+            LABELS[k] for k in summary["shared_categories"]))
         st.dataframe([{"Cidade":projection["cities"][base]["name"],
                        "Subtotal equivalente (€)":amount,
                        "Subtotal equivalente (R$)":round(amount*REFERENCE_EUR_BRL,2),
@@ -755,13 +790,18 @@ def render_stay_scenarios(projection,plan=None):
         st.info("Comparação parcial: ainda faltam despesas. Não há cidade mais barata no custo completo.")
     else:
         st.caption("Cestas hipotéticas completas para estas premissas, não cotação ou recomendação definitiva.")
-    st.dataframe([{"Cenário":scenario["label"],"Jantares":scenario["dinners"],
-                   **{projection["cities"][base]["name"]:eur(city["hypothetical_full_basket_eur"],missing="Pendente")
-                      if city["hypothetical_full_basket_eur"] is not None else
-                      eur(scenario["comparison"]["shared_subtotals_eur"][base],missing="Pendente")+" (parcial)"
-                      if base in scenario["comparison"]["shared_subtotals_eur"] else "Pendente"
-                      for base,city in scenario["comparison"]["cities"].items()}}
-                  for scenario in report["scenarios"].values()],hide_index=True,width="stretch")
-    st.caption("Câmbio de planejamento R$6,30/€; caução não é despesa. "
+    # Uniform basis across every column: never mix full and partial totals.
+    profile_summaries=[stay_scenario_summary(report,k) for k in STAY_SCENARIOS]
+    st.dataframe([{"Perfil":item["label"],"Jantares":item["dinners"],
+                   **{projection["cities"][base]["name"]:eur(row["shared_eur"],missing="Pendente")
+                      for base,row in item["rows"].items()}}
+                  for item in profile_summaries],hide_index=True,width="stretch")
+    st.caption("Tabela de perfis: somente subtotal equivalente em cada linha, não custo completo de uma cidade isolada.")
+    from housing_finance_model import monthly_stay_amount
+    increase=monthly_stay_amount(100,b["nights"])
+    st.caption("Sensibilidade: €100 adicionais por 30 noites de aluguel representam "+
+               eur(increase,missing="Pendente")+" ("+brl(increase*REFERENCE_EUR_BRL,missing="Pendente")+
+               ") a mais no período, mantidas as demais premissas.")
+    st.caption(f"Câmbio de planejamento R$ {REFERENCE_EUR_BRL:.2f}/€; caução não é despesa. "
                "Voos, Itália e reserva de emergência não fazem parte desta cesta.")
     return summary

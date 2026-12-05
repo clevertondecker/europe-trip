@@ -4,6 +4,7 @@ from copy import deepcopy
 from base_research_expanded_model import load_research
 from rec08_economic_comparison_model import (
     project_economics, scenario_housing_options, compare_stay_scenarios,
+    scenario_dining_references, scenario_urban_reference,
     STAY_SCENARIOS, stay_scenario_summary, compare_explicit_hypotheses)
 from trip_plan_model import new_plan
 
@@ -153,3 +154,65 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
         self.assertAlmostEqual(summary["pairs"][0]["difference_eur"],-334.33,places=2)
         self.assertEqual(app.session_state["test_plan"],original)
         self.assertNotIn("rec08_hypotheses",app.session_state)
+
+
+    def test_different_utility_scopes_do_not_create_false_rent_advantage(self):
+        projection=project_economics(["colmar","strasbourg"],["paris"],research=self.research)
+        before=deepcopy(projection)
+        opts=scenario_housing_options(projection)
+        a=next(o for o in opts["colmar"] if o["name"]=="Alsace Chic")
+        b=next(o for o in opts["strasbourg"] if o.get("utilities_included")!=a.get("utilities_included"))
+        choices={"colmar":a["finance_id"],"strasbourg":b["finance_id"]}
+        out=compare_stay_scenarios(projection,housing_ids=choices,dinner_eur=60,use_urban=False)
+        summary=stay_scenario_summary(out,"balanced")
+        if b.get("utilities_fully_included"):
+            self.assertIsNone(summary["rows"]["colmar"]["full_hypothetical_eur"])
+        self.assertNotIn("housing",summary["shared_categories"])
+        self.assertIn("housing",summary["excluded_non_equivalent"])
+        self.assertEqual(summary["pairs"][0]["difference_eur"],0)
+        # A declared manual supplement explicitly covers the remaining utilities.
+        supplements={"colmar":{"utilities_internet":{"basis":"manual_hypothesis","amount":120}}}
+        if not b.get("utilities_fully_included"):
+            supplements["strasbourg"]={"utilities_internet":{"basis":"manual_hypothesis","amount":80}}
+        complete_utilities=compare_stay_scenarios(projection,housing_ids=choices,dinner_eur=60,
+                                                use_urban=False,extra_entries=supplements)
+        self.assertIn("housing",stay_scenario_summary(complete_utilities,"balanced")["shared_categories"])
+        self.assertEqual(projection,before)
+
+    def test_local_dining_all_or_common_and_urban_civil_months(self):
+        p=project_economics(["colmar","strasbourg","nancy","mulhouse","metz"],["paris"],
+                            research=self.research)
+        refs=scenario_dining_references(p)
+        self.assertIsNone(refs["colmar"])
+        report=compare_stay_scenarios(p,dinner_eur=60,use_local_dining=True,
+                                      dinner_frequencies={"economy":2,"balanced":6,"comfortable":10})
+        self.assertEqual(report["dining_mode"],"common_hypothesis")
+        self.assertEqual(report["scenarios"]["balanced"]["dinners"],12)
+        cities=report["scenarios"]["balanced"]["comparison"]["cities"]
+        for city in cities.values():
+            self.assertEqual(city["categories"]["dining"]["amount_eur"],720)
+        for base,price in (("strasbourg",56),("nancy",47),("mulhouse",47)):
+            self.assertEqual(scenario_urban_reference(p["cities"][base],p["basket"])["hypothetical_couple_eur"],
+                             2*price*p["basket"]["calendar_months"])
+            self.assertIsNotNone(cities[base]["categories"]["urban_transport"])
+        self.assertIsNone(cities["metz"]["categories"]["urban_transport"])
+        self.assertNotIn("urban_transport",stay_scenario_summary(report,"balanced")["shared_categories"])
+        with self.assertRaises(ValueError):
+            compare_stay_scenarios(p,extra_entries={"colmar":{"urban_transport":{"basis":"manual_hypothesis","amount":100}}})
+        local=project_economics(["aachen","freiburg","karlsruhe"],["paris"],research=self.research)
+        self.assertTrue(all(scenario_dining_references(local).values()))
+        report=compare_stay_scenarios(local,dinner_eur=60,use_local_dining=True)
+        self.assertEqual(report["dining_mode"],"local_reviewed")
+        for base,city in report["scenarios"]["balanced"]["comparison"]["cities"].items():
+            self.assertEqual(city["categories"]["dining"]["amount_eur"],
+                             16*local["cities"][base]["dining_reference"]["amount_eur_two"])
+            self.assertTrue(city["input_provenance"]["dining"]["source_url"])
+
+    def test_preview_state_invalidation(self):
+        from rec03a_session import sync_identity
+        state={"rec03a_identity":"old","data47e_context":"oldctx","data47e_oldctx_colmar":"__manual__",
+               "data47e_oldctx_colmar_manual":"1080","advisor_plan":new_plan()}
+        before=deepcopy(state["advisor_plan"])
+        sync_identity(state,"new")
+        self.assertFalse(any(k.startswith("data47e_") for k in state))
+        self.assertEqual(state["advisor_plan"],before)

@@ -36,7 +36,7 @@ def render_base_fit(decision,destinations,*,preview=None):
         shared=hyp.get("shared_eur")
         if shared is not None:
             economy=eur(shared,missing="Pendente")+" · subtotal equivalente"
-        elif e["hypothetical_full_basket_eur"] is not None:
+        elif preview is None and e["hypothetical_full_basket_eur"] is not None:
             economy=eur(e["hypothetical_full_basket_eur"],missing="Pendente")+" · hipótese adotada"
         else:
             economy="Sem subtotal equivalente"
@@ -47,6 +47,7 @@ def render_base_fit(decision,destinations,*,preview=None):
             "Locais":str(len(bands["local"])),
             "Moradia no período":housing,
             "Custo de planejamento":economy,
+            "Transporte urbano no período":eur(hyp.get("urban_eur"),missing="Pendente"),
             "Coworking":coworking["name"] if coworking else "Pesquisa pendente",
             "Imperdíveis sem referência":", ".join(destinations.get(d,d) for d in gaps) or "Nenhum"})
     # Transpose for direct reading across two to five bases; no new score.
@@ -57,11 +58,15 @@ def render_base_fit(decision,destinations,*,preview=None):
         st.caption("Prévia "+preview["label"]+" · rubricas comuns: "+
                    (", ".join(LABELS[k] for k in preview["shared_categories"]) or "nenhuma")+
                    ". Não são valores adotados no orçamento.")
+        if preview.get("excluded_non_equivalent"):
+            st.caption("Aluguel/contas com inclusões diferentes não entram no subtotal até complementar as despesas.")
         for base,row in preview["rows"].items():
             missing=row["missing_categories"]
             if missing:
                 st.caption(names[base]+" — completar: "+", ".join(LABELS[k] for k in missing))
-    for pair in decision["pairs"]:
+    # Keep pair-by-pair detail accessible, but avoid ten repetitive lines
+    # in the initial view when five cities are selected.
+    for pair in (decision["pairs"] if len(decision["pairs"])==1 else []):
         p=pair["logistics"]
         if not p:
             continue
