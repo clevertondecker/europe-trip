@@ -4,6 +4,7 @@ from base_recommendation_model import evaluate_matrix
 from rec03a_suggestions_ui import _featured_ids
 from test_rec02_recommendation import fixture
 from rec06_base_research_model import load_rec06
+from tools.audit_rec12_recommendations import binary_category
 from ux97_comparison_visual_ui import _cell_html
 
 class Rec06Tests(unittest.TestCase):
