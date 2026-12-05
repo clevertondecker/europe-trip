@@ -123,3 +123,29 @@ render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"]
         refs=_direction([], [r for r in rows if r["fare_from_eur_person_oneway"] is not None])["references"]
         self.assertTrue(any(r["source_url"]=="https://www.sncf-connect.com/en-en/train/route/offenburg/strasbourg"
                             for r in refs))
+
+
+    def test_data47e_and_log01d_coexist_in_comparison(self):
+        from streamlit.testing.v1 import AppTest
+        script="""
+import streamlit as st
+from trip_plan_model import new_plan
+from base_research_expanded_model import load_research
+from rec08_economic_comparison_model import project_economics
+from rec08_economic_comparison_ui import render_from_comparison
+research=load_research(include_candidates=True)
+if "advisor_plan" not in st.session_state:
+    st.session_state["advisor_plan"]=new_plan()
+plan=st.session_state["advisor_plan"]
+result=project_economics(["colmar","strasbourg"],["paris","basel"],research=research,plan=plan)
+projection={"destinations":[{"id":"paris","name":"Paris"},{"id":"basel","name":"Basel"}]}
+preview=render_from_comparison(projection,research,plan,result=result)
+st.write("Prévia integrada: "+str(preview is not None))
+"""
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,str(app.exception))
+        self.assertTrue(any("Comparar o custo da estadia" in x.value for x in app.markdown))
+        self.assertTrue(any("Deslocamentos interurbanos" in x.value for x in app.markdown))
+        self.assertTrue(any("Prévia integrada: True" in x.value for x in app.markdown))
+        self.assertEqual(app.session_state["advisor_plan"]["revision"],0)
+        self.assertTrue(any(w.key=="data47e_documentary_details" for w in app.checkbox))

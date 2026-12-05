@@ -198,13 +198,14 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
     except (KeyError,ValueError,TypeError,OSError):
         _LOG.exception("UX113 REC08 projection unavailable")
     decision_slot=st.container()
+    preview=None
     st.markdown("#### Moradia, alimentação e trabalho remoto")
     st.caption("Referências pesquisadas em 2026, não cotações de hospedagem ou custos confirmados de 2027.")
     housing_tab, routine_tab = st.tabs(["Moradia e alimentação", "Trabalho e rotina"])
     with housing_tab:
         if economic is not None:
             try:
-                render_from_comparison(projection,research,plan,result=economic)
+                preview=render_from_comparison(projection,research,plan,result=economic)
             except ImportError:
                 economic=None
                 economic_import_failed=True
@@ -217,14 +218,16 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             if economic_import_failed:
                 st.caption("Módulo econômico indisponível ou incompatível com a versão atual. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
-        st.dataframe(panorama["living"], hide_index=True, width="stretch")
+        with st.expander("Indicadores locais e amostras históricas",expanded=False):
+            st.dataframe(panorama["living"], hide_index=True, width="stretch")
         st.caption(f'{panorama["covered_living_count"]} de {len(panorama["base_ids"])} '
                    "cidades têm indicadores locais de alimentação e aluguel residencial. "
                    "Campos vazios significam pesquisa ausente. "
                    "As amostras de anúncios são heterogêneas; não equivalem a "
                    "hospedagem mobiliada para duas pessoas por 56–60 noites.")
     with routine_tab:
-        st.dataframe(panorama["routine"], hide_index=True, width="stretch")
+        st.dataframe([{k:("Pendente" if v is None else v) for k,v in row.items()}
+                      for row in panorama["routine"]], hide_index=True, width="stretch")
         st.caption("Coworking e horários são referências dos provedores. "
                    "Internet no imóvel, acesso ao turno noturno e condições para 2027 não confirmados.")
     with st.expander("Fontes e limitações de custos", expanded=False):
@@ -266,7 +269,8 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
                 from ux105_base_city_context import context_for_base
                 decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses,
                     local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
-                render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]})
+                render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},
+                                preview=preview)
             except (KeyError,ValueError,TypeError,OSError,ImportError):
                 _LOG.exception("UX113 REC09 decision synthesis unavailable")
                 st.info("Síntese da decisão indisponível; comparações individuais preservadas.")
