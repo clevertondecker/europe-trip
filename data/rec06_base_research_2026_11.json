@@ -2831,22 +2831,28 @@
     {
       "base_id": "saint_louis",
       "destination_id": "freiburg",
-      "mode": "noncomparable",
+      "mode": "rail",
       "duration_min": 51,
-      "average_min": 90,
-      "source_url": "https://www.thetrainline.com/train-times/st-louis-to-freiburg-breisgau",
-      "origin_station": "St-Louis (Haut-Rhin)",
-      "destination_station": "Freiburg (Breisgau)",
+      "average_min": 83,
+      "source_url": "https://www.thetrainline.com/fr/horaires-train/st-louis-a-freiburg-breisgau-hbf",
+      "origin_station": "St-Louis",
+      "destination_station": "Freiburg (Breisgau) Hbf",
       "service_date": null,
-      "kind": "secondary_route_summary",
-      "notes": "Resumo publicado identifica mínimo ferroviário 51 min, média 90; lista geral inclui ônibus. Estação final Hbf não explicitada. Modalidade/estação exatas exigem reconciliação antes de usar. Sem confirmação de serviço, retorno ou 2027.",
-      "checked_at": "2026-11-29",
+      "kind": "secondary_rail_summary",
+      "notes": "Trainline identifica St-Louis e Freiburg (Breisgau) Hbf, 50 km; mínimo 51 min, média 83; tabela datada 03/11/2026 inclui 12:01–12:52, uma troca. SNCF publica outra opção de 72 min via Basel SBB no quadro para Frankfurt. Sem corroborar o mínimo; substitui resumo inconclusivo que não identificava Hbf. Snapshot consultado em 05/12/2026; referência indicativa, sem confirmação operacional, retorno ou 2027.",
+      "checked_at": "2026-12-05",
       "valid_for_2027": false,
       "return_verified": false,
       "price_range_eur": null,
       "price_scope": null,
-      "duration_kind": "inconclusive_summary",
-      "service_sample": null
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-11-03",
+        "departure_local": "12:01",
+        "arrival_local": "12:52",
+        "duration_min": 51,
+        "transfers": 1
+      }
     },
     {
       "base_id": "luxembourg_city",
@@ -8155,6 +8161,32 @@
         "departure_local": "11:42",
         "arrival_local": "14:26",
         "duration_min": 164,
+        "transfers": 2
+      }
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "amsterdam",
+      "mode": "rail",
+      "duration_min": 418,
+      "average_min": 592,
+      "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-amsterdam-centraal",
+      "origin_station": "St-Louis",
+      "destination_station": "Amsterdam-Centraal",
+      "service_date": null,
+      "kind": "secondary_rail_summary",
+      "notes": "Trainline identifica St-Louis e Amsterdam-Centraal, 565 km; mínimo 418 min, média 592; tabela 29/09/2026 apresenta 13:01–20:29, 448 min, duas trocas, não o mínimo. Rome2Rio apresenta estimativa antiga com ponto inicial contraditório; não usado como confirmação cruzada. Snapshot consultado em 05/12/2026; referência indicativa, sem confirmação operacional, retorno ou 2027.",
+      "checked_at": "2026-12-05",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "price_range_eur": null,
+      "price_scope": null,
+      "duration_kind": "published_route_minimum",
+      "service_sample": {
+        "date": "2026-09-29",
+        "departure_local": "13:01",
+        "arrival_local": "20:29",
+        "duration_min": 448,
         "transfers": 2
       }
     }

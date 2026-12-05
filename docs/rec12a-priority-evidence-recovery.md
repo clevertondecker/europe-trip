@@ -40,3 +40,15 @@ continuam em pesquisa, com motivos no manifesto rec12a_lauterbrunnen_2026_12.jso
 Amostra de Saint-Louis é posterior à mudança de horário de dezembro; não
 combinar com a composição de 06/12. Ganho projetado desta rodada +3 pares,
 sem mudança de regras. Teste exige delta exato e nível C; CI pendente.
+
+## Quarta rodada: Saint-Louis e sensibilidade de Mulhouse
+Duas referências secundárias de estações nomeadas: Freiburg Hbf 51 min
+(média 83, tabela 03/11/2026) e Amsterdam Centraal 418 min (média 592,
+amostra 448 em 29/09/2026). O registro inconclusivo de Freiburg é preservado
+no manifesto. SNCF confirma corredor Freiburg, não o mesmo mínimo; Rome2Rio
+Amsterdam não é corroborador equivalente. Nenhum retorno ou horário 2027.
+Freiburg–Lauterbrunnen, Sélestat–Lauterbrunnen e duas lacunas de Vianden
+continuam pendentes. Mulhouse tem duas referências de 126 min para Riquewihr
+e o castelo, apenas 6 min acima do limite. A auditoria passa a expor referências
+selecionadas entre 121 e 135 min, sem mudar a classificação. Ganho esperado
++2, sujeito à CI; manifesto rec12a_fourth_round_2026_12.json.
