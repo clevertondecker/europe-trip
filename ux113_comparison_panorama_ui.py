@@ -213,9 +213,10 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         st.dataframe([{k:("Pendente" if v is None else v) for k,v in row.items()}
                       for row in panorama["routine"]],hide_index=True,width="stretch")
         st.caption("Coworking e horários são referências dos provedores. Internet no imóvel, acesso ao turno noturno e condições para 2027 não confirmados.")
-        for label,url in panorama["living_sources"]:
-            if label.endswith(" · coworking"):
-                st.link_button(label,url)
+        with st.expander("Fontes dos horários e coworkings",expanded=False):
+            for label,url in panorama["living_sources"]:
+                if label.endswith(" · coworking"):
+                    st.link_button(label,url)
         # Housing/internet details belong here; a failure must not hide the
         # independent coworking panel. No financial editor is mounted.
         try:
@@ -293,7 +294,8 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         with st.expander("Fontes e limitações de custos",expanded=False):
             st.link_button("Indicador de aluguel residencial (2026)",panorama["residential_source"])
             for label,url in panorama["living_sources"]:
-                st.link_button(label,url)
+                if not label.endswith(" · coworking"):
+                    st.link_button(label,url)
             if st.checkbox("Ver anúncios históricos consultados",key="ux113_housing_sources"):
                 for label,url in panorama["housing_sources"]:
                     st.link_button(label,url)

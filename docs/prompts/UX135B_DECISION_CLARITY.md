@@ -1,0 +1,9 @@
+# UX135B — Simplificação visual e destaque das diferenças
+
+## Prompt
+Partir da main após UX135A (#350, a7d4a64). Reutilizar REC09/DATA47E/LOG01D e UX114. Contexto compacto; tabela existente; comparação gráfica apenas de rubricas equivalentes de todas as bases; diferenças e trade-offs por par, sem ranking. Preservar empate, limiar editorial de 5 min, escopo parcial, rubricas omitidas, distinção entre hipótese e cotação e entre ida e viagem integral. Seletor de apresentação para 2–5 cidades (sem controle com um par). Pendências contextualizadas pelas áreas usando REC05. Custos com resultado primeiro e premissas editáveis, LOG01D após matriz, fontes de rotina no lugar correspondente. Revisão oficial única e explícita. Não mudar cálculos, catálogo, seleção, persistência, TripPlan, orçamento ou dependências. Testes de paridade, navegação, fontes, fallback e imutabilidade; sintaxe, contratos, ARCH15E, CI. Review antes de merge autorizado.
+
+## Implementação
+Antes: todos os trade-offs e detalhes de até dez pares, subtotal após controles extensos, fontes de coworking também em custos. Depois: tabela principal preservada; gráfico apenas quando todos os subtotais comuns estão presentes e variam; empate explícito; seletor do par e detalhes associados, faltantes por cidade sob demanda, área indicada na fila existente. Resultado financeiro em container anterior aos widgets, preenchido após o cálculo corrente, nunca por cache. Matriz → tarifas → detalhes; fontes de coworking sob demanda em Rotina. Handoff original mantido depois do resumo reduzido. A apresentação não atribui vencedor global.
+## Validação
+Novos testes de projeção visual, zero/nulo, escopo incompleto, seleção de par 2–5, empate e diferença logística pequena. Testes UX135A permanecem como proteção de paridade. CI e revisão visual pendentes. Nenhuma medição de performance ou QA em viewport foi feita.

@@ -843,7 +843,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
-        st.markdown("#### Próximos passos")
+        st.markdown("#### Próxima ação · revisar a cidade-base")
         from trip_plan_model import BASES
         eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
         unsupported=[base for base in selected if base not in BASES]

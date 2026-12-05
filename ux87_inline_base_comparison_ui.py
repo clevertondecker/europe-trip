@@ -152,7 +152,8 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
     st.markdown(section_heading(
         "SUA COMPARAÇÃO", "Comparando " +
         ", ".join(projection["names"][base] for base in selected),
-        "Referências de ida para os mesmos destinos; não são deslocamentos totais nem horários de 2027.",
+        f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis. '
+        "Referências de ida; retorno e horários de 2027 não confirmados.",
         variant="compact",
     ), unsafe_allow_html=True)
     from ux_widget_state import navigation_widget_state
@@ -173,14 +174,15 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
     if area!="Logística":
         render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
         return
-    _render_logistics(projection,selected)
-    render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
-
-
-def _render_logistics(projection,selected):
-    from ux97_comparison_visual_ui import selected_matrix_html, summary_panel_html
+    from ux97_comparison_visual_ui import selected_matrix_html
     _render_choice_context(projection)
     st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
+    render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
+    _render_logistics_details(projection,selected)
+
+
+def _render_logistics_details(projection,selected):
+    from ux97_comparison_visual_ui import summary_panel_html
     with st.expander("Cobertura da pesquisa · métricas documentais",expanded=False):
         st.markdown(summary_panel_html(projection),unsafe_allow_html=True)
 
