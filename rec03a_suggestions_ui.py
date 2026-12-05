@@ -784,6 +784,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             variant="compact",
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="explore")
+        from rec12c_grouped_outings_ui import render_grouped_outing_preview
+        render_grouped_outing_preview(result, names, selected)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
             st.markdown("#### Catálogo de cidades-base")
