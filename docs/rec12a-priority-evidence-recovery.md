@@ -28,3 +28,15 @@ cego da data de quinta. Obras BLS impedem continuar até Ost por trem.
 Mantidos os mínimos anteriores pendentes no manifesto. Validador permite
 somente datas adicionais explicitamente revisadas por serviço. Nenhuma
 mudança na política REC10. Ganho projetado acumulado +3; confirmar na CI.
+
+## Terceira rodada: Lauterbrunnen
+Três referências secundárias de estações nomeadas (Colmar 213 min, Strasbourg
+245 min, Saint-Louis 164 min) propostas sob o contrato existente de nível C.
+Tabela de exemplo e resumo Trainline retidos, sem afirmar confirmação
+independente. As páginas Rome2Rio apresentam mínimos coincidentes, mas FAQ
+inconsistente nos endpoints; não usadas para validação cruzada. Jungfrau
+confirma apenas o corredor final via Interlaken Ost. Sélestat e Freiburg
+continuam em pesquisa, com motivos no manifesto rec12a_lauterbrunnen_2026_12.json.
+Amostra de Saint-Louis é posterior à mudança de horário de dezembro; não
+combinar com a composição de 06/12. Ganho projetado desta rodada +3 pares,
+sem mudança de regras. Teste exige delta exato e nível C; CI pendente.
