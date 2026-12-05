@@ -5824,6 +5824,47 @@
           "station_id": "ch:basel-sbb"
         }
       ]
+    },
+    {
+      "id": "dijon-obernai-2026-12-03",
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "service_date": "2026-12-03",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data44c-dij-str-9898",
+          "service": "TGV INOUI 9898",
+          "from": "Dijon",
+          "departure": "10:07",
+          "to": "Strasbourg",
+          "arrival": "12:24",
+          "from_station_id": "fr:dijon-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data44c-str-ob-31620",
+          "service": "TER 31620",
+          "from": "Strasbourg",
+          "departure": "12:53",
+          "to": "Obernai",
+          "arrival": "13:23",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
     }
   ]
 }
