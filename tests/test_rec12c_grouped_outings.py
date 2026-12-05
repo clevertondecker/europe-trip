@@ -183,7 +183,7 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
     def test_dated_corridor_samples_are_exact_and_context_only(self):
         from datetime import time
         from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
-        self.assertEqual(len(CORRIDOR_SAMPLES),3)
+        self.assertEqual(len(CORRIDOR_SAMPLES),4)
         self.assertEqual(_directed_reference("obernai","strasbourg",{}, {},allow_corridor=True,
                                             include_dated_context=False)["status"],"unknown")
         for (a,b),sample in CORRIDOR_SAMPLES.items():
@@ -200,5 +200,13 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
             allow_corridor=True)["destination_station"],"COLMAR - Gare SNCF")
         self.assertEqual(_directed_reference("lauterbrunnen","interlaken",{}, {},
             allow_corridor=True)["destination_station"],"Interlaken Ost")
+        selestat = _directed_reference("riquewihr","selestat",{}, {},allow_corridor=True)
+        self.assertEqual(selestat["minutes"],40)
+        self.assertEqual(selestat["source_kind"],"operator_timetable")
+        self.assertEqual(_directed_reference("selestat","riquewihr",{}, {},
+            allow_corridor=True)["status"],"unknown")
+        swiss = _directed_reference("lauterbrunnen","interlaken",{}, {},allow_corridor=True)
+        self.assertEqual(swiss["minutes"],23)
+        self.assertEqual(swiss["source_kind"],"operator_timetable")
         self.assertEqual(_directed_reference("obernai","colmar",{}, {},
             allow_corridor=True)["status"],"unknown")
