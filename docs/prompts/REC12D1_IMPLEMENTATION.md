@@ -1,0 +1,28 @@
+# REC12D1 — Auditoria e reaproveitamento de evidências direcionais
+
+> Prompt de implementação — planejamento, não código executado.
+
+## Dependência
+REC12C (#363), já mergeada. Esta etapa é independente de D2–D4.
+
+## Contexto e restrições obrigatórias
+Atue como Staff Software Engineer com experiência em Python, Streamlit, engenharia de dados e planejamento multimodal. O Europe Trip é um aplicativo pessoal de planejamento de viagem, não uma plataforma comercial de roteamento. Priorize a decisão real do casal: aproximadamente dois meses de trabalho remoto na Europa, passeios sobretudo nos fins de semana e pernoites ocasionais. Não presuma datas, preferências ou seleções privadas; use o escopo confirmado e o plano recebido explicitamente. Leia a main atual, os contratos dos módulos citados e os PRs predecessores antes de programar; os nomes de módulos abaixo são pontos de partida, não autorização para duplicá-los. Reutilize REC12B, REC12C, REC11 e UX48; não crie outro motor de recomendação, organizador de viagens, repositório de preços ou plano paralelo. Não alterar planos oficiais, dados privados, orçamento ou persistência. Referência histórica != horário confirmado para 2027. Ausência de evidência != zero ou inviabilidade. Não inverta uma direção, não some mínimos independentes como se fossem um itinerário, não equipare estações distintas. Nenhuma nova dependência sem justificativa. Preserve todos os checks e benchmark; mudanças intencionais de apresentação precisam de validação explícita, não exclusões genéricas de paridade. Produza diff pequeno, testes unitários e de integração proporcionais, documentação dos contratos, relatório de impacto e review final. Não faça merge sem aprovação e CI verde.
+
+## Objetivo
+Descobrir quanto da logística dos agrupamentos existentes pode ser demonstrada com o acervo atual, antes de coletar novos dados ou alterar classificação. Produzir um inventário auditável de trechos necessários e lacunas para comparar a mesma viagem individual e agrupada.
+
+## Implementação proposta
+1. Leia rec12c_grouped_outings_model.py (GROUPS, group_hypotheses, project_grouped_outings e resolução atualmente limitada ao escopo), rec11_evidence_model.py (selected_provenance), rail_reference_projection_model.py, data13_directed_connectivity_model.py, rec06_base_research_model.py, dq21_weekend_model.py, weekend_return_validation_model.py, rail_temporal_contract.py e rail_transfer_contract.py. Identifique a API de consulta direcional vigente e a precedência efetiva das fontes; não leia arquivos brutos para contornar validadores. Verifique se já existe consulta pública que aceite origens/destinos fora da matriz.
+2. Derive do escopo confirmado e da partição REC12C os pares direcionais distintos: base → cada destino e cada destino → base (estratégia individual), base → primeiro, trechos internos na ordem editorial e último → base (agrupada). Trate locais separadamente. Deduplicate consultas por identidade canônica preservando papéis, base e grupo. Cubra todos os 34 candidatos no relatório offline e apenas bases selecionadas na consulta interativa futura; não use uma cesta privada. Teste a cesta pública REC12 de 13 destinos e todos os cinco corredores.
+3. Projete uma visão de evidências por par: status local/indicativo/serviço datado/disputado/contexto de corredor/lacuna, direção, estações quando conhecidas, duração e semântica (mínimo, média, serviço, opção integral, padrão), fonte e data, limites temporais e flags de retorno/2027. Preserve a proveniência selecionada e exclusões REC11, sem promover contexto de corredor ou fonte anexada. Preserve divergências e identidades Interlaken West/Ost. Não transforme alias de cidade em equivalência de estação. Se a origem não estiver no universo de bases, consulte somente uma API de evidência aplicável ou marque lacuna.
+4. Reutilize referências explícitas de Wengen, Bélgica e outros corredores existentes somente no nível suportado. Não invente novas fontes, não faça coleta indiscriminada. Liste lacunas únicas priorizadas por quantidade de comparações afetadas, imperdíveis e possibilidade de resolver trechos internos ou retornos; não trate mais de uma utilização da mesma referência como cobertura adicional.
+5. Sugestão de entrega: um modelo pequeno de consulta/auditoria (rec12d_evidence_model.py, somente se não houver módulo adequado), CLI tools/audit_rec12d_evidence.py e relatório JSON gerado sob demanda, sem snapshots gigantes, sem chamadas de rede em execução do app. Contrato para D2: pares solicitados, evidência efetivamente selecionada, estado e razões de não comparabilidade, proveniência por par; sem total de viagem.
+
+## Aceite e testes
+- Cada destino e par é preservado; origens e destinos invertidos não se confundem; alias sem duplicação; local sem minutos inferidos.
+- Relatório contabiliza por estratégia, grupo e base: pares necessários, únicos, reutilizados, datados, indicativos e pendentes; denominadores explícitos. Nenhuma perda da cobertura REC12B, nem alteração das categorias ou das fontes existentes.
+- Testes sintéticos de fonte disputada, direção ausente, extremos de estação, tipo de duração, contexto e duplicação; teste real da cesta pública com contagens calculadas, sem fixar vencedores.
+- Identifique precisamente os dados que D2 poderá utilizar e os que exigem pesquisa. Se não houver evidência suficiente, entregue lacunas e não estime resultados.
+
+## Entrega final
+Relate módulos reutilizados, arquivos alterados, decisões, métricas e limitações; execute os testes relevantes e a CI, faça review do diff e mantenha o PR aberto até aprovação.
