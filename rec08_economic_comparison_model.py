@@ -613,6 +613,19 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
                            extra_entries=None, use_local_dining=False,
                            dinner_frequencies=None, housing_utility_scopes=None,
                            groceries_eur=None):
+    """Qualify housing against the current projection for every public call."""
+    return _compare_stay_scenarios(projection,scenario_housing_options(projection),
+        housing_ids=housing_ids,housing_monthly=housing_monthly,dinner_eur=dinner_eur,
+        use_groceries=use_groceries,use_urban=use_urban,extra_entries=extra_entries,
+        use_local_dining=use_local_dining,dinner_frequencies=dinner_frequencies,
+        housing_utility_scopes=housing_utility_scopes,groceries_eur=groceries_eur)
+
+
+def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_monthly=None,
+                            dinner_eur=None, use_groceries=True, use_urban=True,
+                            extra_entries=None, use_local_dining=False,
+                            dinner_frequencies=None, housing_utility_scopes=None,
+                            groceries_eur=None):
     """Same quantities/window across cities; reuse REC08/UX44 arithmetic.
 
     Dinner price is an explicit common manual assumption, not city evidence.
@@ -635,7 +648,6 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
         raise ValueError("Inclusão de contas exige aluguel manual e declaração válida")
     price=_money(dinner_eur)
     grocery_override=_money(groceries_eur) if use_groceries else None
-    options=scenario_housing_options(projection)
     local=scenario_dining_references(projection)
     local_active=bool(use_local_dining and all(local.values()))
     frequencies=({key:frequency for key,(_,frequency) in STAY_SCENARIOS.items()}

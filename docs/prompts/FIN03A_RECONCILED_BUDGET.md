@@ -15,3 +15,6 @@ Testes: ledger para os dois snapshots e Drive sintético, cenários com FX/fees/
 
 ## Ajustes residuais do review final
 A interpretação da meta opcional usa o mesmo relatório de composição já calculado. Sem conciliação, a margem é apenas aritmética; não exibir mensagem favorável. Mesmo com conciliação, margem positiva é informação condicional, não confirmação de suficiência. Campos manuais de taxas/caução são independentes e aceitam vazio (None), zero explícito ou valor positivo, sem desconto de taxas desconhecidas. Preservados os controles de escopo existentes e a suspensão quando uma hipótese FIN02 é adotada. Testes do aviso condicional e AppTest dos campos opcionais.
+
+## CI / contrato ARCH15B
+Run 47534859092: 2013 testes, uma falha no guard de helpers de formatação. `_money` era uma quantização numérica interna, não formatação. Substituída por `_ledger_cents`, que reutiliza `money_units.money_delta` para validar valores assinados finitos antes da quantização em centavos; a formatação continua centralizada. Sem mudança nas regras de cálculo, whitelist ou teste arquitetural. Branch atualizada com main após merge de UX135C (arquivos disjuntos).
