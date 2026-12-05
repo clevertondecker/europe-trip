@@ -84,13 +84,13 @@
       "url": "https://www.sncf-connect.com/en-en/train/timetables/milan/paris",
       "kind": "operator",
       "checked_at": "2026-12-05",
-      "note": "Média publicada 7h09; estação urbana, não aeroporto."
+      "note": "Média publicada 7h09 para o mercado ferroviário Milão–Paris; não vinculada a uma estação específica, nem a aeroporto."
     },
     "rail_lyon": {
       "url": "https://www.sncf-connect.com/en-en/train/timetables/milan/lyon",
       "kind": "operator",
       "checked_at": "2026-12-05",
-      "note": "Média publicada 6h02; estação urbana, não aeroporto."
+      "note": "Média publicada 6h02 para o mercado ferroviário Milão–Lyon; não vinculada a uma estação específica, nem a aeroporto."
     },
     "rail_basel": {
       "url": "https://www.thetrainline.com/it/orari-treni/milano-centrale-a-basel-sbb",
@@ -491,8 +491,8 @@
   ],
   "rail_corridors": [
     {
-      "origin": "Milano Porta Garibaldi",
-      "destination": "Paris Gare de Lyon",
+      "origin": "Milano",
+      "destination": "Paris",
       "source_ids": [
         "rail_paris"
       ],
@@ -500,7 +500,7 @@
       "minutes_basis": "published_average"
     },
     {
-      "origin": "Milano Porta Garibaldi",
+      "origin": "Milano",
       "destination": "Lyon",
       "source_ids": [
         "rail_lyon"
