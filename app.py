@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from html import escape
+import logging
 from pathlib import Path
 
 import streamlit as st
@@ -1623,8 +1624,18 @@ elif page == "Orçamento":
                 housing_terms={"applied_fee_brl":adopted_housing["fees_brl"],
                     "included_fee_brl":adopted_housing["included_fee_brl"],
                     "refundable_deposit_brl":adopted_housing["deposit_brl"]}
-            from italy_budget_ui import render_italy_budget_hypothesis
-            italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom)
+            try:
+                from italy_budget_ui import render_italy_budget_hypothesis
+            except ImportError:
+                # The optional FIN03B editor must not block the canonical budget,
+                # including during a deployment with stale imported modules.
+                logging.getLogger(__name__).exception("FIN03B Italy budget editor import failed")
+                italy_hypothesis=None
+                st.warning("Simulação detalhada da Itália temporariamente indisponível. "
+                           "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
+                           "Se persistir após atualizar a página, reinicie o aplicativo.")
+            else:
+                italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom)
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0

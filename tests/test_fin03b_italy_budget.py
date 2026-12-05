@@ -158,6 +158,40 @@ class ItalyBudgetTests(unittest.TestCase):
 
 
 class ItalyBudgetAppTests(unittest.TestCase):
+    def test_optional_import_failure_preserves_simulation_reference(self):
+        import sys
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=120).run()
+        plan=deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ux64_sidebar_nav_2").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        def italy_row():
+            ledger=next(t.value for t in app.dataframe if "Escopo e limitações" in t.value.columns)
+            return ledger[ledger["Categoria"].str.startswith("Itália")].iloc[0].to_dict()
+        reference=italy_row()
+        with patch.dict(sys.modules,{"italy_budget_ui":None}):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(italy_row(),reference)
+            self.assertTrue(any("Simulação detalhada da Itália temporariamente indisponível" in w.value
+                                for w in app.warning))
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(any("Simulação detalhada da Itália temporariamente indisponível" in w.value
+                             for w in app.warning))
+        self.assertEqual(italy_row(),reference)
+
+    def test_fin03b_import_in_fresh_process(self):
+        import subprocess,sys
+        result=subprocess.run([sys.executable,"-c",
+            "from italy_honeymoon_ui import render_italy_honeymoon; "
+            "from italy_budget_ui import render_italy_budget_hypothesis, offer_support_draft"],
+            cwd=ROOT,capture_output=True,text=True,timeout=60)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_adoption_is_explicit_and_reversible_in_existing_simulation(self):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=120).run()
