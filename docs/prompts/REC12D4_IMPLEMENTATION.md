@@ -1,0 +1,28 @@
+# REC12D4 — Integração à comparação e decisão de cidade-base
+
+> Prompt de implementação — planejamento, não código executado.
+
+## Dependência
+REC12D1, REC12D2 e REC12D3 precisam estar revisadas e mergeadas. Não antecipar mudança de política REC12B.
+
+## Contexto e restrições obrigatórias
+Atue como Staff Software Engineer com experiência em Python, Streamlit, engenharia de dados e planejamento multimodal. O Europe Trip é um aplicativo pessoal de planejamento de viagem, não uma plataforma comercial de roteamento. Priorize a decisão real do casal: aproximadamente dois meses de trabalho remoto na Europa, passeios sobretudo nos fins de semana e pernoites ocasionais. Não presuma datas, preferências ou seleções privadas; use o escopo confirmado e o plano recebido explicitamente. Leia a main atual, os contratos dos módulos citados e os PRs predecessores antes de programar; os nomes de módulos abaixo são pontos de partida, não autorização para duplicá-los. Reutilize REC12B, REC12C, REC11 e UX48; não crie outro motor de recomendação, organizador de viagens, repositório de preços ou plano paralelo. Não alterar planos oficiais, dados privados, orçamento ou persistência. Referência histórica != horário confirmado para 2027. Ausência de evidência != zero ou inviabilidade. Não inverta uma direção, não some mínimos independentes como se fossem um itinerário, não equipare estações distintas. Nenhuma nova dependência sem justificativa. Preserve todos os checks e benchmark; mudanças intencionais de apresentação precisam de validação explícita, não exclusões genéricas de paridade. Produza diff pequeno, testes unitários e de integração proporcionais, documentação dos contratos, relatório de impacto e review final. Não faça merge sem aprovação e CI verde.
+
+## Objetivo
+Transformar evidências de viagens agrupadas em informação útil para escolher a base, sem substituir a classificação individual, somar pontuações arbitrárias ou promover cidades com pesquisa insuficiente.
+
+## Implementação proposta
+1. Leia rec03a_suggestions_ui.py, rec12c_grouped_outings_ui.py, ux87_inline_base_comparison_ui.py, ux113_comparison_panorama_ui.py, rec09_base_fit_model.py/UI, rec08_economic_comparison_model.py/UI, log01d_fare_planning_model.py e tools/benchmark_ux135_comparison.py. Confirme a área vigente de logística/resumo. Reaproveite as projeções D1–D3, o modelo REC09 e formatação compartilhada; evite painel duplicado ou novo fluxo de seleção.
+2. Na comparação de duas a cinco bases escolhidas, mostrar visão compacta de agrupamentos com cobertura direcional, transporte individual/agrupado somente quando comparável, delta demonstrado (ou pendência), pernoites/slots e limitações. Exibir a mesma lista de destinos e estratégia em cada base; detalhes sob demanda e uma viagem por vez, usando referências e data. Preferir consolidar a prévia REC12C existente em vez de repetir seções. Não recalcular projeções pesadas em cada rerun ou abrir rede no app. Separar informações observadas, hipóteses e decisões pendentes.
+3. Se integrar custos, reutilize REC08/LOG01D e componentes existentes, distinguindo tarifa individual/casal, moeda, direção, dias, transporte local, noites extras e escopo de passeios. Só comparar totais equivalentes com componentes completos; caso contrário exibir parciais identificados sem calcular economia. Não somar novamente a moradia-base nem alterar orçamento oficial. Custo não é critério obrigatório para concluir este PR quando faltam dados.
+4. Execute auditoria comparativa das 34 bases com o mesmo escopo público REC12, mais cenários com prioridades e agrupamentos variados. Compare classificação individual REC12B antes/depois, cobertura, oportunidades agrupadas demonstradas, casos de conflito e impacto na investigação. Nenhuma alteração automática da classificação nesta etapa por padrão. Se existir evidência suficiente para proposta futura de política, documente regra candidata e contrafactual separado, com testes de sensibilidade e análise de grupos longos/lacunas; exigir decisão explícita do usuário em PR próprio antes de ativar.
+5. Mostre claramente quando não há base para preferir uma cidade. O objetivo é auxiliar decisão, não produzir ranking global. Não reduzir exigência de cobertura, imperdíveis ou veto de predominância de longos por agrupamento hipotético.
+
+## Aceite e testes
+- AppTest na navegação pública com 2/3/5 bases, painel aberto, links repetidos, troca de grupo, edição do escopo/identidade, estado vazio e evidência incompleta; nenhum vazamento de sessão ou gravação do plano.
+- Paridade integral dos dados, resultados de REC12B, orçamento e comparações não afetadas. Benchmark UX135C com as mesmas fixtures, runner e condições; documentar somente mudanças esperadas de renderização com validação específica, manter limites de desempenho.
+- Relatório real mostrando o que mudou na capacidade de decidir, não somente número de linhas/novos dados; três candidatas ilustrativas Mulhouse, Colmar, Strasbourg e auditoria de todas as demais.
+- Nenhuma conclusão de economia, viabilidade 2027 ou recomendação superior sem evidência. Se D1–D3 ainda tiverem lacunas impeditivas, entregar painel honesto ou adiar integração de métrica sem criar dados artificiais.
+
+## Entrega final
+Relate módulos reutilizados, arquivos alterados, decisões, métricas e limitações; execute os testes relevantes e a CI, faça review do diff e mantenha o PR aberto até aprovação.
