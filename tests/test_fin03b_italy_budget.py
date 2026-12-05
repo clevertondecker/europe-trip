@@ -4,7 +4,8 @@ from copy import deepcopy
 from decimal import Decimal
 from pathlib import Path
 from data_model import load_data,get_scenario,money_brl
-from italy_honeymoon_model import load_honeymoon,italy_budget_preview,manual_italy_cost
+from italy_honeymoon_model import (load_honeymoon,italy_budget_preview,manual_italy_cost,
+                                  ticket_sample,italy_confirmation_fingerprint)
 from unified_budget import scenario_total,resolve_french_budget,italy_reference_amount,ITALY_COMPONENT,LIVE_MATCH
 from official_budget_model import official_budget_projection,official_simulation_result
 from budget_composition_model import compose_budget
@@ -13,6 +14,8 @@ from trip_plan_model import new_plan
 ROOT=Path(__file__).resolve().parents[1]
 VALUES=dict(rome_hotel_night=150,coast_hotel_night=130,food_couple_per_day=75,
             extra_local_transport=150,additional_admissions=0)
+AIRPORT_ITALY={"fco_termini":"italy"}
+ECONOMY_AIRPORT_ITALY={**AIRPORT_ITALY,"naples_alibus":"italy"}
 
 
 class ItalyBudgetTests(unittest.TestCase):
@@ -20,15 +23,15 @@ class ItalyBudgetTests(unittest.TestCase):
         self.data=load_honeymoon()
 
     def test_partial_and_explicit_zero(self):
-        p=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10)
+        p=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10)
         self.assertFalse(p["eligible"])
         self.assertIsNone(p["replacement_brl"])
         self.assertIn("remaining_allowance",p["missing_inputs"])
-        p=italy_budget_preview(self.data,"balanced",{},6.3,italy_days=10,remaining_allowance_eur=0)
+        p=italy_budget_preview(self.data,"balanced",{},6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=0)
         self.assertFalse(p["eligible"])
         self.assertIsNone(p["replacement_brl"])
         self.assertGreater(p["known_tickets_eur"],0)
-        p=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,remaining_allowance_eur=0)
+        p=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=0)
         self.assertTrue(p["eligible"])
         self.assertEqual(p["replacement_brl"],15169.14)
         self.assertFalse(p["complete_2027_quote"])
@@ -37,22 +40,55 @@ class ItalyBudgetTests(unittest.TestCase):
 
     def test_duration_variant_and_remaining_allowance(self):
         before=deepcopy(self.data)
-        a=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,remaining_allowance_eur=100)
-        b=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=11,remaining_allowance_eur=100)
+        a=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=100)
+        b=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=11,remaining_allowance_eur=100)
         self.assertEqual(a["replacement_brl"],15799.14)
         self.assertAlmostEqual(b["replacement_brl"]-a["replacement_brl"],205*6.3)
         self.assertEqual(b["window"]["nights"],10)
-        c=italy_budget_preview(self.data,"economy",VALUES,6.3,italy_days=10,remaining_allowance_eur=100)
+        c=italy_budget_preview(self.data,"economy",VALUES,6.3,airport_allocations=ECONOMY_AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=100)
         self.assertIn("naples_hotel_night",c["missing_inputs"])
-        c=italy_budget_preview(self.data,"economy",{**VALUES,"naples_hotel_night":90},6.3,italy_days=10,remaining_allowance_eur=100)
+        c=italy_budget_preview(self.data,"economy",{**VALUES,"naples_hotel_night":90},6.3,airport_allocations=ECONOMY_AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=100)
         self.assertTrue(c["eligible"])
         for days in (8,9,12):
             with self.assertRaises(ValueError):
-                italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=days,remaining_allowance_eur=0)
+                italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=days,remaining_allowance_eur=0)
         for amount in (-1,float("nan"),float("inf")):
             with self.assertRaises(ValueError):
-                italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,remaining_allowance_eur=amount)
+                italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=amount)
         self.assertEqual(self.data,before)
+
+    def test_airport_scope_and_coverage_are_explicit(self):
+        a=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,remaining_allowance_eur=0)
+        self.assertFalse(a["eligible"])
+        self.assertIn("airport_scope",a["missing_inputs"])
+        self.assertIsNone(a["replacement_brl"])
+        b=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,remaining_allowance_eur=0,
+                               airport_allocations={"fco_termini":"airfare"})
+        self.assertTrue(b["eligible"])
+        self.assertEqual(b["airfare_covered_sample_eur"],28)
+        self.assertAlmostEqual(b["replacement_brl"],15169.14-28*6.3)
+        self.assertTrue(any("Ravello" in x for x in b["coverage_items"]))
+        with self.assertRaises(ValueError):
+            italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,
+                                 remaining_allowance_eur=0,airport_allocations={"pantheon":"airfare"})
+        economy=italy_budget_preview(self.data,"economy",{**VALUES,"naples_hotel_night":90},6.3,
+                                     italy_days=10,remaining_allowance_eur=0,airport_allocations=AIRPORT_ITALY)
+        self.assertFalse(economy["eligible"])
+        self.assertIn("airport_scope",economy["missing_inputs"])
+
+    def test_consent_binds_priced_distribution_and_scope(self):
+        scenario=get_scenario(load_data(),"70k")
+        preview=italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,
+                                     remaining_allowance_eur=200,airport_allocations=AIRPORT_ITALY)
+        sample=ticket_sample(self.data,"balanced")
+        def signature(p,sc=scenario):
+            return italy_confirmation_fingerprint("scope",sc,italy_reference_amount(sc),VALUES,200,p,sample)
+        original=signature(preview)
+        for changes in ({"coast_base":"minori"},{"window":{**preview["window"],"rome":5,"coast":4}},
+                        {"fx":7.1},{"replacement_brl":1},{"airport_allocations":{"fco_termini":"airfare"}},
+                        {"coverage_items":["different"]}):
+            self.assertNotEqual(original,signature({**preview,**changes}))
+        self.assertNotEqual(original,signature(preview,get_scenario(load_data(),"60k")))
 
     def test_replacement_preserves_canonical_financial_parity(self):
         for sid in ("60k","70k"):
@@ -75,7 +111,7 @@ class ItalyBudgetTests(unittest.TestCase):
                               flight_delta_brl=500,reserve_override_brl=6000,excursions_delta_brl=125,
                               housing_fee_brl=600,included_housing_fee_brl=200,comparison_cap_brl=120000)
                     base=scenario_total(s,b,**args)
-                    preview=italy_budget_preview(self.data,"balanced",VALUES,7.1,italy_days=10,remaining_allowance_eur=200)
+                    preview=italy_budget_preview(self.data,"balanced",VALUES,7.1,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=200)
                     r=scenario_total(s,b,**args,italy_override_brl=preview["replacement_brl"])
                     expected=preview["replacement_brl"]-italy_reference_amount(s)
                     self.assertAlmostEqual(r["total"]-base["total"],expected,places=2)
@@ -147,6 +183,9 @@ class ItalyBudgetAppTests(unittest.TestCase):
         app.run()
         clean()
         self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        self.assertFalse(consent())
+        next(w for w in app.radio if w.key and w.key.endswith("_airport_fco_termini")).set_value("italy").run()
+        clean()
         self.assertEqual(len(consent()),1)
         consent()[0].check().run()
         clean()
@@ -154,12 +193,77 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertNotEqual(italy_row()["Simulado (R$)"],initial)
         self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)
+        initial_key=consent()[0].key
+        app.checkbox(key="fin01_fx_override").check().run()
+        app.number_input(key="unified_fx").set_value(7.2).run()
+        clean()
+        self.assertEqual(len(consent()),1)
+        self.assertNotEqual(consent()[0].key,initial_key)
+        self.assertFalse(consent()[0].value)
+        self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        consent()[0].check().run()
+        alternate="60k" if plan["budget_scenario"]=="70k" else "70k"
+        app.segmented_control(key="unified_scenario").set_value(alternate).run()
+        clean()
+        self.assertFalse(consent()[0].value)
+        self.assertEqual(italy_row()["Simulado (R$)"],money_brl(italy_reference_amount(get_scenario(load_data(),alternate))))
+        app.segmented_control(key="unified_scenario").set_value(plan["budget_scenario"]).run()
+        clean()
+        self.assertFalse(consent()[0].value)
+        consent()[0].check().run()
         field=next(w for w in app.number_input if w.key and w.key.startswith("fin03b_") and w.key.endswith("_remaining_allowance"))
         field.set_value(None).run()
         clean()
         self.assertFalse(consent())
         self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        variant=next(w for w in app.selectbox if w.key and w.key.startswith("fin03b_variant_"))
+        variant.set_value("economy").run()
+        clean()
+        self.assertFalse(consent())
+        self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        self.assertTrue(any(w.key and w.key.endswith("_naples_hotel_night") for w in app.number_input))
         app.checkbox(key="ux127_custom_simulation").uncheck().run()
         clean()
         self.assertEqual(italy_row()["Simulado (R$)"],initial)
+        app.checkbox(key="ux127_custom_simulation").check().run()
+        clean()
+        self.assertFalse(consent())
+        self.assertEqual(italy_row()["Simulado (R$)"],initial)
         self.assertEqual(app.session_state["advisor_plan"],plan)
+
+    def test_support_copy_is_explicit_session_scoped_and_not_adoption(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from data_model import load_data,get_scenario
+from trip_plan_model import new_plan
+from italy_budget_ui import offer_support_draft,render_italy_budget_hypothesis
+from italy_honeymoon_model import load_honeymoon,manual_italy_cost
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"]=new_plan()
+plan=st.session_state["test_plan"]
+values=dict(rome_hotel_night=150,coast_hotel_night=130,food_couple_per_day=75,
+            extra_local_transport=150,additional_admissions=0)
+preview=manual_italy_cost(load_honeymoon(),"balanced",values,6.3)
+offer_support_draft(plan,"balanced",values,preview)
+st.session_state["test_adopted"]=render_italy_budget_hypothesis(get_scenario(load_data(),"70k"),plan,6.3)
+""").run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        clean()
+        app.button(key="fin03b_export_support").click().run()
+        clean()
+        field=next(w for w in app.number_input if w.key and w.key.endswith("_rome_hotel_night"))
+        self.assertIsNone(field.value)
+        next(w for w in app.button if w.key and w.key.endswith("_import_support")).click().run()
+        clean()
+        field=next(w for w in app.number_input if w.key and w.key.endswith("_rome_hotel_night"))
+        self.assertEqual(field.value,150)
+        self.assertIsNone(app.session_state["test_adopted"])
+        self.assertFalse(any(w.key and w.key.startswith("fin03b_apply_") for w in app.checkbox))
+        app.button(key="fin03b_export_support").click().run()
+        app.session_state["rec03a_identity"]="another-account"
+        app.run()
+        clean()
+        self.assertFalse(any(w.key and w.key.endswith("_import_support") for w in app.button))
+        self.assertIsNone(app.session_state["test_adopted"])

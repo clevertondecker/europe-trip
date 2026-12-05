@@ -139,7 +139,9 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                 detail=(f"{italy['label']} · {italy_days} dias / {italy['window']['nights']} noites · "
                         f"câmbio R$ {italy['fx']:g}/€ · pesquisa {italy['source_date']} · "
                         f"bilhetes históricos {eur(italy['known_tickets_eur'],missing=REQUIRED)} + "
-                        "despesas manuais e provisão restante explícita; exclui voos, seguro e reserva global.")
+                        "despesas manuais e provisão restante explícita; exclui voos, seguro e reserva global. "
+                        f"Traslados atribuídos à verba aérea: {eur(italy['airfare_covered_sample_eur'],missing=REQUIRED)} "
+                        "(declaração do usuário, sem alterar Passagens).")
             add("reference_"+str(index),"Itália (hipótese adotada)",amount,adopted,
                 "Hipótese manual + bilhetes históricos",detail)
         else:
@@ -222,8 +224,9 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
     pending.extend(("Preços e disponibilidade de 2027 não confirmados.",
                     "Passagens, deslocamentos entre etapas, seguro e despesas diversas: conferir escopo e cotações."))
     if result.get("italy_override_brl") is not None:
-        pending.append("Itália: hipótese adotada, não cotação. Validar hotéis, tarifas promocionais, "
-                       "transporte complementar, passeios opcionais, taxas locais e provisão restante.")
+        pending.append("Itália: hipótese adotada, não cotação. Validar preços, atribuição de traslados e cobertura declarada.")
+        if italy and italy.get("eligible"):
+            pending.extend("Itália — validar: "+item for item in italy["coverage_items"])
     else:
         pending.append("Itália: provisão histórica mantida; hospedagem, alimentação e bilhetes ainda não adotados.")
         if italy_days!=scenario.get("reference_italy_days",10):

@@ -9,3 +9,10 @@ Atue como Staff Software Engineer Python/Streamlit. Partir da main com FIN03A ap
 - A provisão restante é uma hipótese explícita de despesas locais não cobertas, não uma segunda reserva. Mesmo uma hipótese completa nos campos é parcial em evidências. Preços e disponibilidade 2027 continuam não confirmados.
 - A tabela global mantém uma linha Itália; o painel apresenta a decomposição informativa, sem dupla contagem. Durações 8/9/12 dias mantêm a referência, pois não existe distribuição pesquisada compatível.
 - Sem pesquisa nova de preços, acesso a planilha privada ou validação visual; revisão e CI pendentes.
+
+## Correções do review
+- Checklist específico por proposta: despesas obrigatórias cobertas pelos campos/provisão restante, opcionais conscientemente excluídas. Zero restante exige declaração explícita; não implica evidência completa.
+- Amostras de ingressos separadas de transporte. Traslados de aeroporto presentes na amostra exigem escolha explícita de rubrica (Itália ou já provisionado em Passagens). A exclusão é limitada aos IDs desses traslados e não altera a verba aérea; não é uma validação da planilha privada.
+- Consentimento vinculado também à distribuição efetiva de noites, base costeira, valor, componentes, cobertura e alocação dos traslados. Sem confirmação reaproveitada ao trocar câmbio, referência, proposta ou modo.
+- Cópia opcional de valores manuais da tela de apoio: um único rascunho transitório de sessão, com escopo de identidade/roteiro/revisão/datas/duração/variante. Importação explícita sem copiar câmbio, confirmação ou total; campos restantes continuam a exigir preenchimento. Nenhum armazenamento permanente.
+- Testes adicionais de atribuição ausente/duplicação evitada, assinatura, alterações da interface e transferência entre telas. CI ainda necessária.

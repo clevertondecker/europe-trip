@@ -4,10 +4,56 @@ import json
 import streamlit as st
 from formatting import eur, brl, REQUIRED
 from italy_honeymoon_model import (load_honeymoon, italy_budget_preview, ticket_sample,
-                                  ITALY_COST_INPUTS)
+                                  ITALY_COST_INPUTS, AIRPORT_TICKET_IDS,
+                                  italy_confirmation_fingerprint)
 from unified_budget import italy_reference_amount
 
 REMAINING_LABEL="Provisão para despesas italianas ainda não cobertas (€ total casal)"
+SUPPORT_DRAFT="fin03b_support_draft"
+
+
+def italy_session_scope(plan):
+    # Opaque existing account token prevents cross-account reuse, even if
+    # the same plan id happens to be restored.
+    return sha256(json.dumps([st.session_state.get("rec03a_identity"),
+                              plan["plan_id"],plan["revision"],plan["departure_date"],
+                              plan["italy_days"]],ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def offer_support_draft(plan,variant,values,preview):
+    """Explicit one-way copy of manual EUR inputs; no FX, scope approval or total."""
+    if plan["italy_days"]!=10+int(preview["extra_night_included"]):
+        st.caption("Valores não transferíveis: a duração da hipótese difere da etapa oficial.")
+        return
+    if any(v is not None and not 0<=v<=100000 for v in values.values()):
+        st.caption("Revise os valores antes de transferir para a simulação financeira.")
+        return
+    if st.button("Disponibilizar estes valores em Orçamento → Simulações",key="fin03b_export_support"):
+        st.session_state[SUPPORT_DRAFT]={"scope":italy_session_scope(plan),
+                                         "variant":variant,"values":dict(values)}
+        st.success("Valores disponíveis nesta sessão. Importe-os explicitamente na proposta correspondente; "
+                   "nenhum valor foi aplicado ao orçamento.")
+
+
+def _copy_support_inputs(scope,variant,key,fields):
+    draft=st.session_state.get(SUPPORT_DRAFT)
+    if not isinstance(draft,dict):
+        return
+    if draft.get("scope")!=scope:
+        st.session_state.pop(SUPPORT_DRAFT,None)
+        return
+    if draft.get("variant")!=variant:
+        st.caption("Há valores da tela de apoio para outra proposta; selecione a proposta correspondente para copiá-los.")
+        return
+    if st.button("Copiar valores manuais da tela de apoio",key=key+"import_support"):
+        for field in fields:
+            st.session_state[key+field]=draft["values"].get(field)
+        # Import never constitutes adoption, even when amounts happen to match.
+        for name in list(st.session_state.keys()):
+            if isinstance(name,str) and name.startswith("fin03b_apply_"):
+                st.session_state.pop(name,None)
+        st.session_state.pop(SUPPORT_DRAFT,None)
+        st.caption("Valores copiados. Revise traslados, provisão restante e confirme novamente.")
 
 
 def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
@@ -32,8 +78,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         variants={s["id"]:s for s in data["scenarios"]}
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"
-        scope=sha256(json.dumps([plan["plan_id"],plan["revision"],plan["departure_date"],days],
-                                ensure_ascii=False).encode()).hexdigest()[:16]
+        scope=italy_session_scope(plan)
         variant=st.selectbox("Proposta italiana hipotética",list(variants),
                              index=list(variants).index(default),
                              format_func=lambda k:variants[k]["label"],
@@ -47,13 +92,31 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         sample=ticket_sample(data,variant)
         st.write("Bilhetes históricos selecionados: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
                  +" para dois. Tarifas 2026, algumas promocionais, sem garantia para 2027.")
+        for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
+            st.markdown("**"+title+"**")
+            for row in sample["items"]:
+                if (row["unit"]=="person_ticket")!=is_activity:
+                    continue
+                st.caption(row["name"]+" · "+eur(row["couple_sample_eur"],missing=REQUIRED)
+                           +" · "+row["status"]+" · "+row["url"])
+        st.caption("A verba aérea é agregada. A fonte não identifica se os traslados terrestres "
+                   "de aeroporto já estão nela. Atribua cada amostra a uma única rubrica.")
+        allocations={}
         for row in sample["items"]:
-            st.caption(row["name"]+" · "+eur(row["couple_sample_eur"],missing=REQUIRED)
-                       +" · "+row["status"]+" · "+row["url"])
+            if row["id"] not in AIRPORT_TICKET_IDS:
+                continue
+            allocations[row["id"]]=st.radio(row["name"]+" · onde contabilizar?",
+                ("italy","airfare"),index=None,key=key+"airport_"+row["id"],
+                format_func=lambda v:{"italy":"Na Itália (não está nas passagens)",
+                                      "airfare":"Já contemplado em Passagens; excluir da Itália"}[v])
+        st.caption("A atribuição é uma declaração sua, não uma verificação da planilha. "
+                   "Não inclua novamente esses trechos nos transportes complementares.")
         st.caption("Informe apenas custos que ainda não estão nos bilhetes acima. "
                    "Inclua taxas de hotel na hipótese de hospedagem se não cobertas em outra verba. "
                    "Não inclua voos, seguro, reserva global ou despesas já provisionadas em outras rubricas. "
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
+        fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
+        _copy_support_inputs(scope,variant,key,fields)
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
@@ -64,15 +127,25 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                                   step=50.,key=key+"remaining_allowance",placeholder="Desconhecido",
                                   help="Estimativa dos gastos locais ainda ausentes e variações de tarifas; "
                                        "não é outra reserva de emergência. Zero só se nenhuma parcela faltar.")
-        preview=italy_budget_preview(data,variant,values,fx,italy_days=days,remaining_allowance_eur=remaining)
-        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes pesquisados (2026)",
-                "remaining_allowance":"Provisão restante"}
+        preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
+                                     remaining_allowance_eur=remaining,airport_allocations=allocations)
+        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
+                "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",
                       coast_hotel_night="Hospedagem Costa · estadia",
                       naples_hotel_night="Hospedagem Nápoles · estadia",
                       food_couple_per_day="Alimentação · etapa completa")
         st.dataframe([{"Categoria":labels[k],"Subtotal (€)":eur(v,missing="Desconhecido")}
                       for k,v in preview["components_eur"].items()],hide_index=True,width="stretch")
+        if preview["airfare_covered_sample_eur"]:
+            st.caption("Amostra de traslados excluída da Itália por declaração de cobertura em Passagens: "
+                       +eur(preview["airfare_covered_sample_eur"],missing=REQUIRED)+
+                       ". A verba aérea existente permanece inalterada.")
+        st.markdown("**Cobertura a revisar para esta proposta**")
+        for item in preview["coverage_items"]:
+            st.caption("• "+item)
+        st.caption("As lacunas precisam estar cobertas pelos valores manuais ou pela provisão restante, "
+                   "ou ser explicitamente excluídas quando opcionais. Não é necessário lançar a mesma despesa em dois campos.")
         if not preview["eligible"]:
             st.info("Subtotal parcial: "+eur(preview["manual_plus_known_reference_eur"],missing=REQUIRED)
                     +". A verba histórica permanece integralmente; faltam "
@@ -84,10 +157,12 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         st.warning("Verifique transportes terrestres, bagagens, último trecho ao aeroporto, "
                    "atividades opcionais, taxas e diferença entre tarifas históricas e 2027. "
                    "A provisão restante deve cobrir as despesas italianas não incluídas acima.")
-        fingerprint=sha256(json.dumps([scope,variant,values,remaining,fx,scenario["id"],reference,
-                                       preview["source_date"],sample["items"]],
-                                      sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
-        if st.checkbox("Confirmo a abrangência desta hipótese e quero substituir somente a verba italiana nesta simulação",
+        if remaining==0:
+            st.warning("Provisão restante zero é uma hipótese explícita: confirme que todas as despesas "
+                       "necessárias listadas estão nos outros valores e que as opcionais excluídas não serão realizadas.")
+        fingerprint=italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,preview,sample)
+        if st.checkbox("Revisei cada pendência acima: custos necessários cobertos, opcionais excluídos quando não planejados, "
+                       "sem sobreposição com Passagens ou outras rubricas. Substituir somente a verba italiana nesta simulação",
                        key="fin03b_apply_"+fingerprint):
             st.info("Hipótese italiana adotada. Voos, seguro, reserva e demais rubricas continuam separados.")
             return preview

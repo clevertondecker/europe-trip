@@ -240,10 +240,13 @@ def render_italy_honeymoon()->None:
                       _eur(preview["illustrative_italy_total_eur"]))
             st.metric("Estimativa manual da etapa Itália (R$)",
                       brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
+        from italy_budget_ui import offer_support_draft
+        offer_support_draft(active_plan(),chosen,vals,preview)
         st.caption("Referências originais de orçamento do casal: Itália R$12.545 "
                    "(teto global 60k) / R$14.636 (teto global 70k). "
                    "Voos e seguro já possuem verba própria; não foram somados. "
-                   "Esta simulação não salva nem altera os números originais.")
+                   "Esta simulação não altera os números originais. A cópia opcional de valores "
+                   "para a tela financeira fica apenas nesta sessão e exige nova confirmação.")
         st.warning("Saída Itália → França e voos internacionais seguem fora "
                    "deste simulador, pois dependem do aeroporto da próxima base. "
                    "Preços introduzidos manualmente não são cotações.")

@@ -12,6 +12,9 @@ FILE=Path(__file__).resolve().parent/"data"/"italy_honeymoon_research_2027.json"
 UNITS={"person_oneway":1,"person_each_way":2,"person_roundtrip":1,
        "person_ticket":1}
 
+# These are the existing airport-ground-transfer samples, not flights.
+AIRPORT_TICKET_IDS=frozenset(("fco_termini","naples_alibus"))
+AIRPORT_ALLOCATIONS=("italy","airfare")
 ITALY_COST_INPUTS={
     "rome_hotel_night":"Hotel Roma (€ por noite do casal)",
     "coast_hotel_night":"Hotel Costa Amalfitana (€ por noite do casal)",
@@ -128,7 +131,8 @@ def optional_comparison(payload:dict)->list[dict]:
 
 
 def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
-                      eurfx:float,extra_night:bool=False,*,remaining_allowance_eur=None)->dict:
+                      eurfx:float,extra_night:bool=False,*,remaining_allowance_eur=None,
+                      airfare_covered_ticket_ids=())->dict:
     """Only for a user-supplied Italian-period sensitivity; not global total."""
     try:
         rate=Decimal(str(eurfx))
@@ -138,6 +142,12 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
     scenario=next((x for x in payload["scenarios"] if x["id"]==scenario_id),None)
     if not scenario:raise ValueError("Cenário inválido")
     sample=ticket_sample(payload,scenario_id)
+    excluded=set(airfare_covered_ticket_ids)
+    available={r["id"] for r in sample["items"]}&AIRPORT_TICKET_IDS
+    if not excluded<=available:
+        raise ValueError("Somente traslados de aeroporto presentes na amostra podem ser cobertos pela verba aérea.")
+    included=sum((Decimal(str(r["couple_sample_eur"])) for r in sample["items"]
+                  if r["id"] not in excluded),Decimal(0))
     categories=("rome_hotel_night","coast_hotel_night",
                 "naples_hotel_night","food_couple_per_day",
                 "extra_local_transport","additional_admissions")
@@ -167,11 +177,13 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
     if remaining_allowance_eur is not None:
         from money_units import amount
         components["remaining_allowance"]=amount(remaining_allowance_eur)
-    components["known_tickets"]=Decimal(str(sample["known_sample_subtotal_eur"]))
+    components["known_tickets"]=included
     subtotal=sum((value for value in components.values() if value is not None),Decimal(0))
     return {"status":"complete_user_inputs_not_full_trip" if not missing else "partial",
             "missing_manual_inputs":missing,
-            "known_tickets_eur":sample["known_sample_subtotal_eur"],
+            "known_tickets_eur":float(included),
+            "airfare_covered_ticket_ids":sorted(excluded),
+            "airfare_covered_sample_eur":round(float(Decimal(str(sample["known_sample_subtotal_eur"]))-included),2),
             "components_eur":{key:None if value is None else float(value) for key,value in components.items()},
             "manual_plus_known_reference_eur":round(float(subtotal),2),
             "illustrative_italy_total_eur":round(float(subtotal),2) if not missing else None,
@@ -208,7 +220,8 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
     }
 
 
-def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None):
+def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None,
+                         airport_allocations=None):
     """FIN03B: a compatible, explicitly scoped hypothesis; no plan mutation.
 
     The 11-day option is the existing +1 coast night preview, not an automatic
@@ -221,12 +234,60 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
     if scenario is None:
         raise ValueError("Proposta italiana desconhecida")
     extra=italy_days==11
+    sample=ticket_sample(payload,variant)
+    airport_ids={r["id"] for r in sample["items"]}&AIRPORT_TICKET_IDS
+    allocations=airport_allocations or {}
+    if set(allocations)-airport_ids or any(v not in (*AIRPORT_ALLOCATIONS,None) for v in allocations.values()):
+        raise ValueError("Atribuição de traslado inválida.")
+    excluded=[key for key,value in allocations.items() if value=="airfare"]
     preview=manual_italy_cost(payload,variant,values,eurfx,extra_night=extra,
-                              remaining_allowance_eur=remaining_allowance_eur)
+                              remaining_allowance_eur=remaining_allowance_eur,
+                              airfare_covered_ticket_ids=excluded)
+    # Missing allocation is NOT permission to assume a cost belongs to Italy.
+    # Its sample is visible for illustration but cannot be adopted.
     missing=list(preview["missing_manual_inputs"])
     if remaining_allowance_eur is None:
         missing.append("remaining_allowance")
+    if any(allocations.get(k) is None for k in airport_ids):
+        missing.append("airport_scope")
+    preview["components_eur"].setdefault("remaining_allowance",None)
     return {**preview,"variant":variant,"label":scenario["label"],"coast_base":scenario["coast_base"],
             "window":preview_nights(scenario,extra),"fx":eurfx,"source_date":payload["retrieved_at"],
+            "airport_allocations":{k:allocations.get(k) for k in sorted(airport_ids)},
+            "coverage_items":italy_coverage_items(variant),
             "missing_inputs":missing,"eligible":not missing,
             "replacement_brl":preview["illustrative_italy_total_brl"] if not missing else None}
+
+
+def italy_coverage_items(variant):
+    """Review checklist, derived from the existing itinerary's documented gaps.
+
+    No amount is inferred. Optional visits may be explicitly excluded; the
+    allowance covers only local costs not already represented by other inputs.
+    """
+    common=[
+        "Hospedagem, taxas turísticas/hotel e refeições de toda a etapa.",
+        "Transporte urbano, acesso hotel/estações/portos, bagagens e contingência terrestre se ferry cancelar.",
+        "Variação de tarifas de 2026 para 2027 e taxas locais não incluídas.",
+    ]
+    specific={
+        "balanced":["Maiori → aeroporto de Nápoles: transfer e último trecho não cobertos integralmente.",
+                    "Amalfi/Ravello: ônibus, ingressos e retornos; Capri somente se incluída na hipótese."],
+        "economy":["Salerno → hotel em Nápoles e acesso ao Alibus/transfer de saída; evitar contar o Alibus duas vezes.",
+                   "Maiori/Minori e escolha Pompeia OU Positano: deslocamentos, guias e ingressos se incluídos."],
+        "experience":["Minori → Positano e Ravello, retornos e transfer terrestre até aeroporto de Nápoles.",
+                      "Capri, jardins e outros passeios opcionais somente se incluídos na hipótese."],
+    }
+    if variant not in specific:
+        raise ValueError("Proposta italiana desconhecida")
+    return common+specific[variant]
+
+
+def italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,preview,sample):
+    """Bind consent to actual priced scope, not just a proposal identifier."""
+    from hashlib import sha256
+    payload=[scope,scenario["id"],reference,values,remaining,
+             preview["variant"],preview["coast_base"],preview["window"],preview["fx"],
+             preview["source_date"],preview["replacement_brl"],preview["components_eur"],
+             preview["airport_allocations"],preview["coverage_items"],sample["items"]]
+    return sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
