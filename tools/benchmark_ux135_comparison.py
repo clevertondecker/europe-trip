@@ -46,7 +46,9 @@ from ux502_destination_interests_model import empty_interests, set_interest
 s = st.session_state
 discovery = build_exploration_discovery()
 if "advisor_plan" not in s:
-    s["advisor_plan"] = new_plan()
+    # Scope snapshots include the plan identity. Use the same synthetic
+    # identity in every independent process; never strip it from parity.
+    s["advisor_plan"] = {**new_plan(), "plan_id": "trip-ux135c-fixture"}
     s["rec03a_identity"] = "ux135c-fixture"
     wishes = empty_interests()
     for dest in DESTINATIONS:
@@ -165,7 +167,7 @@ def install_probes(stack,probe,root):
 
 
 def compare_reports(before,after):
-    for field in ("python","dependencies","repeats","destination_count"):
+    for field in ("python","dependencies","repeats","destination_count","hash_seed"):
         if before[field]!=after[field]:
             raise RuntimeError("Incomparable benchmark environment: "+field)
     if before["fixtures"].keys()!=after["fixtures"].keys():
@@ -179,9 +181,15 @@ def compare_reports(before,after):
             new=updated[name]
             if len(old["samples"])!=len(new["samples"]):
                 raise RuntimeError("Incomparable sample counts")
-            for a,b in zip(old["samples"],new["samples"]):
-                if a["render_fingerprint"]!=b["render_fingerprint"] or a["output_fingerprints"]!=b["output_fingerprints"]:
-                    raise RuntimeError(f"Parity changed: {n} bases / {name}")
+            for index,(a,b) in enumerate(zip(old["samples"],new["samples"]),1):
+                before_outputs=a["output_fingerprints"]
+                after_outputs=b["output_fingerprints"]
+                changed=sorted(k for k in before_outputs.keys()|after_outputs.keys()
+                               if before_outputs.get(k)!=after_outputs.get(k))
+                render_changed=a["render_fingerprint"]!=b["render_fingerprint"]
+                if render_changed or changed:
+                    raise RuntimeError(f"Parity changed: {n} bases / {name} / sample {index}; "
+                                       f"render_changed={render_changed}; outputs_changed={changed}")
             old_ms=old["wall_ms"]["median"]
             new_ms=new["wall_ms"]["median"]
             rows.append({"bases":n,"operation":name,"before_ms":old_ms,"after_ms":new_ms,
@@ -236,6 +244,8 @@ def run_fixture(n, repeats, probe):
     original = deepcopy(app.session_state["advisor_plan"])
     interests = deepcopy(app.session_state["ux502_interests"])
     scope = deepcopy(app.session_state["rec03a_scope"])
+    if scope["snapshot"].get("plan_id") != original["plan_id"]:
+        raise RuntimeError("Fixture scope identity is not bound to the plan")
     samples = defaultdict(list)
 
     def record(name, action):
@@ -318,6 +328,7 @@ def main():
     report = {"sha": sha, "python": platform.python_version(), "platform": platform.platform(),
               "dependencies": {p: importlib.metadata.version(p) for p in ("streamlit", "pandas")},
               "repeats": args.repeats, "destination_count": len(DESTINATIONS),
+              "hash_seed": os.environ.get("PYTHONHASHSEED","random"),
               "method": "AppTest public REC03A; first comparison after scope confirmation; inclusive times overlap",
               "fixtures": {}}
     with ExitStack() as stack:

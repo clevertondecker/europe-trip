@@ -20,6 +20,9 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      # Control process-level set/hash iteration in both checkouts.
+      PYTHONHASHSEED: '0'
     steps:
       - uses: actions/checkout@v4
         with:
