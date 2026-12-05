@@ -258,3 +258,172 @@ def airport_inventory_coverage(inventory=None):
             "fare_samples":sum(o.get("fare") is not None for o in observations),
             "both_directions_same_airport_bases":bases_where(lambda o:set(o["directions"])=={"to_airport","from_airport"}),
             "door_to_door_confirmed":0,"flight_2027_confirmed":0}
+
+
+# LOG02B2: directed connectivity, shared by airports; no route search or budget writes.
+CONNECTIVITY_FILE=Path(__file__).resolve().parent/"data"/"log02b2_connectivity_2026_12.json"
+
+
+def load_connectivity_inventory(path:Path=CONNECTIVITY_FILE)->dict:
+    from evidence_validation import is_https_url,parse_iso_date
+    from math import isfinite
+    data=json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version")!=1:
+        raise ValueError("Inventário de conectividade incompatível")
+    checked=parse_iso_date(data["checked_at"])
+    sources=data["sources"]
+    for source in sources.values():
+        if (not is_https_url(source["url"]) or source["kind"] not in {"operator","secondary"}
+                or not source["note"] or parse_iso_date(source["checked_at"])>checked):
+            raise ValueError("Fonte de conectividade inválida")
+    def evidence(row):
+        ids=row["source_ids"]
+        if not ids or len(ids)!=len(set(ids)) or not set(ids)<=set(sources):
+            raise ValueError("Evidência sem fonte válida")
+    def duration(row,bases):
+        v=row["minutes"]
+        if v is None:
+            if row["minutes_basis"] is not None:
+                raise ValueError("Base de duração sem valor")
+        elif type(v) is not int or v<=0 or row["minutes_basis"] not in bases:
+            raise ValueError("Duração inválida")
+    codes=set(load_airport_inventory()["airports"])
+    identities=set()
+    for row in data["routes"]:
+        evidence(row)
+        a,b,kind=row["origin"],row["destination"],row["kind"]
+        if not ((a in {"FCO","NAP"} and b in codes) or (a in codes and b=="GRU")):
+            raise ValueError("Corredor ou direção inválidos")
+        key=(a,b,kind)
+        if key in identities or kind not in {"published_direct","connection","announced_direct"}:
+            raise ValueError("Rota duplicada ou inválida")
+        identities.add(key)
+        hubs=row["alternative_hubs"]
+        # Each code is an independent connection possibility, never a sequence.
+        if (not isinstance(hubs,list) or bool(hubs)!=(kind=="connection")
+                or any(not isinstance(v,str) or len(v)!=3 or not v.isascii() or not v.isalpha()
+                       or not v.isupper() or v in {a,b} for v in hubs)
+                or len(set(hubs))!=len(hubs) or "via" in row):
+            raise ValueError("Alternativas de conexão inválidas")
+        months=row["observed_service_months"]
+        note=row["seasonality_note"]
+        if months is not None:
+            if (not isinstance(months,list) or not months or
+                    any(type(v) is not int or not 1<=v<=12 for v in months) or
+                    len(set(months))!=len(months) or not isinstance(note,str) or not note.strip()):
+                raise ValueError("Sazonalidade inválida")
+        elif note is not None:
+            raise ValueError("Nota sazonal sem meses observados")
+        if kind=="announced_direct":
+            parse_iso_date(row["start_month"]+"-01")
+        elif row["start_month"] is not None:
+            raise ValueError("Data de início sem anúncio")
+        duration(row,{"advertised_minimum","published_approximation"})
+        if kind=="connection" and row["minutes"] is not None:
+            raise ValueError("Tempo de conexão completa não confirmado")
+    rail_keys=set()
+    for row in data["rail_corridors"]:
+        evidence(row)
+        duration(row,{"published_average","advertised_minimum"})
+        key=(row["origin"],row["destination"])
+        if not all(isinstance(v,str) and v.strip() for v in key) or key in rail_keys:
+            raise ValueError("Corredor ferroviário inválido")
+        rail_keys.add(key)
+    price_keys=set()
+    documented_pairs={(a,b) for a,b,_ in identities}
+    documented_pairs.update((r["airport_code"],r["destination_code"])
+                            for r in load_travel_extension()["longhaul_examples"])
+    for row in data["price_references"]:
+        evidence(row)
+        key=(row["origin"],row["destination"],row["scope"],row["unit"],row["currency"],row["basis"],row["period"])
+        values=row["amounts"]
+        if (key in price_keys or row["scope"] not in {"airport_pair","city_market","station_pair"}
+                or row["unit"] not in {"person_oneway","person_roundtrip"}
+                or row["currency"] not in {"EUR","CHF","USD","BRL"} or not row["period"]
+                or row["basis"] not in {"advertised_minimum","historical_typical_range","observed_offer_range"}
+                or not isinstance(values,list) or len(values)!=2
+                or any(type(v) not in (int,float) or not isfinite(v) or v<=0 for v in values)
+                or values[0]>values[1]
+                or (row["basis"]=="advertised_minimum" and values[0]!=values[1])):
+            raise ValueError("Referência de preço inválida")
+        if row["basis"]=="observed_offer_range":
+            samples=row.get("sample_amounts")
+            if (not isinstance(samples,list) or len(samples)<2 or
+                    any(type(v) not in (int,float) or not isfinite(v) or v<=0 for v in samples)
+                    or len(set(samples))<2 or values!=[min(samples),max(samples)]):
+                raise ValueError("Faixa de ofertas sem amostras conciliadas")
+        elif "sample_amounts" in row:
+            raise ValueError("Amostras exigem faixa observada")
+        if row["scope"]=="airport_pair" and (row["origin"],row["destination"]) not in documented_pairs:
+            raise ValueError("Preço sem par aeroportuário documentado")
+        price_keys.add(key)
+    return data
+
+
+def connectivity_by_base(base_ids=None, *, data=None, access=None, legacy=None):
+    """Join only direction-qualified ground access with directed route evidence.
+
+    Announced routes remain separate; legacy DQ21 direct references are reused.
+    Railway city corridors are not automatically airport or base connections.
+    """
+    data=load_connectivity_inventory() if data is None else data
+    access=airport_access_inventory(base_ids) if access is None else access
+    legacy=load_travel_extension() if legacy is None else legacy
+    routes=[]
+    for row in data["routes"]:
+        routes.append({**deepcopy(row),"source_details":[deepcopy(data["sources"][s]) for s in row["source_ids"]]})
+    for row in legacy["longhaul_examples"]:
+        # Reuse route evidence, deliberately omit exact flight number/time.
+        if not any(r["origin"]==row["airport_code"] and r["destination"]==row["destination_code"]
+                   and r["kind"]=="published_direct" for r in routes):
+            routes.append({"origin":row["airport_code"],"destination":row["destination_code"],
+                           "kind":"published_direct","carriers":[row["carrier"]],"alternative_hubs":[],
+                           "observed_service_months":None,"seasonality_note":None,
+                           "minutes":row["reference_2026_min_flight"],"minutes_basis":"legacy_reference",
+                           "start_month":None,"source_details":[{"url":row["source_url"],"kind":"operator",
+                           "checked_at":legacy["checked_at"],"note":"Referência DQ21 histórica; não cotação 2027."}]})
+    cities=[]
+    for city in access["cities"]:
+        options=[]
+        for option in city["airport_options"]:
+            code=option["airport_code"]
+            directions=set(option["directions"])
+            arrival=[deepcopy(r) for r in routes if r["destination"]==code and r["origin"] in {"FCO","NAP"}] if "from_airport" in directions else []
+            departure=[deepcopy(r) for r in routes if r["origin"]==code and r["destination"]=="GRU"] if "to_airport" in directions else []
+            options.append({"airport_code":code,"airport_name":option["airport_name"],
+                            "ground_directions":sorted(directions),"ground_status":option["status"],
+                            "italy_arrival":arrival,"brazil_return":departure,
+                            "confirmed_2027":False,"complete_cost_couple":None})
+        cities.append({"base_id":city["base_id"],"airport_options":options})
+    return {"cities":cities,"rail_corridors":deepcopy(data["rail_corridors"]),
+            "price_references":deepcopy(data["price_references"]),"sources":deepcopy(data["sources"]),
+            "plan_changed":False,"ranking":None,"confirmed_2027":False}
+
+
+def route_month_context(route, month):
+    """Observed season only; unknown does not mean year-round or confirmed."""
+    if type(month) is not int or not 1<=month<=12:
+        raise ValueError("Mês inválido")
+    months=route["observed_service_months"]
+    return ("unknown" if months is None else
+            "observed_month" if month in months else "outside_observed_window")
+
+
+def connectivity_coverage(result=None):
+    result=connectivity_by_base() if result is None else result
+    def count(predicate):
+        return sum(any(predicate(o) for o in city["airport_options"]) for city in result["cities"])
+    return {"bases":len(result["cities"]),
+            "italy_arrival_bases":count(lambda o:bool(o["italy_arrival"])),
+            "rome_arrival_bases":count(lambda o:any(r["origin"]=="FCO" for r in o["italy_arrival"])),
+            "naples_arrival_bases":count(lambda o:any(r["origin"]=="NAP" for r in o["italy_arrival"])),
+            "september_arrival_not_flagged_bases":count(lambda o:any(r["kind"]!="announced_direct" and
+                 route_month_context(r,9)!="outside_observed_window" for r in o["italy_arrival"])),
+            "september_naples_arrival_not_flagged_bases":count(lambda o:any(r["origin"]=="NAP" and
+                 r["kind"]!="announced_direct" and route_month_context(r,9)!="outside_observed_window"
+                 for r in o["italy_arrival"])),
+            "brazil_return_bases":count(lambda o:any(r["kind"]!="announced_direct" for r in o["brazil_return"])),
+            "announced_return_bases":count(lambda o:any(r["kind"]=="announced_direct" for r in o["brazil_return"])),
+            "direct_return_bases":count(lambda o:any(r["kind"]=="published_direct" for r in o["brazil_return"])),
+            "price_references":len(result["price_references"]),"rail_corridors":len(result["rail_corridors"]),
+            "confirmed_2027":0}

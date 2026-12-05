@@ -146,7 +146,111 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertEqual(self.plan,self.before)
 
 
+class QuoteUIStateTests(unittest.TestCase):
+    def test_quote_context_clears_only_private_quote_widgets(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        state={"rec03a_identity":"new","ux38_context":("old","old-key"),
+               "ux38_quotes":{"private":True},"ux38_generation":1,
+               "ux38_new_name":"private","ux38_delete_ack":True,"advisor_plan":{"keep":True}}
+        with patch.object(ui.st,"session_state",state):
+            ui._quote_context(Mock(key="new-key"))
+            self.assertEqual(state,{"rec03a_identity":"new","ux38_context":("new","new-key"),
+                                    "advisor_plan":{"keep":True}})
+            state["ux38_new_name"]="new draft"
+            ui._quote_context(Mock(key="new-key"))
+            self.assertEqual(state["ux38_new_name"],"new draft")
+
+    def test_stale_or_empty_quote_selection(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        state={"selection":"deleted","other":"keep"}
+        with patch.object(ui.st,"session_state",state), patch.object(ui.st,"selectbox",return_value=None):
+            self.assertIsNone(ui._select_quote("Gerenciar",{"valid":{"name":"V"}},"selection"))
+            self.assertNotIn("selection",state)
+            self.assertEqual(state["other"],"keep")
+
+    def test_new_form_is_scoped_by_plan_and_full_catalog(self):
+        import quote_research_ui as ui
+        from trip_plan_model import BASES
+        self.assertNotEqual(ui._form_namespace(plan={"plan_id":"trip-a"}),
+                            ui._form_namespace(plan={"plan_id":"trip-b"}))
+        self.assertTrue(BASES <= set(ui._location_choices()))
+
+    def test_missing_budget_reference_preserves_quotes(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        plan=new_plan()
+        quote=new_quote(plan["plan_id"],"Apto","housing","50","EUR","night")
+        collection=upsert_quote(empty_collection(),quote)
+        before=deepcopy(collection)
+        with patch.object(ui,"_availability",return_value=(Mock(),collection)), \
+             patch("data_model.get_scenario",side_effect=KeyError("missing")), \
+             patch.object(ui.st,"warning") as warning, patch.object(ui.st,"number_input") as widget:
+            ui.render_quotes_summary({},plan,True)
+            warning.assert_called_once()
+            widget.assert_not_called()
+        self.assertEqual(collection,before)
+
+
 class QuoteUIAppTest(unittest.TestCase):
+    def test_private_quote_selection_and_delete_confirmation(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        import quote_research_ui as ui
+        plan=new_plan()
+        window=housing_window(plan)
+        args=dict(plan_id=plan["plan_id"],category="housing",currency="EUR",unit="stay",
+                  city_id=plan["base_city"],start_date=window["checkin"],end_date=window["checkout"])
+        a=new_quote(name="Apto A",amount="1000",**args)
+        b=new_quote(name="Apto B",amount="1200",**args)
+        c=new_quote(name="Apto C",amount="1400",**args)
+        collection=upsert_quote(upsert_quote(upsert_quote(empty_collection(),a),b),c)
+        store=Mock(key="simulated-account/ux38_quotes.json")
+        store.load.return_value=(encode_collection(collection),10)
+        store.save.return_value=11
+        app=AppTest.from_string("""
+import streamlit as st
+from quote_research_ui import render_quotes_details
+render_quotes_details(st.session_state["test_plan"])
+""",default_timeout=90)
+        app.session_state["test_plan"]=plan
+        app.session_state["rec03a_identity"]="mock-owner"
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def manager():
+            return next(w for w in app.selectbox if w.label=="Gerenciar cotação")
+        with patch.object(ui,"_store",return_value=store):
+            app.run()
+            clean()
+            app.button(key="ux38_load").click().run()
+            clean()
+            self.assertEqual(manager().value,a["id"])
+            app.checkbox(key="ux38_delete_ack").check().run()
+            clean()
+            self.assertFalse(app.button(key="ux38_delete").disabled)
+            manager().set_value(b["id"]).run()
+            clean()
+            self.assertFalse(app.checkbox(key="ux38_delete_ack").value)
+            self.assertTrue(app.button(key="ux38_delete").disabled)
+            self.assertTrue(any(w.label=="Comparar com" for w in app.selectbox))
+            # Reload a collection with the previously selected item removed.
+            updated=remove_quote(collection,b["id"])
+            store.load.return_value=(encode_collection(updated),11)
+            app.button(key="ux38_load").click().run()
+            clean()
+            self.assertIn(manager().value,{a["id"],c["id"]})
+            self.assertTrue(app.button(key="ux38_delete").disabled)
+            self.assertEqual(app.session_state["test_plan"],plan)
+            store.save.assert_not_called()
+            # Switching identity resets the collection and all private forms.
+            app.session_state["rec03a_identity"]="another-owner"
+            app.run()
+            clean()
+            self.assertFalse(any(w.label=="Gerenciar cotação" for w in app.selectbox))
+            self.assertNotIn("ux38_quotes",app.session_state)
+            store.save.assert_not_called()
+
     def test_budget_sections_render_without_cloud_and_preserve_plan(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest

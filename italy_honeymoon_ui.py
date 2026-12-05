@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from formatting import eur, brl, REQUIRED
 import json
+import logging
 from pathlib import Path
 
 import streamlit as st
@@ -240,8 +241,14 @@ def render_italy_honeymoon()->None:
                       _eur(preview["illustrative_italy_total_eur"]))
             st.metric("Estimativa manual da etapa Itália (R$)",
                       brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
-        from italy_budget_ui import offer_support_draft
-        offer_support_draft(active_plan(),chosen,vals,preview)
+        try:
+            from italy_budget_ui import offer_support_draft
+        except ImportError:
+            logging.getLogger(__name__).exception("FIN03B Italy support export import failed")
+            st.warning("Transferência para Simulações temporariamente indisponível. "
+                       "A pesquisa e os valores desta tela continuam disponíveis.")
+        else:
+            offer_support_draft(active_plan(),chosen,vals,preview)
         st.caption("Referências originais de orçamento do casal: Itália R$12.545 "
                    "(teto global 60k) / R$14.636 (teto global 70k). "
                    "Voos e seguro já possuem verba própria; não foram somados. "

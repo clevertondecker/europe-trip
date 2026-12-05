@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import date
 from decimal import Decimal
+from hashlib import sha256
 
 import streamlit as st
 from quote_research_model import (
@@ -31,12 +32,18 @@ def _store():
     return store
 
 
+def _clear_quote_context(state):
+    # No stale form values or delete acknowledgements after account change.
+    for key in list(state.keys()):
+        if key.startswith("ux38_"):
+            state.pop(key,None)
+
+
 def _quote_context(store):
     state=st.session_state
     identity=(state.get("rec03a_identity"),store.key)
     if state.get("ux38_context")!=identity:
-        for key in ("ux38_quotes","ux38_generation"):
-            state.pop(key,None)
+        _clear_quote_context(state)
         state["ux38_context"]=identity
 
 
@@ -60,8 +67,7 @@ def private_quote_collection(*,key,auto_load=False):
     store=_store()
     state=st.session_state
     if store is None:
-        for field in ("ux38_quotes","ux38_generation","ux38_context"):
-            state.pop(field,None)
+        _clear_quote_context(state)
         st.info("Entre com a conta Google do proprietário para guardar cotações na nuvem privada. "
                 "Nenhum valor será publicado no GitHub.")
         return None,None
@@ -91,7 +97,7 @@ def _location_choices(existing=None):
     from base_scenario_model import base_options
     from base_change_model import destination_catalog
     choices={"": "Sem cidade específica"}
-    for base in base_options():
+    for base in base_options(include_candidates=True):
         choices.setdefault(base["id"],base["name"])
     for code,name in destination_catalog().items():
         choices.setdefault(code,name)
@@ -100,14 +106,32 @@ def _location_choices(existing=None):
     return choices
 
 
-def _form_namespace(previous=None):
-    """Different quotes must never share the same Streamlit widget state."""
-    return "edit_"+previous["id"].replace("-","") if previous is not None else "new"
+def _plan_namespace(plan):
+    return sha256(plan["plan_id"].encode("utf-8")).hexdigest()[:20]
+
+
+def _form_namespace(previous=None, *, plan=None):
+    """Different plans and quotes must not share form widget state."""
+    name="edit_"+previous["id"].replace("-","") if previous is not None else "new"
+    return _plan_namespace(plan)+"_"+name if plan is not None else name
+
+
+def _valid_selection(key, options):
+    """Discard a stale value before constructing a selectbox."""
+    state=st.session_state
+    if key in state and state[key] not in options:
+        state.pop(key,None)
+
+
+def _select_quote(label, by_id, key):
+    _valid_selection(key,by_id)
+    chosen=st.selectbox(label,list(by_id),format_func=lambda v:by_id[v]["name"],key=key)
+    return chosen if chosen in by_id else None
 
 
 def _edit_form(plan,previous=None):
     is_edit=previous is not None
-    ident=_form_namespace(previous)
+    ident=_form_namespace(previous,plan=plan)
     window=housing_window(plan)
     french_start=date.fromisoformat(window["checkin"])
     french_end=date.fromisoformat(window["checkout"])
@@ -209,9 +233,17 @@ def render_quotes_details(plan:dict)->None:
             st.error("Não foi possível salvar no armazenamento privado; seus dados não foram confirmados.")
     if not quotes:return
     by_id={q["id"]:q for q in quotes}
-    chosen=st.selectbox("Gerenciar cotação",list(by_id),
-                        format_func=lambda v:by_id[v]["name"],key="ux38_chosen")
+    context=_plan_namespace(plan)
+    chosen=_select_quote("Gerenciar cotação",by_id,"ux38_chosen_"+context)
+    if chosen is None:
+        return
     selected=by_id[chosen]
+    # A confirmation belongs only to the currently selected quote, and must
+    # be repeated after switching away or when the collection changes.
+    delete_context=(context,chosen,data["revision"])
+    if st.session_state.get("ux38_delete_context")!=delete_context:
+        st.session_state.pop("ux38_delete_ack",None)
+        st.session_state["ux38_delete_context"]=delete_context
     with st.expander("Editar cotação"):
         try:
             edited=_edit_form(plan,selected)
@@ -241,9 +273,11 @@ def render_quotes_details(plan:dict)->None:
     from quote_research_model import comparable_quotes
     peers=[q for q in peers if comparable_quotes(selected,q)]
     if peers:
-        other=st.selectbox("Comparar com",list(range(len(peers))),
-                           format_func=lambda i:peers[i]["name"],key="ux38_compare")
-        diff=quote_difference(selected,peers[other])
+        peer_by_id={q["id"]:q for q in peers}
+        other=_select_quote("Comparar com",peer_by_id,"ux38_compare_"+context+"_"+chosen)
+        if other is None:
+            return
+        diff=quote_difference(selected,peer_by_id[other])
         scope="mesmo período" if selected["category"]=="housing" else "mesmo destino e período"
         st.caption("Diferença entre valores pesquisados, com "+scope+", "
                    "moeda, unidade e número de viajantes: "+str(diff)+" "+selected["currency"]+
@@ -270,9 +304,14 @@ def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:
                "Valores abaixo são hipóteses, não alterações no orçamento oficial.")
     from data_model import get_scenario
     from unified_budget import resolve_french_budget
-    scenario=get_scenario(data,plan["budget_scenario"])
-    french=resolve_french_budget(scenario,finance_live)
-    housing=Decimal(str(french["amounts"]["rent"]))
+    try:
+        scenario=get_scenario(data,plan["budget_scenario"])
+        french=resolve_french_budget(scenario,finance_live)
+        housing=Decimal(str(french["amounts"]["rent"]))
+    except (ValueError,KeyError,TypeError,StopIteration,ArithmeticError):
+        st.warning("A provisão de moradia da referência financeira está indisponível. "
+                   "Suas cotações foram preservadas; nenhuma diferença será calculada.")
+        return
     st.caption("Provisão de moradia da França: R$ "+str(housing.quantize(Decimal("0.01")))+
                " · fonte "+french["source"])
     fx=st.number_input("Câmbio hipotético R$/EUR para comparar hospedagem",
