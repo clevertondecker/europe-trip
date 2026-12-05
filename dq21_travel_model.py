@@ -102,11 +102,7 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
     for row in records:
         # Distinct samples of the same directed relation are legitimate.
         # Source aliases, prices and notes cannot make the same itinerary a new sample.
-        key=(row["base_id"],row["airport_code"],row["direction"],row["kind"],
-             tuple(row["path"]),json.dumps(row.get("sample"),sort_keys=True),
-             None if row["kind"]=="dated_sample" else row.get("duration_basis"),
-             None if row["kind"]=="dated_sample" else tuple(row.get("minutes_range",[])))
-        if (key in keys or row["base_id"] not in catalog_bases or row["airport_code"] not in airports
+        if (row["base_id"] not in catalog_bases or row["airport_code"] not in airports
                 or row["direction"] not in DIRECTIONS or row["kind"] not in ACCESS_KINDS
                 or row["scope"]!="station_or_stop_to_airport_access"
                 or len(row["path"])<2 or any(not isinstance(v,str) or not v.strip() for v in row["path"])
@@ -114,9 +110,10 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
                 or not set(row["sources"])<=set(sources) or not row["note"]
                 or row.get("review_status") not in {"prior_inventory","source_checked"}):
             raise ValueError("Acesso aeroportuário inválido ou duplicado")
-        keys.add(key)
         duration=row.get("minutes_range")
-        if duration is not None and (len(duration)!=2 or any(type(v) is not int or v<=0 for v in duration)
+        if duration is None and row.get("duration_basis") is not None:
+            raise ValueError("Base de duração sem duração")
+        if duration is not None and (not isinstance(duration,list) or len(duration)!=2 or any(type(v) is not int or v<=0 for v in duration)
                                      or duration[0]>duration[1] or row.get("duration_basis") not in
                                      {"dated_itinerary","operator_approximation","operator_advertised_minimum"}):
             raise ValueError("Duração de acesso inválida")
@@ -132,11 +129,26 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
             parse_iso_date(sample["date"])
             start=time.fromisoformat(sample["departure"])
             end=time.fromisoformat(sample["arrival"])
+            if any(len(sample[field])!=5 or sample[field]!=parsed.isoformat(timespec="minutes")
+                   for field,parsed in (("departure",start),("arrival",end))):
+                raise ValueError("Horário deve ser local HH:MM")
             elapsed=(end.hour*60+end.minute)-(start.hour*60+start.minute)
             if duration!=[elapsed,elapsed] or type(sample["changes"]) is not int or sample["changes"]<0:
                 raise ValueError("Amostra não conciliada")
         elif "sample" in row or row.get("duration_basis")=="dated_itinerary":
             raise ValueError("Amostra exige registro datado")
+        sample=row.get("sample")
+        # A change-count correction or extra metadata is not a new itinerary.
+        # Without a train/service identifier, identical endpoints and times
+        # are conservatively treated as the same observed sample.
+        identity=tuple(sample[field] for field in ("date","departure","arrival")) if sample else None
+        key=(row["base_id"],row["airport_code"],row["direction"],row["kind"],
+             tuple(row["path"]),identity,
+             None if sample else row.get("duration_basis"),
+             None if sample else tuple(duration or ()))
+        if key in keys:
+            raise ValueError("Acesso aeroportuário duplicado")
+        keys.add(key)
         if row["direction"]=="both" and (duration is not None or row.get("fare") is not None):
             raise ValueError("Não copiar duração automaticamente para sentido inverso")
         fare=row.get("fare")

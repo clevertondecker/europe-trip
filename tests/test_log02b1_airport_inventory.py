@@ -90,6 +90,28 @@ class AirportInventoryTests(unittest.TestCase):
         check(lambda d:next(r for r in d["records"] if r.get("fare"))["fare"].update(amount=0))
 
 
+    def test_sample_identity_and_optional_duration_validation(self):
+        original=load_airport_inventory()
+        def load_changed(change):
+            data=deepcopy(original)
+            change(data)
+            with tempfile.TemporaryDirectory() as tmp:
+                p=Path(tmp)/"inventory.json"
+                p.write_text(json.dumps(data),encoding="utf-8")
+                return load_airport_inventory(p)
+        def duplicate_with_modified_changes(data):
+            sample=deepcopy(next(r for r in data["records"] if r["kind"]=="dated_sample"))
+            sample["sample"]["changes"]+=1
+            data["records"].append(sample)
+        with self.assertRaises(ValueError):
+            load_changed(duplicate_with_modified_changes)
+        with self.assertRaises(ValueError):
+            load_changed(lambda d:next(r for r in d["records"] if r["kind"]=="dated_sample")["sample"].update(departure="08:03:30"))
+        with self.assertRaises(ValueError):
+            load_changed(lambda d:d["records"][0].update(duration_basis="operator_approximation"))
+        self.assertEqual(len(load_changed(lambda d:d["records"][0].update(minutes_range=None))["records"]),
+                         len(original["records"]))
+
     def test_multiple_samples_and_distinct_dimensions(self):
         inv=airport_access_inventory(["strasbourg","luxembourg_city","aachen"])
         sx=next(o for o in inv["cities"][0]["airport_options"] if o["airport_code"]=="SXB")
