@@ -35,7 +35,8 @@ CORRIDOR_REFERENCES = {
         32, "https://services.fluo.grandest.fr/fr/schedules/line/30671",
         "RIQUEWIHR - Poste", "COLMAR - Gare SNCF",
         "Linha 816: amostra de 05/12/2026; parada Place Scheurer Kestner tem duração diferente. "
-        "Serviço sob alterações dos mercados de Natal; não generalizar para 2027."),
+        "Serviço sob alterações dos mercados de Natal; página dinâmica pode abrir na direção oposta. "
+        "Conferir sentido Colmar; não generalizar para 2027."),
     ("lauterbrunnen", "interlaken"): (
         23, "https://schilthorn.swiss/cmsfiles/fahrplan_ab_juni_2026.pdf",
         "Lauterbrunnen", "Interlaken Ost",
@@ -60,6 +61,7 @@ CORRIDOR_SAMPLES = {
         "arrival_local": "15:51", "service_label": "816",
         "duration_kind": "dated_service", "source_kind": "operator_timetable",
         "context_url": "https://transport.data.gouv.fr/resources/83713?locale=fr",
+        "supporting_url": "https://busmaps.com/en/france/public_transit-line-816-161491488-3100151043",
     },
     ("lauterbrunnen", "interlaken"): {
         "mode": "rail", "service_date": "2026-12-05", "departure_local": "17:31",
