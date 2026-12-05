@@ -1696,29 +1696,23 @@ elif page == "Orçamento":
                             f"<div class='page-stat__value'>{escape(value)}</div>"
                             f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
                             unsafe_allow_html=True)
-        if custom and target is not None and result["status"]=="acima_do_teto":
-            st.info("O valor estimado supera a meta opcional; isso não invalida a viagem.")
-        elif custom and target is not None and result["status"]=="apertado":
-            st.warning("Orçamento apertado: menos de 5% de margem adicional ao valor já reservado "
-                       "para emergências. Os preços de 2027 ainda são incertos.")
-        elif custom and target is not None:
-            st.success("Há pelo menos 5% de margem adicional à reserva contabilizada, "
-                       "mas isso ainda depende de cotações reais.")
         # FIN03A: explain the same canonical result without re-running the calculator.
-        from budget_composition_ui import render_budget_composition
+        from budget_composition_ui import render_budget_composition, render_composition_margin_notice
         from budget_composition_model import simulation_origins
         origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
             quoted_rent=quoted_rent,charged_months=charged_months,window=window,
             groceries_override=grocery_override,use_budget_dining=use_budget_dining,
             outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
             excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
-        render_budget_composition(scenario,french,result,custom=custom,origins=origins,
+        composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
             housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
             country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
             outing_missing=official["missing"],outings_available=official["outings_available"],
             hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
             catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
             use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None)
+        if custom and target is not None:
+            render_composition_margin_notice(result,composition)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente.")

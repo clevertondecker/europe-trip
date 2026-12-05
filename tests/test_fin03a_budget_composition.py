@@ -195,3 +195,57 @@ class BudgetCompositionTests(unittest.TestCase):
         bad=compose_budget(s,b,r,custom=True,housing={"utilities_brl":700})
         self.assertFalse(bad["composition_reconciled"])
         self.assertTrue(any("Contas adicionais incompatíveis" in x for x in bad["issues"]))
+
+
+    def test_margin_notice_does_not_certify_inconsistent_ledger(self):
+        from unittest.mock import patch
+        from budget_composition_ui import render_composition_margin_notice
+        with patch("budget_composition_ui.st") as ui:
+            render_composition_margin_notice({"status":"margem_condicional"},
+                                             {"composition_reconciled":False})
+            ui.warning.assert_called_once()
+            ui.info.assert_not_called()
+            ui.success.assert_not_called()
+        with patch("budget_composition_ui.st") as ui:
+            render_composition_margin_notice({"status":"margem_condicional"},
+                                             {"composition_reconciled":True})
+            ui.info.assert_called_once()
+            self.assertIn("despesas pendentes",ui.info.call_args.args[0])
+            ui.success.assert_not_called()
+
+
+class HousingCommitmentsInputTests(unittest.TestCase):
+    def test_blank_zero_and_nonzero_are_independent(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from rec04_simulation_ui import render_optional_housing_commitments
+result=render_optional_housing_commitments(6.3,"mulhouse",tax_provision_brl=1000)
+st.session_state["test_terms"]=result
+""").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        def terms():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            return app.session_state["test_terms"]
+        self.assertIsNone(terms()["refundable_deposit_brl"])
+        app.checkbox(key="rec04_housing_terms_mulhouse").check().run()
+        self.assertIsNone(terms()["refundable_deposit_brl"])
+        self.assertIsNone(terms()["one_time_fee_expense_brl"])
+        app.number_input(key="rec04_fees_mulhouse").set_value(100.).run()
+        app.radio(key="fin01_fee_mode_mulhouse").set_value("Despesa adicional confirmada").run()
+        self.assertEqual(terms()["applied_fee_brl"],630)
+        self.assertIsNone(terms()["refundable_deposit_brl"])
+        app.number_input(key="rec04_deposit_mulhouse").set_value(0.).run()
+        self.assertEqual(terms()["refundable_deposit_brl"],0)
+        app.number_input(key="rec04_deposit_mulhouse").set_value(500.).run()
+        self.assertEqual(terms()["refundable_deposit_brl"],3150)
+        app.number_input(key="rec04_fees_mulhouse").set_value(None).run()
+        self.assertEqual(terms()["applied_fee_brl"],0)
+        self.assertEqual(terms()["included_fee_brl"],0)
+        self.assertIsNone(terms()["one_time_fee_expense_brl"])
+        self.assertEqual(terms()["refundable_deposit_brl"],3150)
+        app.number_input(key="rec04_deposit_mulhouse").set_value(None).run()
+        self.assertIsNone(terms()["refundable_deposit_brl"])
+        app.checkbox(key="rec04_housing_terms_mulhouse").uncheck().run()
+        self.assertIsNone(terms()["refundable_deposit_brl"])
+        self.assertEqual(terms()["applied_fee_brl"],0)

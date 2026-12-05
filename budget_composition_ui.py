@@ -42,3 +42,17 @@ def render_budget_composition(scenario,budget,result,**context):
     for item in report["pending"]:
         st.text("• "+item)
     return report
+
+
+def render_composition_margin_notice(result,report):
+    """Only interpret the optional target when the displayed ledger reconciles."""
+    if not report["composition_reconciled"]:
+        st.warning("Margem apenas aritmética: revise a composição inconsistente antes de avaliar a meta.")
+    elif result["status"]=="acima_do_teto":
+        st.info("O valor estimado supera a meta opcional; isso não invalida a viagem.")
+    elif result["status"]=="apertado":
+        st.warning("Orçamento apertado: menos de 5% de margem adicional ao valor já reservado "
+                   "para emergências. Os preços de 2027 ainda são incertos.")
+    elif result["status"]=="margem_condicional":
+        st.info("Há pelo menos 5% de margem adicional à reserva contabilizada, "
+                "mas isso ainda depende de cotações reais e das despesas pendentes.")
