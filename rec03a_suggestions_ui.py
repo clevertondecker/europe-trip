@@ -441,6 +441,11 @@ def _card(candidate, result, names, cities, official, options):
             if qualification:
                 st.markdown("**"+qualification["label"]+"**")
                 st.caption(qualification["reason"])
+                proximity = qualification.get("proximity_scope")
+                if proximity and proximity["value"] is not None:
+                    st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
+                               "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
+                               "Não é percentual de destinos próximos nem de confiança.")
                 if qualification["unfavorable_signal"] and qualification["category"] != "low":
                     st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
             else:
@@ -784,6 +789,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             variant="compact",
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="explore")
+        from rec12c_grouped_outings_ui import render_grouped_outing_preview
+        render_grouped_outing_preview(result, names, selected)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
             st.markdown("#### Catálogo de cidades-base")
@@ -800,10 +807,11 @@ def render_suggestions(*,plan,discovery=None,research=None):
         else:
             sections = result["qualification_sections"]
             st.markdown("#### Sugestões automáticas para seus destinos")
-            st.caption("Qualificação logística por cobertura, prioridades e proximidade absoluta; não é uma confirmação de viagem.")
+            st.caption("Qualificação logística por cobertura, prioridades e proximidade gradual; não é uma confirmação de viagem.")
             with st.expander("Como as sugestões são escolhidas?"):
                 st.write("O grupo completo exige os mesmos trajetos e destinos locais. O mínimo ponderado em comum é apenas evidência complementar; vitórias e empates parciais não qualificam uma cidade isoladamente.")
                 st.write("Recomendadas: pelo menos 80% de cobertura utilizável simples e ponderada, imperdíveis avaliados e proximidade favorável. Promissoras: pelo menos 50% e sinais favoráveis. Um imperdível distante não veta uma base; pernoite e retorno precisam de avaliação. Referências disputadas não qualificam proximidade; locais não são tempo zero.")
+                st.write("Proximidade: destinos locais e idas até 120 min contribuem integralmente; entre 120 e 180 min, a contribuição diminui linearmente até zero. A metade do potencial de proximidade é o limiar favorável. Lacunas não contribuem, e os intervalos de duração continuam reais.")
                 st.caption("Não avalia preços de passagens, moradia, custo de vida ou trabalho remoto como pontuação. Consulte a ficha e Minha comparação; retorno, frequência e 2027 não estão confirmados.")
             if not sections["recommended"]:
                 st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança.")

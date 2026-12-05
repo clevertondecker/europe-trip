@@ -4,7 +4,8 @@ from fractions import Fraction
 
 from rec08_economic_comparison_model import (load_economic_sources, project_economics,
                                            planning_references)
-from rec10_recommendation_policy import FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE
+from rec10_recommendation_policy import (FAVORABLE_SHARE, LONG_SHARE, RECOMMENDED_COVERAGE,
+    PROXIMITY_FULL_UNITS)
 from evidence_validation import is_https_url
 from city_research_round2 import dining_reference_usable, coworking_references
 
@@ -46,11 +47,16 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
                 or q["assessed"]["denominator"] != len(ids)):
             raise ValueError("Inconsistent REC10 assessment")
         n = len(ids)
-        near_required = -(-n * FAVORABLE_SHARE.numerator // FAVORABLE_SHARE.denominator)
+        full = PROXIMITY_FULL_UNITS
+        units = q["proximity_scope"]["numerator"]
+        if q["proximity_scope"]["denominator"] != full * n or not 0 <= units <= full * len(assessed):
+            raise ValueError("Inconsistent REC12B proximity")
+        required = Fraction(full * n) * FAVORABLE_SHARE
+        missing_full_needed = max(0, -(-(required - units) // full))
         coverage_required = -(-n * RECOMMENDED_COVERAGE.numerator // RECOMMENDED_COVERAGE.denominator)
         # Even if every unresolved destination were short, known long
         # references remain long. This is a sensitivity bound, not evidence.
-        could_meet_proximity = len(near) + len(missing) >= near_required
+        could_meet_proximity = units + full * len(missing) >= required
         robust_long_majority = Fraction(len(long), n) > LONG_SHARE
         comparisons = []
         for pair in c["logistics"]["pairs"]:
@@ -131,7 +137,10 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
                 "scope_size": n, "unresolved_count": len(missing),
                 "near_count_bounds": [len(near), len(near) + len(missing)],
                 "long_count_bounds": [len(long), len(long) + len(missing)],
-                "additional_near_needed": max(0, near_required - len(near)),
+                "additional_near_needed": missing_full_needed,
+                "proximity_scope_bounds": {
+                    "lower_units": units, "upper_units": units + full * len(missing),
+                    "denominator": full * n},
                 "additional_assessed_needed_unweighted": max(0, coverage_required - len(assessed)),
                 "proximity_threshold_possible": could_meet_proximity,
                 "known_long_majority_even_if_all_gaps_short": robust_long_majority,
@@ -193,7 +202,7 @@ def candidate_report(candidates, destinations, profiles, economics, *, preferred
             "Do not select finalists while the common documentary baseline is incomplete; a completed baseline still does not demonstrate the best city.",
             "research_phase and selective_deepening_allowed refer to formal common screening, not permission for DATA47D exploratory research.",
             "REC02 minima compare only their explicit common destination set; indicative options are not minima.",
-            "Bounds are counts of unknown outcomes, not predicted travel times or proof of REC10 qualification.",
+            "Near/long counts are factual bounds; graded proximity bounds assume full contribution of each unresolved destination at most. They are not predicted times or proof of REC10 qualification.",
             "REC08 documentary observations and historical context are not confirmed 2027 bookings, remote-work suitability or comparable total costs.",
             "No candidate is excluded. Return, frequency, exact station access and operation remain unconfirmed.",
         ],
