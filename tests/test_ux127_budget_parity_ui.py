@@ -26,6 +26,22 @@ class BudgetParityAppTests(unittest.TestCase):
             frame = table.value
             for column in frame.columns:
                 if "(R$)" in str(column):
+                    if column == "Casal · câmbio hipotético (R$)":
+                        # Only the LOG02B3 documentary fare column has a range
+                        # or an explicitly unavailable currency conversion.
+                        self.assertIn("Moeda original", frame.columns)
+                        self.assertIn("Trecho", frame.columns)
+                        for _, row in frame.iterrows():
+                            value = row[column]
+                            self.assertIsInstance(value, str)
+                            if row["Moeda original"] != "EUR":
+                                self.assertEqual(value, "Sem câmbio desta moeda")
+                            else:
+                                parts = value.split(" – ")
+                                self.assertIn(len(parts), (1, 2))
+                                for part in parts:
+                                    self.assertRegex(part, BRL)
+                        continue
                     for value in frame[column].dropna():
                         self.assertIsInstance(value, str)
                         self.assertRegex(value, BRL)

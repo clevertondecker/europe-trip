@@ -154,6 +154,7 @@ def fare_rows(report,names,fx=None):
                 couple=[v*2 for v in p["amounts"]]
                 row={"Cidade-base":names[city["base_id"]],
                      "Trecho":airport_label(p["origin"])+" → "+airport_label(p["destination"]),
+                     "Moeda original":p["currency"],
                      "Por pessoa · ida":_price_text(p["amounts"],p["currency"]),
                      "Casal · ida":_price_text(couple,p["currency"]),
                      "Tipo":PRICE_BASIS[p["basis"]],"Período":p["period"],

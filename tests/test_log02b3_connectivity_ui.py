@@ -32,7 +32,13 @@ class AccessPresentationTests(unittest.TestCase):
         rows=fare_rows(report,{"mulhouse":"Mulhouse"},6.3)
         self.assertTrue(rows)
         self.assertTrue(all("Casal · ida" in r for r in rows))
-        self.assertTrue(any(r["Trecho"]=="CDG → GRU" and r["Casal · câmbio hipotético (R$)"].startswith("R$") for r in rows))
+        from formatting import brl
+        cdg=next(r for r in rows if r["Trecho"]=="CDG → GRU")
+        self.assertEqual(cdg["Moeda original"],"EUR")
+        self.assertEqual(cdg["Casal · câmbio hipotético (R$)"],
+                         brl(446*2*6.3)+" – "+brl(507*2*6.3))
+        usd=next(r for r in rows if r["Moeda original"]=="USD")
+        self.assertEqual(usd["Casal · câmbio hipotético (R$)"],"Sem câmbio desta moeda")
         self.assertEqual(report,before)
         self.assertEqual(period_months(new_plan()),(9,11))
 
@@ -44,14 +50,12 @@ class AccessPresentationTests(unittest.TestCase):
         app=AppTest.from_string("""
 import streamlit as st
 from log02b3_connectivity_ui import render_budget_access
-from data_model import load_data,get_scenario
-from trip_plan_model import new_plan
-if "test_plan" not in st.session_state:
-    st.session_state["test_plan"]=new_plan()
-    st.session_state["scenario"]=get_scenario(load_data(),"70k")
 render_budget_access("mulhouse","Mulhouse",{"checkin":"2027-09-19"},6.3,
     next(row["amount"] for row in st.session_state["scenario"]["components"] if row["name"].startswith("Passagens e deslocamentos aéreos")))
-""").run()
+""")
+        app.session_state["test_plan"]=deepcopy(plan)
+        app.session_state["scenario"]=deepcopy(scenario)
+        app.run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Passagens e deslocamentos entre etapas" in e.label for e in app.expander))
         self.assertTrue(any("Casal · ida" in t.value.columns for t in app.dataframe))
