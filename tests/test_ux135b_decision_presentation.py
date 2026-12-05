@@ -99,3 +99,79 @@ st.write("Par: "+"/".join(selected["base_ids"]))
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("Lille × Metz" in m.value for m in app.markdown))
         self.assertEqual(app.session_state["advisor_plan"],before["advisor_plan"])
+
+
+    def test_chart_rendering_uses_only_equivalent_rows_and_handles_ties(self):
+        from unittest.mock import patch
+        from rec09_base_fit_ui import render_equivalent_cost_comparison
+        names={"a":"A","b":"B"}
+        preview={"shared_categories":["housing"],"rows":{"a":{"shared_eur":0},"b":{"shared_eur":150}}}
+        with patch("rec09_base_fit_ui.st") as ui:
+            render_equivalent_cost_comparison(["a","b"],names,preview)
+            ui.bar_chart.assert_called_once_with(
+                [{"Cidade":"A","Subtotal equivalente (€)":0},{"Cidade":"B","Subtotal equivalente (€)":150}],
+                x="Cidade",y="Subtotal equivalente (€)",horizontal=True)
+            captions=" ".join(c.args[0] for c in ui.caption.call_args_list)
+            self.assertIn("Fora do subtotal",captions)
+            self.assertIn("Podem inverter",captions)
+            for changed in (
+                    {**preview,"rows":{"a":{"shared_eur":150},"b":{"shared_eur":150}}},
+                    {**preview,"shared_categories":[]},
+                    {**preview,"rows":{"a":{"shared_eur":None},"b":{"shared_eur":150}}},
+                    {**preview,"rows":{"a":{"shared_eur":150}}}):
+                ui.reset_mock()
+                render_equivalent_cost_comparison(["a","b"],names,changed)
+                ui.bar_chart.assert_not_called()
+                captions=" ".join(c.args[0] for c in ui.caption.call_args_list)
+                self.assertTrue("Mesmo subtotal" in captions or "Sem subtotal equivalente" in captions)
+
+    def test_real_chart_updates_on_scenario_change(self):
+        import streamlit as st
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        from test_ux135_comparison_sections import APP
+        with patch("rec09_base_fit_ui.st.bar_chart",wraps=st.bar_chart) as chart:
+            app=AppTest.from_string(APP,default_timeout=120).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            app.segmented_control(key="ux135_area").set_value("Custos").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            for base,amount in (("colmar","1000"),("strasbourg","1400")):
+                next(w for w in app.selectbox if w.key and w.key.endswith("_"+base)).set_value("__manual__").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                next(w for w in app.text_input if w.key.endswith("_"+base+"_manual")).set_value(amount).run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                next(w for w in app.selectbox if w.key.endswith("_"+base+"_utility_scope")).set_value("excluded").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+            def compare_chart():
+                expected=next(x.value for x in app.dataframe if "Subtotal equivalente (€)" in x.value.columns)
+                chart.reset_mock()
+                app.segmented_control(key="ux135_area").set_value("Resumo").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                chart.assert_called_once()
+                actual=chart.call_args.args[0]
+                self.assertEqual({r["Cidade"]:r["Subtotal equivalente (€)"] for r in actual},
+                    expected.set_index("Cidade")["Subtotal equivalente (€)"].to_dict())
+                return actual
+            first=compare_chart()
+            app.segmented_control(key="ux135_area").set_value("Custos").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            next(w for w in app.radio if w.key.endswith("_style")).set_value("comfortable").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            second=compare_chart()
+            self.assertNotEqual(first,second)
+
+    def test_overview_includes_nonfirst_tradeoff_without_ranking(self):
+        from unittest.mock import patch
+        from rec09_base_fit_ui import _render_tradeoff_overview
+        pairs=[{"base_ids":["a","b"],"tradeoff":False,"logistics":None},
+               {"base_ids":["a","c"],"tradeoff":False,"logistics":None},
+               {"base_ids":["b","c"],"tradeoff":False,
+                "logistics":{"outcome":"win","difference_min":25}}]
+        preview={"pairs":[{"base_ids":["b","c"],"difference_eur":100}]}
+        with patch("rec09_base_fit_ui.st") as ui:
+            _render_tradeoff_overview({"pairs":pairs},preview,{"a":"A","b":"B","c":"C"})
+            captions=" ".join(c.args[0] for c in ui.caption.call_args_list)
+            self.assertIn("1 de 3",captions)
+            self.assertIn("B × C",captions)
+            self.assertNotIn("A × B",captions)
+            self.assertIn("Não é ranking",captions)

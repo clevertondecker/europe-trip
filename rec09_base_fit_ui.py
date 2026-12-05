@@ -54,6 +54,43 @@ def equivalent_cost_rows(base_ids,names,preview):
     return rows
 
 
+def render_equivalent_cost_comparison(base_ids,names,preview):
+    """Render the group subtotal, never the full amount of an individual city."""
+    rows=equivalent_cost_rows(base_ids,names,preview)
+    if rows:
+        amounts=[r["Subtotal equivalente (€)"] for r in rows]
+        spread=round(max(amounts)-min(amounts),2)
+        st.markdown("**Diferença nas despesas equivalentes do grupo**")
+        if spread:
+            st.bar_chart(rows,x="Cidade",y="Subtotal equivalente (€)",horizontal=True)
+            st.caption("Diferença entre menor e maior subtotal: "+eur(spread,missing="Pendente")+".")
+        else:
+            st.caption("Mesmo subtotal para todas as cidades nestas rubricas. Isso não demonstra igualdade do custo de vida.")
+        from ux44_finance_comparison_model import CATEGORIES
+        omitted=[LABELS[k] for k in CATEGORIES if k not in preview["shared_categories"]]
+        st.caption(("Fora do subtotal: "+", ".join(omitted)+". Podem inverter a diferença. " if omitted else "Cesta hipotética completa nas premissas atuais. ")+"Não é cotação nem custo total da viagem.")
+    else:
+        st.caption("Sem subtotal equivalente para todo o grupo; consulte os pares.")
+
+
+def _render_tradeoff_overview(decision,preview,names):
+    """Expose every relevant pair without rendering ten detailed narratives."""
+    tradeoffs=preview_tradeoffs(decision,preview)
+    current={frozenset(item["financial"]["base_ids"]) for item in tradeoffs
+             if abs(item["logistics"]["difference_min"])>5}
+    adopted={frozenset(pair["base_ids"]) for pair in decision["pairs"]
+             if pair["tradeoff"] and pair["logistics"] and abs(pair["logistics"]["difference_min"])>5}
+    def labels(selected):
+        return "; ".join(" × ".join(names[b] for b in p["base_ids"])
+                         for p in decision["pairs"] if frozenset(p["base_ids"]) in selected)
+    if current:
+        st.caption(f"Prévia atual: {len(current)} de {len(decision['pairs'])} pares com trade-off entre custos equivalentes e mínimo ponderado de ida: "+labels(current)+".")
+    if adopted:
+        st.caption("Hipóteses adotadas ou referências documentais (separadas da prévia): "+labels(adopted)+".")
+    if current or adopted:
+        st.caption("Cada par pode ter rubricas e destinos diferentes. Selecione-o abaixo para conferir o recorte, valores e ressalvas. Não é ranking.")
+
+
 def _pending_area(kind):
     return {"housing_quote":"Custos · moradia","housing_internet":"Rotina",
             "fare_2027":"Logística · tarifas"}.get(kind,"Logística")
@@ -138,22 +175,9 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
                    f' · {preview["dinners"]} jantares do casal. Não são valores adotados no orçamento.')
         if preview.get("excluded_non_equivalent"):
             st.caption("Aluguel/contas com inclusões diferentes ou desconhecidas não entram no subtotal até complementar as despesas.")
-        rows=equivalent_cost_rows(decision["base_ids"],names,preview)
-        if rows:
-            amounts=[r["Subtotal equivalente (€)"] for r in rows]
-            spread=round(max(amounts)-min(amounts),2)
-            st.markdown("**Diferença nas despesas equivalentes do grupo**")
-            if spread:
-                st.bar_chart(rows,x="Cidade",y="Subtotal equivalente (€)",horizontal=True)
-                st.caption("Diferença entre menor e maior subtotal: "+eur(spread,missing="Pendente")+".")
-            else:
-                st.caption("Mesmo subtotal para todas as cidades nestas rubricas. Isso não demonstra igualdade do custo de vida.")
-            from ux44_finance_comparison_model import CATEGORIES
-            omitted=[LABELS[k] for k in CATEGORIES if k not in preview["shared_categories"]]
-            st.caption(("Fora do subtotal: "+", ".join(omitted)+". Podem inverter a diferença. " if omitted else "Cesta hipotética completa nas premissas atuais. ")+"Não é cotação nem custo total da viagem.")
-        else:
-            st.caption("Sem subtotal equivalente para todo o grupo; consulte os pares.")
+        render_equivalent_cost_comparison(decision["base_ids"],names,preview)
     st.markdown("#### Diferenças relevantes")
+    _render_tradeoff_overview(decision,preview,names)
     from ux_widget_state import select_comparison_pair
     pair=select_comparison_pair(decision["pairs"],names,"ux135_summary_pair")
     if pair is not None:
@@ -177,7 +201,7 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
             target=destinations.get(task["destination_id"],task["destination_id"])
             subject=names[task["base_id"]]+(" → "+target if target else "")
             st.caption(area+" · "+subject+": "+task["reason"])
-        st.caption("Amostra das pendências já priorizadas; a lista completa está nos detalhes.")
+        st.caption("Amostra das pendências já priorizadas; consulte outras pendências priorizadas nos detalhes.")
     if decision.get("partial_conclusion_available"):
         st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "

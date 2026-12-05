@@ -10,3 +10,6 @@ Novos testes de projeção visual, zero/nulo, escopo incompleto, seleção de pa
 
 ## Review inicial
 Movido o seletor compartilhado para ux_widget_state, evitando dependência inversa de REC08 para o renderizador REC09. O shadow preserva somente a apresentação e valida as opções antes de montar o widget. Exemplos de pesquisas prioritárias mostram uma pendência por área, mantendo a amostra completa de REC09 acessível no detalhe (sem reordenar prioridades). Adicionado AppTest de cinco bases com troca de par, imutabilidade da tabela/estado, retorno de Custos a Resumo e preservação da ação de comparação. Nenhuma execução local ou inspeção visual disponível; CI do novo commit necessária.
+
+## Correções do review final
+Síntese de todos os pares com trade-offs existentes, preservando recortes e limiar de 5 min, sem ranking e sem alterar par selecionado. Ressalvas das rubricas omitidas e cesta parcial no resultado antes do editor. Testes do renderizador de gráfico (zero, empate, ausência, escopo) e integração real com troca de cenário e valores DATA47E. UX114 continua com um único botão; em áreas de detalhe fica sob demanda junto à navegação e no Resumo depois da conclusão. Texto de pendências distingue amostra da fila completa. Nenhum modelo alterado. CI e validação visual ainda pendentes.

@@ -242,3 +242,20 @@ render_base_review_scope(ctx)
 
 if __name__=="__main__":
     unittest.main()
+
+
+    def test_review_action_remains_unique_and_available_in_detail_areas(self):
+        app=self.ready(("metz","nancy"))
+        before=deepcopy(app.session_state["advisor_plan"])
+        for area in ("Logística","Custos","Rotina","Resumo","Custos"):
+            app.segmented_control(key="ux135_area").set_value(area).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(sum(b.key=="ux114_open_review" for b in app.button),1)
+            self.assertEqual(app.session_state["advisor_plan"],before)
+            if area!="Resumo":
+                self.assertTrue(any(x.label=="Revisar cidade-base no roteiro" for x in app.expander))
+        app.selectbox(key="ux114_preferred_base").set_value("nancy").run()
+        app.button(key="ux114_open_review").click().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertEqual(app.session_state["ux114_review_base"],"nancy")
+        self.assertEqual(app.session_state["advisor_plan"],before)

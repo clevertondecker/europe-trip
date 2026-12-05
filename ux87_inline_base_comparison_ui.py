@@ -171,14 +171,21 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         reconcile_scenario_context({"basket":basket,"base_ids":projection["base_ids"]},plan,st.session_state)
     except (KeyError,ValueError,TypeError,AttributeError,ImportError,OSError):
         _LOG.exception("UX135 scenario context unavailable")
+    # The owner of UX114 fills this outlet exactly once. In detail areas
+    # it stays near navigation, not after a potentially long report.
+    if area=="Resumo":
+        render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
+        return st.container()
+    review_slot=st.expander("Revisar cidade-base no roteiro",expanded=False)
     if area!="Logística":
         render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
-        return
+        return review_slot
     from ux97_comparison_visual_ui import selected_matrix_html
     _render_choice_context(projection)
     st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
     render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
     _render_logistics_details(projection,selected)
+    return review_slot
 
 
 def _render_logistics_details(projection,selected):

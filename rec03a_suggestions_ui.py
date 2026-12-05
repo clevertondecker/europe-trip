@@ -832,9 +832,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
+        review_slot=None
         if 2<=len(selected)<=5:
             from ux87_inline_base_comparison_ui import render_inline_comparison
-            render_inline_comparison(interests,checked["scope"],selected,
+            review_slot=render_inline_comparison(interests,checked["scope"],selected,
                                      discovery=discovery,research=research,recommendation=result)
         elif len(selected)>5:
             st.warning("Seleção anterior acima do limite de cinco cidades. "
@@ -843,27 +844,28 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
-        st.markdown("#### Próxima ação · revisar a cidade-base")
-        from trip_plan_model import BASES
-        eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
-        unsupported=[base for base in selected if base not in BASES]
-        if eligible and len(selected)<=5:
-            preferred=st.selectbox(
-                "Cidade-base para revisão oficial",eligible,
-                format_func=lambda base:cities[base]["name"],
-                key="ux114_preferred_base")
-            st.button("Revisar esta cidade-base no meu plano",
-                      key="ux114_open_review",type="primary",
-                      on_click=_open_base_review,
-                      args=(preferred,tuple(checked["scope"]["destination_ids"])))
-            st.caption("Abre a revisão existente. Nada muda até você confirmar "
-                       "explicitamente a alteração e salvar o roteiro.")
-        elif 2<=len(selected)<=5:
-            st.info("Nenhuma das alternativas selecionadas pode substituir a base "
-                    "oficial atual. Continue investigando ou adicione uma base elegível.")
-        if unsupported:
-            st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
-                       ", ".join(cities[base]["name"] for base in unsupported)+".")
+        with (review_slot if review_slot is not None else st.container()):
+            st.markdown("#### Próxima ação · revisar a cidade-base")
+            from trip_plan_model import BASES
+            eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
+            unsupported=[base for base in selected if base not in BASES]
+            if eligible and len(selected)<=5:
+                preferred=st.selectbox(
+                    "Cidade-base para revisão oficial",eligible,
+                    format_func=lambda base:cities[base]["name"],
+                    key="ux114_preferred_base")
+                st.button("Revisar esta cidade-base no meu plano",
+                          key="ux114_open_review",type="primary",
+                          on_click=_open_base_review,
+                          args=(preferred,tuple(checked["scope"]["destination_ids"])))
+                st.caption("Abre a revisão existente. Nada muda até você confirmar "
+                           "explicitamente a alteração e salvar o roteiro.")
+            elif 2<=len(selected)<=5:
+                st.info("Nenhuma das alternativas selecionadas pode substituir a base "
+                        "oficial atual. Continue investigando ou adicione uma base elegível.")
+            if unsupported:
+                st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
+                           ", ".join(cities[base]["name"] for base in unsupported)+".")
         st.markdown("#### Continuar montando meu roteiro")
         render_planning_handoff(plan,interests=wishes,
                                 discovery=discovery,research=research)
