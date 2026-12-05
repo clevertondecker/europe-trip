@@ -12,6 +12,7 @@ LONG_MIN_EXCLUSIVE = 180
 VERY_LONG_MIN_EXCLUSIVE = 240
 FAVORABLE_SHARE = Fraction(1, 2)
 LONG_SHARE = Fraction(1, 2)
+PROXIMITY_FULL_UNITS = LONG_MIN_EXCLUSIVE - SHORT_MAX_MIN
 LABELS = {
     "recommended": "Recomendada para investigação logística",
     "promising": "Cidade promissora",
@@ -86,6 +87,29 @@ def _integral_option(cell):
     return option[1]["duration_min"] if option is not None else None
 
 
+def proximity_units(minutes):
+    """Qualified integral duration only; locals contribute separately."""
+    if not _positive_minutes(minutes):
+        raise ValueError("Proximity requires a positive qualified duration")
+    return max(0, min(PROXIMITY_FULL_UNITS, LONG_MIN_EXCLUSIVE - minutes))
+
+
+def classify_signals(coverage, must_pending, favorable, scope_share, unfavorable):
+    """Shared category rules, including for the read-only binary counterfactual."""
+    if coverage >= RECOMMENDED_COVERAGE and not must_pending and unfavorable:
+        return "low", "Deslocamentos superiores a 3h predominam nas referências utilizáveis."
+    if coverage < PROMISING_COVERAGE or must_pending:
+        return "insufficient", "Faltam referências utilizáveis para avaliar o escopo ou seus imperdíveis."
+    if (coverage >= RECOMMENDED_COVERAGE and favorable
+            and scope_share >= FAVORABLE_SHARE and not unfavorable):
+        return "recommended", "Proximidade favorável e cobertura suficiente dos destinos, inclusive imperdíveis."
+    if favorable and not unfavorable:
+        return "promising", "Proximidade favorável nos trajetos avaliados; ainda não há base para uma recomendação forte."
+    if coverage < RECOMMENDED_COVERAGE:
+        return "insufficient", "A cobertura ainda não sustenta conclusão sobre a compatibilidade logística."
+    return "mixed", "As referências disponíveis não demonstram proximidade suficientemente favorável."
+
+
 def qualify(candidate, destinations, weights):
     v = candidate["logistics"]
     bands = v["bands"]
@@ -132,24 +156,15 @@ def qualify(candidate, destinations, weights):
     total = weight(ids)
     assessed_weight = weight(assessed)
     coverage = min(_share(len(assessed), len(ids)), _share(assessed_weight, total))
-    # Tourist priority governs evidence coverage, not a demand for proximity.
-    # Count destinations for convenience so Paris does not outweigh nearby
-    # weekend visits merely because it is marked mandatory.
-    favorable = bool(assessed) and _share(len(near), len(assessed)) >= FAVORABLE_SHARE
+    # Priorities govern coverage, not proximity. Keep the factual <=120
+    # count distinct from the continuous convenience contribution.
+    units = sum(proximity_units(m) for m in durations.values()) + PROXIMITY_FULL_UNITS * len(local)
+    proximity_assessed = _view(units, PROXIMITY_FULL_UNITS * len(assessed))
+    proximity_scope = _view(units, PROXIMITY_FULL_UNITS * len(ids))
+    favorable = bool(assessed) and _share(units, PROXIMITY_FULL_UNITS * len(assessed)) >= FAVORABLE_SHARE
     unfavorable = bool(assessed) and _share(len(long), len(assessed)) > LONG_SHARE
-    if coverage >= RECOMMENDED_COVERAGE and not must_pending and unfavorable:
-        category, reason = "low", "Deslocamentos superiores a 3h predominam nas referências utilizáveis."
-    elif coverage < PROMISING_COVERAGE or must_pending:
-        category, reason = "insufficient", "Faltam referências utilizáveis para avaliar o escopo ou seus imperdíveis."
-    elif (coverage >= RECOMMENDED_COVERAGE and favorable
-          and _share(len(near), len(ids)) >= FAVORABLE_SHARE and not unfavorable):
-        category, reason = "recommended", "Boa proximidade absoluta e cobertura suficiente dos destinos, inclusive imperdíveis."
-    elif favorable and not unfavorable:
-        category, reason = "promising", "Boa proximidade nos trajetos avaliados; ainda não há base para uma recomendação forte."
-    elif coverage < RECOMMENDED_COVERAGE:
-        category, reason = "insufficient", "A cobertura ainda não sustenta conclusão sobre a compatibilidade logística."
-    else:
-        category, reason = "mixed", "As referências disponíveis não demonstram proximidade suficientemente favorável."
+    category, reason = classify_signals(coverage, must_pending, favorable,
+        _share(units, PROXIMITY_FULL_UNITS * len(ids)), unfavorable)
 
     # Exclusive presentation partition; the original REC07 bands remain intact.
     practical_bands = {k: [] for k in ("up_to_60", "61_to_120", "121_to_180", "over_180",
@@ -182,6 +197,7 @@ def qualify(candidate, destinations, weights):
         "short_ids": sorted(short), "local_ids": sorted(local),
         "long_ids": sorted(long), "very_long_ids": sorted(very_long),
         "near_scope": _view(len(near), len(ids)),
+        "proximity_assessed": proximity_assessed, "proximity_scope": proximity_scope,
         "weighted_near_assessed": _view(weight(near), assessed_weight),
         "weighted_near_scope": _view(weight(near), total),
         "weighted_long_assessed": _view(weight(long), assessed_weight),
@@ -206,7 +222,7 @@ def qualify_candidates(candidates, destinations, weights):
         # the same confirmed scope; unknowns never become travel times.
         return (
             -(_share(must["numerator"], must["denominator"]) if must["denominator"] else 1),
-            -_share(q["near_scope"]["numerator"], q["near_scope"]["denominator"]),
+            -_share(q["proximity_scope"]["numerator"], q["proximity_scope"]["denominator"]),
             -_share(q["assessed_weighted"]["numerator"], q["assessed_weighted"]["denominator"]),
             candidates[base]["base_name"].casefold(), base,
         )
