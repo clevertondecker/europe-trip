@@ -17,3 +17,6 @@ Review imediato do complemento: paridade da comparação Colmar/Strasbourg atual
 
 ## Correções de consistência após review
 Complementos de taxas e contas são invalidados quando o aluguel manual é editado, a escolha muda ou o conteúdo de uma referência selecionada muda/desaparece. Demais rubricas e outras cidades são preservadas. Comparabilidade considera também a declaração de inclusão integral de contas. Limpeza e caução documentadas ficam explícitas, sem adoção automática; diferenças de hipóteses adotadas são rotuladas como distintas da prévia. Acrescentados testes de estado e AppTest. Sem execução local; CI pendente.
+
+## Ajustes do review final
+Mantido subtotal geral em rubricas comuns; cada par reutiliza a interseção UX44 e a mesma guarda de inclusões, com rubricas omitidas e completude próprias. REC09 evidencia oposição entre menor tempo e menor subtotal do par da prévia, sem misturar hipóteses adotadas nem recomendar base. Aluguel manual exige declaração de contas (desconhecida por padrão); inclusão integral gera zero adicional explícito, mudança de escopo limpa suplemento de contas. Cesta comum de supermercado aceita ajuste manual total, inclusive zero, sem inferir redução por jantar. Testes de pares parciais/completos, direção invertida, contas e override. CI anterior: 1973 testes, 3 skips, sucesso; nova CI necessária. Sem execução local.

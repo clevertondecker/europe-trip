@@ -16,6 +16,30 @@ def _pair_text(pair,names,destinations):
             + ("Grupo completo equivalente." if p["kind"]=="complete" else "Somente recorte parcial."))
 
 
+def preview_tradeoffs(decision, preview):
+    """Opposing directions within the same pair and explicit scopes; no ranking."""
+    if not preview:
+        return []
+    by_pair={frozenset(p["base_ids"]):p for p in preview["pairs"]}
+    result=[]
+    for pair in decision["pairs"]:
+        logistics=pair["logistics"]
+        financial=by_pair.get(frozenset(pair["base_ids"]))
+        if not logistics or not financial or not financial["difference_eur"]:
+            continue
+        a,b=pair["base_ids"]
+        outcome=logistics["outcome"]
+        if outcome not in ("win","loss"):
+            continue
+        faster=a if outcome=="win" else b
+        first,second=financial["base_ids"]
+        cheaper=first if financial["difference_eur"]<0 else second
+        if faster!=cheaper:
+            result.append({"faster":faster,"cheaper":cheaper,
+                           "logistics":logistics,"financial":financial})
+    return result
+
+
 def render_base_fit(decision,destinations,*,preview=None):
     st.markdown("#### O que pesa na decisão")
     st.caption("Compare as vantagens no recorte escolhido, sem ranking global.")
@@ -54,12 +78,11 @@ def render_base_fit(decision,destinations,*,preview=None):
     st.dataframe([{"Critério":key,**{row["Base"]:row[key] for row in compact}}
                   for key in compact[0] if key!="Base"],hide_index=True,width="stretch")
     if preview:
-        from ux44_finance_comparison_model import LABELS
         st.caption("Prévia "+preview["label"]+" · rubricas comuns: "+
                    (", ".join(LABELS[k] for k in preview["shared_categories"]) or "nenhuma")+
                    ". Não são valores adotados no orçamento.")
         if preview.get("excluded_non_equivalent"):
-            st.caption("Aluguel/contas com inclusões diferentes não entram no subtotal até complementar as despesas.")
+            st.caption("Aluguel/contas com inclusões diferentes ou desconhecidas não entram no subtotal até complementar as despesas.")
         for base,row in preview["rows"].items():
             missing=row["missing_categories"]
             if missing:
@@ -82,6 +105,17 @@ def render_base_fit(decision,destinations,*,preview=None):
                "Coworking pesquisado não garante adequação.")
     if decision.get("partial_conclusion_available"):
         st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
+    tradeoffs=preview_tradeoffs(decision,preview)
+    if tradeoffs:
+        st.markdown("**Trade-offs da prévia atual**")
+        for item in tradeoffs:
+            p,finance=item["logistics"],item["financial"]
+            st.caption(f'{names[item["faster"]]}: mínimo ponderado {abs(p["difference_min"]):.1f} min menor em '
+                f'{len(p["destination_ids"])} idas comparadas; {names[item["cheaper"]]}: '
+                +eur(abs(finance["difference_eur"]),missing="Pendente")+" a menos nas rubricas do par ("+
+                ", ".join(LABELS[k] for k in finance["shared_categories"])+"). "+
+                ("Custos omitidos podem inverter a diferença. " if finance["unmodeled_difference_can_reverse"] else
+                 "Cesta hipotética completa do par, não cotação. ")+"Retorno e trajetos omitidos podem mudar a avaliação.")
     for pair in decision["pairs"]:
         if pair["tradeoff"]:
             a,b=pair["base_ids"]

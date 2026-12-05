@@ -87,7 +87,7 @@ class StayScenarioTests(unittest.TestCase):
             before=deepcopy((plan,projection))
             manual={base:1000+i*100 for i,base in enumerate(bases)}
             out=compare_stay_scenarios(projection,housing_monthly=manual,dinner_eur=60,
-                                       use_urban=False)
+                                       housing_utility_scopes={base:"excluded" for base in bases},use_urban=False)
             summary=stay_scenario_summary(out,"balanced")
             self.assertEqual(set(summary["rows"]),set(bases))
             self.assertEqual(len(summary["pairs"]),len(bases)*(len(bases)-1)//2)
@@ -148,6 +148,9 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
             self.assertFalse(app.exception,[e.message for e in app.exception])
             field=next(w for w in app.text_input if w.key.endswith("_"+base+"_manual"))
             field.set_value("1080" if base=="colmar" else "1250").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            scope=next(w for w in app.selectbox if w.key.endswith("_"+base+"_utility_scope"))
+            scope.set_value("excluded").run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
         summary=app.session_state["test_summary"]
         self.assertIn("housing",summary["shared_categories"])
@@ -275,3 +278,75 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
             self.assertEqual(state[key+"_outings"],"200")
             self.assertEqual(state["other_fees"],"50")
             self.assertIsNone(state[key+"_selected_evidence"])
+
+
+    def test_pair_comparison_survives_third_base_without_housing(self):
+        p=project_economics(["colmar","strasbourg","belfort"],["paris"],research=self.research)
+        report=compare_stay_scenarios(p,housing_monthly={"colmar":1000,"strasbourg":1200},
+            housing_utility_scopes={"colmar":"excluded","strasbourg":"excluded"},
+            dinner_eur=60,use_urban=False)
+        summary=stay_scenario_summary(report,"balanced")
+        self.assertNotIn("housing",summary["shared_categories"])
+        pairs={tuple(x["base_ids"]):x for x in summary["pairs"]}
+        pair=pairs["colmar","strasbourg"]
+        self.assertIn("housing",pair["shared_categories"])
+        self.assertAlmostEqual(pair["difference_eur"],-393.33,places=2)
+        self.assertTrue(pair["unmodeled_difference_can_reverse"])
+        self.assertNotIn("housing",pairs["colmar","belfort"]["shared_categories"])
+        self.assertEqual(pairs["colmar","belfort"]["difference_eur"],0)
+        self.assertEqual(summary["rows"]["colmar"]["shared_eur"],summary["rows"]["strasbourg"]["shared_eur"])
+        # A complete pair is not partial just because a third city is incomplete.
+        extras={base:{k:{"basis":"manual_hypothesis","amount":0}
+                     for k in ("fees","utilities_internet","urban_transport","outings")}
+                for base in ("colmar","strasbourg")}
+        full=compare_stay_scenarios(p,housing_monthly={"colmar":1000,"strasbourg":1200},
+            housing_utility_scopes={"colmar":"excluded","strasbourg":"excluded"},
+            dinner_eur=60,use_urban=False,extra_entries=extras)
+        full_summary=stay_scenario_summary(full,"balanced")
+        self.assertFalse(full_summary["all_baskets_complete"])
+        self.assertFalse(full_summary["pairs"][0]["unmodeled_difference_can_reverse"])
+        self.assertTrue(full_summary["pairs"][1]["unmodeled_difference_can_reverse"])
+
+    def test_manual_utility_scope_and_common_grocery_override(self):
+        p=project_economics(["colmar","strasbourg"],["paris"],research=self.research)
+        kw={"housing_monthly":{"colmar":1000,"strasbourg":900},"dinner_eur":60,"use_urban":False}
+        unknown=stay_scenario_summary(compare_stay_scenarios(p,**kw),"balanced")
+        self.assertNotIn("housing",unknown["shared_categories"])
+        scopes={"colmar":"included","strasbourg":"excluded"}
+        report=compare_stay_scenarios(p,**kw,housing_utility_scopes=scopes,groceries_eur=0)
+        summary=stay_scenario_summary(report,"balanced")
+        self.assertNotIn("housing",summary["shared_categories"])
+        for item in report["scenarios"].values():
+            for city in item["comparison"]["cities"].values():
+                self.assertEqual(city["categories"]["groceries"]["amount_eur"],0)
+                self.assertEqual(city["input_provenance"]["groceries"]["basis"],"manual_hypothesis")
+        cities=report["scenarios"]["balanced"]["comparison"]["cities"]
+        self.assertEqual(cities["colmar"]["categories"]["utilities_internet"]["amount_eur"],0)
+        self.assertIsNone(cities["strasbourg"]["categories"]["utilities_internet"])
+        supplemented=compare_stay_scenarios(p,**kw,housing_utility_scopes=scopes,
+            extra_entries={"strasbourg":{"utilities_internet":{"basis":"manual_hypothesis","amount":300}}})
+        summary=stay_scenario_summary(supplemented,"balanced")
+        self.assertIn("housing",summary["shared_categories"])
+        self.assertIn("utilities_internet",summary["shared_categories"])
+        with self.assertRaises(ValueError):
+            compare_stay_scenarios(p,**kw,housing_utility_scopes=scopes,
+                extra_entries={"colmar":{"utilities_internet":{"basis":"manual_hypothesis","amount":1}}})
+        with self.assertRaises(ValueError):
+            compare_stay_scenarios(p,**kw,housing_utility_scopes={"colmar":"invalid"})
+        with self.assertRaises(ValueError):
+            compare_stay_scenarios(p,**kw,groceries_eur=-1)
+
+    def test_preview_tradeoff_uses_pair_direction_not_group_or_adopted_hypotheses(self):
+        from rec09_base_fit_ui import preview_tradeoffs
+        decision={"pairs":[{"base_ids":["a","b"],"logistics":{"outcome":"win","difference_min":-10,
+            "destination_ids":["x"]},"tradeoff":False}]}
+        financial={"base_ids":["b","a"],"difference_eur":-120,
+                   "shared_categories":["housing"],"unmodeled_difference_can_reverse":True}
+        preview={"pairs":[financial]}
+        before=deepcopy((decision,preview))
+        tradeoffs=preview_tradeoffs(decision,preview)
+        self.assertEqual([(x["faster"],x["cheaper"]) for x in tradeoffs],[("a","b")])
+        self.assertEqual((decision,preview),before)
+        self.assertFalse(preview_tradeoffs(decision,{"pairs":[{**financial,"difference_eur":120}]}))
+        self.assertFalse(preview_tradeoffs(decision,{"pairs":[{**financial,"difference_eur":0}]}))
+        self.assertFalse(preview_tradeoffs(decision,{"pairs":[]}))

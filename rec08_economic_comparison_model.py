@@ -601,10 +601,18 @@ def scenario_urban_reference(row,basket):
     return None
 
 
+MANUAL_UTILITY_SCOPES = {
+    "unknown": "Inclusão de contas desconhecida",
+    "included": "Água, luz, aquecimento e internet incluídos",
+    "excluded": "Água, luz, aquecimento e internet à parte",
+}
+
+
 def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None,
                            dinner_eur=None, use_groceries=True, use_urban=True,
                            extra_entries=None, use_local_dining=False,
-                           dinner_frequencies=None):
+                           dinner_frequencies=None, housing_utility_scopes=None,
+                           groceries_eur=None):
     """Same quantities/window across cities; reuse REC08/UX44 arithmetic.
 
     Dinner price is an explicit common manual assumption, not city evidence.
@@ -616,12 +624,17 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
     housing_ids=housing_ids or {}
     housing_monthly=housing_monthly or {}
     extra_entries=extra_entries or {}
+    housing_utility_scopes=housing_utility_scopes or {}
     if any(set(values)-set(projection["base_ids"]) for values in
-           (housing_ids,housing_monthly,extra_entries)):
+           (housing_ids,housing_monthly,extra_entries,housing_utility_scopes)):
         raise ValueError("Cidade fora do escopo")
     if set(housing_ids)&set(housing_monthly):
         raise ValueError("Escolha anúncio ou hipótese mensal manual, não ambos")
+    if (set(housing_utility_scopes)-set(housing_monthly)
+            or any(scope not in MANUAL_UTILITY_SCOPES for scope in housing_utility_scopes.values())):
+        raise ValueError("Inclusão de contas exige aluguel manual e declaração válida")
     price=_money(dinner_eur)
+    grocery_override=_money(groceries_eur) if use_groceries else None
     options=scenario_housing_options(projection)
     local=scenario_dining_references(projection)
     local_active=bool(use_local_dining and all(local.values()))
@@ -661,13 +674,27 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
             elif base in housing_monthly:
                 monthly=_money(housing_monthly[base])
                 if monthly is not None:
+                    scope=housing_utility_scopes.get(base,"unknown")
+                    utilities=["electricity","heating","internet","water"]
                     fields["housing"]={"basis":"manual_hypothesis",
                         "amount":round(monthly_stay_amount(float(monthly),nights),2),
-                        "assumption":"Aluguel mensal manual do casal; pró-rata de 30 noites"}
+                        "assumption":"Aluguel mensal manual do casal; pró-rata de 30 noites. "+MANUAL_UTILITY_SCOPES[scope],
+                        "housing_origin":{"utility_scope":{
+                            "included":utilities if scope=="included" else [],
+                            "excluded":utilities if scope=="excluded" else []},
+                            "utilities_fully_included":scope=="included",
+                            "manual_utility_scope":scope}}
+                    if scope=="included":
+                        fields["utilities_internet"]={"basis":"manual_hypothesis","amount":0,
+                            "assumption":"Contas integralmente incluídas conforme declaração manual"}
             if use_groceries:
-                g=row["groceries_hypothesis"]
-                fields["groceries"]=accepted_estimate(g["amount_eur"],g["source_url"],
-                    "Cesta histórica comum para dois, proporcional às noites; não preço local")
+                if grocery_override is not None:
+                    fields["groceries"]={"basis":"manual_hypothesis","amount":float(grocery_override),
+                        "assumption":"Cesta comum manual do casal para o período inteiro; restaurantes adicionais"}
+                else:
+                    g=row["groceries_hypothesis"]
+                    fields["groceries"]=accepted_estimate(g["amount_eur"],g["source_url"],
+                        "Cesta histórica comum para dois, proporcional às noites; não preço local")
             urban=scenario_urban_reference(row,projection["basket"])
             if use_urban and urban:
                 fields["urban_transport"]=accepted_estimate(urban["hypothetical_couple_eur"],
@@ -714,35 +741,36 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
             "official_plan_modified":False,"applied_to_official_budget":False}
 
 
-def stay_scenario_summary(report, style):
-    """Directed differences with identical included rubrics, not a ranking."""
-    from itertools import combinations
-    current=report["scenarios"][style]
-    comp=current["comparison"]
-    # Existing UX44 intersection, with one extra decision-level guard:
-    # rent and utilities must be comparable as a group if inclusions differ.
-    shared_items=comp["shared_categories"]
+def _scenario_shared_scope(cities):
+    """Same guard for the group and each pair; no independent price calculator."""
+    from ux44_finance_comparison_model import differences
+    shared_items=differences({"cities":cities})
     categories=[x["category"] for x in shared_items]
     origins=[(c["input_provenance"].get("housing") or {}).get("housing_origin",{})
-             for c in comp["cities"].values()]
+             for c in cities.values()]
     scopes=[(origin.get("utility_scope"),origin.get("utilities_fully_included"))
             for origin in origins]
+    uncertain=any(origin.get("manual_utility_scope")=="unknown" for origin in origins)
+    different=any(scope!=scopes[0] for scope in scopes[1:])
     excluded=[]
-    if "housing" in categories and "utilities_internet" not in categories and any(
-            scope!=scopes[0] for scope in scopes[1:]):
-        excluded=["housing"]
-        shared_items=[x for x in shared_items if x["category"] not in excluded]
-        categories=[x["category"] for x in shared_items]
-    # Do not compare standalone utilities if rent is not shared and
-    # different inclusion scopes would make those values misleading.
-    if "utilities_internet" in categories and "housing" not in categories and any(
-            scope!=scopes[0] for scope in scopes[1:]):
+    if "housing" in categories and "utilities_internet" not in categories and (different or uncertain):
+        excluded.append("housing")
+    if "utilities_internet" in categories and "housing" not in categories and (different or uncertain):
         excluded.append("utilities_internet")
-        shared_items=[x for x in shared_items if x["category"]!="utilities_internet"]
-        categories=[x["category"] for x in shared_items]
-    shared=(comp["shared_subtotals_eur"] if not excluded else
-            {base:round(sum(x["amounts_eur"][base] for x in shared_items),2)
-             for base in comp["cities"]} if shared_items else {})
+    shared_items=[x for x in shared_items if x["category"] not in excluded]
+    categories=[x["category"] for x in shared_items]
+    subtotals={base:round(sum(x["amounts_eur"][base] for x in shared_items),2)
+               for base in cities} if shared_items else {}
+    return categories,subtotals,excluded
+
+
+def stay_scenario_summary(report, style):
+    """Group comparison plus independent pair intersections, never a ranking."""
+    from itertools import combinations
+    from ux44_finance_comparison_model import CATEGORIES
+    current=report["scenarios"][style]
+    comp=current["comparison"]
+    categories,shared,excluded=_scenario_shared_scope(comp["cities"])
     rows={}
     for base,city in comp["cities"].items():
         rows[base]={"shared_eur":shared.get(base),
@@ -753,12 +781,17 @@ def stay_scenario_summary(report, style):
                     "full_hypothetical_eur":city["hypothetical_full_basket_eur"]}
     pairs=[]
     for a,b in combinations(rows,2):
-        if a in shared and b in shared:
-            delta=round(shared[a]-shared[b],2)
-            pairs.append({"base_ids":[a,b],"difference_eur":delta,
-                "difference_brl":round(delta*REFERENCE_EUR_BRL,2),
-                "shared_categories":list(categories),
-                "unmodeled_difference_can_reverse":not comp["all_baskets_complete"]})
+        pair_categories,pair_shared,pair_excluded=_scenario_shared_scope(
+            {base:comp["cities"][base] for base in (a,b)})
+        if not pair_shared:
+            continue
+        delta=round(pair_shared[a]-pair_shared[b],2)
+        pairs.append({"base_ids":[a,b],"difference_eur":delta,
+            "difference_brl":round(delta*REFERENCE_EUR_BRL,2),
+            "shared_categories":pair_categories,"shared_subtotals_eur":pair_shared,
+            "excluded_non_equivalent":pair_excluded,
+            "omitted_categories":[k for k in CATEGORIES if k not in pair_categories],
+            "unmodeled_difference_can_reverse":set(pair_categories)!=set(CATEGORIES)})
     return {"label":current["label"],"dinners":current["dinners"],
             "rows":rows,"pairs":pairs,"shared_categories":categories,
             "all_baskets_complete":comp["all_baskets_complete"],

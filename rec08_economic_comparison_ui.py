@@ -630,6 +630,7 @@ def _clear_scenario_housing_supplements(state, widget, *, clear_manual=False):
         state.pop(widget+"_"+category, None)
     if clear_manual:
         state.pop(widget+"_manual", None)
+        state.pop(widget+"_utility_scope", None)
 
 
 def _reconcile_scenario_housing(state, widget, by_id):
@@ -651,7 +652,7 @@ def render_stay_scenarios(projection,plan=None):
     """Read-only preview before the detailed REC08 evidence/editor."""
     from rec08_economic_comparison_model import (scenario_housing_options,
         compare_stay_scenarios, stay_scenario_summary, STAY_SCENARIOS, economic_context,
-        scenario_dining_references, scenario_urban_reference)
+        scenario_dining_references, scenario_urban_reference, MANUAL_UTILITY_SCOPES)
     from ux44_finance_comparison_model import LABELS
     from official_budget_model import REFERENCE_EUR_BRL
     from formatting import eur,brl
@@ -672,6 +673,7 @@ def render_stay_scenarios(projection,plan=None):
     options=scenario_housing_options(projection)
     selections={}
     manual_housing={}
+    manual_scopes={}
     st.caption("Escolha um anúncio ou informe uma hipótese mensal por cidade. "
                "A faixa das amostras já ajuda a avaliar a moradia, sem selecionar um imóvel automaticamente.")
     # One or two columns per row, not five squeezed selectors.
@@ -700,8 +702,12 @@ def render_stay_scenarios(projection,plan=None):
                 if choice=="__manual__":
                     amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual",
                                          on_change=_clear_scenario_housing_supplements,args=(state,widget))
+                    scope=st.selectbox("Contas e internet no aluguel",list(MANUAL_UTILITY_SCOPES),
+                        format_func=MANUAL_UTILITY_SCOPES.get,key=widget+"_utility_scope",
+                        on_change=state.pop,args=(widget+"_utilities_internet",None))
                     if amount.strip():
                         manual_housing[base]=amount.strip()
+                        manual_scopes[base]=scope
                 elif choice is not None:
                     o=by_id[choice]
                     selections[base]=choice
@@ -738,6 +744,13 @@ def render_stay_scenarios(projection,plan=None):
                                value=n,step=1,key=key+"_freq_"+k)
               for k,(label,n) in STAY_SCENARIOS.items()}
     g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
+    grocery_override=None
+    if g:
+        reference=next(iter(projection["cities"].values()))["groceries_hypothesis"]["amount_eur"]
+        grocery_input=st.text_input("Supermercado comum (€ total do casal; opcional)",
+            key=key+"_grocery_override",placeholder=f"Referência histórica: €{reference:.2f}",
+            help="Vazio usa a cesta histórica; zero é explícito. Restaurantes são adicionais e não reduzem automaticamente a cesta.")
+        grocery_override=grocery_input.strip() or None
     urban=st.checkbox("Usar passes urbanos com períodos documentados",value=True,key=key+"_urban")
     with st.expander("Complementar despesas ainda não pesquisadas",expanded=False):
         st.caption("Totais manuais em euros para o casal e período inteiro. Vazio = desconhecido. "
@@ -754,7 +767,8 @@ def render_stay_scenarios(projection,plan=None):
                 if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],b):
                     st.caption("Passes urbanos já incluídos como hipótese.")
                     continue
-                if category=="utilities_internet" and chosen and chosen.get("utilities_fully_included"):
+                if category=="utilities_internet" and ((chosen and chosen.get("utilities_fully_included"))
+                        or manual_scopes.get(base)=="included"):
                     st.caption("Contas incluídas na hipótese de moradia.")
                     continue
                 value=st.text_input(LABELS[category]+" (€)",key=key+"_"+base+"_"+category)
@@ -763,7 +777,8 @@ def render_stay_scenarios(projection,plan=None):
     try:
         report=compare_stay_scenarios(projection,housing_ids=selections,housing_monthly=manual_housing,dinner_eur=dinner,
                                       use_groceries=g,use_urban=urban,extra_entries=extras,
-                                      use_local_dining=bool(use_local and all_local),dinner_frequencies=freq)
+                                      use_local_dining=bool(use_local and all_local),dinner_frequencies=freq,
+                                      housing_utility_scopes=manual_scopes,groceries_eur=grocery_override)
     except (ValueError,TypeError,AttributeError) as exc:
         st.warning("Revise as hipóteses: "+str(exc))
         return
@@ -803,7 +818,7 @@ def render_stay_scenarios(projection,plan=None):
     shared={base:row["shared_eur"] for base,row in summary["rows"].items()
             if row["shared_eur"] is not None}
     if summary["excluded_non_equivalent"]:
-        st.info("Moradia/contas omitidas do subtotal equivalente quando as inclusões diferem e faltam complementos. "
+        st.info("Moradia/contas omitidas do subtotal equivalente quando inclusões diferem ou são desconhecidas e faltam complementos. "
                 "Os valores individuais continuam acima.")
     if shared:
         st.caption("Comparação apenas das mesmas rubricas: "+", ".join(
@@ -814,19 +829,25 @@ def render_stay_scenarios(projection,plan=None):
                        "Caução separada (€)":eur(comparison["cities"][base]["deposit_cash_hold_eur"],missing="Pendente"),
                        "Rubricas pendentes":len(comparison["cities"][base]["missing_categories"])}
                        for base,amount in shared.items()],hide_index=True,width="stretch")
-    for pair in summary["pairs"]:
-        first,second=pair["base_ids"]
-        a,bname=projection["cities"][first]["name"],projection["cities"][second]["name"]
-        delta=pair["difference_eur"]
-        if delta==0:
-            st.caption(f"{a} e {bname}: mesmo subtotal nas rubricas compartilhadas; "
-                       "isso não demonstra igualdade do custo de vida.")
-        else:
-            lower,higher=(a,bname) if delta<0 else (bname,a)
-            st.caption(lower+" tem subtotal equivalente "+eur(abs(delta),missing="Pendente")+
-                       " ("+brl(abs(pair["difference_brl"]),missing="Pendente")+") menor que "+higher+
-                       ("; despesas ausentes podem inverter a diferença." if pair["unmodeled_difference_can_reverse"] else
-                        "; apenas nesta cesta hipotética."))
+    with st.expander("Comparações financeiras por pares",expanded=len(projection["base_ids"])==2):
+        st.caption("Cada par usa suas próprias rubricas equivalentes. Os subtotais entre pares diferentes não formam um ranking.")
+        if not summary["pairs"]:
+            st.caption("Nenhum par com rubricas equivalentes preenchidas.")
+        for pair in summary["pairs"]:
+            first,second=pair["base_ids"]
+            a,bname=projection["cities"][first]["name"],projection["cities"][second]["name"]
+            delta=pair["difference_eur"]
+            st.markdown("**"+a+" × "+bname+"**")
+            st.caption("Rubricas: "+", ".join(LABELS[k] for k in pair["shared_categories"])+
+                       " · Fora do subtotal: "+(", ".join(LABELS[k] for k in pair["omitted_categories"]) or "nenhuma"))
+            if delta==0:
+                st.caption("Mesmo subtotal nas rubricas compartilhadas; isso não demonstra igualdade do custo de vida.")
+            else:
+                lower,higher=(a,bname) if delta<0 else (bname,a)
+                st.caption(lower+" tem subtotal equivalente "+eur(abs(delta),missing="Pendente")+
+                           " ("+brl(abs(pair["difference_brl"]),missing="Pendente")+") menor que "+higher+
+                           ("; despesas ausentes podem inverter a diferença." if pair["unmodeled_difference_can_reverse"] else
+                            "; apenas nesta cesta hipotética."))
     if not comparison["all_baskets_complete"]:
         st.info("Comparação parcial: ainda faltam despesas. Não há cidade mais barata no custo completo.")
     else:
