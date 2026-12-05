@@ -171,6 +171,19 @@ class ItalyBudgetAppTests(unittest.TestCase):
             ledger=next(t.value for t in app.dataframe if "Escopo e limitações" in t.value.columns)
             return ledger[ledger["Categoria"].str.startswith("Itália")].iloc[0].to_dict()
         reference=italy_row()
+        app.checkbox(key="ux127_custom_simulation").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        reference=italy_row()
+        for field,value in {**VALUES,"remaining_allowance":200}.items():
+            widget=next(w for w in app.number_input if w.key and w.key.startswith("fin03b_") and w.key.endswith("_"+field))
+            widget.set_value(float(value))
+        app.run()
+        next(w for w in app.radio if w.key and w.key.endswith("_airport_fco_termini")).set_value("italy").run()
+        consent=next(w for w in app.checkbox if w.key and w.key.startswith("fin03b_apply_"))
+        consent.check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(italy_row()["Categoria"],"Itália (hipótese adotada)")
+        self.assertNotEqual(italy_row()["Simulado (R$)"],reference["Simulado (R$)"])
         with patch.dict(sys.modules,{"italy_budget_ui":None}):
             app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -183,6 +196,9 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertFalse(any("Simulação detalhada da Itália temporariamente indisponível" in w.value
                              for w in app.warning))
         self.assertEqual(italy_row(),reference)
+        self.assertFalse(any(w.value for w in app.checkbox
+                             if w.key and w.key.startswith("fin03b_apply_")))
+        self.assertEqual(app.session_state["advisor_plan"],plan)
 
     def test_fin03b_import_in_fresh_process(self):
         import subprocess,sys

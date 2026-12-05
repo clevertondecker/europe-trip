@@ -194,6 +194,63 @@ class QuoteUIStateTests(unittest.TestCase):
 
 
 class QuoteUIAppTest(unittest.TestCase):
+    def test_private_quote_selection_and_delete_confirmation(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        import quote_research_ui as ui
+        plan=new_plan()
+        window=housing_window(plan)
+        args=dict(plan_id=plan["plan_id"],category="housing",currency="EUR",unit="stay",
+                  city_id=plan["base_city"],start_date=window["checkin"],end_date=window["checkout"])
+        a=new_quote(name="Apto A",amount="1000",**args)
+        b=new_quote(name="Apto B",amount="1200",**args)
+        c=new_quote(name="Apto C",amount="1400",**args)
+        collection=upsert_quote(upsert_quote(upsert_quote(empty_collection(),a),b),c)
+        store=Mock(key="simulated-account/ux38_quotes.json")
+        store.load.return_value=(encode_collection(collection),10)
+        store.save.return_value=11
+        app=AppTest.from_string("""
+import streamlit as st
+from quote_research_ui import render_quotes_details
+render_quotes_details(st.session_state["test_plan"])
+""",default_timeout=90)
+        app.session_state["test_plan"]=plan
+        app.session_state["rec03a_identity"]="mock-owner"
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def manager():
+            return next(w for w in app.selectbox if w.label=="Gerenciar cotação")
+        with patch.object(ui,"_store",return_value=store):
+            app.run()
+            clean()
+            app.button(key="ux38_load").click().run()
+            clean()
+            self.assertEqual(manager().value,a["id"])
+            app.checkbox(key="ux38_delete_ack").check().run()
+            clean()
+            self.assertFalse(app.button(key="ux38_delete").disabled)
+            manager().set_value(b["id"]).run()
+            clean()
+            self.assertFalse(app.checkbox(key="ux38_delete_ack").value)
+            self.assertTrue(app.button(key="ux38_delete").disabled)
+            self.assertTrue(any(w.label=="Comparar com" for w in app.selectbox))
+            # Reload a collection with the previously selected item removed.
+            updated=remove_quote(collection,b["id"])
+            store.load.return_value=(encode_collection(updated),11)
+            app.button(key="ux38_load").click().run()
+            clean()
+            self.assertIn(manager().value,{a["id"],c["id"]})
+            self.assertTrue(app.button(key="ux38_delete").disabled)
+            self.assertEqual(app.session_state["test_plan"],plan)
+            store.save.assert_not_called()
+            # Switching identity resets the collection and all private forms.
+            app.session_state["rec03a_identity"]="another-owner"
+            app.run()
+            clean()
+            self.assertFalse(any(w.label=="Gerenciar cotação" for w in app.selectbox))
+            self.assertNotIn("ux38_quotes",app.session_state)
+            store.save.assert_not_called()
+
     def test_budget_sections_render_without_cloud_and_preserve_plan(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest

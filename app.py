@@ -1631,6 +1631,11 @@ elif page == "Orçamento":
                 # including during a deployment with stale imported modules.
                 logging.getLogger(__name__).exception("FIN03B Italy budget editor import failed")
                 italy_hypothesis=None
+                # An unavailable editor invalidates its previous adoption,
+                # not the editable amounts or the official plan.
+                for name in list(st.session_state.keys()):
+                    if isinstance(name,str) and name.startswith("fin03b_apply_"):
+                        st.session_state.pop(name,None)
                 st.warning("Simulação detalhada da Itália temporariamente indisponível. "
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
