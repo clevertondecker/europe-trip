@@ -263,6 +263,10 @@ else:
         before={k:deepcopy(app.session_state[k]) for k in keys}
         def table(a,column):
             return next(x.value for x in a.dataframe if column in x.value.columns)
+        # DATA47E keeps documentary tables behind an explicit control.
+        self.assertFalse(any("Custo completo" in x.value.columns for x in app.dataframe))
+        app.checkbox(key="data47e_documentary_details").check().run()
+        self.assertFalse(app.exception,str(app.exception))
         original=table(app,"Custo completo")
         enable=next(x for x in app.checkbox if x.label=="Comparar estimativas próprias")
         enable.check().run()

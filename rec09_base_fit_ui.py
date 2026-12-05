@@ -16,74 +16,112 @@ def _pair_text(pair,names,destinations):
             + ("Grupo completo equivalente." if p["kind"]=="complete" else "Somente recorte parcial."))
 
 
-def render_base_fit(decision,destinations):
+def preview_tradeoffs(decision, preview):
+    """Opposing directions within the same pair and explicit scopes; no ranking."""
+    if not preview:
+        return []
+    by_pair={frozenset(p["base_ids"]):p for p in preview["pairs"]}
+    result=[]
+    for pair in decision["pairs"]:
+        logistics=pair["logistics"]
+        financial=by_pair.get(frozenset(pair["base_ids"]))
+        if not logistics or not financial or not financial["difference_eur"]:
+            continue
+        a,b=pair["base_ids"]
+        outcome=logistics["outcome"]
+        if outcome not in ("win","loss"):
+            continue
+        faster=a if outcome=="win" else b
+        first,second=financial["base_ids"]
+        cheaper=first if financial["difference_eur"]<0 else second
+        if faster!=cheaper:
+            result.append({"faster":faster,"cheaper":cheaper,
+                           "logistics":logistics,"financial":financial})
+    return result
+
+
+def render_base_fit(decision,destinations,*,preview=None):
     st.markdown("#### O que pesa na decisão")
-    st.caption("Logística, economia e estadia no mesmo escopo. Nenhuma nota ou ranking global.")
+    st.caption("Compare as vantagens no recorte escolhido, sem ranking global.")
     names={b:r["name"] for b,r in decision["cities"].items()}
-    rows=[]
-    for b,row in decision["cities"].items():
-        v=row["logistics"]; e=row["economics"]; stay=row["stay"]
+    compact=[]
+    for base,row in decision["cities"].items():
+        v,e,stay=row["logistics"],row["economics"],row["stay"]
         bands=v["bands"]
-        close=len(bands["up_to_60"])
-        local=len(bands["local"])
-        logistics=f"{close} até 1h · {local} local(is)"
-        if v["examples"]:
-            p=v["examples"][0]
-            logistics+=" · "+_pair_text({"base_ids":[b,p["peer_id"]],"logistics":p},names,destinations)
-        if e["hypothetical_full_basket_eur"] is not None:
-            economy=eur(e["hypothetical_full_basket_eur"], missing="Não calculável")+" · cesta hipotética"
-        elif e["hypothetical_subtotal_eur"] is not None:
-            economy=eur(e["hypothetical_subtotal_eur"], missing="Não calculável")+" · subtotal hipotético"
+        hyp=(preview or {}).get("rows",{}).get(base,{})
+        sample=(preview or {}).get("housing_sensitivity",{}).get(base,{})
+        bounds=sample.get("stay_range_eur")
+        if hyp.get("housing_eur") is not None:
+            housing=eur(hyp["housing_eur"],missing="Pendente")+" · hipótese selecionada"
+        elif bounds:
+            housing=" – ".join(eur(n,missing="Pendente") for n in bounds)+" · amostras de aluguel"
         else:
-            if e["documented_total_brl"] is not None:
-                economy="Cesta documental disponível nos detalhes"
-            elif e["housing_references"]:
-                prices=[x["monthly_eur"] for x in e["housing_references"]]
-                sample=(f'€{min(prices):g}–{max(prices):g}/mês' if min(prices)!=max(prices)
-                        else f'€{prices[0]:g}/mês')
-                economy=sample+" · anúncios heterogêneos; total pendente"
-            else:
-                economy="Custo integral não documentado"
-        market=stay.get("assisted_market")
-        if market and market["window"]:
-            bounds=market["range_brl"]
-            sample=(f'R$ {bounds[0]:,.2f}–{bounds[1]:,.2f} (mediana R$ {market["total_stats_brl"]["median"]:,.2f})' if bounds else "preço não comparável")
-            economy+=f' · Airbnb: {sample}, {len(market["priced"])} amostra(s), '+ " a ".join(market["window"])+"; não cotação da viagem"
-        if market and market["counts"]["compatible"]:
-            living=f'{market["counts"]["compatible"]} compatível(is), {market["counts"]["pending"]} pendente(s); internet e disponibilidade a confirmar'
-        elif stay["declared_work_ready_listing_ids"]:
-            living="Condições declaradas em imóvel; confirmar acesso e conexão"
-        elif stay["listing_references"] or stay["documentary_candidates"]:
-            living="Imóveis pesquisados; internet/espaço adequado para duas pessoas pendentes"
-        elif stay["coworking"]:
-            living="Coworking pesquisado; imóvel e turno a confirmar"
+            housing="Pendente"
+        shared=hyp.get("shared_eur")
+        if shared is not None:
+            economy=eur(shared,missing="Pendente")+" · subtotal equivalente"
+        elif preview is None and e["hypothetical_full_basket_eur"] is not None:
+            economy=eur(e["hypothetical_full_basket_eur"],missing="Pendente")+" · hipótese adotada"
         else:
-            living="Infraestrutura do imóvel ainda não confirmada"
+            economy="Sem subtotal equivalente"
+        coworking=stay.get("coworking")
         gaps=v["must_visit_pending"]
-        limit=("Imperdíveis pendentes: "+", ".join(destinations.get(d,d) for d in gaps)) if gaps else (
-            "Custo integral e trabalho remoto pendentes" if e["missing_components"] else "Retorno e trabalho remoto pendentes")
-        rows.append({"Base":row["name"],"Logística":logistics,"Economia":economy,
-                     "Estadia":living,"Limitação":limit})
-    for base,item in zip(decision["cities"],rows):
-        st.markdown("**"+item["Base"]+"**")
-        st.write("Logística: "+item["Logística"])
-        st.write("Economia: "+item["Economia"])
-        st.write("Estadia: "+item["Estadia"])
-        context=decision["cities"][base]["stay"].get("local_context",{})
-        if context.get("attractions"):
-            st.caption("Vida local: "+", ".join(x["name"] for x in context["attractions"][:3]))
-        if context.get("mobility"):
-            m=context["mobility"][0]
-            st.caption(m["label"]+" — "+m["detail"])
-        st.caption("Confirmar: "+item["Limitação"])
+        compact.append({"Base":row["name"],
+            "Destinos até 1h (ida)":str(len(bands["up_to_60"])),
+            "Locais":str(len(bands["local"])),
+            "Moradia no período":housing,
+            "Custo de planejamento":economy,
+            "Transporte urbano no período":eur(hyp.get("urban_eur"),missing="Pendente"),
+            "Coworking":coworking["name"] if coworking else "Pesquisa pendente",
+            "Imperdíveis sem referência":", ".join(destinations.get(d,d) for d in gaps) or "Nenhum"})
+    # Transpose for direct reading across two to five bases; no new score.
+    st.dataframe([{"Critério":key,**{row["Base"]:row[key] for row in compact}}
+                  for key in compact[0] if key!="Base"],hide_index=True,width="stretch")
+    if preview:
+        st.caption("Prévia "+preview["label"]+" · rubricas comuns: "+
+                   (", ".join(LABELS[k] for k in preview["shared_categories"]) or "nenhuma")+
+                   ". Não são valores adotados no orçamento.")
+        if preview.get("excluded_non_equivalent"):
+            st.caption("Aluguel/contas com inclusões diferentes ou desconhecidas não entram no subtotal até complementar as despesas.")
+        for base,row in preview["rows"].items():
+            missing=row["missing_categories"]
+            if missing:
+                st.caption(names[base]+" — completar: "+", ".join(LABELS[k] for k in missing))
+    # Keep pair-by-pair detail accessible, but avoid ten repetitive lines
+    # in the initial view when five cities are selected.
+    for pair in (decision["pairs"] if len(decision["pairs"])==1 else []):
+        p=pair["logistics"]
+        if not p:
+            continue
+        a,b=pair["base_ids"]
+        n=len(p["destination_ids"])
+        delta=abs(p["difference_min"])
+        if delta<=5:
+            st.caption(f"{names[a]} × {names[b]}: diferença pequena ({delta:.1f} min) na média ponderada de {n} idas comparadas. "
+                       "Limiar editorial de 5 min; retorno e trajetos omitidos podem mudar a avaliação.")
+        else:
+            st.caption(_pair_text(pair,names,destinations))
+    st.caption("Para trabalhar remotamente: confirme internet estável, dois espaços de trabalho e acesso no horário necessário. "
+               "Coworking pesquisado não garante adequação.")
     if decision.get("partial_conclusion_available"):
         st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
+    tradeoffs=preview_tradeoffs(decision,preview)
+    if tradeoffs:
+        st.markdown("**Trade-offs da prévia atual**")
+        for item in tradeoffs:
+            p,finance=item["logistics"],item["financial"]
+            st.caption(f'{names[item["faster"]]}: mínimo ponderado {abs(p["difference_min"]):.1f} min menor em '
+                f'{len(p["destination_ids"])} idas comparadas; {names[item["cheaper"]]}: '
+                +eur(abs(finance["difference_eur"]),missing="Pendente")+" a menos nas rubricas do par ("+
+                ", ".join(LABELS[k] for k in finance["shared_categories"])+"). "+
+                ("Custos omitidos podem inverter a diferença. " if finance["unmodeled_difference_can_reverse"] else
+                 "Cesta hipotética completa do par, não cotação. ")+"Retorno e trajetos omitidos podem mudar a avaliação.")
     for pair in decision["pairs"]:
         if pair["tradeoff"]:
             a,b=pair["base_ids"]
             faster=a if pair["logistics"]["outcome"]=="win" else b
             cheaper=b if faster==a else a
-            basis="cesta hipotética completa" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
+            basis="cesta hipotética completa adotada (separada da prévia)" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
             st.caption(f'{names[faster]} tem mínimo ponderado {abs(pair["logistics"]["difference_min"]):.1f} min menor em {len(pair["logistics"]["destination_ids"])} trajetos de ida; '
                        f'{names[cheaper]} tem menor custo na {basis}. ' + (eur(abs(pair["hypothetical_difference_eur"]), missing="Não calculável")+" de diferença. " if pair["hypothetical_difference_eur"] is not None else "")+"Não é vantagem global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "
@@ -103,10 +141,10 @@ def render_base_fit(decision,destinations):
                            " · Locais "+names[a]+": "+names_for(p["local_ids"])+
                            " · Locais "+names[b]+": "+names_for(p["peer_local_ids"]))
             if pair["hypothetical_difference_eur"] is not None:
-                st.caption(f'Diferença de cesta hipotética ({names[a]} menos {names[b]}): '
+                st.caption(f'Diferença de cesta hipotética adotada, não da prévia ({names[a]} menos {names[b]}): '
                            +eur(pair["hypothetical_difference_eur"], missing="Não calculável")+".")
             if pair["hypothetical_shared_categories"] and pair["hypothetical_difference_eur"] is None:
-                st.caption("Hipóteses parciais nas mesmas rubricas (não custo total):")
+                st.caption("Hipóteses adotadas parciais, separadas da prévia (não custo total):")
                 st.dataframe([{"Rubrica":LABELS[x["category"]],names[a]+" (€)":x["a_eur"],
                                names[b]+" (€)":x["b_eur"]}
                               for x in pair["hypothetical_shared_categories"]],hide_index=True,width="stretch")
@@ -137,7 +175,7 @@ def render_base_fit(decision,destinations):
                 st.caption(item["name"]+" · "+coworking_night_status(item)+" · "+item["note"])
                 st.markdown("[Fonte do coworking]("+item["source_url"]+")")
         if decision["research_tasks"]:
-            st.markdown("**Pesquisas prioritárias · REC05**")
+            st.markdown("**Pesquisas prioritárias**")
             st.dataframe([{"Base":names[x["base_id"]],
                            "Destino":destinations.get(x["destination_id"],x["destination_id"]) or "Moradia",
                            "Pendência":x["reason"],"Fonte a consultar":x["expected_source"]}
