@@ -1623,6 +1623,8 @@ elif page == "Orçamento":
                 housing_terms={"applied_fee_brl":adopted_housing["fees_brl"],
                     "included_fee_brl":adopted_housing["included_fee_brl"],
                     "refundable_deposit_brl":adopted_housing["deposit_brl"]}
+            from italy_budget_ui import render_italy_budget_hypothesis
+            italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom)
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1675,7 +1677,8 @@ elif page == "Orçamento":
             lodging_nights=window["nights"],
             use_budget_dining=use_budget_dining,reprice_euro_components=fx_override,
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
-            reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False) if custom else official_simulation_result(official)
+            reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
+            italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
         st.markdown("#### Simulação")
         delta=round(result["total"]-official["total"],2)
         delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
@@ -1710,12 +1713,14 @@ elif page == "Orçamento":
             outing_missing=official["missing"],outings_available=official["outings_available"],
             hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
             catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
-            use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None)
+            use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None,
+            italy=italy_hypothesis)
         if custom and target is not None:
             render_composition_margin_notice(result,composition)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
-                   "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente.")
+                   "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
+                   "Uma hipótese italiana adotada em euros usa o câmbio efetivo atual da simulação.")
         st.markdown("<div class='page-section'>Premissas históricas de referência</div>",unsafe_allow_html=True)
         st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}
                       for part in scenario["components"]],x="Categoria",y="Valor (R$)",
