@@ -235,7 +235,7 @@ def load_economic_sources(research):
     from rail_evidence_unified_model import load_rail_evidence
     from city_research_round2 import load_round2
     housing=project_housing_evidence(research=research)
-    return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(),"round2":load_round2(),
+    return {"market":project_market_evidence(),"legacy_rail":load_rail_evidence(include_fare_provenance=True),"round2":load_round2(),
             "housing":housing["quotes"],"housing_candidates":housing["candidates"],
             "monthly_housing":housing["monthly_offers"],
             "rail_quotes":load_rail_fares(),"fares":load_fare_references(),"rec06":load_rec06()}

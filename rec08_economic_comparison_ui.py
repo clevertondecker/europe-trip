@@ -489,6 +489,8 @@ def render_manual_basket(projection, *, read_only=False):
     from rec08_economic_comparison_model import planning_references,accepted_estimate
     key="rec08_"+_context(projection)
     state=st.session_state
+    from log01d_fare_planning_ui import render_fare_planning
+    render_fare_planning(projection)
     with st.expander("Estimativas e hipóteses para a estadia (opcional)",expanded=False):
         if read_only:
             st.caption("Hipóteses da mesma pesquisa, somente leitura. A simulação oficial permanece separada.")
