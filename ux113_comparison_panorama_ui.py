@@ -173,6 +173,32 @@ def _pilot_context(projection: dict, research: dict, pilot: list[str]) -> None:
                        "cidades favoritas; não são passeios confirmados de 2027.")
 
 
+def _render_logistics_fallback(projection):
+    """Keep qualified logistics visible if the economic domain is unavailable."""
+    from recommendation_metrics import comparison_time_eligible
+    st.markdown("#### Resumo logístico · custos indisponíveis")
+    bases=projection["base_ids"]
+    names=projection["names"]
+    destinations=projection["destinations"]
+    cells=projection["cells"]
+    common=projection["common_timed_destination_ids"]
+    rows=[]
+    for base in bases:
+        qualified=[d for d in destinations if comparison_time_eligible(cells[base,d["id"]])]
+        local=[d for d in destinations if cells[base,d["id"]]["category"]=="local"]
+        pending=[d["name"] for d in destinations if d["priority"]=="must_visit"
+                 and not comparison_time_eligible(cells[base,d["id"]])]
+        rows.append({"Cidade-base":names[base],
+                     "Idas qualificadas":f"{len(qualified)}/{len(destinations)}",
+                     "Até 1h (ida)":sum(cells[base,d["id"]]["display_min"]<=60 for d in qualified),
+                     "Locais (acesso a verificar)":len(local),
+                     "Imperdíveis a confirmar":", ".join(pending) or "Nenhum"})
+    st.dataframe(rows,hide_index=True,width="stretch")
+    st.caption(f"{len(common)} de {len(destinations)} destinos têm idas qualificadas em todas as bases. "
+               "Mínimos de ida não comprovam retorno, última milha ou viabilidade em 2027. "
+               "Consulte Logística para comparar as fontes; sem conclusão financeira ou ranking.")
+
+
 def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None, area="Resumo") -> None:
     """One active comparison area; each domain can fail independently."""
     plan=st.session_state.get("advisor_plan")
@@ -242,11 +268,14 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},preview=preview,include_work_details=False)
             return
         elif area=="Resumo":
-            st.info("Síntese da decisão indisponível; consulte Logística e Custos.")
+            st.info("Síntese integrada indisponível; consulte Logística e Custos.")
+            _render_logistics_fallback(projection)
             return
     except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
         _LOG.exception("UX135 economic or decision projection unavailable")
         st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")
+        if area=="Resumo":
+            _render_logistics_fallback(projection)
         if area!="Custos":
             return
 

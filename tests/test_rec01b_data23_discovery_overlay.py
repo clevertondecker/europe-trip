@@ -115,6 +115,9 @@ class Data23WishlistAppTests(unittest.TestCase):
                 self.assertFalse(app.exception, [e.message for e in app.exception])
             app.button(key="ux112_open_comparison").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
+            if app.segmented_control(key="ux135_area").value!="Logística":
+                app.segmented_control(key="ux135_area").set_value("Logística").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
             matrix = next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
             self.assertIn("Saumur", matrix)
             self.assertIn('aria-label="Imperdível"', matrix)

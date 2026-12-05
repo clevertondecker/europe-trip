@@ -677,18 +677,35 @@ def _scenario_saved_inputs(projection,plan,state):
     """Raw inputs, never a cached financial result; revalidate offer identity."""
     from rec08_economic_comparison_model import scenario_housing_options
     key=reconcile_scenario_context(projection,plan,state)
-    saved=dict(state.get("data47e_inputs",{}))
+    original=dict(state.get("data47e_inputs",{}))
+    saved=dict(original)
     for base,options in scenario_housing_options(projection).items():
         widget=key+"_"+base
         _reconcile_scenario_housing(saved,widget,{o["finance_id"]:o for o in options})
+    for name in original.keys()-saved.keys():
+        if name in state and state[name]==original[name]:
+            state.pop(name,None)
     state["data47e_inputs"]=saved
     return key,saved
+
+
+_SCENARIO_EXTRAS=("fees","utilities_internet","urban_transport","outings")
+_SCENARIO_COMMON=("style","local_dining","dinner","grocery","urban")
+
+
+def _scenario_extra_applicable(category,projection,base,urban,chosen,manual_scope):
+    from rec08_economic_comparison_model import scenario_urban_reference
+    if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],projection["basket"]):
+        return False
+    if category=="utilities_internet" and ((chosen and chosen.get("utilities_fully_included")) or manual_scope=="included"):
+        return False
+    return True
 
 
 def _calculate_stay_report(projection,key,values):
     """One translation of raw inputs into the existing DATA47E model."""
     from rec08_economic_comparison_model import (scenario_housing_options,compare_stay_scenarios,
-        STAY_SCENARIOS,scenario_dining_references,scenario_urban_reference)
+        STAY_SCENARIOS,scenario_dining_references)
     housing_ids={}; housing_monthly={}; scopes={}; extras={}
     options=scenario_housing_options(projection)
     urban=values.get(key+"_urban",True)
@@ -705,10 +722,8 @@ def _calculate_stay_report(projection,key,values):
                 housing_monthly[base]=amount
                 scopes[base]=values.get(widget+"_utility_scope","unknown")
         extras[base]={}
-        for category in ("fees","utilities_internet","urban_transport","outings"):
-            if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],projection["basket"]):
-                continue
-            if category=="utilities_internet" and ((chosen and chosen.get("utilities_fully_included")) or scopes.get(base)=="included"):
+        for category in _SCENARIO_EXTRAS:
+            if not _scenario_extra_applicable(category,projection,base,urban,chosen,scopes.get(base)):
                 continue
             value=values.get(widget+"_"+category,"").strip()
             if value:
@@ -734,16 +749,13 @@ def render_stay_scenarios(projection,plan=None):
     """Read-only preview before the detailed REC08 evidence/editor."""
     from rec08_economic_comparison_model import (scenario_housing_options,
         stay_scenario_summary, STAY_SCENARIOS,
-        scenario_dining_references, scenario_urban_reference, MANUAL_UTILITY_SCOPES)
+        scenario_dining_references, MANUAL_UTILITY_SCOPES)
     from ux44_finance_comparison_model import LABELS
     from official_budget_model import REFERENCE_EUR_BRL
     from formatting import eur,brl
     b=projection["basket"]
     state=st.session_state
-    previous=set(state.get("data47e_inputs",{}))
     key,saved=_scenario_saved_inputs(projection,plan,state)
-    for name in previous-set(saved):
-        state.pop(name,None)
     # Restore only absent widget values. Callbacks remove incompatible shadow
     # supplements too, so a cleared fee cannot return on the next rerun.
     for name,value in saved.items():
@@ -805,7 +817,7 @@ def render_stay_scenarios(projection,plan=None):
                     if o.get("deposit_eur") is not None:
                         st.caption("Caução anunciada: "+eur(o["deposit_eur"],missing="Pendente")+" (fora do custo).")
                     st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
-    active_keys.update(key+"_"+suffix for suffix in ("style","local_dining","dinner","grocery","urban"))
+    active_keys.update(key+"_"+suffix for suffix in _SCENARIO_COMMON)
     active_keys.update(key+"_freq_"+k for k in STAY_SCENARIOS)
     a,c=st.columns(2)
     with a:
@@ -845,13 +857,10 @@ def render_stay_scenarios(projection,plan=None):
             if chosen and chosen.get("utilities_included"):
                 st.caption("Já anunciado na moradia: "+", ".join(chosen["utilities_included"])+
                            ". Informe somente contas adicionais, não as já incluídas.")
-            for category in ("fees","utilities_internet","urban_transport","outings"):
-                if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],b):
-                    st.caption("Passes urbanos já incluídos como hipótese.")
-                    continue
-                if category=="utilities_internet" and ((chosen and chosen.get("utilities_fully_included"))
-                        or manual_scopes.get(base)=="included"):
-                    st.caption("Contas incluídas na hipótese de moradia.")
+            for category in _SCENARIO_EXTRAS:
+                if not _scenario_extra_applicable(category,projection,base,urban,chosen,manual_scopes.get(base)):
+                    st.caption("Passes urbanos já incluídos como hipótese." if category=="urban_transport"
+                               else "Contas incluídas na hipótese de moradia.")
                     continue
                 active_keys.add(key+"_"+base+"_"+category)
                 st.text_input(LABELS[category]+" (€)",key=key+"_"+base+"_"+category)

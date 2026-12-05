@@ -8,3 +8,6 @@ UX87 controla navegação nativa com shadow existente, UX113 orquestra áreas, R
 
 ## Review da implementação inicial
 Corrigida a expectativa de paridade para reproduzir os €60 iniciais da interface (o default do modelo puro é None). Contexto DATA47E reconciliado em todas as áreas via cesta leve, impedindo recuperar premissas após mudança de seleção e retorno à anterior. Detalhes de imóveis e internet movidos para Rotina, com fallback independente de REC08. Testes de contexto sem widgets e hipótese inválida adicionados. CI do primeiro commit passou sintaxe, contratos e arquitetura; suíte ainda em execução no momento do review. Nova CI necessária.
+
+## Review e regressões da CI
+CI 47526388646: 1988 testes, 12 falhas/6 erros, todos por expectativas de matriz imediata. Atualizados os oito módulos de testes restantes para selecionar Logística antes das mesmas asserções. Centralizada a mudança de CHOICE no REC03B, mais observação da seleção validada em ambas as atividades, inclusive 0/1 cidade. O contrato REC08 adotado permanece compartilhado. Fallback logístico usa apenas projeção canônica qualificada. Campos extras e regra de aplicabilidade compartilhados. Testes ampliados para seleção transitória, período, falha de domínio, cenários de 3–5 bases, estado alimentar e valores efetivamente exibidos. Nova CI necessária; sem execução local ou QA visual.

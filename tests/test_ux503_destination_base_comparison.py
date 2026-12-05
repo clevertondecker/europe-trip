@@ -162,6 +162,9 @@ class DestinationBaseComparisonAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],original)
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(2 <= len(app.session_state["rec03a_handoff_base_selection"]) <= 5)
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any('class="ux97-table"' in m.value for m in app.markdown))
         app.button(key="rec03a_back_wishlist").click().run()
         self.assertEqual(app.session_state["ux_section"],"Passeios")
@@ -183,6 +186,9 @@ class DestinationBaseComparisonAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["rec03a_handoff_base_selection"],["lille","metz"])
         self.assertNotIn(official,app.session_state["rec03a_handoff_base_selection"])
         self.assertFalse(app.exception,[e.message for e in app.exception])
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         matrix=next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
         self.assertIn(">Lille</th>",matrix)
         self.assertIn(">Metz</th>",matrix)
@@ -210,6 +216,9 @@ class DestinationBaseComparisonAppTests(unittest.TestCase):
         app.button(key="rec03a_confirm_subset").click().run()
         app.session_state["rec03a_handoff_base_selection"]=["lille","metz"]
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         matrix=next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
         self.assertEqual(matrix.count('<tr><th scope="row"'),2)
         self.assertIn("🇫🇷 Colmar",matrix)
@@ -219,6 +228,9 @@ class DestinationBaseComparisonAppTests(unittest.TestCase):
         revised=set_interest(wish,"bruges_be","must_visit")
         app.session_state["ux502_interests"]=revised
         app.run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         matrix=next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
         self.assertEqual(matrix.count('aria-label="Imperdível"'),2)
         self.assertEqual(app.session_state["advisor_plan"],original)
