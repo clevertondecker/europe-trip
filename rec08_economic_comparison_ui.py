@@ -653,38 +653,43 @@ def render_stay_scenarios(projection,plan=None):
                "A faixa das amostras já ajuda a avaliar a moradia, sem selecionar um imóvel automaticamente.")
     # One or two columns per row, not five squeezed selectors.
     for offset in range(0,len(projection["base_ids"]),2):
-      group=projection["base_ids"][offset:offset+2]
-      for col,base in zip(st.columns(len(group)),group):
-        with col:
-            st.markdown("**"+projection["cities"][base]["name"]+"**")
-            by_id={o["finance_id"]:o for o in options[base]}
-            if not by_id:
-                st.caption("Sem anúncio mensal qualificado aplicável. Informe uma hipótese se desejar.")
-            else:
-                prices=[o["monthly_eur"] for o in by_id.values()]
-                st.caption(f"{len(prices)} anúncio(s) · €{min(prices):g}–{max(prices):g} por mês/30 noites. "
-                           "Amostra não representativa; imóveis podem diferir.")
-            widget=key+"_"+base
-            if st.session_state.get(widget) not in (None,"__manual__",*by_id):
-                st.session_state.pop(widget,None)
-            choice=st.selectbox("Imóvel de referência",[None,"__manual__",*by_id],
-                format_func=lambda k:"Sem hipótese de moradia" if k is None else
-                "Informar aluguel mensal manual" if k=="__manual__" else
-                f'{by_id[k]["name"]} · €{by_id[k]["monthly_eur"]:g}',
-                key=widget)
-            if choice=="__manual__":
-                amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual")
-                if amount.strip():
-                    manual_housing[base]=amount.strip()
-            elif choice is not None:
-                o=by_id[choice]
-                selections[base]=choice
-                st.caption(eur(o["amount_eur"],missing="Pendente")+" para o período · pró-rata de 30 noites")
-                st.markdown("[Fonte do anúncio]("+o["source_url"]+")")
-                if o.get("scenario_price_basis")=="rec06_precedence":
-                    st.caption("Referência detalhada da mesma unidade; considera a sobretaxa de curta duração quando aplicável.")
-                    st.markdown("[Anúncio correspondente da unidade]("+o["identity_source_url"]+")")
-                st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
+        group=projection["base_ids"][offset:offset+2]
+        for col,base in zip(st.columns(len(group)),group):
+            with col:
+                st.markdown("**"+projection["cities"][base]["name"]+"**")
+                by_id={o["finance_id"]:o for o in options[base]}
+                if not by_id:
+                    st.caption("Sem anúncio mensal qualificado aplicável. Informe uma hipótese se desejar.")
+                else:
+                    prices=[o["monthly_eur"] for o in by_id.values()]
+                    st.caption(f"{len(prices)} anúncio(s) · €{min(prices):g}–{max(prices):g} por mês/30 noites. "
+                               "Amostra não representativa; imóveis podem diferir.")
+                widget=key+"_"+base
+                if st.session_state.get(widget) not in (None,"__manual__",*by_id):
+                    st.session_state.pop(widget,None)
+                def reset_housing_supplements(city=base):
+                    # Complements belong to the selected property. Never
+                    # carry utilities or stay fees to a different contract.
+                    for category in ("fees","utilities_internet"):
+                        state.pop(key+"_"+city+"_"+category,None)
+                choice=st.selectbox("Imóvel de referência",[None,"__manual__",*by_id],
+                    format_func=lambda k:"Sem hipótese de moradia" if k is None else
+                    "Informar aluguel mensal manual" if k=="__manual__" else
+                    f'{by_id[k]["name"]} · €{by_id[k]["monthly_eur"]:g}',
+                    key=widget,on_change=reset_housing_supplements)
+                if choice=="__manual__":
+                    amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual")
+                    if amount.strip():
+                        manual_housing[base]=amount.strip()
+                elif choice is not None:
+                    o=by_id[choice]
+                    selections[base]=choice
+                    st.caption(eur(o["amount_eur"],missing="Pendente")+" para o período · pró-rata de 30 noites")
+                    st.markdown("[Fonte do anúncio]("+o["source_url"]+")")
+                    if o.get("scenario_price_basis")=="rec06_precedence":
+                        st.caption("Referência detalhada da mesma unidade; considera a sobretaxa de curta duração quando aplicável.")
+                        st.markdown("[Anúncio correspondente da unidade]("+o["identity_source_url"]+")")
+                    st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
     a,c=st.columns(2)
     with a:
         style=st.radio("Perfil de alimentação fora",list(STAY_SCENARIOS),
@@ -723,7 +728,6 @@ def render_stay_scenarios(projection,plan=None):
                 if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],b):
                     st.caption("Passes urbanos já incluídos como hipótese.")
                     continue
-                chosen=next((o for o in options[base] if o["finance_id"]==selections.get(base)),None)
                 if category=="utilities_internet" and chosen and chosen.get("utilities_fully_included"):
                     st.caption("Contas incluídas na hipótese de moradia.")
                     continue
@@ -760,6 +764,16 @@ def render_stay_scenarios(projection,plan=None):
             row[projection["cities"][base]["name"]]=eur(item["amount_eur"],missing="Pendente") if item is not None else "Pendente"
         rows.append(row)
     st.dataframe(rows,hide_index=True,width="stretch")
+    with st.expander("Fontes das hipóteses de alimentação e transporte",expanded=False):
+        for base,city in comparison["cities"].items():
+            sources={k:v for k,v in city["input_provenance"].items()
+                     if k in ("groceries","dining","urban_transport") and v.get("source_url")}
+            if not sources:
+                continue
+            st.markdown("**"+projection["cities"][base]["name"]+"**")
+            for category,entry in sources.items():
+                st.markdown("["+LABELS[category]+"]("+entry["source_url"]+")")
+                st.caption(entry.get("assumption") or "Referência de planejamento")
     shared={base:row["shared_eur"] for base,row in summary["rows"].items()
             if row["shared_eur"] is not None}
     if summary["excluded_non_equivalent"]:

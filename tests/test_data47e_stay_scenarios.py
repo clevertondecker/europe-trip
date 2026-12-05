@@ -151,9 +151,19 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
             self.assertFalse(app.exception,[e.message for e in app.exception])
         summary=app.session_state["test_summary"]
         self.assertIn("housing",summary["shared_categories"])
-        self.assertAlmostEqual(summary["pairs"][0]["difference_eur"],-334.33,places=2)
+        # Colmar and Strasbourg now both have civil-month urban passes.
+        self.assertEqual(summary["rows"]["colmar"]["urban_eur"],204)
+        self.assertEqual(summary["rows"]["strasbourg"]["urban_eur"],336)
+        self.assertAlmostEqual(summary["pairs"][0]["difference_eur"],-466.33,places=2)
         self.assertEqual(app.session_state["test_plan"],original)
         self.assertNotIn("rec08_hypotheses",app.session_state)
+        # Supplements cannot follow a different selected property.
+        fees=next(w for w in app.text_input if w.key.endswith("_colmar_fees"))
+        fees.set_value("75").run()
+        widget=next(w for w in app.selectbox if w.key.endswith("_colmar"))
+        widget.select_index(2).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_fees")).value,"")
 
 
     def test_different_utility_scopes_do_not_create_false_rent_advantage(self):
@@ -216,3 +226,27 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
         sync_identity(state,"new")
         self.assertFalse(any(k.startswith("data47e_") for k in state))
         self.assertEqual(state["advisor_plan"],before)
+
+
+    def test_mixed_complete_partial_profiles_same_scope(self):
+        projection=project_economics(["colmar","strasbourg","lille","angers"],["paris"],
+                                     research=self.research)
+        from ux44_finance_comparison_model import CATEGORIES
+        extras={"colmar":{k:{"basis":"manual_hypothesis","amount":0}
+                          for k in ("fees","utilities_internet","urban_transport","outings")}}
+        report=compare_stay_scenarios(projection,housing_monthly={"colmar":1000,"strasbourg":1200},
+                                      dinner_eur=60,use_urban=False,extra_entries=extras)
+        for style in STAY_SCENARIOS:
+            comp=report["scenarios"][style]["comparison"]
+            summary=stay_scenario_summary(report,style)
+            self.assertIsNotNone(comp["cities"]["colmar"]["hypothetical_full_basket_eur"])
+            self.assertIsNone(comp["cities"]["strasbourg"]["hypothetical_full_basket_eur"])
+            self.assertEqual(set(summary["shared_categories"]),{"dining","groceries"})
+            self.assertEqual(len({r["shared_eur"] for r in summary["rows"].values()}),1)
+            self.assertFalse(summary["all_baskets_complete"])
+            self.assertNotEqual(summary["rows"]["colmar"]["shared_eur"],
+                                comp["cities"]["colmar"]["hypothetical_full_basket_eur"])
+            self.assertEqual(comp["cities"]["colmar"]["categories"]["fees"]["amount_eur"],0)
+            self.assertIsNone(comp["cities"]["lille"]["categories"]["fees"])
+        print("DATA47E_MIXED_SCOPE",{"bases":4,"profiles":3,
+              "shared":stay_scenario_summary(report,"balanced")["shared_categories"]})
