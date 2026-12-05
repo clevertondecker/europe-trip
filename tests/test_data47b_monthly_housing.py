@@ -97,7 +97,7 @@ class MonthlyHousingTests(unittest.TestCase):
             self.project(row)
 
     def test_invalid_conditions(self):
-        for field, value in (("capacity", 1), ("bedrooms", 2), ("min_stay_months", 3),
+        for field, value in (("capacity", 1), ("bedrooms", 3), ("bedrooms", -1), ("bedrooms", True), ("min_stay_months", 3),
                              ("max_stay_months", 1), ("furnished", False),
                              ("available_on_dates", True), ("mandatory_fees_complete", True),
                              ("internet_verified", True), ("charges_monthly", -1),
@@ -122,6 +122,24 @@ class MonthlyHousingTests(unittest.TestCase):
         row["utilities"]["electricity"] = False
         with self.assertRaises(ValueError):
             self.project(row)
+
+    def test_two_bedrooms_eligible_but_not_pooled_with_compact_units(self):
+        from housing_finance_model import monthly_finance_rows
+        from rec08_economic_comparison_model import housing_window
+        studio, one, two = [offer(str(900001+i),800+i*200) for i in range(3)]
+        studio["bedrooms"] = 0
+        two["bedrooms"] = 2
+        result = self.project(studio,one,two)
+        self.assertEqual(result["qualified"],3)
+        self.assertEqual(result["with_three_same_scope"],0)
+        self.assertEqual(sorted(g["count"] for g in result["by_base"]["metz"]),[1,2])
+        options = monthly_finance_rows(result["records_by_base"]["metz"],housing_window(),set())
+        self.assertEqual(len(options),3)
+        self.assertTrue(any(o["monthly_reference"]["bedrooms"]==2 for o in options))
+        self.assertTrue(all(not o["complete_expense"] for o in options))
+        two["private_entire_unit"] = False
+        with self.assertRaises(ValueError):
+            self.project(two)
 
     def test_utility_profiles_and_unknowns_never_pool(self):
         a, b, c, d = [offer(str(900001 + i)) for i in range(4)]
