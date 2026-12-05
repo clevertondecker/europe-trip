@@ -13,7 +13,8 @@ class Data48aHousingResearchTest(unittest.TestCase):
         research = load_research(include_candidates=True)
         live = load_housing_observations(research=research)
         original = deepcopy(live)
-        expected = {"41303": ("strasbourg", 1190, 6), "45245": ("colmar", 800, 10)}
+        expected = {"41303": ("strasbourg", 1190, 6), "45245": ("colmar", 800, 10),
+                    "15603": ("strasbourg", 805, "unlimited")}
         prior = deepcopy(live)
         rows = [r for r in live["monthly_offers"] if r["platform"] == "morningcroissant"
                 and r["listing_id"] in expected]
@@ -23,8 +24,8 @@ class Data48aHousingResearchTest(unittest.TestCase):
         before = project_housing_evidence(prior, research=research)
         after = project_housing_evidence(live, research=research)
         b, a = before["monthly_offers"], after["monthly_offers"]
-        self.assertEqual(a["documented"] - b["documented"], 2)
-        self.assertEqual(a["qualified"] - b["qualified"], 2)
+        self.assertEqual(a["documented"] - b["documented"], 3)
+        self.assertEqual(a["qualified"] - b["qualified"], 3)
         self.assertEqual(a["preliminary"], b["preliminary"])
         self.assertEqual(a["qualified_covered"], b["qualified_covered"])
         self.assertEqual(a["complete_quotes_from_monthly_offers"], 0)
@@ -45,7 +46,7 @@ class Data48aHousingResearchTest(unittest.TestCase):
         sources = load_economic_sources(research)
         snapshot = deepcopy(sources)
         econ = project_economics(["colmar", "strasbourg"], ["paris"], research=research, sources=sources)
-        # The consumer must expose Strasbourg's new price and deduplicate
+        # The consumer must expose Strasbourg's new prices and deduplicate
         # the French/English Colmar aliases rather than count two properties.
         for ident, (base, price, _) in expected.items():
             refs = planning_references(econ["cities"][base], econ["basket"])

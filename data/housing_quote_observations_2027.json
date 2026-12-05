@@ -3617,6 +3617,54 @@
         "basis": "Página individual, Colmar 68000, Maison 1934 junto à gare."
       },
       "notes": "Mesmo anúncio REC06 45245 (versão inglesa); não contar como nova unidade. As versões descrevem layout de forma diferente, mas ambas exibem 30 m², um quarto na ficha, capacidade 2, preço e limites idênticos. Confirmar layout e termos; caução N/A permanece desconhecida. Regra de cama adicional opcional €35/noite, não imputada ao casal que usa cama de casal. Internet anunciada, sem verificação. Nenhuma disponibilidade ou cotação 2027."
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-05",
+      "source_locator": "L26–92 (individual studio, capacity, equipment); L93–135 (monthly rent, deposit, cleaning, duration); L343–349 (house rules).",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "bedrooms": 0,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-05",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "15603",
+      "name": "Studio meublé centre Strasbourg",
+      "source_url": "https://www.morningcroissant.fr/appartement/studio-meuble-centre-strasbourg-15603",
+      "snapshot_age": "5 days (indexed page)",
+      "size_m2": 24,
+      "max_stay_months": "unlimited",
+      "rent_monthly": 700,
+      "charges_monthly": 105,
+      "advertised_monthly": 805,
+      "refundable_deposit": 805,
+      "cleaning_fee": 75,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Página individual, Strasbourg 67000, Carré d'or."
+      },
+      "notes": "Estúdio privativo de 24 m²; descrição confirma capacidade de duas pessoas em longa duração. Água, eletricidade, gás, aquecimento e internet anunciados como incluídos. Depósito e limpeza discriminados; regras pedem limpeza antes da saída, confirmar relação com taxa de EUR 75. Taxas da plataforma, adequação a dois postos de trabalho, desempenho da internet e disponibilidade em 2027 não verificados."
     }
   ]
 }
