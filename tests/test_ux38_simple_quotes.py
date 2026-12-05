@@ -146,6 +146,53 @@ class QuoteResearchTests(unittest.TestCase):
         self.assertEqual(self.plan,self.before)
 
 
+class QuoteUIStateTests(unittest.TestCase):
+    def test_quote_context_clears_only_private_quote_widgets(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        state={"rec03a_identity":"new","ux38_context":("old","old-key"),
+               "ux38_quotes":{"private":True},"ux38_generation":1,
+               "ux38_new_name":"private","ux38_delete_ack":True,"advisor_plan":{"keep":True}}
+        with patch.object(ui.st,"session_state",state):
+            ui._quote_context(Mock(key="new-key"))
+            self.assertEqual(state,{"rec03a_identity":"new","ux38_context":("new","new-key"),
+                                    "advisor_plan":{"keep":True}})
+            state["ux38_new_name"]="new draft"
+            ui._quote_context(Mock(key="new-key"))
+            self.assertEqual(state["ux38_new_name"],"new draft")
+
+    def test_stale_or_empty_quote_selection(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        state={"selection":"deleted","other":"keep"}
+        with patch.object(ui.st,"session_state",state), patch.object(ui.st,"selectbox",return_value=None):
+            self.assertIsNone(ui._select_quote("Gerenciar",{"valid":{"name":"V"}},"selection"))
+            self.assertNotIn("selection",state)
+            self.assertEqual(state["other"],"keep")
+
+    def test_new_form_is_scoped_by_plan_and_full_catalog(self):
+        import quote_research_ui as ui
+        from trip_plan_model import BASES
+        self.assertNotEqual(ui._form_namespace(plan={"plan_id":"trip-a"}),
+                            ui._form_namespace(plan={"plan_id":"trip-b"}))
+        self.assertTrue(BASES <= set(ui._location_choices()))
+
+    def test_missing_budget_reference_preserves_quotes(self):
+        from unittest.mock import patch
+        import quote_research_ui as ui
+        plan=new_plan()
+        quote=new_quote(plan["plan_id"],"Apto","housing","50","EUR","night")
+        collection=upsert_quote(empty_collection(),quote)
+        before=deepcopy(collection)
+        with patch.object(ui,"_availability",return_value=(Mock(),collection)), \
+             patch("data_model.get_scenario",side_effect=KeyError("missing")), \
+             patch.object(ui.st,"warning") as warning, patch.object(ui.st,"number_input") as widget:
+            ui.render_quotes_summary({},plan,True)
+            warning.assert_called_once()
+            widget.assert_not_called()
+        self.assertEqual(collection,before)
+
+
 class QuoteUIAppTest(unittest.TestCase):
     def test_budget_sections_render_without_cloud_and_preserve_plan(self):
         from pathlib import Path
