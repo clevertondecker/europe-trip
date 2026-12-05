@@ -1,29 +1,19 @@
 """UX132C2: focused research gaps, not a second city profile or budget."""
-import logging
-from time import perf_counter
 import streamlit as st
+from data26a_housing_evidence_model import monthly_price_scope_label
 
 from ux132c2_living_coverage_model import (
-    build_living_view, scope_rows, scope_counts, indicator_rows, compact_rows,
-    PRIORITY, ALL, scope_membership, complementary_coworking, documented_housing_counts,
+    indicator_rows, complementary_coworking,
 )
 from ux_widget_state import widget_state
 from formatting import eur
 
-_LOG = logging.getLogger(__name__)
 UNKNOWN = "Não documentado"
 COWORKING = {
     "compatible_2026": "Compatível na referência de 2026",
     "incompatible_2026": "Horário insuficiente na referência de 2026",
     "indeterminate": "Indeterminado",
 }
-
-
-def _load(research):
-    started = perf_counter()
-    view = build_living_view(research=research)
-    _LOG.debug("UX132C2 living projection: %.3fs", perf_counter() - started)
-    return view
 
 
 def _ratio(n, d):
@@ -41,49 +31,166 @@ def _link(label, url):
         st.caption(label + ": fonte específica não documentada.")
 
 
-def _scope_note(view, rows):
-    membership = scope_membership(view)
-    audited = len(membership["priority_audited"])
-    unaudited = membership["priority_unaudited"]
-    additional = membership["additional_audited"]
-    st.caption(f'{len(rows)} bases auditadas no recorte · {audited} prioritárias auditadas · '
-               f'{len(additional)} adicionais do estudo histórico. '
-               "Recorte de pesquisa, não lista de finalistas oficiais.")
-    if unaudited:
-        st.warning("Prioritárias ainda não auditadas: " + ", ".join(r["name"] for r in unaudited) +
-                   ". Não entram nos denominadores; não representam cobertura zero.")
-
-
-def render_living_summary(*, research=None):
-    """Overview card body, with the default priority denominator explicitly named."""
-    try:
-        view = _load(research)
-    except Exception:
-        _LOG.exception("UX132C2 living summary unavailable")
-        st.warning("Resumo de moradia e trabalho remoto indisponível.")
+def _render_monthly_housing_offers(view):
+    market = view.get("housing_monthly_offers")
+    if not market:
         return
-    counts = scope_counts(view)
-    n = counts["bases"]
-    _scope_note(view, scope_rows(view))
-    st.markdown("**Requisitos para decidir em 2027**")
-    cols = st.columns(2)
-    cols[0].metric("Internet residencial confirmada", _ratio(counts["with_residential_internet"], n))
-    cols[1].metric("Cesta local comparável", _ratio(counts["with_local_basket"], n))
-    st.caption(f'Bases com contador de 3 ou mais cotações elegíveis declaradas: '
-               f'{_ratio(counts["with_three_verified_quotes"], n)}. '
-               "O contador histórico não confirma disponibilidade nem condições.")
-    current = documented_housing_counts(scope_rows(view))
-    st.caption("Bases com cotações individuais documentadas: " +
-               _ratio(current["with_documented_quotes"], n) + " · sem confirmação independente.")
-    st.caption("Referências urbanas contemporâneas: " + _ratio(sum(r.get("urban_pass_reference") is not None for r in scope_rows(view)), n) + " bases; não confirmam 2027.")
-    st.caption("Candidatos documentais de moradia: " + str(sum(len(r.get("housing_candidates", [])) for r in scope_rows(view))) + " · não são cotações nem amostra histórica adicional.")
-    st.markdown("**Referências históricas**")
-    st.caption(f'Moradia: {_ratio(counts["with_historical_housing"], n)} · '
-               f'Clima: {_ratio(counts["with_climate"], n)} · '
-               f'Coworking: {_ratio(counts["with_coworking"], n)} bases.')
+    st.markdown("**Anúncios individuais — aluguel mensal**")
+    st.caption(f'{market["covered"]}/{market["total"]} bases com referências documentais · '
+               f'{market["qualified_covered"]}/{market["total"]} com anúncios qualificados · '
+               f'{market["qualified"]} qualificados e {market["preliminary"]} preliminares · '
+               f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
+               f'Entre os preliminares: {market.get("historical_rented", 0)} imóveis já alugados (referência histórica). '
+               "Preços anunciados em EUR/mês ou média por 30 dias, sem janela de reserva. "
+               "Não são cotações de 60 noites nem custos integrais confirmados.")
+    utility_names = {"water": "Água", "electricity": "Energia", "heating": "Aquecimento", "internet": "Internet"}
+    status_names = {"indexed_snapshot": "Snapshot indexado", "individual_rechecked": "Página individual reconferida",
+                    "redirected": "Fonte redirecionada"}
+    issue_names = {
+        "duration_by_arrangement": "Duração a combinar", "capacity_conflict": "Capacidade conflitante",
+        "layout_ambiguous": "Configuração do imóvel ambígua", "occupancy_uncertain": "Ocupação contratual incerta",
+        "conflicting_versions": "Versões divergentes", "unit_identity_inferred": "Identidade inferida",
+        "source_redirected": "Fonte redirecionada", "published_window_outside_trip": "Janela publicada não cobre viagem",
+        "contract_eligibility_uncertain": "Elegibilidade contratual incerta",
+        "already_rented": "Já alugado — apenas histórico",
+        "couple_price_uncertain": "Tarifa para duas pessoas não confirmada",
+        "maximum_stay_unknown": "Duração máxima não publicada",
+        "minimum_stay_unknown": "Duração mínima não publicada",
+        "minimum_stay_incompatible": "Duração mínima superior ao período de referência",
+        "price_duration_tiered": "Tarifa varia por duração — não extrapolar",
+    }
+
+    def utility_label(utilities):
+        return " · ".join(f'{label}: {"incluído" if utilities[key] is True else "excluído" if utilities[key] is False else "?"}'
+                          for key, label in utility_names.items())
+
+    def surcharge_label(items):
+        return " · ".join(f'+ EUR {item["amount"]:g}/mês ({", ".join(str(m) for m in item["months"])}): '
+                          f'{item["description"]}' for item in items) or "Não documentado"
+
+    summary, details = [], []
+    for base, name in sorted(view["base_names"].items(), key=lambda x: x[1]):
+        groups = market["by_base"].get(base, [])
+        records = market["records_by_base"].get(base, [])
+        if not groups:
+            summary.append({"Cidade-base": name, "Plataforma": None,
+                            "Utilidades": "Somente referências preliminares" if records else "Pesquisa pendente",
+                            "Amostra": 0, "Mínimo": None, "Média": None, "Mediana": None, "Máximo": None,
+                            "Adicionais sazonais": None})
+        for group in groups:
+            stats = group["stats"]
+            summary.append({"Cidade-base": name, "Plataforma": group["platform"],
+                            "Unidade": "Média/30 dias" if group["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                            "Utilidades": utility_label(group["utilities"]), "Amostra": group["count"],
+                            "Mínimo": stats["min"], "Média": stats["mean"], "Mediana": stats["median"],
+                            "Máximo": stats["max"], "Adicionais sazonais": surcharge_label(group["seasonal_surcharges"])})
+        for ref in records:
+            details.append({"Cidade-base": name, "Imóvel": ref["name"],
+                            "Qualidade": ("Histórico — já alugado" if ref.get("historical_rented_since") else
+                                          "Qualificado" if ref["evidence_state"] == "qualified" else "Preliminar"),
+                            "EUR anunciado": ref["advertised_monthly"],
+                            "Escopo da tarifa": monthly_price_scope_label(ref),
+                            "Ressalva de preço": ref.get("price_source_caveat"),
+                            "Unidade": "Média/30 dias" if ref["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                            "Utilidades": utility_label(ref["utilities"]),
+                            "Adicionais sazonais": surcharge_label(ref["seasonal_surcharges"]),
+                            "Encargos mensais EUR": ref["charges_monthly"],
+                            "Caução EUR (separada)": ref["refundable_deposit"],
+                            "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
+                            "Capacidade anunciada": ref["capacity"], "Área m²": ref["size_m2"],
+                            "Mínimo meses": ref["min_stay_months"],
+                            "Mínimo dias": ref.get("min_stay_days"),
+                            "Alugado desde": ref.get("historical_rented_since"),
+                            "Máximo meses": ("Prorrogação a combinar" if ref["max_stay_months"] == "extension_by_arrangement"
+                                             else "Desconhecido" if ref["max_stay_months"] is None else str(ref["max_stay_months"])),
+                            "Localidade": ref["location"]["municipality"],
+                            "Estado da fonte": status_names[ref["source_status"]],
+                            "Consulta": ref["checked_at"], "Reconferência": ref["source_rechecked_at"],
+                            "Idade do índice na consulta": ref["snapshot_age"],
+                            "Ressalvas": " · ".join(issue_names[x] for x in ref["evidence_issues"]),
+                            "Observações": ref["notes"], "Localizador": ref["source_locator"],
+                            "Fonte": ref["source_url"]})
+    with st.expander("Preços mensais por cidade e escopo de utilidades"):
+        st.dataframe(summary, hide_index=True, width="stretch")
+        st.caption("Somente anúncios qualificados entram nas estatísticas. Utilidades desconhecidas não "
+                   "formam grupos comparáveis. Adicionais sazonais não estão somados ao preço-base anunciado. "
+                   "Valores nulos são desconhecidos, não zero; amostras pequenas não representam o mercado. "
+                   "Qualificação documental não confirma disponibilidade ou preço em 2027.")
+        st.dataframe(details, hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir anúncio")})
 
 
-def _render_indicators(counts):
+def _render_housing_market_indicators(view):
+    market = view.get("housing_market_indicators")
+    if not market:
+        return
+    st.markdown("**Mercado de temporada — AirDNA**")
+    st.caption(f'{market["covered"]}/{market["total"]} bases com indicador agregado público. '
+               "ADR em USD: receita por noite reservada; não é preço final para dois adultos nem aluguel mensal. "
+               "Airbnb, Vrbo e Booking.com, tipologias variadas; limites geográficos definidos pelo provedor. "
+               "Meses de referência distintos não constituem amostra simultânea. "
+               "Não entra nas cotações nem no orçamento.")
+    with st.expander("Indicadores históricos por cidade"):
+        rows = []
+        for base, name in sorted(view["base_names"].items(), key=lambda x: x[1]):
+            ref = market["by_base"].get(base)
+            rows.append({"Cidade-base": name,
+                         "Estado": "Contexto histórico" if ref else "Pesquisa pendente",
+                         "Mercado da fonte": ref["market_name"] if ref else None,
+                         "ADR (USD/noite reservada)": ref["adr"] if ref else None,
+                         "Anúncios ativos": ref["active_listings"] if ref else None,
+                         "Ocupação (%)": ref["occupancy_pct"] if ref else None,
+                         "12 meses até": ref["period_end_month"] if ref else None,
+                         "Atualização da fonte": ref["source_updated_at"] if ref else None,
+                         "Consulta": ref["checked_at"] if ref else None,
+                         "Localizador": ref["source_locator"] if ref else None,
+                         "Fonte": ref["source_url"] if ref else None})
+        st.dataframe(rows, hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
+        st.caption("Os anúncios ativos incluem diferentes tipos de imóvel; não representam disponibilidade de 59 noites.")
+        st.markdown("[Definição de ADR (AirDNA)](https://help.airdna.co/en/articles/8062173-how-does-airdna-calculate-average-daily-rate-adr)")
+
+
+def _render_dining_coverage(view, *, details=False):
+    from city_research_round2 import dinner_menu_sample, dining_coverage_level, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
+    rows = view["dining_coverage"]
+    usable = sum(r["usable"] for r in rows)
+    levels = [dining_coverage_level(r["reference"]) for r in rows]
+    st.caption(f"Alimentação — recorte selecionado: {usable}/{len(rows)} bases com referência mínima "
+               f"({levels.count('legacy')} históricas legadas, "
+               f"{levels.count('reviewed_aggregate')} agregados revisados, "
+               f"{levels.count('explicit_sample')} amostras com três jantares explícitos, "
+               f"{levels.count('inferred_sample')} dependentes de inferência; "
+               f"{levels.count('pending')} pendentes). "
+               "Agregados limitados/divergentes não são revalidados por cardápios. Não são preços de 2027.")
+    if details:
+        with st.expander("Referências de alimentação por cidade"):
+            st.dataframe([{"Cidade-base":r["name"],"Refeição para dois (€)":(r["reference"] or {}).get("amount_eur_two"),
+                           "Estado":r["status"],"Atualização":(r["reference"] or {}).get("source_updated_at"),
+                           "Cardápios registrados":(dinner_menu_sample(r["reference"]) or {}).get("count",0),
+                           "Cardápios qualificados":(dinner_menu_sample(r["reference"]) or {}).get("qualified_count",0),
+                           "Jantares explícitos":(dinner_menu_sample(r["reference"]) or {}).get("explicit_count",0),
+                           "Cartas gerais inferidas":(dinner_menu_sample(r["reference"]) or {}).get("inferred_count",0),
+                           "Faixa qualificada (€ casal; perfis variados)":dinner_menu_range_label(r["reference"]),
+                           "Colaboradores da cidade":(r["reference"] or {}).get("city_contributors"),
+                           "Fonte":(r["reference"] or {}).get("source_url")}
+                          for r in rows], hide_index=True, width="stretch",
+                         column_config={"Fonte":st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")})
+            for r in rows:
+                for m in (r["reference"] or {}).get("direct_dinner_menus", []):
+                    st.markdown(f'{r["name"]} · [{m["name"]}]({m["source_url"]}) — €{2*m["price_eur_person"]:g} para dois · {dinner_menu_evidence_label(m)}')
+                    if m.get("components"):
+                        st.caption("Por adulto: " + dinner_menu_component_label(m))
+                    e = m.get("evidence") or {}
+                    st.caption(f'Consulta: {m["checked_at"]} · Endereço: {e.get("address") or "não transcrito"} · {m["limitations"]}')
+                    sources = dinner_menu_evidence_sources(m)
+                    if sources:
+                        st.markdown(" · ".join(f"[{label}]({url})" for label, url in sources))
+            st.caption("Colaboradores do conjunto da cidade, não da refeição. Cardápios são amostra não aleatória, com perfis variados, não comparável como média municipal. A auditoria histórica "
+                       "abaixo conserva seu recorte e não mede esta triagem.")
+
+
+def render_audit_indicators(counts):
     historical_keys = {"with_historical_housing", "with_restaurant", "with_urban_pass",
                        "with_climate", "with_coworking"}
     rows = indicator_rows(counts)
@@ -237,92 +344,86 @@ def _render_remote(w):
         _link("Fonte complementar", p.get("source_url"))
 
 
-def _render_detail(row):
-    st.markdown(f'#### {row["name"]} — pesquisas pendentes')
-    gaps = row["research_gaps"]
-    st.markdown("**Necessário para comparar a escolha**")
-    if gaps["decision_blockers"]:
-        for gap in gaps["decision_blockers"]:
-            st.write("• " + gap)
+def _render_candidates(row):
+    st.markdown("**Candidatos de moradia — triagem documental**")
+    candidates = row.get("housing_candidates", [])
+    if not candidates:
+        st.caption("Nenhum candidato integrado neste recorte.")
+    if candidates:
+        window = row["housing_candidate_window"]
+        st.caption("Janela hipotética: " + window["checkin"] + " a " + window["checkout"] + " · dois adultos · 59 noites")
+        st.caption(window["limitations"] + " Internet residencial não comprovada.")
+    for candidate in candidates:
+        st.write(candidate["name"] + (" · preliminar" if candidate["status"] == "preliminary" else " · referência documental"))
+        st.caption(candidate["amenities"] + " · " + candidate["advertised_internet"])
+        st.caption("Consulta: " + candidate["checked_at"])
+        _link("Página do estabelecimento", candidate["source_url"])
+
+
+def _render_urban_reference(row):
+    p = row.get("urban_pass_reference")
+    st.markdown("**Passe urbano — referência documental contemporânea**")
+    if p:
+        st.write(p["product"] + ": " + eur(p["fare_eur_month_person"], missing=UNKNOWN) + "/adulto/mês")
+        st.caption("Consulta: " + p["checked_at"] + " · Vigência publicada desde: " + (p["effective_from"] or UNKNOWN))
+        st.caption(p["eligibility"] + " " + p["note"])
+        st.caption("Não confirma tarifa ou elegibilidade do casal em 2027; não altera orçamento.")
+        _link("Fonte contemporânea", p["source_url"])
+        if p["conflict_source_url"]:
+            _link("Fonte anterior divergente", p["conflict_source_url"])
     else:
-        st.caption("Nenhuma pendência nesta classificação.")
-    if gaps["complementary"]:
-        st.caption("Pesquisas complementares: " + " · ".join(gaps["complementary"]))
-    st.caption("Lacunas ferroviárias estão em Transporte. Registros históricos não confirmam a estadia.")
-    with st.expander("Moradia — registros e fontes"):
-        _render_current_housing(row.get("housing_observations"))
-        _render_housing(row["housing"])
-        st.markdown("**Candidatos de moradia — triagem documental**")
-        candidates = row.get("housing_candidates", [])
-        if not candidates:
-            st.caption("Nenhum candidato integrado neste recorte.")
-        if candidates:
-            window = row["housing_candidate_window"]
-            st.caption("Janela hipotética: " + window["checkin"] + " a " + window["checkout"] + " · dois adultos · 59 noites")
-            st.caption(window["limitations"] + " Internet residencial não comprovada.")
-        for candidate in candidates:
-            st.write(candidate["name"] + (" · preliminar" if candidate["status"] == "preliminary" else " · referência documental"))
-            st.caption(candidate["amenities"] + " · " + candidate["advertised_internet"])
-            st.caption("Consulta: " + candidate["checked_at"])
-            _link("Página do estabelecimento", candidate["source_url"])
-    with st.expander("Vida cotidiana e custos"):
-        _render_daily(row["daily_life"])
-        p = row.get("urban_pass_reference")
-        st.markdown("**Passe urbano — referência documental contemporânea**")
-        if p:
-            st.write(p["product"] + ": " + eur(p["fare_eur_month_person"], missing=UNKNOWN) + "/adulto/mês")
-            st.caption("Consulta: " + p["checked_at"] + " · Vigência publicada desde: " + (p["effective_from"] or UNKNOWN))
-            st.caption(p["eligibility"] + " " + p["note"])
-            st.caption("Não confirma tarifa ou elegibilidade do casal em 2027; não altera orçamento.")
-            _link("Fonte contemporânea", p["source_url"])
-            if p["conflict_source_url"]:
-                _link("Fonte anterior divergente", p["conflict_source_url"])
-        else:
-            st.caption("Nenhuma referência contemporânea integrada.")
-    with st.expander("Clima — normais históricas"):
-        _render_climate(row["daily_life"])
-    with st.expander("Trabalho remoto — registros e fontes"):
-        _render_remote(row["remote_work"])
+        st.caption("Nenhuma referência contemporânea integrada.")
 
 
-def render_living_coverage(*, research=None):
-    try:
-        view = _load(research)
-    except Exception:
-        _LOG.exception("UX132C2 living coverage unavailable")
-        st.error("Não foi possível carregar a cobertura de moradia e trabalho. Seu roteiro permanece intacto.")
-        return
-    labels = {PRIORITY: f'Prioritárias auditadas ({len(scope_rows(view))})',
-              ALL: f'Todas as bases auditadas ({len(view["rows"])})'}
-    scope = st.selectbox("Recorte de pesquisa", list(labels), format_func=labels.__getitem__,
-                         **widget_state("ux132c2_scope", PRIORITY, lambda v: v in labels))
-    rows = scope_rows(view, scope)
-    _scope_note(view, rows)
-    st.info("Cobertura documental não é ranking de cidades nem confirmação de preços, contratos ou disponibilidade em 2027.")
-    if not rows:
-        st.info("Nenhuma base auditada neste recorte.")
-        return
-    _render_indicators(scope_counts(view, scope))
-    current = documented_housing_counts(rows)
-    st.caption("Cotações individuais documentadas: " + _ratio(current["with_documented_quotes"], len(rows)) +
-               " bases · três com documentação completa para mesmas datas/moeda: " +
-               _ratio(current["with_three_comparable_documented_quotes"], len(rows)) +
-               " bases. Nenhuma confirmação independente por este inventário.")
-    st.markdown("#### Evidências por cidade-base")
-    st.dataframe([{
-        "Cidade-base": r["name"],
-        "Anúncios históricos": r["historical_offers"],
-        "Contador legado de cotações": r["declared_quotes"],
-        "Vida cotidiana": " · ".join(
-            label + (": sim" if r[key] else ": pendente")
-            for key, label in (("restaurant", "Restaurante"), ("urban_pass", "Passe"), ("local_basket", "Cesta"))),
-        "Clima": "Registrado" if r["climate"] else "Pendente",
-        "Trabalho remoto": ("Coworking: registro" if r["coworking"] else "Coworking: pendente") +
-            (" · Internet 2027: confirmada" if r["internet_2027"] is True else
-             " · Internet 2027: evidência negativa" if r["internet_2027"] is False else " · Internet 2027: não confirmada"),
-    } for r in compact_rows(rows)], hide_index=True, width="stretch", key="ux132c2_bases")
-    st.caption("Vida cotidiana: registros históricos ou cesta comparável. Trabalho remoto: pesquisa de coworking e confirmação residencial são distintos.")
-    names = {r["id"]: r["name"] for r in rows}
-    ident = st.selectbox("Cidade para detalhar", list(names), format_func=names.__getitem__,
-                         **widget_state("ux132c2_base", next(iter(names)), lambda v: v in names))
-    _render_detail(next(r for r in rows if r["id"] == ident))
+def _render_private_market(rows):
+    # Private market research is contextual and never changes public denominators.
+    from housing_assisted_ui import market_inputs, _catalog
+    from housing_assisted_model import market_projection
+    private=market_inputs(st.session_state.get("advisor_plan"))
+    if private["market_window"]:
+        observed=market_projection(private["market_observations"],_catalog(),private["market_window"])
+        st.markdown("**Pesquisa privada de mercado — não integra a cobertura pública**")
+        st.caption("Janela de pesquisa: "+" a ".join(private["market_window"])+" · dois adultos. Não confirma preços nas datas oficiais.")
+        st.dataframe([{"Base":r["name"],"Pesquisados":observed[r["id"]]["researched"],"Compatíveis":observed[r["id"]]["counts"]["compatible"],
+                       "Pendentes":observed[r["id"]]["counts"]["pending"],"Incompatíveis":observed[r["id"]]["counts"]["incompatible"],
+                       "Com preço integral comparável":len(observed[r["id"]]["priced"])}
+                      for r in rows if r["id"] in observed],hide_index=True,width="stretch")
+
+
+def render_scoped_city(view, ident, topic):
+    """Render only the selected topic; public evidence also exists outside D-004."""
+    row = next((r for r in view["rows"] if r["id"] == ident), None)
+    # Restrict renderers to exactly one selected city without rebuilding any model.
+    from ux133a_coverage_model import scope_living
+    selected = scope_living(view, [ident])
+    if row is None:
+        st.caption("Cidade fora da auditoria histórica de moradia e trabalho; referências públicas atuais permanecem disponíveis.")
+    if topic == "Hospedagem":
+        _render_monthly_housing_offers(selected)
+        _render_current_housing(selected["housing_quotes"]["by_base"].get(ident))
+        if st.checkbox("Ver mercado agregado, referências históricas e candidatos",
+                       **widget_state("ux133a_housing_context", False, lambda v: isinstance(v, bool))):
+            _render_housing_market_indicators(selected)
+            if row:
+                _render_housing(row["housing"])
+            from ux105_base_city_context import render_rec06_living_details
+            render_rec06_living_details(ident)
+            candidates = selected["housing_candidate_inventory"]
+            _render_candidates({"housing_candidates": candidates["by_base"].get(ident, []),
+                                "housing_candidate_window": candidates["hypothetical_window"]})
+        if st.checkbox("Consultar pesquisa privada (se houver)",
+                       **widget_state("ux133a_private_market", False, lambda v: isinstance(v, bool))):
+            st.caption("Pesquisa privada não integra os indicadores públicos.")
+            _render_private_market([{"id": ident, "name": view["base_names"][ident]}])
+    elif topic == "Alimentação e custos":
+        _render_dining_coverage(selected, details=True)
+        if row:
+            _render_daily(row["daily_life"])
+        _render_urban_reference({"urban_pass_reference": selected["urban_pass_references"].get(ident)})
+    elif topic == "Clima":
+        if row:
+            _render_climate(row["daily_life"])
+    elif topic == "Trabalho remoto":
+        if row:
+            _render_remote(row["remote_work"])
+

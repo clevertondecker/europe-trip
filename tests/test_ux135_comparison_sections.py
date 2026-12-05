@@ -1,0 +1,276 @@
+"""UX135A: actual public comparison sections and ephemeral financial parity."""
+import unittest
+from copy import deepcopy
+from streamlit.testing.v1 import AppTest
+
+APP="""
+import streamlit as st
+from trip_plan_model import new_plan
+from trip01_supplemental_discovery import build_exploration_discovery
+from base_research_expanded_model import load_research
+from ux502_destination_interests_model import empty_interests,set_interest
+from comparison_destinations_model import from_state
+from recommendation_scope_model import confirm_scope
+from rec03a_session import sync_identity
+from base_recommendation_model import recommend_bases
+from rec06_base_research_model import current_projection_options
+from ux87_inline_base_comparison_ui import render_inline_comparison
+s=st.session_state
+discovery=build_exploration_discovery()
+research=load_research(include_candidates=True)
+if "advisor_plan" not in s:
+    s["advisor_plan"]=new_plan()
+    s["rec03a_identity"]="test"
+    s["ux502_interests"]=empty_interests()
+    for d in ("paris","colmar","basel"):
+        s["ux502_interests"]=set_interest(s["ux502_interests"],d,"interested",discovery)
+    s["rec03a_scope"]=confirm_scope(from_state(s,discovery),["paris","colmar","basel"],discovery)
+    s["ux36_cloud_dirty"]=False
+if st.button("Trocar conta",key="test_account"):
+    sync_identity(s,"other")
+    st.stop()
+interests=from_state(s,discovery)
+scope=s["rec03a_scope"]
+rec=recommend_bases(interests,scope,discovery=discovery,research=research,projection_options=current_projection_options())
+render_inline_comparison(interests,scope,["colmar","strasbourg"],discovery=discovery,research=research,recommendation=rec)
+"""
+
+class UX135Tests(unittest.TestCase):
+    def test_sections_preserve_manual_inputs_and_plan(self):
+        app=AppTest.from_string(APP,default_timeout=120).run()
+        def check():
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+        def view(name):
+            app.segmented_control(key="ux135_area").set_value(name).run()
+            check()
+        def text(part):
+            return any(part in m.value for m in app.markdown)
+        check()
+        self.assertEqual(app.segmented_control(key="ux135_area").value,"Resumo")
+        self.assertTrue(text("O que pesa na decisão"))
+        self.assertFalse(text("ux97-table"))
+        original={k:deepcopy(app.session_state[k]) for k in ("advisor_plan","ux502_interests","rec03a_scope","ux36_cloud_dirty")}
+        view("Custos")
+        self.assertTrue(text("Comparar o custo da estadia"))
+        self.assertFalse(text("Deslocamentos interurbanos · referências"))
+        for base,amount in (("colmar","1080"),("strasbourg","1250")):
+            next(w for w in app.selectbox if w.key.endswith("_"+base)).set_value("__manual__").run()
+            check()
+            next(w for w in app.text_input if w.key.endswith("_"+base+"_manual")).set_value(amount).run()
+            check()
+            next(w for w in app.selectbox if w.key.endswith("_"+base+"_utility_scope")).set_value("excluded").run()
+            check()
+        next(w for w in app.text_input if w.key.endswith("_colmar_fees")).set_value("75").run()
+        check()
+        # Exercise common controls as well as individual housing inputs.
+        next(w for w in app.radio if w.key.endswith("_style")).set_value("comfortable").run()
+        check()
+        next(w for w in app.number_input if w.key.endswith("_dinner")).set_value(72.0).run()
+        check()
+        next(w for w in app.text_input if w.key.endswith("_grocery_override")).set_value("325").run()
+        check()
+        shared=next(x.value for x in app.dataframe if "Subtotal equivalente (€)" in x.value.columns)
+        from formatting import eur
+        expected=shared.set_index("Cidade")["Subtotal equivalente (€)"].to_dict()
+        raw=deepcopy(app.session_state["data47e_inputs"])
+        view("Resumo")
+        self.assertTrue(text("O que pesa na decisão"))
+        self.assertFalse(any(w.key and w.key.endswith("_colmar_manual") for w in app.text_input))
+        self.assertEqual(app.session_state["data47e_inputs"],raw)
+        summary=next(x.value for x in app.dataframe if "Critério" in x.value.columns).set_index("Critério")
+        for name,amount in expected.items():
+            self.assertEqual(summary.loc["Custo de planejamento",name],eur(amount,missing="Pendente")+" · subtotal equivalente")
+        self.assertTrue(any("Prévia Confortável" in c.value for c in app.caption))
+        view("Logística")
+        self.assertTrue(text("ux97-table"))
+        self.assertTrue(text("Deslocamentos interurbanos"))
+        self.assertTrue(text("Chegada e retorno da Europa"))
+        access=next(t.value for t in app.dataframe if "Aeroportos desde Roma" in t.value.columns)
+        self.assertEqual(set(access["Cidade-base"]),{"Colmar","Strasbourg"})
+        view("Rotina")
+        self.assertFalse(text("Chegada e retorno da Europa"))
+        self.assertTrue(text("Trabalho remoto e rotina"))
+        self.assertFalse(text("ux97-table"))
+        view("Custos")
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_manual")).value,"1080")
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_fees")).value,"75")
+        self.assertEqual(next(w for w in app.radio if w.key.endswith("_style")).value,"comfortable")
+        self.assertEqual(next(w for w in app.number_input if w.key.endswith("_dinner")).value,72.0)
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_grocery_override")).value,"325")
+        next(w for w in app.text_input if w.key.endswith("_colmar_manual")).set_value("1100").run()
+        check()
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_fees")).value,"")
+        for k,v in original.items():
+            self.assertEqual(app.session_state[k],v)
+        app.button(key="test_account").click().run()
+        check()
+        self.assertNotIn("data47e_inputs",app.session_state)
+
+    def test_default_preview_matches_existing_model(self):
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics,compare_stay_scenarios,stay_scenario_summary
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        p=project_economics(["colmar","strasbourg"],["paris"],research=load_research(include_candidates=True))
+        state={}
+        key,raw=_scenario_saved_inputs(p,None,state)
+        report,style=_calculate_stay_report(p,key,raw)
+        self.assertEqual(stay_scenario_summary(report,style),stay_scenario_summary(compare_stay_scenarios(p,dinner_eur=60),"balanced"))
+        raw[key+"_colmar"]="__manual__"
+        raw[key+"_colmar_manual"]="1080"
+        raw[key+"_colmar_utility_scope"]="excluded"
+        report,style=_calculate_stay_report(p,key,raw)
+        expected=compare_stay_scenarios(p,dinner_eur=60,housing_monthly={"colmar":"1080"},housing_utility_scopes={"colmar":"excluded"})
+        self.assertEqual(stay_scenario_summary(report,style),stay_scenario_summary(expected,"balanced"))
+
+
+    def test_context_change_discards_inputs_even_without_editor(self):
+        from trip_plan_model import new_plan
+        from rec08_economic_comparison_model import comparison_basket
+        from rec08_economic_comparison_ui import reconcile_scenario_context
+        plan=new_plan()
+        p={"base_ids":["colmar","strasbourg"],"basket":comparison_basket(["paris"],plan)}
+        state={"rec03a_identity":"one"}
+        key=reconcile_scenario_context(p,plan,state)
+        state["data47e_inputs"]={key+"_colmar_manual":"1080"}
+        self.assertEqual(reconcile_scenario_context(p,plan,state),key)
+        self.assertIn("data47e_inputs",state)
+        changed={**p,"base_ids":["colmar","strasbourg","lille"]}
+        self.assertNotEqual(reconcile_scenario_context(changed,plan,state),key)
+        self.assertNotIn("data47e_inputs",state)
+        self.assertEqual(reconcile_scenario_context(p,plan,state),key)
+        self.assertNotIn("data47e_inputs",state)
+
+    def test_invalid_input_does_not_produce_stale_preview(self):
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        p=project_economics(["colmar","strasbourg"],["paris"],research=load_research(include_candidates=True))
+        key,raw=_scenario_saved_inputs(p,None,{})
+        raw[key+"_colmar"]="__manual__"
+        raw[key+"_colmar_manual"]="invalid"
+        with self.assertRaises(ValueError):
+            _calculate_stay_report(p,key,raw)
+
+
+    def test_selection_changes_clear_preview_even_with_one_or_zero_cities(self):
+        from rec03b_handoffs import CHOICE,set_comparison_selection,reconcile_comparison_selection
+        state={CHOICE:["colmar","strasbourg"],"advisor_plan":{"base_city":"mulhouse"},
+               "rec08_hypotheses":{"colmar":{"housing":{"amount":"100"}}}}
+        reconcile_comparison_selection(state,state[CHOICE])
+        state["data47e_inputs"]={"old":"1080"}
+        state["data47e_context"]="old"
+        set_comparison_selection(state,["colmar","strasbourg"])
+        self.assertIn("data47e_inputs",state)
+        set_comparison_selection(state,["colmar"])
+        self.assertNotIn("data47e_inputs",state)
+        set_comparison_selection(state,[])
+        set_comparison_selection(state,["colmar","strasbourg"])
+        self.assertNotIn("data47e_context",state)
+        self.assertEqual(state["rec08_hypotheses"]["colmar"]["housing"]["amount"],"100")
+        self.assertEqual(state["advisor_plan"],{"base_city":"mulhouse"})
+        state["data47e_inputs"]={"old":"1080"}
+        state[CHOICE]=["colmar"] # restored/external writer
+        reconcile_comparison_selection(state,state[CHOICE])
+        self.assertNotIn("data47e_inputs",state)
+
+    def test_period_change_invalidates_preview(self):
+        from trip_plan_model import new_plan
+        from rec08_economic_comparison_model import comparison_basket
+        from rec08_economic_comparison_ui import reconcile_scenario_context
+        plan=new_plan()
+        state={}
+        def project(p):
+            return {"base_ids":["colmar","strasbourg"],"basket":comparison_basket(["paris"],p)}
+        old=reconcile_scenario_context(project(plan),plan,state)
+        state["data47e_inputs"]={"old":"1080"}
+        changed={**plan,"total_days":plan["total_days"]+1}
+        self.assertNotEqual(old,reconcile_scenario_context(project(changed),changed,state))
+        self.assertNotIn("data47e_inputs",state)
+
+    def test_economic_failure_keeps_logistics_summary_and_matrix(self):
+        from unittest.mock import patch
+        with patch("rec08_economic_comparison_ui.project_comparison_economics",side_effect=ValueError("test")):
+            app=AppTest.from_string(APP,default_timeout=120).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertTrue(any("Resumo logístico · custos indisponíveis" in m.value for m in app.markdown))
+            self.assertTrue(any("Idas qualificadas" in t.value.columns for t in app.dataframe))
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertTrue(any("ux97-table" in m.value for m in app.markdown))
+            self.assertTrue(any("Chegada e retorno da Europa" in m.value for m in app.markdown))
+            app.segmented_control(key="ux135_area").set_value("Rotina").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertTrue(any("Trabalho remoto e rotina" in m.value for m in app.markdown))
+
+    def test_selected_offer_and_summary_for_three_four_five_cities(self):
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics,scenario_housing_options,stay_scenario_summary,compare_stay_scenarios
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        research=load_research(include_candidates=True)
+        for count in (3,4,5):
+            with self.subTest(count=count):
+                bases=["colmar","strasbourg","mulhouse","lille","metz"][:count]
+                projection=project_economics(bases,["paris"],research=research)
+                state={}
+                key,raw=_scenario_saved_inputs(projection,None,state)
+                offer=scenario_housing_options(projection)["colmar"][0]["finance_id"]
+                raw[key+"_colmar"]=offer
+                key,raw=_scenario_saved_inputs(projection,None,state)
+                self.assertEqual(raw[key+"_colmar"],offer)
+                result,style=_calculate_stay_report(projection,key,raw)
+                expected=compare_stay_scenarios(projection,dinner_eur=60,housing_ids={"colmar":offer})
+                self.assertEqual(stay_scenario_summary(result,style),stay_scenario_summary(expected,"balanced"))
+
+
+    def test_ux135c_reuses_qualified_options_per_rerun(self):
+        from unittest.mock import patch
+        from rec08_economic_comparison_model import scenario_housing_options,stay_scenario_summary
+        with patch("rec08_economic_comparison_model.scenario_housing_options",wraps=scenario_housing_options) as options, \
+             patch("rec08_economic_comparison_model.stay_scenario_summary",wraps=stay_scenario_summary) as summaries:
+            app=AppTest.from_string(APP,default_timeout=120).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,1)
+            options.reset_mock()
+            summaries.reset_mock()
+            app.segmented_control(key="ux135_area").set_value("Custos").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,3)
+            options.reset_mock()
+            summaries.reset_mock()
+            app.segmented_control(key="ux135_area").set_value("Resumo").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(options.call_count,1)
+            self.assertEqual(summaries.call_count,1)
+
+    def test_ux135c_full_report_parity_for_local_qualified_options(self):
+        from copy import deepcopy
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics,scenario_housing_options,compare_stay_scenarios,_compare_stay_scenarios
+        from rec08_economic_comparison_ui import _scenario_saved_inputs,_calculate_stay_report
+        research=load_research(include_candidates=True)
+        for count in (2,3,5):
+            with self.subTest(count=count):
+                p=project_economics(["colmar","strasbourg","mulhouse","lille","metz"][:count],["paris"],research=research)
+                before=deepcopy(p)
+                options=scenario_housing_options(p)
+                option_copy=deepcopy(options)
+                state={}
+                key,raw=_scenario_saved_inputs(p,None,state,options=options)
+                raw[key+"_colmar"]=options["colmar"][0]["finance_id"]
+                raw[key+"_strasbourg"]="__manual__"
+                raw[key+"_strasbourg_manual"]="1200"
+                raw[key+"_strasbourg_utility_scope"]="excluded"
+                raw[key+"_strasbourg_utilities_internet"]="90"
+                actual,style=_calculate_stay_report(p,key,raw,options=options)
+                expected=compare_stay_scenarios(p,dinner_eur=60,
+                    housing_ids={"colmar":options["colmar"][0]["finance_id"]},
+                    housing_monthly={"strasbourg":"1200"},housing_utility_scopes={"strasbourg":"excluded"},
+                    extra_entries={"strasbourg":{"utilities_internet":{"basis":"manual_hypothesis","amount":"90"}}})
+                self.assertEqual(actual,expected)
+                self.assertEqual(options,option_copy)
+                self.assertEqual(p,before)
+                self.assertEqual(style,"balanced")
+                with self.assertRaises(ValueError):
+                    _compare_stay_scenarios(p,options,housing_ids={"colmar":"invalid"})

@@ -1,0 +1,49 @@
+name: DATA41A transport research (advisory)
+on:
+  push:
+    branches: [data41a-low-coverage-research]
+    paths:
+      - 'tools/data41a_research.py'
+      - 'tools/data40c_low_coverage_scan.py'
+      - '.github/workflows/data41a-advisory.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_data41a_research.py'
+      - run: python -m tools.data41a_research --output plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data41a-plan
+          path: plan.json
+          if-no-files-found: error
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss, flix, luxembourg, germany_long, germany_regional]
+        day: ['2026-12-02', '2026-12-05']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - env:
+          FEED: ${{ matrix.feed }}
+          DAY: ${{ matrix.day }}
+        run: python -m tools.data41a_research --feed "$FEED" --day "$DAY" --output candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data41a-${{ matrix.feed }}-${{ matrix.day }}
+          path: candidates.json
+          if-no-files-found: error

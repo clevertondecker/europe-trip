@@ -1,0 +1,56 @@
+name: UX135C comparison benchmark
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/benchmark_ux135_comparison.py'
+      - '.github/workflows/ux135c-benchmark.yml'
+      - 'docs/prompts/UX135C_MEASURED_PERFORMANCE.md'
+      - 'rec03a_suggestions_ui.py'
+      - 'ux87_inline_base_comparison_ui.py'
+      - 'rec08_economic_comparison_*.py'
+      - 'rec09_base_fit_*.py'
+      - 'ux113_comparison_panorama_ui.py'
+      - 'log01d_fare_planning_*.py'
+      - 'log02b3_connectivity_ui.py'
+      - 'dq21_travel_model.py'
+      - 'data/log02b*.json'
+      - 'requirements.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      # Control process-level set/hash iteration in both checkouts.
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compare baseline and candidate on same runner
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git worktree add --detach "${RUNNER_TEMP}/ux135c-base" "$BASE_SHA"
+          for n in 2 3 5; do
+            python tools/benchmark_ux135_comparison.py --repo "${RUNNER_TEMP}/ux135c-base" --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-before-$n.json"
+            python tools/benchmark_ux135_comparison.py --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-after-$n.json"
+            python tools/benchmark_ux135_comparison.py --compare "${RUNNER_TEMP}/ux135c-before-$n.json" "${RUNNER_TEMP}/ux135c-after-$n.json" --output "${RUNNER_TEMP}/ux135c-delta-$n.json"
+          done
+      - name: Preserve measured results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux135c-benchmark
+          path: ${{ runner.temp }}/ux135c-*.json
+          if-no-files-found: warn

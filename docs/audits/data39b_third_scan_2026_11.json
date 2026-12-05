@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "run_id": 46513891879,
+  "source_head": "d90be1f66b8f3a23b894d1ac688c40fc49f64931",
+  "checked_at": "2026-11-30",
+  "artifact_columns": [
+    "id",
+    "report_sha256_recomputed"
+  ],
+  "artifacts": [
+    [
+      15424545508,
+      "6ca30bf4375deceb334d1e55f8533b0fc219c343ff57cf79465855b775333277"
+    ],
+    [
+      15424525639,
+      "ffa5abdcd98f4c97e857ba6cc34f9fa229573f0030a84d18849246fda50865a3"
+    ],
+    [
+      15424385902,
+      "b23fcbce49b1c96360537bd61614530fb2be300bf09457904034a9776c58ac52"
+    ],
+    [
+      15424166250,
+      "13d48d67340ca593a1f6c8b3a5919c5380cf8f3b671372af3cebdd2b6000442c"
+    ],
+    [
+      15424091312,
+      "66c6715dddbfbb6741b5937181a81993988b4002d05c543ba8f02db8e61009ef"
+    ],
+    [
+      15423948151,
+      "c91aa742a0cf64c256570b7669013080b46105a090264a12f2543527a66c94cb"
+    ],
+    [
+      15423504313,
+      "8c3f831f10669f836bfcfdf1ba480affd911a260fe607c85a23092a46a9cd2d2"
+    ],
+    [
+      15423479329,
+      "bf6d063b4cd9ef01a1b36576e46b4215d488b3c6e02e7eef6fdc67f69c2ccbd1"
+    ],
+    [
+      15422694929,
+      "a4da09e01fb5aedcd97ecdee487977d8c78a4a31a84dc88b7ff695658e2e5ac2"
+    ],
+    [
+      15422094668,
+      "c13973f94ddfcbbb33f0d3eb4fdc09034f3e5ba84c6499a0da16da5b5df6c28f"
+    ],
+    [
+      15421964795,
+      "2dd73bfad4fb5b073f467b2c82a05af5e9e53d47b5f63c00c6c30998d004e150"
+    ],
+    [
+      15421964791,
+      "eb7ba898e35d27cbc9f3dd0848199ecb82e941d9715d2d76cdca6f2308724bc8"
+    ]
+  ],
+  "raw_occurrences": 34,
+  "distinct_pairs": 18,
+  "rejected_pairs": 1,
+  "remaining_candidate_pairs": 17,
+  "new_distinct_pairs_after_rejection": 14,
+  "promotion_count": 0,
+  "rows": [
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15424166250,
+          698
+        ],
+        [
+          15424091312,
+          698
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15423479329,
+          242
+        ],
+        [
+          15421964791,
+          242
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15424166250,
+          345
+        ],
+        [
+          15424091312,
+          360
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15423948151,
+          304
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15424166250,
+          656
+        ],
+        [
+          15424091312,
+          656
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15424525639,
+          674
+        ],
+        [
+          15423479329,
+          289
+        ],
+        [
+          15421964791,
+          289
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15421964791,
+          527
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15424166250,
+          367
+        ],
+        [
+          15424091312,
+          353
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15424166250,
+          240
+        ],
+        [
+          15424091312,
+          261
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15424166250,
+          188
+        ],
+        [
+          15424091312,
+          185
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15424166250,
+          271
+        ],
+        [
+          15424091312,
+          253
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15424166250,
+          371
+        ],
+        [
+          15424091312,
+          251
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15424166250,
+          326
+        ],
+        [
+          15424091312,
+          442
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15424166250,
+          115
+        ]
+      ],
+      "status": "rejected_homonym",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "samples": [
+        [
+          15423479329,
+          414
+        ],
+        [
+          15421964791,
+          531
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "samples": [
+        [
+          15424166250,
+          290
+        ],
+        [
+          15424091312,
+          328
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "samples": [
+        [
+          15424166250,
+          352
+        ],
+        [
+          15424091312,
+          352
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "samples": [
+        [
+          15424166250,
+          210
+        ],
+        [
+          15424091312,
+          184
+        ]
+      ],
+      "status": "candidate_only",
+      "promoted": false,
+      "valid_for_2027": false,
+      "return_verified": false
+    }
+  ],
+  "findings": [
+    {
+      "pair": [
+        "rennes",
+        "belfort"
+      ],
+      "artifact": 15424166250,
+      "wrong_origin": [
+        "SITRAM:552",
+        "SITRAM:553"
+      ],
+      "wrong_location": [
+        47.797794,
+        7.336144
+      ],
+      "correct_station": [
+        "SNCF:OCETGVINOUI87471003",
+        48.103517,
+        -1.672744
+      ],
+      "reason": "Three local buses; Rennes label is an urban stop near Mulhouse, not city Rennes. Other homonyms found for Nancy, Belfort, Strasbourg, Mulhouse, Dijon, Saint-Louis and Arlon; filter corrected."
+    },
+    {
+      "pair": [
+        "liege",
+        "freiburg"
+      ],
+      "url": "https://www.thetrainline.com/train-times/liege-guillemins-to-freiburg-breisgau-hbf",
+      "observed": "Table 01/12/2026 11:14–16:03, 289 min 1 change, agrees with 05/12 GTFS elapsed times but not same date; no complete corroboration of sampled service."
+    },
+    {
+      "pair": [
+        "baden_baden",
+        "interlaken"
+      ],
+      "url": "https://www.pickthetrain.com/de/zug/baden-baden-interlaken/",
+      "observed": "ICE 101 direct, 09:20–13:22, not the two-leg German export. Date-specific verification still pending; do not promote."
+    },
+    {
+      "pair": [
+        "reims",
+        "belfort"
+      ],
+      "url": "https://www.sncf-connect.com/train/horaires/reims/belfort",
+      "observed": "01/12 timetable differs from 05/12 and 08/12 candidates. No promotion."
+    }
+  ],
+  "control": {
+    "pair": [
+      "selestat",
+      "haut_koenigsbourg"
+    ],
+    "artifact_ids": [
+      15424091312,
+      15422694929
+    ],
+    "date": "2026-12-05",
+    "departure": "09:25",
+    "arrival": "09:55",
+    "duration_min": 30,
+    "source": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+    "note": "Control, not new pair. Tuesday no sample."
+  },
+  "transfer_evidence": {
+    "artifact": 15424091312,
+    "selestat": {
+      "parent": "ST:8637",
+      "type": "0",
+      "directed_from": [
+        "SNCF:OCETrainTER87214056",
+        "SNCF:OCETGVINOUI87214056"
+      ],
+      "directed_to": [
+        "CG67:2089A",
+        "CG67:2089R"
+      ]
+    },
+    "colmar": {
+      "parent": "ST:139982",
+      "type": "0",
+      "directed_from": [
+        "SNCF:OCEOUIGO87182014"
+      ],
+      "directed_to": [
+        "CG68:130",
+        "CG68:8025",
+        "CG68:8036"
+      ],
+      "note": "TER reverse bus-to-train is not evidence for train-to-bus."
+    },
+    "ettelbruck": {
+      "artifact": 15424545508,
+      "note": "Only self-stop type 2 300-second rules, no cross-ID rule; remains unresolved."
+    }
+  },
+  "limitations": [
+    "Reopened 12 reports; hash of report bytes, not original GTFS ZIP.",
+    "No external corroboration for all 17 retained pairs; only three targeted rechecks in this round. No promotions."
+  ]
+}

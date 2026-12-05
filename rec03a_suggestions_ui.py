@@ -321,11 +321,15 @@ def _overview_cell(cell):
     if category == "historical":
         label="Histórico · "+format_minutes(cell["display_min"])
     elif category == "reference_only":
-        label="Indicativo · "+format_minutes(cell["display_min"])
+        label=("Composição indicativa · "+format_minutes(cell["display_min"])+" · não é mínimo"
+               if cell.get("comparison_minimum_eligible") is False
+               else "Indicativo · "+format_minutes(cell["display_min"]))
     elif category == "local":
         label="Local · acesso pendente"
     else:
         label="Sem tempo pesquisado"
+        if cell.get("rec06_reference"):
+            label=cell.get("label",label)
     return label + (" · ver ressalvas" if _overview_caveats(cell) else "")
 
 
@@ -419,17 +423,63 @@ def _card(candidate, result, names, cities, official, options):
             is_selected=base in selected_card_bases(st.session_state,options),
             is_official=base==official,
             official_supported=base in BASES,
+            compact=candidate.get("logistics") is not None,
         ),unsafe_allow_html=True)
-        explanation = highlight_explanation(candidate)
-        if explanation:
-            st.caption(explanation)
-        from ux98_base_insights_presentation import project_base_insights
+        from ux98_base_insights_presentation import project_base_insights, logistics_card_facts
         from ux99_base_cards_presentation import insight_panels
-        st.markdown(insight_panels(project_base_insights(candidate)),
-                    unsafe_allow_html=True)
+        facts = logistics_card_facts(candidate, names, cities,
+            candidates={c["base_id"]:c for c in result.get("candidates",[])},
+            priorities={d["id"]:d["priority"] for d in result.get("destinations",[])},
+            selected=selected_card_bases(st.session_state,options))
+        if facts is None:
+            explanation = highlight_explanation(candidate)
+            if explanation:
+                st.caption(explanation)
+            st.markdown(insight_panels(project_base_insights(candidate)),unsafe_allow_html=True)
+        else:
+            qualification = candidate.get("qualification")
+            if qualification:
+                st.markdown("**"+qualification["label"]+"**")
+                st.caption(qualification["reason"])
+                proximity = qualification.get("proximity_scope")
+                if proximity and proximity["value"] is not None:
+                    st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
+                               "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
+                               "Não é percentual de destinos próximos nem de confiança.")
+                if qualification["unfavorable_signal"] and qualification["category"] != "low":
+                    st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
+            else:
+                st.markdown("**"+facts["heading"]+"**")
+                st.caption(facts["summary"])
+            from ux99_base_cards_presentation import logistics_distribution
+            st.markdown("**Proximidade dos seus destinos**")
+            st.markdown(logistics_distribution(facts),unsafe_allow_html=True)
+            st.caption("Tempos de ida ferroviários utilizáveis; conexões integrais por outros modos e ressalvas separadas." if qualification else "Referências mínimas de ida por trem; locais e outros modos separados.")
+            if facts["advantage"]:
+                st.markdown("**Ponto observado:** "+facts["advantage"])
+            if facts["limitation"]:
+                st.markdown("**Atenção:** "+facts["limitation"])
+            coverage = (f'{facts["rail_count"]} de {facts["scope_count"]} com tempo ferroviário')
+            if facts["local_count"]:
+                coverage += f' · {facts["local_count"]} locais'
+            if facts["nonrail_count"]:
+                coverage += f' · {facts["nonrail_count"]} outros modos'
+            if facts["gap_count"]:
+                coverage += f' · {facts["gap_count"]} pendentes'
+            if qualification:
+                doc, usable = qualification["documented"], qualification["assessed"]
+                st.caption(f'Cobertura documental: {doc["numerator"]}/{doc["denominator"]} ({doc["value"]:.0%}) · Utilizável: {usable["numerator"]}/{usable["denominator"]} ({usable["value"]:.0%}). Retorno e 2027 não confirmados.')
+            else:
+                st.caption(coverage+". Retorno e 2027 não confirmados.")
         from ux105_base_city_context import render_base_context_summary
-        render_base_context_summary(base)
+        if facts is None:
+            render_base_context_summary(base)
+        from rec06_base_research_model import complete_nonrail_reference
         missing=candidate["must_visit"]["missing"]
+        nonrail = [d for d in candidate["missing_destination_ids"]
+                   if complete_nonrail_reference(candidate["evidence"].get(d, {}))]
+        pending = (candidate["qualification"]["must_pending_ids"] if candidate.get("qualification")
+                   else [d for d in missing if d not in nonrail])
         render_card_choice(base,options,show_selection_hint=False)
         # UX112: primary investigation handoffs must not be hidden behind research details.
         from rec03b_handoff_ui import render_card_actions
@@ -438,15 +488,46 @@ def _card(candidate, result, names, cities, official, options):
                        key="rec03a_details_"+base):
             from ux105_base_city_context import render_base_context_details
             render_base_context_details(base)
+            from ux105_base_city_context import render_rec06_living_details
+            render_rec06_living_details(base)
             reasons=candidate["reasons"]
-            st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons
-                     else "Alternativa para investigar com os dados disponíveis.")
-            if missing:
-                st.write("**O que falta pesquisar?** Tempos para os imperdíveis: "+
-                         _label_ids(missing,names)+".")
-            elif candidate["local_destination_ids"]:
-                st.write("**O que falta pesquisar?** Acesso dentro da cidade e última milha.")
+            q=candidate.get("qualification")
+            if q:
+                assessed=q["assessed"]
+                st.caption(f'Referências utilizáveis para avaliar proximidade: {assessed["numerator"]}/{assessed["denominator"]}.')
+                for field,label in (("gap_ids","Sem referência"),("disputed_ids","Referências com ressalvas críticas"),
+                                    ("nonrail_pending_assessment_ids","Outros modos a avaliar"),
+                                    ("partial_ids","Trechos sem conexão integral"),
+                                    ("inconclusive_ids","Modalidade ou referência inconclusiva"),
+                                    ("must_long_ids","Imperdíveis distantes: pernoite a avaliar"),
+                                    ("must_pending_ids","Imperdíveis a verificar")):
+                    if q[field]:
+                        st.write("**"+label+":** "+_label_ids(q[field],names))
+                for d, minutes in q["integral_other_minutes"].items():
+                    st.caption(names.get(d,d)+": "+format_minutes(minutes)+" · opção integral publicada; condições e retorno a verificar.")
+                st.caption("Moradia, custos e trabalho remoto são avaliados separadamente na ficha e em Minha comparação.")
+            if facts is not None:
+                st.caption(f'{candidate["historical_count"]} históricos · '
+                           f'{candidate["indicative_count"]} indicativos · '
+                           f'{len(candidate["local_destination_ids"])} locais · '
+                           f'{len(candidate["missing_destination_ids"])} sem tempo ferroviário.')
+                if candidate.get("planning_only_destination_ids"):
+                    st.caption("Amostras compostas fora da comparação de mínimos: "+
+                               _label_ids(candidate["planning_only_destination_ids"],names))
+                _render_logistics_details(candidate,result,names,cities)
             else:
+                st.write(_REASON.get(reasons[0],"Alternativa para investigação.") if reasons
+                         else "Alternativa para investigar com os dados disponíveis.")
+            if pending:
+                st.write("**O que falta pesquisar?** Referências de conexão para os imperdíveis: "+
+                         _label_ids(pending,names)+".")
+            if nonrail:
+                st.caption("Conexões integrais por outros modos (fora da métrica de trem): "+_label_ids(nonrail,names)+".")
+            if candidate["must_visit"]["local"]:
+                st.caption("Imperdíveis na própria cidade: "+_label_ids(candidate["must_visit"]["local"],names)+". Acesso urbano a verificar.")
+            elif not pending and candidate["local_destination_ids"]:
+                st.write("**O que falta pesquisar?** Acesso dentro da cidade e última milha.")
+            elif not pending:
                 st.write("**O que falta pesquisar?** Retorno, acesso às atrações e horários de 2027.")
             st.caption("Referências de ida pesquisadas; não são duração total nem preços confirmados.")
             coverage=candidate["weighted_coverage"]
@@ -456,8 +537,9 @@ def _card(candidate, result, names, cities, official, options):
             else:
                 st.caption("Cobertura ferroviária não aplicável.")
             st.caption(candidate["coverage_limitation"])
-            for reason in reasons[1:]:
-                st.write(_REASON.get(reason,"Informação a investigar."))
+            if facts is None:
+                for reason in reasons[1:]:
+                    st.write(_REASON.get(reason,"Informação a investigar."))
             for destination,cell in candidate["evidence"].items():
                 st.write(names.get(destination,destination)+" · "+
                          cell.get("label","Sem referência"))
@@ -470,6 +552,10 @@ def _card(candidate, result, names, cities, official, options):
                 if cell.get("source_url"):
                     st.link_button("Fonte de "+names.get(destination,destination),
                                    cell["source_url"])
+                extra=cell.get("rec06_reference")
+                if extra:
+                    from ux105_base_city_context import render_rec06_route_detail
+                    render_rec06_route_detail(extra)
                 raw=candidate["raw_rail_evidence"].get(destination,{})
                 date=cell.get("gap_checked_at") or raw.get("source_date")
                 if date:
@@ -483,19 +569,53 @@ def _card(candidate, result, names, cities, official, options):
             st.caption(candidate["limitation"])
 
 
+def _render_logistics_details(candidate,result,names,cities):
+    from base_recommendation_model import comparison_routes
+    by_id={c["base_id"]:c for c in result["candidates"]}
+    priorities={d["id"]:d["priority"] for d in result["destinations"]}
+    v = candidate["logistics"]
+    st.markdown("**Distribuição dos tempos mínimos de ida**")
+    labels = {"up_to_60":"Até 1h","61_to_120":"1–2h","121_to_180":"2–3h",
+              "over_180":"Mais de 3h","local":"Local","nonrail":"Outros modos",
+              "inconclusive":"Modalidade inconclusiva","unknown":"Sem referência integral"}
+    for key,ids in v["bands"].items():
+        if ids:
+            st.caption(labels[key]+": "+str(len(ids))+" · "+_label_ids(ids,names))
+    if v["must_visit_pending"]:
+        st.caption("Imperdíveis sem referência integral: "+_label_ids(v["must_visit_pending"],names))
+    st.markdown("**Comparações de mínimos nos mesmos trajetos**")
+    if v["pairs"]:
+        st.dataframe([{"Base comparada":cities[p["peer_id"]]["name"],
+                       "Escopo":"Equivalente" if p["equivalent"] else "Parcial",
+                       "Trajetos":_label_ids(p["destination_ids"],names),
+                       "Menor / igual / maior":f'{p["wins"]} / {p["ties"]} / {p["losses"]}',
+                       "Média ponderada (min)":round(p["weighted_minimum"],1),
+                       "Outra base (min)":round(p["peer_weighted_minimum"],1),
+                       "Fora da comparação":_label_ids(p["omitted_destination_ids"],names),
+                       "Imperdíveis fora":_label_ids(p["must_visit_omitted"],names),
+                       "Locais desta base":_label_ids(p["local_ids"],names),
+                       "Locais da outra base":_label_ids(p["peer_local_ids"],names)}
+                      for p in v["pairs"]],hide_index=True,width="stretch")
+        for p in v["pairs"]:
+            st.caption(cities[p["peer_id"]]["name"]+" · "+"; ".join(
+                names.get(x["destination_id"],x["destination_id"])+": "+
+                format_minutes(x["minutes"])+" / "+format_minutes(x["peer_minutes"])
+                for x in comparison_routes(candidate,by_id[p["peer_id"]],p,priorities)))
+    else:
+        st.caption("Nenhum conjunto de trajetos comum suficiente para comparação.")
+    if v["uncomparable_peer_ids"]:
+        st.caption("Sem comparação suficiente com: "+", ".join(
+            cities[b]["name"] for b in v["uncomparable_peer_ids"]))
+    st.caption("Não equivale a uma classificação geral, retorno ou bate-volta confirmado.")
+
+
 def _featured_ids(result):
-    """Up to four documented highlights, preserving REC02 section ordering."""
-    sections=result["highlight_sections"]
-    valid={c["base_id"] for c in result["candidates"]}
-    seen=set()
-    featured=[]
-    for group in ("complete_reference_groups","conditional_all_must_identified",
-                  "conditional_must_pending"):
-        for base in sections.get(group,[]):
-            if base in valid and base not in seen:
-                seen.add(base)
-                featured.append(base)
-    return featured[:4]
+    """Project REC02 sections without another ranking or truncating tied highlights."""
+    valid = set(result["highlight_ids"])
+    return list(dict.fromkeys(
+        base for group in ("complete_reference_groups","conditional_all_must_identified",
+                           "conditional_must_pending")
+        for base in result["highlight_sections"].get(group,[]) if base in valid))
 
 
 _CATALOG_MODES = ("Sugestões automáticas", "Todas as cidades")
@@ -612,8 +732,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
             _render_scope(interests,discovery,active,names,checked)
             return
         research=research if research is not None else load_research(include_candidates=True)
+        from rec06_base_research_model import current_projection_options
         result=recommend_bases(interests,checked["scope"],
-                               discovery=discovery,research=research)
+                               discovery=discovery,research=research,
+                               projection_options=current_projection_options())
         cities={x["id"]:x for x in research["cities"]}
     except ImportError:
         _LOG.exception("REC03A incompatible module version")
@@ -657,6 +779,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
     by_id={c["base_id"]:c for c in result["candidates"]}
     from rec03b_handoff_ui import selected_card_bases, render_selection_toolbar, render_planning_handoff
     selected=selected_card_bases(st.session_state,options)
+    from rec03b_handoffs import reconcile_comparison_selection
+    reconcile_comparison_selection(st.session_state,selected)
     st.caption("Compare até cinco cidades; a base oficial só muda após uma confirmação explícita.")
     if view=="Explorar alternativas":
         st.markdown(section_heading(
@@ -665,6 +789,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             variant="compact",
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="explore")
+        from rec12c_grouped_outings_ui import render_grouped_outing_preview
+        render_grouped_outing_preview(result, names, selected)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
             st.markdown("#### Catálogo de cidades-base")
@@ -679,21 +805,33 @@ def render_suggestions(*,plan,discovery=None,research=None):
             else:
                 st.info("Nenhuma cidade corresponde aos filtros.")
         else:
-            featured=_featured_ids(result)
+            sections = result["qualification_sections"]
             st.markdown("#### Sugestões automáticas para seus destinos")
-            st.caption("Destaques de pesquisa: menor mínimo ponderado de ida em conjuntos comparáveis ou alternativas com cobertura documental relevante. Não constituem ranking de melhor logística completa ou menor preço.")
+            st.caption("Qualificação logística por cobertura, prioridades e proximidade gradual; não é uma confirmação de viagem.")
             with st.expander("Como as sugestões são escolhidas?"):
-                st.write("O motor compara mínimos de ida para os mesmos destinos e considera suas prioridades. Também destaca conjuntos de conexões documentadas que acrescentam alternativas de pesquisa.")
-                st.caption("Não avalia preços de passagens, moradia, custo de vida, trabalho remoto, frequência ou retorno. Uma cidade pouco pesquisada pode ser uma boa alternativa; consulte Cobertura dos dados em Explorar.")
-            if featured:
-                with st.container(key="ux99_base_gallery_featured"):
-                    columns=st.columns(min(2,len(featured)),gap="medium")
-                    for index,base in enumerate(featured):
-                        with columns[index%len(columns)]:
-                            _card(by_id[base],result,names,cities,plan["base_city"],options)
-            else:
-                st.info("Não há destaques para este escopo. Selecione uma cidade acima "
-                        "ou abra todas as alternativas.")
+                st.write("O grupo completo exige os mesmos trajetos e destinos locais. O mínimo ponderado em comum é apenas evidência complementar; vitórias e empates parciais não qualificam uma cidade isoladamente.")
+                st.write("Recomendadas: pelo menos 80% de cobertura utilizável simples e ponderada, imperdíveis avaliados e proximidade favorável. Promissoras: pelo menos 50% e sinais favoráveis. Um imperdível distante não veta uma base; pernoite e retorno precisam de avaliação. Referências disputadas não qualificam proximidade; locais não são tempo zero.")
+                st.write("Proximidade: destinos locais e idas até 120 min contribuem integralmente; entre 120 e 180 min, a contribuição diminui linearmente até zero. A metade do potencial de proximidade é o limiar favorável. Lacunas não contribuem, e os intervalos de duração continuam reais.")
+                st.caption("Não avalia preços de passagens, moradia, custo de vida ou trabalho remoto como pontuação. Consulte a ficha e Minha comparação; retorno, frequência e 2027 não estão confirmados.")
+            if not sections["recommended"]:
+                st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança.")
+            groups = (("recommended","Cidades recomendadas para investigação logística"),
+                      ("promising","Cidades promissoras"))
+            remaining = sum(len(sections[k]) for k in ("insufficient","mixed","low"))
+            st.caption(f'{len(sections["recommended"])} recomendadas · {len(sections["promising"])} promissoras · {remaining} outras alternativas no catálogo.')
+            ordered = [base for group,_ in groups for base in sections[group]]
+            visible = catalog_page(ordered) if ordered else []
+            for group,title in groups:
+                ids = [base for base in visible if base in sections[group]]
+                if ids:
+                    st.markdown("##### "+title)
+                    with st.container(key="ux99_base_gallery_"+group):
+                        columns=st.columns(min(2,len(ids)),gap="medium")
+                        for index,base in enumerate(ids):
+                            with columns[index%len(columns)]:
+                                _card(by_id[base],result,names,cities,plan["base_city"],options)
+            if remaining:
+                st.caption("Pesquisa insuficiente, compatibilidade não demonstrada ou baixa compatibilidade: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
         st.markdown(section_heading(
             "MINHA COMPARAÇÃO", "Comparar minhas cidades",
@@ -702,10 +840,11 @@ def render_suggestions(*,plan,discovery=None,research=None):
         ),unsafe_allow_html=True)
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
+        review_slot=None
         if 2<=len(selected)<=5:
             from ux87_inline_base_comparison_ui import render_inline_comparison
-            render_inline_comparison(interests,checked["scope"],selected,
-                                     discovery=discovery,research=research)
+            review_slot=render_inline_comparison(interests,checked["scope"],selected,
+                                     discovery=discovery,research=research,recommendation=result)
         elif len(selected)>5:
             st.warning("Seleção anterior acima do limite de cinco cidades. "
                        "Remova as excedentes sem perder suas escolhas restantes.")
@@ -713,27 +852,28 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
-        st.markdown("#### Próximos passos")
-        from trip_plan_model import BASES
-        eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
-        unsupported=[base for base in selected if base not in BASES]
-        if eligible and len(selected)<=5:
-            preferred=st.selectbox(
-                "Cidade-base para revisão oficial",eligible,
-                format_func=lambda base:cities[base]["name"],
-                key="ux114_preferred_base")
-            st.button("Revisar esta cidade-base no meu plano",
-                      key="ux114_open_review",type="primary",
-                      on_click=_open_base_review,
-                      args=(preferred,tuple(checked["scope"]["destination_ids"])))
-            st.caption("Abre a revisão existente. Nada muda até você confirmar "
-                       "explicitamente a alteração e salvar o roteiro.")
-        elif 2<=len(selected)<=5:
-            st.info("Nenhuma das alternativas selecionadas pode substituir a base "
-                    "oficial atual. Continue investigando ou adicione uma base elegível.")
-        if unsupported:
-            st.caption("Somente pesquisa, sem aplicação oficial nesta versão: "+
-                       ", ".join(cities[base]["name"] for base in unsupported)+".")
+        with (review_slot if review_slot is not None else st.container()):
+            st.markdown("#### Próxima ação · revisar a cidade-base")
+            from trip_plan_model import BASES
+            eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
+            unsupported=[base for base in selected if base not in BASES]
+            if eligible and len(selected)<=5:
+                preferred=st.selectbox(
+                    "Cidade-base para revisão oficial",eligible,
+                    format_func=lambda base:cities[base]["name"],
+                    key="ux114_preferred_base")
+                st.button("Revisar esta cidade-base no meu plano",
+                          key="ux114_open_review",type="primary",
+                          on_click=_open_base_review,
+                          args=(preferred,tuple(checked["scope"]["destination_ids"])))
+                st.caption("Abre a revisão existente. Nada muda até você confirmar "
+                           "explicitamente a alteração e salvar o roteiro.")
+            elif 2<=len(selected)<=5:
+                st.info("Nenhuma das alternativas selecionadas pode substituir a base "
+                        "oficial atual. Continue investigando ou adicione uma base elegível.")
+            if unsupported:
+                st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
+                           ", ".join(cities[base]["name"] for base in unsupported)+".")
         st.markdown("#### Continuar montando meu roteiro")
         render_planning_handoff(plan,interests=wishes,
                                 discovery=discovery,research=research)

@@ -7,7 +7,8 @@ from fractions import Fraction
 
 from base_recommendation_evidence_model import build_recommendation_matrix
 from recommendation_scope_model import reconcile_scope
-from recommendation_metrics import DEFAULT_WEIGHTS, TIMED, CATEGORIES, weighted_coverage, ratio
+from recommendation_metrics import (DEFAULT_WEIGHTS, TIMED, CATEGORIES, weighted_coverage,
+                                    ratio, comparison_time_eligible, planning_time_present)
 from trip01_supplemental_discovery import build_exploration_discovery
 
 POLICY_VERSION = "rec02-logistics-v1"
@@ -18,7 +19,7 @@ COVERAGE_LIMITATION = ("Cobertura mede presença de referências, não robustez 
                        "indicativo são categorias distintas; não recebem nota de confiança.")
 CRITERIA = {
     "complete": "Mesmo conjunto completo de trajetos e destinos locais; menor média ponderada de mínimos, empates incluídos.",
-    "conditional": "Interseção explícita de trajetos conhecidos; sem extrapolar para toda a lista.",
+    "conditional": "Interseção explícita de trajetos conhecidos, excluindo confirmação cruzada pendente; sem extrapolar para toda a lista.",
     "investigation": "Fronteira de presença documental: outra base acrescenta IDs com tempo ou local sem perder os mesmos IDs; não avalia a qualidade das fontes. Em conjuntos idênticos, destacar menor mínimo ponderado no próprio subconjunto.",
 }
 def _weights(weights, *, planned=False):
@@ -102,7 +103,7 @@ def evaluate_matrix(matrix, *, weights=None):
     # historical provenance (date, source, variation) must not be overwritten by overlays.
     raw_rows = {(row["base_id"], row["destination_id"]): row for row in raw.get("rows", [])}
     must = {d for d in by_id if by_id[d]["priority"] == "must_visit"}
-    known, local, missing, candidates = {}, {}, {}, {}
+    known, comparable, local, missing, candidates = {}, {}, {}, {}, {}
     for b in bases:
         for d in by_id:
             c = cells[(b,d)]
@@ -111,15 +112,20 @@ def evaluate_matrix(matrix, *, weights=None):
                     or (category in TIMED and (type(minutes) is not int or minutes <= 0))
                     or (category not in TIMED and minutes is not None)):
                 raise ValueError("Célula ferroviária inconsistente")
-        known[b] = {d for d in by_id if cells[(b,d)]["category"] in TIMED}
+        known[b] = {d for d in by_id if planning_time_present(cells[(b,d)])}
+        comparable[b] = {d for d in known[b] if comparison_time_eligible(cells[(b,d)])}
         local[b] = {d for d in by_id if cells[(b,d)]["category"] == "local"}
         missing[b] = scope_ids - known[b] - local[b]
         n, denom = weighted_coverage(((by_id[d],cells[(b,d)]) for d in by_id), weights)
-        min_counts = {str(t): sum(cells[(b,d)]["display_min"] <= t for d in known[b])
+        min_counts = {str(t): sum(cells[(b,d)]["display_min"] <= t for d in comparable[b])
                       for t in (60,120,180)}
         candidates[b] = {"base_id": b, "base_name": names.get(b,b), "eligible": True,
                          "known_destination_ids": sorted(known[b]), "local_destination_ids": sorted(local[b]),
                          "missing_destination_ids": sorted(missing[b]),
+                         "minimum_comparable_destination_ids": sorted(comparable[b]),
+                         "planning_only_destination_ids": sorted(known[b] - comparable[b]),
+                         "crosscheck_pending_ids": sorted(d for d in by_id
+                             if cells[(b,d)].get("status") == "crosscheck_pending"),
                          "historical_count": sum(cells[(b,d)]["category"] == "historical" for d in by_id),
                          "indicative_count": sum(cells[(b,d)]["category"] == "reference_only" for d in by_id),
                          "weighted_coverage": _fraction_view(n,denom),
@@ -129,8 +135,8 @@ def evaluate_matrix(matrix, *, weights=None):
                          "must_visit": {"known": sorted(must & known[b]), "local": sorted(must & local[b]),
                                         "missing": sorted(must & missing[b])},
                          "minimum_oneway_within_minutes": min_counts,
-                         "weighted_minimum_oneway": {**_mean(sorted(known[b]),cells,b,by_id,weights),
-                                                     "destination_ids": sorted(known[b])},
+                         "weighted_minimum_oneway": {**_mean(sorted(comparable[b]),cells,b,by_id,weights),
+                                                     "destination_ids": sorted(comparable[b])},
                          "evidence": {d: deepcopy(cells[(b,d)]) for d in sorted(by_id)},
                          "raw_rail_evidence": {d: deepcopy(raw_rows[(b,d)]) for d in sorted(by_id)
                                                if (b,d) in raw_rows},
@@ -140,8 +146,8 @@ def evaluate_matrix(matrix, *, weights=None):
     full_groups = defaultdict(list)
     minimum_common = 1 if len(by_id) == 1 else 2
     for b in bases:
-        if not missing[b] and len(known[b]) >= minimum_common:
-            full_groups[(tuple(sorted(known[b])), tuple(sorted(local[b])))].append(b)
+        if comparable[b] | local[b] == scope_ids and len(comparable[b]) >= minimum_common:
+            full_groups[(tuple(sorted(comparable[b])), tuple(sorted(local[b])))].append(b)
     groups = []
     complete_members = set()
     full_pairs = set()
@@ -161,7 +167,7 @@ def evaluate_matrix(matrix, *, weights=None):
     for a,b in combinations(bases,2):
         if (a,b) in full_pairs:
             continue
-        ids = known[a] & known[b]
+        ids = comparable[a] & comparable[b]
         if len(ids) >= minimum_common:
             g = _comparison(ids,[a,b],cells,by_id,weights,local,False)
             conditional.append(g)
@@ -178,9 +184,10 @@ def evaluate_matrix(matrix, *, weights=None):
     # selection. Omitted mandatory destinations remain explicit; no global win.
     equivalent_frontier = defaultdict(list)
     for b in sorted(frontier - complete_members):
-        equivalent_frontier[(tuple(sorted(known[b])),tuple(sorted(local[b])))].append(b)
+        equivalent_frontier[(tuple(sorted(known[b])),tuple(sorted(local[b])),
+                             tuple(sorted(comparable[b])))].append(b)
     conditional_highlights = set()
-    for (ids,_), members in equivalent_frontier.items():
+    for (_,_,ids), members in equivalent_frontier.items():
         if len(members) >= 2 and len(ids) >= minimum_common:
             comparison = _comparison(ids,members,cells,by_id,weights,local,False)
             conditional_highlights.update(comparison["lowest_on_this_set"])
@@ -198,12 +205,13 @@ def evaluate_matrix(matrix, *, weights=None):
             # No conditional time victory is promoted to an overall highlight.
             if b in conditional_highlights:
                 c["highlight"] = True
-                c["highlight_kind"] = ("individual_complete" if not missing[b] and known[b]
+                c["highlight_kind"] = ("individual_complete" if comparable[b] | local[b] == scope_ids and comparable[b]
                                        else "local_investigation" if c["local_only"]
                                        else "conditional_investigation")
                 c["reasons"].append("fronteira_documental_do_escopo")
-                if len(known[b]) >= minimum_common and any(
+                if len(comparable[b]) >= minimum_common and any(
                         a != b and known[a] == known[b] and local[a] == local[b]
+                        and comparable[a] == comparable[b]
                         for a in frontier):
                     c["reasons"].append("menor_minimo_ponderado_no_mesmo_subconjunto")
             if not (must & missing[b]):
@@ -212,7 +220,7 @@ def evaluate_matrix(matrix, *, weights=None):
                 c["reasons"].append("imperdiveis_com_evidencia_pendente")
             if c["local_only"]:
                 c["reasons"].append("acesso_local_a_verificar")
-            if not missing[b] and b not in complete_members:
+            if comparable[b] | local[b] == scope_ids and b not in complete_members:
                 c["reasons"].append("alternativa_individual_sem_grupo_completo")
             if b in conditional_members:
                 c["reasons"].append("comparacao_condicional_disponivel")
@@ -233,7 +241,12 @@ def evaluate_matrix(matrix, *, weights=None):
                    else "conditional_must_pending" if c["must_visit"]["missing"]
                    else "conditional_all_must_identified")
         sections[section].append(b)
+    logistics_sections = _explain_logistics(candidates, by_id, groups, conditional)
+    from rec10_recommendation_policy import qualify_candidates
+    qualification_sections = qualify_candidates(candidates, by_id, weights)
     return {"policy_version": POLICY_VERSION, "state": state,
+            "logistics_sections": logistics_sections,
+            "qualification_sections": qualification_sections,
             "criteria": deepcopy(CRITERIA), "weights": weights, "destinations": deepcopy(destinations),
             "candidates": list(candidates.values()), "complete_groups": groups,
             "conditional_comparisons": conditional,
@@ -244,6 +257,131 @@ def evaluate_matrix(matrix, *, weights=None):
             "official_plan_modified": False, "limitation": LIMITATION,
             "coverage_limitation": COVERAGE_LIMITATION,
             "logistics_reliability_decidable": False}
+
+
+def _explain_logistics(candidates, destinations, complete, conditional):
+    """Explain the existing REC02 comparisons, without a new ranking.
+
+    Complete advantages retain REC02's strict equivalent groups.
+    Conditional wins and ties may be shown as such, even with different
+    local sets or coverage. They never establish an overall winner.
+    """
+    from rec06_base_research_model import complete_nonrail_reference
+
+    priorities = sorted({x["priority"] for x in destinations.values()})
+    for base, c in candidates.items():
+        bands = {key: [] for key in ("up_to_60", "61_to_120", "121_to_180", "over_180",
+                                    "local", "nonrail", "inconclusive", "unknown")}
+        for d, cell in c["evidence"].items():
+            if cell.get("status") == "crosscheck_pending":
+                key = "inconclusive"
+            elif cell["category"] in TIMED:
+                m = cell["display_min"]
+                key = ("up_to_60" if m <= 60 else "61_to_120" if m <= 120
+                       else "121_to_180" if m <= 180 else "over_180")
+            elif cell["category"] == "local":
+                key = "local"
+            elif complete_nonrail_reference(cell):
+                key = "nonrail"
+            elif (cell.get("status") == "modality_inconclusive"
+                  or (cell.get("rec06_reference") or {}).get("mode") == "noncomparable"):
+                key = "inconclusive"
+            else:
+                key = "unknown"
+            bands[key].append(d)
+        c["logistics"] = {
+            "category": "other", "scope_count": len(destinations),
+            "bands": bands,
+            "priority_counts": {k: {p: sum(destinations[d]["priority"] == p for d in ids)
+                                    for p in priorities}
+                                for k, ids in bands.items()},
+            "pairs": [], "equivalent_peers": [], "comparison_examples": [],
+            "complete_tied_peer_ids": [],
+            "must_visit_local": list(c["must_visit"]["local"]),
+            "must_visit_timed": list(c["must_visit"]["known"]),
+            "must_visit_nonrail": sorted(set(c["must_visit"]["missing"]) & set(bands["nonrail"])),
+            "must_visit_pending": sorted(set(c["must_visit"]["missing"]) - set(bands["nonrail"])),
+        }
+
+    for group in [*complete, *conditional]:
+        for a,b in combinations(group["base_ids"],2):
+            ids = group["destination_ids"]
+            a_wins = sum(candidates[a]["evidence"][d]["display_min"] < candidates[b]["evidence"][d]["display_min"] for d in ids)
+            a_losses = sum(candidates[a]["evidence"][d]["display_min"] > candidates[b]["evidence"][d]["display_min"] for d in ids)
+            must_count = sum(destinations[d]["priority"] == "must_visit" for d in ids)
+            for base,peer,wins,losses in ((a,b,a_wins,a_losses),(b,a,a_losses,a_wins)):
+                c, other = candidates[base], candidates[peer]
+                mean, peer_mean = (group["weighted_minimum_oneway"][x] for x in (base,peer))
+                diff = Fraction(peer_mean["numerator"],peer_mean["denominator"]) - Fraction(mean["numerator"],mean["denominator"])
+                # Store only route IDs in the directed summary. The original
+                # candidate cells and REC02 groups are already authoritative.
+                same = (c["minimum_comparable_destination_ids"] == other["minimum_comparable_destination_ids"]
+                        and c["known_destination_ids"] == other["known_destination_ids"]
+                        and c["local_destination_ids"] == other["local_destination_ids"])
+                pair = {"peer_id":peer, "kind":group["kind"], "equivalent":same,
+                        "destination_ids":list(ids),
+                        "omitted_destination_ids":list(group["omitted_destination_ids"]),
+                        "must_visit_omitted":list(group["must_visit_omitted"]),
+                        "local_ids":list(c["local_destination_ids"]),
+                        "peer_local_ids":list(other["local_destination_ids"]),
+                        "weighted_minimum":mean["value"], "peer_weighted_minimum":peer_mean["value"],
+                        "difference_min":float(diff),
+                        "outcome":"win" if diff > 0 else "loss" if diff < 0 else "tie",
+                        "wins":wins, "losses":losses, "ties":len(ids)-wins-losses,
+                        "must_compared_count":must_count}
+                c["logistics"]["pairs"].append(pair)
+
+    sections = {"demonstrated":[], "partial":[], "investigate":[], "other":[]}
+    full_winners = {b for g in complete for b in g["lowest_on_this_set"]}
+    for base,c in candidates.items():
+        v = c["logistics"]
+        v["pairs"].sort(key=lambda p: p["peer_id"])
+        peers = [p for p in v["pairs"] if p["equivalent"]]
+        v["equivalent_peers"] = [p["peer_id"] for p in peers]
+        v["uncomparable_peer_ids"] = sorted(set(candidates)-{base}-{p["peer_id"] for p in v["pairs"]})
+        if base in full_winners:
+            category = "demonstrated"
+            v["complete_tied_peer_ids"] = [p["peer_id"] for p in peers
+                                          if p["kind"] == "complete" and p["outcome"] == "tie"]
+        elif any(p["kind"] == "conditional" and p["outcome"] in ("win","tie")
+                 for p in v["pairs"]):
+            category = "partial"
+        elif c["highlight"] or c["local_destination_ids"] or v["bands"]["nonrail"]:
+            category = "investigate"
+        else:
+            category = "other"
+        v["category"] = category
+        # Keep one representative of each outcome. The UI can prefer manually
+        # selected peers without changing any arithmetic or category.
+        v["comparison_examples"] = comparison_examples(v["pairs"])
+        sections[category].append(base)
+    return sections
+
+
+def comparison_examples(pairs, selected=()):
+    """Presentation only: preserve win/tie/loss; prefer selected peers, musts,
+    then the common scope and actual difference, with a deterministic tie-break.
+    """
+    preferred = set(selected)
+    result = []
+    for outcome in ("win", "tie", "loss"):
+        matching = [p for p in pairs if p["outcome"] == outcome]
+        if matching:
+            p = min(matching, key=lambda p:(p["peer_id"] not in preferred,
+                    -p["must_compared_count"], len(p["must_visit_omitted"]),
+                    -len(p["destination_ids"]), -abs(p["difference_min"]), p["peer_id"]))
+            result.append(p["peer_id"])
+    return result
+
+
+def comparison_routes(candidate, peer, pair, priorities):
+    """Resolve per-route values on demand; no second O(B²*D) cell store."""
+    return [{"destination_id":d, "priority":priorities[d],
+             "minutes":candidate["evidence"][d]["display_min"],
+             "peer_minutes":peer["evidence"][d]["display_min"],
+             "category":candidate["evidence"][d]["category"],
+             "peer_category":peer["evidence"][d]["category"]}
+            for d in pair["destination_ids"]]
 
 
 def recommend_bases(interests, scope=None, *, discovery=None, research=None, rail=None,

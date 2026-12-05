@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "scope": "rec12a_fourth_round_priority_gaps",
+  "checked_at": "2026-12-05",
+  "baseline_head": "021159a78ef527eb23e660efdb278b38faee042b",
+  "admissions": [
+    {
+      "original": {
+        "base_id": "saint_louis",
+        "destination_id": "freiburg",
+        "mode": "noncomparable",
+        "duration_min": 51,
+        "average_min": 90,
+        "source_url": "https://www.thetrainline.com/train-times/st-louis-to-freiburg-breisgau",
+        "origin_station": "St-Louis (Haut-Rhin)",
+        "destination_station": "Freiburg (Breisgau)",
+        "service_date": null,
+        "kind": "secondary_route_summary",
+        "notes": "Resumo publicado identifica mínimo ferroviário 51 min, média 90; lista geral inclui ônibus. Estação final Hbf não explicitada. Modalidade/estação exatas exigem reconciliação antes de usar. Sem confirmação de serviço, retorno ou 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "inconclusive_summary",
+        "service_sample": null
+      },
+      "record": {
+        "base_id": "saint_louis",
+        "destination_id": "freiburg",
+        "mode": "rail",
+        "duration_min": 51,
+        "average_min": 83,
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/st-louis-a-freiburg-breisgau-hbf",
+        "origin_station": "St-Louis",
+        "destination_station": "Freiburg (Breisgau) Hbf",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "notes": "Trainline identifica St-Louis e Freiburg (Breisgau) Hbf, 50 km; mínimo 51 min, média 83; tabela datada 03/11/2026 inclui 12:01–12:52, uma troca. SNCF publica outra opção de 72 min via Basel SBB no quadro para Frankfurt. Sem corroborar o mínimo; substitui resumo inconclusivo que não identificava Hbf. Snapshot consultado em 05/12/2026; referência indicativa, sem confirmação operacional, retorno ou 2027.",
+        "checked_at": "2026-12-05",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-11-03",
+          "departure_local": "12:01",
+          "arrival_local": "12:52",
+          "duration_min": 51,
+          "transfers": 1
+        }
+      },
+      "context": {
+        "source_url": "https://www.sncf-connect.com/train/horaires/saint-louis/francfort-sur-le-main",
+        "observation": "SNCF table toward Frankfurt includes Saint-Louis 08:12, Basel SBB 08:20, train departure 08:46 and Freiburg Hbf arrival 09:24 (72 min). Confirms another itinerary/corridor, not the 51-min minimum. Exact directional SNCF page inaccessible.",
+        "accepted_for_crosscheck": false
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "saint_louis",
+        "destination_id": "amsterdam",
+        "mode": "rail",
+        "duration_min": 418,
+        "average_min": 592,
+        "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-amsterdam-centraal",
+        "origin_station": "St-Louis",
+        "destination_station": "Amsterdam-Centraal",
+        "service_date": null,
+        "kind": "secondary_rail_summary",
+        "notes": "Trainline identifica St-Louis e Amsterdam-Centraal, 565 km; mínimo 418 min, média 592; tabela 29/09/2026 apresenta 13:01–20:29, 448 min, duas trocas, não o mínimo. Rome2Rio apresenta estimativa antiga com ponto inicial contraditório; não usado como confirmação cruzada. Snapshot consultado em 05/12/2026; referência indicativa, sem confirmação operacional, retorno ou 2027.",
+        "checked_at": "2026-12-05",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-29",
+          "departure_local": "13:01",
+          "arrival_local": "20:29",
+          "duration_min": 448,
+          "transfers": 2
+        }
+      },
+      "context": {
+        "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Amsterdam",
+        "observation": "Older opened Rome2Rio page provides estimated city-level schedules, 407-min estimate, FAQ names Basel SBB as departure; not equivalent to named-station minimum, not corroboration.",
+        "accepted_for_crosscheck": false
+      },
+      "independent_duration_confirmed": false,
+      "operation_verified": false
+    }
+  ],
+  "unresolved": [
+    {
+      "base_id": "selestat",
+      "destination_id": "lauterbrunnen",
+      "source_url": "https://www.rome2rio.com/s/S%C3%A9lestat/Lauterbrunnen",
+      "observed_minutes": 269,
+      "reason": "Full route described via Basel and Interlaken Ost, but FAQ arrival Basel Sbb; no reliable full named-endpoint table."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "lauterbrunnen",
+      "source_url": "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-lauterbrunnen",
+      "observed_minutes": 197,
+      "other_source_url": "https://www.omio.com/trains/freiburg-im-breisgau/lauterbrunnen-aikhs",
+      "reason": "Trainline dated examples 199–230 min; Omio 202 min table claims direct while FAQ says no direct train. Prior pending decision retained."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "vianden",
+      "reason": "No complete directional published option recovered."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "vianden",
+      "reason": "No complete directional published option recovered."
+    }
+  ],
+  "mulhouse_review": [
+    {
+      "destination_id": "riquewihr",
+      "selected_reference_min": 126,
+      "source_url": "https://www.rome2rio.com/s/Mulhouse/Riquewihr",
+      "observation": "Opened train+bus option 126 min; bus+bus 123 min but FAQ arrival Colmar. No new qualified option below 120."
+    },
+    {
+      "destination_id": "haut_koenigsbourg",
+      "selected_reference_min": 126,
+      "source_url": "https://www.rome2rio.com/s/Mulhouse/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+      "observation": "Opened train+line 500 option 126 min. Do not sum segment minima 32+30 without transfer wait."
+    }
+  ],
+  "policy_changed": false,
+  "operationally_confirmed": false
+}

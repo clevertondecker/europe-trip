@@ -1,5 +1,8 @@
 # UX134A — Decisão arquitetural e inventário
 
+> **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
+
+
 ## Escopo
 
 Executar apenas diagnóstico e contratos. Ler [roadmap](UX134_MULTIPLE_PRIVATE_ITINERARIES.md), main atualizada e mudanças concorrentes. Não implementar persistência/UI, não migrar dados reais. Produzir artefatos versionados em docs/architecture/ux134/ (nomes abaixo); fixtures sintéticas, sem secrets ou IDs reais.

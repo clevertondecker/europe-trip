@@ -111,6 +111,9 @@ def main():
     from data13_directed_connectivity_model import load_data13
     data13 = load_data13()
     print("DATA13 additional directed one-way references:",len(data13["records"]))
+    from rec06_base_research_model import load_rec06
+    rec06 = load_rec06()
+    print("REC06 additional references:", len(rec06["by_pair"]), len(rec06["housing"]), len(rec06["urban"]))
 
 
 

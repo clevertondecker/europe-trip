@@ -153,6 +153,8 @@ def _overview(v):
     _overview_details(v)
 
 def _housing(v):
+    from housing_assisted_ui import render_city_housing
+    render_city_housing(v["city"])
     st.markdown("#### Moradia e bairros")
     h=v["housing"]
     if h["count"]:
@@ -251,6 +253,9 @@ def _logistics(v):
             route=next(r for r in rows if r["destination_id"]==chosen)
             cell=route["cell"]
             st.write(cell["label"])
+            if cell.get("rec06_reference"):
+                from ux105_base_city_context import render_rec06_route_detail
+                render_rec06_route_detail(cell["rec06_reference"])
             st.caption(typical_time_label(route))
             st.caption("Data da fonte histórica: "+str(route["source_date"] or "não documentada"))
             if route["historical_typical"] is not None and typical_time_label(route)==cell["typical_label"]:
@@ -494,7 +499,8 @@ _RENDERERS=dict(zip(TOPICS,(_overview,_housing,_logistics,_daily,_remote,_attrac
 def _public_profile(base_id,research):
     # Cache public research only. st.cache_data returns an independent copy;
     # no user's interests, navigation context or plan enters this cache.
-    return city_profile(base_id,research=research)
+    from rec06_base_research_model import current_projection_options
+    return city_profile(base_id,research=research,projection_options=current_projection_options())
 
 def render_city_profile(base_id,*,research=None,key_prefix="ux124",on_discover_destination=None):
     interests=st.session_state.get("ux502_interests",empty_interests())

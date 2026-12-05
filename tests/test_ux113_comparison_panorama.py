@@ -1,10 +1,14 @@
 """UX113: selected-base projections are documentary and never select a stay."""
 import unittest
+from unittest.mock import patch, MagicMock
+from copy import deepcopy
+from types import ModuleType
+import sys
 
 from base_research_expanded_model import load_research
 from city_research_round2 import load_round2
 from ux113_comparison_panorama_ui import (
-    coworking_night_status,project_comparison_panorama
+    coworking_night_status,project_comparison_panorama,render_comparison_panorama
 )
 
 
@@ -24,6 +28,70 @@ class UX113PanoramaTests(unittest.TestCase):
                 for base in bases
             },
         }
+
+    def test_economic_import_failure_preserves_documentary_panels(self):
+        # A retained/incomplete REC08 module or transitive ImportError
+        # must not hide real housing/routine evidence or synthesize a result.
+        for failure in ("missing_module", "missing_project", "missing_renderer",
+                        "projection_import", "render_import"):
+            with self.subTest(failure=failure):
+                module = ModuleType("rec08_economic_comparison_ui")
+                if failure != "missing_project":
+                    module.project_comparison_economics = MagicMock(
+                        return_value={"base_ids": ["lille", "angers"]})
+                    if failure == "projection_import":
+                        module.project_comparison_economics.side_effect = ImportError("dependency")
+                if failure != "missing_renderer":
+                    module.render_from_comparison = MagicMock()
+                    if failure == "render_import":
+                        module.render_from_comparison.side_effect = ImportError("dependency")
+                projection = self.projection(["lille", "angers"])
+                before = deepcopy(projection)
+                state = {"advisor_plan": {"base_city": "lille"}}
+                original_state = deepcopy(state)
+                expected = project_comparison_panorama(projection, self.research, self.cost)
+                with patch.dict(sys.modules, {"rec08_economic_comparison_ui":
+                                None if failure == "missing_module" else module}), \
+                     patch("ux113_comparison_panorama_ui.st") as st, \
+                     patch("rec09_base_fit_model.compose_base_decision") as compose:
+                    st.session_state = state
+                    st.checkbox.return_value = False
+                    with self.assertLogs("ux113_comparison_panorama_ui", "ERROR"):
+                        render_comparison_panorama(projection, self.research, recommendation={},area="Custos")
+                    # Routine is a separate active view, independent of REC08.
+                    render_comparison_panorama(projection,self.research,area="Rotina")
+                    self.assertEqual(st.dataframe.call_count, 2)
+                    self.assertEqual(st.dataframe.call_args_list[0].args[0], expected["living"])
+                    self.assertEqual(st.dataframe.call_args_list[1].args[0],
+                                     [{k:("Pendente" if v is None else v) for k,v in row.items()}
+                                      for row in expected["routine"]])
+                    self.assertTrue(st.link_button.called)
+                    self.assertTrue(any("Comparação econômica indisponível" in c.args[0]
+                                        for c in st.info.call_args_list))
+                    compose.assert_not_called()
+                    if failure == "render_import":
+                        module.render_from_comparison.assert_called_once()
+                self.assertEqual(state, original_state)
+                self.assertEqual(projection, before)
+
+    def test_mixed_dining_modalities_remain_separate(self):
+        evidence = {"dinner_confirmation": "explicit", "location_locator": "Address",
+                    "meal_locator": "Menu", "dinner_locator": "Dinner"}
+        reference = {"amount_eur_two": None, "source_url": None, "review_status": "menu_only",
+                     "direct_dinner_menus": [
+                         {"name": "Fixed", "source_url": "https://one.example/menu",
+                          "price_eur_person": 40, "evidence": evidence},
+                         {"name": "Composed", "source_url": "https://two.example/menu",
+                          "meal_kind": "a_la_carte", "price_eur_person": 30.3, "evidence": evidence}
+                     ]}
+        with patch("ux113_comparison_panorama_ui.dining_references",
+                   return_value={"saint_louis": reference}):
+            panel = project_comparison_panorama(
+                self.projection(["saint_louis"]), self.research, self.cost)
+        row = panel["living"][0]
+        self.assertIsNone(row["Jantar para dois (€)"])
+        self.assertEqual(row["Opções qualificadas (€ por casal; perfis variados)"],
+                         "Menu fechado: 80 · À la carte (soma): 60.6")
 
     def test_same_selection_in_both_panels_without_choosing_base(self):
         bases = ["mulhouse", "lille", "strasbourg"]
@@ -47,7 +115,11 @@ class UX113PanoramaTests(unittest.TestCase):
         self.assertEqual(panel["covered_living_count"], 1)
         indexed = {x["Cidade-base"]: x for x in panel["living"]}
         self.assertIsNotNone(indexed["Mulhouse"]["Jantar para dois (€)"])
-        self.assertIsNone(indexed["Lille"]["Jantar para dois (€)"])
+        self.assertEqual(indexed["Lille"]["Jantar para dois (€)"], 70)
+        self.assertIn("revisada", indexed["Lille"]["Qualidade da referência de alimentação"])
+        self.assertIn(("Lille · alimentação", "https://fr.numbeo.com/co%C3%BBt-de-la-vie/ville/Lille"), panel["living_sources"])
+        pending = project_comparison_panorama(self.projection(["mulhouse", "saint_louis"]), self.research, self.cost)
+        self.assertIsNone(pending["living"][1]["Aluguel residencial (€/m²/mês)"])
         self.assertIsNone(indexed["Lille"]["Aluguel residencial (€/m²/mês)"])
         routine = {x["Cidade-base"]: x for x in panel["routine"]}
         self.assertIsNone(routine["Lille"]["Coworking pesquisado"])

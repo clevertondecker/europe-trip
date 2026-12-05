@@ -64,12 +64,30 @@ class UrbanReferenceTests(unittest.TestCase):
     def test_urban_price_and_housing_window_render_once(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""
-from ux132c2_living_coverage_model import build_living_view, city_detail
-from ux132c2_living_coverage_ui import _render_detail
-_render_detail(city_detail(build_living_view(), "metz"))
-""").run(timeout=30)
+from ux132_coverage_page import render_research_coverage
+render_research_coverage()
+""", default_timeout=90).run()
         self.assertFalse(app.exception)
-        text = " ".join(str(x.value) for x in [*app.markdown, *app.caption])
-        self.assertIn("€ 45,90/adulto/mês", text)
+        app.selectbox(key="ux133a_city").select("metz").run()
+        self.assertFalse(app.exception)
+        app.checkbox(key="ux133a_housing_context").check().run()
+        self.assertFalse(app.exception)
+        def visible_text():
+            return " ".join(str(x.value) for x in [*app.markdown, *app.caption])
+        text = visible_text()
         self.assertEqual(text.count("Janela hipotética:"), 1)
         self.assertIn("59 noites", text)
+        self.assertNotIn("€ 45,90/adulto/mês", text)
+
+        app.selectbox(key="ux133a_topic").select("Alimentação e custos").run()
+        self.assertFalse(app.exception)
+        text = visible_text()
+        self.assertEqual(text.count("€ 45,90/adulto/mês"), 1)
+        self.assertNotIn("Janela hipotética:", text)
+
+        app.selectbox(key="ux133a_topic").select("Hospedagem").run()
+        self.assertFalse(app.exception)
+        text = visible_text()
+        self.assertEqual(text.count("Janela hipotética:"), 1)
+        self.assertIn("59 noites", text)
+        self.assertNotIn("€ 45,90/adulto/mês", text)

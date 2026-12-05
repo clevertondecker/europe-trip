@@ -1,0 +1,97 @@
+name: DATA37 cross-network rail candidates (advisory)
+on:
+  push:
+    branches: [data38a-b-evidence-reconciliation]
+    paths:
+      - 'tools/data37_crossfeed_candidates.py'
+      - 'tools/data37_crossfeed_review.py'
+      - 'tools/data37_gtfs_candidates.py'
+      - 'tests/test_data37_crossfeed_candidates.py'
+      - '.github/workflows/data37-crossfeed.yml'
+  workflow_dispatch:
+    inputs:
+      sample_dates:
+        description: 'One to four comma-separated ISO sample dates'
+        required: true
+        default: '2026-12-08,2026-12-13'
+        type: string
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.dates.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: dates
+        env:
+          SAMPLE_DATES: ${{ inputs.sample_dates || '2026-12-08,2026-12-13' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from tools.data37_crossfeed_candidates import sample_days
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('days=' + json.dumps(sample_days(os.environ['SAMPLE_DATES'])) + '\n')
+          PY
+  segments:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+        day: ${{ fromJSON(needs.prepare.outputs.days) }}
+    env:
+      SAMPLE_DAY: ${{ matrix.day }}
+      FEED: ${{ matrix.feed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline collectors
+        run: python -m unittest discover -s tests -p 'test_data37*gtfs_candidates.py' && python -m unittest discover -s tests -p 'test_data37_crossfeed_candidates.py'
+      - name: Export dated rail legs
+        run: python -m tools.data37_crossfeed_candidates --day "$SAMPLE_DAY" --output "data37-segments-$FEED.json" scan --feed "$FEED"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data37-segments-${{ matrix.day }}-${{ matrix.feed }}
+          path: data37-segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: [prepare, segments]
+    if: ${{ always() && !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJSON(needs.prepare.outputs.days) }}
+    env:
+      SAMPLE_DAY: ${{ matrix.day }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data37-segments-${{ matrix.day }}-*
+          path: collected
+      - name: Join reviewed station identities
+        run: python -m tools.data37_crossfeed_candidates --day "$SAMPLE_DAY" --output data37-crossfeed-candidates.json join --inputs collected
+      - name: Second-pass evidence integrity review
+        run: python -m tools.data37_crossfeed_review --day "$SAMPLE_DAY" --inputs collected --report data37-crossfeed-candidates.json --output data37-crossfeed-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data37-crossfeed-candidates-${{ matrix.day }}
+          path: |
+            data37-crossfeed-candidates.json
+            data37-crossfeed-review.json
+          if-no-files-found: error

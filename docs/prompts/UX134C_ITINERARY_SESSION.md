@@ -1,5 +1,8 @@
 # UX134C — Troca de roteiro, sessão e integração das telas
 
+> **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
+
+
 ## Pré-requisito
 
 A/B aprovadas; usar contratos/ADR e matriz de impactos de A. Não criar nova persistência; não redesenhar a UI final. Ativar apenas em testes/flag de desenvolvimento. Um roteiro ativo por sessão, perfil global independente.

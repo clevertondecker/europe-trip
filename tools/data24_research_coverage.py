@@ -11,6 +11,7 @@ from time import perf_counter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from data24_audit_model import build_audit
+from tools.historical_catalog_snapshot import historical_audit_inputs
 from data24_d004_audit_model import render_d004_section
 
 REPORT = ROOT / "docs/audits/data24_research_coverage.md"
@@ -180,8 +181,10 @@ def main(argv=None):
     start = perf_counter()
     # Reproduce the committed DATA24 snapshot; current research is exported
     # separately, never by overwriting its historical artifacts.
-    audit = build_audit(projection_options=None if args.current else
-                        {"data26c_overlay": {"by_pair": {}}})
+    snapshot = {} if args.current else historical_audit_inputs()
+    from rec06_base_research_model import current_projection_options
+    audit = build_audit(projection_options=current_projection_options() if args.current else
+                        {"data26c_overlay": {"by_pair": {}}}, **snapshot)
     legacy_path = args.output.with_name("data24_legacy_evidence.json")
     files = {args.output: render_report(audit),
              legacy_path: render_legacy_annex(audit)}

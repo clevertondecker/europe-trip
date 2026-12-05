@@ -176,15 +176,15 @@ def pair_components(pair):
     }
 
 
-def build_audit(*, projection_options=None):
-    """Build once per CLI execution. Retain historic study separately from catalog scope."""
-    discovery = build_exploration_discovery()
+def build_audit(*, projection_options=None, catalog=None, legacy=None):
+    """Build the public audit; callers may inject a versioned catalog and routes."""
+    catalog = load_attractions() if catalog is None else catalog
+    discovery = build_exploration_discovery(catalog=catalog)
     research = load_research(include_candidates=True)
-    catalog = load_attractions()
     macro = load_macro_tourism()
     data23 = load_data23()
     geography = load_walking_access()
-    rail = load_rail_evidence()
+    rail = load_rail_evidence(legacy=legacy)
     exploration = load_exploration()
     coverage = rail_coverage(research=research, discovery=discovery,
                              rail=rail, exploration=exploration,

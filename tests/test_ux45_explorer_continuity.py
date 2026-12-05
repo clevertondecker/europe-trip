@@ -15,6 +15,8 @@ class ExplorerOutingContinuity(unittest.TestCase):
         open_public(app,"Planejar","Visão geral")
         app.button(key="ux125b_home_base_outings").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.selectbox(key="explore_route_filter").set_value("Apenas trem documentado / local").run()
+        app.checkbox(key="explore_limit_duration").check().run()
         app.slider(key="explore_max_minutes").set_value(120).run()
         original=deepcopy(app.session_state["advisor_plan"])
         app.button(key="explore_open_strasbourg").click().run()
@@ -42,6 +44,8 @@ class ExplorerOutingContinuity(unittest.TestCase):
         self.assertEqual(app.session_state["ux_guide_view"],"Explorar atrações")
         self.assertIn("attractions_scenario_base",{w.key for w in app.selectbox})
         self.assertEqual(app.session_state["explore_max_minutes"],120)
+        self.assertTrue(app.session_state["explore_limit_duration"])
+        self.assertEqual(app.session_state["explore_route_filter"],"Apenas trem documentado / local")
         self.assertEqual(app.session_state["advisor_plan"]["packages"]["strasbourg"],attrs[:2])
         self.assertNotIn("ux45_origin",app.session_state)
 

@@ -1,5 +1,8 @@
 # UX134B — Persistência privada, perfil global e migração
 
+> **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
+
+
 ## Pré-requisito
 
 A aprovada, ADR e contratos disponíveis. Implementar somente backend escolhido; não criar dois backends por antecipação. Se permissão real não verificável, trabalhar com fake e manter flag off até confirmação. Reutilizar PrivateArchiveStore (HTTP, credenciais, CAS) e validações, sem segundo writer ativo. Nenhuma migração real neste PR.

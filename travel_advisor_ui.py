@@ -167,6 +167,8 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     byattr={a["id"]:a for a in catalog["attractions"]}
     _recover_saved_plan()
     p=_prepare_plan()
+    from base_scenario_model import base_options
+    base_labels={x["id"]:x for x in base_options(include_candidates=True)}
     if "advisor_restore_notice" in st.session_state:
         st.success(st.session_state.pop("advisor_restore_notice"))
     if "advisor_restore_error" in st.session_state:
@@ -185,16 +187,18 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     with st.expander("Configurações do planejamento",expanded=True):
         a,b,c=st.columns(3,gap="medium")
         with a:
-            base=st.selectbox("Base hipotética",["mulhouse","strasbourg","metz","nancy"],
-                              index=["mulhouse","strasbourg","metz","nancy"].index(p["base_city"]),
-                              key="advisor_base",format_func=lambda x:place_label(bydest[x]["name"],bydest[x]["country"]))
+            from trip_plan_model import BASES
+            official_options=[x for x in base_labels if x in BASES]
+            base=st.selectbox("Base hipotética",official_options,
+                              index=official_options.index(p["base_city"]),
+                              key="advisor_base",format_func=lambda x:place_label(base_labels[x]["name"],base_labels[x]["country"]))
         with b:
             profile=st.selectbox("Estilo de viagem",["balanced","economy","experience"],
                 index=["balanced","economy","experience"].index(p["profile"]),
                 key="advisor_profile",format_func=lambda x:{
                   "balanced":"Equilibrado","economy":"Econômico","experience":"Aproveitar ao máximo"}[x])
         with c:
-            ceiling=st.selectbox("Teto total do casal",["60k","70k"],
+            ceiling=st.selectbox("Referência histórica de despesas",["60k","70k"],
                 index=["60k","70k"].index(p["budget_scenario"]),key="advisor_ceiling",
                 format_func=lambda x:"R$ "+x[:-1]+" mil")
         # Changing the official base is an explicit planning action, never
@@ -224,7 +228,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
     st.caption(f"**{saved_label}** · {saved_hint}")
     profile_name={"economy":"Econômico","balanced":"Equilibrado",
                   "experience":"Aproveitar ao máximo"}[p["profile"]]
-    st.caption(f"**{place_label(bydest[p['base_city']]['name'],bydest[p['base_city']]['country'])} · {profile_name} · R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
+    st.caption(f"**{place_label(base_labels[p['base_city']]['name'],base_labels[p['base_city']]['country'])} · {profile_name} · Referência histórica R$ {p['budget_scenario'][:-1]} mil · {len(p['packages'])} destinos · {saved_label}**")
     if st.session_state.get("advisor_last_saved_at"):
         st.caption("Último salvamento: "+
                    friendly_timestamp(st.session_state["advisor_last_saved_at"]))
@@ -240,7 +244,7 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         fxcol1,fxcol2=st.columns(2)
         with fxcol1: eurfx=st.number_input("R$/€ hipotético",4.,10.,6.3,.05,key="advisor_eurfx")
         with fxcol2: chffx=st.number_input("R$/CHF hipotético",4.,12.,7.1,.05,key="advisor_chffx")
-        st.caption("Ao alterar cidade-base, teto ou câmbio, a projeção abaixo é recalculada "
+        st.caption("Ao alterar cidade-base, referência de despesas ou câmbio, a projeção abaixo é recalculada "
                    "na hora. Os valores de aluguel são referências históricas de 2026.")
         use_city_rent=st.checkbox(
             "Usar aluguel de referência da cidade escolhida (2026)",
@@ -253,9 +257,13 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         eurfx,chffx,use_city_rent)
     scenario=financial["scenario"]
     result=financial["result"]
+    from official_budget_model import country_budget_notice
+    notice=country_budget_notice(base_labels[p["base_city"]]["country"])
+    if notice:
+        st.warning(notice)
     known_brl=financial["known_billets_brl"]
     if financial["rent_eur_month"] is not None:
-        st.caption(f"Referência de moradia em {bydest[p['base_city']]['name']}: "
+        st.caption(f"Referência de moradia em {base_labels[p['base_city']]['name']}: "
                    f"€ {financial['rent_eur_month']:,.0f}/mês (pesquisa de 2026). "
                    "No orçamento, substitui a verba original de aluguel, sem duplicar.")
     else:
@@ -275,18 +283,14 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         metrics=[("Bilhetes conhecidos",f"R$ {known_brl:,.0f}","Subtotal incompleto; duas pessoas"),
                  ("Custos faltantes",str(len(cost["missing"])),"Sem preço ou tarifa normal"),
                  ("Projeção do cenário",f"R$ {result['total']:,.0f}","Orçamento integrado"),
-                 ("Margem até o teto",f"R$ {result['margin']:,.0f}","Reserva de emergência já incluída")]
+                 ("Reserva de emergência",f"R$ {result['reserve_already_in_total']:,.0f}","Já incluída na projeção")]
         for col,(title,val,detail) in zip(st.columns(4),metrics):
             with col:
                 st.metric(title,val,help=detail)
         if cost["missing"]:
             st.warning("Há gastos desconhecidos: não se pode afirmar que o roteiro está dentro do orçamento.")
-        if result["margin"]<0:
-            st.error(f"A projeção ultrapassa o teto em R$ {abs(result['margin']):,.0f}. "
-                     "Isso considera o orçamento atual e não significa que os passeios "
-                     "ainda não cotados estejam incluídos.")
-    context={"margin":Decimal(str(result["margin"])),"cap":Decimal(str(scenario["cap_brl"]))}
-    risks=assess_plan(p,catalog,routes,context)
+        st.caption("Sem meta financeira definida. A referência histórica não determina se a viagem é viável.")
+    risks=assess_plan(p,catalog,routes)
     advice=recommendations(p,catalog,routes,risks)
     advice_cards=present_risks(risks,{k:v["name"] for k,v in bydest.items()})
     if workspace_area == "Calendário":
@@ -322,6 +326,14 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                         st.write(item["summary"]+" "+item["suggestion"])
                         if item["source"]:
                             st.markdown("[Fonte]("+item["source"]+")")
+        for alternative in advice:
+            if alternative["id"]!="ALTERNATIVES:NEARBY":continue
+            with st.expander("Alternativas próximas com referência de ida qualificada"):
+                st.caption(alternative["reason"])
+                for ref in alternative["references"]:
+                    st.write(bydest[ref["destination"]]["name"]+" · "+str(ref["minutes"])+" min de ida")
+                    st.caption("Pesquisa: "+str(ref["checked_at"] or "data desconhecida")+" · retorno a confirmar")
+                    if ref["source_url"]:st.markdown("[Fonte da referência]("+ref["source_url"]+")")
         st.divider()
     if workspace_area == "Meus passeios":
         with st.expander("Salvar planejamento, backups e histórico",expanded=False):
@@ -650,18 +662,35 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
         st.caption("O otimizador só aloca passeios de duração compatível e com tempo de trem "
                    "conhecido ou locais. Alpes e conexões não pesquisadas ficam pendentes, "
                    "não são colocados arbitrariamente em um dia.")
+        def clear_optimizer_drafts():
+            st.session_state.pop("advisor_proposals",None)
+        use_research=st.checkbox("Considerar referências ferroviárias qualificadas no rascunho",
+                                 value=False,key="advisor_research_drafts",on_change=clear_optimizer_drafts,
+                                 help="Margem editorial de 7h para ida + visitas; retorno a verificar.")
         if not p["packages"]:
             st.info("Você ainda não escolheu passeios. Veja as recomendações acima e clique em "
                     "'Quero visitar' para começar; depois será possível organizar as datas.")
             st.session_state.pop("advisor_proposals",None)
         elif st.button("Encontrar uma organização melhor",key="advisor_generate",width="stretch"):
-            new_proposals=propose_schedule(p,catalog,routes,profile)
+            new_proposals=propose_schedule(p,catalog,routes,profile,use_research_references=use_research,
+                                           include_unresolved_only=True,
+                                           weekend_groups=st.session_state.get("ux48_weekend_groups"))
+            st.session_state["advisor_proposal_groups"]=deepcopy(st.session_state.get("ux48_weekend_groups"))
             st.session_state["advisor_proposals"]=new_proposals
             if not new_proposals:
                 st.info("Seus passeios já estão organizados ou faltam informações de horários "
                         "para propor uma mudança segura.")
         props=st.session_state.get("advisor_proposals",[])
+        if props and (st.session_state.get("advisor_proposal_groups")!=st.session_state.get("ux48_weekend_groups")
+                      or any(bool(x.get("research_mode"))!=use_research for x in props)):
+            clear_optimizer_drafts()
+            props=[]
+            st.info("Premissas alteradas. Gere uma nova proposta.")
         for index,proposal in enumerate(props):
+            if proposal.get("status")=="diagnostic_only":
+                st.warning("Sem datas sugeridas: "+"; ".join(
+                    x["destination"]+" — "+x["reason"] for x in proposal["unresolved"]))
+                continue
             if proposal["base_revision"]!=p["revision"]:
                 st.warning("Proposta desatualizada após mudança no planejamento. Gere novamente.")
                 break
@@ -682,20 +711,34 @@ def render_advisor(trip_data:dict,sync_sources:dict,workspace_area:str='Meus pas
                     st.warning(str(comparison["unresolved_count"])+" passeio(s) ainda precisam de pesquisa: "+
                                "; ".join(x["destination"]+" — "+x["reason"]
                                          for x in comparison["unresolved"]))
+                if proposal.get("research_mode"):
+                    st.warning("Datas provisórias baseadas em referências de ida; não confirmam viabilidade ou retorno.")
+                    for dest,insight in proposal.get("provisional_references",{}).items():
+                        st.caption(bydest[dest]["name"]+" · "+insight["reason"])
+                        if insight["source"]:st.markdown("[Fonte da referência]("+insight["source"]+")")
                 with st.expander("Como comparamos esta opção"):
                     score=proposal["score"]
-                    st.caption(f"Pontuação relativa: {score['relative_score']:.1f}. "
-                               f"Trem documentado somente de ida: {score['known_outbound_train_minutes']} min. "
+                    duration=(f"Referências de ida somadas: {score['research_outbound_train_minutes']} min. "
+                              if proposal.get("research_mode") else
+                              f"Trem documentado somente de ida: {score['known_outbound_train_minutes']} min. ")
+                    st.caption(f"Pontuação relativa: {score['relative_score']:.1f}. "+duration+
                                "O retorno e o acesso local são desconhecidos; a penalidade da "
                                "pontuação usa hipótese simétrica, não viagem confirmada para 2027.")
                 c1,c2=st.columns(2)
                 with c1:
                     if st.button("Aprovar esta proposta",key=f"advisor_accept_{index}",
                                  disabled=not diff,width="stretch"):
-                        updated=apply_proposal(p,proposal,approved=True)
-                        accept_approved_plan(updated)
-                        st.success("Sugestão aprovada! Seu planejamento tem alterações para salvar.")
-                        st.rerun()
+                        try:
+                            updated=apply_proposal(p,proposal,approved=True)
+                            from ux48_weekend_groups_model import validate_groups
+                            sidecar=st.session_state.get("ux48_weekend_groups")
+                            if sidecar is not None:
+                                validate_groups(sidecar,updated,catalog)
+                            accept_approved_plan(updated)
+                            st.success("Sugestão aprovada! Seu planejamento tem alterações para salvar.")
+                            st.rerun()
+                        except ValueError as exc:
+                            st.warning(str(exc))
                 with c2:
                     if st.button("Rejeitar",key=f"advisor_reject_{index}",width="stretch"):
                         st.session_state["advisor_proposals"]=[x for x in props if x["proposal_id"]!=proposal["proposal_id"]]

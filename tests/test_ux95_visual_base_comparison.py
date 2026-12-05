@@ -56,6 +56,10 @@ class QuickComparisonProjectionTests(unittest.TestCase):
         self.assertEqual(_overview_cell({"category":"no_time","display_min":None,
                                          "label":"Tempo não pesquisado"}),
                          "Sem tempo pesquisado")
+        self.assertEqual(_overview_cell({"category":"no_time","display_min":None,
+                                        "label":"Conexão integral publicada · não comparável como trem",
+                                        "rec06_reference":{"mode":"multimodal"}}),
+                         "Conexão integral publicada · não comparável como trem")
 
     def test_zero_one_two_four_visible_bases_and_scope_order(self):
         names={"a":"A","b":"B"}
@@ -140,6 +144,9 @@ class QuickComparisonAppTests(unittest.TestCase):
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertFalse(any("ux97-table" in x.value for x in app.markdown))
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertEqual(sum("ux97-table" in x.value for x in app.markdown),1)
         self.assertFalse(any("Destino desejado" in x.value.columns for x in app.dataframe))
         self.assertEqual(app.session_state["advisor_plan"],plan)
@@ -191,6 +198,9 @@ class QuickComparisonAppTests(unittest.TestCase):
             self.assertEqual(len(app.session_state[CHOICE]),2)
             self.assertFalse(any("ux97-table" in x.value for x in app.markdown))
             app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+            if app.segmented_control(key="ux135_area").value!="Logística":
+                app.segmented_control(key="ux135_area").set_value("Logística").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertEqual(sum("ux97-table" in x.value for x in app.markdown),1)
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)

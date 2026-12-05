@@ -31,7 +31,7 @@ def clear_recommendation_context(state):
     for key in list(state.keys()):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
-            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_"))
+            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_"))
         ):
             state.pop(key, None)
     # Never migrate another account's legacy comparison filters.
@@ -109,7 +109,7 @@ def reconcile_session_scope(state, interests, discovery):
         # A contextual official-base review belongs to exactly one confirmed
         # scope; never let it survive edits to destinations or priorities.
         for key in list(state.keys()):
-            if isinstance(key,str) and key.startswith("ux114_"):
+            if isinstance(key,str) and key.startswith(("ux114_","rec08_","data47e_")):
                 state.pop(key,None)
         state.pop("ux34_review",None)
         state.pop("ux34_review_signature",None)

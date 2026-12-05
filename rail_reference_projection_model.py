@@ -72,8 +72,15 @@ def _cached_data26c():
 def decorate_comparison(result, *, references=None, gap_overlay=None,
                         connectivity_overlay=None, priority_overlay=None,
                         lille_overlay=None, data13_overlay=None, supplemental_overlay=None,
-                        candidate_overlay=None, data25_overlay=None, data26c_overlay=None):
-    """All matrix categories are mutually exclusive, including custom baskets."""
+                        candidate_overlay=None, data25_overlay=None, data26c_overlay=None,
+                        rec06_overlay=None, include_selected_duration=True):
+    """All categories are exclusive; frozen audits may opt out of live provenance.
+
+    An explicit REC06 overlay can be either current or frozen. The selection
+    and qualification of durations are unchanged in both modes; only the
+    additional LOG01B metadata is excluded when reproducing a historical
+    diagnostic contract.
+    """
     refs = references if references is not None else load_route_references()
     gaps = gap_overlay if gap_overlay is not None else _cached_route_gaps()
     connectivity = (connectivity_overlay if connectivity_overlay is not None
@@ -87,6 +94,7 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
     candidate = candidate_overlay if candidate_overlay is not None else _cached_data23()
     data25 = data25_overlay if data25_overlay is not None else _cached_data25()
     data26c = data26c_overlay if data26c_overlay is not None else _cached_data26c()
+    rec06 = {} if rec06_overlay is None else rec06_overlay["by_pair"]
     cells = {}
     categories = {
         "historical": 0, "reference_only": 0, "local": 0, "no_time": 0,
@@ -317,6 +325,75 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                     "published_arrival_station": published_arrival,
                 },
             }
+        extra = rec06.get(key) or rec06.get(source_key)
+        from rec06_composed_rail import COMPOSED_KIND
+        composed = bool(extra and extra.get("kind") == COMPOSED_KIND)
+        # Retained station bindings are directional and pair-specific; no alias borrowing.
+        if composed and (extra["base_id"], extra["destination_id"]) != key:
+            extra, composed = None, False
+        # Explicit reviewed service may replace the *live* display of a
+        # disputed historical reference, never its stored observation.
+        reconciliation = (extra or {}).get("legacy_reconciliation") or {}
+        reconciled = bool(
+            extra and extra.get("kind") == "official_dated_rail_service"
+            and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
+            and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service"
+            and reconciliation.get("status") == "distinct_published_services"
+            and evidence.get("display_basis") == "legacy_historical"
+            and row.get("divergent_sources")
+            and not evidence.get("conflict_with_legacy")
+            and row.get("minimum_oneway_min") == reconciliation.get("historical_min")
+            and row.get("source_url") == reconciliation.get("historical_source_url")
+        )
+        exact_service = bool(extra and extra.get("kind") == "official_dated_rail_service"
+                             and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
+                             and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service")
+        if (extra and extra["mode"] == "rail"
+                and (reconciled or (evidence.get("display_min") is None
+                                    and (extra.get("kind") != "official_dated_rail_service"
+                                         or (exact_service and not reconciliation))))
+                and row["evidence_status"] != "local"
+                and evidence.get("status") != "modality_inconclusive"):
+            # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
+            historical_reference = deepcopy(evidence) if reconciled else None
+            from rec06_base_research_model import source_crosscheck_pending
+            evidence = {
+                "status": ("unreproduced_snapshot" if extra.get("capture_origin") == "cache"
+                           else "crosscheck_pending" if source_crosscheck_pending(extra)
+                           else "published_reference"),
+                "display_basis": "rec06_rail_reference",
+                "display_min": extra["duration_min"],
+                "fastest_min": None if exact_service or composed else extra["duration_min"],
+                "average_min": extra["average_min"],
+                "legacy_min": historical_reference["display_min"] if reconciled else None,
+                "source_url": extra["source_url"], "reference_source_url": extra["source_url"],
+                "checked_at": extra["checked_at"], "gap_checked_at": extra["checked_at"],
+                "service_date": extra["service_date"], "source_kind": extra["kind"],
+                "confidence": "medium" if (extra["kind"] == "official_dated_rail"
+                                             and extra.get("capture_origin") != "cache") else "low",
+                "published_origin_station": extra["origin_station"],
+                "published_arrival_station": extra["destination_station"],
+                "station_comparability": "station_named_in_route_page",
+                "comparability": "indicative_only_not_station_comparable",
+                "reference_display_allowed": True, "reference_differs_from_legacy": False,
+                "conflict_with_legacy": False, "typical_time_known": False,
+                "weekend_return_known": False, "valid_for_2027": False,
+                "evidence_notes": extra["notes"],
+            }
+            if composed:
+                evidence.update(fastest_provenance="composed_schedule_not_minimum",
+                                station_comparability="reviewed_named_station_chain",
+                                comparison_minimum_eligible=False)
+            if exact_service:
+                evidence["fastest_provenance"] = "dated_service_not_global_minimum"
+            if reconciled:
+                evidence.update(historical_reference=historical_reference,
+                                legacy_variation_reconciled=True,
+                                reference_differs_from_legacy=(
+                                    extra["duration_min"] != historical_reference["display_min"]),
+                                fastest_provenance="dated_service_not_global_minimum")
+        if extra:
+            evidence = {**evidence, "rec06_reference": deepcopy(extra)}
         basis = evidence["display_basis"]
         if basis == "local_not_rail":
             category = "local"
@@ -367,6 +444,10 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                          if evidence.get("source_kind") == "secondary_sample"
                          else "mínimo publicado · operadora")
             label = f'~{format_minutes(evidence["display_min"])} · {qualifier}'
+        elif basis == "rec06_rail_reference":
+            category = "reference_only"
+            from rec06_base_research_model import rec06_duration_label
+            label = f'~{format_minutes(evidence["display_min"])} · {rec06_duration_label(extra)}'
         elif basis == "data23_candidate_reference":
             category = "reference_only"
             label = f'~{format_minutes(evidence["display_min"])} · mínimo publicado · operadora'
@@ -388,6 +469,18 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 label = "Tempo ferroviário não comprovado · modalidade inconclusiva"
             elif evidence["status"] == "unreproduced_snapshot":
                 label += " · fonte original não reproduzida"
+        from destination_village_research_model import connection_for
+        village = connection_for(key[0], key[1])
+        if village is not None:
+            # Mixed-mode or separate segment sums are explanatory only, not rail minima.
+            evidence = {**evidence, "village_connection": village}
+            if category == "no_time" and village["segment_sum_min"] is not None:
+                label = "Trechos pesquisados; conexão integral pendente"
+        if extra and category == "no_time":
+            if extra["mode"] == "multimodal":
+                label = "Conexão integral publicada · não comparável como trem"
+            elif extra["mode"] == "noncomparable":
+                label = "Referência inconclusiva · não comparável como trem"
         categories[category] += 1
 
         if evidence.get("average_min") is not None:
@@ -418,8 +511,10 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
             "station_caveat": (
                 ("Estação publicada: " + " → ".join(name for name in (
                     evidence.get("published_origin_station"), evidence.get("published_arrival_station")
-                ) if name) + "; não reconciliada, sem serviço datado.")
-                if basis == "data26c_priority_reference" and (evidence.get("published_origin_station")
+                ) if name) + ("; serviço datado; acesso às atrações não confirmado." if reconciled
+                               else "; não reconciliada com as demais fontes." if basis == "rec06_rail_reference"
+                               else "; não reconciliada, sem serviço datado."))
+                if basis in ("data26c_priority_reference", "rec06_rail_reference") and (evidence.get("published_origin_station")
                     or evidence.get("published_arrival_station"))
                 else "Fonte refere-se à chegada na estação " + evidence["arrival_station"]
                 + "; não confirma acesso a atrações fora da estação."
@@ -430,6 +525,11 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                             if evidence.get("station_comparability") == "station_named_in_route_page"
                             else None))),
         }
+        # An overlay alone does not establish that an audit is contemporary.
+        # Historical reproducibility callers explicitly opt out of LOG01B.
+        if rec06_overlay is not None and include_selected_duration:
+            from rail_pair_projection_model import selected_duration
+            cells[key]["selected_duration"] = selected_duration(cells[key], row)
     if sum(categories.values()) != len(cells):
         raise AssertionError("comparative coverage overlaps")
     return {

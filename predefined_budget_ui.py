@@ -42,7 +42,7 @@ def render_predefined_budget_adoption(plan:dict,scenarios:list[dict],catalog:dic
     options={s["profile"]:s for s in scenarios}
     st.markdown("### Adotar um roteiro pré-definido")
     st.caption("Os três perfis **já incluem destinos e atrações sugeridos**. "
-               "Eles são calculados usando a cidade-base e o teto que você escolheu. "
+               "Eles usam a cidade-base e as premissas históricas; a referência não limita o custo. "
                "Nenhum passeio entra em Meus passeios antes da sua confirmação.")
     chosen=st.selectbox(
         "Qual roteiro você quer usar?",
@@ -82,7 +82,7 @@ def render_predefined_budget_adoption(plan:dict,scenarios:list[dict],catalog:dic
         b.metric("Gastos históricos conhecidos",_money(summary["known_brl"]))
         c.metric("Saldo nominal da provisão",_money(summary["remaining_known_allowance_brl"]))
         st.caption("Projeção total do casal: "+_money(summary["global_total_brl"])+
-                   " · Margem até o teto: "+_money(summary["margin_brl"])+".")
+                   " · Diferença para a referência histórica: "+_money(summary["margin_brl"])+".")
         if summary["missing"]:
             st.warning(f"{len(summary['missing'])} componente(s) ainda sem preço completo. "
                        "O saldo nominal não é dinheiro realmente livre.")

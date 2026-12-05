@@ -6,16 +6,20 @@ SEVERITY_ORDER={"BLOCKER":0,"CRITICAL":1,"WARNING":2,"INFO":3}
 CATEGORY={
     "OVER_BUDGET":"Orçamento","LOW_MARGIN":"Orçamento","MISSING_PRICES":"Orçamento",
     "ROUTE_UNKNOWN":"Transporte","RETURN_UNVERIFIED":"Transporte",
+    "ROUTE_REFERENCE":"Transporte","ROUTE_DISPUTED":"Transporte","ROUTE_HISTORICAL":"Transporte",
     "LONG_TRAVEL":"Conforto","MODERATE_TRAVEL":"Conforto","OVERNIGHT":"Conforto",
     "DISCOUNT_CONDITIONAL":"Bilhetes"}
 TITLES={
     "OVER_BUDGET":"O planejamento ultrapassou o orçamento",
     "LOW_MARGIN":"A margem financeira está apertada",
     "MISSING_PRICES":"Alguns valores ainda precisam de pesquisa",
-    "ROUTE_UNKNOWN":"Ainda não sabemos o trajeto completo",
+    "ROUTE_UNKNOWN":"Duração qualificada ainda indisponível",
+    "ROUTE_REFERENCE":"Referência de ida disponível",
+    "ROUTE_DISPUTED":"Referência de ida em revisão",
+    "ROUTE_HISTORICAL":"Registro histórico disponível",
     "RETURN_UNVERIFIED":"Confira como voltar no fim do passeio",
     "LONG_TRAVEL":"Talvez valha a pena pernoitar",
-    "MODERATE_TRAVEL":"Reserve um dia inteiro para este passeio",
+    "MODERATE_TRAVEL":"Reserve tempo para planejar o deslocamento",
     "OVERNIGHT":"Uma noite fora pode tornar a viagem mais confortável",
     "DISCOUNT_CONDITIONAL":"Confirme as condições do desconto"}
 INTRO={
@@ -24,8 +28,8 @@ INTRO={
     "MISSING_PRICES":"Faltam tarifas ou ingressos; o total conhecido não é o custo completo.",
     "ROUTE_UNKNOWN":"Sem os horários completos, ainda não é seguro encaixar este passeio.",
     "RETURN_UNVERIFIED":"Ainda falta confirmar o último retorno para a cidade-base.",
-    "LONG_TRAVEL":"O tempo conhecido no trem já é longo, sem contar acesso às estações.",
-    "MODERATE_TRAVEL":"O deslocamento requer mais tempo do que um passeio local.",
+    # Travel messages carry the actual one-way evidence and scope from assess_plan.
+    # Do not override them with a train-only or full-day assumption.
     "OVERNIGHT":"A logística dos Alpes pode precisar de hospedagem adicional.",
     "DISCOUNT_CONDITIONAL":"A tarifa observada depende de condições que precisam ser confirmadas."}
 
@@ -50,7 +54,9 @@ def present_risks(risks:list[dict],names:dict[str,str]|None=None)->list[dict]:
             "source":r.get("source",""),
             "known_impact":None,
             "confidence":"parcial" if r["code"] in {
-                "MISSING_PRICES","ROUTE_UNKNOWN","RETURN_UNVERIFIED","OVERNIGHT"} else "condicional"
+                "MISSING_PRICES","ROUTE_UNKNOWN","RETURN_UNVERIFIED","OVERNIGHT",
+                "ROUTE_REFERENCE","ROUTE_DISPUTED","ROUTE_HISTORICAL","LONG_TRAVEL",
+                "MODERATE_TRAVEL"} else "condicional"
         }
     return sorted(unique.values(),key=lambda x:(
         SEVERITY_ORDER.get(x["severity"],9),x["category"],x["destination"]))

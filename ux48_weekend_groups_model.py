@@ -170,6 +170,19 @@ def reconcile_removed_outings(state,plan,catalog):
     result["groups"]=accepted
     return validate_groups(result,plan,catalog)
 
+def planning_constraints(state,plan,catalog):
+    """Read grouped identities and reserved dates from the existing sidecar."""
+    from destination_identity import outing_destination_id
+    if state is None:
+        return set(),set()
+    sidecar=validate_groups(state,plan,catalog)
+    grouped={outing_destination_id(d) for g in sidecar["groups"] for d in g["destinations"]}
+    reserved={day for g in sidecar["groups"] if g["start_date"]
+              for day in _trip_days(g["start_date"],g["nights"])}
+    reserved.update(day for start in sidecar["rest_weekends"] for day in _rest_days(start))
+    return grouped,reserved
+
+
 def ungrouped_outings(state,plan,catalog):
     from destination_identity import outing_destination_id
     taken={outing_destination_id(d) for g in state["groups"] for d in g["destinations"]}

@@ -1,0 +1,2336 @@
+{
+  "schema_version": 1,
+  "run_id": 46436395170,
+  "head_sha": "9f3dac62ee1eeb2048f7a86dabf96cb81d55f02b",
+  "service_date": "2026-12-05",
+  "checked_at": "2026-11-30",
+  "baseline": {
+    "documented": 247,
+    "assessed": 233,
+    "denominator": 374
+  },
+  "scope_size": 146,
+  "source_artifacts": [
+    {
+      "feed": "germany_regional",
+      "artifact_id": 15387397531,
+      "sha256": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+      "candidate_count": 3
+    },
+    {
+      "feed": "germany_long",
+      "artifact_id": 15387247786,
+      "sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+      "candidate_count": 3
+    },
+    {
+      "feed": "swiss",
+      "artifact_id": 15386824272,
+      "sha256": "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd",
+      "candidate_count": 26
+    },
+    {
+      "feed": "luxembourg",
+      "artifact_id": 15386439788,
+      "sha256": "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+      "candidate_count": 0
+    },
+    {
+      "feed": "fluo",
+      "artifact_id": 15386428719,
+      "sha256": "9de6250798e9713c7ce0e2e2b2a7a938fa76acda4c592f3c2f40e54de641e177",
+      "candidate_count": 0
+    },
+    {
+      "feed": "flix",
+      "artifact_id": 15386234958,
+      "sha256": "2114fe74890e46e6707fbce7036836aca6902cc9437bfd7de2f9df555a49d7de",
+      "candidate_count": 20
+    },
+    {
+      "feed": "sncf",
+      "artifact_id": 15385309866,
+      "sha256": "6524dc80fd92ec665dea731441fff0d2c1b18f20e62182bead493e75892f6cfa",
+      "candidate_count": 25
+    }
+  ],
+  "policy": "Comparação de opções brutas por direção, dia, modo, nomes normalizados sem acentos/pontuação e sequência completa de pernas com partida/chegada. Apenas aliases comprovados para Angers e Belfort por códigos UIC e páginas SNCF. Horários coincidentes entre dois feeds não garantem oferta comercial, elegibilidade tarifária, transferência efetiva, operação, retorno ou 2027. Não promovido automaticamente. Nenhuma fonte externa considerada independente sem demonstração.",
+  "station_aliases": [
+    {
+      "swiss_name": "Angers-St-Laud",
+      "swiss_id": "8748400",
+      "sncf_name": "Angers Saint-Laud",
+      "sncf_id": "87484006",
+      "source_url": "https://www.ter.sncf.com/pays-de-la-loire/se-deplacer/gares/Angers%20Saint-Laud-87484006"
+    },
+    {
+      "swiss_name": "Belfort",
+      "swiss_id": "8718400",
+      "sncf_name": "Belfort-Ville",
+      "sncf_id": "87184002",
+      "source_url": "https://www.ter.sncf.com/grand-est/se-deplacer/gares/Belfort-Ville-87184002"
+    }
+  ],
+  "pairs": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 429,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 315,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 315,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 698,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 264,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 264,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 513,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 391,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 395,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 391,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 370,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 486,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 410,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 445,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 578,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 800,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 603,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "germany_long",
+          "duration_min": 242,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 274,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 231,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 381,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 201,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 359,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 930,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 840,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 665,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 245,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 166,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 387,
+          "transfers": 2
+        },
+        {
+          "feed": "flix",
+          "duration_min": 600,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 273,
+          "transfers": 1
+        },
+        {
+          "feed": "flix",
+          "duration_min": 690,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 273,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 630,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 445,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 301,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 690,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 545,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 351,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 530,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 353,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 315,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 376,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 260,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 140,
+          "transfers": 2
+        },
+        {
+          "feed": "swiss",
+          "duration_min": 20,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 20,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 49,
+          "transfers": 0
+        },
+        {
+          "feed": "swiss",
+          "duration_min": 49,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 49,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 820,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 980,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 476,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 185,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "options": [
+        {
+          "feed": "germany_regional",
+          "duration_min": 21,
+          "transfers": 0
+        },
+        {
+          "feed": "germany_long",
+          "duration_min": 133,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 21,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 250,
+          "transfers": 1
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 250,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "matching_leg_times_station_alias_reconciled",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 251,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 200,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 441,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 593,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 383,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 383,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "same_duration_different_signature",
+      "after_station_review": "same_duration_different_signature",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 355,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "germany_long",
+          "duration_min": 414,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 232,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 251,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "options": [
+        {
+          "feed": "swiss",
+          "duration_min": 25,
+          "transfers": 0
+        },
+        {
+          "feed": "flix",
+          "duration_min": 60,
+          "transfers": 0
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 25,
+          "transfers": 0
+        }
+      ],
+      "raw_match": "exact",
+      "after_station_review": "matching_leg_times_and_labels",
+      "live_status": "already_reconciled"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 670,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 328,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "options": [
+        {
+          "feed": "flix",
+          "duration_min": 405,
+          "transfers": 2
+        },
+        {
+          "feed": "sncf",
+          "duration_min": 352,
+          "transfers": 1
+        }
+      ],
+      "raw_match": "different_options",
+      "after_station_review": "different_options",
+      "live_status": "not_promoted"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "options": [
+        {
+          "feed": "sncf",
+          "duration_min": 183,
+          "transfers": 2
+        }
+      ],
+      "raw_match": "single_feed",
+      "after_station_review": "single_feed",
+      "live_status": "not_promoted"
+    }
+  ],
+  "connection_reviews": [
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "legs": [
+        {
+          "origin": "Angers Saint-Laud",
+          "arrival": "Strasbourg",
+          "departure_local": "08:48",
+          "arrival_local": "13:12"
+        },
+        {
+          "origin": "Strasbourg",
+          "arrival": "Colmar",
+          "departure_local": "13:37",
+          "arrival_local": "14:03"
+        }
+      ],
+      "wait_min": 25,
+      "minutes": 315,
+      "reference": "https://www.sncf-connect.com/train/horaires/angers/colmar",
+      "observed_page_date": "2026-11-13",
+      "notes": "SNCF Connect aberto publica 08:48–13:51 via TER 13:21 nessa data, não a opção de sábado. Ambas as pernas da opção de sábado coincidem nos feeds; confirmação comercial integral pendente."
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "legs": [
+        {
+          "origin": "Annecy",
+          "arrival": "Lyon Part Dieu",
+          "departure_local": "15:53",
+          "arrival_local": "17:52"
+        },
+        {
+          "origin": "Lyon Part Dieu",
+          "arrival": "Belfort-Ville",
+          "departure_local": "18:30",
+          "arrival_local": "22:24"
+        }
+      ],
+      "wait_min": 38,
+      "minutes": 391,
+      "reference": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+      "observed_page_date": "2026-11-30",
+      "notes": "Página do operador lista principalmente Belfort-Montbéliard TGV; não reproduz a conexão até Belfort-Ville na data amostral. Mesma estação central nos dois feeds, mas não a estação TGV periférica."
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "legs": [
+        {
+          "origin": "Le Mans",
+          "arrival": "Strasbourg",
+          "departure_local": "09:30",
+          "arrival_local": "13:12"
+        },
+        {
+          "origin": "Strasbourg",
+          "arrival": "Colmar",
+          "departure_local": "13:37",
+          "arrival_local": "14:03"
+        }
+      ],
+      "wait_min": 25,
+      "minutes": 273,
+      "reference": "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
+      "observed_page_date": "2026-11-16",
+      "notes": "Operador publica 09:30–14:03 via Strasbourg, com chegada 13:16 e saída 13:38 em 16/11. Confirma opção e duração nessa outra data, não conexão de sábado idêntica. Ambas as pernas de sábado coincidem nos feeds."
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "legs": [
+        {
+          "origin": "Reims",
+          "arrival": "Châlons-en-Champagne",
+          "departure_local": "11:35",
+          "arrival_local": "12:16"
+        },
+        {
+          "origin": "Châlons-en-Champagne",
+          "arrival": "Belfort-Ville",
+          "departure_local": "12:45",
+          "arrival_local": "15:45"
+        }
+      ],
+      "wait_min": 29,
+      "minutes": 250,
+      "reference": "https://www.sncf-connect.com/train/horaires/reims/belfort",
+      "observed_page_date": "2026-11-30",
+      "notes": "Operador em 30/11 não confirma a conexão integral de sábado. Ambos os feeds coincidem nas pernas e horários; identidade Belfort-Ville conciliada."
+    }
+  ],
+  "interlaken_reviews": [
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "duration_min": 274,
+      "legs": [
+        {
+          "origin": "Belfort",
+          "arrival": "Mulhouse",
+          "departure_local": "15:48",
+          "arrival_local": "16:15"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/bale"
+      ],
+      "notes": "Consulta do operador contém serviços via Mulhouse em outra data; jornada exata até Interlaken West não reproduzida."
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "duration_min": 381,
+      "legs": [
+        {
+          "origin": "Dijon",
+          "arrival": "Mulhouse",
+          "departure_local": "14:01",
+          "arrival_local": "15:02"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/dijon/basel"
+      ],
+      "notes": "Horário de Dijon 14:01 encontrado em tabela do operador, mas não confirmação de todas as pernas no sábado. Não substituir referência pendente de 201 min por esse serviço."
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "duration_min": 476,
+      "legs": [
+        {
+          "origin": "Nancy",
+          "arrival": "Mulhouse",
+          "departure_local": "12:26",
+          "arrival_local": "14:37"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.rome2rio.com/Train/Nancy/Interlaken"
+      ],
+      "notes": "Resultado indexado de outra janela informa 12:26–17:22, Interlaken West. Não é a opção de 476 min; sem promoção."
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "duration_min": 232,
+      "legs": [
+        {
+          "origin": "Saint-Louis (Haut-Rhin)",
+          "arrival": "Mulhouse",
+          "departure_local": "16:30",
+          "arrival_local": "16:43"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [],
+      "notes": "Opção contém desvio via Mulhouse; referência de 111 min continua pendente. Não é prova de mínimo ou melhor itinerário."
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "duration_min": 251,
+      "legs": [
+        {
+          "origin": "Sélestat",
+          "arrival": "Mulhouse",
+          "departure_local": "16:11",
+          "arrival_local": "16:44"
+        },
+        {
+          "origin": "Mulhouse",
+          "arrival": "Basel SBB",
+          "departure_local": "17:06",
+          "arrival_local": "17:26"
+        },
+        {
+          "origin": "Basel SBB",
+          "arrival": "Interlaken West",
+          "departure_local": "18:30",
+          "arrival_local": "20:22"
+        }
+      ],
+      "sources": [
+        "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken"
+      ],
+      "notes": "Resultado de outra janela indica opção de 3h32 via Basel. Não reproduz opção amostral de 4h11 nem confirma mínimo anterior."
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "duration_min": 351,
+      "legs": [
+        {
+          "origin": "Lörrach Hbf",
+          "arrival": "Basel Bad Bf",
+          "departure_local": "07:31",
+          "arrival_local": "07:41"
+        },
+        {
+          "origin": "Basel Bad Bf",
+          "arrival": "Interlaken West",
+          "departure_local": "10:41",
+          "arrival_local": "13:22"
+        }
+      ],
+      "sources": [],
+      "notes": "Espera de 180 min, não confundir Basel Bad Bf com Basel SBB. Não há segunda fonte integral para este serviço."
+    }
+  ],
+  "other_notable": [
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "notes": "383 min em ambas as fontes, porém via Massy-TGV no suíço e Le Mans no SNCF; não são itinerários idênticos."
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "notes": "315 min Flix direto versus 376 min SNCF via Paris Est, opções distintas; sem confirmar segunda fonte do ônibus."
+    }
+  ],
+  "summary": {
+    "raw_options": 77,
+    "unique_pairs": 50,
+    "swiss_pairs": 26,
+    "multiple_feed_pairs": 20,
+    "single_feed_pairs": 30,
+    "raw_exact_name_time_pairs": 5,
+    "raw_equal_duration_different_signature_pairs": 5,
+    "different_options_pairs": 10,
+    "matching_after_station_review": 9,
+    "already_promoted_pairs": 5,
+    "new_connection_candidates": 4,
+    "new_promotions": 0
+  },
+  "followup_review": {
+    "checked_at": "2026-11-30",
+    "service_date": "2026-12-05",
+    "weekend_promotions": 0,
+    "alternate_weekday_recoveries": [
+      {
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "duration_min": 301,
+        "service_date": "2026-12-01",
+        "sources": [
+          "https://www.sncf-connect.com/train/horaires/angers/colmar",
+          "https://www.thetrainline.com/fr/horaires-train/angers-st-laud-a-colmar"
+        ],
+        "notes": "SNCF Connect, tabela de 01/12/2026, mínimo 301 min, média 337 min: TGV 8900, chegada Paris Montparnasse 08:15, troca de estação (70 min), TGV 2365 de Paris Est 09:25 a Colmar 11:45. Trainline publica mínimo de 301 min para Angers St-Laud–Colmar (nome da estação abreviado, conciliado pelo código UIC 87484006). A amostra alternativa de 08:48–13:51 via Strasbourg dura 303 min. O GTFS de sábado contém outra opção de 315 min; não confirma esta amostra."
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "duration_min": 261,
+        "service_date": "2026-11-30",
+        "sources": [
+          "https://www.sncf-connect.com/train/horaires/le-mans/colmar",
+          "https://www.thetrainline.com/train-times/le-mans-to-colmar"
+        ],
+        "notes": "SNCF Connect, tabela de 30/11/2026, mínimo 261 min e média 315 min: TGV 5482/5464 09:30–13:12, Strasbourg, TER 96253 13:21–13:51 Colmar. Trainline publica mínimo 261 min e opção 09:30–13:51 em 08/12. Amostra de dia útil; o GTFS de sábado tem outra opção de 273 min, não confirmação deste mínimo."
+      }
+    ],
+    "additional_leg_checks": [
+      {
+        "base_id": "angers",
+        "destination_id": "colmar",
+        "service_numbers": [
+          "5482",
+          "12177"
+        ],
+        "sources": [
+          "https://trayn.fr/train/5482/",
+          "https://trayn.fr/train/12177/",
+          "https://www.sncf-connect.com/train/horaires/strasbourg/colmar"
+        ],
+        "status": "first_leg_date_confirmed_second_leg_date_pending",
+        "notes": "Trayn confirma TGV 5482 em 05/12, inclusive Angers 08:48, Le Mans 09:30, Strasbourg 13:12; página aberta de 12177 limita calendário a 03/12 e SNCF mostra 13:37–14:03 em 01/12. Não confirma opção completa de sábado."
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "colmar",
+        "service_numbers": [
+          "5482",
+          "12177"
+        ],
+        "status": "first_leg_date_confirmed_second_leg_date_pending",
+        "sources": [
+          "https://trayn.fr/train/5482/",
+          "https://trayn.fr/train/12177/"
+        ],
+        "notes": "Mesma primeira e segunda pernas do trajeto Angers–Colmar."
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "service_numbers": [
+          "17958",
+          "895814"
+        ],
+        "status": "service_pattern_other_date",
+        "sources": [
+          "https://trayn.fr/train/17958/",
+          "https://trayn.fr/train/895814/"
+        ],
+        "notes": "17958 15:53–17:52 anunciado como diário em captura antiga; 895814 Lyon Part-Dieu 18:30–Belfort-Ville 22:24 em 29/11. Não há confirmação comercial integral de 05/12."
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "service_numbers": [
+          "839861",
+          "839575"
+        ],
+        "status": "dated_services_intermediate_arrival_not_reproduced",
+        "sources": [
+          "https://trayn.fr/train/839861/",
+          "https://trayn.fr/train/839575/"
+        ],
+        "notes": "Ambos listam 05/12. Páginas exibem horários de parada 12:23 Châlons e 15:48 Belfort; podem ser partidas, não comprovação de chegadas GTFS 12:16 e 15:45. Links datados não exibiram os detalhes. Manter pendente."
+      }
+    ]
+  },
+  "interlaken_followup": {
+    "checked_at": "2026-11-30",
+    "notes": "Consultas de páginas públicas, algumas com capturas indexadas anteriores; não equivalem a reconsulta em planejador para 05/12. Não promover mínimos divergentes nem tratar diferentes idiomas do mesmo fornecedor como segunda fonte.",
+    "rows": [
+      {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "existing_min": 111,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 111,
+            "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 130,
+            "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken"
+          }
+        ],
+        "status": "divergent_minima",
+        "promoted": false
+      },
+      {
+        "base_id": "baden_baden",
+        "destination_id": "interlaken",
+        "existing_min": 197,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 197,
+            "source_url": "https://www.thetrainline.com/train-times/baden-baden-to-interlaken-west"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 213,
+            "source_url": "https://www.rome2rio.com/Train/Baden-Baden/Interlaken"
+          },
+          {
+            "provider": "PickTheTrain",
+            "duration_min": 213,
+            "source_url": "https://www.pickthetrain.com/trains/baden-baden-to-interlaken/",
+            "notes": "mínimo direto publicado; não equivale ao mínimo de todas as conexões"
+          }
+        ],
+        "status": "different_service_scope",
+        "promoted": false
+      },
+      {
+        "base_id": "kehl",
+        "destination_id": "interlaken",
+        "existing_min": 210,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 210,
+            "source_url": "https://www.thetrainline.com/train-times/kehl-to-interlaken-ost"
+          },
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 244,
+            "source_url": "https://www.rome2rio.com/Train/Kehl/Interlaken",
+            "notes": "destino genérico, estação precisa não conciliada"
+          }
+        ],
+        "status": "different_minima_and_endpoints",
+        "promoted": false
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "interlaken",
+        "existing_min": 201,
+        "observations": [
+          {
+            "provider": "Trainline",
+            "duration_min": 201,
+            "source_url": "https://www.thetrainline.com/en/train-times/dijon-to-interlaken-west"
+          },
+          {
+            "provider": "Rail Europe",
+            "duration_min": 200,
+            "source_url": "https://www.raileurope.com/pt-br/destinations/dijon-interlaken-train",
+            "notes": "destino genérico, captura antiga"
+          }
+        ],
+        "status": "different_minima_and_endpoints",
+        "promoted": false
+      },
+      {
+        "base_id": "selestat",
+        "destination_id": "interlaken",
+        "existing_min": 191,
+        "observations": [
+          {
+            "provider": "Rome2Rio",
+            "duration_min": 191,
+            "source_url": "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+            "notes": "mesmo fornecedor da referência já registrada; não é segunda fonte"
+          }
+        ],
+        "status": "second_source_pending",
+        "promoted": false
+      }
+    ],
+    "new_promotions": 0
+  },
+  "additional_recovery": {
+    "base_id": "rennes",
+    "destination_id": "colmar",
+    "duration_min": 285,
+    "service_date": "2026-11-29",
+    "sources": [
+      "https://www.sncf-connect.com/train/horaires/rennes/colmar",
+      "https://www.thetrainline.com/en/train-times/rennes-to-colmar"
+    ],
+    "notes": "Tabela SNCF Connect de domingo 29/11/2026: mínimo 285 min, média publicada 324 min. TGV 8086/8630 Rennes 16:35–Paris Montparnasse 18:05; troca de estação com janela publicada de 50 min; TGV 2377 Paris Est 18:55–Colmar 21:20. Trainline publica mínimo de 285 min para Rennes–Colmar, sem reproduzir a mesma data. Concordância de mínimos de dados distribuídos, não confirmação independente. A opção GTFS de sábado 05/12 é distinta (383 min com duas trocas); não confirmada por esta reconsulta. Sem preço, retorno, acesso urbano em Paris ou validade 2027 confirmados."
+  },
+  "village_followup": {
+    "checked_at": "2026-11-30",
+    "policy": "A segunda fonte da última perna confirma sua existência, não o total. Candidatos não são dados REC06 elegíveis. Capturas de idiomas ou espelhos do mesmo agregador não contam como segunda fonte. Táxi, ponto intermediário e estação periférica não substituem o destino ou origem solicitada.",
+    "rows": [
+      {
+        "base_id": "dijon",
+        "destination_id": "riquewihr",
+        "minutes": 199,
+        "origin": "Dijon Ville",
+        "destination": "Riquewihr Poste",
+        "mode": "rail_bus",
+        "via": [
+          "Colmar Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Dijon/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+          "https://whensmybus.co.uk/services/816-ribeauville-route-du-vin"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Rome2Rio aberto: 3h19, trem e ônibus. Busca indexada em francês indicava 3h14, mas a página aberta indicou 3h19. Ambos são o mesmo fornecedor. Linha 816 e paradas corroboradas; não há segunda fonte para duração integral.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "luxembourg_city",
+        "destination_id": "riquewihr",
+        "minutes": 288,
+        "origin": "Luxembourg Gare Centrale",
+        "destination": "Riquewihr Poste",
+        "mode": "bus",
+        "via": [
+          "Colmar Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Luxembourg/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+          "https://global.flixbus.com/bus-routes/bus-luxembourg-colmar"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de 4h48 inclui conexão em Colmar. A página oficial FlixBus divulga 3h50 para Luxemburgo–Colmar, diferente dos 3h20 indicados pelo agregador; não somar mínimos nem declarar equivalência das paradas.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "minutes": 107,
+        "origin": "Thionville",
+        "destination": "Vianden, Gemeng",
+        "mode": "rail_bus",
+        "via": [
+          "Luxembourg",
+          "Ettelbruck",
+          "Ettelbruck, Prince Henri"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Thionville/Vianden",
+        "additional_sources": [
+          "https://vianden.com/transportation/",
+          "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Página aberta em captura anterior apresenta 1h47; outras capturas indicam 2h08. A linha 181 existe, mas a conexão completa, data e transferência a pé em Ettelbruck precisam de confirmação. Sem promoção.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "vianden",
+        "minutes": 363,
+        "origin": "Mulhouse",
+        "destination": "Vianden, Gemeng",
+        "mode": "bus",
+        "via": [
+          "Luxembourg, Gare Rocade",
+          "Ettelbruck, Gare routière"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "additional_sources": [
+          "https://vianden.com/transportation/"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de ônibus de 6h03 explicitamente chega a Gemeng. O resumo ferroviário de 4h07 da mesma página termina em Ettelbruck, não em Vianden; rejeitado como tempo integral.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "saverne",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": 184,
+        "origin": "Saverne",
+        "destination": "Château Haut-Koenigsbourg",
+        "mode": "rail_bus",
+        "via": [
+          "Sélestat Gare SNCF"
+        ],
+        "source_url": "https://www.rome2rio.com/fr/s/Saverne/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "full_option_second_source_pending",
+        "notes": "Opção de trem e linha 500 de 3h04 na página aberta, com parada final do castelo. Outra opção de 2h47 inclui ônibus até Strasbourg. Calendário oficial confirma a naveta no sábado 05/12/2026, mas não confirma o tempo integral ou a primeira perna da opção publicada.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": null,
+        "origin": "Offenburg Bahnhof",
+        "destination": "Sélestat",
+        "mode": "rail",
+        "via": [
+          "Strasbourg"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Offenburg/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "public_transport_full_option_not_reproduced",
+        "notes": "Resultado indexado sugeria 2h29 de trem e ônibus; página aberta só apresenta trem e táxi (1h17). Não usar táxi como referência de transporte público, nem substituir o histórico inconclusivo.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "baden_baden",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": 126,
+        "origin": "Baden-Baden",
+        "destination": "Sélestat",
+        "mode": "rail",
+        "via": [
+          "Appenweier Bahnhof",
+          "Strasbourg"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Baden-Baden/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "partial_endpoint",
+        "notes": "A página aberta apresenta 2h06 até Sélestat, apesar do título citar o castelo; excluído da cobertura integral. Resultado indexado de 3h25 com ônibus não foi reproduzido.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "saint_louis",
+        "destination_id": "haut_koenigsbourg",
+        "minutes": null,
+        "origin": "Saint-Louis",
+        "destination": "Château Haut-Koenigsbourg",
+        "mode": "rail_taxi",
+        "via": [
+          "Sélestat"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Ch%C3%A2teau-du-Haut-Koenigsbourg",
+        "additional_sources": [
+          "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+          "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf"
+        ],
+        "status": "public_transport_full_option_not_reproduced",
+        "notes": "Página aberta oferece trem e táxi (1h08), não opção integral de transporte público. A naveta oficial existe, mas não se pode somar tempos sem sincronização.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "riquewihr",
+        "minutes": null,
+        "origin": "Reims / Champagne-Ardenne TGV",
+        "destination": "Riquewihr Poste",
+        "mode": "rail_bus",
+        "via": [
+          "Strasbourg",
+          "Colmar"
+        ],
+        "source_url": "https://www.rome2rio.com/s/Reims/Riquewihr",
+        "additional_sources": [
+          "https://services.fluo.grandest.fr/fr/schedules/line/30671"
+        ],
+        "status": "origin_station_unresolved",
+        "notes": "Resultado indexado inclui estação TGV periférica e conexão por ônibus, sem estabelecer origem central e tempo integral comparável. Não promover.",
+        "service_date": null,
+        "return_verified": false,
+        "valid_for_2027": false,
+        "promoted": false
+      }
+    ],
+    "local_evidence": [
+      {
+        "destination_id": "haut_koenigsbourg",
+        "source_url": "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "timetable_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "operator": "Fluo Grand Est",
+        "line": "500",
+        "service_date": "2026-12-05",
+        "origin": "Sélestat Gare SNCF",
+        "destination": "Haut-Koenigsbourg Château",
+        "departures": [
+          "09:25",
+          "10:25",
+          "11:25",
+          "12:25",
+          "13:25",
+          "14:25"
+        ],
+        "arrivals": [
+          "09:55",
+          "10:55",
+          "11:55",
+          "12:55",
+          "13:55",
+          "14:55"
+        ],
+        "duration_min": 30,
+        "notes": "Calendário colorido e tabela de inverno conferidos visualmente na página 1 do PDF. Sábado 05/12 em laranja, seis idas e seis voltas. Última perna apenas; operação real e 2027 não confirmadas."
+      },
+      {
+        "destination_id": "riquewihr",
+        "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "additional_source_url": "https://whensmybus.co.uk/services/816-ribeauville-route-du-vin",
+        "operator": "Fluo Grand Est",
+        "line": "816",
+        "origin": "Colmar Gare SNCF",
+        "destination": "Riquewihr Poste",
+        "notes": "Linha e paradas confirmadas por página do operador e republicação de horários. Não equivale a confirmação integral desde outras bases."
+      },
+      {
+        "destination_id": "vianden",
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20251010",
+        "additional_source_url": "https://vianden.com/transportation/",
+        "line": "181",
+        "notes": "Catálogo identifica linha Ettelbruck–Vianden; informação turística indica outras linhas também. Não foram verificados horários específicos do PDF para o par completo."
+      }
+    ],
+    "new_promotions": 0
+  },
+  "castle_dated_followup": {
+    "checked_at": "2026-11-30",
+    "service_date": "2026-12-05",
+    "policy": "Reconstruções manuais de horários publicados, não mínimos e não jornadas validadas integralmente por dois fornecedores. Não promover. Margem hipotética de 20 min; não comprova conexão garantida, operação efetiva, retorno integral ou validade 2027.",
+    "rows": [
+      {
+        "base_id": "saverne",
+        "destination_id": "haut_koenigsbourg",
+        "duration_min": 156,
+        "status": "dated_composite_second_full_source_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "832045",
+            "origin": "Saverne",
+            "destination": "Sélestat",
+            "departure_local": "08:19",
+            "arrival_local": "09:50",
+            "source_url": "https://trayn.fr/train/832045/",
+            "service_date": "2026-12-05"
+          },
+          {
+            "mode": "bus",
+            "service_id": "500",
+            "origin": "Sélestat Gare SNCF",
+            "destination": "Haut-Koenigsbourg Château",
+            "departure_local": "10:25",
+            "arrival_local": "10:55",
+            "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+            "service_date": "2026-12-05"
+          }
+        ],
+        "transfer_wait_min": [
+          35
+        ],
+        "additional_sources": [
+          {
+            "url": "https://tchou-tchou.com/train/832045?date=2026-11-28",
+            "scope": "Mesmo serviço e horários em sábado anterior, GTFS SNCF; tentativa de 05/12 indisponível."
+          },
+          {
+            "url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/saverne-87212225?selectedLine=panel-current-19h46-Strasbourg-830309",
+            "scope": "Partida de 08:19 e destino publicados; captura não confirma chegada/data amostral."
+          },
+          {
+            "url": "https://transitapp.com/fr/region/strasbourg/fluo-67/bus-500",
+            "scope": "Corrobora linha e 30 min, não jornada completa."
+          }
+        ],
+        "notes": "91 min de trem + 35 min de espera + 30 min de ônibus. Horário de inverno e calendário de 05/12 conferidos visualmente no PDF oficial, página 1. A opção antiga de 184 min continua preservada como evidência distinta.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "offenburg",
+        "destination_id": "haut_koenigsbourg",
+        "duration_min": 170,
+        "status": "dated_composite_intermediate_departure_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "87412",
+            "origin": "Offenburg",
+            "destination": "Strasbourg",
+            "departure_local": "08:05",
+            "arrival_local": "08:34",
+            "source_url": "https://trayn.fr/train/87412/",
+            "service_date": "2026-12-05"
+          },
+          {
+            "mode": "rail",
+            "service_id": "832045",
+            "origin": "Strasbourg",
+            "destination": "Sélestat",
+            "departure_local": "09:08",
+            "arrival_local": "09:50",
+            "source_url": "https://trayn.fr/train/832045/",
+            "service_date": "2026-12-05",
+            "departure_status": "published_stop_time_not_verified_as_exact_departure_on_sample_date"
+          },
+          {
+            "mode": "bus",
+            "service_id": "500",
+            "origin": "Sélestat Gare SNCF",
+            "destination": "Haut-Koenigsbourg Château",
+            "departure_local": "10:25",
+            "arrival_local": "10:55",
+            "source_url": "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+            "service_date": "2026-12-05"
+          }
+        ],
+        "transfer_wait_min": [
+          34,
+          35
+        ],
+        "additional_sources": [
+          {
+            "url": "https://ter-fiches-horaires.sncf.fr/publish/A11%20Strasbourg%20Kehl%20Offenbourg%20%20%28du%20mardi%201er%20au%20vendredi%2011%20decembre%202026%29%20.pdf",
+            "scope": "PDF oficial SNCF, página 2, tabela sábado/domingo, confirma TER 87412 08:05–08:34 durante obras de 01–11/12; conferido visualmente."
+          },
+          {
+            "url": "https://tchou-tchou.com/train/832045?date=2026-11-28",
+            "scope": "Horário intermediário publicado 09:03 em outro sábado; não confundir chegada com partida."
+          }
+        ],
+        "notes": "29+34+42+35+30 = 170 min, condicionado à partida intermediária. Não usar PDF A02A alternativo: texto extraído indicou validade julho–dezembro, mas imagem da página 2 mostrou validade até 03/07/2026; evidência conflitante descartada.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      }
+    ],
+    "new_promotions": 0
+  },
+  "village_dated_followup": {
+    "checked_at": "2026-11-30",
+    "sample_date": "2026-12-05",
+    "policy": "Cálculos condicionais por horário publicado e calendário, não jornadas integralmente reproduzidas em 05/12. Não usar como mínimo, não promover. Margem de conexão hipotética de 20 min.",
+    "rows": [
+      {
+        "base_id": "dijon",
+        "destination_id": "riquewihr",
+        "duration_min": 271,
+        "transfer_wait_min": [
+          141
+        ],
+        "status": "composite_intermediate_times_and_full_source_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Dijon Ville",
+            "destination": "Colmar",
+            "departure_local": "10:07",
+            "arrival_local": "11:49",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "A circulação 05/12 está listada; chegada intermediária 11:49 é horário previsto na tabela de 29/11 e reproduzida em SNCF 01/12, não na tabela exata de 05/12."
+          },
+          {
+            "mode": "bus",
+            "service_id": "816",
+            "origin": "Colmar Gare SNCF",
+            "destination": "Riquewihr Poste",
+            "departure_local": "14:10",
+            "arrival_local": "14:38",
+            "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+            "evidence_scope": "Tabela de 30/11, saída 14:10 corroborada por notícia de calendário segunda a sábado durante o mercado de Natal; chegada 14:38 não reproduzida para 05/12."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "TGV 9898 em 01/12; mesmos horários previstos."
+          },
+          {
+            "url": "https://www.dna.fr/culture-loisirs/2026/11/24/le-marche-de-noel-2026-ouvre-ce-week-end-toutes-les-informations-pratiques",
+            "scope": "Saída de 14:10 acessível ao público de segunda a sábado. 17:10 e 18:10 reservadas a assinantes de 27/11 a 20/12."
+          }
+        ],
+        "notes": "Amostra calculada, não mínimo: 102 + 141 + 28 = 271. Não confundir 11:52 (partida em Colmar) com 11:49 (chegada). Mantém a opção anterior de 199 min.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "vianden",
+        "duration_min": 149,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Thionville",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "13:51",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "mulhouse",
+        "destination_id": "vianden",
+        "duration_min": 296,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Mulhouse",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "11:24",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "vianden",
+        "duration_min": 373,
+        "transfer_wait_min": [
+          29,
+          38
+        ],
+        "status": "composite_alternate_endpoint_and_disruption_pending",
+        "legs": [
+          {
+            "mode": "rail",
+            "service_id": "9898",
+            "origin": "Dijon Ville",
+            "destination": "Luxembourg Gare Centrale",
+            "departure_local": "10:07",
+            "arrival_local": "14:15",
+            "source_url": "https://trayn.fr/train/9898/",
+            "evidence_scope": "Circulação terminal 05/12 publicada; partida intermediária reproduzida na programação de 29/11, não tabela exata de 05/12."
+          },
+          {
+            "mode": "rail",
+            "service_id": "RE 413",
+            "origin": "Luxembourg Gare Centrale",
+            "destination": "Ettelbruck",
+            "departure_local": "14:44",
+            "arrival_local": "15:15",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/10-60.pdf?v=20251120",
+            "evidence_scope": "PDF oficial página 2, válido de 14/12/2025 a 12/12/2026, segunda a sábado exceto feriados; conferido visualmente."
+          },
+          {
+            "mode": "bus",
+            "service_id": "181/6718",
+            "origin": "Ettelbruck Gare routière Quai D",
+            "destination": "Vianden, Aale Moart",
+            "departure_local": "15:53",
+            "arrival_local": "16:20",
+            "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/rgtr/181.pdf?v=20260922",
+            "evidence_scope": "PDF oficial setembro 2026 página 2, coluna 6718 sem restrição de circulação; conferido visualmente. Horários sujeitos a desvio."
+          }
+        ],
+        "additional_sources": [
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+            "scope": "Aviso oficial: Tandel Schoul suprimida 02/11–18/12; desvios em Diekirch até novo aviso."
+          },
+          {
+            "url": "https://www.mobiliteit.lu/fr/ligne/train-10-cfl/",
+            "scope": "Interdição noturna Kautenbach–Wiltz até manhã 04/12, não confirma ausência de outras alterações."
+          },
+          {
+            "url": "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+            "scope": "Tabela 01/12 do TGV, não valida a data exata de sábado."
+          }
+        ],
+        "notes": "Chegada em Aale Moart, não Gemeng; equivalência pedonal e horário alterado por obras não validados. Margem de 29 e 38 min, sem medir caminhada. Não substituir observações anteriores.",
+        "promoted": false,
+        "return_verified": false,
+        "valid_for_2027": false
+      }
+    ],
+    "source_failures": [
+      {
+        "url": "https://app.avizi.fr/fichiers/get/5e0f461018e14/9751-e91",
+        "reason": "PDF linha 816 ligado pelo turismo oficial retornou 404."
+      },
+      {
+        "url": "https://trayn.fr/recherche-train?date=2026-12-05&train=9898",
+        "reason": "Página de pesquisa sem tabela de paradas da data solicitada."
+      },
+      {
+        "url": "https://www.rome2rio.com/fr/Train/THIONVILLE-Gare-Sncf/Luxembourg-Gare-Centrale",
+        "reason": "Busca indexada indicava 05/12, mas página aberta mostrou setembro 2026."
+      }
+    ],
+    "new_promotions": 0
+  },
+  "rail_followup": {
+    "checked_at": "2026-11-30",
+    "policy": "Data da tabela efetivamente aberta prevalece sobre a data do resultado indexado. Não tratar capturas antigas como atuais, estações periféricas como centrais, média como mínimo, ou dois idiomas do mesmo publicador como confirmação independente. Não alterar REC06 sem equivalência documental.",
+    "rows": [
+      {
+        "base_id": "annecy",
+        "destination_id": "basel",
+        "status": "historical_agreement_current_table_pending",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/annecy/bale",
+            "minutes": 282,
+            "metric": "published_day_minimum",
+            "table_date": "2026-10-27",
+            "scope": "Annecy–Basel SBB, 05:44–10:26, 2 conexões; reproduz a captura histórica, não a data de dezembro sugerida pelo índice."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/Train/Annecy/Basel",
+            "minutes": 282,
+            "metric": "published_route_minimum",
+            "table_date": "2026-10-25",
+            "scope": "Tabela de outubro, 11:44–16:26, 2 conexões; chegada Basel SBB indicada."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/fr/Train/Annecy/B%C3%A2le",
+            "minutes": 282,
+            "metric": "dated_service",
+            "table_date": "2026-06-07",
+            "scope": "05:44–10:26; mesmo fornecedor, outra data."
+          }
+        ],
+        "notes": "Concordância histórica reforçada; não promove captura de outubro como vigente.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "strasbourg",
+        "status": "different_minima_cached_tables",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/annecy/strasbourg",
+            "minutes": 385,
+            "metric": "published_day_minimum",
+            "table_date": "2026-11-13",
+            "scope": "05:59–12:24 via Lyon; a data aberta é 13/11, não 01/12 exibido no índice."
+          },
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/annecy-a-strasbourg",
+            "minutes": 377,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Página aberta em captura anterior; data do mínimo não informada."
+          }
+        ],
+        "notes": "A referência anterior de 382 min não é substituída por mínimos de escopos distintos.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "status": "historical_agreement_current_table_pending",
+        "observations": [
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+            "minutes": 168,
+            "metric": "dated_service",
+            "table_date": "2026-04-18",
+            "scope": "11:43–14:31, 2 trocas, Freiburg Hauptbahnhof; captura de abril."
+          },
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf",
+            "minutes": 168,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Mesma estação terminal; captura anterior sem data do mínimo."
+          }
+        ],
+        "notes": "Reproduz a concordância histórica, não confirma serviço de dezembro.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "status": "non_equivalent_metrics",
+        "observations": [
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+            "minutes": 174,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Dijon Ville–Obernai; página exibe tabela 01/12, mas mínimo de rota não necessariamente dessa data."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/s/Dijon/Obernai",
+            "minutes": 201,
+            "metric": "published_option_duration",
+            "table_date": null,
+            "scope": "Opção via Strasbourg; média/tempo de opção, não mínimo de rota."
+          }
+        ],
+        "notes": "Não equiparar média/opção a mínimo.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "obernai",
+        "status": "different_metrics_and_origin",
+        "observations": [
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/reims-a-obernai",
+            "minutes": 138,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Captura anterior, Reims–Obernai."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/s/Reims/Obernai",
+            "minutes": 174,
+            "metric": "published_option_duration",
+            "table_date": null,
+            "scope": "Página informa origem Champagne-Ardenne e chegada Strasbourg na FAQ; descrição da rota inclui Obernai."
+          }
+        ],
+        "notes": "Estação de origem e destino não conciliados.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "saarbrucken",
+        "destination_id": "colmar",
+        "status": "different_minima_and_origin",
+        "observations": [
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/en/train-times/saarbrucken-hbf-to-colmar",
+            "minutes": 162,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Saarbrücken Hbf–Colmar; captura anterior."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Colmar",
+            "minutes": 166,
+            "metric": "published_route_minimum",
+            "table_date": "2026-09-14",
+            "scope": "Tabela inicia 14/09; opção usa Saarbahn e Sarreguemines."
+          }
+        ],
+        "notes": "Não confundir Saarbrücken Hbf com Sarreguemines ou tratar diferença como arredondamento.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "trier",
+        "destination_id": "colmar",
+        "status": "different_minima_cached_tables",
+        "observations": [
+          {
+            "provider": "Trainline",
+            "source_url": "https://www.thetrainline.com/train-times/trier-hbf-to-colmar",
+            "minutes": 246,
+            "metric": "published_route_minimum",
+            "table_date": null,
+            "scope": "Trier Hbf–Colmar, captura de novembro."
+          },
+          {
+            "provider": "Rome2Rio",
+            "source_url": "https://www.rome2rio.com/Train/Trier/Colmar",
+            "minutes": 228,
+            "metric": "published_route_minimum",
+            "table_date": "2026-04-04",
+            "scope": "Tabela começa em 04/04, opção mostrada de 288 min."
+          }
+        ],
+        "notes": "Sem equivalência temporal.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "thionville",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+            "minutes": 155,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "11:43–14:18, TGV 9879 direto, terminal Belfort–Montbéliard TGV."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "annecy",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/annecy/belfort",
+            "minutes": 298,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "05:59–10:57 via Lyon, terminal Belfort–Montbéliard TGV."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "reims",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/reims/belfort",
+            "minutes": 285,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "06:20–11:05 até Méroux, passa por Belfort-Ville às 10:47 (opção publicada com destino diferente)."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "angers",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+            "minutes": 312,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "06:44–11:56 via Paris, terminal Belfort–Montbéliard TGV."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "le_mans",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+            "minutes": 308,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "06:48–11:56 via Paris, terminal Belfort–Montbéliard TGV."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      },
+      {
+        "base_id": "rennes",
+        "destination_id": "belfort",
+        "status": "peripheral_or_intermediate_endpoint",
+        "observations": [
+          {
+            "provider": "SNCF Connect",
+            "source_url": "https://www.sncf-connect.com/train/horaires/rennes/belfort",
+            "minutes": 321,
+            "metric": "dated_service",
+            "table_date": "2026-11-30",
+            "scope": "06:35–11:56 via Paris, terminal Belfort–Montbéliard TGV."
+          }
+        ],
+        "notes": "Não substitui chegada a Belfort-Ville; falta confirmação da conexão integral até o destino definido.",
+        "promoted": false,
+        "valid_for_2027": false,
+        "return_verified": false
+      }
+    ],
+    "new_promotions": 0
+  }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from formatting import eur, brl, REQUIRED
 import json
+import logging
 from pathlib import Path
 
 import streamlit as st
@@ -13,18 +14,10 @@ from planning_session import active_plan,accept_italy_starter
 from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
-    ticket_sample,
+    ticket_sample, ITALY_COST_INPUTS as INPUTS,
 )
 
 TRANSFER_PATH=Path(__file__).resolve().parent/"data"/"italy_transfer_risks_2027.json"
-INPUTS={
-    "rome_hotel_night":"Hotel Roma (€ por noite do casal)",
-    "coast_hotel_night":"Hotel Costa Amalfitana (€ por noite do casal)",
-    "naples_hotel_night":"Hotel Nápoles (€ por noite do casal)",
-    "food_couple_per_day":"Comida e cafés (€ por dia do casal)",
-    "extra_local_transport":"Transporte adicional/transfer (€ total casal)",
-    "additional_admissions":"Outros passeios e ingressos (€ total casal)",
-}
 
 
 def _eur(value:float)->str:
@@ -248,10 +241,19 @@ def render_italy_honeymoon()->None:
                       _eur(preview["illustrative_italy_total_eur"]))
             st.metric("Estimativa manual da etapa Itália (R$)",
                       brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
+        try:
+            from italy_budget_ui import offer_support_draft
+        except ImportError:
+            logging.getLogger(__name__).exception("FIN03B Italy support export import failed")
+            st.warning("Transferência para Simulações temporariamente indisponível. "
+                       "A pesquisa e os valores desta tela continuam disponíveis.")
+        else:
+            offer_support_draft(active_plan(),chosen,vals,preview)
         st.caption("Referências originais de orçamento do casal: Itália R$12.545 "
                    "(teto global 60k) / R$14.636 (teto global 70k). "
                    "Voos e seguro já possuem verba própria; não foram somados. "
-                   "Esta simulação não salva nem altera os números originais.")
+                   "Esta simulação não altera os números originais. A cópia opcional de valores "
+                   "para a tela financeira fica apenas nesta sessão e exige nova confirmação.")
         st.warning("Saída Itália → França e voos internacionais seguem fora "
                    "deste simulador, pois dependem do aeroporto da próxima base. "
                    "Preços introduzidos manualmente não são cotações.")

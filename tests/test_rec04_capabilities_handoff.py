@@ -17,7 +17,7 @@ from recommendation_scope_model import confirm_scope
 
 
 class CapabilityTests(unittest.TestCase):
-    def test_all_current_candidates_are_represented_without_expanding_official_bases(self):
+    def test_all_current_candidates_are_represented_with_french_bases_supported(self):
         caps=candidate_capabilities()
         options=base_options(include_candidates=True)
         self.assertEqual(set(caps),{x["id"] for x in options})
@@ -30,8 +30,8 @@ class CapabilityTests(unittest.TestCase):
         for city in ("angers","le_mans","annecy","rennes"):
             with self.subTest(city=city):
                 row=capability_for(city)
-                self.assertFalse(row["official_plan_supported"])
-                self.assertFalse(row["detailed_budget_supported"])
+                self.assertTrue(row["official_plan_supported"])
+                self.assertTrue(row["detailed_budget_supported"])
                 self.assertTrue(row["missing"])
         with self.assertRaises(ValueError):
             capability_for("__not_a_city__")
@@ -172,6 +172,8 @@ class SimulationAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["ux_section"],"Simulações")
         self.assertEqual(app.session_state["ux_mode"],"Simulação")
         self.assertIsNotNone(app.button(key="rec04_return_to_source"))
+        self.assertTrue(any("Custo da estadia e deslocamentos" in m.value for m in app.markdown))
+        self.assertFalse(any("Evidências econômicas indisponíveis" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state.get("ux41_favorites",[]),favorites)
         app.button(key="rec04_return_to_source").click().run()

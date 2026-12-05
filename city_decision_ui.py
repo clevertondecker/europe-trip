@@ -27,7 +27,7 @@ def _currency(value:float|None)->str:
 
 
 def _names()->dict:
-    return {city["id"]:city["name"] for city in base_options()}
+    return {city["id"]:city["name"] for city in base_options(include_candidates=True)}
 
 
 def _load_draft(draft:dict)->None:
@@ -397,7 +397,7 @@ def _render_contextual_review(plan:dict,comparison:dict,overview)->None:
     view=contextual_impact_projection(comparison,priorities)
     official=comparison["official_base"]
     candidate=view["candidate"]
-    cities={item["id"]:item for item in base_options()}
+    cities={item["id"]:item for item in base_options(include_candidates=True)}
     with overview:
         st.markdown("### Trocar "+view["official_name"]+" por "+view["candidate_name"]+"?")
         left,right=st.columns(2)

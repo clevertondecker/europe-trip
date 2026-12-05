@@ -1,6 +1,6 @@
 """User-controlled exploration of new French home bases, separate from TripPlan.
 
-No new base is implicitly approved. Existing four bases may be adopted with a
+No new base is implicitly approved. Supported bases may be adopted with a
 separate explicit confirmation; new bases stay as session-only shortlists.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from base_research_expanded_model import load_research, find_city, observed_hous
 from base_scenario_store import make_scenario, scenario_export, scenario_import
 from exploratory_selection import sync_city_widget, set_city_from_widget
 
-EXISTING_BASES=frozenset({"mulhouse","strasbourg","metz","nancy"})
+from trip_plan_model import BASES as EXISTING_BASES
 
 
 def _format_eur(value:float)->str:
@@ -61,8 +61,8 @@ def _nearby(data:dict,base_id:str)->None:
         housing=observed_housing(research)
         st.markdown("### "+place_label(research["name"],research["country"]))
         trains=expanded_rail_routes(base_id)
-        st.info("Cidade da pesquisa ampliada. A matriz principal de atrações "
-                "ainda não possui tarifas e trajetos completos para esta base.")
+        st.info(("Planejamento oficial disponível. " if base_id in EXISTING_BASES else "Cidade da pesquisa ampliada. ") +
+                "A matriz histórica não possui tarifas e trajetos completos para esta base.")
         if trains:
             st.markdown("#### Trechos pontuais pesquisados")
             for segment in trains:
@@ -104,9 +104,10 @@ def _nearby(data:dict,base_id:str)->None:
                    "**Não** é preço de apartamento mobiliado por 2 meses.")
         if base["rent_source_url"]:
             st.markdown("[Fonte do aluguel residencial]("+base["rent_source_url"]+")")
-    if not base["official_base"]:
-        st.info("Base nova em exploração. Não está habilitada no TripPlan oficial, "
-                "pois faltam modelos de custo, atrações e rotas completos.")
+    if base_id not in EXISTING_BASES:
+        st.info("Cidade em exploração; ainda não habilitada no planejamento oficial.")
+    elif not base["official_base"]:
+        st.info("Planejamento oficial disponível; preços e rotas de 2027 ainda não confirmados.")
     routes=base_opportunities(data,base_id)
     if not routes:
         st.warning("Nenhum trajeto pesquisado para esta base.")
@@ -214,7 +215,7 @@ def _choose_base(data:dict,plan:dict,base_id:str)->None:
             st.info("Em estudo nesta sessão: "+favorite["name"])
         if base_id not in EXISTING_BASES:
             st.warning("Esta cidade ainda não pode ser aplicada ao roteiro oficial "
-                       "sem cadastrar hospedagem, atrações e trajetos de todas as telas. "
+                       "até que os contratos de planejamento sejam habilitados. "
                        "Você pode guardá-la como favorita para uma futura proposta.")
         elif base_id==plan["base_city"]:
             st.caption("Esta já é a cidade-base do seu roteiro.")

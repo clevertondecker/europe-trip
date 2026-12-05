@@ -37,6 +37,8 @@ class ComparisonPresentationAppTests(TestCase):
     def test_selected_wishes_summary_matrix_and_navigation(self):
         wishes=set_interest(empty_interests(),"colmar","must_visit")
         app,plan=self._open(wishes)
+        app.segmented_control(key="ux135_area").set_value("Logística").run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
         values=" ".join(x.value for x in app.markdown)
         self.assertIn("Comparar cidades-base",values)
         self.assertIn("Tempos de ida por destino",values)
@@ -78,6 +80,9 @@ class ComparisonPresentationAppTests(TestCase):
         with patch("ux503_destination_base_comparison_model.get_rail_evidence",
                    side_effect=mock_evidence):
             app,plan=self._open(wishes)
+            if app.segmented_control(key="ux135_area").value!="Logística":
+                app.segmented_control(key="ux135_area").set_value("Logística").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
             cells=next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
             self.assertIn("Acesso local pendente",cells)
             self.assertIn("tempos publicados diferentes",cells)

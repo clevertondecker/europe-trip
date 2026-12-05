@@ -1,0 +1,353 @@
+{
+  "scope": "rec12a_priority_recovery",
+  "checked_at": "2026-12-05",
+  "admissions": [
+    {
+      "original": {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "duration_min": 174,
+        "average_min": 266,
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+        "origin_station": "Dijon Ville",
+        "destination_station": "Obernai",
+        "service_date": "2026-12-01",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: tabela Trainline de 01/12/2026, mínimo divulgado 174 min (13:00–15:54, 2 conexões), média 266. A duração de 183 min reaparece em outro serviço, não como mínimo. Rome2Rio publica opção de 201 min. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-12-01",
+          "departure_local": "13:00",
+          "arrival_local": "15:54",
+          "duration_min": 174,
+          "transfers": 2
+        },
+        "source_crosscheck": {
+          "status": "pending",
+          "concordance": "different_minimum_or_sample",
+          "observations": [
+            {
+              "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+              "provider": "Trainline",
+              "mode": "rail",
+              "origin_station": "Dijon Ville",
+              "destination_station": "Obernai",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 174,
+              "duration_kind": "published_route_minimum",
+              "service_date": "2026-12-01",
+              "departure_local": "13:00",
+              "arrival_local": "15:54",
+              "transfers": 2,
+              "average_min": 266,
+              "capture_origin": "current_page",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+              "provider": "Trainline",
+              "mode": "rail",
+              "origin_station": "Dijon Ville",
+              "destination_station": "Obernai",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 183,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-01",
+              "departure_local": "13:38",
+              "arrival_local": "16:41",
+              "transfers": 1,
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://www.rome2rio.com/s/Dijon/Obernai",
+              "provider": "Rome2Rio",
+              "mode": "rail",
+              "origin_station": "Dijon Ville",
+              "destination_station": "Obernai",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 201,
+              "duration_kind": "published_option_duration",
+              "service_date": null,
+              "departure_local": null,
+              "arrival_local": null,
+              "transfers": null,
+              "average_min": 201,
+              "capture_origin": "current_page",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        }
+      },
+      "record": {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 196,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/dijon/strasbourg",
+        "checked_at": "2026-12-05",
+        "service_date": "2026-12-03",
+        "origin_station": "Dijon",
+        "destination_station": "Obernai",
+        "composition_id": "dijon-obernai-2026-12-03",
+        "service_sample": {
+          "date": "2026-12-03",
+          "departure_local": "10:07",
+          "arrival_local": "13:23",
+          "duration_min": 196,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "REC12A: composição de duas opções diretas oficiais retidas em DATA44C, ambas de 03/12/2026, via Strasbourg com espera nominal de 29 min. Substitui mínimo secundário de 174 min com validação pendente; original preservado em docs/audits/rec12a_priority_recovery_2026_12.json. Amostra indicativa, não mínimo, garantia de conexão/operação, retorno ou horário de 2027."
+      },
+      "capture_ids": [
+        "data44c-dij-str-9898",
+        "data44c-str-ob-31620"
+      ],
+      "connection_minutes": [
+        29
+      ]
+    },
+    {
+      "original": {
+        "base_id": "selestat",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "duration_min": 191,
+        "average_min": 227,
+        "source_url": "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+        "origin_station": "Sélestat",
+        "destination_station": "Interlaken West",
+        "service_date": "2026-08-22",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36 expansão: Rome2Rio confirma amostra de 22/08 via Basel SBB e média de 227 min; sem segundo provedor atual. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "source_crosscheck": {
+          "status": "pending",
+          "concordance": "different_minimum_or_sample",
+          "observations": [
+            {
+              "source_url": "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+              "provider": "Rome2Rio",
+              "mode": "rail",
+              "origin_station": "Sélestat",
+              "destination_station": "Interlaken West",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 191,
+              "duration_kind": "published_route_minimum",
+              "service_date": "2026-08-22",
+              "departure_local": "06:11",
+              "arrival_local": "09:22",
+              "transfers": 1,
+              "average_min": 227,
+              "capture_origin": "historical_cache",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "service_sample": {
+          "date": "2026-08-22",
+          "departure_local": "06:11",
+          "arrival_local": "09:22",
+          "duration_min": 191,
+          "transfers": 1
+        }
+      },
+      "record": {
+        "base_id": "selestat",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 191,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/selestat/bale",
+        "checked_at": "2026-12-05",
+        "service_date": "2026-12-06",
+        "origin_station": "Selestat",
+        "destination_station": "Interlaken West",
+        "composition_id": "selestat-interlaken-2026-12-06",
+        "service_sample": {
+          "date": "2026-12-06",
+          "departure_local": "08:11",
+          "arrival_local": "11:22",
+          "duration_min": 191,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "REC12A: domingo 06/12/2026, TER 96209 + IC61 615, espera nominal 22 min em Basel Sbb. Horário suíço anual revisado especificamente para domingo, aviso BLS de obras até 11/12 ao fim do serviço: destino West, não Ost. Substitui resumo secundário pendente de 191 min, preservado no manifesto REC12A. Amostra composta indicativa, não mínimo nem confirmação operacional, retorno ou 2027."
+      },
+      "capture_ids": [
+        "rec12a-selestat-bas-96209",
+        "rec12a-ic61-615-sunday"
+      ],
+      "connection_minutes": [
+        22
+      ]
+    },
+    {
+      "original": {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "duration_min": 111,
+        "average_min": 155,
+        "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+        "origin_station": "Saint-Louis (Haut-Rhin)",
+        "destination_station": "Interlaken West",
+        "service_date": "2026-12-08",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: tabela Trainline de 08/12/2026, mínimo divulgado 111 min (16:12–18:03, 1 conexão), média 155. Rome2Rio divulga 130 min e média 146, destino em nível de cidade. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:12",
+          "arrival_local": "18:03",
+          "duration_min": 111,
+          "transfers": 1
+        },
+        "source_crosscheck": {
+          "status": "pending",
+          "concordance": "different_minimum_or_sample",
+          "observations": [
+            {
+              "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+              "provider": "Trainline",
+              "mode": "rail",
+              "origin_station": "Saint-Louis (Haut-Rhin)",
+              "destination_station": "Interlaken West",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 111,
+              "duration_kind": "published_route_minimum",
+              "service_date": "2026-12-08",
+              "departure_local": "16:12",
+              "arrival_local": "18:03",
+              "transfers": 1,
+              "average_min": 155,
+              "capture_origin": "current_page",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken",
+              "provider": "Rome2Rio",
+              "mode": "rail",
+              "origin_station": "Saint-Louis (Grand Est)",
+              "destination_station": "Interlaken",
+              "endpoint_status": "city_destination_not_exact_station",
+              "duration_min": 130,
+              "duration_kind": "published_route_minimum",
+              "service_date": "2026-11-30",
+              "departure_local": "18:12",
+              "arrival_local": "20:22",
+              "transfers": 1,
+              "average_min": 146,
+              "capture_origin": "current_page",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        }
+      },
+      "record": {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 141,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/saint-louis/bale",
+        "checked_at": "2026-12-05",
+        "service_date": "2026-12-06",
+        "origin_station": "Saint-Louis",
+        "destination_station": "Interlaken West",
+        "composition_id": "saint_louis-interlaken-2026-12-06",
+        "service_sample": {
+          "date": "2026-12-06",
+          "departure_local": "09:01",
+          "arrival_local": "11:22",
+          "duration_min": 141,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "REC12A: domingo 06/12/2026, TER 96209 + IC61 615, espera nominal 22 min em Basel Sbb. Horário suíço anual revisado especificamente para domingo, aviso BLS de obras até 11/12 ao fim do serviço: destino West, não Ost. Substitui resumo secundário pendente de 111 min, preservado no manifesto REC12A. Amostra composta indicativa, não mínimo nem confirmação operacional, retorno ou 2027."
+      },
+      "capture_ids": [
+        "rec12a-saint_louis-bas-96209",
+        "rec12a-ic61-615-sunday"
+      ],
+      "connection_minutes": [
+        22
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "reason": "Trainline Ost vs other provider city/Strasbourg origin; no matching full route. Feeder table dated 06/12.",
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/kehl-to-interlaken-ost",
+        "https://www.rome2rio.com/Train/Kehl/Interlaken",
+        "https://www.sncf-connect.com/train/horaires/kehl/strasbourg"
+      ]
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "reason": "Existing pending duration not corroborated. Retained Baden-Baden feeder dated 02/12, Swiss retained sample 03/12; opened feeder dated 06/12.",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg"
+      ]
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "reason": "Retained same-day chain via Strasbourg is possible but 435 min and a large detour; do not promote as representative when faster Basel route remains to be qualified. New Trainline 201 min table names Ost, previous record West; SNCF Dijon–Basel opened 29/11, not 03/12.",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/dijon/bale",
+        "https://www.thetrainline.com/train-times/dijon-to-interlaken-ost",
+        "https://www.rome2rio.com/Train/Dijon/Interlaken"
+      ]
+    }
+  ],
+  "policy_changed": false,
+  "operationally_confirmed": false
+}

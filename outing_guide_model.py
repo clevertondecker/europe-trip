@@ -6,10 +6,11 @@ Station-to-station time is *not* door-to-door time; unknown costs stay unknown.
 from __future__ import annotations
 
 from attractions_model import (package_cost, route_for,
-                               approximate_feasibility, line_of_sight_km)
+                               line_of_sight_km, route_consultation, consultation_feasibility)
 
 def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
-                       attraction_ids:list[str],*,travelers:int=2)->dict:
+                       attraction_ids:list[str],*,travelers:int=2,
+                       consultation_reference=None)->dict:
     destinations={d["id"]:d for d in catalog["destinations"]}
     attractions={a["id"]:a for a in catalog["attractions"]}
     if destination_id not in destinations:
@@ -20,18 +21,22 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
            for key in attraction_ids):
         raise ValueError("Atração não pertence ao destino escolhido")
     base_id=plan["base_city"]
-    if base_id not in destinations:
-        raise ValueError("Cidade-base não existe no catálogo")
-    route=route_for(routes,base_id,destination_id)
+    from base_scenario_model import base_place
+    origin=base_place(base_id,catalog=catalog)
+    route=(route_for(routes,base_id,destination_id) if consultation_reference is None else
+           route_for(routes,base_id,destination_id,
+                     reference_resolver=lambda b,d:consultation_reference))
+    consultation=route_consultation(route,reference=consultation_reference)
     selected=[attractions[key] for key in attraction_ids]
-    cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers)
+    cost=package_cost(catalog,routes,base_id,attraction_ids,travelers=travelers,
+                      reference_resolver=lambda b,d: consultation["reference"])
     other=[a for a in catalog["attractions"]
            if a["destination_id"]==destination_id and a["id"] not in attraction_ids
            and plan.get("preferences",{}).get(a["id"])!="Descartar"]
     other.sort(key=lambda a:(0 if a["category"] in {"história","arquitetura","natureza",
                                                        "foto/paisagem"} else 1,a["name"]))
     route_mins=route["train_minutes_one_way"]
-    is_local=base_id==destination_id
+    is_local=consultation["category"]=="local"
     visit_mins=sum(a["visit_minutes"] for a in selected)
     known_transport={"EUR":0.,"CHF":0.}
     known_admission={"EUR":0.,"CHF":0.}
@@ -42,10 +47,14 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
         for cur in values:values[cur]=round(values[cur],2)
     required_checks=list(cost["missing"])
     if not is_local:
-        if route_mins is None:required_checks.append("Tempo ferroviário entre base e destino")
-        if route["transfers"] is None:required_checks.append("Conexões ferroviárias")
+        qualified=consultation["qualified_duration"]
+        if qualified and qualified["reference_type"]=="integral":
+            required_checks.append("Conexão integral na data específica de 2027")
+        else:
+            required_checks.append("Tempo ferroviário e operação na data específica de 2027")
+        if route["transfers"] is None:required_checks.append("Conexões e modalidade na data da viagem")
         if route["first_last_mile_minutes"] is None:required_checks.append("Deslocamento estação ↔ atrações")
-        if not route["weekend_return_verified"]:required_checks.append("Último trem/retorno e horários do dia")
+        if not route["weekend_return_verified"]:required_checks.append("Último retorno e horários do dia")
         if route["fare_type"]=="discount_carte_fluo":
             required_checks.append("Elegibilidade e custo do cartão Carte Fluo")
     else:
@@ -59,19 +68,19 @@ def build_outing_guide(plan:dict,catalog:dict,routes:dict,destination_id:str,
     distance_kind=route["distance_kind"]
     return {
         "profile":plan.get("profile","balanced"),
-        "base_id":base_id,"base_name":destinations[base_id]["name"],
-        "base":destinations[base_id],
+        "base_id":base_id,"base_name":origin["name"],
+        "base":origin,
         "destination_id":destination_id,"destination":destination,
-        "route":route,"selected":selected,"optional":other,
+        "route":route,"consultation":consultation,"selected":selected,"optional":other,
         "visit_minutes_editorial":visit_mins,
         "roundtrip_train_minutes_station_only":route_mins*2 if route_mins is not None else None,
         "train_minutes_one_way":route_mins,
         "distance_km_documented":distance if distance_kind!="unknown" else None,
         "distance_kind":distance_kind,
-        "distance_straight_km":line_of_sight_km(destinations[base_id],destination),
+        "distance_straight_km":line_of_sight_km(origin,destination),
         "fare_eur_person_oneway":route["fare_eur_person_oneway"],
         "fare_type":route["fare_type"],
-        "feasibility":approximate_feasibility(destination,route),
+        "feasibility":consultation_feasibility(destination,consultation),
         "known_cost":cost["known_by_currency"],
         "known_transport":known_transport,"known_admission":known_admission,
         "breakdown":cost["breakdown"],

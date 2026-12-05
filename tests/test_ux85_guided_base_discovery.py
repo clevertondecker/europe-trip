@@ -26,15 +26,16 @@ render_recommendation_activity(plan=st.session_state["advisor_plan"],
 
 
 class CardSelectionTests(unittest.TestCase):
-    def test_documentary_highlights_are_deduplicated_and_limited(self):
+    def test_documentary_highlights_are_deduplicated_without_truncating_rec02(self):
         result={"candidates":[{"base_id":str(x)} for x in range(10)],
+                "highlight_ids":[str(x) for x in range(7)],
                 "highlight_sections":{
                     "complete_reference_groups":["0","1","2"],
                     "conditional_all_must_identified":["2","3","4","5"],
                     "conditional_must_pending":["0","6"]}}
-        self.assertEqual(_featured_ids(result),["0","1","2","3"])
+        self.assertEqual(_featured_ids(result),["0","1","2","3","4","5","6"])
         self.assertEqual(_featured_ids({
-            "candidates":result["candidates"],"highlight_sections":{
+            "candidates":result["candidates"],"highlight_ids":[],"highlight_sections":{
                 "complete_reference_groups":[],
                 "conditional_all_must_identified":[],
                 "conditional_must_pending":[]}}),[])
@@ -132,11 +133,25 @@ class GuidedComparisonTests(unittest.TestCase):
         self.assertEqual(len(a.session_state[CHOICE]),2)
         city_headers=" ".join(x.value for x in a.markdown
                               if "ux96-city-header" in x.value)
-        self.assertIn("Históricos",city_headers)
-        self.assertIn("Indicativos",city_headers)
+        self.assertNotIn("Históricos",city_headers)
+        self.assertNotIn("Indicativos",city_headers)
+        self.assertNotIn("ux96-badges",city_headers)
+        self.assertIn("Selecionada",city_headers)
+        self.assertTrue(any("Proximidade dos seus destinos" in x.value for x in a.markdown))
+        self.assertTrue(any("Distribuição dos destinos por tempo de ida" in x.value for x in a.markdown))
+        base=keys[0].removeprefix("rec03a_pick_")
+        a.checkbox(key="rec03a_details_"+base).check().run()
+        self.assertFalse(a.exception,[x.message for x in a.exception])
+        self.assertTrue(any("históricos" in c.value and "indicativos" in c.value for c in a.caption))
+        self.assertTrue(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
+        a.checkbox(key="rec03a_details_"+base).uncheck().run()
+        self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertFalse(any("ux97-table" in x.value for x in a.markdown))
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
         self.assertFalse(any(x.key=="rec03a_handoff_compare" for x in a.button))
+        if a.segmented_control(key="ux135_area").value!="Logística":
+            a.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertTrue(any("ux97-table" in x.value for x in a.markdown))
         self.assertFalse(any(x.key=="rec03a_inline_matrix" for x in a.checkbox))
         self.assertTrue(any(x.key=="rec03a_inline_sources" for x in a.checkbox))
@@ -157,6 +172,9 @@ class GuidedComparisonTests(unittest.TestCase):
                 a.run()
                 self.assertFalse(a.exception,[x.message for x in a.exception])
                 self.assertEqual(a.session_state[CHOICE],candidates[:n])
+                if a.segmented_control(key="ux135_area").value!="Logística":
+                    a.segmented_control(key="ux135_area").set_value("Logística").run()
+                    self.assertFalse(a.exception,[x.message for x in a.exception])
                 self.assertTrue(any("ux97-table" in x.value for x in a.markdown))
                 self.assertFalse(any(x.key=="rec03a_handoff_compare" for x in a.button))
                 self.assertFalse(any(x.key==CHOICE+"_widget" for x in a.multiselect))
@@ -186,12 +204,18 @@ class GuidedComparisonTests(unittest.TestCase):
         self.assertEqual(set(selected),{first.removeprefix("rec03a_pick_"),other})
         self.assertFalse(any("ux97-table" in x.value for x in a.markdown))
         a.button(key="ux112_open_comparison").click().run()
+        if a.segmented_control(key="ux135_area").value!="Logística":
+            a.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertTrue(any("ux97-table" in x.value for x in a.markdown))
         a.button(key="ux112_open_exploration").click().run()
         a.segmented_control(key="rec03a_catalog_mode").set_value("Sugestões automáticas").run()
         self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertEqual(a.session_state[CHOICE],selected)
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        if a.segmented_control(key="ux135_area").value!="Logística":
+            a.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertTrue(any("ux97-table" in x.value for x in a.markdown))
 
     def test_explicit_catalog_city_lookup_preserves_canonical_plan(self):
@@ -222,6 +246,9 @@ class GuidedComparisonTests(unittest.TestCase):
         a.button(key="ux111_remove_"+ids[-1]).click().run()
         self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertEqual(a.session_state[CHOICE],ids[:5])
+        if a.segmented_control(key="ux135_area").value!="Logística":
+            a.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(a.exception,[x.message for x in a.exception])
         self.assertTrue(any("ux97-table" in x.value for x in a.markdown))
         self.assertEqual(a.session_state["advisor_plan"],original)
 

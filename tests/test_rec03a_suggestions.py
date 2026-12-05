@@ -130,6 +130,74 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertTrue(a.checkbox(key=key).value)
         self.assertEqual(a.session_state["advisor_plan"],before)
 
+    def test_rec07_conditional_gallery_details_pagination_and_selection(self):
+        from rec03b_handoffs import CHOICE
+        ids=["basel","belfort","colmar","freiburg","haut_koenigsbourg","interlaken",
+             "obernai","paris","riquewihr","strasbourg","vianden"]
+        a=self.make_app([(d,"interested") for d in ids],"compare")
+        self.click(a,"rec03a_confirm_subset")
+        before={k:deepcopy(a.session_state[k]) for k in
+                (SCOPE,"advisor_plan","ux502_interests","ux41_favorites","ux36_cloud_dirty")}
+        self.assertTrue(any("Sugestões automáticas para seus destinos" in m.value for m in a.markdown))
+        self.assertFalse(any("##### Cidades que precisam de pesquisa" in m.value for m in a.markdown))
+        self.assertFalse(any("##### Baixa compatibilidade logística" in m.value for m in a.markdown))
+        if not any(x.key and x.key.startswith("rec03a_pick_") for x in a.checkbox):
+            self.assertTrue(any("Ainda não temos evidências suficientes" in x.value for x in a.info))
+            a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
+            self.run_ok(a)
+        self.assertTrue(any("Proximidade dos seus destinos" in m.value for m in a.markdown))
+        self.assertTrue(any("Distribuição dos destinos por tempo de ida" in m.value for m in a.markdown))
+        self.assertTrue(any("Cobertura documental:" in c.value and "Utilizável:" in c.value for c in a.caption))
+        self.assertFalse(any("fora do recorte" in c.value for c in a.caption))
+        # AppTest includes collapsed expander contents in the page tree.
+        # The only allowed occurrence is the methodological explanation;
+        # none of the card summaries may expose the technical metric.
+        technical=[m.value for m in a.markdown if "mínimo ponderado" in m.value.lower()]
+        self.assertLessEqual(len(technical),1,technical)
+        if technical:
+            self.assertTrue(technical[0].startswith("O grupo completo exige os mesmos trajetos"),technical)
+        self.assertFalse(any("Fora da comparação" in str(x.value.columns) for x in a.dataframe))
+        picks=[x.key for x in a.checkbox if x.key and x.key.startswith("rec03a_pick_")]
+        self.assertTrue(1<=len(picks)<=4)
+        a.checkbox(key=picks[0]).check()
+        self.run_ok(a)
+        base=picks[0].removeprefix("rec03a_pick_")
+        a.checkbox(key="rec03a_details_"+base).check()
+        self.run_ok(a)
+        self.assertTrue(any("Comparações de mínimos nos mesmos trajetos" in m.value for m in a.markdown))
+        self.assertTrue(any({"Fora da comparação","Média ponderada (min)","Menor / igual / maior"}.issubset(x.value.columns)
+                            for x in a.dataframe))
+        self.assertTrue(any("históricos" in c.value and "indicativos" in c.value for c in a.caption))
+        a.checkbox(key="rec03a_details_"+base).uncheck()
+        self.run_ok(a)
+        if a.number_input(key="rec03a_page").max > 1:
+            a.number_input(key="rec03a_page").set_value(2)
+            self.run_ok(a)
+            self.assertIn(base,a.session_state[CHOICE])
+        a.segmented_control(key="rec03a_catalog_mode").set_value("Todas as cidades")
+        self.run_ok(a)
+        a.selectbox(key="rec03a_city").select("mulhouse")
+        self.run_ok(a)
+        self.assertIn("rec03a_pick_mulhouse",{x.key for x in a.checkbox})
+        if base!="mulhouse":
+            a.checkbox(key="rec03a_pick_mulhouse").check()
+        else:
+            a.selectbox(key="rec03a_city").select("strasbourg")
+            self.run_ok(a)
+            a.checkbox(key="rec03a_pick_strasbourg").check()
+        self.run_ok(a)
+        a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        self.assertFalse(any("ux97-table" in m.value for m in a.markdown))
+        self.assertTrue(any("O que pesa na decisão" in m.value for m in a.markdown))
+        self.assertFalse(any("Síntese da decisão indisponível" in x.value for x in a.info))
+        self.assertTrue(any("Dados insuficientes para recomendar uma base definitiva" in x.value for x in a.info))
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
+        self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
+        for k,value in before.items():
+            self.assertEqual(a.session_state[k],value)
+
     def test_modes_only_available_after_scope_confirmation_and_preserve_selection(self):
         from rec03b_handoffs import CHOICE
         items=[("paris","must_visit"),("basel","interested")]
@@ -143,6 +211,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertTrue(any("Sugestões automáticas para seus destinos" in m.value for m in a.markdown))
         a.session_state[CHOICE]=["strasbourg","metz"]
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         before={k:deepcopy(a.session_state[k]) for k in (SCOPE,CHOICE,"advisor_plan","ux502_interests","ux36_cloud_dirty")}
@@ -213,6 +283,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.run_ok(a)
         self.assertEqual(a.session_state[CHOICE],["strasbourg","metz"])
         self.assertEqual(a.session_state["ux112_active_view"],"Minha comparação")
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         self.assertFalse(any(x.key=="ux503_bases" for x in a.multiselect))
         self.assertNotIn("ux125_open_manual_comparison",{b.key for b in a.button})
@@ -238,13 +310,15 @@ class RecommendationAppTests(unittest.TestCase):
         with patch("rec03a_suggestions_ui.recommend_bases") as engine:
             a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
             self.run_ok(a)
-            self.assertTrue(any(m.label=="Cobertura ferroviária" for m in a.metric))
+            self.assertTrue(any(m.label=="Conexões com referência de ida" for m in a.metric))
             engine.assert_not_called()
         for key,value in before.items():
             self.assertEqual(a.session_state[key],value)
         a.segmented_control(key="ux64_public_task").set_value("Comparar bases")
         self.run_ok(a)
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         for key,value in before.items():
@@ -265,10 +339,10 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertEqual(before[DRAFT],["paris"])
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
         self.run_ok(a)
-        self.assertTrue(any(m.label=="Cobertura ferroviária" for m in a.metric))
+        self.assertTrue(any(m.label=="Conexões com referência de ida" for m in a.metric))
         for key,value in before.items():
             self.assertEqual(a.session_state[key],value)
-        a.segmented_control(key="ux132_domain").set_value("Transporte ferroviário")
+        a.segmented_control(key="ux133a_area").set_value("Transporte")
         self.run_ok(a)
         a.segmented_control(key="ux132_coverage_section").set_value("Cidades-base")
         self.run_ok(a)
@@ -280,17 +354,16 @@ class RecommendationAppTests(unittest.TestCase):
         self.run_ok(a)
         a.selectbox(key="ux132_connection_bases").select("annecy")
         self.run_ok(a)
-        a.segmented_control(key="ux132_domain").set_value("Atrações turísticas")
+        a.segmented_control(key="ux133a_area").set_value("Atrações")
         self.run_ok(a)
         a.text_input(key="ux132c1_search").set_value("Colmar")
         self.run_ok(a)
         for key,value in before.items():
             self.assertEqual(a.session_state[key],value)
-        a.segmented_control(key="ux132_domain").set_value("Morar e trabalhar")
+        a.segmented_control(key="ux133a_area").set_value("Cidades-base")
         self.run_ok(a)
-        a.selectbox(key="ux132c2_scope").select("all")
-        self.run_ok(a)
-        a.selectbox(key="ux132c2_base").select("trier")
+        self.assertEqual(a.selectbox(key="ux133a_base_scope").value,"Todas")
+        a.selectbox(key="ux133a_city").select("trier")
         self.run_ok(a)
         for key,value in before.items():
             self.assertEqual(a.session_state[key],value)
@@ -302,16 +375,16 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertEqual(a.session_state["ux64_public_task"],"Comparar bases")
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
         self.run_ok(a)
-        self.assertEqual(a.segmented_control(key="ux132_domain").value,"Morar e trabalhar")
-        self.assertEqual(a.selectbox(key="ux132c2_scope").value,"all")
-        self.assertEqual(a.selectbox(key="ux132c2_base").value,"trier")
-        a.segmented_control(key="ux132_domain").set_value("Atrações turísticas")
+        self.assertEqual(a.segmented_control(key="ux133a_area").value,"Cidades-base")
+        self.assertEqual(a.selectbox(key="ux133a_base_scope").value,"Todas")
+        self.assertEqual(a.selectbox(key="ux133a_city").value,"trier")
+        a.segmented_control(key="ux133a_area").set_value("Atrações")
         self.run_ok(a)
-        self.assertTrue(any(m.label=="Atrações únicas" for m in a.metric))
+        self.assertTrue(any(m.label=="Destinos com atrações catalogadas" for m in a.metric))
         self.assertEqual(a.text_input(key="ux132c1_search").value,"Colmar")
-        a.segmented_control(key="ux132_domain").set_value("Transporte ferroviário")
+        a.segmented_control(key="ux133a_area").set_value("Transporte")
         self.run_ok(a)
-        self.assertTrue(any(m.label=="Cobertura ferroviária" for m in a.metric))
+        self.assertTrue(any(m.label=="Conexões com referência de ida" for m in a.metric))
         self.assertEqual(a.text_input(key="ux132_search_bases").value,"Metz")
         self.assertEqual(a.selectbox(key="ux132_sort_bases").value,"Mais lacunas")
         self.assertEqual(a.selectbox(key="ux132_connection_bases").value,"annecy")
@@ -326,6 +399,8 @@ class RecommendationAppTests(unittest.TestCase):
         a.session_state[INTENT]="manual"
         self.run_ok(a)
         self.assertEqual(a.session_state["ux112_active_view"],"Minha comparação")
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         self.assertEqual(a.session_state[CHOICE],before[CHOICE])
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
@@ -410,6 +485,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertIsNotNone(a.checkbox(key="rec03a_pick_angers"))
         self.assertNotIn("rec03a_category",{w.key for w in a.selectbox})
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")

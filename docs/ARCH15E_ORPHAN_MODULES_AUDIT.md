@@ -1,5 +1,7 @@
 # ARCH15E — Decisões e evidências
 
+> Registro histórico. A tabela e referências originais abaixo permanecem para rastreabilidade. A decisão sobre ARCH14 foi superada pela revisão ARCH-A, registrada ao final.
+
 Baseline: HEAD `53da382`, CI [46177163334](https://github.com/clevertondecker/europe-trip/actions/runs/46177163334), job 141078364811. Histórico Git completo; referências coletadas por git grep -n -w no conteúdo versionado. A análise AST encontrou precisamente os nove módulos abaixo. Não foi realizado grep em arquivos não versionados.
 
 | Módulo | Origem | Intenção original | Decisão |
@@ -139,3 +141,11 @@ REFERENCES VALID_MODES
 dq30_walking_access_model.py:17:VALID_MODES = {"walking", "rail", "public_transport"}
 tools/audit_root_module_reachability.py:33:    "OFFICIAL_FARE_BASES", "VALID_DISTANCE_KINDS", "VALID_MODES",
 ```
+
+## Revisão ARCH-A — 04/12/2026
+
+Baseline `12f3fa4`: 1.056 arquivos versionados, 281 na raiz (254 módulos Python), 315 em tests/, 310 em docs/; app.py com 1.857 linhas. [CI da main](https://github.com/clevertondecker/europe-trip/actions/runs/47252740371): 1.894 testes em 614,370 s; ARCH14 era o único módulo raiz inalcançável. O [primeiro HEAD do PR #337](https://github.com/clevertondecker/europe-trip/actions/runs/47343986390) moveu o módulo para tools/ e passou 1.894 testes em 452,546 s. Os logs de git grep mostraram que apenas seus próprios testes importavam o cache; não foi identificado script, callback ou consumidor produtivo. O módulo não possuía entrypoint independente. Movê-lo para tools/ apenas contornava a métrica de alcance da raiz.
+
+**Decisão final:** excluir o módulo e os quatro testes específicos de cache, preservando os testes de domínio `test_dq32_macro_opportunities.py`, `test_data9_dq32_shared_coverage.py` e `test_ux51_dq32_visual_explorer.py`, os datasets e as medições em [ARCH14](ARCH14_PERFORMANCE_BASELINE.md). A implementação e os testes anteriores permanecem recuperáveis no Git em `12f3fa4`. Não há mudança em projeções, contrato de evidência ou comportamento do aplicativo. A auditoria de alcance não prova utilidade de scripts; essa limitação foi explicitada, sem criar um segundo motor de auditoria.
+
+A branch incorpora DATA47D (main `58097ed`); nenhum arquivo da implementação DATA47D foi modificado por ARCH-A. O inventário não equivale a auditoria exaustiva de segurança, símbolos ou performance. Medir a jornada real antes de propor otimizações.

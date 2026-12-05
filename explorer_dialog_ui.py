@@ -6,7 +6,9 @@ from dataclasses import asdict
 from ux45_outing_contract import preview_outing
 import streamlit as st
 
-from attractions_model import package_cost, route_for
+from attractions_model import (package_cost, route_for, route_consultation,
+                               consultation_duration_label, consultation_headline)
+from base_scenario_model import base_place
 from explorer_mutation_guard import (
     can_edit, save_outing, remove_outing, change_interest, SimulationWriteBlocked,
 )
@@ -30,9 +32,17 @@ def render_attraction_dialog(destination_id: str, base: str, catalog: dict, rout
         else:
             st.caption("Escolha atrações e adicione ao roteiro; não é necessário definir uma data.")
         route = route_for(routes, base, destination_id)
-        minutes = route["train_minutes_one_way"]
-        st.caption("Base: " + by_id[base]["name"] + " · trem: " +
-                   (f"{minutes} min/trecho" if minutes is not None else "não verificado"))
+        view = route_consultation(route)
+        st.caption("Base: " + base_place(base, catalog=catalog)["name"])
+        if view["primary_minutes"] is not None:
+            st.caption(f"Trem histórico: {view['primary_minutes']} min/trecho (ida)")
+        st.write(consultation_headline(view))
+        selected = view["selected_duration"]
+        if selected and not view["qualified_duration"]:
+            st.caption(consultation_duration_label(view))
+        if selected and selected["source_url"]:
+            st.caption("Consulta: "+str(selected["checked_at"] or "data desconhecida"))
+            st.markdown("[Fonte da referência de ida]("+selected["source_url"]+")")
         here = [a for a in catalog["attractions"] if a["destination_id"] == destination_id]
         for attraction in here:
             with st.container(border=True):
@@ -55,7 +65,8 @@ def render_attraction_dialog(destination_id: str, base: str, catalog: dict, rout
         duration = sum(by_attr[x]["visit_minutes"] for x in picked)
         st.caption(f"Duração nas atrações: {duration // 60}h{duration % 60:02d}; "
                    "deslocamentos e filas não incluídos.")
-        costs = package_cost(catalog, routes, base, picked)
+        costs = package_cost(catalog, routes, base, picked,
+                             reference_resolver=lambda b,d:view["reference"])
         st.caption(f"Custos conhecidos (casal): € {costs['known_by_currency']['EUR']:.2f} "
                    f"· CHF {costs['known_by_currency']['CHF']:.2f}. "
                    "Valores incompletos e históricos, não cotações de 2027.")

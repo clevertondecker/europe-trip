@@ -1,0 +1,3584 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-30",
+  "base_sha": "b9e3dfab8a3a61113f96d86b936af0b9249aea6c",
+  "baseline_ci": "https://github.com/clevertondecker/europe-trip/actions/runs/46325373983/job/141542816438",
+  "scope": [
+    "basel",
+    "belfort",
+    "colmar",
+    "freiburg",
+    "haut_koenigsbourg",
+    "interlaken",
+    "obernai",
+    "paris",
+    "riquewihr",
+    "strasbourg",
+    "vianden"
+  ],
+  "baseline_totals": {
+    "documented": 238,
+    "assessed": 223,
+    "denominator": 374
+  },
+  "review_policy": "Escopo integral, rodada parcial. Seis pares com observações estruturadas reconsultadas; dez com notas da rodada inicial, sem nova reconsulta. Apenas duração corroborada com modalidade e par de cidades equivalentes entra em REC10; feed comum não significa confirmação independente. Nenhuma confirmação de 2027.",
+  "matrix": [
+    {
+      "base_id": "aachen",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "aachen",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "rechecked_existing"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "rechecked_existing"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arlon",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "arras",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "colmar",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "basel",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "karlsruhe",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "rechecked_existing"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "liege",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lille",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "lorrach",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "metz",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "basel",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "namur",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "strasbourg",
+      "baseline_status": "disputed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "paris",
+      "baseline_status": "disputed",
+      "review_status": "rechecked_existing"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "saverne",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "belfort",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "baseline_status": "disputed",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "interlaken",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "obernai",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "colmar",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "baseline_status": "gap",
+      "review_status": "added_indicative"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "riquewihr",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "vianden",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "basel",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "belfort",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "baseline_status": "gap",
+      "review_status": "review_pending"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "freiburg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "haut_koenigsbourg",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "interlaken",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "obernai",
+      "baseline_status": "gap",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "paris",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "riquewihr",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "strasbourg",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "vianden",
+      "baseline_status": "assessed",
+      "review_status": "not_rechecked"
+    }
+  ],
+  "checks": [
+    {
+      "base_id": "dijon",
+      "destination_id": "obernai",
+      "status": "added_indicative",
+      "observed_minutes": 174,
+      "sources": [
+        "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+        "https://www.rome2rio.com/s/Dijon/Obernai"
+      ],
+      "notes": "DATA36: tabela Trainline de 01/12/2026, mínimo divulgado 174 min (13:00–15:54, 2 conexões), média 266. A duração de 183 min reaparece em outro serviço, não como mínimo. Rome2Rio publica opção de 201 min. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+      "original_record": {
+        "base_id": "dijon",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "duration_min": 183,
+        "average_min": 289,
+        "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+        "origin_station": "Dijon Ville",
+        "destination_station": "Obernai",
+        "service_date": "2026-09-08",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: captura histórica de 08/09/2026 reaberta; mínimo publicado 183 min, média 289 min, 12:38–15:41 com 1 conexão. Rome2Rio confirma opção integral via Strasbourg de 196 min, também presente às 09:07–12:23 na tabela; não confirma mínimo de 183. Outro snapshot de novembro anuncia 174 min, sem equiparar datas. Referência indicativa de dia útil, não calendário atual.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-08",
+          "departure_local": "12:38",
+          "arrival_local": "15:41",
+          "duration_min": 183,
+          "transfers": 1
+        }
+      },
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 174,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "13:00",
+            "arrival_local": "15:54",
+            "transfers": 2,
+            "average_min": 266,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/dijon-ville-a-obernai",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 183,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-01",
+            "departure_local": "13:38",
+            "arrival_local": "16:41",
+            "transfers": 1,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/s/Dijon/Obernai",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 201,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 201,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "saint_louis",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 111,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+        "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken"
+      ],
+      "notes": "DATA36: tabela Trainline de 08/12/2026, mínimo divulgado 111 min (16:12–18:03, 1 conexão), média 155. Rome2Rio divulga 130 min e média 146, destino em nível de cidade. Mínimo não corroborado por segundo provedor; apenas documental, dia útil. Amostra anterior preservada no manifesto.",
+      "original_record": {
+        "base_id": "saint_louis",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "duration_min": 111,
+        "average_min": 154,
+        "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+        "origin_station": "Saint-Louis (Haut-Rhin)",
+        "destination_station": "Interlaken West",
+        "service_date": "2026-09-08",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36: captura histórica Trainline 08/09/2026, 15:12–17:03 com 1 conexão; mínimo publicado 111 min e média 154. Rome2Rio confirma Saint-Louis Grand Est via Basel SBB, tabela 17/08 inclui 09:42–11:53 (131 min), mesmo par e duração observada em amostras Trainline; mínimo Rome2Rio 130 min em outra janela, não reprodução do mínimo de 111. Dia útil e apenas ida.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "service_sample": {
+          "date": "2026-09-08",
+          "departure_local": "15:12",
+          "arrival_local": "17:03",
+          "duration_min": 111,
+          "transfers": 1
+        }
+      },
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/en/train-times/st-louis-to-interlaken-west",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Saint-Louis (Haut-Rhin)",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 111,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-08",
+            "departure_local": "16:12",
+            "arrival_local": "18:03",
+            "transfers": 1,
+            "average_min": 155,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/Train/Saint-Louis-Grand-Est-France/Interlaken",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Saint-Louis (Grand Est)",
+            "destination_station": "Interlaken",
+            "endpoint_status": "city_destination_not_exact_station",
+            "duration_min": 130,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-11-30",
+            "departure_local": "18:12",
+            "arrival_local": "20:22",
+            "transfers": 1,
+            "average_min": 146,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "besancon",
+      "destination_id": "freiburg",
+      "status": "added_indicative",
+      "observed_minutes": 190,
+      "sources": [
+        "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+        "https://kavolu.com/en/ab/besancon/nach/freiburg",
+        "https://www.rome2rio.com/s/Besan%C3%A7on/Freiburg-im-Breisgau"
+      ],
+      "notes": "DATA36: ônibus direto, não trem. FlixBus divulga 190 min e paradas; Kavolu apresenta serviço de 30/11/2026 21:35–00:45 do dia seguinte (190 min) sem trocas; dados fornecidos pela FlixMobility. Rome2Rio publica opção de 195 min. Concordância de duração, não confirmação independente. Apenas ida indicativa, não confirma retorno nem 2027.",
+      "original_record": {
+        "base_id": "besancon",
+        "destination_id": "freiburg",
+        "mode": "multimodal",
+        "duration_min": 190,
+        "average_min": null,
+        "source_url": "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+        "origin_station": "Besançon – Avenue du Maréchal Foch",
+        "destination_station": "Freiburg (im Breisgau) central bus station",
+        "service_date": null,
+        "kind": "secondary_complete_option",
+        "notes": "DATA36: ônibus direto, não mínimo ferroviário. FlixBus publica duração de 190 min e identifica paradas; Kavolu publica 21:35–00:45 (190 min) sem data individual verificada e alternativa 06:20–09:35 (195 min). Rome2Rio mostra opção de 195 min; não é contradição de mesma partida. Capturas de idades diferentes, não comprova serviço atual, retorno nem 2027.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_option_duration"
+      },
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.flixbus.com/bus-routes/bus-besancon-freiburg",
+            "provider": "FlixBus",
+            "mode": "multimodal",
+            "origin_station": "Besançon – Avenue du Maréchal Foch",
+            "destination_station": "Freiburg (im Breisgau) central bus station",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 190,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://kavolu.com/en/ab/besancon/nach/freiburg",
+            "provider": "Kavolu",
+            "mode": "multimodal",
+            "origin_station": "Besançon",
+            "destination_station": "Freiburg",
+            "endpoint_status": "city_pair",
+            "duration_min": 190,
+            "duration_kind": "dated_service",
+            "service_date": "2026-11-30",
+            "departure_local": "21:35",
+            "arrival_local": "00:45",
+            "transfers": 0,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/s/Besan%C3%A7on/Freiburg-im-Breisgau",
+            "provider": "Rome2Rio",
+            "mode": "multimodal",
+            "origin_station": "Besançon",
+            "destination_station": "Freiburg",
+            "endpoint_status": "city_pair",
+            "duration_min": 195,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 195,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": true
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "basel",
+      "status": "review_pending",
+      "observed_minutes": 20,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+        "https://kelbillet.com/train/horaire/mulhouse-bale-94-241.html"
+      ],
+      "notes": "SNCF tabela de 01/12/2026: mínimo 20, média 27, destino Basel SBB. KelBillet lista 10:06–10:26 Lyria, 20 min; também lista Basel St Johann que não deve ser confundida. Preservar conflito histórico até revisão da precedência. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "station_not_reconciled",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/basel",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Basel SBB",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 20,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 27,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://kelbillet.com/train/horaire/mulhouse-bale-94-241.html",
+            "provider": "KelBillet",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Bâle",
+            "endpoint_status": "arrival_station_not_reconciled",
+            "duration_min": 20,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "strasbourg",
+      "status": "review_pending",
+      "observed_minutes": 49,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+        "https://trainconnect.co/routes/mulhouse-to-strasbourg/",
+        "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg"
+      ],
+      "notes": "SNCF 01/12/2026: mínimo 49, média 56; TrainConnect confirma 49 em outro dia da mesma origem de dados, TER anuncia 53 min. Não declarar independência. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/mulhouse/strasbourg",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 49,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 56,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.ter.sncf.com/grand-est/trajet-mulhouse-strasbourg",
+            "provider": "TER SNCF",
+            "mode": "rail",
+            "origin_station": "Mulhouse",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 53,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
+    },
+    {
+      "base_id": "strasbourg",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 26,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+        "https://trainconnect.co/routes/strasbourg-to-colmar/",
+        "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar"
+      ],
+      "notes": "01/12/2026 06:47–07:13 direto, 26 min; média 31. TrainConnect 26 (mesma origem de dados); TER 32 min, outro tipo de serviço. Não substituir snapshot histórico automaticamente. Reabertura: apenas observações estruturadas confirmadas nesta revisão; precedência anterior preservada.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "checked_at": "2026-11-30",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/strasbourg/colmar",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Strasbourg",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 26,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "06:47",
+            "arrival_local": "07:13",
+            "transfers": 0,
+            "average_min": 31,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.ter.sncf.com/grand-est/trajet-strasbourg-colmar",
+            "provider": "TER SNCF",
+            "mode": "rail",
+            "origin_station": "Strasbourg",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 32,
+            "duration_kind": "published_option_duration",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ]
+      },
+      "evidence_state": "structured_rechecked"
+    },
+    {
+      "base_id": "belfort",
+      "destination_id": "interlaken",
+      "status": "review_pending",
+      "observed_minutes": 184,
+      "sources": [
+        "https://www.rome2rio.com/Train/Belfort/Interlaken",
+        "https://www.thetrainline.com/train-times/belfort-montbeliard-tgv-to-interlaken-west"
+      ],
+      "notes": "Rome2Rio mínimo 184, média 242; Trainline 175 parte de Belfort-Montbéliard TGV, estação diferente. Não promover.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "obernai",
+      "status": "review_pending",
+      "sources": [
+        "https://vcd-freizeitfahrplan.eu/images/fahrplaene/Fahrplan_311_Freiburg-Colmar-Selestat-Weinstrasse.pdf",
+        "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai"
+      ],
+      "notes": "Tabela VCD indica opção combinada 05:38–08:54 dia útil, 196 min, via Breisach/Sélestat; sábado 05:38–08:29, 171 min. Não equivale ao mínimo de Rome2Rio; sem confirmação cruzada para substituir referência inconclusiva.",
+      "evidence_state": "reconsulted_no_promotion",
+      "prior_check": {
+        "base_id": "freiburg",
+        "destination_id": "obernai",
+        "status": "review_pending",
+        "observed_minutes": 111,
+        "sources": [
+          "https://www.thetrainline.com/en/train-times/freiburg-breisgau-hbf-to-obernai",
+          "https://www.rome2rio.com/s/Freiburg-im-Breisgau/Obernai"
+        ],
+        "notes": "Trainline resumo 111 mas lista ônibus e trem; Rome2Rio trem integral 142 e ônibus+trem 135. Não confirmar mínimo exclusivamente ferroviário.",
+        "evidence_state": "previous_notes_only",
+        "source_crosscheck": null
+      }
+    },
+    {
+      "base_id": "selestat",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 191,
+      "sources": [
+        "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken"
+      ],
+      "notes": "DATA36 expansão: Rome2Rio confirma amostra de 22/08 via Basel SBB e média de 227 min; sem segundo provedor atual. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Sélestat",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 191,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-08-22",
+            "departure_local": "06:11",
+            "arrival_local": "09:22",
+            "transfers": 1,
+            "average_min": 227,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true,
+      "prior_check": {
+        "base_id": "selestat",
+        "destination_id": "interlaken",
+        "status": "review_pending",
+        "observed_minutes": 191,
+        "sources": [
+          "https://www.rome2rio.com/Train/S%C3%A9lestat/Interlaken",
+          "https://www.rome2rio.com/s/S%C3%A9lestat/Interlaken"
+        ],
+        "notes": "Mesmo provedor: mínimo 191, média 224, opção 212 via Basel; SNCF e Trainline direcionais inacessíveis. Sem segunda fonte.",
+        "evidence_state": "previous_notes_only",
+        "source_crosscheck": null
+      }
+    },
+    {
+      "base_id": "mulhouse",
+      "destination_id": "vianden",
+      "status": "review_pending",
+      "observed_minutes": 233,
+      "sources": [
+        "https://www.rome2rio.com/s/Mulhouse/Vianden",
+        "https://vianden.com/transportation/"
+      ],
+      "notes": "Rome2Rio 233 min trem+ônibus; segunda página confirma apenas acesso local a Vianden, não a jornada completa.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "offenburg",
+      "destination_id": "belfort",
+      "status": "review_pending",
+      "observed_minutes": 177,
+      "sources": [
+        "https://www.rome2rio.com/s/Offenburg/Belfort",
+        "https://www.thetrainline.com/en/train-times/offenburg-to-belfort-montbeliard-tgv"
+      ],
+      "notes": "Rome2Rio via Mulhouse 177; Trainline chega a Belfort-Montbéliard TGV, não Belfort-Ville.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "freiburg",
+      "status": "review_pending",
+      "observed_minutes": 173,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/reims-to-freiburg-breisgau-hbf",
+        "https://www.rome2rio.com/pt/s/Reims/Freiburg-Central-Station"
+      ],
+      "notes": "Trainline 173 amostra 27/10; Rome2Rio 223 e referência de Champagne-Ardenne, não confirmar estação inicial e mínimo.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 166,
+      "sources": [
+        "https://www.rome2rio.com/Train/Saarbr%C3%BCcken/Colmar"
+      ],
+      "notes": "Tabela inclui Saarbahn; resumo diz partida de Sarreguemines. Estação inicial e modo não reconciliados.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "obernai",
+      "status": "review_pending",
+      "observed_minutes": 159,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/luxembourg-to-obernai",
+        "https://www.rome2rio.com/s/Luxembourg/Obernai"
+      ],
+      "notes": "Trainline 159 ferroviário, Rome2Rio 243 opção com ônibus desde Gasperich. Não equivalentes.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "observed_minutes": 246,
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/trier-hbf-to-colmar",
+        "https://www.rome2rio.com/s/Trier-Hauptbahnhof/Colmar"
+      ],
+      "notes": "Trainline 246, lista ônibus; Rome2Rio 266 via Saarbrücken e Sarreguemines, Saarbahn pode ser necessária. Não promover mínimo ferroviário.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "haguenau",
+      "destination_id": "freiburg",
+      "status": "review_pending",
+      "observed_minutes": 141,
+      "sources": [
+        "https://www.rome2rio.com/s/Haguenau/Freiburg-im-Breisgau"
+      ],
+      "notes": "Opção 141 via Offenburg; Trainline direcional 404. Sem segunda fonte.",
+      "evidence_state": "previous_notes_only",
+      "source_crosscheck": null
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "paris",
+      "status": "rechecked_existing",
+      "observed_minutes": 84,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/angers/paris",
+        "https://trainconnect.co/routes/angers-to-paris/"
+      ],
+      "notes": "DATA36 expansão: SNCF tabela de 30/11, TGV 8814; TrainConnect confirma 84 min e estações, amostra 08/12, dados SNCF. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/angers/paris",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Angers Saint-Laud",
+            "destination_station": "Paris Montparnasse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 84,
+            "duration_kind": "published_day_minimum",
+            "service_date": "2026-11-30",
+            "departure_local": "14:44",
+            "arrival_local": "16:08",
+            "transfers": 0,
+            "average_min": 112,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://trainconnect.co/routes/angers-to-paris/",
+            "provider": "TrainConnect",
+            "mode": "rail",
+            "origin_station": "Angers Saint-Laud",
+            "destination_station": "Paris Montparnasse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 84,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-08",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": false,
+      "original_record": {
+        "base_id": "angers",
+        "destination_id": "paris",
+        "mode": "rail",
+        "duration_min": 84,
+        "average_min": 109,
+        "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/angers/paris",
+        "origin_station": "Angers Saint-Laud",
+        "destination_station": "Paris Montparnasse",
+        "service_date": "2026-11-17",
+        "kind": "official_dated_rail",
+        "notes": "SNCF Connect: tabela de 2026-11-17 (terça-feira), amostra 14:44–16:08, serviço direto. Captura histórica em cache; a tabela dessa data não foi reproduzida em nova consulta. Amostra de dia útil; não extrapolar frequência ou duração para sábado/domingo. Sem confirmação de 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_day_minimum",
+        "service_sample": {
+          "date": "2026-11-17",
+          "departure_local": "14:44",
+          "arrival_local": "16:08",
+          "duration_min": 84,
+          "transfers": 0
+        },
+        "weekday_sample": "tuesday",
+        "capture_origin": "cache",
+        "capture_review": "not_reproduced"
+      }
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "paris",
+      "status": "rechecked_existing",
+      "observed_minutes": 89,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/rennes/paris",
+        "https://trainconnect.co/routes/rennes-to-paris/"
+      ],
+      "notes": "DATA36 expansão: SNCF tabela de 01/12; TrainConnect tabela de 08/12, TGV 8084/8720, mesmos horários. Orail também registra 89 min em 29/11, mas não equivale à mesma data. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/rennes/paris",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Rennes",
+            "destination_station": "Paris Montparnasse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 89,
+            "duration_kind": "published_day_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "13:35",
+            "arrival_local": "15:04",
+            "transfers": 0,
+            "average_min": 118,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://trainconnect.co/routes/rennes-to-paris/",
+            "provider": "TrainConnect",
+            "mode": "rail",
+            "origin_station": "Rennes",
+            "destination_station": "Paris Montparnasse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 89,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-08",
+            "departure_local": "13:35",
+            "arrival_local": "15:04",
+            "transfers": 0,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": false,
+      "original_record": {
+        "base_id": "rennes",
+        "destination_id": "paris",
+        "mode": "rail",
+        "duration_min": 89,
+        "average_min": 118,
+        "source_url": "https://www.sncf-connect.com/train/horaires/Rennes/Paris",
+        "origin_station": "Rennes",
+        "destination_station": "Paris Montparnasse",
+        "service_date": "2026-11-24",
+        "kind": "official_dated_rail",
+        "notes": "SNCF Connect: tabela de 2026-11-24 (terça-feira), amostra 13:35–15:04, serviço direto. A mesma tabela em cache foi relida; isso não comprova reprodução ao vivo. Amostra de dia útil; não extrapolar frequência ou duração para sábado/domingo. Sem confirmação de 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_day_minimum",
+        "service_sample": {
+          "date": "2026-11-24",
+          "departure_local": "13:35",
+          "arrival_local": "15:04",
+          "duration_min": 89,
+          "transfers": 0
+        },
+        "weekday_sample": "tuesday",
+        "capture_origin": "cache",
+        "capture_review": "cache_reread"
+      }
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "paris",
+      "status": "rechecked_existing",
+      "observed_minutes": 225,
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/annecy/paris",
+        "https://trainconnect.co/routes/annecy-to-paris/"
+      ],
+      "notes": "DATA36 expansão: SNCF tabela de 01/12, TGV 6960; TrainConnect confirma mínimo 225 min e Gare de Lyon, dados SNCF. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/en-en/train/timetables/annecy/paris",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Annecy",
+            "destination_station": "Paris Gare de Lyon",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 225,
+            "duration_kind": "published_day_minimum",
+            "service_date": "2026-12-01",
+            "departure_local": "05:29",
+            "arrival_local": "09:14",
+            "transfers": 0,
+            "average_min": 273,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://trainconnect.co/routes/annecy-to-paris/",
+            "provider": "TrainConnect",
+            "mode": "rail",
+            "origin_station": "Annecy",
+            "destination_station": "Paris Gare de Lyon",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 225,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-12-08",
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30",
+        "agreement_kind": "published_minima"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": false,
+      "original_record": {
+        "base_id": "annecy",
+        "destination_id": "paris",
+        "mode": "rail",
+        "duration_min": 225,
+        "average_min": 283,
+        "source_url": "https://www.sncf-connect.com/fr-be/train/horaires/annecy/paris",
+        "origin_station": "Annecy",
+        "destination_station": "Paris Gare de Lyon",
+        "service_date": "2026-11-28",
+        "kind": "official_dated_rail",
+        "notes": "SNCF Connect: tabela de 2026-11-28 (sábado), amostra 15:29–19:14, serviço direto. A mesma tabela em cache foi relida; isso não comprova reprodução ao vivo. Amostra de fim de semana, apenas ida; não comprova retorno. Sem confirmação de 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_day_minimum",
+        "service_sample": {
+          "date": "2026-11-28",
+          "departure_local": "15:29",
+          "arrival_local": "19:14",
+          "duration_min": 225,
+          "transfers": 0
+        },
+        "weekday_sample": "saturday",
+        "capture_origin": "cache",
+        "capture_review": "cache_reread"
+      }
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "strasbourg",
+      "status": "rechecked_existing",
+      "observed_minutes": 222,
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/le-mans/strasbourg",
+        "https://orail.fr/trajet/le-mans/strasbourg"
+      ],
+      "notes": "DATA36 expansão: SNCF e Orail de 30/11: TGV 5464/5482, horários e estações iguais; Orail declara usar dados SNCF. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/strasbourg",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Le Mans",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 222,
+            "duration_kind": "published_day_minimum",
+            "service_date": "2026-11-30",
+            "departure_local": "09:30",
+            "arrival_local": "13:12",
+            "transfers": 0,
+            "average_min": 265,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://orail.fr/trajet/le-mans/strasbourg",
+            "provider": "Orail",
+            "mode": "rail",
+            "origin_station": "Le Mans",
+            "destination_station": "Strasbourg",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 222,
+            "duration_kind": "dated_service",
+            "service_date": "2026-11-30",
+            "departure_local": "09:30",
+            "arrival_local": "13:12",
+            "transfers": 0,
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30",
+        "agreement_kind": "service_duration_only"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": true,
+      "expected_documented": false,
+      "original_record": {
+        "base_id": "le_mans",
+        "destination_id": "strasbourg",
+        "mode": "rail",
+        "duration_min": 222,
+        "average_min": 265,
+        "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/strasbourg",
+        "origin_station": "Le Mans",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-11-24",
+        "kind": "official_dated_rail",
+        "notes": "SNCF Connect: tabela de 2026-11-24 (terça-feira), amostra 09:30–13:12, serviço direto. A mesma tabela em cache foi relida; isso não comprova reprodução ao vivo. Amostra de dia útil; não extrapolar frequência ou duração para sábado/domingo. Sem confirmação de 2027.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_day_minimum",
+        "service_sample": {
+          "date": "2026-11-24",
+          "departure_local": "09:30",
+          "arrival_local": "13:12",
+          "duration_min": 222,
+          "transfers": 0
+        },
+        "weekday_sample": "tuesday",
+        "capture_origin": "cache",
+        "capture_review": "cache_reread"
+      }
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "freiburg",
+      "status": "added_indicative",
+      "observed_minutes": 168,
+      "sources": [
+        "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+        "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf"
+      ],
+      "notes": "DATA36 expansão: As durações coincidem em capturas históricas. Rome2Rio apresenta amostra de 18/04; Trainline publica 168 min, sem reconsulta de tabela contemporânea. Não promove. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Thionville",
+            "destination_station": "Freiburg Hauptbahnhof",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 168,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-04-18",
+            "departure_local": "11:43",
+            "arrival_local": "14:31",
+            "transfers": 2,
+            "average_min": 176,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Thionville",
+            "destination_station": "Freiburg (Breisgau) Hbf",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 168,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": null,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 197,
+      "sources": [
+        "https://www.thetrainline.com/train-times/baden-baden-to-interlaken-west",
+        "https://www.rome2rio.com/Train/Baden-Baden/Interlaken"
+      ],
+      "notes": "DATA36 expansão: Trainline indica 197 min, Rome2Rio 213 min. Pickthetrain publica ICE 107 de 213 min, mas horários atuais e mínimo não foram corroborados. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/train-times/baden-baden-to-interlaken-west",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Baden-Baden",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 197,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 267,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.rome2rio.com/Train/Baden-Baden/Interlaken",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Baden-Baden",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 213,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 265,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "kehl",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 210,
+      "sources": [
+        "https://www.thetrainline.com/train-times/kehl-to-interlaken-ost"
+      ],
+      "notes": "DATA36 expansão: Trainline atualizado: mínimo 210 min, média 279 min; Rome2Rio remete a embarque em Strasbourg, não confirma o mesmo par ferroviário. Interlaken Ost explicitada. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/train-times/kehl-to-interlaken-ost",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Kehl",
+            "destination_station": "Interlaken Ost",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 210,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 279,
+            "capture_origin": "current_page",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "dijon",
+      "destination_id": "interlaken",
+      "status": "added_indicative",
+      "observed_minutes": 201,
+      "sources": [
+        "https://www.rome2rio.com/Train/Dijon/Interlaken",
+        "https://www.thetrainline.com/en/train-times/dijon-to-interlaken-west"
+      ],
+      "notes": "DATA36 expansão: Duas capturas históricas concordam em 201 min, mas não são uma nova validação atual. Rome2Rio tem amostra de 13/09. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.rome2rio.com/Train/Dijon/Interlaken",
+            "provider": "Rome2Rio",
+            "mode": "rail",
+            "origin_station": "Dijon Ville",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 201,
+            "duration_kind": "published_route_minimum",
+            "service_date": "2026-09-13",
+            "departure_local": "12:01",
+            "arrival_local": "15:22",
+            "transfers": 1,
+            "average_min": null,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          },
+          {
+            "source_url": "https://www.thetrainline.com/en/train-times/dijon-to-interlaken-west",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Dijon",
+            "destination_station": "Interlaken West",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 201,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 351,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "status": "added_indicative",
+      "observed_minutes": 138,
+      "sources": [
+        "https://www.thetrainline.com/fr/horaires-train/reims-a-obernai"
+      ],
+      "notes": "DATA36 expansão: Captura antiga Trainline: mínimo 138 min, média de FAQ 249 min; outras versões exibem mínimos distintos, Rome2Rio não corrobora mesma estação e mínimo. Pendente. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+      "source_crosscheck": {
+        "status": "pending",
+        "concordance": "different_minimum_or_sample",
+        "observations": [
+          {
+            "source_url": "https://www.thetrainline.com/fr/horaires-train/reims-a-obernai",
+            "provider": "Trainline",
+            "mode": "rail",
+            "origin_station": "Reims",
+            "destination_station": "Obernai",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 138,
+            "duration_kind": "published_route_minimum",
+            "service_date": null,
+            "departure_local": null,
+            "arrival_local": null,
+            "transfers": null,
+            "average_min": 249,
+            "capture_origin": "historical_cache",
+            "feed_relation": "unknown",
+            "checked_at": "2026-11-30"
+          }
+        ],
+        "checked_at": "2026-11-30"
+      },
+      "evidence_state": "structured_rechecked",
+      "expected_assessed": false,
+      "expected_documented": true
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "sources": [
+        "https://www.thetrainline.com/train-times/angers-to-colmar",
+        "https://kelbillet.com/train/horaire/angers-colmar-183-1009.html"
+      ],
+      "notes": "Trainline (01/12) publica mínimo 301 min; KelBillet apresenta 301 min em 22/11, Angers Saint-Laud–Colmar centre; amostra antiga e dia distinto, não confirma mínimo contemporâneo no mesmo par.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/rennes/colmar",
+        "https://www.kombo.co/fr/horaires-train-Rennes-Colmar"
+      ],
+      "notes": "SNCF 29/11: 285 min, média 324. Resultado de busca Kombo sugeria 285 min, mas página aberta omite o mínimo. Não confirma.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "basel",
+      "status": "review_pending",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/annecy/bale",
+        "https://www.rome2rio.com/Train/Annecy/Basel"
+      ],
+      "notes": "Tabela histórica 27/10 com 282 min coincide entre fontes, mas não revalidada por tabela atual.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "colmar",
+      "status": "review_pending",
+      "sources": [
+        "https://www.thetrainline.com/train-times/le-mans-to-colmar",
+        "https://www.sncf-connect.com/train/horaires/le-mans/colmar"
+      ],
+      "notes": "Trainline publica 261 min; resultado de busca SNCF coincide, mas página reaberta retorna captura antiga diferente. Não promove.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "angers",
+      "destination_id": "strasbourg",
+      "status": "review_pending",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/angers/strasbourg",
+        "https://trainconnect.co/routes/angers-to-strasbourg/"
+      ],
+      "notes": "TrainConnect indica 264 min diretos; mínimo SNCF publicado 250 min não corroborado por tabela equivalente.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "strasbourg",
+      "status": "review_pending",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/annecy/strasbourg"
+      ],
+      "notes": "Tabela de 13/11 indicava 385 min, sem segunda fonte contemporânea.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "basel",
+      "status": "review_pending",
+      "sources": [
+        "https://www.rome2rio.com/s/Esch-sur-Alzette/Basel"
+      ],
+      "notes": "Opção integral 289 min de ônibus 551 + trem via Thionville/Strasbourg; resumo ferroviário parte de Longwy. Não tratar como trem desde Esch.",
+      "evidence_state": "reconsulted_no_promotion"
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "obernai",
+      "status": "review_pending",
+      "sources": [
+        "https://www.rome2rio.com/Train/Annecy/Obernai",
+        "https://www.rome2rio.com/s/Annecy/Obernai"
+      ],
+      "notes": "Resumo 426 min parte de Aix-les-Bains em uma versão; outra declara Annecy. Estação inicial divergente, não promove.",
+      "evidence_state": "reconsulted_no_promotion"
+    }
+  ],
+  "expected_totals": {
+    "documented": 247,
+    "assessed": 228,
+    "denominator": 374
+  },
+  "baseline_snapshot": "data35_rec06_snapshot_2026_11.json"
+}

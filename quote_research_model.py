@@ -5,6 +5,7 @@ published evidence, budget spreadsheet or financial baseline.
 """
 from __future__ import annotations
 import json
+import re
 from copy import deepcopy
 from datetime import date,datetime,timezone
 from decimal import Decimal,InvalidOperation,ROUND_HALF_UP
@@ -28,6 +29,20 @@ def _money(value:str)->Decimal:
     if not amount.is_finite() or amount<=0 or amount>Decimal("10000000"):
         raise ValueError("Valor fora dos limites")
     return amount
+
+
+def normalize_input_amount(value: str) -> str:
+    """Accept pt-BR input without changing the persisted Decimal contract."""
+    if not isinstance(value, str):
+        raise ValueError("Informe um valor monetário")
+    value = value.strip()
+    if "," in value:
+        if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+),[0-9]{1,2}", value):
+            raise ValueError("Valor inválido; use 2.850,00 ou 2850.00")
+        value = value.replace(".", "").replace(",", ".")
+    elif not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        raise ValueError("Valor inválido; use 2.850,00 ou 2850.00")
+    return format(_money(value), "f")
 
 
 def _day(value):
@@ -156,50 +171,103 @@ def remove_quote(collection:dict,quote_id:str)->dict:
 def comparable_quotes(a:dict,b:dict)->bool:
     """Avoid pretending disparate prices refer to the same item or trip."""
     a,b=validate_quote(a),validate_quote(b)
-    keys=("plan_id","category","city_id","currency","unit","quantity",
+    keys=("plan_id","category","currency","unit","quantity",
           "travelers","start_date","end_date")
-    return all(a[k]==b[k] for k in keys)
+    if not all(a[k]==b[k] for k in keys):
+        return False
+    if a["category"]=="housing":
+        try:
+            housing_quote_amount(a)
+            housing_quote_amount(b)
+        except ValueError:
+            return False
+        return True
+    return a["city_id"]==b["city_id"]
 
 
 def quote_difference(a:dict,b:dict)->Decimal|None:
     if not comparable_quotes(a,b):return None
+    if a["category"]=="housing":
+        return (housing_quote_amount(b)-housing_quote_amount(a)).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
     return (_money(b["amount"])-_money(a["amount"]))*a["quantity"]
 
 
-def housing_budget_whatif(quote:dict,plan:dict,allowance_brl,*,fx_brl_per_unit:str|None=None)->dict:
-    """ONLY complete France stay, in the official base, for two people.
+def housing_quote_amount(quote, *, charged_months=None):
+    """Normalize a validated housing quote for its own dated window.
 
-    This is a replacement what-if (quote - existing France housing allowance),
-    not a new expense. All non-comparable situations remain unknown.
+    Quantity 1 for monthly means a unit rate; >1 is explicitly billed
+    monthly units. No extrapolation to a different window.
     """
     q=validate_quote(quote)
-    reason="Cotação não comparável à provisão completa de moradia"
-    if (q["plan_id"]!=plan["plan_id"] or q["category"]!="housing"
-            or q["city_id"]!=plan["base_city"] or q["unit"]!="stay"
-            or q["quantity"]!=1 or q["travelers"]!=2):
-        return {"delta_brl":None,"reason":reason}
+    if q["category"]!="housing" or q["travelers"]!=2 or not q["city_id"] or not q["start_date"]:
+        raise ValueError("Informe cidade, datas e dois viajantes")
+    nights=(date.fromisoformat(q["end_date"])-date.fromisoformat(q["start_date"])).days
+    qty=q["quantity"]
+    if q["unit"]=="stay" and qty==1 and charged_months is None:
+        multiplier=Decimal(1)
+    elif q["unit"]=="night" and qty in (1,nights) and charged_months is None:
+        multiplier=Decimal(nights)
+    elif q["unit"]=="month" and 1<=qty<=12:
+        if charged_months is not None and (type(charged_months) is not int or not 1<=charged_months<=12):
+            raise ValueError("Quantidade de mensalidades inválida")
+        if qty>1 and charged_months not in (None,qty):
+            raise ValueError("Preserve as mensalidades informadas na cotação")
+        multiplier=Decimal(qty if qty>1 else charged_months) if qty>1 or charged_months is not None else Decimal(nights)/30
+    else:
+        raise ValueError("Unidade ou quantidade incompatível com a hospedagem")
+    return _money(q["amount"])*multiplier
+
+
+def housing_budget_whatif(quote:dict,plan:dict,allowance_brl,*,fx_brl_per_unit:str|None=None)->dict:
+    """Estimate a dated housing alternative without modifying the plan.
+
+    A different period gets a standalone estimate, never a full-plan delta.
+    Monthly rates are illustrative 30-day prorations, not booking terms.
+    """
+    q=validate_quote(quote)
+    def unavailable(reason):
+        return {"delta_brl":None,"estimated_cost_brl":None,"reason":reason}
+    if q["plan_id"]!=plan["plan_id"] or q["category"]!="housing":
+        return unavailable("Cotação não pertence à hospedagem deste roteiro")
+    if not q["city_id"]:
+        return unavailable("Informe a cidade da hospedagem")
+    if q["travelers"]!=2:
+        return unavailable("A comparação exige dois viajantes")
     if q["start_date"] is None or q["end_date"] is None:
-        return {"delta_brl":None,"reason":"Período desconhecido"}
-    arrival=date.fromisoformat(plan["departure_date"])
-    from datetime import timedelta
-    france_start=arrival+timedelta(days=plan["italy_days"])
-    france_end=arrival+timedelta(days=plan["total_days"])
-    if (date.fromisoformat(q["start_date"])!=france_start or
-            date.fromisoformat(q["end_date"])!=france_end):
-        return {"delta_brl":None,"reason":"Datas da cotação não cobrem exatamente a estadia prevista"}
+        return unavailable("Informe o período da hospedagem")
+    nights=(date.fromisoformat(q["end_date"])-date.fromisoformat(q["start_date"])).days
+    try:
+        total=housing_quote_amount(q)
+    except ValueError as exc:
+        return unavailable(str(exc))
+    basis=("Valor informado para a estadia" if q["unit"]=="stay" else
+           "Tarifa por noite × noites" if q["unit"]=="night" else
+           "Mensalidades informadas na cotação" if q["quantity"]>1 else
+           "Estimativa proporcional a meses de 30 dias; cobrança real não confirmada")
     if q["currency"]=="BRL":
         rate=Decimal("1")
     elif fx_brl_per_unit is None:
-        return {"delta_brl":None,"reason":"Câmbio de simulação não informado"}
+        return unavailable("Câmbio de simulação não informado")
     else:
         rate=_money(fx_brl_per_unit)
     try:allowance=Decimal(str(allowance_brl))
     except (ValueError,InvalidOperation,TypeError) as exc:
         raise ValueError("Provisão inválida") from exc
     if not allowance.is_finite() or allowance<0:raise ValueError("Provisão inválida")
-    actual=_money(q["amount"])*rate
-    delta=(actual-allowance).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
-    return {"delta_brl":str(delta),"reason":"Substituição hipotética da verba de moradia, não despesa adicional"}
+    actual=total*rate
+    from rec08_economic_comparison_model import housing_window
+    window=housing_window(plan)
+    same_window=(q["start_date"],q["end_date"])==(window["checkin"],window["checkout"])
+    result={"delta_brl":None,"estimated_cost_brl":str(actual.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)),
+            "nights":nights,"same_plan_window":same_window,
+            "alternative_base":q["city_id"]!=plan["base_city"],
+            "reason":basis+"; taxas não discriminadas podem estar ausentes"}
+    if not same_window:
+        result["reason"]+=". Período diferente do plano: sem substituição da provisão integral"
+        return result
+    result["delta_brl"]=str((actual-allowance).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP))
+    result["reason"]+=". Substituição hipotética da verba de moradia, não despesa adicional"
+    return result
 
 
 def cloud_load(store)->tuple[dict,int|None]:

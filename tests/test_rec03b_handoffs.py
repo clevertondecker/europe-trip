@@ -177,9 +177,10 @@ class HandoffAppTests(unittest.TestCase):
         def choose_city(base):
             key="rec03a_pick_"+base
             if not any(x.key==key for x in app.checkbox):
-                if not app.checkbox(key="rec03a_show_all").value:
-                    app.checkbox(key="rec03a_show_all").check().run()
-                app.text_input(key="rec03a_search").set_value(base).run()
+                mode=app.segmented_control(key="rec03a_catalog_mode")
+                if mode.value!="Todas as cidades":
+                    mode.set_value("Todas as cidades").run()
+                app.selectbox(key="rec03a_city").select(base).run()
             self.assertFalse(app.exception,str(app.exception))
             app.checkbox(key=key).check().run()
             self.assertFalse(app.exception,str(app.exception))
@@ -188,6 +189,7 @@ class HandoffAppTests(unittest.TestCase):
         # UX87 uses the same CHOICE but renders in its dedicated view.
         self.assertFalse(any('class="ux97-table"' in m.value for m in app.markdown))
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        app.segmented_control(key="ux135_area").set_value("Logística").run()
         self.assertTrue(any('class="ux97-table"' in m.value for m in app.markdown))
         self.assertFalse(any(x.key=="rec03a_inline_matrix" for x in app.checkbox))
         self.assertTrue(any(x.key=="rec03a_inline_sources" for x in app.checkbox))

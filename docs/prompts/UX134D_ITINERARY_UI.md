@@ -1,5 +1,8 @@
 # UX134D — Meus roteiros, QA e rollout
 
+> **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
+
+
 ## Pré-requisito
 
 A/B/C aprovadas e testes verdes. Usar lifecycle único, status e contratos existentes; não criar segundo writer, lógica de calendário ou cálculo de orçamento.

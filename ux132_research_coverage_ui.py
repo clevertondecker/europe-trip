@@ -1,10 +1,9 @@
 """UX132: documentary coverage without itinerary or wishlist dependencies."""
 import logging
-from time import perf_counter
 import streamlit as st
 
 from ux132_research_coverage_model import (
-    build_coverage_view, connection_rows, filter_coverage_rows,
+    connection_rows, filter_coverage_rows,
     SORT_OPTIONS, STATUS_OPTIONS,
 )
 from rail_reference_projection_model import format_minutes
@@ -32,29 +31,15 @@ def _table(rows):
     } for r in rows]
 
 
-def render_rail_coverage(*, discovery=None, research=None):
-    try:
-        started = perf_counter()
-        view = build_coverage_view(discovery=discovery, research=research)
-        _LOG.debug("UX132 coverage projection: %.3fs", perf_counter() - started)
-    except Exception:
-        _LOG.exception("UX132 coverage unavailable")
-        st.error("Não foi possível carregar a cobertura. Seu roteiro e suas escolhas permanecem intactos.")
+def render_rail_coverage(*, view):
+    """Render detail from the already scoped canonical projection."""
+    st.caption("Conexões de ida no recorte selecionado. Local não entra no denominador; retorno e última milha não estão confirmados.")
+    topic = st.selectbox("Detalhe de transporte", ("Conexões", "Tarifas e retornos"),
+                         **widget_state("ux133a_rail_topic", "Conexões",
+                                        lambda v: v in ("Conexões", "Tarifas e retornos")))
+    if topic == "Tarifas e retornos":
+        render_fare_evidence(view, scoped=True)
         return
-
-    counts = view["global"]
-    cols = st.columns(4)
-    cols[0].metric("Cidades-base", view["base_count"])
-    cols[1].metric("Destinos no catálogo", view["destination_count"])
-    cols[2].metric("Conexões com tempo", f'{counts["timed"]}/{counts["eligible"]}')
-    cols[3].metric("Cobertura ferroviária", _pct(counts))
-    st.caption("Universo global: pares dirigidos. Pares locais ficam fora do denominador.")
-    st.info("Cobertura documental mede disponibilidade de referências, não viabilidade logística. "
-            "Retorno, última milha e horários de 2027 não estão confirmados.")
-    render_fare_evidence(view)
-    priority = view["priority"]
-    st.caption(f'Cinco bases prioritárias: {_pct(priority)} '
-               f'({priority["timed"]}/{priority["eligible"]} pares não locais).')
     sections = ("Cidades-base", "Destinos")
     section = st.segmented_control(
         "Detalhamento da cobertura", sections,
@@ -62,23 +47,17 @@ def render_rail_coverage(*, discovery=None, research=None):
     ) or st.session_state["ux132_coverage_section_shadow"]
     rows = view["bases"] if section == "Cidades-base" else view["destinations"]
     axis = "bases" if section == "Cidades-base" else "destinations"
-    cols = st.columns(3 if axis == "bases" else 2)
+    cols = st.columns(2)
     query = cols[0].text_input("Pesquisar cidade", placeholder="Digite o nome",
                               **widget_state("ux132_search_" + axis, "", lambda v: isinstance(v, str)))
     order = cols[1].selectbox("Ordenar por", SORT_OPTIONS,
                              **widget_state("ux132_sort_" + axis, SORT_OPTIONS[0], lambda v: v in SORT_OPTIONS))
-    if axis == "bases":
-        scopes = ("Cinco bases prioritárias", "Todas as bases")
-        scope = cols[2].selectbox("Recorte de bases", scopes,
-                                  **widget_state("ux132_base_scope", scopes[0], lambda v: v in scopes))
-        if scope == scopes[0]:
-            rows = [r for r in rows if r["id"] in view["priority_ids"]]
     gaps_only = st.checkbox("Somente cidades com lacunas de tempo",
                             **widget_state("ux132_only_gaps_" + axis, False, lambda v: isinstance(v, bool)))
     total = len(rows)
     rows = filter_coverage_rows(rows, query=query, gaps_only=gaps_only, sort=order)
     st.caption(f'{len(rows)} de {total} cidades no recorte. Os filtros não alteram os '
-               "indicadores globais. Cobertura não indica a melhor cidade.")
+               "indicadores do recorte. Cobertura não indica a melhor cidade.")
     if not rows:
         st.info("Nenhuma cidade corresponde aos filtros. Altere a busca ou o recorte.")
         return
@@ -129,18 +108,24 @@ def render_rail_coverage(*, discovery=None, research=None):
                 config = {"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}
             st.dataframe(table, hide_index=True, width="stretch",
                          column_config=config, key="ux132_gaps_" + section)
+            target = st.session_state.pop("ux133a_pending_rail_target", None)
             timed = { (c["destination_id"] if axis == "bases" else c["base_id"]): c
                       for c in connections if c["category"] in ("historical", "reference_only")
-                      or c.get("quality_review") }
+                      or c.get("quality_review") or c.get("rec06_reference")
+                      or target == (c["base_id"], c["destination_id"]) }
+            # A pending pair without a source must remain selectable, not silently
+            # jump to the first documented connection.
+            if status == "Todas":
+                timed = {(c["destination_id"] if axis == "bases" else c["base_id"]): c for c in connections}
             if timed:
-                with st.expander("Consultar fonte e ressalvas"):
+                with st.expander("Consultar fonte e ressalvas", expanded=bool(target)):
                     key = "ux132_connection_" + axis
                     owner_key = key + "_city"
                     if st.session_state.get(owner_key) != row["id"]:
                         st.session_state.pop(key + "_shadow", None)
                         st.session_state[owner_key] = row["id"]
                     chosen = st.selectbox(
-                        "Conexão documentada", list(timed),
+                        "Conexão para detalhar", list(timed),
                         format_func=lambda k: timed[k][counterpart],
                         **widget_state(key, next(iter(timed)), lambda v: v in timed),
                     )
@@ -158,6 +143,9 @@ def render_rail_coverage(*, discovery=None, research=None):
                         st.caption(str(c["notes"]))
                     if c["variation"]:
                         st.caption("Há variação entre referências; não implica contradição confirmada.")
+                    if c.get("rec06_reference"):
+                        from ux105_base_city_context import render_rec06_route_detail
+                        render_rec06_route_detail(c["rec06_reference"])
                     review = c.get("quality_review")
                     original = c.get("reviewed_observation")
                     if review and original:
@@ -220,12 +208,22 @@ def render_rail_coverage(*, discovery=None, research=None):
                    "Local indica acesso urbano a verificar, não lacuna ferroviária.")
 
 
-def render_fare_evidence(view, fares=None):
+def render_fare_evidence(view, fares=None, *, scoped=False):
     with st.expander("Tarifas e retornos documentados"):
         try:
             from data26b_rail_fare_evidence_model import load_rail_fares
             fares = load_rail_fares() if fares is None else fares
             names = {canonical_place(r["id"]): r["name"] for r in view["bases"] + view["destinations"]}
+            from ux133a_coverage_model import fare_in_scope
+            base_ids = {canonical_place(r["id"]) for r in view["bases"]}
+            dest_ids = {canonical_place(r["id"]) for r in view["destinations"]}
+            def in_scope(r, reverse=False):
+                return not scoped or fare_in_scope(r, base_ids, dest_ids,
+                    all_destinations=view.get("all_destinations", False), reverse=reverse)
+            if scoped:
+                st.caption("Indicadores de tarifas: universo original da pesquisa tarifária. "
+                           "Registros respeitam origens e destinos selecionados; Todos inclui endpoints exclusivos da pesquisa tarifária. "
+                           "Produtos regionais mantêm geografia própria.")
             st.caption(f'{fares["documented"]} observações · {fares["roundtrips"]} com retorno registrado.')
             st.caption("Evidência documental, sem confirmação independente para 2027. Não altera o orçamento.")
             from data26b1_fare_reference_model import load_fare_references, fare_reference_coverage
@@ -242,10 +240,10 @@ def render_fare_evidence(view, fares=None):
                 return names.get(canonical_place(ident), ident.replace("_", " ").title())
             status_options = ("Observações recentes", "Histórico", "Lacunas")
             choice = st.selectbox("Evidência tarifária", status_options, key="ux132_fare_reference_status")
-            base_options = ["Todas"] + sorted(coverage["by_base"])
-            base = st.selectbox("Base da pesquisa tarifária", base_options, format_func=lambda x: x if x == "Todas" else city(x), key="ux132_fare_reference_base")
+            base_options = ["Todas"] + sorted(k for k in coverage["by_base"] if not scoped or k in base_ids)
+            base = st.selectbox("Base da pesquisa tarifária", base_options, format_func=lambda x: x if x == "Todas" else city(x), **widget_state("ux132_fare_reference_base", "Todas", lambda v: v in base_options))
             def selected(r):
-                return base == "Todas" or canonical_place(r["origin_id"]) == base
+                return in_scope(r) and (base == "Todas" or canonical_place(r["origin_id"]) == base)
             if choice == "Lacunas":
                 gap_labels = {"research_pending":"Pendente", "source_no_price":"Fonte sem preço", "technical_failure":"Falha técnica", "ambiguous_destination":"Destino ambíguo", "insufficient_conditions":"Condições insuficientes", "non_rail_offer":"Oferta não ferroviária", "unavailable_on_date":"Indisponibilidade na data", "historical_not_reproduced":"Histórico não reproduzido"}
                 rows = [{"Origem":city(r["origin_id"]), "Destino":city(r["destination_id"]), "Motivo":gap_labels[r["reason"]], "Consulta":r["researched_at"], "Fonte":r["source_url"]} for r in refs["gaps"] if selected(r)]
@@ -255,7 +253,8 @@ def render_fare_evidence(view, fares=None):
                 st.dataframe(rows, hide_index=True, column_config={"Fonte": st.column_config.LinkColumn("Fonte", display_text="Abrir fonte")}, key="ux132_fare_reference_rows")
             else:
                 st.caption("Nenhuma observação neste filtro.")
-            returns = refs.get("return_references", [])
+            returns = [r for r in refs.get("return_references", []) if in_scope(r, reverse=True)
+                       and (base == "Todas" or canonical_place(r["destination_id"]) == base)]
             if returns:
                 st.markdown("**Retorno — referências indicativas independentes**")
                 st.caption("Por pessoa, trecho único e segunda classe. Datas e serviços não vinculados às amostras de horários. Não somar com a ida para declarar uma cotação.")
@@ -302,7 +301,7 @@ def render_fare_evidence(view, fares=None):
                 st.markdown(f'[Fonte oficial do produto]({p["source_url"]})')
                 for url in p["additional_source_urls"]:
                     st.markdown(f'[Fonte complementar oficial]({url})')
-            samples = fares.get("schedule_samples", [])
+            samples = [s for s in fares.get("schedule_samples", []) if selected(s["outbound"])]
             if samples:
                 st.markdown("**Horários datados de ida e retorno — amostras documentais**")
                 st.caption(f'{len(samples)} pares de horários datados. Não são cotações para dois adultos nem confirmação de lugares. Estações identificadas na fonte, não reconciliadas.')
@@ -331,9 +330,10 @@ def render_fare_evidence(view, fares=None):
                     st.caption(f'{leg["departure_at"]} → {leg["arrival_at"]}')
                     st.markdown(f'[Fonte do horário — {label}]({leg["source_url"]})')
                 st.caption("Janela bruta entre chegada e partida; última milha, tempo líquido, preços e viabilidade para 2027 não verificados.")
-            if not fares["records"]:
-                st.caption("Nenhuma cotação individual cadastrada.")
-            for record in fares["records"]:
+            records = [r for r in fares["records"] if selected(r["outbound"])]
+            if not records:
+                st.caption("Nenhuma cotação individual neste recorte.")
+            for record in records:
                 q, out, back = record["quote"], record["outbound"], record["inbound"]
                 origin = names.get(out["origin_id"], out["origin_id"].replace("_", " ").title())
                 destination = names.get(out["destination_id"], out["destination_id"].replace("_", " ").title())

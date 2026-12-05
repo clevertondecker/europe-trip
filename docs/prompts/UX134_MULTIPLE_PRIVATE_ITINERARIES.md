@@ -1,5 +1,19 @@
 # UX134 — Meus roteiros: roadmap revisado
 
+> **Backlog condicionado — decisão de 05/12/2026.** Não iniciar esta etapa, não alterar código/persistência nem mergear automaticamente. A necessidade de estudar bases não exige por si só múltiplos TripPlans completos. Reabrir somente se o usuário confirmar um caso concreto que os estudos/cenários e o plano único não atendam (por exemplo dois roteiros completos independentes, com datas, atrações e orçamento próprios, a alternar e conservar). Revalidar main, contratos, IAM e todos os gates originais antes de executar. A decisão de adiamento não elimina nenhuma proteção de privacidade, CAS, concorrência, isolamento ou migração.
+
+## Review de prioridade (05/12/2026, main 87c6beb)
+
+**Decisão: manter em backlog, preservar roadmap A–D como referência condicional.** A escolha de cidade-base é a prioridade atual. A inspeção de código mostra capacidades existentes, não equivalência funcional a múltiplos planos:
+
+- base_scenario_model.py: seleção exploratória de bases e referências, sem alteração do TripPlan.
+- base_scenario_store.py: make_scenario/validate_scenario e import/export de cenário leve (cidade, dias, notas); status exploratory_only, sem datas/visitas/orçamento independentes. Não confundir com múltiplos roteiros privados persistidos.
+- scenario_comparison_model.py: comparação read-only de propostas por perfil e diferenças para um plano canônico, não armazenamento de planos independentes.
+- private_city_studies.py: biblioteca de estudos isolada por owner, com PrivateArchiveStore/CAS, add_study e vínculo opcional base_plan_id; não substituir por um segundo writer. Revisar integração em private_city_studies_ui.py e a comparação de bases existente antes de propor novas funcionalidades.
+
+Alternativa imediata: comparar bases/hipóteses com REC03/08/09/12D e usar a biblioteca de estudos e export/import de cenários onde suportado. Um plano oficial permanece a autoridade. Se faltar somente uma visão comparativa ou anotação, considerar ajuste local proporcional, sem executar UX134A–D. Não alegar que a necessidade de dois planos completos já é atendida: não é. Perguntar se existe necessidade concreta de reter e alternar roteiros com decisões independentes antes de reativar A. Em caso afirmativo, A volta a revisar todos os contratos e a segurança, B–D continuam condicionados aos gates originais; nenhum acesso GCS/IAM ou implantação foi verificado neste review.
+
+
 **Status:** proposta documental, PR #287. Não executar todas as etapas de uma vez. Review de 28/11/2026, complementado em 03/12/2026 após DATA47B (#333) e UX133A (#334). Baseline inicial main d236f99; Wengen #286 já integrado. Revalidar main e consumidores antes de cada etapa.
 
 ## Objetivo e decisões de produto

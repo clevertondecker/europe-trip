@@ -36,3 +36,19 @@ def navigation_widget_state(key, options):
     restore_widget(key, shadow, options[0], lambda v: v in options)
     return {"key": key, "on_change": _remember_navigation,
             "args": (key, shadow, tuple(options))}
+
+
+def select_comparison_pair(pairs,names,key):
+    """A presentation-only selector, shared by the summary and costs.
+
+    No change to canonical city choices, research scope or financial inputs.
+    """
+    if not pairs:
+        return None
+    if len(pairs)==1:
+        return pairs[0]
+    options=[tuple(p["base_ids"]) for p in pairs]
+    chosen=st.selectbox("Comparar em detalhe",options,
+        format_func=lambda ids:" × ".join(names[b] for b in ids),
+        **widget_state(key,options[0],lambda v:v in options))
+    return next((p for p in pairs if tuple(p["base_ids"])==chosen),pairs[0])

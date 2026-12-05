@@ -132,6 +132,7 @@ def _documentary_detail(cell, raw):
         "variation": False,
         "quality_review": deepcopy(cell.get("data26c_quality_review")),
         "reviewed_observation": deepcopy(cell.get("data26c_reviewed_observation")),
+        "rec06_reference": deepcopy(cell.get("rec06_reference")),
     }
     if not timed:
         return detail

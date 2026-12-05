@@ -7,6 +7,16 @@ TIMED = frozenset(("historical", "reference_only"))
 CATEGORIES = TIMED | {"local", "no_time"}
 
 
+def planning_time_present(cell):
+    """Timed planning reference; preserve pending-crosscheck semantics."""
+    return cell.get("category") in TIMED and cell.get("status") != "crosscheck_pending"
+
+
+def comparison_time_eligible(cell):
+    """Only eligible reference types enter minimum arithmetic."""
+    return planning_time_present(cell) and cell.get("comparison_minimum_eligible") is not False
+
+
 def weighted_coverage(selected, weights=DEFAULT_WEIGHTS):
     """Measure presence of a timed reference, not evidence quality or feasibility.
 

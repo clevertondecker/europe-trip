@@ -7,7 +7,12 @@ from copy import deepcopy
 from datetime import date,timedelta
 from uuid import uuid4
 
-BASES={"mulhouse","strasbourg","metz","nancy"}
+# Explicit adoption policy: the current researched catalogue, not the attraction matrix.
+BASES={"mulhouse","strasbourg","metz","nancy","colmar","selestat","saint_louis",
+       "belfort","besancon","thionville","haguenau","saverne","reims","lille",
+       "arras","dijon","angers","le_mans","annecy","rennes",
+       "freiburg","offenburg","kehl","karlsruhe","baden_baden","saarbrucken",
+       "trier","lorrach","aachen","arlon","liege","namur","luxembourg_city","esch"}
 PROFILES={"balanced","economy","experience"}
 SCHEMA_VERSION=1
 
@@ -93,7 +98,7 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
         if stage=="Itália" and not destination.startswith("italy_"):
             raise ValueError("Destino não pertence à Itália")
         if stage=="França" and destination.startswith("italy_"):
-            raise ValueError("Passeio não pertence à França")
+            raise ValueError("Passeio não pertence à temporada europeia")
         exact=visit.get("exact_date")
         allowed_keys={"destination_id","stage","attractions","period"}
         if exact is not None:
@@ -153,6 +158,8 @@ def with_revision(plan:dict,updates:dict)->dict:
 def apply_proposal(plan:dict,proposal:dict,approved:bool=False)->dict:
     """Preview is immutable. Approval is the sole way to modify assignments."""
     if not approved: return deepcopy(plan)
+    if proposal.get("status")=="diagnostic_only":
+        raise ValueError("Diagnóstico sem novas datas não pode ser aprovado")
     if proposal.get("base_revision")!=plan["revision"]:
         raise ValueError("Proposta obsoleta; recalcular")
     if proposal.get("base_city")!=plan["base_city"]:

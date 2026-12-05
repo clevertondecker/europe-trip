@@ -81,10 +81,15 @@ class UX114ExplicitReviewTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],before)
 
     def test_research_only_candidates_cannot_start_review(self):
-        app=self.ready(("lille","freiburg"))
-        self.assertNotIn("ux114_open_review",{b.key for b in app.button})
-        self.assertTrue(any("Somente pesquisa" in x.value for x in app.caption))
-        self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
+        # All 34 current cities are eligible; exercise the fallback under a
+        # restricted policy rather than pretending a supported city is not eligible.
+        from unittest.mock import patch
+        from trip_plan_model import BASES
+        with patch("trip_plan_model.BASES", BASES-{"offenburg","freiburg"}):
+            app=self.ready(("offenburg","freiburg"))
+            self.assertNotIn("ux114_open_review",{b.key for b in app.button})
+            self.assertTrue(any("Somente pesquisa" in x.value for x in app.caption))
+            self.assertEqual(app.session_state["advisor_plan"]["base_city"],"mulhouse")
 
     def test_partial_and_empty_catalog_never_silently_replace_destinations(self):
         supported,missing=_review_destinations(("paris","unsupported_ux114","colmar"))
@@ -234,6 +239,23 @@ render_base_review_scope(ctx)
         self.assertTrue(any("Cidade-base oficial atualizada" in x.value
                             for x in app.success))
 
+
+
+    def test_review_action_remains_unique_and_available_in_detail_areas(self):
+        app=self.ready(("metz","nancy"))
+        before=deepcopy(app.session_state["advisor_plan"])
+        for area in ("Logística","Custos","Rotina","Resumo","Custos"):
+            app.segmented_control(key="ux135_area").set_value(area).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(sum(b.key=="ux114_open_review" for b in app.button),1)
+            self.assertEqual(app.session_state["advisor_plan"],before)
+            if area!="Resumo":
+                self.assertTrue(any(x.label=="Revisar cidade-base no roteiro" for x in app.expander))
+        app.selectbox(key="ux114_preferred_base").set_value("nancy").run()
+        app.button(key="ux114_open_review").click().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertEqual(app.session_state["ux114_review_base"],"nancy")
+        self.assertEqual(app.session_state["advisor_plan"],before)
 
 if __name__=="__main__":
     unittest.main()

@@ -1,5 +1,7 @@
 # ARCH 1.4 — Performance baseada em medição
 
+> **Histórico:** ARCH-A removeu o adaptador `arch14_macro_coverage_cache.py` e seus quatro testes específicos após comprovar ausência de consumidores produtivos e de finalidade diagnóstica independente. A implementação original está preservada no [commit 12f3fa4](https://github.com/clevertondecker/europe-trip/blob/12f3fa452fb5d7806cd9854c102a5a24764f2352/arch14_macro_coverage_cache.py). As instruções e medições abaixo descrevem exclusivamente o mecanismo antigo; não se aplicam à UX133A.
+
 A tela `Explorar → Comparar → Pesos das 30 cidades` construía as métricas
 macro do DQ3.2 a cada rerun do Streamlit, carregando repetidamente fontes e
 fazendo o join completo entre 30 cidades e destinos. Criamos um adaptador
@@ -48,3 +50,12 @@ SLA ou promessa de ganho de velocidade para todas as telas.
 Para invalidar: aguardar TTL de 300 segundos, mudar a tupla de IDs das
 cidades ou chamar `cached_macro_coverage_rows.clear()`. Dados de
 fontes alterados fora do deploy podem ficar até o TTL no cache.
+
+## Medições históricas adicionais (04/12/2026)
+
+| CI | Frio (ms) | Quente (ms) | Após clear (ms) |
+|---|---:|---:|---:|
+| [Main 12f3fa4](https://github.com/clevertondecker/europe-trip/actions/runs/47252740371) | 195,463 | 0,303 | 271,117 |
+| [Primeiro HEAD ARCH-A](https://github.com/clevertondecker/europe-trip/actions/runs/47343986390) | 118,803 | 0,252 | 217,175 |
+
+O benchmark foi mantido como evidência histórica, não como código sem consumidor. Nenhuma destas amostras mede reruns de produção ou justifica novo cache.

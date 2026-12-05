@@ -48,7 +48,7 @@ class DecisionModelTests(unittest.TestCase):
         self.assertEqual(result["destinations"],["strasbourg","colmar"])
         self.assertIn("colmar",shared_destinations(plan))
         by={r["id"]:r for r in result["candidates"]}
-        self.assertFalse(by["offenburg"]["official_supported"])
+        self.assertTrue(by["offenburg"]["official_supported"])
         self.assertTrue(by["strasbourg"]["official_supported"])
         self.assertEqual(by["offenburg"]["routes"][0]["official_minutes"],49)
         self.assertEqual(by["offenburg"]["routes"][0]["candidate_minutes"],25)
@@ -103,12 +103,13 @@ class DecisionModelTests(unittest.TestCase):
                         plan,other,dests,rents,self.data,False,60,6.3)
         self.assertEqual(plan,original)
 
-    def test_explicit_review_only_four_supported_bases(self):
+    def test_explicit_review_for_foreign_and_original_bases(self):
         plan=new_plan()
         result=self.study(plan)
         before=deepcopy(plan)
-        with self.assertRaises(ValueError):
-            review_base_application(plan,result,"offenburg")
+        foreign=review_base_application(plan,result,"offenburg")
+        self.assertEqual(approve_settings(plan,foreign),before)
+        self.assertEqual(approve_settings(plan,foreign,confirmed=True)["base_city"],"offenburg")
         review=review_base_application(plan,result,"strasbourg")
         self.assertEqual(plan,before)
         self.assertEqual(approve_settings(plan,review),before)

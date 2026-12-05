@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from math import atan2, cos, radians, sin, sqrt, isfinite
 from evidence_validation import is_https_url, parse_iso_date
+from destination_identity import canonical_destination_id
 from copy import deepcopy
 from pathlib import Path
 from collections import defaultdict
@@ -17,6 +18,7 @@ DOCUMENTARY_REVIEWS = ROOT / "data" / "attraction_documentary_reviews_2026_11.js
 ROUTES = ROOT / "data" / "base_destination_routes_2027.json"
 VALID_TICKET_STATUS = {"operator_published", "unknown", "not_applicable"}
 VALID_CURRENCIES = {"EUR", "CHF"}
+# Frozen historical dataset scope, not the TripPlan eligibility policy.
 VALID_BASES = {"mulhouse", "strasbourg", "metz", "nancy"}
 
 
@@ -174,15 +176,55 @@ def validate_routes(data: dict) -> None:
             raise ValueError("Tarifa histórica não vale como cotação 2027")
 
 
-def route_for(routes: dict, base: str, dest: str) -> dict:
+def route_for(routes: dict, base: str, dest: str, *, reference_resolver=None) -> dict:
     for r in routes["routes"]:
         if r["base_id"] == base and r["destination_id"] == dest:
             return r
-    raise ValueError("Rota ausente na matriz")
+    from trip_plan_model import BASES
+    # Do not mask a broken historical matrix or an unknown destination.
+    if base not in BASES or base in VALID_BASES or dest not in routes["destinations"]:
+        raise ValueError("Rota ausente na matriz")
+    return _partial_planning_route(base, dest, reference_resolver=reference_resolver)
 
 
-def line_of_sight_km(base: dict, destination: dict) -> float:
+def _partial_planning_route(base, dest, *, reference_resolver=None):
+    """A planning placeholder; no automatic rail/return admission from research.
+
+    REC10 usable and REC11 A/B/C are not an operational timetable contract.
+    The legacy station-time field drives automatic scheduling and return
+    estimates, so keep it unknown until a separate, appropriate qualification
+    exists. Research remains available with its original provenance.
+    """
+    local = canonical_destination_id(base) == canonical_destination_id(dest)
+    reference = None
+    if not local:
+        if reference_resolver is None:
+            from base_change_model import planning_route_reference
+            reference_resolver = planning_route_reference
+        reference = reference_resolver(base, dest)
+    return {
+        "id": f"{base}__{dest}", "base_id": base, "destination_id": dest,
+        "mode": "local" if local else "unknown",
+        "departure_point": None, "arrival_point": None,
+        "train_minutes_one_way": None, "minutes_scope": "unknown",
+        "distance_km": None, "distance_kind": "unknown",
+        "transfers": None, "first_last_mile_minutes": None,
+        "roundtrip_last_train": None, "weekend_return_verified": False,
+        "fare_eur_person_oneway": None, "fare_type": "unknown",
+        "normal_fare_eur_person_oneway": None, "fluo_card_cost_eur": None,
+        "source_url": None, "retrieved_at": None, "eligible_2027": False,
+        "status": "local_to_check" if local else "research_pending",
+        "missing": ["local_travel_cost", "local_travel_minutes"] if local else
+            ["fare", "last_mile", "return_last_train", "date_specific_schedule", "station_time"],
+        "notes": "Projeção parcial; sem cotação ou retorno confirmado para 2027.",
+        "planning_reference": reference,
+    }
+
+
+def line_of_sight_km(base: dict, destination: dict) -> float | None:
     """Haversine air distance only: never use it as rail/road distance."""
+    if any(point.get(key) is None for point in (base,destination) for key in ("lat","lon")):
+        return None
     a1, a2 = radians(base["lat"]), radians(destination["lat"])
     dl = radians(destination["lon"] - base["lon"])
     dp = a2-a1
@@ -190,16 +232,171 @@ def line_of_sight_km(base: dict, destination: dict) -> float:
     return round(6371 * 2 * atan2(sqrt(q), sqrt(1-q)), 1)
 
 
-def places_for_base(attractions: dict, routes: dict, base: str) -> list[dict]:
-    if base not in VALID_BASES:
+def places_for_base(attractions: dict, routes: dict, base: str, *, reference_resolver=None) -> list[dict]:
+    from trip_plan_model import BASES
+    if base not in BASES:
         raise ValueError("Cidade-base inválida")
-    names = {d["id"]:d for d in attractions["destinations"]}
+    from base_scenario_model import base_place
+    origin = base_place(base,catalog=attractions)
     return [{
         "destination":d,
-        "route":route_for(routes,base,d["id"]),
-        "distance_straight_km":line_of_sight_km(names[base],d),
+        "route":route_for(routes,base,d["id"],reference_resolver=reference_resolver),
+        "distance_straight_km":line_of_sight_km(origin,d),
         "attractions_count":sum(a["destination_id"]==d["id"] for a in attractions["attractions"]),
     } for d in attractions["destinations"]]
+
+
+def route_consultation(route: dict, *, reference=None) -> dict:
+    """Read-only LOG01C1 view. Never replace primary time, fare or return.
+
+    The live selection is the only qualified filter input. Historic
+    primary values remain separately available even if live evidence
+    is disputed or absent. Local mobility is not zero.
+    """
+    local = (canonical_destination_id(route["base_id"]) ==
+             canonical_destination_id(route["destination_id"]))
+    primary = route.get("train_minutes_one_way")
+    if type(primary) is not int or primary <= 0 or local:
+        primary = None
+    if not local and reference is None:
+        reference = route.get("planning_reference")
+        if reference is None:
+            from base_change_model import planning_route_reference
+            reference = planning_route_reference(route["base_id"], route["destination_id"])
+    reference = None if local else reference
+    selected = (reference or {}).get("selected_duration")
+    valid = (isinstance(selected, dict) and type(selected.get("minutes")) is int
+             and selected["minutes"] > 0
+             and selected.get("reference_type") in ("rail_time", "integral"))
+    if not valid:
+        selected = None
+    qualified = selected if selected and selected.get("qualified") is True else None
+    category = ("local" if local else qualified["reference_type"] if qualified else
+                "disputed" if selected is not None else "pending")
+    return {"category": category, "primary_minutes": primary,
+            "primary_source": route.get("source_url") if primary is not None else None,
+            "primary_checked_at": route.get("retrieved_at") if primary is not None else None,
+            "reference": reference, "selected_duration": selected,
+            "qualified_duration": qualified, "valid_for_2027": False}
+
+
+def consultation_places_for_base(attractions, routes, base):
+    """Batch references for both historical and partial catalog rows."""
+    from base_change_model import planning_route_references
+    refs = planning_route_references(base, [d["id"] for d in attractions["destinations"]])
+    items = places_for_base(attractions, routes, base,
+                           reference_resolver=lambda b, d: refs[d])
+    return [{**item, "consultation": route_consultation(
+        item["route"], reference=refs[item["destination"]["id"]])} for item in items]
+
+
+def consultation_matches(view, *, access="all", max_minutes=None):
+    """Filter only qualified durations within the requested scope.
+
+    No implicit cap, no cross-scope duration comparison. Local access
+    is admitted by the rail/local filter but never treated as zero.
+    """
+    category = view["category"]
+    if access == "all":
+        return True
+    if access == "pending":
+        return category in ("pending", "disputed")
+    if access not in ("rail_time", "integral"):
+        raise ValueError("Filtro logístico inválido")
+    if category == "local":
+        return access == "rail_time"
+    if category != access:
+        return False
+    return max_minutes is None or view["qualified_duration"]["minutes"] <= max_minutes
+
+
+def consultation_duration_label(view):
+    """A single presentation label, independent of tariff/return fields."""
+    if view["category"] == "local":
+        return "Visita local · deslocamento a verificar"
+    selected = view["selected_duration"]
+    if selected:
+        label = ("Referência ferroviária de ida" if selected["reference_type"] == "rail_time"
+                 else "Referência integral de ida")
+        if selected["reference_type"] == "integral":
+            mode = {"rail": "trem", "bus": "ônibus", "rail_bus": "trem e ônibus",
+                    "multimodal": "multimodal", "unknown": "modalidade não determinada"}
+            label += " (" + mode.get(selected.get("mode"), "modalidade não determinada") + ")"
+        if selected["reference_type"] == "integral":
+            scope = "opção integral; não comparável como mínimo ferroviário"
+        elif selected.get("comparability") == "indicative_only_not_station_comparable":
+            scope = "indicativa; não comparável como mínimo entre estações"
+        else:
+            scope = {
+                "historical_station_to_station": "registro histórico entre estações",
+                "city_level_ambiguous": "referência entre cidades; estações a verificar",
+                "station_named_in_route_page": "estações citadas na fonte; conferir serviço",
+                "reviewed_named_station_chain": "cadeia de estações documentada",
+            }.get(selected.get("scope"), "escopo entre estações a verificar")
+        status = ("pesquisa qualificada, operação a verificar" if selected.get("qualified") is True
+                  else "em revisão, não qualificada")
+        return f"{label}: {selected['minutes']} min · {scope} · {status}"
+    return "Referência de duração qualificada indisponível"
+
+
+def consultation_headline(view):
+    """The filter and the prominent value use exactly the qualified selection."""
+    if view["category"] == "disputed":
+        return "Referência de duração em revisão; não qualificada"
+    return consultation_duration_label(view)
+
+
+def consultation_metric(view):
+    """Compact prominent value; disputed/history-only numbers stay in details."""
+    if view["category"] == "local":
+        return "Acesso local", "A verificar"
+    qualified = view["qualified_duration"]
+    if qualified is not None:
+        return ("Trem de ida" if qualified["reference_type"] == "rail_time"
+                else "Referência de ida", f"{qualified['minutes']} min")
+    return "Referência de ida", ("Em revisão" if view["category"] == "disputed"
+                                  else "Não qualificada")
+
+
+def consultation_feasibility(destination, view):
+    """Consultation is not the operational eligibility or legacy heuristic."""
+    if destination["kind"] == "overnight":
+        return "Pernoite recomendado investigar"
+    if view["category"] == "local":
+        return "Visita local, horário a verificar"
+    if view["qualified_duration"]:
+        return "Referência de ida disponível; viabilidade e retorno a confirmar"
+    return "Viabilidade não comprovada"
+
+
+def provisional_day_input(view, visit_minutes):
+    """Editorial draft guard; not a new evidence qualification policy.
+
+    Only qualified rail references or local visits inform a single-day draft.
+    Integral options remain available for destination selection and separate
+    trip review. The 420-minute outbound-plus-visit screen is a conservative
+    planning allowance, not a prediction of return or full-day feasibility.
+    """
+    result = {"eligible": False, "minutes": None, "local": False,
+              "source": None, "reference": None,
+              "reason": "Duração de ida qualificada indisponível"}
+    if type(visit_minutes) is not int or visit_minutes < 0 or visit_minutes > 420:
+        return {**result, "reason": "Tempo nas atrações superior a 7h ou inválido"}
+    if view["category"] == "local":
+        return {**result, "eligible": True, "local": True,
+                "reason": "Visita local; deslocamento urbano a verificar"}
+    selected = view["qualified_duration"]
+    if not selected:
+        return {**result, "reason": consultation_headline(view),
+                "source": (view["reference"] or {}).get("source")}
+    result.update(reference=selected, source=selected["source_url"])
+    if selected["reference_type"] != "rail_time":
+        return {**result, "reason": "Opção integral exige revisão de conexões e bloco de viagem"}
+    minutes = selected["minutes"]
+    if minutes + visit_minutes > 420:
+        return {**result, "reason": "Ida e visitas excedem a margem editorial de 7h; revisar bloco de viagem"}
+    return {**result, "eligible": True, "minutes": minutes,
+            "reason": consultation_duration_label(view)}
 
 
 def attraction_cost(ticket: dict, people: int = 2) -> float | None:
@@ -212,7 +409,8 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
-                 planned_destination_ids: list[str] | None = None) -> dict:
+                 planned_destination_ids: list[str] | None = None,
+                 reference_resolver=None) -> dict:
     """One round-trip intercity fare per destination, never per attraction."""
     if travelers < 1 or travelers > 20:
         raise ValueError("Número de viajantes inválido")
@@ -239,10 +437,11 @@ def package_cost(attractions: dict, routes: dict, base: str,
     breakdown = []
     for dest, items in grouped.items():
         try:
-            route = route_for(routes,base,dest)
+            route = (route_for(routes,base,dest) if reference_resolver is None else
+                     route_for(routes,base,dest,reference_resolver=reference_resolver))
         except ValueError:
             route = None  # Newly researched city: no historical rail fare.
-        if base == dest:
+        if canonical_destination_id(base) == canonical_destination_id(dest):
             missing.append(f"Transporte urbano em {dest}")
         elif route is None or route["fare_eur_person_oneway"] is None:
             missing.append(f"Transporte entre {base} e {dest}")
@@ -278,7 +477,7 @@ def approximate_feasibility(dest: dict, route: dict) -> str:
     """Unverified operational label, not a Sunday timetable check."""
     if dest["kind"] == "overnight":
         return "Pernoite recomendado investigar"
-    if dest["id"] == route["base_id"]:
+    if canonical_destination_id(dest["id"]) == canonical_destination_id(route["base_id"]):
         return "Visita local, horário a verificar"
     if route["train_minutes_one_way"] is None:
         return "Viabilidade não comprovada"

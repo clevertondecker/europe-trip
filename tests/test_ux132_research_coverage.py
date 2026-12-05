@@ -237,10 +237,10 @@ class CoverageNavigationTests(unittest.TestCase):
         app = AppTest.from_string(APP, default_timeout=90)
         app.run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
-        app.segmented_control(key="ux132_domain").set_value("Transporte ferroviário").run()
+        app.segmented_control(key="ux133a_area").set_value("Transporte").run()
         app.segmented_control(key="ux132_coverage_section").set_value("Cidades-base").run()
         self.assertFalse(app.exception)
-        global_before = next(m.value for m in app.metric if m.label=="Cobertura ferroviária")
+        global_before = next(m.value for m in app.metric if m.label=="Conexões com referência de ida")
         app.text_input(key="ux132_search_bases").set_value("Metz").run()
         self.assertFalse(app.exception)
         self.assertEqual(len(self.coverage_table(app)), 1)
@@ -253,7 +253,7 @@ class CoverageNavigationTests(unittest.TestCase):
         app.text_input(key="ux132_search_bases").set_value("no-such-city").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("Nenhuma cidade corresponde" in m.value for m in app.info))
-        self.assertEqual(next(m.value for m in app.metric if m.label=="Cobertura ferroviária"),global_before)
+        self.assertEqual(next(m.value for m in app.metric if m.label=="Conexões com referência de ida"),global_before)
         app.text_input(key="ux132_search_bases").set_value("").run()
         app.selectbox(key="ux132_sort_bases").select("Mais lacunas").run()
         self.assertFalse(app.exception)
@@ -264,7 +264,7 @@ class CoverageNavigationTests(unittest.TestCase):
         app = AppTest.from_string(APP, default_timeout=90)
         app.run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
-        app.segmented_control(key="ux132_domain").set_value("Transporte ferroviário").run()
+        app.segmented_control(key="ux133a_area").set_value("Transporte").run()
         app.segmented_control(key="ux132_coverage_section").set_value("Cidades-base").run()
         app.text_input(key="ux132_search_bases").set_value("Metz").run()
         app.selectbox(key="ux132_sort_bases").select("Mais lacunas").run()
@@ -295,19 +295,25 @@ class CoverageNavigationTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox(key="ux132_detail_Cidades-base").value,"metz")
 
-    def test_overview_distinguishes_priority_and_global_without_changing_data24(self):
+    def test_overview_preserves_data24_pair_denominator(self):
         app = AppTest.from_string(APP, default_timeout=90).run()
         app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
         self.assertFalse(app.exception)
-        view = build_coverage_view()
+        from rec06_base_research_model import current_projection_options
+        live_options = current_projection_options()
+        view = build_coverage_view(projection_options=live_options)
         def label(counts):
             rate = counts["fraction"]
             return "N/A" if rate is None else f"{rate:.1%}".replace(".", ",")
         metrics = {metric.label: metric.value for metric in app.metric}
-        self.assertEqual(metrics["Cobertura das cinco bases prioritárias"], label(view["priority"]))
-        self.assertEqual(metrics["Cobertura ferroviária"], label(view["global"]))
-        self.assertEqual(view["global"], rail_coverage()["global"])
-        print("DATA26C_PRIORITY_BASELINE", {
+        counts = view["global"]
+        self.assertEqual(metrics["Conexões com referência de ida"], f'{counts["timed"]}/{counts["eligible"]}')
+        self.assertNotIn("Cobertura das cinco bases prioritárias", metrics)
+        self.assertEqual(view["global"], rail_coverage(projection_options=live_options)["global"])
+        historical = rail_coverage()["global"]
+        self.assertEqual(historical["eligible"], view["global"]["eligible"])
+        self.assertGreaterEqual(view["global"]["timed"], historical["timed"])
+        print("LIVE_PRIORITY_COVERAGE", {
             row["id"]: {"timed": row["timed"], "eligible": row["eligible"],
                         "missing": row["missing"], "missing_names": row["missing_names"]}
             for row in view["bases"] if row["id"] in view["priority_ids"]
@@ -322,23 +328,23 @@ class CoverageNavigationTests(unittest.TestCase):
                       ("advisor_plan", "ux502_interests")}
             app.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados").run()
             self.assertFalse(app.exception)
-            self.assertTrue(any(m.label == "Cobertura ferroviária" for m in app.metric))
-            app.segmented_control(key="ux132_domain").set_value("Transporte ferroviário").run()
+            self.assertTrue(any(m.label == "Conexões com referência de ida" for m in app.metric))
+            app.segmented_control(key="ux133a_area").set_value("Transporte").run()
             app.segmented_control(key="ux132_coverage_section").set_value("Cidades-base").run()
             self.assertFalse(app.exception)
-            self.assertEqual(len(self.coverage_table(app)), 5)
-            app.selectbox(key="ux132_base_scope").select("Todas as bases").run()
+            self.assertEqual(len(self.coverage_table(app)), build_coverage_view()["base_count"])
+            app.selectbox(key="ux133a_base_scope").select("Personalizada").run()
             self.assertFalse(app.exception)
-            self.assertGreater(len(self.coverage_table(app)), 5)
+            app.multiselect(key="ux133a_base_scope_ids").set_value(["metz", "offenburg"]).run()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(self.coverage_table(app)), 2)
             app.selectbox(key="ux132_detail_Cidades-base").select("offenburg").run()
             self.assertFalse(app.exception)
             self.assertEqual(app.session_state["ux132_detail_Cidades-base"], "offenburg")
-            self.assertTrue(any(m.label == "Lacunas de pesquisa" for m in app.metric))
-            app.selectbox(key="ux132_base_scope").select("Cinco bases prioritárias").run()
+            app.multiselect(key="ux133a_base_scope_ids").set_value(["metz"]).run()
             self.assertFalse(app.exception)
-            self.assertIn(app.session_state["ux132_detail_Cidades-base"],
-                          ("lille", "metz", "mulhouse", "nancy", "strasbourg"))
-            self.assertEqual(len(self.coverage_table(app)), 5)
+            self.assertEqual(app.session_state["ux132_detail_Cidades-base"], "metz")
+            self.assertEqual(len(self.coverage_table(app)), 1)
             app.segmented_control(key="ux132_coverage_section").set_value("Destinos").run()
             self.assertFalse(app.exception)
             self.assertTrue(app.dataframe)

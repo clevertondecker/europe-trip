@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from data24_audit_model import build_audit, attributed_photo
+from tools.historical_catalog_snapshot import historical_audit_inputs
 from data24_coverage_model import rail_coverage
 from tools.data24_research_coverage import input_manifest, render_report, render_annex, render_legacy_annex, main
 
@@ -96,18 +97,24 @@ class AuditReportTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         report = root / "docs/audits/data24_research_coverage.md"
         self.assertEqual(report.read_text(encoding="utf-8"),
-                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}})))
+                         render_report(build_audit(projection_options={"data26c_overlay": {"by_pair": {}}}, **historical_audit_inputs())))
 
     def test_current_audit_matches_live_coverage(self):
-        self.assertEqual(self.audit["rail_counts"], rail_coverage()["global"])
+        from rec06_base_research_model import current_projection_options
+        options = current_projection_options()
+        current = build_audit(projection_options=options)
+        self.assertEqual(current["rail_counts"], rail_coverage(projection_options=options)["global"])
         historical = build_audit(projection_options={"data26c_overlay": {"by_pair": {}}})
-        self.assertEqual(historical["rail_counts"]["eligible"], self.audit["rail_counts"]["eligible"])
-        self.assertGreater(self.audit["rail_counts"]["timed"], historical["rail_counts"]["timed"])
-        self.assertEqual(render_legacy_annex(historical), render_legacy_annex(self.audit))
+        self.assertEqual(historical["rail_counts"]["eligible"], current["rail_counts"]["eligible"])
+        self.assertGreater(current["rail_counts"]["timed"], historical["rail_counts"]["timed"])
+        self.assertEqual(render_legacy_annex(historical), render_legacy_annex(current))
+        self.assertEqual(self.audit["rail_counts"], rail_coverage()["global"])
+        self.assertEqual(current["rail_counts"]["eligible"], self.audit["rail_counts"]["eligible"])
+        self.assertGreaterEqual(current["rail_counts"]["timed"], self.audit["rail_counts"]["timed"])
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "current.md"
             self.assertEqual(main(["--current", "--output", str(path)]), 0)
-            self.assertEqual(path.read_text(encoding="utf-8"), render_report(self.audit))
+            self.assertEqual(path.read_text(encoding="utf-8"), render_report(current))
             self.assertEqual(main(["--current", "--output", str(path), "--check"]), 0)
     
     def test_removed_inventory_is_not_imported_by_app(self):

@@ -1,16 +1,19 @@
 """UX3.8 compact researched-quote UI. No payments, reservations or ledger."""
 from __future__ import annotations
 from copy import deepcopy
-from datetime import date,timedelta
+from datetime import date
 from decimal import Decimal
+from hashlib import sha256
 
 import streamlit as st
 from quote_research_model import (
     CATEGORIES,CURRENCIES,UNITS,empty_collection,new_quote,validate_quote,
     upsert_quote,remove_quote,cloud_load,cloud_save,quote_difference,
-    housing_budget_whatif
+    housing_budget_whatif,normalize_input_amount
 )
 from private_continuity_store import StorageConflict,StorageUnavailable
+from rec08_economic_comparison_model import housing_window
+from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 
 LABELS={"housing":"Hospedagem","flight":"Passagem aérea",
         "intercity_train":"Trem intermunicipal","local_transport":"Transporte local",
@@ -29,33 +32,64 @@ def _store():
     return store
 
 
+def _clear_quote_context(state):
+    # No stale form values or delete acknowledgements after account change.
+    for key in list(state.keys()):
+        if key.startswith("ux38_"):
+            state.pop(key,None)
+
+
+def _quote_context(store):
+    state=st.session_state
+    identity=(state.get("rec03a_identity"),store.key)
+    if state.get("ux38_context")!=identity:
+        _clear_quote_context(state)
+        state["ux38_context"]=identity
+
+
 def _reload(store):
+    _quote_context(store)
     collection,generation=cloud_load(store)
     st.session_state["ux38_quotes"]=collection
     st.session_state["ux38_generation"]=generation
 
 
 def _persist(store,proposed):
+    _quote_context(store)
     state=st.session_state
     generation=cloud_save(store,proposed,state.get("ux38_generation"))
     state["ux38_quotes"]=proposed
     state["ux38_generation"]=generation
 
 
-def _availability():
+def private_quote_collection(*,key,auto_load=False):
+    """One authenticated session collection, shared by details and FIN02."""
     store=_store()
+    state=st.session_state
     if store is None:
+        _clear_quote_context(state)
         st.info("Entre com a conta Google do proprietário para guardar cotações na nuvem privada. "
                 "Nenhum valor será publicado no GitHub.")
         return None,None
-    state=st.session_state
-    if st.button("Carregar / atualizar minhas cotações",key="ux38_load"):
+    _quote_context(store)
+    refresh=st.button("Carregar / atualizar minhas cotações",key=key)
+    if refresh or (auto_load and state.get("ux38_quotes") is None):
         try:
             _reload(store)
-            st.success("Cotações privadas carregadas.")
+            if refresh:
+                st.success("Cotações privadas carregadas.")
         except (ValueError,KeyError,TypeError,StorageConflict,StorageUnavailable):
+            if auto_load:
+                state.pop("ux38_quotes",None)
+                state.pop("ux38_generation",None)
+                st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
+                return store,None
             st.error("Não foi possível carregar. Seus dados desta sessão foram preservados.")
     return store,state.get("ux38_quotes")
+
+
+def _availability():
+    return private_quote_collection(key="ux38_load")
 
 
 def _location_choices(existing=None):
@@ -63,7 +97,7 @@ def _location_choices(existing=None):
     from base_scenario_model import base_options
     from base_change_model import destination_catalog
     choices={"": "Sem cidade específica"}
-    for base in base_options():
+    for base in base_options(include_candidates=True):
         choices.setdefault(base["id"],base["name"])
     for code,name in destination_catalog().items():
         choices.setdefault(code,name)
@@ -72,16 +106,35 @@ def _location_choices(existing=None):
     return choices
 
 
-def _form_namespace(previous=None):
-    """Different quotes must never share the same Streamlit widget state."""
-    return "edit_"+previous["id"].replace("-","") if previous is not None else "new"
+def _plan_namespace(plan):
+    return sha256(plan["plan_id"].encode("utf-8")).hexdigest()[:20]
+
+
+def _form_namespace(previous=None, *, plan=None):
+    """Different plans and quotes must not share form widget state."""
+    name="edit_"+previous["id"].replace("-","") if previous is not None else "new"
+    return _plan_namespace(plan)+"_"+name if plan is not None else name
+
+
+def _valid_selection(key, options):
+    """Discard a stale value before constructing a selectbox."""
+    state=st.session_state
+    if key in state and state[key] not in options:
+        state.pop(key,None)
+
+
+def _select_quote(label, by_id, key):
+    _valid_selection(key,by_id)
+    chosen=st.selectbox(label,list(by_id),format_func=lambda v:by_id[v]["name"],key=key)
+    return chosen if chosen in by_id else None
 
 
 def _edit_form(plan,previous=None):
     is_edit=previous is not None
-    ident=_form_namespace(previous)
-    french_start=date.fromisoformat(plan["departure_date"])+timedelta(days=plan["italy_days"])
-    french_end=date.fromisoformat(plan["departure_date"])+timedelta(days=plan["total_days"])
+    ident=_form_namespace(previous,plan=plan)
+    window=housing_window(plan)
+    french_start=date.fromisoformat(window["checkin"])
+    french_end=date.fromisoformat(window["checkout"])
     with st.form("ux38_form_"+ident):
         name=st.text_input("Descrição",value=previous["name"] if previous else "",
                            key="ux38_"+ident+"_name",max_chars=90)
@@ -97,7 +150,7 @@ def _edit_form(plan,previous=None):
                           key="ux38_"+ident+"_city")
         a,b,c=st.columns(3)
         money=a.text_input("Valor decimal",value=previous["amount"] if previous else "",
-                           key="ux38_"+ident+"_amount",placeholder="2850.00")
+                           key="ux38_"+ident+"_amount",placeholder="2.850,00 ou 2850.00")
         currency=b.selectbox("Moeda",CURRENCIES,
                              index=CURRENCIES.index(previous["currency"]) if previous else 1,
                              key="ux38_"+ident+"_currency")
@@ -131,7 +184,7 @@ def _edit_form(plan,previous=None):
         done=st.form_submit_button("Atualizar cotação" if is_edit else "Adicionar cotação privada")
     if not done:return None
     data={"name":name,"category":category,"city_id":city or None,
-          "amount":money.strip(),"currency":currency,"unit":unit,
+          "amount":normalize_input_amount(money),"currency":currency,"unit":unit,
           "quantity":int(quantity),"travelers":int(travelers),
           "start_date":start.isoformat() if dated else None,
           "end_date":end.isoformat() if dated else None,
@@ -144,8 +197,9 @@ def _edit_form(plan,previous=None):
 
 
 def _rows(quotes):
+    choices=_location_choices()
     return [{"Cotação":q["name"],"Categoria":LABELS[q["category"]],
-             "Cidade":q["city_id"] or "Não indicada",
+             "Cidade":choices.get(q["city_id"],q["city_id"] or "Não indicada"),
              "Valor":q["amount"]+" "+q["currency"],
              "Unidade":UNIT_LABELS[q["unit"]],"Quantidade":q["quantity"],
              "Pesquisa":q["researched_at"],"Favorita":"Sim" if q["favorite"] else "Não"}
@@ -173,13 +227,23 @@ def render_quotes_details(plan:dict)->None:
                 st.rerun()
         except StorageConflict:
             st.error("Conflito: outra sessão gravou. Atualize a coleção antes de tentar novamente.")
-        except (ValueError,TypeError,KeyError,StorageUnavailable):
-            st.error("Cotação não salva. Confira os campos ou baixe um backup antes de fechar.")
+        except ValueError as exc:
+            st.error("Cotação não salva: "+str(exc))
+        except (TypeError,KeyError,StorageUnavailable):
+            st.error("Não foi possível salvar no armazenamento privado; seus dados não foram confirmados.")
     if not quotes:return
     by_id={q["id"]:q for q in quotes}
-    chosen=st.selectbox("Gerenciar cotação",list(by_id),
-                        format_func=lambda v:by_id[v]["name"],key="ux38_chosen")
+    context=_plan_namespace(plan)
+    chosen=_select_quote("Gerenciar cotação",by_id,"ux38_chosen_"+context)
+    if chosen is None:
+        return
     selected=by_id[chosen]
+    # A confirmation belongs only to the currently selected quote, and must
+    # be repeated after switching away or when the collection changes.
+    delete_context=(context,chosen,data["revision"])
+    if st.session_state.get("ux38_delete_context")!=delete_context:
+        st.session_state.pop("ux38_delete_ack",None)
+        st.session_state["ux38_delete_context"]=delete_context
     with st.expander("Editar cotação"):
         try:
             edited=_edit_form(plan,selected)
@@ -189,8 +253,10 @@ def render_quotes_details(plan:dict)->None:
                 st.rerun()
         except StorageConflict:
             st.error("Conflito de revisão. Atualize e confira as alterações.")
-        except (ValueError,TypeError,KeyError,StorageUnavailable):
-            st.error("Não foi possível confirmar essa edição.")
+        except ValueError as exc:
+            st.error("Edição não salva: "+str(exc))
+        except (TypeError,KeyError,StorageUnavailable):
+            st.error("Não foi possível salvar a edição no armazenamento privado.")
     with st.expander("Excluir cotação"):
         ack=st.checkbox("Confirmo a exclusão desta pesquisa",key="ux38_delete_ack")
         if st.button("Excluir cotação",disabled=not ack,key="ux38_delete"):
@@ -207,10 +273,13 @@ def render_quotes_details(plan:dict)->None:
     from quote_research_model import comparable_quotes
     peers=[q for q in peers if comparable_quotes(selected,q)]
     if peers:
-        other=st.selectbox("Comparar com",list(range(len(peers))),
-                           format_func=lambda i:peers[i]["name"],key="ux38_compare")
-        diff=quote_difference(selected,peers[other])
-        st.caption("Diferença entre valores pesquisados, com mesmo destino, período, "
+        peer_by_id={q["id"]:q for q in peers}
+        other=_select_quote("Comparar com",peer_by_id,"ux38_compare_"+context+"_"+chosen)
+        if other is None:
+            return
+        diff=quote_difference(selected,peer_by_id[other])
+        scope="mesmo período" if selected["category"]=="housing" else "mesmo destino e período"
+        st.caption("Diferença entre valores pesquisados, com "+scope+", "
                    "moeda, unidade e número de viajantes: "+str(diff)+" "+selected["currency"]+
                    ". Não é economia confirmada.")
     else:
@@ -235,24 +304,35 @@ def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:
                "Valores abaixo são hipóteses, não alterações no orçamento oficial.")
     from data_model import get_scenario
     from unified_budget import resolve_french_budget
-    scenario=get_scenario(data,plan["budget_scenario"])
-    french=resolve_french_budget(scenario,finance_live)
-    housing=Decimal(str(french["amounts"]["rent"]))
+    try:
+        scenario=get_scenario(data,plan["budget_scenario"])
+        french=resolve_french_budget(scenario,finance_live)
+        housing=Decimal(str(french["amounts"]["rent"]))
+    except (ValueError,KeyError,TypeError,StopIteration,ArithmeticError):
+        st.warning("A provisão de moradia da referência financeira está indisponível. "
+                   "Suas cotações foram preservadas; nenhuma diferença será calculada.")
+        return
     st.caption("Provisão de moradia da França: R$ "+str(housing.quantize(Decimal("0.01")))+
                " · fonte "+french["source"])
     fx=st.number_input("Câmbio hipotético R$/EUR para comparar hospedagem",
-                       min_value=0.1,max_value=20.0,value=6.30,step=0.1,
+                       min_value=0.1,max_value=20.0,value=REFERENCE_EUR_BRL,step=0.1,
                        key="ux38_fx_simulation")
+    chf=st.number_input("Câmbio hipotético R$/CHF",min_value=0.1,max_value=20.0,
+                        value=REFERENCE_CHF_BRL,step=0.1,key="ux38_chf_simulation")
+    choices=_location_choices()
     for quote in quotes:
         if quote["category"]!="housing":continue
         result=housing_budget_whatif(quote,plan,housing,
-                                   fx_brl_per_unit=str(fx) if quote["currency"]=="EUR" else None)
-        if quote["currency"]=="CHF":
-            st.caption(quote["name"]+": CHF exige câmbio próprio explícito; sem diferença calculada.")
-        elif result["delta_brl"] is None:
-            st.caption(quote["name"]+": "+result["reason"]+".")
+                                   fx_brl_per_unit=str(fx if quote["currency"]=="EUR" else chf))
+        city=choices.get(quote["city_id"],quote["city_id"] or "Cidade não indicada")
+        label=quote["name"]+" · "+city
+        if result["estimated_cost_brl"] is not None:
+            st.caption(label+": estimativa de R$ "+result["estimated_cost_brl"]+
+                       " · "+str(result["nights"])+" noites. "+result["reason"]+".")
         else:
-            st.caption(quote["name"]+": diferença **hipotética** de R$ "+result["delta_brl"]+
-                       " em relação à provisão de moradia. Não somada ao orçamento.")
+            st.caption(label+": "+result["reason"]+".")
+        if result["delta_brl"] is not None:
+            st.caption("Diferença hipotética na provisão de moradia: R$ "+result["delta_brl"]+
+                       ". Não inclui outros custos de mudança de base nem altera o orçamento.")
     st.caption("Para trem, voo e passeios, as provisões podem cobrir outros itens. "
                "Não calculamos diferenças sem escopo e unidade equivalentes.")

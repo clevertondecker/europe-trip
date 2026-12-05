@@ -48,8 +48,76 @@ def _rail_inputs():
     return load_rail_evidence(),load_exploration(),load_base_routes(),load_five_base_evidence()
 
 
+def planning_route_references(base_id: str, destination_ids) -> dict:
+    """Resolve a directed set of public destination keys once per operation.
+
+    No cache or new policy: the individual API delegates to the same live
+    projection. Original requested keys (including aliases) are retained.
+    """
+    from rail_pair_projection_model import pair_projection_row
+    from rec06_base_research_model import current_projection_options
+    requested = list(dict.fromkeys(destination_ids))
+    if not requested:
+        return {}
+    origin = canonical_place(base_id)
+    rail, exploration, _, _ = _rail_inputs()
+    ids = list(dict.fromkeys(_canonical_destination(d) for d in requested))
+    raw = {d: get_rail_evidence(origin, d, rail=rail, exploration=exploration) for d in ids}
+    rows = [pair_projection_row(origin, d, raw[d]) for d in ids]
+    cells = decorate_comparison({"rows": rows}, **current_projection_options())["cells"]
+    from copy import deepcopy
+    references = {d: _planning_reference(cells[origin, d], raw[d]) for d in ids}
+    return {d: deepcopy(references[_canonical_destination(d)]) for d in requested}
+
+
+def planning_route_reference(base_id: str, dest_id: str) -> dict:
+    """Single-pair compatibility API; shared batch projection."""
+    return planning_route_references(base_id, [dest_id])[dest_id]
+
+
+def _planning_reference(cell, raw):
+    from rec10_recommendation_policy import select_integral_option
+    selected = cell["selected_duration"]
+    integral = select_integral_option(cell)
+    option = integral[1] if integral else None
+    rail_selected = selected is not None and selected["reference_type"] == "rail_time"
+    return {
+        "category": cell["category"],
+        # Keep the existing railway-only field; the integral option has its
+        # own duration, and never contributes a train time.
+        "minutes": selected["minutes"] if rail_selected else None,
+        "source": selected["source_url"] if selected else cell.get("source_url"),
+        "basis": selected["checked_at"] if selected else
+                 (cell.get("gap_checked_at") or cell.get("checked_at") or raw.get("source_date")),
+        "label": cell["label"], "status": cell["status"],
+        "comparability": cell.get("comparability", "unknown"),
+        "planning_usable": bool(rail_selected and selected["qualified"]),
+        "integral_option": option,
+        "selected_duration": selected,
+        "valid_for_2027": False,
+    }
+
+
+def planning_reference_label(reference: dict) -> str:
+    """The REC10 decision controls the label; no new quality score."""
+    if reference.get("planning_usable"):
+        return "Referência de pesquisa (ida): " + reference["label"] + "; não habilita agendamento automático."
+    integral = reference.get("integral_option")
+    if integral:
+        selected = reference.get("selected_duration")
+        if selected is not None:
+            return (f"Opção integral: {integral['duration_min']} min; não comparável como mínimo "
+                    "ferroviário; retorno e operação a verificar.")
+        return f"Opção integral não ferroviária: {integral['duration_min']} min; retorno e operação a verificar."
+    return "Pesquisa logística pendente: " + reference["label"] + "; não usar como duração de calendário."
+
+
 def known_route(base_id:str,dest_id:str)->dict:
-    """Adapt the shared REC01/UX503 resolution, preserving provenance."""
+    """Historical base-change comparison; do not substitute live service durations.
+
+    LOG01B shares live selection with UX503, not this older minimum/metadata
+    comparison. Preserve the latter until a like-for-like migration is justified.
+    """
     rail,exploration,legacy,study=_rail_inputs()
     origin,destination=canonical_place(base_id),canonical_place(dest_id)
     raw=get_rail_evidence(origin,destination,rail=rail,exploration=exploration)
@@ -102,7 +170,7 @@ SIMILARITY_THRESHOLD_MINUTES=15
 
 
 def destination_impact(plan:dict,candidate:str,dest_ids:list[str])->list[dict]:
-    all_bases={row["id"] for row in base_options()}
+    all_bases={row["id"] for row in base_options(include_candidates=True)}
     official=plan["base_city"]
     if official not in all_bases or candidate not in all_bases:
         raise ValueError("Cidade-base desconhecida")

@@ -79,6 +79,26 @@ class VisualProjectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _cell_html({"category":"historical","display_min":None})
 
+    def test_segment_sums_and_noncomparable_references_are_not_rail_times(self):
+        cell = {"category": "no_time", "display_min": None,
+                "village_connection": {"segment_sum_min": 320}}
+        html = _cell_html(cell)
+        self.assertIn("Conexão pendente", html)
+        self.assertNotIn("5h20", html)
+        self.assertNotIn("ux97-cell-time", html)
+        cell["village_connection"]["full_journey_review"] = {
+            "accepted_for_display": True, "duration_min": 331,
+        }
+        html = _cell_html(cell)
+        self.assertIn("5h31", html)
+        self.assertIn("Referência integral secundária", html)
+        self.assertIn("Não comparável", html)
+        self.assertNotIn("ux97-cell-time", html)
+        cell["village_connection"]["full_journey_review"]["accepted_for_display"] = False
+        html = _cell_html(cell)
+        self.assertIn("Conexão pendente", html)
+        self.assertNotIn("5h31", html)
+
     def test_escaping_and_source_caveat_accessibility(self):
         data=fixture(2)
         data["names"][data["base_ids"][0]]='<script>alert(1)</script>'
@@ -144,6 +164,9 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertEqual(len(app.session_state[CHOICE]),2)
         self.assertFalse(any("ux97-table" in m.value for m in app.markdown))
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        self.assertEqual(app.segmented_control(key="ux135_area").value,"Resumo")
+        self.assertFalse(any("ux97-table" in m.value for m in app.markdown))
+        app.segmented_control(key="ux135_area").set_value("Logística").run()
         self.assertTrue(any("ux97-table" in m.value for m in app.markdown))
         self.assertTrue(any("ux97-metrics" in m.value for m in app.markdown))
         rendered=[m.value for m in app.markdown]

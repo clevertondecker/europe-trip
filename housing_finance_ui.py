@@ -1,0 +1,163 @@
+"""FIN02: a read-only evidence selector inside the FIN01 simulator."""
+from hashlib import sha256
+import streamlit as st
+
+from base_research_expanded_model import load_research
+from data26a_housing_evidence_model import project_housing_evidence
+from rec06_base_research_model import load_rec06
+from housing_finance_model import housing_finance_options, housing_finance_hypothesis, evidence_token, missing_supplement_fields, comparison_housing_reference, housing_reconciliation_limit
+from data_model import money_brl
+
+LABELS={"candidate":"Candidato sem preço","historical_rec06":"Anúncio histórico REC06",
+        "historical_expanded":"Anúncio histórico","monthly_data47b":"Referência mensal DATA47B","structured":"Observação estruturada DATA26A",
+        "assisted":"Pesquisa assistida HOUSING01","simple":"Cotação simples UX38"}
+COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Serviço",
+            "mandatory_taxes":"Tributos","utilities_total":"Utilidades (contas e internet)",
+            "refundable_deposit":"Caução reembolsável"}
+
+
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False):
+    """Adoption never persists; fresh source and scope are checked on each render."""
+    if disabled:
+        return None
+    context=(plan["plan_id"],st.session_state.get("rec03a_identity"),base_id)
+    ns="fin02_"+sha256(repr((context,window)).encode()).hexdigest()[:20]+"_"
+    handoff=comparison_housing_reference(st.session_state.get("rec08_hypotheses",{}).get(base_id),
+        window,plan_id=context[0],identity=context[1],scope=st.session_state.get("rec03a_scope"))
+    with st.expander("Pesquisar e utilizar referências de hospedagem"):
+        if not st.checkbox("Consultar evidências de moradia",key=ns+"open"):
+            return None
+        research=load_research(include_candidates=True)
+        names={x["id"]:x["name"] for x in research["cities"]}
+        if base_id not in names:
+            st.info("Cidade ainda sem cadastro na pesquisa de moradia.")
+            return None
+        st.caption(f'{window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
+                   'Anúncios históricos não comprovam preço de 2027; alternativas não são somadas.')
+        market=[]
+        if st.checkbox("Incluir minhas pesquisas assistidas",value=bool(handoff and handoff["id"].startswith("assisted:")),key=ns+"market"):
+            from housing_assisted_ui import market_inputs
+            market=market_inputs(plan)["market_observations"]
+        simple=[]
+        if st.checkbox("Consultar minhas cotações privadas (UX38)",key=ns+"simple"):
+            from quote_research_ui import private_quote_collection
+            _,collection=private_quote_collection(key=ns+"refresh_quotes",auto_load=True)
+            if collection is not None:
+                simple=collection["quotes"]
+        try:
+            rows=housing_finance_options(window,research,project_housing_evidence(research=research),
+                                        load_rec06(),market,simple,plan["plan_id"])
+        except (ValueError,KeyError,TypeError,OSError) as exc:
+            st.warning("Evidências de hospedagem indisponíveis; mantenha a provisão ou informe hipótese manual.")
+            return None
+        compare=st.multiselect("Outras cidades para comparar",list(names),default=[],
+                               format_func=lambda x:names[x],key=ns+"compare",
+                               placeholder="Selecione as cidades para comparar")
+        scope=set(compare)|{base_id}
+        visible=[x for x in rows if x["base_id"] in scope]
+        if not visible:
+            st.info("Nenhuma referência documental para estas cidades. Isso não significa custo zero.")
+            return None
+        table=[]
+        visible=sorted(visible, key=lambda r:(r["base_id"],r.get("property_key") or r["id"],r["kind"]))
+        for row in visible:
+            h=housing_finance_hypothesis(row,window,eur_fx=eur_fx,chf_fx=chf_fx) if row["applicable"] else None
+            table.append({"Cidade":names[row["base_id"]],"Imóvel":row["name"],
+                          "Identidade do imóvel":row.get("property_key"),
+                          "Evidência":LABELS[row["kind"]],
+                          "Preço original":("Não informado" if row["amount"] is None else
+                            f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"] or "?"}'),
+                          "Valor conhecido (R$)":money_brl(h["known_expense_brl"]) if h else None,
+                          "Escopo":("Total inclusivo declarado/documental" if h and h["complete_expense"] else
+                                   "Hipótese parcial · "+("mensalidades informadas" if row["unit"]=="month" and row["quantity"]>1 else
+                                   "pró-rata de 30 noites" if row["unit"] in ("month","30_nights") else "por noite" if row["unit"]=="night" else "estadia") if h else "Não aplicável"),
+                          "Compatibilidade":"A confirmar" if row["requires_confirmation"] else "Hipótese aplicável" if h else "Pendente"})
+        st.dataframe(table,hide_index=True,width="stretch")
+        st.caption("A tabela não ranqueia nem compara totais incompletos como equivalentes. "
+                   "Observações com a mesma identidade são do mesmo imóvel, não alternativas independentes. "
+                   "Apenas a cidade selecionada na simulação pode fornecer uma hipótese de substituição.")
+        applicable={x["id"]:x for x in visible if x["base_id"]==base_id and x["applicable"]}
+        if st.session_state.get(ns+"selected") not in applicable:
+            st.session_state.pop(ns+"selected",None)
+        if handoff and handoff["id"] in applicable:
+            candidate=applicable[handoff["id"]]
+            if candidate["source_url"]==handoff["source_url"]:
+                st.caption("Referência adotada anteriormente no comparador: "+candidate["name"]+
+                    ". Hipótese anterior de moradia em euros: "+str(handoff["previous_amount_eur"])+
+                    ". Revise os valores atuais e confirme a aplicação; ajustes manuais do comparador não são importados automaticamente.")
+                st.button("Reutilizar imóvel do comparador",key=ns+"handoff",on_click=lambda: st.session_state.update({ns+"selected":handoff["id"]}))
+        selected=st.selectbox("Referência para a cidade simulada",[None,*applicable],
+                              format_func=lambda x:"Manter provisão / informar manualmente" if x is None else
+                              ((applicable[x].get("property_key")+" · ") if applicable[x].get("related_observations",1)>1 else "")+
+                              applicable[x]["name"]+" · "+LABELS[applicable[x]["kind"]],key=ns+"selected")
+        if selected is None or selected not in applicable:
+            return None
+        row=applicable[selected]
+        token=evidence_token(row,window,[context,eur_fx,chf_fx,tax_provision])[:24]
+        key=ns+token+"_"
+        st.caption("Fonte consultada em "+str(row["checked_at"] or "data desconhecida"))
+        if row["source_url"]:
+            st.link_button("Abrir fonte",row["source_url"])
+        for note in row["limitations"]:
+            st.caption(note)
+        if row["contract_terms"]:
+            st.write("Condições: "+row["contract_terms"])
+        if row["cancellation_terms"]:
+            st.write("Cancelamento: "+row["cancellation_terms"])
+        if row["components"]:
+            st.write("Componentes originais ("+row["currency"]+")")
+            st.dataframe([{"Componente":COMPONENTS[k],"Valor":f"{v:,.2f}" if v is not None else "Desconhecido"}
+                          for k,v in row["components"].items()],hide_index=True,width="stretch")
+        if row["requires_confirmation"] and not st.checkbox("Confirmo que a referência é adequada a dois adultos e à duração; ainda é uma hipótese",key=key+"scope_ack"):
+            return None
+        months=None
+        if row["unit"]=="month" and row["quantity"]>1:
+            months=row["quantity"]
+            st.caption(f"{months} mensalidades já informadas na cotação; não serão prorateadas.")
+        elif row["unit"]=="month":
+            billing=st.radio("Hipótese de cobrança",("Proporcional a 30 noites","Meses inteiros cobrados"),
+                             key=key+"billing")
+            if billing=="Meses inteiros cobrados":
+                months=st.number_input("Quantidade de mensalidades da referência",1,12,
+                                       max(1,(window["nights"]+29)//30),1,key=key+"months")
+        supplements={}
+        allowed=missing_supplement_fields(row)
+        if allowed:
+            st.caption("Complementos opcionais para a estadia inteira, na moeda original. Informe exclusivamente despesas ainda não incluídas. Vazio permanece desconhecido; zero é explícito.")
+            for field in allowed:
+                if st.checkbox("Informar "+COMPONENTS[field].lower()+" não incluída / desconhecida ("+row["currency"]+")",key=key+field+"_enabled"):
+                    supplements[field]=st.number_input(COMPONENTS[field]+" adicional / conhecida ("+row["currency"]+")",0.,100000.,0.,50.,key=key+field)
+        h=housing_finance_hypothesis(row,window,eur_fx=eur_fx,chf_fx=chf_fx,charged_months=months,supplements=supplements)
+        st.write("Despesa conhecida da estadia: "+money_brl(h["known_expense_brl"]))
+        st.caption("Caução separada: "+(money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "desconhecida"))
+        if h["housing_resources_brl"] is not None:
+            st.caption("Despesa conhecida + caução: "+money_brl(h["housing_resources_brl"])+"; não é cronograma de pagamento.")
+        if not h["complete_expense"]:
+            st.warning("Hipótese parcial: contas, taxas ou outras despesas desconhecidas podem elevar o valor necessário.")
+        covered=0.
+        choice=st.radio("Conciliação com taxas já previstas",("Manter provisão de taxas (conservador)",
+                    "Substituir parcela identificada"),key=key+"tax_mode")
+        if choice=="Substituir parcela identificada":
+            if tax_provision is None or tax_provision<=0:
+                st.warning("Não há provisão identificada que permita dedução.")
+                return None
+            # Only a total including fees or a separate known fee justifies reconciliation.
+            if h["reconcilable_fee_brl"]<=0:
+                st.warning("Esta referência não identifica taxas incluídas; não há dedução segura.")
+                return None
+            max_covered=housing_reconciliation_limit(h,tax_provision)
+            covered_key=key+"covered"
+            if st.session_state.get(covered_key,0)>max_covered:
+                st.session_state[covered_key]=0.
+            covered=st.number_input("Parcela de limpeza, serviço ou tributos já provisionada (R$)",0.,max_covered,0.,50.,
+                                    key=covered_key)
+            if covered<=0:
+                return None
+        else:
+            st.caption("A provisão histórica fica intacta; pode haver sobreposição ainda não reconciliada.")
+        confirmation=key+sha256(repr((months,covered,choice,supplements)).encode()).hexdigest()[:12]+"_apply"
+        if not st.checkbox("Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
+            return None
+        return {**h,"included_fee_brl":covered,"name":row["name"],"kind":row["kind"],
+                "source_url":row["source_url"],"checked_at":row["checked_at"],"currency":row["currency"],
+                "unit":row["unit"],"charged_months":months}

@@ -12,7 +12,7 @@ from base_explorer_ui import _choose_base
 
 def render_base_change(plan:dict,trip_data:dict,finance_live:bool,
                        french_days:int)->None:
-    catalog={x["id"]:x["name"] for x in base_options()}
+    catalog={x["id"]:x["name"] for x in base_options(include_candidates=True)}
     official=plan["base_city"]
     candidate=st.session_state.get("scenario_base_selected",official)
     if candidate not in catalog:

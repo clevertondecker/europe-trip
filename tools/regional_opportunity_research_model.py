@@ -4,7 +4,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlparse
+from evidence_validation import is_https_url
 import json
 
 from base_research_expanded_model import load_research
@@ -42,8 +42,7 @@ def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
             base not in bases for base in row["relevant_registered_bases"]):
             raise ValueError("Proposta vinculada a base não cadastrada")
         date.fromisoformat(row["checked_at"])
-        link = urlparse(row.get("source_url") or "")
-        if link.scheme != "https" or not link.netloc:
+        if not is_https_url(row.get("source_url")):
             raise ValueError("Proposta sem fonte HTTPS")
         if (row.get("historical_train_time_min") is not None or
                 row.get("weekend_return_verified") is not False or
@@ -51,6 +50,15 @@ def load_regional_opportunities(path=DATA, *, discovery=None, research=None):
                 row.get("rail_service_researched") is not False or
                 row.get("seasonality_2027_verified") is not False):
             raise ValueError("Descoberta não comprova transporte ou validade 2027")
+    for row in doc.get("promoted_proposals", []):
+        key = canonical_place(row["proposed_destination_id"])
+        promotion = row.get("promotion", {})
+        if (key not in current or key in seen
+                or canonical_place(promotion.get("canonical_destination_id", "")) != key
+                or not is_https_url(row.get("source_url"))):
+            raise ValueError("Promoção histórica não reconciliada: " + key)
+        date.fromisoformat(promotion["reviewed_at"])
+        seen.add(key)
     return deepcopy(doc)
 
 
@@ -60,6 +68,7 @@ def opportunity_projection(*, discovery=None, research=None) -> dict:
     return {
         "schema_version": 1,
         "regional_discovery_proposals": data["proposals"],
+        "promoted_proposals": data.get("promoted_proposals", []),
         "fixed_wishlist_reference": "external_read_only_not_accessed",
         "wishlist_mutated": False,
         "trip_plan_mutated": False,

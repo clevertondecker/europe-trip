@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-01",
+  "parent_data43c": "c56486b4b9afeed3bff7997b3fd6c4d2d111aeeb",
+  "scope": "8 distinct Belfort gaps from DATA43B; no new pairs counted",
+  "physical_transfer_evidence": {
+    "status": "documented_physical_connection_not_operational_guarantee",
+    "sources": [
+      {
+        "url": "https://www.jura.ch/fr/Autorites/TGV/Comment-se-rendre-a-la-gare-TGV/Comment-se-rendre-a-la-gare-TGV.html",
+        "locator": "rail section, lines 25–31",
+        "finding": "Cantonal government describes platforms facing each other, stairs/lift and transfer under one minute; service description dates from 2018; not a formal minimum or current measurement."
+      },
+      {
+        "url": "https://www.ter.sncf.com/bourgogne-franche-comte/se-deplacer/gares/meroux-87184408",
+        "locator": "lines 10–31",
+        "finding": "Meroux halt ticket office at TGV station 50 m away (not platform-to-platform distance); accessibility warning for Mobigo trains on this line."
+      },
+      {
+        "url": "https://ter-fiches-horaires.sncf.fr/publish/Fiche_horaires_Belfort_Delle_Bienne_SA2026.pdf",
+        "locator": "pages 1–2, visual inspection",
+        "finding": "Same-site statement, daily services 895010 11:06–11:15, 895012 12:06–12:15, 895022 17:06–17:15, 895024 18:06–18:15; annual validity 2025-12-14 through 2026-12-12; works may change times."
+      }
+    ],
+    "official_minimum_transfer_min": null,
+    "calendar_verified_for_scheduled_samples": true,
+    "operational_transfer_verified": false
+  },
+  "original_connections": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "nominal_wait_min": 28,
+      "local_service": "Mobigo 895022",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "nominal_wait_min": 69,
+      "local_service": "Mobigo 895012",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "nominal_wait_min": 28,
+      "local_service": "Mobigo 895022",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "nominal_wait_min": 28,
+      "local_service": "Mobigo 895022",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "nominal_wait_min": 47,
+      "local_service": "Mobigo 895010",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-01",
+      "nominal_wait_min": 47,
+      "local_service": "Mobigo 895010",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "nominal_wait_min": 35,
+      "local_service": "Mobigo 895024",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "original_service_date": "2026-12-02",
+      "nominal_wait_min": 47,
+      "local_service": "Mobigo 895010",
+      "status": "physical_connection_supported_not_timed_for_journey",
+      "admission": false
+    }
+  ],
+  "alternative_samples": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TGV INOUI 5482",
+          "from": "Angers Saint-Laud",
+          "departure": "08:48",
+          "to": "Strasbourg",
+          "arrival": "13:12",
+          "source_url": "https://www.sncf-connect.com/train/horaires/angers/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 5482 row 08:48; Strasbourg 13:12"
+        },
+        {
+          "service": "TGV INOUI 5537 / 12177",
+          "from": "Strasbourg",
+          "departure": "13:37",
+          "to": "Mulhouse",
+          "arrival": "14:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 5537/12177 13:37–14:25; TER 96281 18:21–19:14"
+        },
+        {
+          "service": "TRAIN NOMAD 39556",
+          "from": "Mulhouse",
+          "departure": "15:34",
+          "to": "Belfort-Ville",
+          "arrival": "16:01",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 25,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 69,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 433,
+      "rail_service_changes": 2,
+      "notes": "No Paris interstation or Meroux transfer; longer than original.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TGV INOUI 5482",
+          "from": "Le Mans",
+          "departure": "09:30",
+          "to": "Strasbourg",
+          "arrival": "13:12",
+          "source_url": "https://www.sncf-connect.com/train/horaires/le-mans/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 5482 row 09:30; Strasbourg 13:12"
+        },
+        {
+          "service": "TGV INOUI 5537 / 12177",
+          "from": "Strasbourg",
+          "departure": "13:37",
+          "to": "Mulhouse",
+          "arrival": "14:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 5537/12177 13:37–14:25; TER 96281 18:21–19:14"
+        },
+        {
+          "service": "TRAIN NOMAD 39556",
+          "from": "Mulhouse",
+          "departure": "15:34",
+          "to": "Belfort-Ville",
+          "arrival": "16:01",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 25,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 69,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 391,
+      "rail_service_changes": 2,
+      "notes": "Avoids Paris interstation transfer; longer than original.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "annecy",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TER 17940",
+          "from": "Annecy",
+          "departure": "05:59",
+          "to": "Lyon Part Dieu",
+          "arrival": "07:52",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/mulhouse",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 05:59, TER 17940 and TGV 9898"
+        },
+        {
+          "service": "TGV INOUI 9898",
+          "from": "Lyon Part Dieu",
+          "departure": "08:32",
+          "to": "Mulhouse",
+          "arrival": "11:21",
+          "source_url": "https://www.sncf-connect.com/train/horaires/annecy/mulhouse",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 05:59, TER 17940 and TGV 9898"
+        },
+        {
+          "service": "TER 30414",
+          "from": "Mulhouse",
+          "departure": "12:20",
+          "to": "Belfort-Ville",
+          "arrival": "12:56",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Lyon Part Dieu",
+          "wait_min": 40,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 59,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 417,
+      "rail_service_changes": 2,
+      "notes": "Backtracks from Mulhouse; not a suggested shortest route.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TGV INOUI 5280",
+          "from": "Rennes",
+          "departure": "12:00",
+          "to": "Marne-La-Vallee - Chessy",
+          "arrival": "14:26",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 12:00; TGV 5280 and 9874"
+        },
+        {
+          "service": "TGV INOUI vers Bruxelles 9874",
+          "from": "Marne-La-Vallee - Chessy",
+          "departure": "15:26",
+          "to": "Strasbourg",
+          "arrival": "17:37",
+          "source_url": "https://www.sncf-connect.com/train/horaires/rennes/strasbourg",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 12:00; TGV 5280 and 9874"
+        },
+        {
+          "service": "TER 96281",
+          "from": "Strasbourg",
+          "departure": "18:21",
+          "to": "Mulhouse",
+          "arrival": "19:14",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 5537/12177 13:37–14:25; TER 96281 18:21–19:14"
+        },
+        {
+          "service": "TER 30434",
+          "from": "Mulhouse",
+          "departure": "20:20",
+          "to": "Belfort-Ville",
+          "arrival": "21:00",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Marne-La-Vallee - Chessy",
+          "wait_min": 60,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 44,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 66,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 540,
+      "rail_service_changes": 3,
+      "notes": "Avoids Paris urban and Meroux transfer; deliberately conservative longer alternative.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Luxembourg",
+          "departure": "07:13",
+          "to": "Mulhouse",
+          "arrival": "09:53",
+          "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 07:13, intermediate Mulhouse 09:53"
+        },
+        {
+          "service": "TER 30412",
+          "from": "Mulhouse",
+          "departure": "10:23",
+          "to": "Belfort-Ville",
+          "arrival": "10:56",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 30,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 223,
+      "rail_service_changes": 1,
+      "notes": "Matches historical 1 September published full option in clock times; different dates kept separate.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Thionville",
+          "departure": "07:41",
+          "to": "Mulhouse",
+          "arrival": "09:53",
+          "source_url": "https://www.sncf-connect.com/train/horaires/thionville/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; row 07:41, intermediate Mulhouse 09:53"
+        },
+        {
+          "service": "TER 30412",
+          "from": "Mulhouse",
+          "departure": "10:23",
+          "to": "Belfort-Ville",
+          "arrival": "10:56",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 30,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 195,
+      "rail_service_changes": 1,
+      "notes": "Uses direct Thionville departure row, not intermediate arrival on Luxembourg page.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "saarbrucken",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "TER 87163",
+          "from": "Saarbrucken Hbf",
+          "departure": "06:10",
+          "to": "Sarreguemines",
+          "arrival": "06:40",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TER 87163 and 30921"
+        },
+        {
+          "service": "TER 30921",
+          "from": "Sarreguemines",
+          "departure": "07:07",
+          "to": "Strasbourg",
+          "arrival": "08:25",
+          "source_url": "https://www.sncf-connect.com/train/horaires/sarrebruck/strasbourg",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TER 87163 and 30921"
+        },
+        {
+          "service": "TGV INOUI 9877",
+          "from": "Strasbourg",
+          "departure": "09:04",
+          "to": "Mulhouse",
+          "arrival": "09:53",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 9877 intermediate stop Mulhouse 09:53; train 9580 intermediate stop Mulhouse 17:05"
+        },
+        {
+          "service": "TER 30412",
+          "from": "Mulhouse",
+          "departure": "10:23",
+          "to": "Belfort-Ville",
+          "arrival": "10:56",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Sarreguemines",
+          "wait_min": 27,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 30,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 286,
+      "rail_service_changes": 3,
+      "notes": "Reuses common Strasbourg–Mulhouse service and dated TER.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "baden_baden",
+      "destination_id": "belfort",
+      "service_date": "2026-12-02",
+      "metric": "constructed_station_to_station_elapsed",
+      "status": "alternative_composed_same_named_stations_not_admitted",
+      "legs": [
+        {
+          "service": "DB SNCF 9580",
+          "from": "Baden-Baden",
+          "departure": "15:35",
+          "to": "Mulhouse",
+          "arrival": "17:05",
+          "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/marseille",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; TGV 9877 intermediate stop Mulhouse 09:53; train 9580 intermediate stop Mulhouse 17:05"
+        },
+        {
+          "service": "TER 30426",
+          "from": "Mulhouse",
+          "departure": "17:51",
+          "to": "Belfort-Ville",
+          "arrival": "18:31",
+          "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+          "service_date": "2026-12-02",
+          "locator": "heading 2 Dec; rows 10:23, 12:20, 15:34, 17:51 and 20:20"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 46,
+          "relation": "same_named_station",
+          "feasibility": "unverified"
+        }
+      ],
+      "duration_min": 176,
+      "rail_service_changes": 1,
+      "notes": "17:19 departure rejected by editorial 15-minute threshold (14 minutes); not evidence of invalid service.",
+      "admission": false,
+      "independently_confirmed": false,
+      "return_verified": false,
+      "valid_for_2027": false,
+      "raw_source_archived": false
+    }
+  ],
+  "historical_complete_options": [
+    {
+      "base_id": "angers",
+      "destination_id": "belfort",
+      "service_date": "2026-09-15",
+      "departure": "05:48",
+      "arrival": "12:48",
+      "duration_min": 420,
+      "services": [
+        "TGV INOUI 8860",
+        "TRAIN NOMAD 39553"
+      ],
+      "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/angers/belfort",
+      "locator": "heading 15 September, lines 26–43",
+      "status": "historical_published_complete_option_not_current_corroboration",
+      "notes": "Paris Montparnasse→Est; complete published option to Belfort-Ville, different date.",
+      "admission": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "le_mans",
+      "destination_id": "belfort",
+      "service_date": "2026-09-10",
+      "departure": "09:30",
+      "arrival": "14:56",
+      "duration_min": 326,
+      "services": [
+        "TGV INOUI 5482",
+        "TER 96253",
+        "TER 30420"
+      ],
+      "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/le-mans/belfort",
+      "locator": "heading 10 September, lines 42–61",
+      "status": "historical_published_complete_option_not_current_corroboration",
+      "notes": "Two 9-minute connections; no date-specific December corroboration.",
+      "admission": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "luxembourg_city",
+      "destination_id": "belfort",
+      "service_date": "2026-09-01",
+      "departure": "07:13",
+      "arrival": "10:56",
+      "duration_min": 223,
+      "services": [
+        "TGV INOUI 9877",
+        "TER 30412"
+      ],
+      "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/luxembourg/belfort",
+      "locator": "heading 1 September, lines 26–38",
+      "status": "historical_published_complete_option_not_current_corroboration",
+      "notes": "Same clocks and services as new 2 December composition; same operator family, not current complete option.",
+      "admission": false,
+      "raw_source_archived": false
+    },
+    {
+      "base_id": "rennes",
+      "destination_id": "belfort",
+      "service_date": "2026-01-02",
+      "departure": "11:35",
+      "arrival": "17:15",
+      "duration_min": 340,
+      "services": [
+        "TGV INOUI 8710 / 8610",
+        "TGV Lyria 9215",
+        "TER 95022"
+      ],
+      "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/rennes/belfort",
+      "locator": "heading 2 January, lines 276–319",
+      "status": "historical_published_complete_option_not_current_corroboration",
+      "notes": "Old published option includes Meroux, clock times match DATA43B; last service number differs, do not alias automatically.",
+      "admission": false,
+      "raw_source_archived": false
+    }
+  ],
+  "summary": {
+    "pairs_reviewed": 8,
+    "physical_connections_supported": 8,
+    "same_named_station_alternatives": 8,
+    "historical_complete_options": 4,
+    "eligible_now": 0,
+    "promotions": 0
+  },
+  "limitations": [
+    "All new alternatives use SNCF dated tables, not a complete option published for the entire route. No new independent source matching a complete option, no archived snapshots, no operation or return guarantee.",
+    "Physical station connection is independently documented by canton, not independent corroboration of service timings. No formal minimum was found.",
+    "REC06 existing duration kinds unchanged; do not reinterpret composed elapsed as published day minimum. Alternatives are evidence for future admission work only."
+  ]
+}
