@@ -77,14 +77,16 @@ def cost_details(board:dict,catalog:dict,routes:dict)->dict:
 
 def reprice_board(board:dict,plan:dict,catalog:dict,routes:dict,
                   trip_data:dict,source_live:bool,eurfx:float,chffx:float,
-                  use_city_rent:bool=True)->dict:
+                  use_city_rent:bool=True,*,use_research_references=False,weekend_groups=None)->dict:
     detail=cost_details(board,catalog,routes)
     candidate=deepcopy(plan)
     candidate["packages"]=deepcopy(board["packages"])
     candidate["profile"]=board["profile"]
     finance=advisor_projection(trip_data,source_live,candidate,detail["total"],
                                eurfx,chffx,use_city_rent)
-    available=propose_schedule(candidate,catalog,routes,board["profile"],1)
+    available=propose_schedule(candidate,catalog,routes,board["profile"],1,
+                               use_research_references=use_research_references,
+                               include_unresolved_only=True,weekend_groups=weekend_groups)
     calendar=available[0]["assignments"] if available else deepcopy(plan["assignments"])
     unresolved=available[0]["unresolved"] if available else []
     before=cost_details({**board,"packages":board["original_packages"]},catalog,routes)
@@ -94,6 +96,8 @@ def reprice_board(board:dict,plan:dict,catalog:dict,routes:dict,
         for cur in ("EUR","CHF")}
     converted=Decimal(str(delta["EUR"]))*Decimal(str(eurfx))+Decimal(str(delta["CHF"]))*Decimal(str(chffx))
     return {"detail":detail,"finance":finance,"calendar":calendar,"unresolved":unresolved,
+            "research_mode":use_research_references,
+            "provisional_references":available[0].get("provisional_references",{}) if available else {},
             "known_delta":delta,"known_delta_brl":round(float(converted),2),
             "changed":board["packages"]!=board["original_packages"],
             "attractions_count":sum(map(len,board["packages"].values()))}

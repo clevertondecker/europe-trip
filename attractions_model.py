@@ -369,6 +369,36 @@ def consultation_feasibility(destination, view):
     return "Viabilidade não comprovada"
 
 
+def provisional_day_input(view, visit_minutes):
+    """Editorial draft guard; not a new evidence qualification policy.
+
+    Only qualified rail references or local visits inform a single-day draft.
+    Integral options remain available for destination selection and separate
+    trip review. The 420-minute outbound-plus-visit screen is a conservative
+    planning allowance, not a prediction of return or full-day feasibility.
+    """
+    result = {"eligible": False, "minutes": None, "local": False,
+              "source": None, "reference": None,
+              "reason": "Duração de ida qualificada indisponível"}
+    if type(visit_minutes) is not int or visit_minutes < 0 or visit_minutes > 420:
+        return {**result, "reason": "Tempo nas atrações superior a 7h ou inválido"}
+    if view["category"] == "local":
+        return {**result, "eligible": True, "local": True,
+                "reason": "Visita local; deslocamento urbano a verificar"}
+    selected = view["qualified_duration"]
+    if not selected:
+        return {**result, "reason": consultation_headline(view),
+                "source": (view["reference"] or {}).get("source")}
+    result.update(reference=selected, source=selected["source_url"])
+    if selected["reference_type"] != "rail_time":
+        return {**result, "reason": "Opção integral exige revisão de conexões e bloco de viagem"}
+    minutes = selected["minutes"]
+    if minutes + visit_minutes > 420:
+        return {**result, "reason": "Ida e visitas excedem a margem editorial de 7h; revisar bloco de viagem"}
+    return {**result, "eligible": True, "minutes": minutes,
+            "reason": consultation_duration_label(view)}
+
+
 def attraction_cost(ticket: dict, people: int = 2) -> float | None:
     if ticket["status"] == "not_applicable":
         return 0.0   # Outside/public-place visit; does not imply free interior activities.

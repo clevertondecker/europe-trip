@@ -13,7 +13,7 @@ EXPLORER_KEYS=("scenario_base_selected","explore_countries","explore_categories"
 DISCOVERY_KEYS=("workspace_destination_search","workspace_destination_country",
                 "workspace_destination_category","workspace_discovery_sort",
                 "workspace_discovery_count","advisor_discovery_max",
-                "advisor_discovery_overnight","advisor_discovery_unverified")
+                "advisor_discovery_overnight","advisor_discovery_unverified","advisor_discovery_research")
 
 def handoff(state,*,area:str,section:str,destination_id:str)->None:
     if (area,section) not in (("Explorar","Passeios"),

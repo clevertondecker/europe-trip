@@ -158,6 +158,8 @@ def with_revision(plan:dict,updates:dict)->dict:
 def apply_proposal(plan:dict,proposal:dict,approved:bool=False)->dict:
     """Preview is immutable. Approval is the sole way to modify assignments."""
     if not approved: return deepcopy(plan)
+    if proposal.get("status")=="diagnostic_only":
+        raise ValueError("Diagnóstico sem novas datas não pode ser aprovado")
     if proposal.get("base_revision")!=plan["revision"]:
         raise ValueError("Proposta obsoleta; recalcular")
     if proposal.get("base_city")!=plan["base_city"]:
