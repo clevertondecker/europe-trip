@@ -159,4 +159,5 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         if not st.checkbox("Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
             return None
         return {**h,"included_fee_brl":covered,"name":row["name"],"kind":row["kind"],
-                "source_url":row["source_url"],"checked_at":row["checked_at"],"currency":row["currency"]}
+                "source_url":row["source_url"],"checked_at":row["checked_at"],"currency":row["currency"],
+                "unit":row["unit"],"charged_months":months}

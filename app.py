@@ -28,7 +28,7 @@ from rec03a_session import apply_navigation as apply_recommendation_navigation, 
 from rec03b_handoff_ui import render_notice, render_profile_context, render_contextual_map, render_planning_return
 from rec03b_handoffs import CONTEXT
 from rec04_simulation_handoff import apply_simulation_request
-from rec04_simulation_ui import (render_simulation_context,render_optional_housing_commitments,render_housing_cashflow_note)
+from rec04_simulation_ui import (render_simulation_context,render_optional_housing_commitments)
 from sidebar_account_ui import account_view_state, _logged_in_user
 from travel_advisor_ui import _owner_config
 from travel_advisor_ui import render_advisor, _recover_saved_plan, _secure_save, _owner_signed_in
@@ -1706,36 +1706,12 @@ elif page == "Orçamento":
                        "mas isso ainda depende de cotações reais.")
         # FIN03A: explain the same canonical result without re-running the calculator.
         from budget_composition_ui import render_budget_composition
-        origins={}
-        if custom:
-            if adopted_housing is not None:
-                kind=adopted_housing["kind"]
-                origin=("Cotação declarada adotada" if kind in ("structured","assisted","simple")
-                        else "Referência histórica adotada")
-                detail=adopted_housing["name"]+" · "+str(adopted_housing.get("source_url") or "fonte não informada")
-                detail+=" · consulta: "+str(adopted_housing.get("checked_at") or "data não informada")
-                detail+=" · "+str(adopted_housing.get("currency") or "moeda não informada")
-                origins["rent"]=(origin,detail+"; hipótese, não reserva.")
-            elif quoted_rent is not None:
-                billing=f"{charged_months} mensalidades" if charged_months is not None else f"{window['nights']} noites / 30"
-                origins["rent"]=("Hipótese manual",f"€ {quoted_rent:g} por mês · {billing} · câmbio R$ {fx:g}/€.")
-            if rent_delta:
-                origin,detail=origins.get("rent",("Provisão de referência","Provisão herdada."))
-                origins["rent"]=(origin+" + ajuste manual",detail+" Ajuste de moradia informado.")
-            if grocery_override is not None:
-                origins["groceries"]=("Hipótese manual",f"€ {grocery_override:g}/dia do casal · {stay} dias · R$ {fx:g}/€.")
-            if not use_budget_dining:
-                origins["dining"]=("Hipótese manual",f"{outings} saídas por semana · € {spend:g}/saída do casal · {stay} dias · R$ {fx:g}/€.")
-            if transit_delta:
-                origins["transport"]=("Provisão + ajuste manual","Transporte local com ajuste informado.")
-            if excursions_delta:
-                origins["excursions"]=("Provisão + ajuste manual","Verba de passeios ajustada; não inclui automaticamente retornos ou pernoites.")
-            if reserve_override is not None:
-                origins["reserve"]=True
-            if result["fx_repriced"]:
-                for key in ("rent","groceries","dining","transport"):
-                    if key not in origins:
-                        origins[key]=("Provisão reprecificada",f"{stay} dias · câmbio de origem R$ {reference_fx:g}/€ · hipótese R$ {fx:g}/€.")
+        from budget_composition_model import simulation_origins
+        origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
+            quoted_rent=quoted_rent,charged_months=charged_months,window=window,
+            groceries_override=grocery_override,use_budget_dining=use_budget_dining,
+            outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
+            excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
         render_budget_composition(scenario,french,result,custom=custom,origins=origins,
             housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
             country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],

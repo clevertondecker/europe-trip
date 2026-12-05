@@ -72,6 +72,13 @@ class BudgetParityAppTests(unittest.TestCase):
         app.checkbox(key="ux127_custom_simulation").check().run()
         self.assertEqual(app.session_state["ux_mode_value"], "Simulação")
         self.assertFalse(app.slider(key="unified_stay").disabled)
+        alternative="60k" if plan["budget_scenario"]=="70k" else "70k"
+        app.segmented_control(key="unified_scenario").set_value(alternative).run()
+        self.assert_clean(app)
+        self.assertTrue(any("referência selecionada R$ "+alternative[:-1]+" mil" in x.value for x in app.caption))
+        app.segmented_control(key="unified_scenario").set_value(plan["budget_scenario"]).run()
+        self.assert_clean(app)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
         city=app.selectbox(key="ux94_simulation_city").value
         stay=app.slider(key="unified_stay").value
         app.checkbox(key="unified_override_rent").check().run()
