@@ -32,7 +32,7 @@ class Rec12AuditTest(unittest.TestCase):
             [r["base_id"], r["category"], r["assessed"]["numerator"],
              r["assessed_weighted"]["numerator"], r["mandatory"]["numerator"],
              r["near_ids"], r["must_pending"], r["unassessed"], r["gates"],
-             r["rec06_gain_ids"], r["rec06_loss_ids"]]
+             r["rec06_gain_ids"], r["rec06_loss_ids"], r["category_binary"], r["proximity_scope"]]
             for r in report["bases"]]
         print("REC12_AUDIT " + json.dumps(compact, ensure_ascii=False, separators=(",", ":")), flush=True)
 
@@ -41,6 +41,7 @@ class Rec12AuditTest(unittest.TestCase):
             return {"numerator": n, "denominator": d}
         q = {"category": "insufficient", "assessed": view(12, 13),
              "assessed_weighted": view(40, 45), "near_scope": view(7, 13),
+             "proximity_scope": view(420, 780),
              "must_pending_ids": ["obernai"], "favorable_signal": True,
              "unfavorable_signal": False}
         self.assertTrue(gate_diagnostics(q)["only_mandatory_gate_blocks_at_least_promising"])

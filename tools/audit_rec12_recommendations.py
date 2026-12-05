@@ -12,7 +12,8 @@ from base_recommendation_model import recommend_bases
 from base_research_expanded_model import load_research
 from comparison_destinations_model import ComparisonDestinations
 from rec06_base_research_model import current_projection_options
-from rec10_recommendation_policy import PROMISING_COVERAGE, RECOMMENDED_COVERAGE, FAVORABLE_SHARE
+from rec10_recommendation_policy import (PROMISING_COVERAGE, RECOMMENDED_COVERAGE,
+    FAVORABLE_SHARE, classify_signals)
 from rec11_evidence_model import LEVELS, classify_evidence
 from recommendation_scope_model import confirm_scope
 from trip01_supplemental_discovery import build_exploration_discovery
@@ -54,7 +55,7 @@ def gate_diagnostics(q):
         reasons.append("mandatory_evidence_pending")
     if not q["favorable_signal"]:
         reasons.append("insufficient_near_among_assessed")
-    if share(q["near_scope"]) < FAVORABLE_SHARE:
+    if share(q["proximity_scope"]) < FAVORABLE_SHARE:
         reasons.append("insufficient_near_in_scope")
     if q["unfavorable_signal"]:
         reasons.append("predominantly_long")
@@ -65,6 +66,16 @@ def gate_diagnostics(q):
             and coverage >= PROMISING_COVERAGE and q["favorable_signal"]
             and not q["unfavorable_signal"]),
     }
+
+
+def binary_category(q):
+    """Counterfactual previous REC10 policy, same evidence and priorities."""
+    coverage = min(share(q["assessed"]), share(q["assessed_weighted"]))
+    near = q["near_scope"]["numerator"]
+    assessed = q["assessed"]["numerator"]
+    favorable = bool(assessed) and Fraction(near, assessed) >= FAVORABLE_SHARE
+    return classify_signals(coverage, q["must_pending_ids"], favorable,
+                            share(q["near_scope"]), q["unfavorable_signal"])[0]
 
 
 def audit_results(live, without_rec06, include_pairs=False):
@@ -127,6 +138,9 @@ def audit_results(live, without_rec06, include_pairs=False):
         rows.append({
             "base_id": b, "name": c["base_name"], "category": q["category"],
             "category_without_rec06": old_q["category"],
+            "category_binary": binary_category(q),
+            "proximity_scope": q["proximity_scope"],
+            "proximity_assessed": q["proximity_assessed"],
             "assessed": q["assessed"], "assessed_weighted": q["assessed_weighted"],
             "documented": q["documented"], "mandatory": q["must_assessed"],
             "must_pending": q["must_pending_ids"], "near_scope": q["near_scope"],
@@ -143,6 +157,7 @@ def audit_results(live, without_rec06, include_pairs=False):
         "base_count": len(rows), "pair_count": len(rows) * len(destinations),
         "sections": {k: len(v) for k, v in live["qualification_sections"].items()},
         "sections_without_rec06": {k: len(v) for k, v in without_rec06["qualification_sections"].items()},
+        "sections_binary": dict(Counter(r["category_binary"] for r in rows)),
         "levels": {k: level_counts[k] for k in LEVELS},
         "assessed_pairs": sum(r["assessed"]["numerator"] for r in rows),
         "rec06_gains": sum(len(r["rec06_gain_ids"]) for r in rows),

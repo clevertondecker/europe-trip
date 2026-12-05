@@ -1,15 +1,16 @@
 """REC12C optional research preview; no session or TripPlan writes."""
 import streamlit as st
+from formatting import minutes
 from rec12c_grouped_outings_model import group_hypotheses, project_grouped_outings
 
 
-def _duration(leg):
+def _leg_reference_label(leg):
     if leg["status"] == "local":
         return "Local · acesso a verificar"
     if leg["minutes"] is None:
         return "Sem referência nesta análise"
     suffix = " · contexto do corredor" if leg["status"] == "corridor_context" else " · indicativo"
-    return f'{leg["minutes"]} min' + suffix
+    return minutes(leg["minutes"], missing="Sem referência nesta análise") + suffix
 
 
 def render_grouped_outing_preview(result, names, selected):
@@ -42,7 +43,7 @@ def render_grouped_outing_preview(result, names, selected):
             for leg in row["legs"]:
                 role = {"entry":"Ida","internal":"Entre destinos","return":"Retorno"}[leg["role"]]
                 st.write(f'{role}: {labels.get(leg["origin_id"],leg["origin_id"])} → '
-                         f'{labels.get(leg["destination_id"],leg["destination_id"])} · {_duration(leg)}')
+                         f'{labels.get(leg["destination_id"],leg["destination_id"])} · {_leg_reference_label(leg)}')
                 if leg.get("origin_station") or leg.get("destination_station"):
                     st.caption("Estações da referência: "+
                                (leg.get("origin_station") or "a confirmar")+" → "+
@@ -53,7 +54,7 @@ def render_grouped_outing_preview(result, names, selected):
                     st.link_button("Consultar referência", leg["source_url"])
             st.caption("Idas individuais (alternativa de pesquisa): "+ "; ".join(
                 f'{names.get(x["destination_id"],x["destination_id"])}: '+
-                (_duration(x["reference"]) if x["reference"] else "sem referência")
+                (_leg_reference_label(x["reference"]) if x["reference"] else "sem referência")
                 for x in row["independent_outbound_references"]))
         st.caption("Sem soma de mínimos, economias ou noites inferidas. "
                    "Conexões, estações, visitas, retorno e horários de 2027 precisam de validação. "
