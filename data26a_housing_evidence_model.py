@@ -486,7 +486,7 @@ def _validate_monthly_offers(payload, cities):
                 raise ValueError("Amostra exige unidade inteira mobiliada com cozinha e banheiro")
         unknown_capacity = (row["capacity"] is None and "occupancy_uncertain" in row["evidence_issues"])
         if ((not unknown_capacity and (type(row["capacity"]) is not int or row["capacity"] < 2))
-                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1)):
+                or type(row["bedrooms"]) is not int or row["bedrooms"] not in (0, 1, 2)):
             raise ValueError("Amostra exige capacidade para casal e permanência mínima de um mês")
         # Historical HC24 prices publish a minimum in days, not calendar months.
         # This narrow admission is not a relaxation of the qualified-offer gate.
@@ -586,9 +586,9 @@ def _project_monthly_offers(payload, cities):
         seasonal = tuple(sorted((tuple(i["months"]), i["amount"]) for i in row["seasonal_surcharges"]))
         unique_if_unknown = row["listing_id"] if "unknown" in signature else ""
         grouped[(row["base_id"], row["platform"], row["currency"], row["price_basis"],
-                 signature, seasonal, unique_if_unknown)].append(record)
+                 signature, seasonal, unique_if_unknown, row["bedrooms"] == 2)].append(record)
     by_base = defaultdict(list)
-    for (base, platform, currency, basis, signature, seasonal, _), records in sorted(grouped.items()):
+    for (base, platform, currency, basis, signature, seasonal, _, _two_bedrooms), records in sorted(grouped.items()):
         values = [r["advertised_monthly"] for r in records]
         by_base[base].append({"platform": platform, "currency": currency,
                               "price_basis": basis, "utility_scope": records[0]["utility_scope"],
