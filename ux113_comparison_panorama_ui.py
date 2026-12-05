@@ -233,6 +233,14 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             # Routine remains independently usable.
             st.caption("Detalhes de imóveis indisponíveis; referências de coworking acima permanecem válidas.")
         return
+    # Arrival/return evidence is independent of interurban economics.
+    if area=="Logística":
+        try:
+            from log02b3_connectivity_ui import render_comparison_access
+            render_comparison_access(projection["base_ids"],projection["names"],plan)
+        except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+            _LOG.exception("LOG02B3 arrival and return unavailable")
+            st.info("Pesquisa de chegada e retorno indisponível; a matriz de destinos permanece válida.")
     economic=None
     try:
         from rec08_economic_comparison_ui import project_comparison_economics

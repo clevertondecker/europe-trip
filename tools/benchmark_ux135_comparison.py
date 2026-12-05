@@ -101,7 +101,8 @@ class Probe:
         return {"wall_ms": round(elapsed, 3), "output_fingerprints": {
             name: sorted({fingerprint(value) for value in values})
             for name, values in self.outputs.items()
-        }, "render_fingerprint": render_fingerprint(app), "functions": {
+        }, "render_fingerprint": render_fingerprint(app,legacy=True),
+            "full_render_fingerprint": render_fingerprint(app), "functions": {
             name: {"calls": len(self.calls[name]),
                    "inclusive_ms": round(sum(self.calls[name]), 3)}
             for name in (module + "." + fn for module, fn in TARGETS)
@@ -125,16 +126,36 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(canonical(value),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
-def render_fingerprint(app):
-    # Only user-visible content; excludes unstable widget IDs and chart protobuf IDs.
+LOG02B3_TITLE="#### Chegada e retorno da Europa"
+LOG02B3_COLUMNS=("Cidade-base","Aeroportos desde Roma","Aeroportos desde Nápoles",
+                 "Retorno direto publicado","Retorno com conexão","Retorno direto anunciado",
+                 "Acesso terrestre na chegada","Acesso terrestre no retorno","Retorno · 2 × tarifa individual")
+
+
+def render_fingerprint(app, *, legacy=False):
+    # Full timings include the new panel. Legacy parity excludes ONLY its
+    # exact default summary components, never warnings/errors/old tables.
+    markdown=[x.value for x in app.markdown]
+    captions=[x.value for x in app.caption]
+    tables=[x.value for x in app.dataframe]
+    if legacy and LOG02B3_TITLE in markdown:
+        if markdown.count(LOG02B3_TITLE)!=1:
+            raise RuntimeError("Duplicate LOG02B3 section")
+        notes=[c for c in captions if c.startswith("LOG02B3 · Rotas e amostras de acesso,")]
+        added=[t for t in tables if tuple(t.columns)==LOG02B3_COLUMNS]
+        if len(notes)!=1 or len(added)!=1:
+            raise RuntimeError("Unexpected LOG02B3 default rendering")
+        markdown.remove(LOG02B3_TITLE)
+        captions.remove(notes[0])
+        tables=[t for t in tables if tuple(t.columns)!=LOG02B3_COLUMNS]
     return fingerprint({
-        "markdown":[x.value for x in app.markdown],
-        "captions":[x.value for x in app.caption],
+        "markdown":markdown,
+        "captions":captions,
         "info":[x.value for x in app.info],
         "warnings":[x.value for x in app.warning],
         "errors":[x.value for x in app.error],
         "links":[(x.proto.label,x.proto.url) for x in app.get("link_button")],
-        "tables":[x.value.to_json(orient="split",date_format="iso") for x in app.dataframe],
+        "tables":[x.to_json(orient="split",date_format="iso") for x in tables],
     })
 
 
@@ -192,6 +213,10 @@ def compare_reports(before,after):
                                        f"render_changed={render_changed}; outputs_changed={changed}")
             old_ms=old["wall_ms"]["median"]
             new_ms=new["wall_ms"]["median"]
+            # A 250 ms additive budget leaves headroom for the additional
+            # summary on the same runner without allowing unbounded growth.
+            if name=="open_logistica" and new_ms>old_ms+250:
+                raise RuntimeError(f"Logistics median regression: {n} bases / {old_ms} -> {new_ms} ms")
             rows.append({"bases":n,"operation":name,"before_ms":old_ms,"after_ms":new_ms,
                          "delta_ms":round(new_ms-old_ms,3),
                          "calls_before":{k:v["calls"]["median"] for k,v in old["functions"].items()},
@@ -276,6 +301,14 @@ def run_fixture(n, repeats, probe):
         record("open_logistica", lambda: view(app, "Logística"))
         if not any("ux97-table" in x.value for x in app.markdown):
             raise RuntimeError("Logistics matrix missing")
+        if Path("log02b3_connectivity_ui.py").is_file():
+            if not any(m.value==LOG02B3_TITLE for m in app.markdown):
+                raise RuntimeError("LOG02B3 summary missing")
+            tables=[t.value for t in app.dataframe if tuple(t.value.columns)==LOG02B3_COLUMNS]
+            if len(tables)!=1 or len(tables[0])!=n or tables[0]["Cidade-base"].nunique()!=n:
+                raise RuntimeError("LOG02B3 comparison scope changed")
+            if any(w.key and w.key.startswith("log02b3_detail_") and w.value is not None for w in app.selectbox):
+                raise RuntimeError("Benchmark must open the default collapsed detail state")
         record("open_rotina", lambda: view(app, "Rotina"))
         if not any("Trabalho remoto e rotina" in x.value for x in app.markdown):
             raise RuntimeError("Routine missing")
