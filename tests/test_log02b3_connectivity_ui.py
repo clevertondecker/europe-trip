@@ -49,7 +49,8 @@ from trip_plan_model import new_plan
 if "test_plan" not in st.session_state:
     st.session_state["test_plan"]=new_plan()
     st.session_state["scenario"]=get_scenario(load_data(),"70k")
-render_budget_access("mulhouse","Mulhouse",{"checkin":"2027-09-19"},6.3,st.session_state["scenario"])
+render_budget_access("mulhouse","Mulhouse",{"checkin":"2027-09-19"},6.3,
+    next(row["amount"] for row in st.session_state["scenario"]["components"] if row["name"].startswith("Passagens e deslocamentos aéreos")))
 """).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Passagens e deslocamentos entre etapas" in e.label for e in app.expander))
@@ -58,3 +59,77 @@ render_budget_access("mulhouse","Mulhouse",{"checkin":"2027-09-19"},6.3,st.sessi
         self.assertEqual(app.session_state["scenario"],scenario)
         self.assertFalse(app.number_input)
         self.assertFalse(app.checkbox)
+
+    def test_details_only_after_explicit_city_selection(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from log02b3_connectivity_ui import render_comparison_access
+from trip_plan_model import new_plan
+render_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","strasbourg":"Strasbourg"},new_plan())
+""").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(len(app.dataframe),1)
+        self.assertIn("Acesso terrestre na chegada",app.dataframe[0].value.columns)
+        self.assertIn("Retorno · 2 × tarifa individual",app.dataframe[0].value.columns)
+        selector=next(w for w in app.selectbox if w.key.startswith("log02b3_detail_"))
+        self.assertIsNone(selector.value)
+        selector.set_value("mulhouse").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(sum("Aeroporto → base" in t.value.columns for t in app.dataframe),1)
+        self.assertTrue(any("Data da amostra" in t.value.columns for t in app.dataframe))
+        self.assertFalse(any(m.value=="**Strasbourg**" for m in app.markdown))
+        next(w for w in app.selectbox if w.key.startswith("log02b3_detail_")).set_value("strasbourg").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(any(m.value=="**Mulhouse**" for m in app.markdown))
+        self.assertEqual(sum("Aeroporto → base" in t.value.columns for t in app.dataframe),1)
+
+    def test_real_budget_references_and_composition_import_fallback(self):
+        import sys
+        from pathlib import Path
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120).run()
+        plan=deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ux64_sidebar_nav_2").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def total():
+            return next(m.value for m in app.markdown if "page-stat__label'>Total simulado" in m.value)
+        clean()
+        baseline=total()
+        self.assertTrue(any("Escopo e limitações" in t.value.columns for t in app.dataframe))
+        with patch.dict(sys.modules,{"budget_composition_model":None,"budget_composition_ui":None}):
+            app.run()
+            clean()
+            self.assertEqual(total(),baseline)
+            self.assertTrue(any("Composição detalhada temporariamente indisponível" in w.value for w in app.warning))
+            self.assertFalse(any("Composição reconciliada" in w.value for w in app.info))
+        app.run()
+        clean()
+        self.assertEqual(total(),baseline)
+        self.assertTrue(any("Escopo e limitações" in t.value.columns for t in app.dataframe))
+        app.checkbox(key="ux127_custom_simulation").check().run()
+        app.selectbox(key="ux94_simulation_city").set_value("mulhouse").run()
+        app.checkbox(key="fin01_fx_override").check().run()
+        app.number_input(key="unified_fx").set_value(7.2).run()
+        clean()
+        def fares():
+            return next(t.value for t in app.dataframe if "Casal · câmbio hipotético (R$)" in t.value.columns)
+        rows=fares()
+        self.assertTrue(all("Mulhouse" in name for name in rows["Cidade-base"]))
+        self.assertIn("Fonte",rows.columns)
+        self.assertIn("Limitações",rows.columns)
+        current=total()
+        # The same scenario with this read-only panel disabled has the same result.
+        with patch("log02b3_connectivity_ui.render_budget_access",side_effect=ImportError("simulated")):
+            app.run()
+            clean()
+            self.assertEqual(total(),current)
+        app.run()
+        clean()
+        self.assertEqual(total(),current)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.checkbox(key="ux127_custom_simulation").uncheck().run()
+        clean()
+        self.assertEqual(total(),baseline)

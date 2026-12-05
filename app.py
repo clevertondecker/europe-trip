@@ -1580,17 +1580,19 @@ elif page == "Orçamento":
                 else:
                     st.warning("Informe um aluguel maior que €0 para substituição. "
                                "Até lá, a verba geral do orçamento permanece como provisão.")
+            flight_components=[row["amount"] for row in scenario["components"]
+                               if row["name"].startswith("Passagens e deslocamentos aéreos")]
+            flight_budget=flight_components[0] if flight_components else 0
             try:
                 from log02b3_connectivity_ui import render_budget_access
-                render_budget_access(selected_base_id,selected_city,window,fx,scenario)
+                render_budget_access(selected_base_id,selected_city,window,fx,
+                                     flight_components[0] if len(flight_components)==1 else None)
             except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
                 logging.getLogger(__name__).exception("LOG02B3 budget references unavailable")
                 st.caption("Referências de chegada e retorno indisponíveis; a verba de passagens não foi alterada.")
             with st.expander("Alterações adicionais às outras verbas"):
                 st.caption("Ajustes negativos representam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
-                flight_budget=next((row["amount"] for row in scenario["components"]
-                                    if row["name"].startswith("Passagens e deslocamentos aéreos")),0)
                 ratio=stay/french["french_days"]
                 factor=fx/reference_fx if reference_fx is not None and fx_override else 1
                 minimum_rent=(quoted_rent*(charged_months if charged_months is not None else window["nights"]/30)*fx if quoted_rent is not None
@@ -1722,23 +1724,30 @@ elif page == "Orçamento":
                             f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
                             unsafe_allow_html=True)
         # FIN03A: explain the same canonical result without re-running the calculator.
-        from budget_composition_ui import render_budget_composition, render_composition_margin_notice
-        from budget_composition_model import simulation_origins
-        origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
-            quoted_rent=quoted_rent,charged_months=charged_months,window=window,
-            groceries_override=grocery_override,use_budget_dining=use_budget_dining,
-            outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
-            excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
-        composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
-            housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
-            country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
-            outing_missing=official["missing"],outings_available=official["outings_available"],
-            hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
-            catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
-            use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None,
-            italy=italy_hypothesis)
-        if custom and target is not None:
-            render_composition_margin_notice(result,composition)
+        try:
+            from budget_composition_ui import render_budget_composition, render_composition_margin_notice
+            from budget_composition_model import simulation_origins
+        except ImportError:
+            logging.getLogger(__name__).exception("FIN03A budget composition import failed")
+            st.warning("Composição detalhada temporariamente indisponível. "
+                       "O total calculado foi preservado, mas a conciliação não pôde ser verificada. "
+                       "A margem é apenas aritmética; não use como confirmação de orçamento reconciliado.")
+        else:
+            origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
+                quoted_rent=quoted_rent,charged_months=charged_months,window=window,
+                groceries_override=grocery_override,use_budget_dining=use_budget_dining,
+                outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
+                excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
+            composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
+                housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
+                country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
+                outing_missing=official["missing"],outings_available=official["outings_available"],
+                hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
+                catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
+                use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None,
+                italy=italy_hypothesis)
+            if custom and target is not None:
+                render_composition_margin_notice(result,composition)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "

@@ -9,7 +9,7 @@ import streamlit as st
 
 from dq21_travel_model import airport_access_inventory,connectivity_by_base,route_month_context
 from formatting import eur,brl,minutes
-from budget_composition_model import FLIGHT
+from hashlib import sha256
 
 UNKNOWN="Não pesquisado"
 AIRPORT_DISPLAY={"BSL_MLH_EAP":"BSL / MLH / EAP"}
@@ -96,7 +96,10 @@ def _ground_time(rows,direction):
         # documented sample; this is not a best-time ranking.
         r=next((r for r in timed if r["kind"]=="dated_sample"),timed[0])
         lo,hi=r["minutes_range"]
-        return (minutes(lo) if lo==hi else minutes(lo)+"–"+minutes(hi))+" · "+BASES_OF_TIME[r["duration_basis"]]
+        label=(minutes(lo) if lo==hi else minutes(lo)+"–"+minutes(hi))+" · "+BASES_OF_TIME[r["duration_basis"]]
+        if r["kind"]=="dated_sample":
+            label+=" ("+r["sample"]["date"]+")"
+        return label
     return "Serviço documentado · sem tempo" if candidates else UNKNOWN
 
 
@@ -119,12 +122,27 @@ def summary_rows(report,names,arrival_month=None):
         def returns(kind):
             return ", ".join(airport_label(o["airport_code"]) for o in opts
                               if any(r["kind"]==kind for r in o["brazil_return"])) or UNKNOWN
+        def access_times(direction,route_key):
+            return "; ".join(airport_label(o["airport_code"])+": "+_ground_time(o["ground"],direction)
+                             for o in opts if o[route_key]) or UNKNOWN
+        def return_prices():
+            values=[]
+            for o in opts:
+                for p in o["fares"]:
+                    if p["destination"]=="GRU":
+                        values.append(airport_label(o["airport_code"])+": "+
+                                      _price_text([v*2 for v in p["amounts"]],p["currency"])+
+                                      " ("+PRICE_BASIS[p["basis"]]+")")
+            return "; ".join(values) or UNKNOWN
         rows.append({"Cidade-base":names[c["base_id"]],
                      "Aeroportos desde Roma":_route_options(opts,"FCO",arrival_month),
                      "Aeroportos desde Nápoles":_route_options(opts,"NAP",arrival_month),
                      "Retorno direto publicado":returns("published_direct"),
                      "Retorno com conexão":returns("connection"),
-                     "Retorno direto anunciado":returns("announced_direct")})
+                     "Retorno direto anunciado":returns("announced_direct"),
+                     "Acesso terrestre na chegada":access_times("from_airport","italy_arrival"),
+                     "Acesso terrestre no retorno":access_times("to_airport","brazil_return"),
+                     "Retorno · 2 × tarifa individual":return_prices()})
     return rows
 
 
@@ -138,7 +156,9 @@ def fare_rows(report,names,fx=None):
                      "Trecho":airport_label(p["origin"])+" → "+airport_label(p["destination"]),
                      "Por pessoa · ida":_price_text(p["amounts"],p["currency"]),
                      "Casal · ida":_price_text(couple,p["currency"]),
-                     "Tipo":PRICE_BASIS[p["basis"]],"Período":p["period"]}
+                     "Tipo":PRICE_BASIS[p["basis"]],"Período":p["period"],
+                     "Fonte":_source_text([report["sources"][s] for s in p["source_ids"]]),
+                     "Limitações":" | ".join(report["sources"][s]["note"] for s in p["source_ids"])}
                 if fx is not None:
                     row["Casal · câmbio hipotético (R$)"]=(
                         brl(couple[0]*fx,missing=UNKNOWN) if couple[0]==couple[1] else
@@ -202,24 +222,33 @@ def render_comparison_access(base_ids,names,plan=None):
     arrival_month,return_month=period_months(plan)
     report=project_access(base_ids)
     st.markdown("#### Chegada e retorno da Europa")
-    st.caption("Rotas de referência para escolher a base, não bilhetes de 2027. "
-               "Roma e Nápoles são alternativas; Guarulhos é referência internacional, não destino final obrigatório. "
+    st.caption("LOG02B3 · Rotas e amostras de acesso, não bilhetes de 2027. "
+               "Roma e Nápoles são alternativas; Guarulhos é referência internacional. "
+               "Tempos entre pontos de transporte, não porta a porta; 2 × tarifa individual não é cotação do casal. "
                "Sem alerta conhecido não significa serviço confirmado.")
     st.dataframe(summary_rows(report,names,arrival_month),hide_index=True,width="stretch")
-    with st.expander("Aeroportos, acesso terrestre e fontes",expanded=False):
-        for c in report["cities"]:
+    # An expander alone is not lazy in Streamlit. No detail tables until
+    # an explicit selection, and never mount every city's evidence at once.
+    scope=sha256("|".join(base_ids).encode()).hexdigest()[:12]
+    selected=st.selectbox("Detalhar aeroportos e fontes de uma cidade",list(base_ids),
+                          index=None,placeholder="Escolha uma cidade (opcional)",
+                          format_func=lambda b:names[b],key="log02b3_detail_"+scope)
+    if selected in base_ids:
+        c=next(c for c in report["cities"] if c["base_id"]==selected)
+        with st.expander("Aeroportos, acesso terrestre e fontes",expanded=True):
             st.markdown("**"+names[c["base_id"]]+"**")
             st.dataframe(detail_rows(c,arrival_month,return_month),hide_index=True,width="stretch")
             st.caption("Tempos entre pontos de transporte, não desde o imóvel nem até o embarque. "
                        "Não somamos serviços independentes; aeroportos sem evidência continuam pendentes.")
             _render_evidence(c,report)
-    with st.expander("Referências de passagens e alternativas ferroviárias",expanded=False):
+    if st.checkbox("Ver referências de passagens e corredores ferroviários",key="log02b3_fares_"+scope):
         fares=fare_rows(report,names)
         if fares:
             st.dataframe(fares,hide_index=True,width="stretch")
         else:
             st.info("Sem preços de ida para os pares aeroportuários documentados nesta seleção.")
         st.caption("Ofertas de datas distintas, com diferentes conexões e bagagens não verificadas. "
+                   "Valor do casal é duas vezes a tarifa individual, não oferta simultânea para dois. "
                    "Não são preços médios, comparação simultânea ou custo integral.")
         rail=[]
         for r in report["rail"]:
@@ -233,7 +262,7 @@ def render_comparison_access(base_ids,names,plan=None):
             st.dataframe(rail,hide_index=True,width="stretch")
 
 
-def render_budget_access(base_id,base_name,window,fx,scenario):
+def render_budget_access(base_id,base_name,window,fx,provision):
     """Read-only context for the existing manual flight adjustment.
 
     The aggregate provision also contains other legs, so replacing it by
@@ -245,9 +274,8 @@ def render_budget_access(base_id,base_name,window,fx,scenario):
     with st.expander("Passagens e deslocamentos entre etapas · referências",expanded=False):
         st.caption("Cidade-base hipotética: "+base_name+". Brasil → Itália permanece na verba agregada. "
                    "As referências abaixo são parciais; nenhum valor é aplicado automaticamente.")
-        provision=[r["amount"] for r in scenario["components"] if r["name"]==FLIGHT]
-        if len(provision)==1:
-            st.caption("Provisão histórica de passagens e deslocamentos do casal: "+brl(provision[0],missing=UNKNOWN))
+        if provision is not None:
+            st.caption("Provisão histórica de passagens e deslocamentos do casal: "+brl(provision,missing=UNKNOWN))
         else:
             st.caption("Provisão agregada não identificada de forma única.")
         st.dataframe(summary_rows(report,names,arrival),hide_index=True,width="stretch")
@@ -256,7 +284,8 @@ def render_budget_access(base_id,base_name,window,fx,scenario):
             st.dataframe(fares,hide_index=True,width="stretch")
         else:
             st.info("Sem referência tarifária de ida para os pares documentados desta base.")
-        st.caption("Valores para duas pessoas, trecho parcial, não orçamento fechado. "
+        st.caption("Valor para duas pessoas = 2 × tarifa individual, não cotação real do casal. "
+                   "Trecho parcial, não orçamento fechado. "
                    "O retorno pode exigir conexão; não inclui necessariamente acesso ao aeroporto, bagagem ou trecho no Brasil. "
                    "Câmbio EUR/BRL hipotético da simulação; outras moedas permanecem na origem.")
         st.caption("Para testar um custo total próprio de passagens, use a variação em voos já existente "
