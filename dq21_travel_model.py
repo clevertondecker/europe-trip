@@ -100,13 +100,19 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
         parse_iso_date(item["checked_at"])
     keys=set()
     for row in records:
-        key=(row["base_id"],row["airport_code"],row["direction"])
+        # Distinct samples of the same directed relation are legitimate.
+        # Source aliases, prices and notes cannot make the same itinerary a new sample.
+        key=(row["base_id"],row["airport_code"],row["direction"],row["kind"],
+             tuple(row["path"]),json.dumps(row.get("sample"),sort_keys=True),
+             None if row["kind"]=="dated_sample" else row.get("duration_basis"),
+             None if row["kind"]=="dated_sample" else tuple(row.get("minutes_range",[])))
         if (key in keys or row["base_id"] not in catalog_bases or row["airport_code"] not in airports
                 or row["direction"] not in DIRECTIONS or row["kind"] not in ACCESS_KINDS
                 or row["scope"]!="station_or_stop_to_airport_access"
                 or len(row["path"])<2 or any(not isinstance(v,str) or not v.strip() for v in row["path"])
                 or not row["sources"] or len(set(row["sources"]))!=len(row["sources"])
-                or not set(row["sources"])<=set(sources) or not row["note"]):
+                or not set(row["sources"])<=set(sources) or not row["note"]
+                or row.get("review_status") not in {"prior_inventory","source_checked"}):
             raise ValueError("Acesso aeroportuário inválido ou duplicado")
         keys.add(key)
         duration=row.get("minutes_range")
@@ -118,7 +124,8 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
                                                 or row.get("sample") is not None or len(row["path"])<3):
             raise ValueError("Não somar serviços desconectados")
         if row["kind"]=="dated_sample":
-            if duration is None or row.get("duration_basis")!="dated_itinerary" or row["direction"]=="both":
+            if (duration is None or row.get("duration_basis")!="dated_itinerary" or row["direction"]=="both"
+                    or not isinstance(row.get("evidence_extract"),str) or not row["evidence_extract"].strip()):
                 raise ValueError("Amostra sem direção ou duração")
             from datetime import time
             sample=row["sample"]
@@ -130,7 +137,7 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
                 raise ValueError("Amostra não conciliada")
         elif "sample" in row or row.get("duration_basis")=="dated_itinerary":
             raise ValueError("Amostra exige registro datado")
-        if row["direction"]=="both" and duration is not None:
+        if row["direction"]=="both" and (duration is not None or row.get("fare") is not None):
             raise ValueError("Não copiar duração automaticamente para sentido inverso")
         fare=row.get("fare")
         if fare is not None and (type(fare["amount"]) not in (int,float) or not isfinite(fare["amount"])
@@ -138,6 +145,10 @@ def load_airport_inventory(path:Path=ACCESS_FILE)->dict:
                                  or fare["unit"]!="person_oneway" or fare["basis"] not in
                                  {"advertised_from","published_sms_ticket"}):
             raise ValueError("Tarifa sem unidade ou base válida")
+    for lead in data.get("research_leads",[]):
+        if (lead["base_id"] not in catalog_bases or lead["airport_code"] not in airports
+                or not is_https_url(lead["source_url"]) or not lead["note"]):
+            raise ValueError("Lead aeroportuário inválido")
     if {row["base_id"] for row in records}!=catalog_bases:
         raise ValueError("Catálogo aeroportuário não cobre as bases oficiais")
     return data
@@ -164,7 +175,7 @@ def airport_access_inventory(base_ids=None, *, data=None, pilot=None, extension=
         key=(base,code)
         if key not in options:
             options[key]={"base_id":base,"airport_code":code,"airport_name":airports[code]["name"],
-                          "observations":[],"legacy_dq20":[],"legacy_dq21":[]}
+                          "observations":[],"legacy_dq20":[],"legacy_dq21":[],"research_leads":[]}
         return options[key]
     for row in data["records"]:
         if row["base_id"] in selected:
@@ -183,10 +194,18 @@ def airport_access_inventory(base_ids=None, *, data=None, pilot=None, extension=
     for row in extension["ground_samples"]:
         if row["base_id"] in selected:
             get(row["base_id"],row["airport_code"])["legacy_dq21"].append(deepcopy(row))
+    for lead in data.get("research_leads",[]):
+        if lead["base_id"] in selected:
+            get(lead["base_id"],lead["airport_code"])["research_leads"].append(deepcopy(lead))
     for option in options.values():
         obs=option["observations"]
         legacy=option["legacy_dq20"] or option["legacy_dq21"]
-        option["status"]="documented_structure" if obs else "legacy_partial" if legacy else "research_lead"
+        kinds={row["kind"] for row in obs}
+        option["evidence_kinds"]=sorted(kinds)
+        option["status"]=("dated_sample" if "dated_sample" in kinds else
+                          "published_service" if "service" in kinds else
+                          "composed_structure" if "composed_services" in kinds else
+                          "legacy_partial" if legacy else "research_lead")
         option["directions"]=sorted({d for row in obs for d in
                                      (("to_airport","from_airport") if row["direction"]=="both" else (row["direction"],))})
         option["door_to_door_minutes"]=None
@@ -206,7 +225,17 @@ def airport_inventory_coverage(inventory=None):
     observations=[o for p in opts for o in p["observations"]]
     def bases_where(predicate):
         return len({o["base_id"] for o in opts if predicate(o)})
+    arrival={o["base_id"] for o in opts if "from_airport" in o["directions"]}
+    departure={o["base_id"] for o in opts if "to_airport" in o["directions"]}
     return {"bases":len(cities),"structural_bases":bases_where(lambda o:bool(o["observations"])),
+            "arrival_bases":len(arrival),"departure_bases":len(departure),
+            "arrival_and_departure_bases":len(arrival&departure),
+            "dated_sample_bases":bases_where(lambda o:"dated_sample" in o["evidence_kinds"]),
+            "published_service_bases":bases_where(lambda o:"service" in o["evidence_kinds"]),
+            "composed_structure_bases":bases_where(lambda o:"composed_services" in o["evidence_kinds"]),
+            "source_checked_bases":bases_where(lambda o:any(r["review_status"]=="source_checked" for r in o["observations"])),
+            "timed_arrival_bases":bases_where(lambda o:any(r.get("minutes_range") and r["direction"]=="from_airport" for r in o["observations"])),
+            "timed_departure_bases":bases_where(lambda o:any(r.get("minutes_range") and r["direction"]=="to_airport" for r in o["observations"])),
             "unique_airport_pairs":len(opts),
             "structural_pairs":sum(bool(o["observations"]) for o in opts),
             "legacy_only_pairs":sum(o["status"]=="legacy_partial" for o in opts),

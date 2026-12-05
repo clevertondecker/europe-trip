@@ -42,6 +42,22 @@
     "GVA": {
       "name": "Genève Aéroport",
       "aliases": []
+    },
+    "LYS": {
+      "name": "Lyon Saint-Exupéry",
+      "aliases": []
+    },
+    "NTE": {
+      "name": "Nantes Atlantique",
+      "aliases": []
+    },
+    "RNS": {
+      "name": "Rennes Bretagne",
+      "aliases": []
+    },
+    "DUS": {
+      "name": "Düsseldorf Airport",
+      "aliases": []
     }
   },
   "sources": {
@@ -51,9 +67,9 @@
       "note": "Aeroporto publica linhas 11, 50, 220, ônibus Freiburg e conexões ferroviárias. Informação de serviço, não itinerário sincronizado."
     },
     "lux": {
-      "url": "https://www.lux-airport.lu/parking-transport/getting-to-the-airport/",
+      "url": "https://www.lux-airport.lu/parking-transport/bus/",
       "checked_at": "2026-12-05",
-      "note": "Aeroporto identifica ônibus 16/29 via Gare Centrale; não usar frequência como duração."
+      "note": "Linha 29: Gare Centrale Quai 1 → Aéroport Quai 4; sentido inverso Aéroport Quai 3 → Gare Centrale Quai 2. Linha 16 não é usada como acesso à Gare Centrale."
     },
     "lux302": {
       "url": "https://www.lux-airport.lu/parking-transport/bus/",
@@ -214,6 +230,196 @@
       "url": "https://www.bahn.de/reisen/view/verbindung/saarbruecken/flughafen-frankfurt.shtml",
       "checked_at": "2026-12-05",
       "note": "DB: itinerários da cidade a Frankfurt Flughafen Fernbf, preços desde quando amostrados; não inclui terminal/hotel."
+    },
+    "eap_faq": {
+      "url": "https://www.euroairport.com/en/faq/public-transport",
+      "checked_at": "2026-12-05",
+      "note": "FAQ confirma linha 11 EuroAirport ↔ Saint-Louis e ligação direta Freiburg/EuroAirport."
+    },
+    "sncf_review_colmar_saint-louis": {
+      "url": "https://www.sncf-connect.com/train/horaires/colmar/saint-louis",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_selestat_saint-louis": {
+      "url": "https://www.sncf-connect.com/train/horaires/selestat/saint-louis",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_saint-louis_belfort": {
+      "url": "https://www.sncf-connect.com/train/horaires/saint-louis/belfort",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_saint-louis_besancon": {
+      "url": "https://www.sncf-connect.com/train/horaires/saint-louis/besancon",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_luxembourg_nancy": {
+      "url": "https://www.sncf-connect.com/train/horaires/luxembourg/nancy",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_luxembourg_metz": {
+      "url": "https://www.sncf-connect.com/fr-lu/train/horaires/luxembourg/metz",
+      "checked_at": "2026-12-05",
+      "note": "Horários Luxembourg → Metz, via Thionville."
+    },
+    "sncf_review_luxembourg_thionville": {
+      "url": "https://www.sncf-connect.com/fr-lu/train/horaires/luxembourg/thionville",
+      "checked_at": "2026-12-05",
+      "note": "Horários Luxembourg → Thionville."
+    },
+    "sncf_review_lille_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/lille/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_arras_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/arras/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_reims_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/reims/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_le-mans_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/fr-ch/train/horaires/le-mans/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_angers_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/angers/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_dijon_roissy-charles-de-gaulle": {
+      "url": "https://www.sncf-connect.com/train/horaires/dijon/roissy-charles-de-gaulle",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_entzheim_strasbourg": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/strasbourg",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_entzheim_haguenau": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/haguenau",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_entzheim_nancy": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/nancy",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_nancy_entzheim": {
+      "url": "https://www.sncf-connect.com/train/horaires/nancy/entzheim",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_metz_entzheim": {
+      "url": "https://www.sncf-connect.com/train/horaires/metz/entzheim",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_entzheim_metz": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/metz",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_entzheim_colmar": {
+      "url": "https://www.sncf-connect.com/train/horaires/entzheim/colmar",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "db_review_fra_karlsruhe": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/karlsruhe.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_fra_baden-baden": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/baden-baden.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_fra_offenburg": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/offenburg.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_fra_saarbruecken": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/saarbruecken.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_fra_trier": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/trier.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_fra_freiburg": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/flughafen-frankfurt/freiburg.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: tabela de itinerários e preços desde; data de viagem no registro."
+    },
+    "db_review_freiburg_fra": {
+      "url": "https://www.bahn.de/reisen/view/verbindung/freiburg/flughafen-frankfurt.shtml",
+      "checked_at": "2026-12-05",
+      "note": "DB: amostra 14/12/2026 publicada; preço desde."
+    },
+    "rhonexpress": {
+      "url": "https://www.rhonexpress.fr/fr_FR/decouverte-du-service",
+      "checked_at": "2026-12-05",
+      "note": "Lyon Part-Dieu ↔ aeroporto; duração publicada 30 min apenas para o shuttle."
+    },
+    "sncf_review_dijon_lyon": {
+      "url": "https://www.sncf-connect.com/train/horaires/dijon/lyon",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_besancon_lyon": {
+      "url": "https://www.sncf-connect.com/train/horaires/besancon/lyon",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "nantes_shuttle": {
+      "url": "https://www.nantes.aeroport.fr/en/acces-and-transports/airport-shuttle",
+      "checked_at": "2026-12-05",
+      "note": "Navette estação ↔ aeroporto; 20 min aproximados entre estação e aeroporto, dependente de trânsito."
+    },
+    "sncf_review_angers_nantes": {
+      "url": "https://www.sncf-connect.com/train/horaires/angers/nantes",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "sncf_review_nantes_angers": {
+      "url": "https://www.sncf-connect.com/train/horaires/nantes/angers",
+      "checked_at": "2026-12-05",
+      "note": "Horários publicados SNCF Connect; observação datada quando indicada no registro. Não confirma 2027."
+    },
+    "rennes_bus": {
+      "url": "https://www.rennes.aeroport.fr/en/bus",
+      "checked_at": "2026-12-05",
+      "note": "C6 leva do aeroporto a République em cerca de 20 minutos."
+    },
+    "rennes_bus_fr": {
+      "url": "https://www.rennes.aeroport.fr/acces-parkings/bus",
+      "checked_at": "2026-12-05",
+      "note": "C6 para o aeroporto; alternativa metrô até Gaïté + C6."
+    },
+    "zurich_airport": {
+      "url": "https://www.flughafen-zuerich.ch/en/passengers/practical/parking-and-transport/train-tram-and-bus",
+      "checked_at": "2026-12-05",
+      "note": "Aeroporto publica conexão com Zürich HB; também documenta trem de madrugada HB → Flughafen em fins de semana 2026."
+    },
+    "sncf_mulhouse_zurich": {
+      "url": "https://www.sncf-connect.com/fr-ch/train/horaires/mulhouse/zurich",
+      "checked_at": "2026-12-05",
+      "note": "Horários Mulhouse → Zürich HB, não aeroporto."
     }
   },
   "records": [
@@ -231,7 +437,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados."
+      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "colmar",
@@ -247,7 +454,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados."
+      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "selestat",
@@ -263,7 +471,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados."
+      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "strasbourg",
@@ -279,7 +488,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados."
+      "note": "Linha 11 e trem TER anunciados pelo aeroporto; espera/conexão e tempo composto não pesquisados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "saint_louis",
@@ -305,7 +515,8 @@
         "currency": "EUR",
         "unit": "person_oneway",
         "basis": "published_sms_ticket"
-      }
+      },
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "freiburg",
@@ -325,7 +536,8 @@
         60
       ],
       "duration_basis": "operator_approximation",
-      "note": "Ônibus Freiburger Reisedienst; partida horária anunciada, sem tempo até imóvel."
+      "note": "Ônibus Freiburger Reisedienst; partida horária anunciada, sem tempo até imóvel.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "lorrach",
@@ -340,7 +552,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 220; parada exata e tempo não registrados."
+      "note": "Linha 220; parada exata e tempo não registrados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "offenburg",
@@ -357,7 +570,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Ônibus e conexão ferroviária listados pelo aeroporto, sem sincronização."
+      "note": "Ônibus e conexão ferroviária listados pelo aeroporto, sem sincronização.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "karlsruhe",
@@ -374,7 +588,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Ônibus e conexão ferroviária listados pelo aeroporto, sem sincronização."
+      "note": "Ônibus e conexão ferroviária listados pelo aeroporto, sem sincronização.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "belfort",
@@ -391,7 +606,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Trem a Saint-Louis pesquisado; linha 11 liga estação e terminal. Horário da volta e conexão não validados."
+      "note": "Trem a Saint-Louis pesquisado; linha 11 liga estação e terminal. Horário da volta e conexão não validados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "besancon",
@@ -408,7 +624,8 @@
         "eap"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Trem a Saint-Louis pesquisado; linha 11 liga estação e terminal. Horário da volta e conexão não validados."
+      "note": "Trem a Saint-Louis pesquisado; linha 11 liga estação e terminal. Horário da volta e conexão não validados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "strasbourg",
@@ -423,7 +640,8 @@
         "sncf_strasbourg_entzheim"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Tempo estação-terminal fora do escopo; DQ20 mantém referência histórica separada."
+      "note": "Tempo estação-terminal fora do escopo; DQ20 mantém referência histórica separada.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "haguenau",
@@ -438,7 +656,8 @@
         "sncf_haguenau_entzheim"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Itinerário SNCF até estação Entzheim; eventuais trocas não quantificadas."
+      "note": "Itinerário SNCF até estação Entzheim; eventuais trocas não quantificadas.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "saverne",
@@ -455,7 +674,8 @@
         "sncf_saverne_strasbourg"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Dois serviços ferroviários, sem conexão sincronizada."
+      "note": "Dois serviços ferroviários, sem conexão sincronizada.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "kehl",
@@ -472,7 +692,8 @@
         "sncf_kehl_strasbourg"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Dois serviços ferroviários, sem conexão sincronizada."
+      "note": "Dois serviços ferroviários, sem conexão sincronizada.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "metz",
@@ -489,7 +710,8 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Trem até Gare Centrale e ônibus aeroportuário, sem horário combinado."
+      "note": "Trem até Gare Centrale e ônibus 29, sem horário combinado.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "nancy",
@@ -506,7 +728,8 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Trem até Gare Centrale e ônibus aeroportuário, sem horário combinado."
+      "note": "Trem até Gare Centrale e ônibus 29, sem horário combinado.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "thionville",
@@ -523,7 +746,8 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Trem até Gare Centrale e ônibus aeroportuário, sem horário combinado."
+      "note": "Trem até Gare Centrale e ônibus 29, sem horário combinado.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "luxembourg_city",
@@ -538,7 +762,9 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linhas 16/29 ligam Gare Centrale e aeroporto; sem duração do trecho."
+      "note": "Linha 29 ligam Gare Centrale e aeroporto; sem duração do trecho.",
+      "review_status": "source_checked",
+      "evidence_extract": "Linha 29 nos dois sentidos, Gare Centrale e Aéroport (pontos distintos conforme sentido)."
     },
     {
       "base_id": "esch",
@@ -555,7 +781,8 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha CFL e ônibus ao aeroporto; sem horário combinado."
+      "note": "Linha CFL e ônibus 29 ao aeroporto; sem horário combinado.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "arlon",
@@ -572,7 +799,8 @@
         "lux"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "IC e ônibus ao aeroporto; sem horário combinado."
+      "note": "IC e ônibus 29 ao aeroporto; sem horário combinado.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "trier",
@@ -587,7 +815,8 @@
         "lux302"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Linha 302 em ambos os sentidos; tempo e tarifa não documentados."
+      "note": "Linha 302 em ambos os sentidos; tempo e tarifa não documentados.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "lille",
@@ -613,7 +842,9 @@
         "arrival": "08:58",
         "changes": 0
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-06 | Aéroport Charles de Gaulle 2 TGV → Lille Europe | 08:03–08:58 | 55 min | 0 troca(s)"
     },
     {
       "base_id": "arras",
@@ -639,7 +870,9 @@
         "arrival": "13:56",
         "changes": 0
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-03 | Aéroport Charles de Gaulle 2 TGV → Arras | 13:08–13:56 | 48 min | 0 troca(s)"
     },
     {
       "base_id": "reims",
@@ -665,7 +898,9 @@
         "arrival": "10:22",
         "changes": 1
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-06 | Aéroport Charles de Gaulle 2 TGV → Reims | 09:01–10:22 | 81 min | 1 troca(s)"
     },
     {
       "base_id": "le_mans",
@@ -691,7 +926,9 @@
         "arrival": "10:30",
         "changes": 0
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-06 | Aéroport Charles de Gaulle 2 TGV → Le Mans | 08:48–10:30 | 102 min | 0 troca(s)"
     },
     {
       "base_id": "angers",
@@ -717,7 +954,9 @@
         "arrival": "19:56",
         "changes": 0
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-06 | Aéroport Charles de Gaulle 2 TGV → Angers Saint-Laud | 17:16–19:56 | 160 min | 0 troca(s)"
     },
     {
       "base_id": "rennes",
@@ -743,7 +982,9 @@
         "arrival": "09:05",
         "changes": 0
       },
-      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos."
+      "note": "Viagem ferroviária entre estações; terminal, espera inicial e hotel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-06 | Rennes → Aéroport Charles de Gaulle 2 TGV | 06:23–09:05 | 162 min | 0 troca(s)"
     },
     {
       "base_id": "dijon",
@@ -758,7 +999,8 @@
         "sncf_roissy-charles-de-gaulle_dijon"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos."
+      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "metz",
@@ -773,7 +1015,8 @@
         "sncf_roissy-charles-de-gaulle_metz"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos."
+      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "nancy",
@@ -788,7 +1031,8 @@
         "sncf_roissy-charles-de-gaulle_nancy"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos."
+      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "thionville",
@@ -803,7 +1047,8 @@
         "sncf_roissy-charles-de-gaulle_thionville"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos."
+      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "rennes",
@@ -818,7 +1063,8 @@
         "sncf_roissy-charles-de-gaulle_rennes"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos."
+      "note": "Página de horários de conexão ferroviária; tempo, trocas e estação urbana exata não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "karlsruhe",
@@ -850,7 +1096,9 @@
         "unit": "person_oneway",
         "basis": "advertised_from"
       },
-      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos."
+      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-10 | Karlsruhe Hbf → Frankfurt Flughafen Fernbahnhof | 06:37–07:38 | 61 min | 1 troca(s)"
     },
     {
       "base_id": "baden_baden",
@@ -882,7 +1130,9 @@
         "unit": "person_oneway",
         "basis": "advertised_from"
       },
-      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos."
+      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-18 | Baden-Baden → Frankfurt Flughafen Fernbahnhof | 06:21–07:38 | 77 min | 1 troca(s)"
     },
     {
       "base_id": "trier",
@@ -914,7 +1164,9 @@
         "unit": "person_oneway",
         "basis": "advertised_from"
       },
-      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos."
+      "note": "Amostra DB, preço desde para um adulto; acesso ao terminal e imóvel excluídos.",
+      "review_status": "prior_inventory",
+      "evidence_extract": "Registro anterior: 2026-12-15 | Trier Hbf → Frankfurt Flughafen Fernbahnhof | 06:33–10:08 | 215 min | 1 troca(s)"
     },
     {
       "base_id": "offenburg",
@@ -934,7 +1186,8 @@
         99
       ],
       "duration_basis": "operator_advertised_minimum",
-      "note": "Mínimo da página DB, não uma amostra datada, sem promessa de horário."
+      "note": "Mínimo da página DB, não uma amostra datada, sem promessa de horário.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "saarbrucken",
@@ -954,7 +1207,8 @@
         128
       ],
       "duration_basis": "operator_advertised_minimum",
-      "note": "Mínimo da página DB, não uma amostra datada, sem promessa de horário."
+      "note": "Mínimo da página DB, não uma amostra datada, sem promessa de horário.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "baden_baden",
@@ -969,7 +1223,8 @@
         "fkb"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Aeroporto indica ônibus desde estação; tempo, tarifa e linha ainda não extraídos."
+      "note": "Aeroporto indica ônibus desde estação; tempo, tarifa e linha ainda não extraídos.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "liege",
@@ -989,7 +1244,8 @@
         72
       ],
       "duration_basis": "operator_approximation",
-      "note": "Tempo de trem direto publicado pelo aeroporto; sem data específica."
+      "note": "Tempo de trem direto publicado pelo aeroporto; sem data específica.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "namur",
@@ -1009,7 +1265,8 @@
         71
       ],
       "duration_basis": "operator_approximation",
-      "note": "Tempo de trem direto publicado pelo aeroporto; sem data específica."
+      "note": "Tempo de trem direto publicado pelo aeroporto; sem data específica.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "aachen",
@@ -1029,7 +1286,8 @@
         74
       ],
       "duration_basis": "operator_approximation",
-      "note": "Exemplo de tempo direto publicado pelo aeroporto, não passagem reservada."
+      "note": "Exemplo de tempo direto publicado pelo aeroporto, não passagem reservada.",
+      "review_status": "prior_inventory"
     },
     {
       "base_id": "annecy",
@@ -1044,7 +1302,1135 @@
         "gva"
       ],
       "scope": "station_or_stop_to_airport_access",
-      "note": "Aeroporto lista Annecy entre destinos dos ônibus regionais; horário, parada e tarifa não extraídos."
+      "note": "Aeroporto lista Annecy entre destinos dos ônibus regionais; horário, parada e tarifa não extraídos.",
+      "review_status": "prior_inventory"
+    },
+    {
+      "base_id": "luxembourg_city",
+      "airport_code": "LUX",
+      "direction": "both",
+      "kind": "service",
+      "path": [
+        "Gasperich, Stadion",
+        "Luxembourg Airport terminal"
+      ],
+      "sources": [
+        "lux"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Tram Stadion–Aéroport e retorno publicados. Não é amostra Gare Centrale–terminal.",
+      "review_status": "source_checked",
+      "evidence_extract": "Tram Luxtram: Stadion → Aéroport e Aéroport → Stadion."
+    },
+    {
+      "base_id": "colmar",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Colmar Gare",
+        "Saint-Louis SNCF",
+        "EuroAirport terminal"
+      ],
+      "sources": [
+        "sncf_review_colmar_saint-louis",
+        "eap_faq"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horários ferroviários para Saint-Louis e linha 11 documentados separadamente, sem conexão cronometrada.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "selestat",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Sélestat Gare",
+        "Saint-Louis SNCF",
+        "EuroAirport terminal"
+      ],
+      "sources": [
+        "sncf_review_selestat_saint-louis",
+        "eap_faq"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horários ferroviários para Saint-Louis e linha 11 documentados separadamente, sem conexão cronometrada.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "saint_louis",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "to_airport",
+      "kind": "service",
+      "path": [
+        "Saint-Louis SNCF",
+        "EuroAirport terminal"
+      ],
+      "sources": [
+        "eap_faq"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Sentido estação–aeroporto explicitamente publicado; não copiar tempo ou preço da direção contrária.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "freiburg",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "to_airport",
+      "kind": "service",
+      "path": [
+        "Freiburg central bus station",
+        "EuroAirport terminal"
+      ],
+      "sources": [
+        "eap_faq"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ligação direta publicada, sem amostra de tempo nesta direção.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "belfort",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "EuroAirport terminal",
+        "Saint-Louis SNCF",
+        "Belfort"
+      ],
+      "sources": [
+        "eap",
+        "sncf_review_saint-louis_belfort"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus e horário ferroviário no sentido de chegada; não sincronizados.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "besancon",
+      "airport_code": "BSL_MLH_EAP",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "EuroAirport terminal",
+        "Saint-Louis SNCF",
+        "Besançon"
+      ],
+      "sources": [
+        "eap",
+        "sncf_review_saint-louis_besancon"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus e horário ferroviário no sentido de chegada; não sincronizados.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "metz",
+      "airport_code": "LUX",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Luxembourg Airport terminal",
+        "Luxembourg Gare Centrale",
+        "Metz Gare"
+      ],
+      "sources": [
+        "lux",
+        "sncf_review_luxembourg_metz"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus 29 e trem na direção pesquisada; tempos de conexão não somados.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "nancy",
+      "airport_code": "LUX",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Luxembourg Airport terminal",
+        "Luxembourg Gare Centrale",
+        "Nancy Gare"
+      ],
+      "sources": [
+        "lux",
+        "sncf_review_luxembourg_nancy"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus 29 e trem na direção pesquisada; tempos de conexão não somados.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "thionville",
+      "airport_code": "LUX",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Luxembourg Airport terminal",
+        "Luxembourg Gare Centrale",
+        "Thionville Gare"
+      ],
+      "sources": [
+        "lux",
+        "sncf_review_luxembourg_thionville"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Ônibus 29 e trem na direção pesquisada; tempos de conexão não somados.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "lille",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Lille Europe",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_lille_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        59,
+        59
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "07:23",
+        "arrival": "08:22",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-06 | Lille Europe → Aéroport Charles de Gaulle 2 TGV | 07:23–08:22 | 59 min | 0 troca(s)"
+    },
+    {
+      "base_id": "arras",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Arras",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_arras_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        50,
+        50
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-05",
+        "departure": "10:23",
+        "arrival": "11:13",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-05 | Arras → Aéroport Charles de Gaulle 2 TGV | 10:23–11:13 | 50 min | 0 troca(s)"
+    },
+    {
+      "base_id": "reims",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Reims",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_reims_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        83,
+        83
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "08:06",
+        "arrival": "09:29",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Reims → Aéroport Charles de Gaulle 2 TGV | 08:06–09:29 | 83 min | 1 troca(s)"
+    },
+    {
+      "base_id": "le_mans",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Le Mans",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_le-mans_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        99,
+        99
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-11-23",
+        "departure": "07:30",
+        "arrival": "09:09",
+        "changes": 0
+      },
+      "evidence_extract": "2026-11-23 | Le Mans → Aéroport Charles de Gaulle 2 TGV | 07:30–09:09 | 99 min | 0 troca(s)"
+    },
+    {
+      "base_id": "angers",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Angers Saint-Laud",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_angers_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        144,
+        144
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "06:41",
+        "arrival": "09:05",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-06 | Angers Saint-Laud → Aéroport Charles de Gaulle 2 TGV | 06:41–09:05 | 144 min | 0 troca(s)"
+    },
+    {
+      "base_id": "dijon",
+      "airport_code": "CDG",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Dijon",
+        "Aéroport Charles de Gaulle 2 TGV"
+      ],
+      "sources": [
+        "sncf_review_dijon_roissy-charles-de-gaulle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        252,
+        252
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "08:49",
+        "arrival": "13:01",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Dijon → Aéroport Charles de Gaulle 2 TGV | 08:49–13:01 | 252 min | 1 troca(s)"
+    },
+    {
+      "base_id": "strasbourg",
+      "airport_code": "SXB",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Strasbourg Gare",
+        "Entzheim Aéroport station"
+      ],
+      "sources": [
+        "sncf_strasbourg_entzheim"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        7,
+        7
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "07:00",
+        "arrival": "07:07",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-06 | Strasbourg Gare → Entzheim Aéroport station | 07:00–07:07 | 7 min | 0 troca(s)"
+    },
+    {
+      "base_id": "strasbourg",
+      "airport_code": "SXB",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Strasbourg Gare",
+        "Entzheim Aéroport station"
+      ],
+      "sources": [
+        "sncf_strasbourg_entzheim"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        11,
+        11
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "07:20",
+        "arrival": "07:31",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-06 | Strasbourg Gare → Entzheim Aéroport station | 07:20–07:31 | 11 min | 0 troca(s)"
+    },
+    {
+      "base_id": "strasbourg",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Strasbourg Gare"
+      ],
+      "sources": [
+        "sncf_review_entzheim_strasbourg"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        8,
+        8
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "08:16",
+        "arrival": "08:24",
+        "changes": 0
+      },
+      "evidence_extract": "2026-12-06 | Entzheim Aéroport station → Strasbourg Gare | 08:16–08:24 | 8 min | 0 troca(s)"
+    },
+    {
+      "base_id": "haguenau",
+      "airport_code": "SXB",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Haguenau Gare",
+        "Entzheim Aéroport station"
+      ],
+      "sources": [
+        "sncf_haguenau_entzheim"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        48,
+        48
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-06",
+        "departure": "08:11",
+        "arrival": "08:59",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-06 | Haguenau Gare → Entzheim Aéroport station | 08:11–08:59 | 48 min | 1 troca(s)"
+    },
+    {
+      "base_id": "haguenau",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Haguenau Gare"
+      ],
+      "sources": [
+        "sncf_review_entzheim_haguenau"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        54,
+        54
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-09-22",
+        "departure": "05:33",
+        "arrival": "06:27",
+        "changes": 1
+      },
+      "evidence_extract": "2026-09-22 | Entzheim Aéroport station → Haguenau Gare | 05:33–06:27 | 54 min | 1 troca(s)"
+    },
+    {
+      "base_id": "nancy",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Nancy"
+      ],
+      "sources": [
+        "sncf_review_entzheim_nancy"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        110,
+        110
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-04",
+        "departure": "05:54",
+        "arrival": "07:44",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-04 | Entzheim Aéroport station → Nancy | 05:54–07:44 | 110 min | 1 troca(s)"
+    },
+    {
+      "base_id": "nancy",
+      "airport_code": "SXB",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Nancy",
+        "Entzheim Aéroport station"
+      ],
+      "sources": [
+        "sncf_review_nancy_entzheim"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        143,
+        143
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-11-11",
+        "departure": "07:20",
+        "arrival": "09:43",
+        "changes": 2
+      },
+      "evidence_extract": "2026-11-11 | Nancy → Entzheim Aéroport station | 07:20–09:43 | 143 min | 2 troca(s)"
+    },
+    {
+      "base_id": "metz",
+      "airport_code": "SXB",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Metz",
+        "Entzheim Aéroport station"
+      ],
+      "sources": [
+        "sncf_review_metz_entzheim"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        76,
+        76
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-09-22",
+        "departure": "05:46",
+        "arrival": "07:02",
+        "changes": 1
+      },
+      "evidence_extract": "2026-09-22 | Metz → Entzheim Aéroport station | 05:46–07:02 | 76 min | 1 troca(s)"
+    },
+    {
+      "base_id": "metz",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Metz"
+      ],
+      "sources": [
+        "sncf_review_entzheim_metz"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        116,
+        116
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-10-06",
+        "departure": "06:20",
+        "arrival": "08:16",
+        "changes": 1
+      },
+      "evidence_extract": "2026-10-06 | Entzheim Aéroport station → Metz | 06:20–08:16 | 116 min | 1 troca(s)"
+    },
+    {
+      "base_id": "saverne",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Saverne"
+      ],
+      "sources": [
+        "sncf_review_entzheim_metz"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Subtrajeto do horário Entzheim–Metz: desembarque em Saverne publicado, uma troca em Strasbourg.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        51,
+        51
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-10-06",
+        "departure": "06:20",
+        "arrival": "07:11",
+        "changes": 1
+      },
+      "evidence_extract": "2026-10-06 | Entzheim Aéroport station → Saverne | 06:20–07:11 | 51 min | 1 troca(s)"
+    },
+    {
+      "base_id": "colmar",
+      "airport_code": "SXB",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Entzheim Aéroport station",
+        "Colmar"
+      ],
+      "sources": [
+        "sncf_review_entzheim_colmar"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        57,
+        57
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-04",
+        "departure": "05:54",
+        "arrival": "06:51",
+        "changes": 1
+      },
+      "evidence_extract": "2026-12-04 | Entzheim Aéroport station → Colmar | 05:54–06:51 | 57 min | 1 troca(s)"
+    },
+    {
+      "base_id": "offenburg",
+      "airport_code": "FRA",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Offenburg",
+        "Frankfurt Flughafen Fernbahnhof"
+      ],
+      "sources": [
+        "db_offenburg"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        99,
+        99
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-13",
+        "departure": "06:29",
+        "arrival": "08:08",
+        "changes": 0
+      },
+      "fare": {
+        "amount": 14.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-13 | Offenburg → Frankfurt Flughafen Fernbahnhof | 06:29–08:08 | 99 min | 0 troca(s) | desde EUR 14.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "saarbrucken",
+      "airport_code": "FRA",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Saarbrücken Hbf",
+        "Frankfurt Flughafen Fernbahnhof"
+      ],
+      "sources": [
+        "db_saarbruecken"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        128,
+        128
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-14",
+        "departure": "11:00",
+        "arrival": "13:08",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 27.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-14 | Saarbrücken Hbf → Frankfurt Flughafen Fernbahnhof | 11:00–13:08 | 128 min | 1 troca(s) | desde EUR 27.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "saarbrucken",
+      "airport_code": "FRA",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Saarbrücken Hbf",
+        "Frankfurt Flughafen Fernbahnhof"
+      ],
+      "sources": [
+        "db_saarbruecken"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        171,
+        171
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-14",
+        "departure": "06:08",
+        "arrival": "08:59",
+        "changes": 2
+      },
+      "fare": {
+        "amount": 19.98,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-14 | Saarbrücken Hbf → Frankfurt Flughafen Fernbahnhof | 06:08–08:59 | 171 min | 2 troca(s) | desde EUR 19.98 / pessoa / trecho"
+    },
+    {
+      "base_id": "karlsruhe",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Karlsruhe Hbf"
+      ],
+      "sources": [
+        "db_review_fra_karlsruhe"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        60,
+        60
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-15",
+        "departure": "10:22",
+        "arrival": "11:22",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 19.98,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-15 | Frankfurt Flughafen Fernbahnhof → Karlsruhe Hbf | 10:22–11:22 | 60 min | 1 troca(s) | desde EUR 19.98 / pessoa / trecho"
+    },
+    {
+      "base_id": "baden_baden",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Baden-Baden"
+      ],
+      "sources": [
+        "db_review_fra_baden-baden"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        75,
+        75
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-15",
+        "departure": "20:22",
+        "arrival": "21:37",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 20.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-15 | Frankfurt Flughafen Fernbahnhof → Baden-Baden | 20:22–21:37 | 75 min | 1 troca(s) | desde EUR 20.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "offenburg",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Offenburg"
+      ],
+      "sources": [
+        "db_review_fra_offenburg"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        94,
+        94
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-18",
+        "departure": "20:22",
+        "arrival": "21:56",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 32.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-18 | Frankfurt Flughafen Fernbahnhof → Offenburg | 20:22–21:56 | 94 min | 1 troca(s) | desde EUR 32.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "saarbrucken",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Saarbrücken Hbf"
+      ],
+      "sources": [
+        "db_review_fra_saarbruecken"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        127,
+        127
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-15",
+        "departure": "12:52",
+        "arrival": "14:59",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 25.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-15 | Frankfurt Flughafen Fernbahnhof → Saarbrücken Hbf | 12:52–14:59 | 127 min | 1 troca(s) | desde EUR 25.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "trier",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Trier Hbf"
+      ],
+      "sources": [
+        "db_review_fra_trier"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        215,
+        215
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-14",
+        "departure": "06:51",
+        "arrival": "10:26",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 27.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-14 | Frankfurt Flughafen Fernbahnhof → Trier Hbf | 06:51–10:26 | 215 min | 1 troca(s) | desde EUR 27.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "freiburg",
+      "airport_code": "FRA",
+      "direction": "from_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Frankfurt Flughafen Fernbahnhof",
+        "Freiburg (Breisgau) Hbf"
+      ],
+      "sources": [
+        "db_review_fra_freiburg"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        132,
+        132
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-13",
+        "departure": "06:51",
+        "arrival": "09:03",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 16.98,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-13 | Frankfurt Flughafen Fernbahnhof → Freiburg (Breisgau) Hbf | 06:51–09:03 | 132 min | 1 troca(s) | desde EUR 16.98 / pessoa / trecho"
+    },
+    {
+      "base_id": "freiburg",
+      "airport_code": "FRA",
+      "direction": "to_airport",
+      "kind": "dated_sample",
+      "path": [
+        "Freiburg (Breisgau) Hbf",
+        "Frankfurt Flughafen Fernbahnhof"
+      ],
+      "sources": [
+        "db_review_freiburg_fra"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Horário publicado da viagem entre os pontos indicados; não inclui imóvel, espera pré-embarque ou terminal.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        121,
+        121
+      ],
+      "duration_basis": "dated_itinerary",
+      "sample": {
+        "date": "2026-12-14",
+        "departure": "07:37",
+        "arrival": "09:38",
+        "changes": 1
+      },
+      "fare": {
+        "amount": 32.99,
+        "currency": "EUR",
+        "unit": "person_oneway",
+        "basis": "advertised_from"
+      },
+      "evidence_extract": "2026-12-14 | Freiburg (Breisgau) Hbf → Frankfurt Flughafen Fernbahnhof | 07:37–09:38 | 121 min | 1 troca(s) | desde EUR 32.99 / pessoa / trecho"
+    },
+    {
+      "base_id": "dijon",
+      "airport_code": "LYS",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Dijon",
+        "Lyon Part-Dieu",
+        "Lyon Saint-Exupéry"
+      ],
+      "sources": [
+        "sncf_review_dijon_lyon",
+        "rhonexpress"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Trem até Part-Dieu e Rhônexpress, sem horário composto.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "besancon",
+      "airport_code": "LYS",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Besançon Viotte",
+        "Lyon Part-Dieu",
+        "Lyon Saint-Exupéry"
+      ],
+      "sources": [
+        "sncf_review_besancon_lyon",
+        "rhonexpress"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Trem até Part-Dieu e Rhônexpress, sem horário composto.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "angers",
+      "airport_code": "NTE",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Angers Saint-Laud",
+        "Nantes Gare",
+        "Nantes Atlantique"
+      ],
+      "sources": [
+        "sncf_review_angers_nantes",
+        "nantes_shuttle"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Serviços separados, tempo do shuttle não é tempo integral.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "angers",
+      "airport_code": "NTE",
+      "direction": "from_airport",
+      "kind": "composed_services",
+      "path": [
+        "Nantes Atlantique",
+        "Nantes Gare",
+        "Angers Saint-Laud"
+      ],
+      "sources": [
+        "nantes_shuttle",
+        "sncf_review_nantes_angers"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Serviços separados, sem sincronização.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "rennes",
+      "airport_code": "RNS",
+      "direction": "from_airport",
+      "kind": "service",
+      "path": [
+        "Rennes Bretagne terminal",
+        "Rennes République"
+      ],
+      "sources": [
+        "rennes_bus"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Tempo publicado de ônibus, sujeito a condições locais.",
+      "review_status": "source_checked",
+      "minutes_range": [
+        20,
+        20
+      ],
+      "duration_basis": "operator_approximation",
+      "evidence_extract": "C6: aeroporto → République, 20 min anunciados."
+    },
+    {
+      "base_id": "rennes",
+      "airport_code": "RNS",
+      "direction": "to_airport",
+      "kind": "service",
+      "path": [
+        "Rennes",
+        "Rennes Bretagne terminal"
+      ],
+      "sources": [
+        "rennes_bus_fr"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Serviço C6 de ida ao aeroporto publicado; tempo não inferido do retorno.",
+      "review_status": "source_checked"
+    },
+    {
+      "base_id": "mulhouse",
+      "airport_code": "ZRH",
+      "direction": "to_airport",
+      "kind": "composed_services",
+      "path": [
+        "Mulhouse Gare",
+        "Zürich HB",
+        "Zürich Flughafen"
+      ],
+      "sources": [
+        "sncf_mulhouse_zurich",
+        "zurich_airport"
+      ],
+      "scope": "station_or_stop_to_airport_access",
+      "note": "Referências de serviços até HB e aeroporto, sem conexão sincronizada; não transferir 15 min do sentido aeroporto → HB.",
+      "review_status": "source_checked"
+    }
+  ],
+  "research_leads": [
+    {
+      "base_id": "aachen",
+      "airport_code": "DUS",
+      "note": "Investigar Aachen → estação aeroportuária e SkyTrain; consulta DB Aachen–Düsseldorf retornou cidade, não aeroporto.",
+      "source_url": "https://www.bahn.de/strecke/flughafen-duesseldorf"
     }
   ]
 }
