@@ -37,10 +37,14 @@ def render_grouped_outing_preview(result, names, selected):
             return
         projected = project_grouped_outings(result,bases)
         groups = {g["id"]:g["title"] for g in projected["groups"]}
+        group_id = st.selectbox("Qual viagem agrupada quer comparar?", list(groups),
+                                format_func=groups.__getitem__, key="rec03a_rec12c_group")
         labels = {**options, **names}
         for row in projected["rows"]:
+            if row["group_id"] != group_id:
+                continue
             st.markdown("**"+options[row["base_id"]]+" · "+groups[row["group_id"]]+"**")
-            for leg in row["legs"]:
+            for index, leg in enumerate(row["legs"]):
                 role = {"entry":"Ida","internal":"Entre destinos","return":"Retorno"}[leg["role"]]
                 st.write(f'{role}: {labels.get(leg["origin_id"],leg["origin_id"])} → '
                          f'{labels.get(leg["destination_id"],leg["destination_id"])} · {_leg_reference_label(leg)}')
@@ -51,7 +55,8 @@ def render_grouped_outing_preview(result, names, selected):
                 if leg.get("notes"):
                     st.caption(leg["notes"])
                 if leg["source_url"]:
-                    st.link_button("Consultar referência", leg["source_url"])
+                    st.link_button("Consultar referência", leg["source_url"],
+                                   key=f'rec03a_rec12c_link_{row["base_id"]}_{row["group_id"]}_{index}')
             st.caption("Idas individuais (alternativa de pesquisa): "+ "; ".join(
                 f'{names.get(x["destination_id"],x["destination_id"])}: '+
                 (_leg_reference_label(x["reference"]) if x["reference"] else "sem referência")

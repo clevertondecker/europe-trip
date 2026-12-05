@@ -1,6 +1,7 @@
 """REC12C group partition, explicit direction and preserved recommendation."""
 import unittest
 from copy import deepcopy
+from streamlit.testing.v1 import AppTest
 from base_recommendation_model import evaluate_matrix, recommend_bases
 from base_research_expanded_model import load_research
 from rec06_base_research_model import current_projection_options
@@ -72,3 +73,41 @@ class GroupedOutingsTests(unittest.TestCase):
         self.assertEqual(len(preview["rows"]),9)
         self.assertTrue(all(not r["valid_for_2027"] for r in preview["rows"]))
         self.assertEqual(result,before)
+
+
+class GroupedOutingsUITests(unittest.TestCase):
+    def test_open_panel_multiple_bases_shared_sources_and_switch_group(self):
+        # Exercise the opt-in branch, not merely the collapsed default.
+        result = evaluate_matrix(fixture({
+            "a":{"interlaken":134,"lauterbrunnen":200,"wengen":220,
+                 "colmar":30,"riquewihr":60},
+            "b":{"interlaken":150,"lauterbrunnen":210,"wengen":230,
+                 "colmar":50,"riquewihr":80},
+        }))
+        original = deepcopy(result)
+        app = AppTest.from_string("""
+import streamlit as st
+from rec12c_grouped_outings_ui import render_grouped_outing_preview
+result = st.session_state["fixture"]
+names = {d["id"]: d["name"] for d in result["destinations"]}
+render_grouped_outing_preview(result, names, ["a", "b"])
+""", default_timeout=30)
+        app.session_state["fixture"] = result
+        app.run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        app.checkbox(key="rec03a_rec12c_preview").check().run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertEqual(app.selectbox(key="rec03a_rec12c_group").value, "jungfrau")
+        headings = [m.value for m in app.markdown]
+        self.assertIn("**a · Alpes suíços · Jungfrau**", headings)
+        self.assertIn("**b · Alpes suíços · Jungfrau**", headings)
+        self.assertNotIn("**a · Colmar e Riquewihr**", headings)
+        # Both bases deliberately use the same internal corridor URLs.
+        self.assertEqual(len(app.get("link_button")), 4)
+        app.selectbox(key="rec03a_rec12c_group").set_value("colmar_villages").run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        headings = [m.value for m in app.markdown]
+        self.assertIn("**a · Colmar e Riquewihr**", headings)
+        self.assertIn("**b · Colmar e Riquewihr**", headings)
+        self.assertNotIn("**a · Alpes suíços · Jungfrau**", headings)
+        self.assertEqual(app.session_state["fixture"], original)

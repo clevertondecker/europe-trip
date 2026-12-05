@@ -41,3 +41,12 @@ Somente após validar utilidade da prévia, pesquisar trechos direcionais e
 compatibilidade temporal, estações, pernoites e retornos. Avaliar se uma
 simulação de proximidade por grupo é defensável. Não mudar a classificação
 com grupos que ainda sejam apenas hipóteses.
+
+## Revisão final
+O painel lista as hipóteses do escopo, mas detalha um grupo por vez para as
+mesmas bases selecionadas. Links de evidência possuem identidade estável por
+base, grupo e trecho, mesmo quando a URL é compartilhada. AppTest cobre o
+painel aberto, duas bases, URLs repetidas e troca de grupo; verifica que o
+resultado recebido permanece intacto. As duas fontes suíças foram
+reconsultadas e corroboram o contexto de duração registrado. A nova CI
+precisa validar a alteração; sem mudança de política ou de dados REC06.
