@@ -70,11 +70,12 @@ class ResearchPlanningTests(unittest.TestCase):
                     self.assertFalse(insight["eligible"])
                     if view["category"]=="integral" and item["route"]["train_minutes_one_way"] is None:
                         counts["integral_not_admitted_as_rail"]+=1
-        self.assertEqual(counts["recovered_rail_filter"],262)
+        # Six REC12A core recoveries; five overnight and Saint-Louis–Freiburg.
+        self.assertEqual(counts["recovered_rail_filter"],268)
         self.assertEqual(counts["integral_not_admitted_as_rail"],83)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
-        self.assertLessEqual(counts["provisional_ordinary_rail"],188)
-        self.assertEqual(counts["ordinary_rail_candidates"],188)
+        self.assertLessEqual(counts["provisional_ordinary_rail"],189)
+        self.assertEqual(counts["ordinary_rail_candidates"],189)
         self.assertEqual(counts["pairs_exercised"],612)
         self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
         self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])
