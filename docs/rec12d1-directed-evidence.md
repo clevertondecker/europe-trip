@@ -1,0 +1,5 @@
+# REC12D1 — primeira implementação
+
+A consulta esparsa reaproveita get_rail_evidence, pair_projection_row e decorate_comparison, com overlay live. REC11 continua autoridade sobre células da recomendação; referências recuperadas são explicitamente fora dessa avaliação. Célula existente rejeitada não recebe outro tempo por fallback. A consulta carrega inventários uma vez por lote, deduplica direções e é acionada somente no grupo selecionado da prévia. Não há rede, total, economia, viabilidade ou política nova.
+
+Auditoria offline: python -m tools.audit_rec12d_evidence. Cesta pública REC12, 34 bases, estratégia individual, agrupada e inversa; denominadores por ocorrência de trecho e pares únicos distintos. As contagens reais serão obtidas pela CI (REC12D1_AUDIT). Não considerar uma referência recuperada como comparável automaticamente. Lacunas listadas por impacto estrutural, não como previsão de ganho. Após validação, aplicar gate de decisão D1: verificar semânticas e lacunas decisivas antes de D2 ou coleta direcionada. Nenhum dado externo novo admitido.

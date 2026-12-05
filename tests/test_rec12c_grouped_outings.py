@@ -90,7 +90,7 @@ import streamlit as st
 from rec12c_grouped_outings_ui import render_grouped_outing_preview
 result = st.session_state["fixture"]
 names = {d["id"]: d["name"] for d in result["destinations"]}
-render_grouped_outing_preview(result, names, ["a", "b"])
+render_grouped_outing_preview(result, names, ["a", "b"], lookup=lambda pairs: {})
 """, default_timeout=30)
         app.session_state["fixture"] = result
         app.run()
@@ -111,3 +111,33 @@ render_grouped_outing_preview(result, names, ["a", "b"])
         self.assertIn("**b · Colmar e Riquewihr**", headings)
         self.assertNotIn("**a · Alpes suíços · Jungfrau**", headings)
         self.assertEqual(app.session_state["fixture"], original)
+
+
+class DirectedRecoveryTests(unittest.TestCase):
+    def test_recovery_only_outside_matrix_and_no_reverse(self):
+        result = evaluate_matrix(fixture({"a":{"interlaken":134,"lauterbrunnen":200},
+                                          "interlaken":{"interlaken":"local","lauterbrunnen":None}}))
+        before = deepcopy(result)
+        requested = []
+        def lookup(pairs):
+            requested.extend(pairs)
+            return {("lauterbrunnen","a"): {"status":"recovered_reference","minutes":201,
+                "source_url":"https://example.test/return","valid_for_2027":False,"return_verified":False}}
+        view = project_grouped_outings(result,["a"],recover=True,lookup=lookup,group_id="jungfrau")
+        self.assertNotIn(("a","interlaken"),requested)
+        self.assertNotIn(("interlaken","lauterbrunnen"),requested)
+        self.assertEqual(len(requested),len(set(requested)))
+        self.assertEqual(view["rows"][0]["legs"][-1]["minutes"],201)
+        self.assertEqual(view["rows"][0]["independent_return_references"][0]["reference"]["status"],"unknown")
+        self.assertEqual(result,before)
+
+    def test_real_projection_accepts_pairs_outside_recommendation(self):
+        from rec12c_grouped_outings_model import recover_directed_references
+        result = recover_directed_references([("strasbourg","colmar"),("colmar","strasbourg"),
+                                               ("strasbourg","colmar"),("a_missing","b_missing")])
+        self.assertEqual(len(result),3)
+        self.assertEqual(result["strasbourg","colmar"]["status"],"recovered_reference")
+        self.assertTrue(result["strasbourg","colmar"]["projection_qualified"])
+        self.assertFalse(result["strasbourg","colmar"]["rec11_assessed"])
+        self.assertEqual(result["a_missing","b_missing"]["status"],"unknown")
+        self.assertTrue(all(not v["valid_for_2027"] for v in result.values()))

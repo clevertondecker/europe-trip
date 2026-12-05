@@ -39,12 +39,16 @@ def _candidate_reference(candidate, dest):
     value = selected_provenance(cell, q, dest)
     if value is None:
         return None
+    selected = cell.get("selected_duration") or {}
     return {**value, "status": "local" if value["family"] == "local" else "indicative",
+            "checked_at": selected.get("checked_at"), "mode": selected.get("mode"),
             "valid_for_2027": False, "return_verified": False,
-            "origin_station": (cell.get("rec06_reference") or {}).get("origin_station")
-                if value["family"] == "rec06_rail" else None,
-            "destination_station": (cell.get("rec06_reference") or {}).get("destination_station")
-                if value["family"] == "rec06_rail" else None}
+            "origin_station": selected.get("origin_station") if selected else (
+                (cell.get("rec06_reference") or {}).get("origin_station")
+                if value["family"] == "rec06_rail" else None),
+            "destination_station": selected.get("destination_station") if selected else (
+                (cell.get("rec06_reference") or {}).get("destination_station")
+                if value["family"] == "rec06_rail" else None)}
 
 
 def _index(items, field):
@@ -81,7 +85,63 @@ def group_hypotheses(result):
             "official_plan_modified": False, "qualification_modified": False}
 
 
-def _directed_reference(origin, destination, candidates, scope, *, allow_corridor):
+def recover_directed_references(pairs, *, rail=None, exploration=None, projection_options=None):
+    """Sparse directed lookup using the existing display projection, not a new policy.
+
+    Only callers outside the recommendation matrix use these results. The
+    projection's qualification is retained separately from REC11 assessment.
+    """
+    from evidence_query_model import get_rail_evidence
+    from rail_evidence_unified_model import load_rail_evidence
+    from base_explorer_model import load_exploration
+    from rail_pair_projection_model import pair_projection_row
+    from rail_reference_projection_model import decorate_comparison
+    from rec06_base_research_model import current_projection_options
+    from evidence_validation import is_https_url
+
+    keys = sorted({(canonical_destination_id(a), canonical_destination_id(b))
+                   for a,b in pairs if canonical_destination_id(a) != canonical_destination_id(b)})
+    if not keys:
+        return {}
+    rail = load_rail_evidence() if rail is None else rail
+    exploration = load_exploration() if exploration is None else exploration
+    rows = [pair_projection_row(a,b,get_rail_evidence(a,b,rail=rail,exploration=exploration))
+            for a,b in keys]
+    options = dict(current_projection_options() if projection_options is None else projection_options)
+    options["include_selected_duration"] = True
+    # selected_duration is only emitted by the contemporary projection.
+    if options.get("rec06_overlay") is None:
+        options["rec06_overlay"] = {"by_pair": {}}
+    cells = decorate_comparison({"rows": rows}, **options)["cells"]
+    output = {}
+    for row in rows:
+        key = row["base_id"],row["destination_id"]
+        cell = cells[key]
+        selected = cell.get("selected_duration") or {}
+        present = bool(row["observations"] or cell.get("rec06_reference")
+                       or cell.get("village_connection") or cell.get("reference_source_url")
+                       or cell.get("source_url"))
+        usable = (selected.get("qualified") is True
+                  and type(selected.get("minutes")) is int and selected["minutes"] > 0
+                  and is_https_url(selected.get("source_url")))
+        output[key] = {
+            "status": "recovered_reference" if usable else "unusable_reference" if present else "unknown",
+            "minutes": selected["minutes"] if usable else None,
+            "source_url": selected["source_url"] if usable else None,
+            "origin_station": selected.get("origin_station") if usable else None,
+            "destination_station": selected.get("destination_station") if usable else None,
+            "duration_kind": selected.get("duration_kind") if usable else None,
+            "mode": selected.get("mode") if usable else None,
+            "checked_at": selected.get("checked_at") if usable else None,
+            "provenance": selected.get("provenance") if usable else None,
+            "projection_qualified": bool(usable), "rec11_assessed": False,
+            "evidence_present": present, "projection_status": cell["status"],
+            "valid_for_2027": False, "return_verified": False,
+        }
+    return output
+
+
+def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None):
     """Use only explicit directed evidence; no reversal or segment sums."""
     left, right = canonical_destination_id(origin), canonical_destination_id(destination)
     if left == right:
@@ -92,6 +152,21 @@ def _directed_reference(origin, destination, candidates, scope, *, allow_corrido
     value = _candidate_reference(candidate, dest["id"]) if dest else None
     if value is not None:
         return value
+    # A rejected matrix cell stays rejected; a second query must not bypass it.
+    if recovered is not None and candidate is not None and dest is not None:
+        cell = candidate["evidence"].get(dest["id"])
+        if cell is not None:
+            from rec11_evidence_model import diagnostic_flags
+            reasons = diagnostic_flags(cell,candidate["qualification"],dest["id"],None)
+            present = bool(cell.get("display_min") is not None or cell.get("source_url")
+                           or cell.get("rec06_reference") or cell.get("village_connection"))
+            if present:
+                return {"status":"unusable_reference", "minutes":None, "source_url":None,
+                        "evidence_present":True, "diagnostic_flags":reasons,
+                        "valid_for_2027":False,"return_verified":False}
+    alternative = (recovered or {}).get((left,right))
+    if alternative and alternative["status"] != "unknown":
+        return alternative
     if allow_corridor and (left, right) in CORRIDOR_REFERENCES:
         minutes, source, first, last, note = CORRIDOR_REFERENCES[left, right]
         return {"status": "corridor_context", "minutes": minutes, "source_url": source,
@@ -102,11 +177,11 @@ def _directed_reference(origin, destination, candidates, scope, *, allow_corrido
             "valid_for_2027": False, "return_verified": False}
 
 
-def project_grouped_outings(result, base_ids):
+def project_grouped_outings(result, base_ids, *, recover=False, group_id=None, lookup=None):
     """Same confirmed groups for every base; separate entry, internal, return.
 
-    Return references are limited to explicit directions already in the scope
-    matrix. No total is calculated: independent published minima or context
+    Optional recovery queries exact pairs outside the matrix using the shared
+    projection. No total is calculated: independent published minima or context
     are not compatible service samples. Local access is not zero minutes.
     """
     preview = group_hypotheses(result)
@@ -115,10 +190,27 @@ def project_grouped_outings(result, base_ids):
     requested = [canonical_destination_id(b) for b in base_ids]
     if len(requested) != len(set(requested)) or not set(requested) <= candidates.keys():
         raise ValueError("Cidades-base inválidas para prévia agrupada")
+    groups = [g for g in preview["groups"] if group_id is None or g["id"] == group_id]
+    if group_id is not None and not groups:
+        raise ValueError("Grupo inexistente no escopo")
+    pairs = set()
+    if recover:
+        for base in requested:
+            for group in groups:
+                ids = [canonical_destination_id(d["id"]) for d in group["destinations"]]
+                pairs.update(zip(ids,ids[1:]))
+                pairs.add((base,ids[0]))
+                pairs.add((ids[-1],base))
+                pairs.update((d,base) for d in ids)
+        # Existing matrix cells must use their original selection, not a new lookup.
+        pairs = {(a,b) for a,b in pairs if a != b and
+                 not (a in candidates and b in scope and
+                      scope[b]["id"] in candidates[a]["evidence"])}
+    recovered = (lookup or recover_directed_references)(pairs) if recover and pairs else {} if recover else None
     rows = []
     for base in requested:
         candidate = candidates[base]
-        for group in preview["groups"]:
+        for group in groups:
             ids = [d["id"] for d in group["destinations"]]
             sequence = [(candidate["base_id"], ids[0], "entry")]
             sequence += [(a, b, "internal") for a,b in zip(ids, ids[1:])]
@@ -126,15 +218,20 @@ def project_grouped_outings(result, base_ids):
             legs = []
             for origin, dest, role in sequence:
                 ref = _directed_reference(origin, dest, candidates, scope,
-                                          allow_corridor=role == "internal")
+                                          allow_corridor=role == "internal", recovered=recovered)
                 legs.append({"origin_id": origin, "destination_id": dest,
                              "role": role, **ref})
             rows.append({"base_id": candidate["base_id"], "group_id": group["id"],
-                         "legs": legs, "unknown_leg_count": sum(l["status"] == "unknown" for l in legs),
+                         "legs": legs, "unknown_leg_count": sum(l["status"] in ("unknown","unusable_reference") for l in legs),
                          "independent_outbound_references": [
                              {"destination_id": d, "reference": _candidate_reference(candidate,d)}
                              for d in ids],
                          "total_travel_minutes": None, "savings_minutes": None,
                          "cost_savings": None, "nights_required": None,
                          "weekend_feasible": False, "valid_for_2027": False})
+            if recover:
+                rows[-1]["independent_return_references"] = [
+                    {"destination_id":d,"reference":_directed_reference(
+                        d,candidate["base_id"],candidates,scope,allow_corridor=False,recovered=recovered)}
+                    for d in ids]
     return {**preview, "base_ids": [candidates[b]["base_id"] for b in requested], "rows": rows}
