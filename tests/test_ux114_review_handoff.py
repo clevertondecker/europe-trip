@@ -240,9 +240,6 @@ render_base_review_scope(ctx)
                             for x in app.success))
 
 
-if __name__=="__main__":
-    unittest.main()
-
 
     def test_review_action_remains_unique_and_available_in_detail_areas(self):
         app=self.ready(("metz","nancy"))
@@ -259,3 +256,6 @@ if __name__=="__main__":
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertEqual(app.session_state["ux114_review_base"],"nancy")
         self.assertEqual(app.session_state["advisor_plan"],before)
+
+if __name__=="__main__":
+    unittest.main()
