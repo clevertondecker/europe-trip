@@ -47,7 +47,8 @@ def audit(result, *, lookup=recover_directed_references):
         prior[b,strategy][old["status"]]+=1
         if gid:
             per_group[b,strategy,gid][new["status"]]+=1
-        if new["status"] in ("unknown","unusable_reference"):
+        # Context is useful but does not close a qualification gap.
+        if new["status"] in ("unknown","unusable_reference","corridor_context"):
             gaps[a,z].add((b,strategy,gid or "",role))
     rows=[{"base_id":b,"strategy":s,"before":dict(prior[b,s]),"after":dict(c),
            "required_occurrences":sum(c.values()),"qualification":candidates[b]["qualification"]["category"]}
@@ -67,6 +68,13 @@ def audit(result, *, lookup=recover_directed_references):
                                   for (b,s,g),c in sorted(per_group.items())],
             "references":[{"origin_id":a,"destination_id":z,"internal_context_allowed":internal,**ref}
                           for (a,z,internal),ref in sorted(references.items())],
+            "contextual_directed_pairs":len({(a,z) for (a,z,_),ref in references.items()
+                if ref["status"]=="corridor_context" or ref.get("corridor_context")}),
+            "groups_without_missing_documentation":sum(
+                not c["unknown"] and not c["unusable_reference"] for c in per_group.values()),
+            "groups_with_all_selected_or_recovered":sum(
+                not c["unknown"] and not c["unusable_reference"] and not c["corridor_context"]
+                for c in per_group.values()),
             "research_gaps":gaps_out,"ranking_modified":False}
 
 

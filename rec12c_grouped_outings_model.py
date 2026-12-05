@@ -27,6 +27,42 @@ CORRIDOR_REFERENCES = {
     ("lauterbrunnen", "wengen"): (
         12, _OPERATOR, "Lauterbrunnen", "Wengen",
         "Duração publicada pela operadora; turismo de Wengen indica cerca de 15 min."),
+    ("obernai", "strasbourg"): (
+        30, "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "Obernai", "Strasbourg",
+        "Amostra TER 31771 publicada para 06/12/2026; não é horário confirmado de 2027."),
+    ("riquewihr", "colmar"): (
+        32, "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "RIQUEWIHR - Poste", "COLMAR - Gare SNCF",
+        "Linha 816: amostra de 05/12/2026; parada Place Scheurer Kestner tem duração diferente. "
+        "Serviço sob alterações dos mercados de Natal; não generalizar para 2027."),
+    ("lauterbrunnen", "interlaken"): (
+        22, "https://spickme.ch/station/lauterbrunnen/to/interlaken-ost",
+        "Lauterbrunnen", "Interlaken Ost",
+        "Amostra R62 publicada para 05/12/2026 por fonte secundária; não é Interlaken West. "
+        "Trainline também publica mínimo de 22 min, não confirmação do mesmo serviço."),
+}
+# Documentary samples for exact directed corridors only. They are contextual
+# evidence, never a replacement for a qualified projection or a route chain.
+CORRIDOR_SAMPLES = {
+    ("obernai", "strasbourg"): {
+        "mode": "rail", "service_date": "2026-12-06", "departure_local": "07:54",
+        "arrival_local": "08:24", "service_label": "TER 31771",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
+    ("riquewihr", "colmar"): {
+        "mode": "bus", "service_date": "2026-12-05", "departure_local": "15:19",
+        "arrival_local": "15:51", "service_label": "816",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "context_url": "https://transport.data.gouv.fr/resources/83713?locale=fr",
+    },
+    ("lauterbrunnen", "interlaken"): {
+        "mode": "rail", "service_date": "2026-12-05", "departure_local": "05:29",
+        "arrival_local": "05:51", "service_label": "R62",
+        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+        "context_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "supporting_url": "https://www.thetrainline.com/train-times/lauterbrunnen-to-interlaken-ost",
+    },
 }
 CORRIDOR_CHECKED_AT = "2026-12-05"
 
@@ -181,12 +217,16 @@ def outside_matrix_pairs(pairs, candidates, scope):
 
 
 def _corridor_context(left,right,allow_corridor):
-    if not allow_corridor or (left,right) not in CORRIDOR_REFERENCES:
+    # A documented exact pair can also occur as a group's entry or return.
+    # Older approximate editorial corridors keep their internal-only scope.
+    if (left,right) not in CORRIDOR_REFERENCES or (
+            not allow_corridor and (left,right) not in CORRIDOR_SAMPLES):
         return None
     duration,source,first,last,note = CORRIDOR_REFERENCES[left,right]
     return {"status":"corridor_context","minutes":duration,"source_url":source,
             "origin_station":first,"destination_station":last,"notes":note,
-            "checked_at":CORRIDOR_CHECKED_AT,"valid_for_2027":False,"return_verified":False}
+            "checked_at":CORRIDOR_CHECKED_AT,"valid_for_2027":False,"return_verified":False,
+            **CORRIDOR_SAMPLES.get((left,right), {})}
 
 
 def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None):

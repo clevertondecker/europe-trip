@@ -178,3 +178,25 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
         app.selectbox(key="rec03a_rec12c_group").set_value("colmar_villages").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["fixture"],before)
+
+
+    def test_dated_corridor_samples_are_exact_and_context_only(self):
+        from datetime import time
+        from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
+        self.assertEqual(len(CORRIDOR_SAMPLES),3)
+        for (a,b),sample in CORRIDOR_SAMPLES.items():
+            with self.subTest(pair=(a,b)):
+                ref=_directed_reference(a,b,{}, {},allow_corridor=False,recovered={})
+                self.assertEqual(ref["status"],"corridor_context")
+                start=time.fromisoformat(ref["departure_local"])
+                end=time.fromisoformat(ref["arrival_local"])
+                self.assertEqual(ref["minutes"],(end.hour*60+end.minute-start.hour*60-start.minute)%1440)
+                self.assertFalse(ref["valid_for_2027"])
+                self.assertFalse(ref["return_verified"])
+                self.assertEqual(ref["duration_kind"],"dated_service")
+        self.assertEqual(_directed_reference("riquewihr","colmar",{}, {},
+            allow_corridor=True)["destination_station"],"COLMAR - Gare SNCF")
+        self.assertEqual(_directed_reference("lauterbrunnen","interlaken",{}, {},
+            allow_corridor=True)["destination_station"],"Interlaken Ost")
+        self.assertEqual(_directed_reference("obernai","colmar",{}, {},
+            allow_corridor=True)["status"],"unknown")
