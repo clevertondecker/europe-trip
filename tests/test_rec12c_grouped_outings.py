@@ -48,7 +48,17 @@ class GroupedOutingsTests(unittest.TestCase):
         legs=view["rows"][0]["legs"]
         self.assertEqual(legs[0]["status"],"local")
         self.assertIsNone(legs[0]["minutes"])
-        self.assertEqual(legs[-1]["status"],"unknown")
+        # An explicit published return is context, not an inferred reversal.
+        self.assertEqual(legs[-1]["status"],"corridor_context")
+        self.assertEqual(legs[-1]["origin_station"],"Lauterbrunnen")
+        self.assertEqual(legs[-1]["destination_station"],"Interlaken Ost")
+        self.assertEqual(legs[-1]["minutes"],23)
+        self.assertFalse(legs[-1]["return_verified"])
+        self.assertFalse(legs[-1]["valid_for_2027"])
+        # A different route with no directional return evidence stays unknown.
+        result=evaluate_matrix(fixture({"a":{"interlaken":90,"lauterbrunnen":120}}))
+        view=project_grouped_outings(result,["a"])
+        self.assertEqual(view["rows"][0]["legs"][-1]["status"],"unknown")
 
     def test_no_group_for_single_and_alias(self):
         result=evaluate_matrix(fixture({"a":{"interlaken":90,"paris":60}}))
