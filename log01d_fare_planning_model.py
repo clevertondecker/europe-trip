@@ -20,9 +20,34 @@ def _sum_ranges(ranges):
     return [_rounded(sum(r[i] for r in ranges)) for i in (0, 1)] if ranges else None
 
 
+def _legacy_exclusion(row):
+    """Conservative admission of indicative, not ordinary/discount-free fares."""
+    amount=row.get("fare_from_eur_person_oneway")
+    if type(amount) not in (int,float) or _money(amount)<=0:
+        return "missing_price"
+    if row.get("mode")!="rail" or row.get("fare_conditions") not in LEGACY_KINDS:
+        return "special_or_unqualified_fare"
+    # The old adapter used generic advertised_from labels even for Carte
+    # Fluo and reseller evidence. Preserve and inspect original caveats.
+    # Absence of these markers is NOT proof of ordinary fare eligibility.
+    notes=row.get("fare_original_notes")
+    if not isinstance(notes,str) or not notes.strip():
+        return "missing_original_conditions"
+    normalized=notes.casefold()
+    if ("fluo" in normalized or "carte " in normalized or "half fare" in normalized
+            or "bahncard" in normalized or "desconto" in normalized):
+        return "special_discount_conditions"
+    if "revendedor" in normalized or "reseller" in normalized:
+        return "reseller_price"
+    if not official_source(row.get("fare_source_url")) or not row.get("evidence_date"):
+        return "missing_fare_provenance"
+    return None
+
+
 def _direction(calendar, legacy):
     """Use one evidence tier per direction; observations are alternatives."""
     refs=[]
+    rejected=[]
     for r in calendar:
         if (r.get("status")=="observed_calendar" and r.get("currency")=="EUR"
                 and r.get("passengers")==1 and r.get("direction")=="oneway"
@@ -33,29 +58,45 @@ def _direction(calendar, legacy):
                 and r.get("researched_at")):
             refs.append({"couple_eur":_rounded(Decimal(r["amount_minor"])/50),
                          "source_url":r["source_url"],"observed_date":r["travel_date"],
-                         "checked_at":r["researched_at"],"basis":"calendar_from"})
+                         "checked_at":r["researched_at"],"basis":"calendar_from",
+                         "brand":r.get("commercial_brand"),"fare_class":r.get("fare_class"),
+                         "conditions":r.get("evidence_note"),"eligibility_verified":False})
+        else:
+            rejected.append({"reason":"unqualified_calendar","source_url":r.get("source_url")})
+    # A generic duplicate of a known special fare must not re-enter via a
+    # different legacy dataset with less complete conditions.
+    assessed=[(r,_legacy_exclusion(r)) for r in legacy]
+    blocked_prices={r.get("fare_from_eur_person_oneway") for r,reason in assessed
+                    if reason in ("special_discount_conditions","special_or_unqualified_fare","reseller_price")}
+    legacy_refs=[]
+    for r,reason in assessed:
+        amount=r.get("fare_from_eur_person_oneway")
+        if reason is None and amount in blocked_prices:
+            reason="same_price_as_restricted_reference"
+        if reason:
+            rejected.append({"reason":reason,"source_url":r.get("fare_source_url") or r.get("source_url"),
+                             "amount_person_eur":amount,"conditions":r.get("fare_original_notes")})
+            continue
+        legacy_refs.append({"couple_eur":_rounded(Decimal(str(amount))*2),
+                            "source_url":r["fare_source_url"],"observed_date":None,
+                            "checked_at":r["evidence_date"],"basis":"historical_from",
+                            "source_scope":r.get("fare_source_scope"),
+                            "conditions":r["fare_original_notes"],"eligibility_verified":False})
     if not refs:
-        for r in legacy:
-            amount=r.get("fare_from_eur_person_oneway")
-            if (r.get("mode")=="rail" and type(amount) in (int,float)
-                    and _money(amount)>0 and r.get("fare_conditions") in LEGACY_KINDS
-                    and official_source(r.get("source_url")) and r.get("evidence_date")):
-                refs.append({"couple_eur":_rounded(Decimal(str(amount))*2),
-                             "source_url":r["source_url"],"observed_date":None,
-                             "checked_at":r["evidence_date"],"basis":"historical_from"})
-    # Duplicate aliases/snapshots are not independent prices or extra legs.
+        refs=legacy_refs
     refs=list({tuple(r.items()):r for r in refs}.values())
-    return {"range_eur":_range([r["couple_eur"] for r in refs]),"references":refs}
+    return {"range_eur":_range([r["couple_eur"] for r in refs]),"references":refs,
+            "rejected":rejected,"eligible_legacy_references":legacy_refs}
 
 
 def _visit(row):
     result={"destination_id":row["destination_id"],"kind":row["visit"]["kind"],
             "outbound":None,"inbound":None,"observed_legs_eur":None,
             "two_direction_eur":None,"status":"pending"}
-    if row["local"]:
-        return {**result,"two_direction_eur":[0,0],"status":"local_intercity_only"}
     if row["visit"]["kind"] not in ("dated_day","dated_span","hypothetical_one_visit"):
         return {**result,"status":"grouping_unresolved"}
+    if row["local"]:
+        return {**result,"two_direction_eur":[0,0],"status":"local_intercity_only"}
     out=_direction(row["outbound_references"],row["legacy_outbound"])
     back=_direction(row["inbound_references"],row["legacy_inbound"])
     ranges=[r["range_eur"] for r in (out,back) if r["range_eur"] is not None]
@@ -110,6 +151,8 @@ def project_fare_planning(projection):
         paired=[v["two_direction_eur"] for v in visits.values() if v["two_direction_eur"] is not None]
         cities[base]={"visits":visits,"observed_legs_eur":_sum_ranges(known),
                       "two_direction_subtotal_eur":_sum_ranges(paired),
+                      "observed_destination_ids":[d for d,v in visits.items() if v["observed_legs_eur"] is not None],
+                      "paired_destination_ids":[d for d,v in visits.items() if v["two_direction_eur"] is not None],
                       "pending_destination_ids":[d for d,v in visits.items() if v["two_direction_eur"] is None]}
     pairs=[]
     for a,b in combinations(cities,2):

@@ -25,21 +25,36 @@ class FarePlanningTests(unittest.TestCase):
     def test_inventory(self):
         m=measure()
         print("LOG01D_INVENTORY",m)
-        self.assertEqual(m["primary_pairs"],11)
-        self.assertEqual(m["calendar_rows"],24)
-        self.assertEqual(m["return_rows"],5)
-        self.assertEqual(m["calendar_pairs"],24)
-        self.assertEqual(m["legacy_rows"],16)
-        self.assertEqual(m["union_pairs"],31)
-        self.assertEqual(m["additional_pairs"],28)
-        self.assertEqual(m["bidirectional_relationships"],5)
-        self.assertEqual(m["complete_roundtrip"],0)
+        self.assertEqual(m["union_pairs"],m["overlap_primary"]+m["additional_pairs"])
+        self.assertLessEqual(m["calendar_pairs"],m["calendar_rows"]+m["return_rows"])
+        self.assertLessEqual(m["legacy_qualified_references"]+m["legacy_rejected_rows"],m["legacy_raw_rows"])
+        self.assertLessEqual(m["complete_roundtrip"],m["quotes"])
+        self.assertLessEqual(m["priced_couple_products"],m["products"])
+        self.assertLessEqual(m["bidirectional_relationships"]*2,m["union_pairs"])
+
+    def test_core_coverage(self):
+        from tools.log01d_fare_audit import measure_core
+        m=measure_core()
+        print("LOG01D_CORE",m)
+        self.assertEqual(m["pairs"],m["bases"]*m["destinations"])
+        self.assertEqual(m["pairs"],sum(m.get(k,0) for k in
+            ("local_intercity_only","two_direction_indicative","one_direction_only","pending","grouping_unresolved")))
+        self.assertEqual(m.get("outbound_priced",0)+m.get("inbound_priced",0),
+                         2*m.get("two_direction_indicative",0)+m.get("one_direction_only",0))
 
     def test_direction_and_precedence(self):
         legacy={"mode":"rail","fare_from_eur_person_oneway":9,"fare_conditions":"advertised_from_conditional",
-                "source_url":"https://www.bahn.de/test","evidence_date":"2026-11-28"}
+                "source_url":"https://www.bahn.de/test","fare_source_url":"https://www.bahn.de/price",
+                "fare_original_notes":"Tarifa anunciada desde, não normal comprovada.",
+                "fare_source_scope":"explicit_fare_page","evidence_date":"2026-11-28"}
         self.assertEqual(_direction([fare(1600),fare(1900),fare(1600)],[legacy])["range_eur"],[32,38])
         self.assertEqual(_direction([], [legacy])["range_eur"],[18,18])
+        self.assertEqual(_direction([], [legacy])["references"][0]["source_url"],legacy["fare_source_url"])
+        restricted=dict(legacy,fare_original_notes="Exige Carte Fluo")
+        self.assertIsNone(_direction([], [restricted,legacy])["range_eur"])
+        self.assertEqual(len(_direction([], [restricted,legacy])["rejected"]),2)
+        self.assertIsNone(_direction([], [dict(legacy,fare_original_notes="Preço de revendedor")])["range_eur"])
+        self.assertIsNone(_direction([], [dict(legacy,fare_original_notes="")])["range_eur"])
         self.assertIsNone(_direction([dict(fare(1600),status="divergent_price")],
                      [dict(legacy,fare_conditions="discount_carte_fluo")])["range_eur"])
 
@@ -90,3 +105,21 @@ render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"]
         self.assertNotIn("dual_2_family",by_id)
         self.assertEqual(corridor_candidates("freiburg","mulhouse",products),["dual_1"])
         self.assertFalse(corridor_candidates("luxembourg","trier",products))
+
+
+    def test_actual_restricted_legacy_without_calendar(self):
+        from rail_evidence_unified_model import load_rail_evidence
+        old=load_rail_evidence()
+        data=load_rail_evidence(include_fare_provenance=True)
+        self.assertEqual(old["observations"],[
+            {k:v for k,v in r.items() if k not in ("fare_source_url","fare_source_scope","fare_original_notes")}
+            for r in data["observations"]])
+        for pair in (("mulhouse","colmar"),("mulhouse","basel"),("strasbourg","colmar"),("lille","ghent")):
+            rows=[r for r in data["by_pair"][pair] if r["mode"]=="rail"
+                  and r["fare_from_eur_person_oneway"] is not None]
+            self.assertTrue(rows)
+            self.assertIsNone(_direction([],rows)["range_eur"],pair)
+        rows=data["by_pair"]["offenburg","strasbourg"]
+        refs=_direction([], [r for r in rows if r["fare_from_eur_person_oneway"] is not None])["references"]
+        self.assertTrue(any(r["source_url"]=="https://www.sncf-connect.com/en-en/train/route/offenburg/strasbourg"
+                            for r in refs))

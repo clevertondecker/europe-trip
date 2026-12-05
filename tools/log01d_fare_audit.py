@@ -1,11 +1,17 @@
-"""Reproduce the inventory using existing validated producers."""
-from collections import Counter
-from attractions_model import load_base_routes
+"""Reproduce inventory and actual REC08 fare coverage using validated producers."""
+from collections import defaultdict, Counter
+from pathlib import Path
+import sys
+
+if __name__=="__main__":
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
+from attractions_model import load_attractions, load_base_routes
 from rail_evidence_unified_model import load_rail_evidence
 from data26b1_fare_reference_model import load_fare_references
 from data26b_rail_fare_evidence_model import load_rail_fares
 from destination_identity import outing_destination_id
-from log01d_fare_planning_model import _direction, regional_price_options
+from log01d_fare_planning_model import _direction, regional_price_options, project_fare_planning
 
 
 def measure():
@@ -16,13 +22,20 @@ def measure():
     fares=load_fare_references()
     calendar=[r for r in fares["references"] if _direction([r],[])["references"]]
     returns=[r for r in fares.get("return_references",[]) if _direction([r],[])["references"]]
-    legacy=[r for r in load_rail_evidence()["observations"] if _direction([],[r])["references"]]
+    grouped=defaultdict(list)
+    for row in load_rail_evidence(include_fare_provenance=True)["observations"]:
+        if row.get("mode")=="rail" and row.get("fare_from_eur_person_oneway") is not None:
+            grouped[key(row["origin_id"],row["destination_id"])].append(row)
+    qualified={p:_direction([],rows) for p,rows in grouped.items()}
     calendar_pairs={key(r["origin_id"],r["destination_id"]) for r in calendar+returns}
-    legacy_pairs={key(r["origin_id"],r["destination_id"]) for r in legacy}
+    legacy_pairs={p for p,r in qualified.items() if r["range_eur"] is not None}
     union=calendar_pairs|legacy_pairs
     quotes=load_rail_fares()
     return {"primary_pairs":len(primary),"calendar_rows":len(calendar),"return_rows":len(returns),
-            "calendar_pairs":len(calendar_pairs),"legacy_rows":len(legacy),"legacy_pairs":len(legacy_pairs),
+            "calendar_pairs":len(calendar_pairs),"legacy_raw_rows":sum(map(len,grouped.values())),
+            "legacy_qualified_references":sum(len(r["references"]) for r in qualified.values()),
+            "legacy_rejected_rows":sum(len(r["rejected"]) for r in qualified.values()),
+            "legacy_pairs":len(legacy_pairs),
             "union_pairs":len(union),"overlap_primary":len(union&primary),
             "additional_pairs":len(union-primary),
             "bidirectional_relationships":sum((b,a) in union for a,b in union if a!=b)//2,
@@ -31,6 +44,31 @@ def measure():
             "schedule_samples":len(quotes["schedule_samples"])}
 
 
+def measure_core():
+    """One hypothetical visit per core destination, using production REC08."""
+    from trip_plan_model import BASES
+    from base_research_expanded_model import load_research
+    from rec08_economic_comparison_model import project_economics, load_economic_sources
+    bases=sorted(BASES)
+    destinations=sorted({outing_destination_id(d["id"]) for d in load_attractions()["destinations"]})
+    research=load_research(include_candidates=True)
+    sources=load_economic_sources(research)
+    counts=Counter()
+    for offset in range(0,len(bases),5):
+        p=project_economics(bases[offset:offset+5],destinations,research=research,sources=sources)
+        result=project_fare_planning(p)
+        for city in result["cities"].values():
+            for v in city["visits"].values():
+                counts["pairs"]+=1
+                counts[v["status"]]+=1
+                for direction in ("outbound","inbound"):
+                    value=v[direction]
+                    if value is not None:
+                        counts[direction+"_priced"]+=int(value["range_eur"] is not None)
+                        counts[direction+"_rejected_references"]+=len(value["rejected"])
+    return {"bases":len(bases),"destinations":len(destinations),**dict(counts)}
+
+
 if __name__=="__main__":
     import json
-    print(json.dumps(measure(),indent=2,sort_keys=True))
+    print(json.dumps({"inventory":measure(),"core":measure_core()},indent=2,sort_keys=True))

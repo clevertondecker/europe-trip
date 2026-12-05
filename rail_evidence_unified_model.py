@@ -40,8 +40,14 @@ def _record(origin,destination,source,source_date,minimum=None,typical=None,
             "missing":list(missing),"return_2027_verified":False,
             "comparable":False}
 
-def load_rail_evidence(*, legacy=None)->dict:
+def load_rail_evidence(*, legacy=None, include_fare_provenance=False)->dict:
     rows=[]
+    def attach_fare(raw):
+        if include_fare_provenance and rows[-1]["fare_from_eur_person_oneway"] is not None:
+            explicit=raw.get("fare_source_url")
+            rows[-1]["fare_source_url"]=explicit or raw.get("source_url")
+            rows[-1]["fare_source_scope"]="explicit_fare_page" if explicit else "shared_route_source"
+            rows[-1]["fare_original_notes"]=raw.get("notes","")
     five=_read("five_base_comparison_evidence_2026_11.json")
     for x in five["verified_time_routes"]:
         rows.append(_record(x["base_id"],x["destination_id"],"five_base_operator_2026",
@@ -54,6 +60,7 @@ def load_rail_evidence(*, legacy=None)->dict:
                             destination_station=x.get("destination_station"),
                             notes=x.get("notes",""),
                             missing=("return_weekend","last_mile","2027_schedule")))
+        attach_fare(x)
     expanded=_read("base_city_rail_evidence_expanded_2026_11.json")
     for x in expanded["segments"]:
         rows.append(_record(x["from"],x["to"],"expanded_rail_sample_2026",
@@ -66,6 +73,7 @@ def load_rail_evidence(*, legacy=None)->dict:
                             destination_station=x.get("destination"),
                             notes=x.get("notes",""),
                             missing=("return_weekend","last_mile","2027_schedule")))
+        attach_fare(x)
     live_catalog = legacy is None
     legacy=_read("base_destination_routes_2027.json") if live_catalog else legacy
     for x in legacy["routes"]:
@@ -81,6 +89,7 @@ def load_rail_evidence(*, legacy=None)->dict:
                             mode=x.get("mode","rail_candidate"),
                             kind=x.get("status","historical"),
                             notes=x.get("notes",""),missing=x.get("missing",[])))
+        attach_fare(x)
     # DQ3.0 adds dated observations as provenance, not a competing route system.
     # Existing display precedence remains stable and no second fare is summed.
     from dq30_mobility_evidence_model import load_mobility_pilot
@@ -97,6 +106,7 @@ def load_rail_evidence(*, legacy=None)->dict:
             notes=x["notes"]+" Observado: "+x["observation_date"]+
                   " "+x["departure_local"]+"–"+x["arrival_local"],
             missing=("weekend_return","last_mile","2027_schedule")))
+        attach_fare(x)
     for x in pilot["operator_route_summaries"]:
         rows.append(_record(
             x["origin_id"],x["destination_id"],"dq30_operator_overview_2026",
@@ -106,6 +116,7 @@ def load_rail_evidence(*, legacy=None)->dict:
             fare_conditions=x["fare_kind"],url=x["source_url"],
             kind="operator_overview_not_date_specific",notes=x["notes"],
             missing=("dated_weekend_return","last_mile","2027_schedule")))
+        attach_fare(x)
     # Only full published rail routes belong in the rail-time projection.
     # Mixed-mode and unsynchronised sums remain in destination detail.
     from destination_village_research_model import load_village_research
