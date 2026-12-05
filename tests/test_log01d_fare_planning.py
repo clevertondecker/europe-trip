@@ -1,0 +1,92 @@
+import unittest
+from copy import deepcopy
+from log01d_fare_planning_model import _direction, project_fare_planning, regional_price_options
+from tools.log01d_fare_audit import measure
+
+
+def fare(amount):
+    return {"status":"observed_calendar","currency":"EUR","passengers":1,"direction":"oneway",
+            "kind":"advertised_from","transport_mode":"rail_label","fare_class":"second",
+            "amount_minor":amount,"source_url":"https://www.sncf-connect.com/train/trajet/lille/paris",
+            "travel_date":"2026-12-05","researched_at":"2026-11-28"}
+
+
+def visit(dest,out=(),back=(),local=False,kind="hypothetical_one_visit"):
+    return {"destination_id":dest,"local":local,"visit":{"kind":kind},
+            "outbound_references":list(out),"inbound_references":list(back),
+            "legacy_outbound":[],"legacy_inbound":[]}
+
+
+def projection(rows):
+    return {"base_ids":list(rows),"cities":{b:{"name":b,"intercity":{"visits":v}} for b,v in rows.items()}}
+
+
+class FarePlanningTests(unittest.TestCase):
+    def test_inventory(self):
+        m=measure()
+        print("LOG01D_INVENTORY",m)
+        self.assertEqual(m["primary_pairs"],11)
+        self.assertEqual(m["calendar_rows"],24)
+        self.assertEqual(m["return_rows"],5)
+        self.assertEqual(m["calendar_pairs"],24)
+        self.assertEqual(m["legacy_rows"],16)
+        self.assertEqual(m["union_pairs"],31)
+        self.assertEqual(m["additional_pairs"],28)
+        self.assertEqual(m["bidirectional_relationships"],5)
+        self.assertEqual(m["complete_roundtrip"],0)
+
+    def test_direction_and_precedence(self):
+        legacy={"mode":"rail","fare_from_eur_person_oneway":9,"fare_conditions":"advertised_from_conditional",
+                "source_url":"https://www.bahn.de/test","evidence_date":"2026-11-28"}
+        self.assertEqual(_direction([fare(1600),fare(1900),fare(1600)],[legacy])["range_eur"],[32,38])
+        self.assertEqual(_direction([], [legacy])["range_eur"],[18,18])
+        self.assertIsNone(_direction([dict(fare(1600),status="divergent_price")],
+                     [dict(legacy,fare_conditions="discount_carte_fluo")])["range_eur"])
+
+    def test_pair_partial_local_and_grouping(self):
+        p=projection({"a":[visit("paris",[fare(1600)],[fare(3000)]),visit("x",[fare(1000)]),
+                           visit("y",[fare(1000)],[fare(1000)],kind="grouping_unresolved")],
+                      "b":[visit("paris",local=True),visit("x",[fare(500)],[fare(600)]),
+                           visit("y",[fare(1000)],[fare(1000)],kind="grouping_unresolved")]})
+        before=deepcopy(p)
+        result=project_fare_planning(p)
+        a=result["cities"]["a"]
+        self.assertEqual(a["observed_legs_eur"],[112,112])
+        self.assertEqual(a["two_direction_subtotal_eur"],[92,92])
+        self.assertIsNone(a["visits"]["x"]["two_direction_eur"])
+        self.assertIsNone(a["visits"]["y"]["observed_legs_eur"])
+        self.assertEqual(result["pairs"][0]["destination_ids"],["paris"])
+        self.assertEqual(result["pairs"][0]["difference_range_eur"],[92,92])
+        self.assertEqual(result["pairs"][0]["omitted_destination_ids"],["x","y"])
+        self.assertFalse(result["applied_to_official_budget"])
+        self.assertEqual(p,before)
+
+    def test_real_projection_and_render(self):
+        from base_research_expanded_model import load_research
+        from rec08_economic_comparison_model import project_economics
+        p=project_economics(["lille","strasbourg"],["paris","colmar"],research=load_research(include_candidates=True))
+        result=project_fare_planning(p)
+        self.assertEqual(result["cities"]["lille"]["visits"]["paris"]["two_direction_eur"],[64,70])
+        self.assertEqual(result["cities"]["strasbourg"]["visits"]["paris"]["two_direction_eur"],[152,152])
+        self.assertIsNone(result["cities"]["lille"]["visits"]["colmar"]["two_direction_eur"])
+        self.assertIsNone(p["cities"]["lille"]["intercity"]["documented_expense_range_brl"])
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from base_research_expanded_model import load_research
+from rec08_economic_comparison_model import project_economics
+from log01d_fare_planning_ui import render_fare_planning
+render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"],research=load_research(include_candidates=True)))
+""",default_timeout=90).run()
+        self.assertFalse(app.exception,str(app.exception))
+        self.assertTrue(any("Trechos com preço (subtotal)" in t.value.columns for t in app.dataframe))
+
+    def test_products_are_alternatives(self):
+        from data26b1_fare_reference_model import load_fare_references
+        from log01d_fare_planning_model import corridor_candidates
+        products=regional_price_options(load_fare_references()["regional_products"])
+        by_id={p["id"]:p for p in products}
+        self.assertEqual(by_id["dual_1"]["couple_amount"],29.60)
+        self.assertEqual(by_id["fluo_group_weekend"]["couple_amount"],40)
+        self.assertNotIn("dual_2_family",by_id)
+        self.assertEqual(corridor_candidates("freiburg","mulhouse",products),["dual_1"])
+        self.assertFalse(corridor_candidates("luxembourg","trier",products))
