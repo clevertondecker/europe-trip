@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-05",
+  "sources": {
+    "rome": {
+      "url": "https://www.flightconnections.com/flights-from-rome-fiumicino-fco",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Mapa de rotas saindo de FCO; períodos e disponibilidade sujeitos a mudança."
+    },
+    "naples": {
+      "url": "https://www.flightconnections.com/flights-from-naples-nap",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Mapa de rotas saindo de NAP, não oferta para 2027."
+    },
+    "easyjet": {
+      "url": "https://www.easyjet.com/en/cheap-flights/timetables",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Lista direcional de rotas easyJet, sem disponibilidade para as datas do plano."
+    },
+    "rome_sxb": {
+      "url": "https://www.flightconnections.com/flights-from-fco-to-sxb",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Tempo mínimo de voo direto 1h50."
+    },
+    "nap_sxb": {
+      "url": "https://www.flightconnections.com/flights-from-nap-to-sxb",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Tempo mínimo de voo direto 1h55."
+    },
+    "nap_bsl": {
+      "url": "https://www.flightconnections.com/flights-from-nap-to-bsl",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Tempo mínimo de voo direto 1h50."
+    },
+    "rome_gva": {
+      "url": "https://www.flightconnections.com/flights-from-fco-to-gva",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Duas empresas operam rota sem escalas."
+    },
+    "bsl_gru": {
+      "url": "https://www.flightconnections.com/flights-from-bsl-to-gru",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Corredores com escala em Paris CDG ou Frankfurt; não confirma bilhete único."
+    },
+    "sxb_gru": {
+      "url": "https://www.flightconnections.com/flights-from-sxb-to-gru",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Escala em Frankfurt ou Munich entre as opções; disponibilidade e bilhete único não verificados."
+    },
+    "lux_gru": {
+      "url": "https://www.flightconnections.com/flights-from-lux-to-gru",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Escala via Lisboa; tempo de voo exclui espera."
+    },
+    "cdg_gru": {
+      "url": "https://www.flightconnections.com/flights-from-cdg-to-gru",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Air France e LATAM sem escalas."
+    },
+    "bru_gru": {
+      "url": "https://www.brusselsairport.be/brusselsairportnews/en/june-2026/nonstop-to-sao-paulo-with-latam-airlines",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Serviço direto LATAM inaugurado em 02/06/2026."
+    },
+    "gva_gru": {
+      "url": "https://www.gva.ch/en/passengers/shops-and-restaurants/news-and-good-deals/nouvelle-liaison-Geneve-Sao-Paulo",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Anúncio de rota direta LATAM a partir de abril de 2027."
+    },
+    "rail_paris": {
+      "url": "https://www.sncf-connect.com/en-en/train/timetables/milan/paris",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Média publicada 7h09; estação urbana, não aeroporto."
+    },
+    "rail_lyon": {
+      "url": "https://www.sncf-connect.com/en-en/train/timetables/milan/lyon",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Média publicada 6h02; estação urbana, não aeroporto."
+    },
+    "rail_basel": {
+      "url": "https://www.thetrainline.com/it/orari-treni/milano-centrale-a-basel-sbb",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Conexão Milano Centrale–Basel SBB; preço desde EUR 49,50."
+    },
+    "rail_tariff": {
+      "url": "https://www.sncf-connect.com/en-en/tgv-inoui-italy",
+      "kind": "operator",
+      "checked_at": "2026-12-05",
+      "note": "Tarifa promocional desde EUR 29 por pessoa e sentido, em seleção de destinos França–Itália; não preço típico."
+    },
+    "nap_price": {
+      "url": "https://www.google.com/travel/flights/flights-from-naples-to-euroairport-basel-mulhouse-freiburg.html",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Menor valor de ida anunciado USD 26, easyJet, 4 de março; não faixa típica."
+    },
+    "rome_price": {
+      "url": "https://www.google.com/travel/flights/flights-from-rome-to-euroairport-basel-mulhouse-freiburg.html",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Menor valor de ida anunciado USD 30, easyJet, 17 de fevereiro; origem comercial Roma, aeroporto de partida não explicitado na amostra."
+    },
+    "paris_price": {
+      "url": "https://www.google.com/travel/flights/flights-from-paris-to-sao-paulo.html",
+      "kind": "secondary",
+      "checked_at": "2026-12-05",
+      "note": "Faixa histórica USD 1050–1600 para ida e volta de uma semana; mercado de cidades, não trecho CDG–GRU nem tarifa só ida."
+    }
+  },
+  "routes": [
+    {
+      "origin": "FCO",
+      "destination": "BSL_MLH_EAP",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome",
+        "easyjet"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "BSL_MLH_EAP",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "nap_bsl",
+        "easyjet"
+      ],
+      "minutes": 110,
+      "minutes_basis": "advertised_minimum",
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "SXB",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome_sxb",
+        "easyjet"
+      ],
+      "minutes": 110,
+      "minutes_basis": "advertised_minimum",
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "SXB",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "nap_sxb"
+      ],
+      "minutes": 115,
+      "minutes_basis": "advertised_minimum",
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "LUX",
+      "kind": "published_direct",
+      "carriers": [
+        "Luxair"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "LUX",
+      "kind": "published_direct",
+      "carriers": [],
+      "via": [],
+      "source_ids": [
+        "naples"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "CDG",
+      "kind": "published_direct",
+      "carriers": [
+        "Air France",
+        "ITA Airways"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "CDG",
+      "kind": "published_direct",
+      "carriers": [
+        "Air France"
+      ],
+      "via": [],
+      "source_ids": [
+        "naples"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "FRA",
+      "kind": "published_direct",
+      "carriers": [],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "FRA",
+      "kind": "published_direct",
+      "carriers": [],
+      "via": [],
+      "source_ids": [
+        "naples"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "ZRH",
+      "kind": "published_direct",
+      "carriers": [],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "BRU",
+      "kind": "published_direct",
+      "carriers": [
+        "Brussels Airlines"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "BRU",
+      "kind": "published_direct",
+      "carriers": [
+        "Brussels Airlines"
+      ],
+      "via": [],
+      "source_ids": [
+        "naples"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "GVA",
+      "kind": "published_direct",
+      "carriers": [],
+      "via": [],
+      "source_ids": [
+        "rome_gva"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "GVA",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "naples",
+        "easyjet"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "LYS",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "NAP",
+      "destination": "LYS",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet"
+      ],
+      "via": [],
+      "source_ids": [
+        "easyjet"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "FCO",
+      "destination": "NTE",
+      "kind": "published_direct",
+      "carriers": [
+        "easyJet",
+        "Volotea"
+      ],
+      "via": [],
+      "source_ids": [
+        "rome"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "BSL_MLH_EAP",
+      "destination": "GRU",
+      "kind": "connection",
+      "carriers": [
+        "Air France",
+        "Lufthansa"
+      ],
+      "via": [
+        "CDG",
+        "FRA"
+      ],
+      "source_ids": [
+        "bsl_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "SXB",
+      "destination": "GRU",
+      "kind": "connection",
+      "carriers": [],
+      "via": [
+        "FRA",
+        "MUC"
+      ],
+      "source_ids": [
+        "sxb_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "LUX",
+      "destination": "GRU",
+      "kind": "connection",
+      "carriers": [
+        "TAP Portugal"
+      ],
+      "via": [
+        "LIS"
+      ],
+      "source_ids": [
+        "lux_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "CDG",
+      "destination": "GRU",
+      "kind": "published_direct",
+      "carriers": [
+        "Air France",
+        "LATAM"
+      ],
+      "via": [],
+      "source_ids": [
+        "cdg_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "BRU",
+      "destination": "GRU",
+      "kind": "published_direct",
+      "carriers": [
+        "LATAM"
+      ],
+      "via": [],
+      "source_ids": [
+        "bru_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": null
+    },
+    {
+      "origin": "GVA",
+      "destination": "GRU",
+      "kind": "announced_direct",
+      "carriers": [
+        "LATAM"
+      ],
+      "via": [],
+      "source_ids": [
+        "gva_gru"
+      ],
+      "minutes": null,
+      "minutes_basis": null,
+      "start_month": "2027-04"
+    }
+  ],
+  "rail_corridors": [
+    {
+      "origin": "Milano Porta Garibaldi",
+      "destination": "Paris Gare de Lyon",
+      "source_ids": [
+        "rail_paris"
+      ],
+      "minutes": 429,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Milano Porta Garibaldi",
+      "destination": "Lyon",
+      "source_ids": [
+        "rail_lyon"
+      ],
+      "minutes": 362,
+      "minutes_basis": "published_average"
+    },
+    {
+      "origin": "Milano Centrale",
+      "destination": "Basel SBB",
+      "source_ids": [
+        "rail_basel"
+      ],
+      "minutes": null,
+      "minutes_basis": null
+    }
+  ],
+  "price_references": [
+    {
+      "origin": "NAP",
+      "destination": "BSL_MLH_EAP",
+      "scope": "airport_pair",
+      "unit": "person_oneway",
+      "currency": "USD",
+      "amounts": [
+        26,
+        26
+      ],
+      "basis": "advertised_minimum",
+      "period": "4 de março, amostra futura exibida na consulta",
+      "source_ids": [
+        "nap_price"
+      ]
+    },
+    {
+      "origin": "Roma",
+      "destination": "BSL_MLH_EAP",
+      "scope": "city_market",
+      "unit": "person_oneway",
+      "currency": "USD",
+      "amounts": [
+        30,
+        30
+      ],
+      "basis": "advertised_minimum",
+      "period": "17 de fevereiro, amostra futura exibida na consulta",
+      "source_ids": [
+        "rome_price"
+      ]
+    },
+    {
+      "origin": "Paris",
+      "destination": "São Paulo",
+      "scope": "city_market",
+      "unit": "person_roundtrip",
+      "currency": "USD",
+      "amounts": [
+        1050,
+        1600
+      ],
+      "basis": "historical_typical_range",
+      "period": "Últimos 12 meses, ida e volta de uma semana",
+      "source_ids": [
+        "paris_price"
+      ]
+    },
+    {
+      "origin": "Milano Centrale",
+      "destination": "Basel SBB",
+      "scope": "station_pair",
+      "unit": "person_oneway",
+      "currency": "EUR",
+      "amounts": [
+        49.5,
+        49.5
+      ],
+      "basis": "advertised_minimum",
+      "period": "Preço desde na consulta, sem data específica",
+      "source_ids": [
+        "rail_basel"
+      ]
+    }
+  ]
+}
