@@ -2672,7 +2672,7 @@
       "name": "Studio S 101",
       "source_url": "https://www.roomlala.fr/listing/studio-s-101-meuble-tout-equipe-courts-sejours-possibles-55651",
       "checked_at": "2026-12-03",
-      "source_locator": "L32–81 and L121–180: entire studio, 25 m², two guests, one bedroom, 800 EUR/month, duration 1–12 months, deposit 100, cleaning 25, additional guest 2 EUR (frequency unspecified), kitchenette, shower and internet.",
+      "source_locator": "L32–81: unidade, capacidade, preço, suplemento e duração; L121–175: cozinha, banheiro, Wi-Fi e Bureau/Table; L178–208: município e formulário. Reconsulta em 05/12/2026.",
       "snapshot_age": "last week",
       "price_basis": "advertised_monthly_total_undecomposed",
       "currency": "EUR",
@@ -2696,7 +2696,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Tarifa-base anunciada EUR 800/mês, suplemento de EUR 2 a partir do segundo locatário sem periodicidade documentada. Dois leitos individuais e capacidade para duas pessoas. Wi-Fi de alta velocidade anunciado, inclusão no preço e desempenho não confirmados. Regras de silêncio 22h–8h. Formulário inclui mensagem genérica sobre meses completos; confirmar condições reais de 59 noites com anfitrião. Não é preço confirmado para casal.",
+      "notes": "Tarifa-base anunciada EUR 800/mês, suplemento de EUR 2 a partir do segundo locatário sem periodicidade documentada. Dois leitos individuais e capacidade para duas pessoas. Wi-Fi de alta velocidade anunciado, inclusão no preço e desempenho não confirmados. Regras de silêncio 22h–8h. Formulário inclui mensagem genérica sobre meses completos; confirmar condições reais de 59 noites com anfitrião. Não é preço confirmado para casal. Reconsulta de 05/12/2026 confirma anúncio de mesa/escritório (Bureau/Table), sem comprovar dois postos de trabalho. Mantida ressalva de preço do casal.",
       "location": {
         "municipality": "Saint-Louis",
         "country": "França",
@@ -2708,8 +2708,8 @@
         "heating": null,
         "internet": null
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-05",
       "evidence_issues": [
         "couple_price_uncertain"
       ],
@@ -2718,6 +2718,11 @@
         "scope": "couple_unconfirmed",
         "couple_monthly": null,
         "monthly_by_duration": []
+      },
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
       }
     },
     {
