@@ -151,7 +151,7 @@ def render_base_fit(decision,destinations,*,preview=None):
             if pair["economic"] and pair["economic"]["shared_components"]:
                 ep=pair["economic"]
                 st.caption("Rubricas documentais equivalentes: "+", ".join(ep["shared_components"])+
-                           ". Valores e condições na aba Moradia e alimentação.")
+                           ". Valores e condições na área Custos.")
                 # REC08 pair differences keep their original directed order.
                 st.caption("Diferenças documentais (R$, "+names[ep["base_ids"][0]]+" menos "+
                            names[ep["base_ids"][1]]+"): "+ "; ".join(

@@ -252,7 +252,7 @@ def project_comparison_economics(projection,research,plan):
     return project_economics(projection["base_ids"],ids,research=research,plan=plan,local_by_base=local,**market_inputs(plan))
 
 
-def render_from_comparison(projection,research,plan,*,result=None):
+def render_from_comparison(projection,research,plan,*,result=None,include_fares=True):
     result=project_comparison_economics(projection,research,plan) if result is None else result
     preview=render_stay_scenarios(result,plan)
     # Existing renderer owns its details expander; a checkbox avoids
@@ -260,7 +260,7 @@ def render_from_comparison(projection,research,plan,*,result=None):
     if st.checkbox("Mostrar pesquisa documental de custos e fontes",value=False,
                    key="data47e_documentary_details"):
         render_economic_comparison(result,{d["id"]:d["name"] for d in projection["destinations"]})
-    render_manual_basket(result)
+    render_manual_basket(result,include_fares=include_fares)
     return preview
 
 def render_from_simulation(plan,scope,base):
@@ -483,14 +483,15 @@ def _render_hypothesis_summary(projection):
             st.caption(projection["cities"][base]["name"]+": estimativas adotadas — "+", ".join(estimated)+".")
 
 
-def render_manual_basket(projection, *, read_only=False):
+def render_manual_basket(projection, *, read_only=False, include_fares=True):
     """One editor for selected city; common inputs once, details on demand."""
     from ux44_finance_comparison_model import CATEGORIES,LABELS
     from rec08_economic_comparison_model import planning_references,accepted_estimate
     key="rec08_"+_context(projection)
     state=st.session_state
-    from log01d_fare_planning_ui import render_fare_planning
-    render_fare_planning(projection)
+    if include_fares:
+        from log01d_fare_planning_ui import render_fare_planning
+        render_fare_planning(projection)
     with st.expander("Estimativas e hipóteses para a estadia (opcional)",expanded=False):
         if read_only:
             st.caption("Hipóteses da mesma pesquisa, somente leitura. A simulação oficial permanece separada.")
@@ -499,7 +500,8 @@ def render_manual_basket(projection, *, read_only=False):
             else:
                 st.caption("Nenhuma hipótese adotada para este escopo.")
             return
-        enabled=st.checkbox("Comparar estimativas próprias",key=key+"_enabled")
+        from ux_widget_state import widget_state
+        enabled=st.checkbox("Comparar estimativas próprias",**widget_state(key+"_enabled",False,lambda v:type(v) is bool))
         if not enabled:
             return
         st.caption("Valores em euros para o casal e período inteiro. Vazio é desconhecido. "
@@ -628,11 +630,12 @@ def render_manual_basket(projection, *, read_only=False):
 
 def _clear_scenario_housing_supplements(state, widget, *, clear_manual=False):
     """Only the selected property's supplements are invalidated."""
-    for category in ("fees", "utilities_internet"):
-        state.pop(widget+"_"+category, None)
-    if clear_manual:
-        state.pop(widget+"_manual", None)
-        state.pop(widget+"_utility_scope", None)
+    targets=("fees","utilities_internet")+(("manual","utility_scope") if clear_manual else ())
+    for category in targets:
+        key=widget+"_"+category
+        state.pop(key,None)
+        if isinstance(state.get("data47e_inputs"),dict):
+            state["data47e_inputs"].pop(key,None)
 
 
 def _reconcile_scenario_housing(state, widget, by_id):
@@ -650,31 +653,108 @@ def _reconcile_scenario_housing(state, widget, by_id):
     state[token_key]=(choice,token) if token is not None else None
 
 
+def _clear_scenario_utility(state,widget):
+    key=widget+"_utilities_internet"
+    state.pop(key,None)
+    if isinstance(state.get("data47e_inputs"),dict):
+        state["data47e_inputs"].pop(key,None)
+
+
+def _scenario_context(projection,plan,state):
+    from rec08_economic_comparison_model import economic_context
+    context=economic_context(projection,(plan or {}).get("plan_id"),
+                             state.get("rec03a_identity"),
+                             {"scope":state.get("rec03a_scope"),"bases":projection["base_ids"]})
+    if state.get("data47e_context")!=context:
+        for stale in list(state.keys()):
+            if isinstance(stale,str) and stale.startswith("data47e_") and stale!="data47e_documentary_details":
+                state.pop(stale,None)
+        state["data47e_context"]=context
+    return "data47e_"+context
+
+
+def _scenario_saved_inputs(projection,plan,state):
+    """Raw inputs, never a cached financial result; revalidate offer identity."""
+    from rec08_economic_comparison_model import scenario_housing_options
+    key=_scenario_context(projection,plan,state)
+    saved=dict(state.get("data47e_inputs",{}))
+    for base,options in scenario_housing_options(projection).items():
+        widget=key+"_"+base
+        _reconcile_scenario_housing(saved,widget,{o["finance_id"]:o for o in options})
+    state["data47e_inputs"]=saved
+    return key,saved
+
+
+def _calculate_stay_report(projection,key,values):
+    """One translation of raw inputs into the existing DATA47E model."""
+    from rec08_economic_comparison_model import (scenario_housing_options,compare_stay_scenarios,
+        STAY_SCENARIOS,scenario_dining_references,scenario_urban_reference)
+    housing_ids={}; housing_monthly={}; scopes={}; extras={}
+    options=scenario_housing_options(projection)
+    urban=values.get(key+"_urban",True)
+    groceries=values.get(key+"_grocery",True)
+    for base in projection["base_ids"]:
+        widget=key+"_"+base
+        choice=values.get(widget)
+        chosen=next((o for o in options[base] if o["finance_id"]==choice),None)
+        if chosen is not None:
+            housing_ids[base]=choice
+        elif choice=="__manual__":
+            amount=values.get(widget+"_manual","").strip()
+            if amount:
+                housing_monthly[base]=amount
+                scopes[base]=values.get(widget+"_utility_scope","unknown")
+        extras[base]={}
+        for category in ("fees","utilities_internet","urban_transport","outings"):
+            if category=="urban_transport" and urban and scenario_urban_reference(projection["cities"][base],projection["basket"]):
+                continue
+            if category=="utilities_internet" and ((chosen and chosen.get("utilities_fully_included")) or scopes.get(base)=="included"):
+                continue
+            value=values.get(widget+"_"+category,"").strip()
+            if value:
+                extras[base][category]={"basis":"manual_hypothesis","amount":value}
+    local=scenario_dining_references(projection)
+    report=compare_stay_scenarios(projection,housing_ids=housing_ids,housing_monthly=housing_monthly,
+        dinner_eur=values.get(key+"_dinner",60.0),use_groceries=groceries,use_urban=urban,
+        extra_entries=extras,use_local_dining=bool(values.get(key+"_local_dining",False) and all(local.values())),
+        dinner_frequencies={k:values.get(key+"_freq_"+k,n) for k,(_,n) in STAY_SCENARIOS.items()},
+        housing_utility_scopes=scopes,groceries_eur=(values.get(key+"_grocery_override","").strip() or None) if groceries else None)
+    return report,values.get(key+"_style","balanced")
+
+
+def preview_stay_scenarios(projection,plan=None):
+    """Recompute without mounting financial widgets; invalid input has no preview."""
+    from rec08_economic_comparison_model import stay_scenario_summary
+    key,values=_scenario_saved_inputs(projection,plan,st.session_state)
+    report,style=_calculate_stay_report(projection,key,values)
+    return stay_scenario_summary(report,style)
+
+
 def render_stay_scenarios(projection,plan=None):
     """Read-only preview before the detailed REC08 evidence/editor."""
     from rec08_economic_comparison_model import (scenario_housing_options,
-        compare_stay_scenarios, stay_scenario_summary, STAY_SCENARIOS, economic_context,
+        stay_scenario_summary, STAY_SCENARIOS,
         scenario_dining_references, scenario_urban_reference, MANUAL_UTILITY_SCOPES)
     from ux44_finance_comparison_model import LABELS
     from official_budget_model import REFERENCE_EUR_BRL
     from formatting import eur,brl
     b=projection["basket"]
     state=st.session_state
-    context=economic_context(projection,(plan or {}).get("plan_id"),
-                             state.get("rec03a_identity"),
-                             {"scope":state.get("rec03a_scope"),"bases":projection["base_ids"]})
-    key="data47e_"+context
-    if state.get("data47e_context")!=context:
-        for stale in list(state.keys()):
-            if isinstance(stale,str) and stale.startswith("data47e_") and stale!="data47e_documentary_details":
-                state.pop(stale,None)
-        state["data47e_context"]=context
+    previous=set(state.get("data47e_inputs",{}))
+    key,saved=_scenario_saved_inputs(projection,plan,state)
+    for name in previous-set(saved):
+        state.pop(name,None)
+    # Restore only absent widget values. Callbacks remove incompatible shadow
+    # supplements too, so a cleared fee cannot return on the next rerun.
+    for name,value in saved.items():
+        if name not in state:
+            state[name]=value
+    active_keys=set()
     st.markdown("#### Comparar o custo da estadia")
     st.caption(f'{b["nights"]} noites · {b["travelers"]} adultos · {b["checkin"]} a {b["checkout"]}. '
                "Prévia de planejamento, não cotação de 2027 nem alteração do orçamento.")
     options=scenario_housing_options(projection)
     selections={}
-    manual_housing={}
     manual_scopes={}
     st.caption("Escolha um anúncio ou informe uma hipótese mensal por cidade. "
                "A faixa das amostras já ajuda a avaliar a moradia, sem selecionar um imóvel automaticamente.")
@@ -692,6 +772,7 @@ def render_stay_scenarios(projection,plan=None):
                     st.caption(f"{len(prices)} anúncio(s) · €{min(prices):g}–{max(prices):g} por mês/30 noites. "
                                "Amostra não representativa; imóveis podem diferir.")
                 widget=key+"_"+base
+                active_keys.update((widget,widget+"_selected_evidence"))
                 _reconcile_scenario_housing(state, widget, by_id)
                 choice=st.selectbox("Imóvel de referência",[None,"__manual__",*by_id],
                     format_func=lambda k:"Sem hipótese de moradia" if k is None else
@@ -702,13 +783,13 @@ def render_stay_scenarios(projection,plan=None):
                 # Record the selected evidence on the first render as well.
                 _reconcile_scenario_housing(state, widget, by_id)
                 if choice=="__manual__":
+                    active_keys.update((widget+"_manual",widget+"_utility_scope"))
                     amount=st.text_input("Aluguel do casal por 30 noites (€)",key=widget+"_manual",
                                          on_change=_clear_scenario_housing_supplements,args=(state,widget))
                     scope=st.selectbox("Contas e internet no aluguel",list(MANUAL_UTILITY_SCOPES),
                         format_func=MANUAL_UTILITY_SCOPES.get,key=widget+"_utility_scope",
-                        on_change=state.pop,args=(widget+"_utilities_internet",None))
+                        on_change=_clear_scenario_utility,args=(state,widget))
                     if amount.strip():
-                        manual_housing[base]=amount.strip()
                         manual_scopes[base]=scope
                 elif choice is not None:
                     o=by_id[choice]
@@ -724,6 +805,8 @@ def render_stay_scenarios(projection,plan=None):
                     if o.get("deposit_eur") is not None:
                         st.caption("Caução anunciada: "+eur(o["deposit_eur"],missing="Pendente")+" (fora do custo).")
                     st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
+    active_keys.update(key+"_"+suffix for suffix in ("style","local_dining","dinner","grocery","urban"))
+    active_keys.update(key+"_freq_"+k for k in STAY_SCENARIOS)
     a,c=st.columns(2)
     with a:
         style=st.radio("Perfil de alimentação fora",list(STAY_SCENARIOS),
@@ -737,30 +820,27 @@ def render_stay_scenarios(projection,plan=None):
         if not all_local:
             st.caption("Preço comum para manter equivalência: falta referência revisada em "+
                        ", ".join(projection["cities"][base]["name"] for base,ref in local.items() if ref is None)+".")
-        dinner=st.number_input("Hipótese comum por jantar do casal (€)",
+        st.number_input("Hipótese comum por jantar do casal (€)",
                                min_value=0.0,max_value=1000.0,value=60.0,step=5.0,key=key+"_dinner",
                                disabled=bool(use_local and all_local),
                                help="Valor ilustrativo editável, não pesquisa de preço municipal.")
     with st.expander("Ajustar frequência dos três perfis",expanded=False):
-        freq={k:st.number_input(label+" · jantares por 30 noites",min_value=0,max_value=30,
+        {k:st.number_input(label+" · jantares por 30 noites",min_value=0,max_value=30,
                                value=n,step=1,key=key+"_freq_"+k)
               for k,(label,n) in STAY_SCENARIOS.items()}
     g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
-    grocery_override=None
     if g:
+        active_keys.add(key+"_grocery_override")
         reference=next(iter(projection["cities"].values()))["groceries_hypothesis"]["amount_eur"]
-        grocery_input=st.text_input("Supermercado comum (€ total do casal; opcional)",
+        st.text_input("Supermercado comum (€ total do casal; opcional)",
             key=key+"_grocery_override",placeholder=f"Referência histórica: €{reference:.2f}",
             help="Vazio usa a cesta histórica; zero é explícito. Restaurantes são adicionais e não reduzem automaticamente a cesta.")
-        grocery_override=grocery_input.strip() or None
     urban=st.checkbox("Usar passes urbanos com períodos documentados",value=True,key=key+"_urban")
     with st.expander("Complementar despesas ainda não pesquisadas",expanded=False):
         st.caption("Totais manuais em euros para o casal e período inteiro. Vazio = desconhecido. "
                    "Passeios incluem ida, retorno, atrações, última milha e pernoites externos.")
-        extras={}
         for base in projection["base_ids"]:
             st.markdown("**"+projection["cities"][base]["name"]+"**")
-            extras[base]={}
             chosen=next((o for o in options[base] if o["finance_id"]==selections.get(base)),None)
             if chosen and chosen.get("utilities_included"):
                 st.caption("Já anunciado na moradia: "+", ".join(chosen["utilities_included"])+
@@ -773,14 +853,14 @@ def render_stay_scenarios(projection,plan=None):
                         or manual_scopes.get(base)=="included"):
                     st.caption("Contas incluídas na hipótese de moradia.")
                     continue
-                value=st.text_input(LABELS[category]+" (€)",key=key+"_"+base+"_"+category)
-                if value.strip():
-                    extras[base][category]={"basis":"manual_hypothesis","amount":value.strip()}
+                active_keys.add(key+"_"+base+"_"+category)
+                st.text_input(LABELS[category]+" (€)",key=key+"_"+base+"_"+category)
+    # Only mounted inputs are captured; hidden conditional fields are not
+    # retained. Invalid edits are kept so the user can fix them, not masked.
+    values={name:state[name] for name in active_keys if name in state}
+    state["data47e_inputs"]=values
     try:
-        report=compare_stay_scenarios(projection,housing_ids=selections,housing_monthly=manual_housing,dinner_eur=dinner,
-                                      use_groceries=g,use_urban=urban,extra_entries=extras,
-                                      use_local_dining=bool(use_local and all_local),dinner_frequencies=freq,
-                                      housing_utility_scopes=manual_scopes,groceries_eur=grocery_override)
+        report,style=_calculate_stay_report(projection,key,values)
     except (ValueError,TypeError,AttributeError) as exc:
         st.warning("Revise as hipóteses: "+str(exc))
         return

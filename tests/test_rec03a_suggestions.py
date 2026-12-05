@@ -188,10 +188,13 @@ class RecommendationAppTests(unittest.TestCase):
         self.run_ok(a)
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
         self.run_ok(a)
-        self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
+        self.assertFalse(any("ux97-table" in m.value for m in a.markdown))
         self.assertTrue(any("O que pesa na decisão" in m.value for m in a.markdown))
         self.assertFalse(any("Síntese da decisão indisponível" in x.value for x in a.info))
         self.assertTrue(any("Dados insuficientes para recomendar uma base definitiva" in x.value for x in a.info))
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
+        self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
         for k,value in before.items():
             self.assertEqual(a.session_state[k],value)
 
@@ -208,6 +211,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertTrue(any("Sugestões automáticas para seus destinos" in m.value for m in a.markdown))
         a.session_state[CHOICE]=["strasbourg","metz"]
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         before={k:deepcopy(a.session_state[k]) for k in (SCOPE,CHOICE,"advisor_plan","ux502_interests","ux36_cloud_dirty")}
@@ -278,6 +283,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.run_ok(a)
         self.assertEqual(a.session_state[CHOICE],["strasbourg","metz"])
         self.assertEqual(a.session_state["ux112_active_view"],"Minha comparação")
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         self.assertFalse(any(x.key=="ux503_bases" for x in a.multiselect))
         self.assertNotIn("ux125_open_manual_comparison",{b.key for b in a.button})
@@ -310,6 +317,8 @@ class RecommendationAppTests(unittest.TestCase):
         a.segmented_control(key="ux64_public_task").set_value("Comparar bases")
         self.run_ok(a)
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         for key,value in before.items():
@@ -390,6 +399,8 @@ class RecommendationAppTests(unittest.TestCase):
         a.session_state[INTENT]="manual"
         self.run_ok(a)
         self.assertEqual(a.session_state["ux112_active_view"],"Minha comparação")
+        a.segmented_control(key="ux135_area").set_value("Logística")
+        self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         self.assertEqual(a.session_state[CHOICE],before[CHOICE])
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
@@ -474,6 +485,8 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertIsNotNone(a.checkbox(key="rec03a_pick_angers"))
         self.assertNotIn("rec03a_category",{w.key for w in a.selectbox})
         a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any('class="ux97-table"' in m.value for m in a.markdown))
         a.segmented_control(key="ux64_public_task").set_value("Cobertura dos dados")
