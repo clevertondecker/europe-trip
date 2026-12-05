@@ -21,6 +21,22 @@ GROUPS = (
 _TOURISM = "https://wengen.swiss/en/service/latest-news/timetable.html"
 _OPERATOR = "https://www.jungfrau.ch/en-gb/corporate/jungfrau-railways/jungfraubahn-holding-ag/wengernalpbahn-ag/"
 CORRIDOR_REFERENCES = {
+    ("obernai", "saverne"): (
+        74, "https://www.sncf-connect.com/train/horaires/obernai/nancy",
+        "Obernai", "Saverne",
+        "Trecho inicial de itinerário publicado para Nancy; parada Saverne às 19:13, troca de 18 min em Strasbourg. Domingo histórico, não cotação direta ou horário de 2027."),
+    ("obernai", "saint_louis"): (
+        94, "https://www.sncf-connect.com/train/horaires/obernai/bale",
+        "Obernai", "Saint-Louis",
+        "Trecho inicial de itinerário publicado para Basel SBB; parada Saint-Louis (não La Chaussée), troca de 11 min em Sélestat. Quinta-feira histórica, não horário de fim de semana ou de 2027."),
+    ("interlaken", "mulhouse"): (
+        159, "https://www.thetrainline.com/en/train-times/interlaken-ost-to-mulhouse",
+        "Interlaken Ost", "Mulhouse",
+        "Tabela datada de terça-feira, uma troca, sem identificação dos serviços ou estação de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
+    ("lauterbrunnen", "mulhouse"): (
+        188, "https://www.thetrainline.com/en/train-times/lauterbrunnen-to-mulhouse",
+        "Lauterbrunnen", "Mulhouse",
+        "Tabela datada de terça-feira, duas trocas, sem identificação dos serviços ou estações de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
     ("obernai", "selestat"): (
         33, "https://www.sncf-connect.com/train/horaires/obernai/selestat",
         "Obernai", "Sélestat",
@@ -66,6 +82,26 @@ CORRIDOR_REFERENCES = {
 # Documentary samples for exact directed corridors only. They are contextual
 # evidence, never a replacement for a qualified projection or a route chain.
 CORRIDOR_SAMPLES = {
+    ("obernai", "saverne"): {
+        "mode": "rail", "service_date": "2026-09-20", "departure_local": "17:59",
+        "arrival_local": "19:13", "service_label": "TER 31783 / 30328",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
+    ("obernai", "saint_louis"): {
+        "mode": "rail", "service_date": "2026-11-05", "departure_local": "19:26",
+        "arrival_local": "21:00", "service_label": "TER 31720 / 96239",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
+    ("interlaken", "mulhouse"): {
+        "mode": "rail", "service_date": "2026-10-27", "departure_local": "16:04",
+        "arrival_local": "18:43", "service_label": "Amostra Trainline (1 troca)",
+        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+    },
+    ("lauterbrunnen", "mulhouse"): {
+        "mode": "rail", "service_date": "2026-09-08", "departure_local": "15:01",
+        "arrival_local": "18:09", "service_label": "Amostra Trainline (2 trocas)",
+        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+    },
     ("obernai", "selestat"): {
         "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
         "arrival_local": "20:04", "service_label": "TER 31786",
