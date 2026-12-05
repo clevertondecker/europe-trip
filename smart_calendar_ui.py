@@ -173,6 +173,8 @@ def _review_panel(plan,catalog):
             st.session_state.pop("ux35_review_proposal",None)
             return
         names=_names(catalog,plan)
+        if proposal.get("research_mode"):
+            st.warning("Referências de ida orientam o rascunho, não confirmam operação, retorno ou viabilidade.")
         st.caption("Proposta baseada na revisão "+str(report["base_revision"])+
                    ". A confirmação altera exclusivamente as datas desta sessão.")
         for item in report["changes"]:
@@ -182,6 +184,7 @@ def _review_panel(plan,catalog):
                         "** · "+before+" → "+after)
             st.caption(item["reason"])
             for warning in item["warnings"]:st.caption("A confirmar: "+warning)
+            if item.get("source"):st.markdown("[Fonte da rota]("+item["source"]+")")
         if report["unresolved"]:
             st.warning(str(len(report["unresolved"]))+
                        " passeio(s) permanecem sem data: "+
@@ -220,11 +223,24 @@ def _suggest(plan,catalog,routes,preferences):
     st.caption("Um rascunho não muda o plano. Férias e fins de semana são "
                "priorizados; instalação e expediente ficam protegidos. "
                "As viagens com retorno desconhecido continuam condicionais.")
+    def clear_calendar_drafts():
+        st.session_state.pop("ux35_proposals",None)
+        review=st.session_state.get("ux35_review_proposal")
+        if review and "research_mode" in review:
+            st.session_state.pop("ux35_review_proposal",None)
+            st.session_state.pop("ux35_confirm_ack",None)
+    use_research=st.checkbox("Considerar referências ferroviárias qualificadas em rascunhos",
+                             value=False,key="ux35_research_drafts",on_change=clear_calendar_drafts,
+                             help="Ida + visitas até 7h como margem editorial; retorno e horários não confirmados. "
+                                  "Opções integrais e pernoites precisam de bloco próprio.")
     if st.button("Sugerir dias",key="ux35_suggest",type="primary"):
         try:
             plans=suggest_calendar(plan,catalog,routes,preferences,
                                    weekend_groups=st.session_state.get("ux48_weekend_groups"),
-                                   stage=st.session_state.get("ux35_stage"))
+                                   stage=st.session_state.get("ux35_stage"),
+                                   use_research_references=use_research,include_unresolved_only=True)
+            from copy import deepcopy
+            st.session_state["ux35_proposal_groups"]=deepcopy(st.session_state.get("ux48_weekend_groups"))
             st.session_state["ux35_proposals"]=plans
             st.session_state.pop("ux35_review_proposal",None)
             if not plans:
@@ -235,6 +251,17 @@ def _suggest(plan,catalog,routes,preferences):
         except (ValueError,KeyError) as exc:
             st.warning(str(exc))
     proposals=st.session_state.get("ux35_proposals",[])
+    if proposals and (st.session_state.get("ux35_proposal_groups")!=st.session_state.get("ux48_weekend_groups")
+                      or any(bool(x.get("research_mode"))!=use_research for x in proposals)):
+        clear_calendar_drafts()
+        proposals=[]
+        st.info("Premissas alteradas. Gere uma nova sugestão.")
+    if proposals and proposals[0].get("status")=="diagnostic_only":
+        names=_names(catalog,plan)
+        st.warning("Sem data por enquanto: "+"; ".join(
+            names.get(x["destination_id"],x["destination_id"])+" — "+x["reason"]
+            for x in proposals[0]["unresolved"]))
+        return
     if proposals:
         selected=st.selectbox("Escolha uma sugestão para avaliar",
                               list(range(len(proposals))),

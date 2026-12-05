@@ -1,7 +1,6 @@
 """Legacy optional TripPlan fields remain valid in all settings read paths."""
 from copy import deepcopy
 import unittest
-from unittest.mock import patch
 
 from trip_plan_model import new_plan, validate_plan
 from planning_workflow_model import settings, preview_settings, approve_settings, compare_alternative
@@ -83,12 +82,26 @@ class LegacyOptionalSettingsTests(unittest.TestCase):
         self.assertEqual(comparison["differences"]["base_city"], ("metz", "nancy"))
         self.assertEqual(self.plan, baseline)
 
-    @patch("travel_advisor.route_for", return_value={"train_minutes_one_way": 35})
-    def test_recommendations_support_missing_excluded_destinations(self, route):
+    def test_recommendations_support_missing_excluded_destinations(self):
+        # Exercise the original public call without a catalog/matrix.
+        # Use real qualified evidence, not a mocked historical duration.
+        before=deepcopy(self.plan)
         risk = {"code": "OVERNIGHT", "affected": "travel", "severity": "WARNING",
                 "message": "Pernoite", "resolution": "Ver alternativas", "source": ""}
         output = recommendations(self.plan, None, {}, [risk])
-        self.assertTrue(any(row["id"] == "ALTERNATIVES:NEARBY" for row in output))
+        alternatives=next(row for row in output if row["id"] == "ALTERNATIVES:NEARBY")
+        self.assertTrue(alternatives["references"])
+        from base_change_model import planning_route_references
+        refs=planning_route_references(self.plan["base_city"],
+                                       [r["destination"] for r in alternatives["references"]])
+        for item in alternatives["references"]:
+            self.assertEqual({k:v for k,v in item.items() if k!="destination"},
+                             refs[item["destination"]]["selected_duration"])
+            self.assertTrue(item["qualified"])
+            self.assertEqual(item["reference_type"],"rail_time")
+            self.assertLessEqual(item["minutes"],70)
+        self.assertFalse(alternatives["auto_apply"])
+        self.assertEqual(self.plan,before)
 
 
 if __name__ == "__main__":
