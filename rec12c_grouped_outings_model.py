@@ -37,10 +37,15 @@ CORRIDOR_REFERENCES = {
         "Linha 816: amostra de 05/12/2026; parada Place Scheurer Kestner tem duração diferente. "
         "Serviço sob alterações dos mercados de Natal; não generalizar para 2027."),
     ("lauterbrunnen", "interlaken"): (
-        22, "https://spickme.ch/station/lauterbrunnen/to/interlaken-ost",
+        23, "https://schilthorn.swiss/cmsfiles/fahrplan_ab_juni_2026.pdf",
         "Lauterbrunnen", "Interlaken Ost",
-        "Amostra R62 publicada para 05/12/2026 por fonte secundária; não é Interlaken West. "
-        "Trainline também publica mínimo de 22 min, não confirmação do mesmo serviço."),
+        "Amostra de tabela da operadora vigente de 02/04 a 12/12/2026; "
+        "não é Interlaken West nem confirma operação efetiva ou retorno de 2027."),
+    ("riquewihr", "selestat"): (
+        40, "https://ter-fiches-horaires.sncf.fr/publish/A23%20S%C3%83%C2%A9lestat%20Ribeauvill%C3%83%C2%A9%20%28Riquewihr%29%20cars%20%28du%204%20juillet%20au%2012%20d%C3%83%C2%A9cembre%202026%29%20mod1206.pdf",
+        "Riquewihr (Poste)", "Sélestat",
+        "Car Fluo 44036: tabela dominical vigente em 06/12/2026 e partida corroborada pela SNCF; "
+        "não generalizar para sábados ou 2027."),
 }
 # Documentary samples for exact directed corridors only. They are contextual
 # evidence, never a replacement for a qualified projection or a route chain.
@@ -57,11 +62,16 @@ CORRIDOR_SAMPLES = {
         "context_url": "https://transport.data.gouv.fr/resources/83713?locale=fr",
     },
     ("lauterbrunnen", "interlaken"): {
-        "mode": "rail", "service_date": "2026-12-05", "departure_local": "05:29",
-        "arrival_local": "05:51", "service_label": "R62",
-        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
-        "context_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
-        "supporting_url": "https://www.thetrainline.com/train-times/lauterbrunnen-to-interlaken-ost",
+        "mode": "rail", "service_date": "2026-12-05", "departure_local": "17:31",
+        "arrival_local": "17:54", "service_label": "BOB",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "context_url": "https://widgets.oev-info.ch/publikation/entwurfsfpl/311.pdf",
+    },
+    ("riquewihr", "selestat"): {
+        "mode": "bus", "service_date": "2026-12-06", "departure_local": "16:23",
+        "arrival_local": "17:03", "service_label": "Car Fluo 44036",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "supporting_url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/riquewihr-poste-87702076",
     },
 }
 CORRIDOR_CHECKED_AT = "2026-12-05"
