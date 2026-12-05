@@ -2,7 +2,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 from collections import Counter
 from money_units import money_delta
-from unified_budget import PARTS, LIVE_MATCH, EUR_PARTS
+from unified_budget import PARTS, LIVE_MATCH, EUR_PARTS, ITALY_COMPONENT
 
 SNAPSHOT_BASE = "França (moradia, compras, lazer)"
 RESERVE = "Reserva emergencial (incluída)"
@@ -85,7 +85,7 @@ def simulation_origins(budget,result,*,fx,chf_fx,housing=None,quoted_rent=None,
 def compose_budget(scenario, budget, result, *, custom=False, origins=None,
                    housing=None, terms=None, country="França", italy_days=10,
                    outing_missing=(), outings_available=True, hypothetical_base=False,
-                   catalog_extra=0., use_catalog=True, window=None):
+                   catalog_extra=0., use_catalog=True, window=None, italy=None):
     """A read-only ledger of the exact result; missing details remain gaps.
 
     Canonical amounts come from scenario_total or official_simulation_result.
@@ -111,7 +111,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
     pending=[]
     issues=[]
     counts=Counter(r["name"] for r in components)
-    required={FLIGHT,RESERVE,"Itália (~10 dias)","Instalação na França",*replaced}
+    required={FLIGHT,RESERVE,ITALY_COMPONENT,"Instalação na França",*replaced}
     if budget["source"]=="drive":
         required.update(("Seguro viagem do casal","Taxas e despesas diversas"))
     else:
@@ -128,9 +128,26 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             continue
         amount=_ledger_cents(item["amount"])
         delta=_ledger_cents(result.get("flight_delta",0)) if label==FLIGHT and counts[FLIGHT]==1 else Decimal(0)
-        add("reference_"+str(index),label,amount,amount+delta,
-            MANUAL+" + provisão" if delta else PROVISION,
-            source+"; valor de referência, não cotação.")
+        if label==ITALY_COMPONENT and result.get("italy_override_brl") is not None:
+            adopted=result["italy_override_brl"]
+            if not (custom and italy and italy.get("eligible") and italy.get("replacement_brl")==adopted
+                    and italy["window"]["calendar_days"]==italy_days):
+                issues.append("Hipótese italiana aplicada sem proveniência compatível.")
+                detail="Hipótese aplicada pelo cálculo; revisar escopo."
+            else:
+                from formatting import eur, REQUIRED
+                detail=(f"{italy['label']} · {italy_days} dias / {italy['window']['nights']} noites · "
+                        f"câmbio R$ {italy['fx']:g}/€ · pesquisa {italy['source_date']} · "
+                        f"bilhetes históricos {eur(italy['known_tickets_eur'],missing=REQUIRED)} + "
+                        "despesas manuais e provisão restante explícita; exclui voos, seguro e reserva global. "
+                        f"Traslados atribuídos à verba aérea: {eur(italy['airfare_covered_sample_eur'],missing=REQUIRED)} "
+                        "(declaração do usuário, sem alterar Passagens).")
+            add("reference_"+str(index),"Itália (hipótese adotada)",amount,adopted,
+                "Hipótese manual + bilhetes históricos",detail)
+        else:
+            add("reference_"+str(index),label,amount,amount+delta,
+                MANUAL+" + provisão" if delta else PROVISION,
+                source+"; valor de referência, não cotação.")
     if counts[FLIGHT]!=1 and result.get("flight_delta",0):
         add("flight_adjustment","Ajuste de voos sem rubrica única identificada",0,result["flight_delta"],MANUAL,
             "Ajuste do cálculo canônico; provisão original não identificada.")
@@ -205,10 +222,15 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         issues.append("A composição não explica integralmente o total canônico; diferença não alocada.")
     outstanding=total-sum((r["amount_brl"] for r in rows),Decimal(0))
     pending.extend(("Preços e disponibilidade de 2027 não confirmados.",
-                    "Itália: provisão histórica; hospedagem, alimentação e bilhetes ainda não integrados.",
                     "Passagens, deslocamentos entre etapas, seguro e despesas diversas: conferir escopo e cotações."))
-    if italy_days!=scenario.get("reference_italy_days",10):
-        pending.append("Duração da Itália diverge da referência; verba italiana não foi recalculada.")
+    if result.get("italy_override_brl") is not None:
+        pending.append("Itália: hipótese adotada, não cotação. Validar preços, atribuição de traslados e cobertura declarada.")
+        if italy and italy.get("eligible"):
+            pending.extend("Itália — validar: "+item for item in italy["coverage_items"])
+    else:
+        pending.append("Itália: provisão histórica mantida; hospedagem, alimentação e bilhetes ainda não adotados.")
+        if italy_days!=scenario.get("reference_italy_days",10):
+            pending.append("Duração da Itália diverge da referência; verba italiana não foi recalculada.")
     if not housing or not housing.get("complete_expense"):
         pending.append("Moradia: verificar taxas, contas e condições ainda não reconciliadas.")
     if housing:
