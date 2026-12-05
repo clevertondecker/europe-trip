@@ -12,6 +12,16 @@ FILE=Path(__file__).resolve().parent/"data"/"italy_honeymoon_research_2027.json"
 UNITS={"person_oneway":1,"person_each_way":2,"person_roundtrip":1,
        "person_ticket":1}
 
+ITALY_COST_INPUTS={
+    "rome_hotel_night":"Hotel Roma (€ por noite do casal)",
+    "coast_hotel_night":"Hotel Costa Amalfitana (€ por noite do casal)",
+    "naples_hotel_night":"Hotel Nápoles (€ por noite do casal)",
+    "food_couple_per_day":"Comida e cafés (€ por dia do casal)",
+    "extra_local_transport":"Transporte adicional/transfer (€ total casal)",
+    "additional_admissions":"Outros passeios e ingressos (€ total casal)",
+}
+
+
 
 def load_honeymoon(path:Path=FILE)->dict:
     payload=json.loads(path.read_text(encoding="utf-8"))
@@ -118,7 +128,7 @@ def optional_comparison(payload:dict)->list[dict]:
 
 
 def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
-                      eurfx:float,extra_night:bool=False)->dict:
+                      eurfx:float,extra_night:bool=False,*,remaining_allowance_eur=None)->dict:
     """Only for a user-supplied Italian-period sensitivity; not global total."""
     try:
         rate=Decimal(str(eurfx))
@@ -152,12 +162,17 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
              "naples_hotel_night":scenario["naples_nights"],
              "food_couple_per_day":scenario["days"]+int(extra_night),
              "extra_local_transport":1,"additional_admissions":1}
-    other=sum((amount*weights[key] for key,amount in user.items()
-               if amount is not None),Decimal(0))
-    subtotal=other+Decimal(str(sample["known_sample_subtotal_eur"]))
+    components={key:None if value is None else value*weights[key]
+                for key,value in user.items()}
+    if remaining_allowance_eur is not None:
+        from money_units import amount
+        components["remaining_allowance"]=amount(remaining_allowance_eur)
+    components["known_tickets"]=Decimal(str(sample["known_sample_subtotal_eur"]))
+    subtotal=sum((value for value in components.values() if value is not None),Decimal(0))
     return {"status":"complete_user_inputs_not_full_trip" if not missing else "partial",
             "missing_manual_inputs":missing,
             "known_tickets_eur":sample["known_sample_subtotal_eur"],
+            "components_eur":{key:None if value is None else float(value) for key,value in components.items()},
             "manual_plus_known_reference_eur":round(float(subtotal),2),
             "illustrative_italy_total_eur":round(float(subtotal),2) if not missing else None,
             "illustrative_italy_total_brl":round(float(subtotal*rate),2) if not missing else None,
@@ -191,3 +206,27 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
         "days_detail":deepcopy(sc["days_detail"]),
         "reserved":False,"hotel_confirmed":False,
     }
+
+
+def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None):
+    """FIN03B: a compatible, explicitly scoped hypothesis; no plan mutation.
+
+    The 11-day option is the existing +1 coast night preview, not an automatic
+    extension of TripPlan. Other durations require new research/distributions.
+    Unknown remaining costs block adoption even if all six manual inputs exist.
+    """
+    if type(italy_days) is not int or italy_days not in (10,11):
+        raise ValueError("A pesquisa italiana cobre 10 dias ou 11 dias com uma noite adicional.")
+    scenario=next((s for s in payload["scenarios"] if s["id"]==variant),None)
+    if scenario is None:
+        raise ValueError("Proposta italiana desconhecida")
+    extra=italy_days==11
+    preview=manual_italy_cost(payload,variant,values,eurfx,extra_night=extra,
+                              remaining_allowance_eur=remaining_allowance_eur)
+    missing=list(preview["missing_manual_inputs"])
+    if remaining_allowance_eur is None:
+        missing.append("remaining_allowance")
+    return {**preview,"variant":variant,"label":scenario["label"],"coast_base":scenario["coast_base"],
+            "window":preview_nights(scenario,extra),"fx":eurfx,"source_date":payload["retrieved_at"],
+            "missing_inputs":missing,"eligible":not missing,
+            "replacement_brl":preview["illustrative_italy_total_brl"] if not missing else None}

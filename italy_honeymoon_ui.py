@@ -13,18 +13,10 @@ from planning_session import active_plan,accept_italy_starter
 from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
-    ticket_sample,
+    ticket_sample, ITALY_COST_INPUTS as INPUTS,
 )
 
 TRANSFER_PATH=Path(__file__).resolve().parent/"data"/"italy_transfer_risks_2027.json"
-INPUTS={
-    "rome_hotel_night":"Hotel Roma (€ por noite do casal)",
-    "coast_hotel_night":"Hotel Costa Amalfitana (€ por noite do casal)",
-    "naples_hotel_night":"Hotel Nápoles (€ por noite do casal)",
-    "food_couple_per_day":"Comida e cafés (€ por dia do casal)",
-    "extra_local_transport":"Transporte adicional/transfer (€ total casal)",
-    "additional_admissions":"Outros passeios e ingressos (€ total casal)",
-}
 
 
 def _eur(value:float)->str:

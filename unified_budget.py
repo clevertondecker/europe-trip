@@ -8,6 +8,16 @@ from finance_lifestyle import FRENCH_BUDGET
 from money_units import money_delta
 
 PARTS = ("rent", "groceries", "dining", "transport", "excursions")
+ITALY_COMPONENT = "Itália (~10 dias)"
+
+
+def italy_reference_amount(scenario):
+    """Only replace the single existing Italy allowance; no guessed allocation."""
+    from money_units import amount
+    matches=[row["amount"] for row in scenario["components"] if row["name"]==ITALY_COMPONENT]
+    if len(matches)!=1:
+        raise ValueError("Rubrica única da Itália não identificada na referência.")
+    return float(amount(matches[0]))
 # Historical workbook: 14/11/2026, EUR 6.24611 plus 3% margin.
 SNAPSHOT_EFFECTIVE_EUR_BRL = 6.4334933
 EUR_PARTS = ("rent", "groceries", "dining", "transport")
@@ -68,14 +78,15 @@ def scenario_total(scenario: dict, budget: dict, *,
                    lodging_nights: int | None = None,
                    housing_fee_brl: float = 0,
                    included_housing_fee_brl: float = 0,
-                   rent_override_total_brl: float | None = None) -> dict:
+                   rent_override_total_brl: float | None = None,
+                   italy_override_brl: float | None = None) -> dict:
     """Replace already budgeted subcategories, then add only other true deltas."""
     if not 30 <= french_days <= 100:
         raise ValueError("Estadia na França fora do intervalo de simulação")
     if lodging_nights is not None and (type(lodging_nights) is not int or not 1<=lodging_nights<=french_days):
         raise ValueError("Noites de hospedagem inválidas")
     required_nonnegative=[outings_weekly,outing_couple_eur,fx_brl_per_eur,housing_fee_brl,included_housing_fee_brl]
-    for optional in (rent_override_eur_month,groceries_override_eur_day,reserve_override_brl,rent_override_total_brl):
+    for optional in (rent_override_eur_month,groceries_override_eur_day,reserve_override_brl,rent_override_total_brl,italy_override_brl):
         if optional is not None:
             required_nonnegative.append(optional)
     if rent_override_total_brl is not None and (rent_override_eur_month is not None or rent_override_charge_months is not None or rent_delta_brl != 0):
@@ -127,7 +138,8 @@ def scenario_total(scenario: dict, budget: dict, *,
     original_reserve = scenario["emergency_reserve_brl"]
     reserve = original_reserve if reserve_override_brl is None else reserve_override_brl
     fee_delta=housing_fee_brl-included_housing_fee_brl
-    projected = round(scenario["reported_total_brl"] + changed + flight_delta_brl + reserve-original_reserve + fee_delta, 2)
+    italy_delta=0. if italy_override_brl is None else italy_override_brl-italy_reference_amount(scenario)
+    projected = round(scenario["reported_total_brl"] + changed + flight_delta_brl + reserve-original_reserve + fee_delta + italy_delta, 2)
     if not isfinite(projected) or projected<0:
         raise ValueError("O total da viagem não pode ser negativo")
     cap = comparison_cap_brl if comparison_cap_brl is not None else (scenario["cap_brl"] if compare_historical_cap else None)
@@ -153,4 +165,6 @@ def scenario_total(scenario: dict, budget: dict, *,
         "fx_repriced": reprice_euro_components and reference_fx is not None,
         "reference_fx_eur": reference_fx,
         "days":french_days,
+        **({"italy_override_brl":italy_override_brl,"italy_delta_brl":round(italy_delta,2)}
+           if italy_override_brl is not None else {}),
     }
