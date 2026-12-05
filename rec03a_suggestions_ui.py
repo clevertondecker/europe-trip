@@ -774,6 +774,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
     by_id={c["base_id"]:c for c in result["candidates"]}
     from rec03b_handoff_ui import selected_card_bases, render_selection_toolbar, render_planning_handoff
     selected=selected_card_bases(st.session_state,options)
+    from rec03b_handoffs import reconcile_comparison_selection
+    reconcile_comparison_selection(st.session_state,selected)
     st.caption("Compare até cinco cidades; a base oficial só muda após uma confirmação explícita.")
     if view=="Explorar alternativas":
         st.markdown(section_heading(

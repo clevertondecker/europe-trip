@@ -155,17 +155,34 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         "Referências de ida para os mesmos destinos; não são deslocamentos totais nem horários de 2027.",
         variant="compact",
     ), unsafe_allow_html=True)
+    from ux_widget_state import navigation_widget_state
+    from ux113_comparison_panorama_ui import render_comparison_panorama
+    areas=("Resumo","Logística","Custos","Rotina")
+    area=st.segmented_control("Comparação por assunto",list(areas),
+        **navigation_widget_state("ux135_area",areas)) or st.session_state["ux135_area_shadow"]
+    # Validate the DATA47E context even when no financial widgets are mounted.
+    # A changed selection/window must not be able to resurrect old premises.
+    plan=st.session_state.get("advisor_plan")
+    try:
+        from rec08_economic_comparison_model import comparison_basket
+        from rec08_economic_comparison_ui import reconcile_scenario_context
+        basket=comparison_basket([d["id"] for d in projection["destinations"]],plan)
+        reconcile_scenario_context({"basket":basket,"base_ids":projection["base_ids"]},plan,st.session_state)
+    except (KeyError,ValueError,TypeError,AttributeError,ImportError,OSError):
+        _LOG.exception("UX135 scenario context unavailable")
+    if area!="Logística":
+        render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
+        return
+    _render_logistics(projection,selected)
+    render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
+
+
+def _render_logistics(projection,selected):
     from ux97_comparison_visual_ui import selected_matrix_html, summary_panel_html
     _render_choice_context(projection)
-    # Preserve full width for 2–5 city columns. UX97 supplies keyboard
-    # accessible horizontal scrolling when the viewport is narrow.
     st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
     with st.expander("Cobertura da pesquisa · métricas documentais",expanded=False):
         st.markdown(summary_panel_html(projection),unsafe_allow_html=True)
-
-    # UX113: the existing selected cities also drive logistics and cost evidence.
-    from ux113_comparison_panorama_ui import render_comparison_panorama
-    render_comparison_panorama(projection,research,recommendation=recommendation)
 
     # Keep historical explanatory information, without making the main
     # decision screen a long chain of paragraphs and counters.

@@ -55,10 +55,11 @@ class UX113PanoramaTests(unittest.TestCase):
                      patch("ux113_comparison_panorama_ui.st") as st, \
                      patch("rec09_base_fit_model.compose_base_decision") as compose:
                     st.session_state = state
-                    st.tabs.return_value = [MagicMock(), MagicMock()]
                     st.checkbox.return_value = False
                     with self.assertLogs("ux113_comparison_panorama_ui", "ERROR"):
-                        render_comparison_panorama(projection, self.research, recommendation={})
+                        render_comparison_panorama(projection, self.research, recommendation={},area="Custos")
+                    # Routine is a separate active view, independent of REC08.
+                    render_comparison_panorama(projection,self.research,area="Rotina")
                     self.assertEqual(st.dataframe.call_count, 2)
                     self.assertEqual(st.dataframe.call_args_list[0].args[0], expected["living"])
                     self.assertEqual(st.dataframe.call_args_list[1].args[0],

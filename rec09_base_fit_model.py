@@ -20,7 +20,7 @@ def _interval_relation(a,b):
     return "overlap"
 
 
-def _stay(row, coworking):
+def stay_work_evidence(row, coworking):
     h=row["housing"]
     observations=h["same_window_observations"]
     # Facts at property level, not city-wide connectivity claims.
@@ -60,7 +60,7 @@ def compose_base_decision(recommendation,economics,round2,*,hypotheses=None,read
             raise ValueError("Matriz de destinos diferente")
         peers=[p for p in v["pairs"] if p["peer_id"] in bases]
         examples=comparison_examples(peers,bases)
-        stay=_stay(e,costs.get(base,{}).get("coworking"))
+        stay=stay_work_evidence(e,costs.get(base,{}).get("coworking"))
         stay["local_context"]=deepcopy((local_context or {}).get(base,{}))
         hyp=hypotheses["cities"][base] if hypotheses else None
         # Display the existing individual housing references, not a market

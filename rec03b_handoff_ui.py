@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 from rec03b_handoffs import (
-    CHOICE, CONTEXT, ERROR, queue_handoff,
+    CHOICE, CONTEXT, ERROR, queue_handoff, set_comparison_selection,
     current_context, contextual_points, planning_handoff_projection,
 )
 from rec03a_session import request_navigation, SCOPE
@@ -68,7 +68,7 @@ def _compare_profile(base, options):
         if len(selected)>=5:
             state[ERROR]="Remova uma cidade da comparação antes de adicionar outra."
             return
-        state[CHOICE]=selected+[base]
+        set_comparison_selection(state,selected+[base])
         state["ux111_last_selection"]=(base,True)
     target="Minha comparação" if len(state.get(CHOICE,[]))>=2 else "Explorar alternativas"
     state["ux112_active_view"]=target
@@ -102,7 +102,7 @@ def _toggle_card_base(base, options):
         selected.append(base)
     elif not wants:
         selected=[x for x in selected if x!=base]
-    state[CHOICE]=selected
+    set_comparison_selection(state,selected)
     # Feedback is transient UI metadata; CHOICE remains the only selection.
     if selected != before:
         state["ux111_last_selection"]=(base,base in selected)
@@ -113,7 +113,7 @@ def _remove_comparison_base(base,options):
     state=st.session_state
     selected=selected_card_bases(state,options)
     if base in selected:
-        state[CHOICE]=[item for item in selected if item!=base]
+        set_comparison_selection(state,[item for item in selected if item!=base])
         state["ux111_last_selection"]=(base,False)
 
 

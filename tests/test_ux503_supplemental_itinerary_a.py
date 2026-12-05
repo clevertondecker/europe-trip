@@ -57,6 +57,9 @@ class Trip01BrowseComparisonTests(unittest.TestCase):
         app.button(key="rec03a_confirm_subset").click().run()
         app.session_state["rec03a_handoff_base_selection"]=["mulhouse","lille","strasbourg"]
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         matrix = next(m.value for m in app.markdown if 'class="ux97-table"' in m.value)
         self.assertIn("Obernai",matrix)
         self.assertEqual(matrix.count('<tr><th scope="row"'),5)

@@ -165,6 +165,9 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
         self.assertTrue(any("Metz" in x and "Selecionada" in x for x in cards))
         self.assertFalse(any("ux97-table" in x.value for x in app.markdown))
         app.button(key="ux112_open_comparison").click().run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("ux97-table" in x.value for x in app.markdown))
         self.assertEqual(sum("#### Cidades selecionadas" in x.value
                              for x in app.markdown),0)
@@ -257,6 +260,9 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
         self.assertEqual(strip.count('class="ux96-selected-chip"'),5)
         self.assertFalse(any("ux97-table" in x.value for x in app.markdown))
         app.button(key="ux112_open_comparison").click().run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("ux97-table" in x.value for x in app.markdown))
         self._assert_unchanged(app,plan,wishes)
         app.button(key="ux112_open_exploration").click().run()
@@ -272,6 +278,9 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
         self.assertEqual(self._selected_strip(app).count('class="ux96-selected-chip"'),5)
         self.assertFalse(any("ux97-table" in x.value for x in app.markdown))
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("ux97-table" in x.value for x in app.markdown))
         app.button(key="ux112_open_exploration").click().run()
         app.run()
@@ -293,5 +302,8 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
             self.assertIn(base and next(x["name"] for x in
                 load_research(include_candidates=True)["cities"] if x["id"]==base),strip)
         self.assertEqual(len(app.session_state[CHOICE]),5)
+        if app.segmented_control(key="ux135_area").value!="Logística":
+            app.segmented_control(key="ux135_area").set_value("Logística").run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("ux97-table" in x.value for x in app.markdown))
         self._assert_unchanged(app,plan,wishes)

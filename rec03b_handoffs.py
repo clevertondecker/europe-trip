@@ -19,6 +19,30 @@ CHOICE = "rec03a_handoff_base_selection"
 SCOPE = "rec03a_scope"
 
 
+def reconcile_comparison_selection(state, selected):
+    """Invalidate only DATA47E, whose context includes the comparison selection.
+
+    Observe even 0/1/overlimit selections. REC08 adopted hypotheses intentionally
+    retain their different shared-basket contract across comparison/simulation.
+    """
+    current=list(selected)
+    previous=state.get("rec03a_scenario_selection")
+    if previous!=current:
+        # First observation also clears old deployments' unbound scenario
+        # state; it cannot establish that the selection was unchanged.
+        for key in list(state.keys()):
+            if isinstance(key,str) and key.startswith("data47e_") and key!="data47e_documentary_details":
+                state.pop(key,None)
+        state["rec03a_scenario_selection"]=current
+
+
+def set_comparison_selection(state, selected):
+    selected=list(selected)
+    if state.get(CHOICE)!=selected:
+        reconcile_comparison_selection(state,selected)
+        state[CHOICE]=selected
+
+
 def _ids(value, allowed, *, minimum=1, maximum=None):
     if (not isinstance(value, list) or len(value) < minimum
             or (maximum is not None and len(value) > maximum)
@@ -109,7 +133,7 @@ def apply_handoff(state, *, interests=None, discovery=None, research=None):
             # Validated old handoff opens the existing modern comparison.
             # Do not overwrite a newer explicit canonical selection.
             if CHOICE not in state:
-                state[CHOICE]=list(context["base_ids"])
+                set_comparison_selection(state,context["base_ids"])
             select_public_task(state,"Explorar","Comparar bases")
             state["ux112_active_view"]="Minha comparação"
             state["ux112_active_view_shadow"]="Minha comparação"

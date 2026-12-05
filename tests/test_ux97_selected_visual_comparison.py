@@ -164,6 +164,9 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertEqual(len(app.session_state[CHOICE]),2)
         self.assertFalse(any("ux97-table" in m.value for m in app.markdown))
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
+        self.assertEqual(app.segmented_control(key="ux135_area").value,"Resumo")
+        self.assertFalse(any("ux97-table" in m.value for m in app.markdown))
+        app.segmented_control(key="ux135_area").set_value("Logística").run()
         self.assertTrue(any("ux97-table" in m.value for m in app.markdown))
         self.assertTrue(any("ux97-metrics" in m.value for m in app.markdown))
         rendered=[m.value for m in app.markdown]

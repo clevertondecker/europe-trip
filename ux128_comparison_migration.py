@@ -1,6 +1,6 @@
 """UX128: migrate the retired manual comparison into REC03A, never persisted."""
 from rec03a_session import ACTIVITY, SUGGESTED, MANUAL, SCOPE, DRAFT
-from rec03b_handoffs import CHOICE, CONTEXT, PREVIOUS
+from rec03b_handoffs import CHOICE, CONTEXT, PREVIOUS, set_comparison_selection
 from recommendation_scope_model import reconcile_scope
 from comparison_destinations_model import active_ids
 
@@ -24,7 +24,7 @@ def migrate_legacy_comparison(state, interests, discovery, research):
     modern = state.get(CHOICE)
     if not isinstance(modern,list) or any(not isinstance(x,str) or x not in cities for x in modern) or len(set(modern))!=len(modern):
         if isinstance(old_bases,list):
-            state[CHOICE]=_valid_ids(old_bases,cities)
+            set_comparison_selection(state,_valid_ids(old_bases,cities))
     checked = reconcile_scope(interests,state.get(SCOPE),discovery)
     if checked["scope"] is None and DRAFT not in state and isinstance(old_destinations,list):
         state[DRAFT]=_valid_ids(old_destinations,active)

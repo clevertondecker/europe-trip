@@ -40,7 +40,7 @@ def preview_tradeoffs(decision, preview):
     return result
 
 
-def render_base_fit(decision,destinations,*,preview=None):
+def render_base_fit(decision,destinations,*,preview=None,include_work_details=True):
     st.markdown("#### O que pesa na decisão")
     st.caption("Compare as vantagens no recorte escolhido, sem ranking global.")
     names={b:r["name"] for b,r in decision["cities"].items()}
@@ -151,29 +151,15 @@ def render_base_fit(decision,destinations,*,preview=None):
             if pair["economic"] and pair["economic"]["shared_components"]:
                 ep=pair["economic"]
                 st.caption("Rubricas documentais equivalentes: "+", ".join(ep["shared_components"])+
-                           ". Valores e condições na aba Moradia e alimentação.")
+                           ". Valores e condições na área Custos.")
                 # REC08 pair differences keep their original directed order.
                 st.caption("Diferenças documentais (R$, "+names[ep["base_ids"][0]]+" menos "+
                            names[ep["base_ids"][1]]+"): "+ "; ".join(
                                k+": "+f'{v[0]:,.2f} a {v[1]:,.2f}'
                                for k,v in ep["component_differences_brl"].items())+".")
-        for b,row in decision["cities"].items():
-            stay=row["stay"]
-            st.markdown("**"+row["name"]+" · trabalho remoto**")
-            for item in stay["listing_references"]:
-                st.caption(f'{item["name"]} · {item["size_m2"]} m² · {item["bedrooms"]} quarto(s) · '
-                           f'internet anunciada: {item["advertised_internet"]}; '
-                           +item["remote_work_note"])
-                st.markdown("[Fonte do imóvel]("+item["source_url"]+")")
-            for item in stay["documentary_candidates"]:
-                st.caption(item["name"]+" · "+item["amenities"]+" · "+item["advertised_internet"]+
-                           "; candidato, não cotação.")
-                st.markdown("[Fonte do candidato]("+item["source_url"]+")")
-            if stay["coworking"]:
-                from ux113_comparison_panorama_ui import coworking_night_status
-                item=stay["coworking"]
-                st.caption(item["name"]+" · "+coworking_night_status(item)+" · "+item["note"])
-                st.markdown("[Fonte do coworking]("+item["source_url"]+")")
+        if include_work_details:
+            for row in decision["cities"].values():
+                render_work_details(row["name"],row["stay"])
         if decision["research_tasks"]:
             st.markdown("**Pesquisas prioritárias**")
             st.dataframe([{"Base":names[x["base_id"]],
@@ -183,3 +169,22 @@ def render_base_fit(decision,destinations,*,preview=None):
             st.caption(f'Amostra da fila de {decision["research_task_count"]} pendências, não uma ordem de qualidade.')
         st.caption("Acesso, disponibilidade, ruído, ergonomia, contratos e condições legais exigem confirmação individual. "
                    "Ausência de informação não significa inadequação.")
+
+
+def render_work_details(name,stay):
+    st.markdown("**"+name+" · trabalho remoto**")
+    for item in stay["listing_references"]:
+        st.caption(f'{item["name"]} · {item["size_m2"]} m² · {item["bedrooms"]} quarto(s) · '
+                   f'internet anunciada: {item["advertised_internet"]}; '
+                   +item["remote_work_note"])
+        st.markdown("[Fonte do imóvel]("+item["source_url"]+")")
+    for item in stay["documentary_candidates"]:
+        st.caption(item["name"]+" · "+item["amenities"]+" · "+item["advertised_internet"]+
+                   "; candidato, não cotação.")
+        st.markdown("[Fonte do candidato]("+item["source_url"]+")")
+    if stay["coworking"]:
+        from ux113_comparison_panorama_ui import coworking_night_status
+        item=stay["coworking"]
+        st.caption(item["name"]+" · "+coworking_night_status(item)+" · "+item["note"])
+        st.markdown("[Fonte do coworking]("+item["source_url"]+")")
+
