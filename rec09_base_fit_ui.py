@@ -54,20 +54,6 @@ def equivalent_cost_rows(base_ids,names,preview):
     return rows
 
 
-def _display_pair(pairs,names,key):
-    """Presentation-only selection; never change the research scope."""
-    if not pairs:
-        return None
-    if len(pairs)==1:
-        return pairs[0]
-    options=[tuple(p["base_ids"]) for p in pairs]
-    if key in st.session_state and st.session_state[key] not in options:
-        del st.session_state[key]
-    chosen=st.selectbox("Comparar em detalhe",options,
-        format_func=lambda ids:" × ".join(names[b] for b in ids),key=key)
-    return next((p for p in pairs if tuple(p["base_ids"])==chosen),pairs[0])
-
-
 def _pending_area(kind):
     return {"housing_quote":"Custos · moradia","housing_internet":"Rotina",
             "fare_2027":"Logística · tarifas"}.get(kind,"Logística")
@@ -168,7 +154,8 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
         else:
             st.caption("Sem subtotal equivalente para todo o grupo; consulte os pares.")
     st.markdown("#### Diferenças relevantes")
-    pair=_display_pair(decision["pairs"],names,"ux135_summary_pair")
+    from ux_widget_state import select_comparison_pair
+    pair=select_comparison_pair(decision["pairs"],names,"ux135_summary_pair")
     if pair is not None:
         _render_pair_difference(pair,preview,names,destinations)
     st.markdown("#### O que ainda pode mudar a decisão")
@@ -179,6 +166,18 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
         if missing:
             with st.expander("Custos · despesas pendentes por cidade",expanded=False):
                 st.dataframe(missing,hide_index=True,width="stretch")
+    if decision["research_tasks"]:
+        st.markdown("**Exemplos das próximas pesquisas**")
+        seen=set()
+        for task in decision["research_tasks"]:
+            area=_pending_area(task["evidence_type"])
+            if area in seen:
+                continue
+            seen.add(area)
+            target=destinations.get(task["destination_id"],task["destination_id"])
+            subject=names[task["base_id"]]+(" → "+target if target else "")
+            st.caption(area+" · "+subject+": "+task["reason"])
+        st.caption("Amostra das pendências já priorizadas; a lista completa está nos detalhes.")
     if decision.get("partial_conclusion_available"):
         st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "

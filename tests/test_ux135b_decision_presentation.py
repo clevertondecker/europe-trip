@@ -30,7 +30,7 @@ class UX135PresentationTests(unittest.TestCase):
                 app=AppTest.from_string("""
 import streamlit as st
 from itertools import combinations
-from rec09_base_fit_ui import _display_pair
+from ux_widget_state import select_comparison_pair
 from rec03b_handoffs import CHOICE
 from trip_plan_model import new_plan
 s=st.session_state
@@ -39,7 +39,7 @@ if CHOICE not in s:
     s["advisor_plan"]=new_plan()
     s["data47e_inputs"]={"sentinel":"same"}
 pairs=[{"base_ids":list(p)} for p in combinations(s[CHOICE],2)]
-selected=_display_pair(pairs,{b:b.upper() for b in s[CHOICE]},"ux135_summary_pair")
+selected=select_comparison_pair(pairs,{b:b.upper() for b in s[CHOICE]},"ux135_summary_pair")
 st.write("Par: "+"/".join(selected["base_ids"]))
 """.replace("COUNT",str(n)),default_timeout=60).run()
                 self.assertFalse(app.exception,[x.message for x in app.exception])
@@ -69,3 +69,33 @@ st.write("Par: "+"/".join(selected["base_ids"]))
             self.assertIn("Mesmo subtotal",captions)
             self.assertIn("Despesas omitidas podem inverter",captions)
             ui.markdown.assert_not_called()
+
+
+    def test_actual_summary_pair_changes_only_presentation(self):
+        from streamlit.testing.v1 import AppTest
+        from test_ux135_comparison_sections import APP
+        script=APP.replace('render_inline_comparison(interests,scope,["colmar","strasbourg"],',
+                           'render_inline_comparison(interests,scope,["colmar","strasbourg","mulhouse","lille","metz"],')
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Diferenças relevantes" in m.value for m in app.markdown))
+        self.assertEqual(len(app.selectbox(key="ux135_summary_pair").options),10)
+        before={k:deepcopy(app.session_state[k]) for k in ("advisor_plan","ux502_interests","rec03a_scope","data47e_inputs")}
+        table=next(x.value for x in app.dataframe if "Critério" in x.value.columns).copy()
+        self.assertEqual(len(table.columns),6)
+        app.selectbox(key="ux135_summary_pair").select_index(9).run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Lille × Metz" in m.value for m in app.markdown))
+        current=next(x.value for x in app.dataframe if "Critério" in x.value.columns)
+        self.assertTrue(table.equals(current))
+        for key,value in before.items():
+            self.assertEqual(app.session_state[key],value)
+        app.segmented_control(key="ux135_area").set_value("Custos").run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Resultado comparável" in m.value for m in app.markdown))
+        self.assertTrue(any("Subtotal equivalente (€)" in x.value.columns for x in app.dataframe))
+        self.assertTrue(any(w.key=="ux135_cost_pair" for w in app.selectbox))
+        app.segmented_control(key="ux135_area").set_value("Resumo").run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Lille × Metz" in m.value for m in app.markdown))
+        self.assertEqual(app.session_state["advisor_plan"],before["advisor_plan"])

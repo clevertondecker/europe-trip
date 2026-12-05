@@ -931,9 +931,9 @@ def render_stay_scenarios(projection,plan=None):
         st.caption("Cada par usa suas próprias rubricas equivalentes. Os subtotais entre pares diferentes não formam um ranking.")
         if not summary["pairs"]:
             st.caption("Nenhum par com rubricas equivalentes preenchidas.")
-        from rec09_base_fit_ui import _display_pair
+        from ux_widget_state import select_comparison_pair
         names={base:projection["cities"][base]["name"] for base in projection["base_ids"]}
-        selected_pair=_display_pair(summary["pairs"],names,"ux135_cost_pair")
+        selected_pair=select_comparison_pair(summary["pairs"],names,"ux135_cost_pair")
         for pair in ([selected_pair] if selected_pair is not None else []):
             first,second=pair["base_ids"]
             a,bname=projection["cities"][first]["name"],projection["cities"][second]["name"]
