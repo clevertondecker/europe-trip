@@ -3573,7 +3573,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-05",
-      "source_locator": "Descrição, Détails, Loyer e Modalités da página individual; consultar ressalvas.",
+      "source_locator": "FR L26–135; EN L27–136, mesma referência 45245; descrição do loft vs quarto separado.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -3597,13 +3597,15 @@
       },
       "source_status": "individual_rechecked",
       "source_rechecked_at": "2026-12-05",
-      "evidence_issues": [],
+      "evidence_issues": [
+        "layout_ambiguous"
+      ],
       "seasonal_surcharges": [],
       "base_id": "colmar",
       "listing_id": "45245",
       "name": "Loft - Grenier à fruits Colmar gare",
       "source_url": "https://www.morningcroissant.fr/appartement/loft-grenier-a-fruits-colmar-gare-45245",
-      "snapshot_age": "2 weeks (French indexed page); 6 days (English alias)",
+      "snapshot_age": "Página francesa e inglesa consultadas em 05/12/2026",
       "size_m2": 30,
       "max_stay_months": 10,
       "rent_monthly": 700,
@@ -3669,7 +3671,7 @@
     {
       "platform": "morningcroissant",
       "checked_at": "2026-12-05",
-      "source_locator": "Consulta 05/12/2026; descrição L38–66, ficha L67–115, loyer/modalités L116–178, règlement L331–338.",
+      "source_locator": "Descrição L27–66, ficha L67–115, loyer/modalités L116–178.",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
       "private_entire_unit": true,
@@ -3699,7 +3701,7 @@
       "listing_id": "37559",
       "name": "La Ciconia en centre ville",
       "source_url": "https://www.morningcroissant.fr/appartement/la-ciconia-en-centre-ville-37559",
-      "snapshot_age": "3 weeks (indexed page)",
+      "snapshot_age": "Página individual consultada em 05/12/2026",
       "size_m2": 61,
       "max_stay_months": 12,
       "rent_monthly": 1500,
@@ -3713,6 +3715,62 @@
         "basis": "Página individual, Mulhouse, 68100."
       },
       "notes": "Unidade inteira mobiliada; dois quartos, capacidade quatro, cozinha e banheiro. Água, energia, gás, aquecimento e internet anunciados incluídos; estacionamento excluído. Fibra e Wi-Fi anunciados, não verificados. Limites 1 mês a 1 ano. Preço da unidade; confirmar condições para dois, taxas de plataforma e disponibilidade. Não é cotação 2027."
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-05",
+      "source_locator": "Descrição L34–84, ficha L85–180 e regras L388–415, consulta 05/12/2026.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "bedrooms": 2,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "partial",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": null,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-05",
+      "evidence_issues": [
+        "conflicting_versions"
+      ],
+      "seasonal_surcharges": [],
+      "base_id": "mulhouse",
+      "listing_id": "44473",
+      "name": "Suite Coton — Maison Barfusser",
+      "source_url": "https://www.morningcroissant.fr/appartement/electricite-internet-inclus-44473",
+      "snapshot_age": "Página individual consultada em 05/12/2026",
+      "size_m2": 48,
+      "max_stay_months": 12,
+      "rent_monthly": 1190,
+      "charges_monthly": 210,
+      "advertised_monthly": 1400,
+      "refundable_deposit": 1000,
+      "cleaning_fee": null,
+      "location": {
+        "municipality": "Mulhouse",
+        "country": "França",
+        "basis": "Página individual, Mulhouse 68100, rue des Franciscains."
+      },
+      "notes": "Unidade inteira mobiliada de dois dormitórios, quatro pessoas, duas áreas de trabalho com Ethernet e fibra dedicada anunciadas. Velocidade e condições de trabalho não verificadas. Limpeza divergente, possível cobrança de energia e máximo divergente. Máximo de 12 meses é campo da ficha, não certeza contratual. Lead preliminar excluído dos grupos qualificados e da hipótese financeira.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      },
+      "price_source_caveat": "Ficha anuncia limpeza EUR 40, regras cobram EUR 80; eletricidade acima de 500 kWh/mês pode ser faturada. Descrição anuncia 1–10 meses e ficha 1–12. Confirmar termos."
     }
   ]
 }
