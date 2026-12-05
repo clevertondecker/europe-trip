@@ -32,11 +32,12 @@ class AccessPresentationTests(unittest.TestCase):
         rows=fare_rows(report,{"mulhouse":"Mulhouse"},6.3)
         self.assertTrue(rows)
         self.assertTrue(all("Casal · ida" in r for r in rows))
-        from formatting import brl
         cdg=next(r for r in rows if r["Trecho"]=="CDG → GRU")
         self.assertEqual(cdg["Moeda original"],"EUR")
+        # Independent expectation: EUR 446–507 per traveler, two travelers,
+        # exchange rate BRL 6.30/EUR; check arithmetic AND formatting.
         self.assertEqual(cdg["Casal · câmbio hipotético (R$)"],
-                         brl(446*2*6.3)+" – "+brl(507*2*6.3))
+                         "R$ 5.619,60 – R$ 6.388,20")
         usd=next(r for r in rows if r["Moeda original"]=="USD")
         self.assertEqual(usd["Casal · câmbio hipotético (R$)"],"Sem câmbio desta moeda")
         self.assertEqual(report,before)
