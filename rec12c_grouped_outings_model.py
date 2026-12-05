@@ -21,6 +21,21 @@ GROUPS = (
 _TOURISM = "https://wengen.swiss/en/service/latest-news/timetable.html"
 _OPERATOR = "https://www.jungfrau.ch/en-gb/corporate/jungfrau-railways/jungfraubahn-holding-ag/wengernalpbahn-ag/"
 CORRIDOR_REFERENCES = {
+    ("obernai", "selestat"): (
+        33, "https://www.sncf-connect.com/train/horaires/obernai/selestat",
+        "Obernai", "Sélestat",
+        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+        "Direto. Não confirma operação em 2027."),
+    ("obernai", "colmar"): (
+        50, "https://www.sncf-connect.com/train/horaires/obernai/colmar",
+        "Obernai", "Colmar",
+        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+        "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
+    ("obernai", "mulhouse"): (
+        73, "https://www.sncf-connect.com/train/horaires/obernai/mulhouse",
+        "Obernai", "Mulhouse",
+        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+        "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
     ("interlaken", "lauterbrunnen"): (
         20, _TOURISM, "Interlaken Ost", "Lauterbrunnen",
         "Duração aproximada publicada pelo turismo de Wengen."),
@@ -51,6 +66,21 @@ CORRIDOR_REFERENCES = {
 # Documentary samples for exact directed corridors only. They are contextual
 # evidence, never a replacement for a qualified projection or a route chain.
 CORRIDOR_SAMPLES = {
+    ("obernai", "selestat"): {
+        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+        "arrival_local": "20:04", "service_label": "TER 31786",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
+    ("obernai", "colmar"): {
+        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+        "arrival_local": "20:21", "service_label": "TER 31786 / 96239",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
+    ("obernai", "mulhouse"): {
+        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+        "arrival_local": "20:44", "service_label": "TER 31786 / 96239",
+        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+    },
     ("obernai", "strasbourg"): {
         "mode": "rail", "service_date": "2026-12-06", "departure_local": "07:54",
         "arrival_local": "08:24", "service_label": "TER 31771",
