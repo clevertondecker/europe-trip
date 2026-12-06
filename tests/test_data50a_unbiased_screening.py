@@ -8,6 +8,7 @@ from unittest.mock import patch
 from base_recommendation_model import recommend_bases
 from base_research_expanded_model import load_research
 from city_research_round2 import validate_round2
+from data26a_housing_evidence_model import load_housing_observations, project_housing_evidence
 from rec08_economic_comparison_model import load_economic_sources
 from tools.audit_rec12_recommendations import MUST, example_scope
 from tools.candidate_coverage_audit import CORE_DESTINATIONS, audit_candidates
@@ -59,7 +60,17 @@ class Data50aScreeningTest(unittest.TestCase):
         def run(snapshot):
             with patch("tools.candidate_coverage_audit.load_economic_sources", return_value=snapshot):
                 return audit_candidates(candidates, ids, research, must_visit_ids=MUST)
-        before = run({**sources, "round2": before_round2})
+        housing = load_housing_observations(research=research)
+        before_housing = deepcopy(housing)
+        before_housing["monthly_offers"] = [
+            x for x in before_housing["monthly_offers"]
+            if (x["platform"], x["listing_id"]) != ("morningcroissant", "44130")]
+        previous_monthly = project_housing_evidence(before_housing, research=research)["monthly_offers"]
+        current_monthly = sources["monthly_housing"]
+        self.assertEqual(current_monthly["qualified"] - previous_monthly["qualified"], 1)
+        self.assertEqual(current_monthly["qualified_covered"] - previous_monthly["qualified_covered"], 1)
+        self.assertEqual(current_monthly["complete_quotes_from_monthly_offers"], 0)
+        before = run({**sources, "round2": before_round2, "monthly_housing": previous_monthly})
         after = run(sources)
         self.assertEqual(len(candidates), 34)
         self.assertEqual(len(ids), 13)
@@ -71,7 +82,8 @@ class Data50aScreeningTest(unittest.TestCase):
         self.assertEqual(task_keys(before) - task_keys(after),
                          {("rennes", "remote_work_context", None),
                           ("annecy", "remote_work_context", None),
-                          ("baden_baden", "remote_work_context", None)})
+                          ("baden_baden", "remote_work_context", None),
+                          ("le_mans", "housing_price_reference", None)})
         self.assertFalse(task_keys(after) - task_keys(before))
         for report in (before, after):
             m = report["minimum_screening"]
