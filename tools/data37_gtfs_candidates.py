@@ -83,7 +83,18 @@ def rows(z, name):
     if name not in z.namelist():
         return
     with z.open(name) as f:
-        yield from csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""))
+        for row in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig", newline="")):
+            # Some published feeds pad calendar dates with ASCII whitespace.
+            # Normalize only date fields; never strip stop/trip/service IDs.
+            date_fields = {
+                "calendar.txt": ("start_date", "end_date"),
+                "calendar_dates.txt": ("date",),
+                "feed_info.txt": ("feed_start_date", "feed_end_date"),
+            }.get(name, ())
+            for field in date_fields:
+                if row.get(field) is not None:
+                    row[field] = row[field].strip()
+            yield row
 
 def active_services(z, day):
     key = day.strftime("%Y%m%d")
