@@ -11,7 +11,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None):
     st.markdown("#### Quanto custará nossa viagem?")
-    st.caption("Estimativa baseada no roteiro · dois adultos · a meta não limita o cálculo.")
+    if context == "simulation" and result is not None:
+        st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
+    else:
+        st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     try:
         basis = itinerary_cost_basis(data, source_live, plan) if result is None else result
         if result is None:
@@ -42,6 +45,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption("Destinos: " + ", ".join(report["destination_names"]))
     st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
     st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    st.caption(f'Pendências de passeios a verificar: {len(report["pending"])}. Outras despesas também dependem de validação.')
     if report["target_brl"] is not None:
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
                    " · diferença aritmética (não é margem disponível): " +
