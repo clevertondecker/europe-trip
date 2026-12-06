@@ -131,6 +131,7 @@ def _render_pending(view):
 
 def _render_commitments(view):
     from ux_planning_journey_ui import request_planning
+    from itinerary_flow_ui import _period_label
     st.markdown("#### Próximos compromissos planejados")
     commitments = view["commitments"]
     if not commitments:
@@ -144,7 +145,7 @@ def _render_commitments(view):
             if entry["end"] != entry["start"]:
                 timing += " a " + _date(entry["end"])
         else:
-            timing = entry["period"] + " · data a definir"
+            timing = _period_label(entry["period"]) + " · data a definir"
         st.write(f'**{entry["name"]}** · {timing}')
         st.caption(label + " · não reservado")
     if len(commitments) > 4:

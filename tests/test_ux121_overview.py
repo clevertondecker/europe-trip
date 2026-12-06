@@ -127,7 +127,11 @@ from ux_planning_journey_ui import render_planning_journey, apply_planning_reque
 from ux504_guided_journey_model import apply_navigation_request
 apply_navigation_request(st.session_state)
 apply_planning_request(st.session_state)
-render_planning_journey(active_plan(),load_attractions(),summary_only=True)
+if st.session_state.get("ux_area") == "Explorar":
+    from ux501_destination_discovery_ui import render_independent_destination_discovery
+    render_independent_destination_discovery()
+else:
+    render_planning_journey(active_plan(),load_attractions(),summary_only=True)
 """
         app=AppTest.from_string(source,default_timeout=90)
         app.session_state["advisor_plan"]=deepcopy(plan)
@@ -142,7 +146,8 @@ render_planning_journey(active_plan(),load_attractions(),summary_only=True)
         app.session_state["ux501_active_stage"]=ITALY_STAGE
         app.session_state["ux502_italy_discovery_filters"]=deepcopy(italian)
         app.session_state["ux501_search"]="Roma"
-        with patch("continuity_ui._private_store",return_value=None):
+        with patch("continuity_ui._private_store",return_value=None), \
+             patch("ux501_destination_discovery_ui.resolve_destination_photos",return_value={}):
             app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             app.button(key="ux121_europe_discover").click().run()
@@ -151,7 +156,38 @@ render_planning_journey(active_plan(),load_attractions(),summary_only=True)
             self.assertEqual(app.session_state["ux_area"],"Explorar")
             self.assertEqual(app.session_state["ux502_italy_discovery_filters"],italian)
             self.assertEqual(app.session_state["ux502_discovery_filters"]["ux501_search"],"")
+            self.assertEqual(app.segmented_control(key="ux501_stage_selector").value,FRANCE_STAGE)
+            self.assertEqual(app.text_input(key="ux501_search").value,"")
+            self.assertEqual(app.selectbox(key="ux501_country").value,"Todos os países")
+            cards=[b.key.removeprefix("ux502_add_") for b in app.button
+                   if b.key and b.key.startswith("ux502_add_")]
+            self.assertTrue(cards)
+            self.assertTrue(set(cards) <= {d["id"] for d in self.discovery["destinations"]})
+            self.assertFalse(any(key.startswith("italy_") for key in cards))
+            self.assertTrue(any("Descobrir destinos" in m.value for m in app.markdown))
             self.assertEqual(app.session_state["advisor_plan"],plan)
+            self.assertEqual(app.session_state["ux502_interests"],wishes)
+
+    def test_commitment_period_labels_use_public_european_names(self):
+        source="""
+from ux121_overview_ui import _render_commitments
+_render_commitments({"commitments":[
+    {"kind":"individual","name":"Colmar","stage":"França",
+     "start":None,"end":None,"period":"Durante a estadia na França"},
+    {"kind":"group","name":"Suíça","stage":"França",
+     "start":None,"end":None,"period":"Primeiro fim de semana na França"},
+    {"kind":"individual","name":"Roma","stage":"Itália",
+     "start":None,"end":None,"period":"Durante Roma"},
+]})
+"""
+        app=AppTest.from_string(source).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        content=" ".join(m.value for m in app.markdown)
+        self.assertIn("Durante a temporada europeia · data a definir",content)
+        self.assertIn("Primeiro fim de semana da temporada europeia · data a definir",content)
+        self.assertIn("Durante Roma · data a definir",content)
+        self.assertNotIn("na França",content)
+        self.assertEqual(sum("não reservado" in c.value for c in app.caption),3)
 
     def test_inclusion_and_organization_are_independent(self):
         wishes=set_interest(self.wishes,"brussels","must_visit",self.discovery)
