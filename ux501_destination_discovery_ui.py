@@ -168,7 +168,13 @@ def _filter_snapshot_key():
 
 
 def _change_stage():
-    st.session_state["ux501_active_stage"] = st.session_state["ux501_stage_selector"]
+    state = st.session_state
+    previous = state.get("ux501_active_stage")
+    state["ux501_active_stage"] = state["ux501_stage_selector"]
+    if previous == "Itália" and state["ux501_active_stage"] != previous:
+        # First European visit after opening Italy must not bootstrap Italian
+        # widget values into the historical European filter snapshot.
+        state.setdefault("ux502_discovery_filters", {**_FILTER_DEFAULTS, "ux501_categories": []})
 
 
 def _remember_filters():
