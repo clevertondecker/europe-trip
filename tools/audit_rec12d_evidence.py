@@ -14,6 +14,17 @@ from tools.audit_rec12_recommendations import example_scope
 from trip01_supplemental_discovery import build_exploration_discovery
 
 
+def comparison_gate(statuses):
+    """Describe blockers, never infer semantic compatibility from completeness."""
+    if statuses.get("unknown") or statuses.get("unusable_reference"):
+        return "missing_or_unusable"
+    if statuses.get("corridor_context"):
+        return "context_only"
+    if statuses.get("local"):
+        return "local_access_unknown"
+    return "semantic_review_required"
+
+
 def audit(result, *, lookup=recover_directed_references):
     candidates = _index(result["candidates"],"base_id")
     scope = _index(result["destinations"],"id")
@@ -65,7 +76,9 @@ def audit(result, *, lookup=recover_directed_references):
             "unique_pairs":len({(a,z) for _,_,_,a,z,_ in requests}),
             "outside_matrix_queries":len(pairs),"outside_matrix_statuses":dict(Counter(
                 v["status"] for v in recovered.values())),
-            "rows":rows,"groups":[{"base_id":b,"strategy":s,"group":g,"statuses":dict(c)}
+            "rows":rows,"groups":[{"base_id":b,"strategy":s,"group":g,"statuses":dict(c),
+                                     "comparison_gate":comparison_gate(c),
+                                     "operationally_confirmed":False}
                                   for (b,s,g),c in sorted(per_group.items())],
             "references":[{"origin_id":a,"destination_id":z,"internal_context_allowed":internal,**ref}
                           for (a,z,internal),ref in sorted(references.items())],
@@ -76,6 +89,9 @@ def audit(result, *, lookup=recover_directed_references):
             "groups_with_all_selected_or_recovered":sum(
                 not c["unknown"] and not c["unusable_reference"] and not c["corridor_context"]
                 for c in per_group.values()),
+            # Completion above is diagnostic (includes local); no totals gate.
+            "comparison_assessment":"not_performed",
+            "comparison_gate_counts":dict(Counter(comparison_gate(c) for c in per_group.values())),
             "research_gaps":gaps_out,"ranking_modified":False}
 
 
