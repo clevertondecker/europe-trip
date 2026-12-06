@@ -54,9 +54,13 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
         day=(date.fromisoformat(v["exact_date"])-start).days+1
         if 1<=day<=snapshot["days"]:
             occupied.setdefault(day,[]).append(v["destination_id"])
+    dated={v["destination_id"] for v in plan.get("flexible_visits",[])
+           if v["stage"]==ITALY and v.get("exact_date")}
+    available-=dated
     rows=[]
     assignments=[]
-    reasons={}
+    reasons={key:"Visita oficial com data preservada; consulte o organizador."
+             for key in dated}
     def append(row):
         rows.append(row)
     def free(place):
@@ -102,11 +106,11 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             candidates.append(item(ids,title,desc,effort,mode,attention,**kwargs))
     if {"italy_maiori","italy_minori"}<=available:
         add(["maiori","minori"],"Maiori e Minori","Orla, gastronomia e caminho dos limões se adequado; planeje a volta.",
-            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori","salerno_maiori","salerno_minori","base_amalfi"))
+            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori","salerno_maiori","salerno_minori"))
     else:
         for name in ("maiori","minori"):
             add([name],places["italy_"+name],"Praia, orla e gastronomia; acesso e retorno a confirmar.",
-                "low","ferry_or_bus","weather",leg_ids=("maiori_minori","salerno_"+name,"base_amalfi"))
+                "low","ferry_or_bus","weather",leg_ids=("maiori_minori","salerno_"+name))
     if {"italy_amalfi","italy_ravello"}<=available:
         add(["amalfi","ravello"],"Amalfi e Ravello","Centro de Amalfi e jardins de Ravello; separar se a subida ou o retorno apertarem.",
             "high","ferry_bus","weather",group="amalfi_ravello",leg_ids=("base_amalfi","base_ravello"))
