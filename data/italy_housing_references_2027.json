@@ -570,9 +570,9 @@
           "id": "salerno_centro_external",
           "room": "Double com banheiro privativo externo",
           "nightly_eur_min": 110,
-          "nightly_eur_max": 110,
+          "nightly_eur_max": 115,
           "status": "published_2027_season",
-          "period": "24/03–dezembro de 2027",
+          "period": "Alta temporada 2027: 22/03 (IT) ou 24/03 (EN) a dezembro",
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 3,
@@ -584,7 +584,7 @@
             "effective_to": null,
             "status": "municipal_2026_reference"
           },
-          "conditions": "Pode exigir estadia mínima; banheiro exclusivo fora do quarto. Cancelamento até 30 dias, exceto não reembolsáveis.",
+          "conditions": "Pode exigir estadia mínima; banheiro exclusivo fora do quarto. Cancelamento até 30 dias, exceto não reembolsáveis. Versões IT/EN divergem no início da alta temporada (22/03 vs 24/03); usar intervalo comum e confirmar. Tarifa EN €110, IT €115; faixa documental, não cotação.",
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,
@@ -603,7 +603,7 @@
           "nightly_eur_min": 130,
           "nightly_eur_max": 130,
           "status": "published_2027_season",
-          "period": "24/03–dezembro de 2027",
+          "period": "Alta temporada 2027: 22/03 (IT) ou 24/03 (EN) a dezembro",
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 3,
@@ -615,7 +615,7 @@
             "effective_to": null,
             "status": "municipal_2026_reference"
           },
-          "conditions": "Tarifa para duas pessoas; taxa municipal de 2026, reconfirmar 2027.",
+          "conditions": "Tarifa para duas pessoas; taxa municipal de 2026, reconfirmar 2027. Versões IT/EN divergem no início da alta temporada (22/03 vs 24/03); usar intervalo comum e confirmar.",
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,
@@ -634,7 +634,7 @@
           "nightly_eur_min": 160,
           "nightly_eur_max": 160,
           "status": "published_2027_season",
-          "period": "24/03–dezembro de 2027",
+          "period": "Alta temporada 2027: 22/03 (IT) ou 24/03 (EN) a dezembro",
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 3,
@@ -646,7 +646,7 @@
             "effective_to": null,
             "status": "municipal_2026_reference"
           },
-          "conditions": "Terraço privativo; condições e disponibilidade sob consulta.",
+          "conditions": "Terraço privativo; condições e disponibilidade sob consulta. Versões IT/EN divergem no início da alta temporada (22/03 vs 24/03); usar intervalo comum e confirmar.",
           "min_nights": null,
           "availability_confirmed": false,
           "reserved": false,
@@ -661,7 +661,10 @@
         }
       ],
       "notes": "Mesmo estabelecimento, três categorias; sem consulta de data.",
-      "extra_sources": []
+      "extra_sources": [
+        "https://www.salernocentro.it/it/rates-booking/"
+      ],
+      "cin": "IT065116C1XFRF97UY"
     },
     {
       "id": "vittoria",
@@ -1324,7 +1327,8 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
-          }
+          },
+          "evidence_kind": "observed_calendar"
         }
       ],
       "notes": "Calendário histórico recuperado via página indexada do motor oficial; não é consulta ao inventário atual. Fonte comercial pode mudar. A estadia completa não foi cotada.",
@@ -1371,7 +1375,8 @@
             "cleaning_eur": null,
             "service_eur": null,
             "other_eur": null
-          }
+          },
+          "evidence_kind": "observed_calendar"
         }
       ],
       "notes": "Apenas quatro noites no fim de setembro de 2026; não extrapolar a todo o mês. Motor direto indexado, página pode mudar.",

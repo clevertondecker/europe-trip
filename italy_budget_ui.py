@@ -151,12 +151,16 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         _copy_support_inputs(scope,variant,key,fields)
-        from italy_housing_ui import (render_housing_inputs,render_base_comparison,
-                                      render_duration_comparison,render_exit_comparison)
+        try:
+            from italy_housing_ui import (render_housing_inputs,render_base_comparison,
+                                          render_duration_comparison,render_exit_comparison)
+        except (ImportError,ValueError,OSError) as exc:
+            st.warning("Apoio ITA03 indisponível; continue com os valores manuais FIN03B: "+str(exc))
+            render_housing_inputs=render_base_comparison=render_duration_comparison=render_exit_comparison=None
         distribution={"days":days,"rome_nights":selected["rome_nights"],
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
                       "coast_base_proposed":coast_base}
-        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields)
+        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields) if render_housing_inputs else False
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
@@ -170,9 +174,10 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
                                      remaining_allowance_eur=remaining,airport_allocations=allocations,
                                      snapshot=snapshot,visits=visits)
-        render_base_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key)
-        render_duration_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key,plan,scenario,french_budget)
-        render_exit_comparison(distribution,key)
+        if render_base_comparison:
+            render_base_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key)
+            render_duration_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key,plan,scenario,french_budget)
+            render_exit_comparison(distribution,key)
         labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",

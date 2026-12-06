@@ -71,6 +71,11 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
+            if offer.get("evidence_kind","tariff_table") not in {"tariff_table","observed_calendar"}:
+                raise ValueError("Tipo de evidência inválido")
+            if offer.get("evidence_kind")=="observed_calendar" and (
+                    offer["status"]!="historical_september" or not offer["period_start"] or not offer["period_end"]):
+                raise ValueError("Calendário histórico exige período observado")
             if not is_https_url(offer.get("source_url",prop["source_url"])):
                 raise ValueError("Fonte da categoria inválida")
             start,end=(parse_iso_date(offer[k]) if offer[k] is not None else None
@@ -151,6 +156,13 @@ def stay_reference(prop,offer,nights,*,checkin=None):
     eligible=(offer["status"] in SEPTEMBER_REFERENCES
               and prop["private_bath"] is True
               and (offer["min_nights"] is None or nights>=offer["min_nights"]))
+    observed=offer.get("evidence_kind")=="observed_calendar"
+    observed_nights=None
+    extrapolated=False
+    if observed:
+        start,end=(parse_iso_date(offer[k]) for k in ("period_start","period_end"))
+        observed_nights=(end-start).days+1
+        extrapolated=nights>observed_nights
     date_match=None
     if checkin is not None:
         checkin=parse_iso_date(checkin)
@@ -158,11 +170,17 @@ def stay_reference(prop,offer,nights,*,checkin=None):
         if offer["period_start"] and offer["period_end"]:
             start,end=(parse_iso_date(offer[k]) for k in ("period_start","period_end"))
             date_match=start<=checkin<=last<=end
-            if offer["status"]=="historical_september":
+            if offer["status"]=="historical_september" and checkin.year!=start.year:
+                if observed:
+                    try:
+                        historical_start=checkin.replace(year=start.year)
+                        extrapolated=extrapolated or not start<=historical_start<=historical_start+timedelta(days=nights-1)<=end
+                    except ValueError:
+                        extrapolated=True
                 date_match=None
         elif offer["period_start"] and checkin<parse_iso_date(offer["period_start"]):
             date_match=False
-    if date_match is False:
+    if date_match is False or extrapolated:
         eligible=False
     lo,hi=(_optional_amount(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
     room_range=[float(lo*nights) if lo is not None else None,
@@ -176,7 +194,8 @@ def stay_reference(prop,offer,nights,*,checkin=None):
             "nights":nights,"room_reference_range_eur":room_range,
             "tax_reference_eur":tax_sample,
             "tax_cap_documented":tax is not None and tax["cap_status"]!="unknown",
-            "date_match":date_match,"mandatory_fees":dict(offer["mandatory_fees"]),
+            "date_match":date_match,"observed_nights":observed_nights,"extrapolated":extrapolated,
+            "mandatory_fees":dict(offer["mandatory_fees"]),
             "breakfast":offer["breakfast"],"eligible_reference":eligible,
             "reference_status":offer["status"],"confirmed_total_eur":None,
             "availability_confirmed":False,"reserved":False}
@@ -255,6 +274,10 @@ def compare_fin03b_hypotheses(payload,variants,visits,eurfx):
             italy_days=snapshot["days"],snapshot=snapshot,visits=visits,
             remaining_allowance_eur=variant.get("remaining_allowance_eur"),
             airport_allocations=variant.get("airport_allocations"))
+        conflicts=variant.get("calendar_conflicts",[])
+        if conflicts:
+            preview={**preview,"eligible":False,"replacement_brl":None,
+                     "missing_inputs":[*preview["missing_inputs"],"calendar_conflicts"]}
         result.append({"label":variant["label"],"base":snapshot["coast_base_proposed"],
                        "days":snapshot["days"],"preview":preview})
     return result
@@ -309,3 +332,43 @@ def exit_comparison(options):
                      "missing": [k for k,v in zip(fields,vals) if v is None],
                      "known_subtotal_eur":float(sum((v for v in vals if v is not None),Decimal(0)))})
     return rows
+
+
+def evidence_coverage(payload,nights):
+    """Count independent properties rather than treating room variants as new evidence."""
+    rows=[]
+    for city in sorted(CITIES):
+        props=[p for p in payload["properties"] if p["city"]==city]
+        eligible=[(p,o) for p in props for o in p["offers"]
+                  if stay_reference(p,o,nights)["eligible_reference"]]
+        rows.append({"city":city,"properties":len(props),"eligible_properties":len({p["id"] for p,o in eligible}),
+                     "published_2027":len({p["id"] for p,o in eligible if o["status"]=="published_2027_season"}),
+                     "historical":len({p["id"] for p,o in eligible if o["status"]=="historical_september"}),
+                     "undated":len({p["id"] for p,o in eligible if o["status"]=="seasonal_undated"})})
+    return rows
+
+
+def comparison_calendar_conflicts(snapshot,visits,departure):
+    """Only detect documented calendar conflicts; never claim full feasibility."""
+    start=parse_iso_date(departure)
+    coast=start+timedelta(days=snapshot["rome_nights"])
+    naples=coast+timedelta(days=snapshot["coast_nights"])
+    end=start+timedelta(days=snapshot["days"]-1)
+    warnings=[]
+    for visit in visits:
+        period=visit.get("period")
+        exact=visit.get("exact_date")
+        dest=visit["destination_id"]
+        if period=="Última noite em Nápoles" and not snapshot["naples_nights"]:
+            warnings.append(dest+": sem noite em Nápoles para o período selecionado")
+        if exact:
+            day=parse_iso_date(exact)
+            if not start<=day<=end:
+                warnings.append(dest+": data fora da etapa italiana")
+            elif period=="Durante Roma" and not start<=day<coast:
+                warnings.append(dest+": data fora da estadia em Roma")
+            elif period=="Durante a Costa Amalfitana" and not coast<=day<naples:
+                warnings.append(dest+": data fora da estadia costeira")
+            elif period=="Última noite em Nápoles" and not naples<=day<end:
+                warnings.append(dest+": data fora da estadia em Nápoles")
+    return warnings

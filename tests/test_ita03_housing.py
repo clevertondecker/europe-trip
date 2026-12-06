@@ -2,7 +2,8 @@
 import unittest
 from copy import deepcopy
 from italy_housing_model import (load_italy_housing,validate_italy_housing,
-    stay_reference,prepare_fin03b_inputs,compare_fin03b_hypotheses,global_duration_rows,exit_comparison)
+    stay_reference,prepare_fin03b_inputs,compare_fin03b_hypotheses,global_duration_rows,exit_comparison,
+    evidence_coverage,comparison_calendar_conflicts)
 from italy_honeymoon_model import load_honeymoon,flexible_proposal_snapshot
 
 
@@ -95,6 +96,33 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="nanninella")
         self.assertIsNone(p["offers"][0]["nightly_eur_min"])
         self.assertEqual(p["cin"],"IT065068C29BIZMTON")
+
+    def test_calendar_extrapolation_and_independent_coverage(self):
+        p=next(p for p in self.research["properties"] if p["id"]=="prima_prati")
+        o=p["offers"][0]
+        self.assertTrue(stay_reference(p,o,8)["extrapolated"])
+        self.assertFalse(stay_reference(p,o,8)["eligible_reference"])
+        self.assertTrue(stay_reference(p,o,4,checkin="2027-09-09")["extrapolated"])
+        self.assertFalse(stay_reference(p,o,4,checkin="2027-09-27")["extrapolated"])
+        coverage={r["city"]:r for r in evidence_coverage(self.research,8)}
+        self.assertEqual(coverage["salerno"]["eligible_properties"],1)
+        p=next(p for p in self.research["properties"] if p["id"]=="salerno_centro")
+        self.assertEqual(stay_reference(p,p["offers"][0],8)["room_reference_range_eur"],[880,920])
+
+    def test_calendar_conflicts_block_comparison_not_plan(self):
+        snap=self.snapshot(4,4,1)
+        visits=[{"destination_id":"italy_rome","attractions":[],"period":"Durante Roma",
+                 "exact_date":"2027-09-15"}]
+        conflicts=comparison_calendar_conflicts(snap,visits,"2027-09-09")
+        self.assertTrue(conflicts)
+        values=prepare_fin03b_inputs(snap,self.stays(),self.food,breakfasts_covered=0,
+                                    extra_local_transport=0,additional_admissions=0)
+        row=compare_fin03b_hypotheses(self.italy,[{"snapshot":snap,"values":values,"label":"10",
+              "remaining_allowance_eur":0,"airport_allocations":{"fco_termini":"airfare","naples_alibus":"italy"},
+              "calendar_conflicts":conflicts}],visits,6.3)[0]
+        self.assertFalse(row["preview"]["eligible"])
+        self.assertIsNone(row["preview"]["replacement_brl"])
+        self.assertIn("calendar_conflicts",row["preview"]["missing_inputs"])
 
     def test_change_base_rejects_old_selection(self):
         with self.assertRaises(ValueError):
