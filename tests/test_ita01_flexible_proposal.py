@@ -281,6 +281,7 @@ render_italy_honeymoon()
         field("_rome").set_value(5).run()
         field("_coast").set_value(9).run()
         clean()
+        app.button(key="ita05c_edit_day_5").click().run()
         custom=next(w for w in app.text_area if w.key and
                     w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
         custom.set_value("Dia livre para gastronomia").run()
@@ -312,6 +313,8 @@ render_italy_honeymoon()
             return next(w for w in app.number_input if w.key and
                         w.key.startswith("ita01_") and w.key.endswith(suffix))
         def day(index):
+            if not any(w.key and w.key.endswith(f"_{index}_activities") for w in app.text_area):
+                app.button(key=f"ita05c_edit_day_{index}").click().run()
             return next(w for w in app.text_area if w.key and
                         w.key.startswith("ita01_editor_") and w.key.endswith(f"_{index}_activities"))
         def price():

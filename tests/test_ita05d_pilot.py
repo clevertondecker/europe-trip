@@ -66,6 +66,7 @@ class ItalianPilotTests(TestCase):
             self.assertEqual(len(days),15)
             self.assertEqual(sum("Troca de hospedagem" in x for x in days),1)
             self.assertTrue(any("Dia livre sugerido" in x for x in days))
+            app.button(key="ita05c_edit_day_5").click().run()
             free_day=next(w for w in app.text_area if w.key and
                           w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
             free_day.set_value("Descanso, gastronomia e tempo a dois").run()

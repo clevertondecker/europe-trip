@@ -93,10 +93,9 @@ def render_italy_honeymoon()->None:
     if st.session_state.pop("ita01_reset_extra_after_adoption",False):
         st.session_state.pop("italy_honeymoon_extra_night",None)
     st.markdown("### Configurar lua de mel · Itália")
-    st.caption("Monte uma proposta de lua de mel a partir dos lugares desejados, "
-               "distribua as noites e revise antes de adotar. Os três modelos são sugestões editoriais, não roteiros otimizados.")
+    st.caption("Escolha um estilo, personalize os dias e revise antes de adotar. Sugestões, não reservas.")
     from ita04_stage_navigation import open_italian_task
-    nav = st.columns(4)
+    nav = st.columns(4, gap="small")
     nav[0].button("Descobrir destinos", key="ita04_italy_discover",
                   on_click=open_italian_task, args=(st.session_state, "Descobrir"))
     nav[1].button("Minha lista", key="ita04_italy_wishlist",
@@ -119,374 +118,380 @@ def render_italy_honeymoon()->None:
     included=[v["destination_id"] for v in plan.get("flexible_visits",[])
               if v["stage"]==ITALY_STAGE]
     active=[row for row in wishes if row["priority"]!="discarded"]
-    a,b,c=st.columns(3)
-    a.metric("Dias no roteiro",plan["italy_days"])
-    b.metric("Destinos desejados",len(active))
-    c.metric("Destinos incluídos",len(included))
-    st.caption("Proposta adotada" if plan.get("italy_proposal") else "Nenhuma proposta adotada ainda")
-    with st.expander("Minha lista e visitas incluídas",expanded=bool(active)):
-        for priority in ("must_visit","interested","maybe","discarded"):
-            names=[places[row["destination_id"]] for row in wishes if row["priority"]==priority]
-            if names:
-                st.write("**"+LABELS[priority]+":** "+", ".join(names))
-        st.caption("Já no roteiro: "+(", ".join(places.get(x,x) for x in included) or "Nenhum destino"))
-        if not wishes:
-            st.caption("Escolha destinos em Descobrir ou continue com um modelo editorial.")
-    st.info("Roma e Costa Amalfitana são obrigatórias na proposta. "
-            "As demais escolhas são opcionais; nada entra no roteiro sem confirmação.")
-    with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
-        _map_places()
-    st.caption("Escolha as noites de hospedagem. A chegada e a saída são dias de calendário, "
-               "não necessariamente dias inteiros de turismo. A chegada depende do voo; as datas usam "
-               "a partida como referência ilustrativa até confirmar a chegada.")
-    labels={"Equilibrado":"balanced","Econômico e logístico":"economy",
-            "Lua de mel e experiência":"experience"}
-    adopted=plan.get("italy_proposal")
-    default=next((label for label,key in labels.items()
-                  if adopted and key==adopted["variant"]),"Equilibrado")
-    identity=st.session_state.get("rec03a_identity")
-    source_scope=sha256(json.dumps([identity,plan["plan_id"],adopted],
-                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-    # Retain the active style across navigation; scope it to the same plan and
-    # adopted snapshot as the existing ITA01 working copies.
-    if st.session_state.get("ita01_draft_scope")!=source_scope:
-        st.session_state["ita01_draft_scope"]=source_scope
-        st.session_state["ita01_drafts"]={}
-        st.session_state["ita01_active_variant"]=default
-        st.session_state["italy_honeymoon_variant"]=default
-    active_style=st.session_state.get("ita01_active_variant",default)
-    if active_style not in labels:
-        active_style=default
-    if "italy_honeymoon_variant" not in st.session_state:
-        st.session_state["italy_honeymoon_variant"]=active_style
-    st.markdown("#### 1. Estilo, hospedagem e duração")
-    choice=st.segmented_control("Comparar estilos",list(labels),
-                                key="italy_honeymoon_variant")
-    choice=choice if choice in labels else active_style
-    st.session_state["ita01_active_variant"]=choice
-    chosen=labels[choice]
-    s=by_id[chosen]
-    drafts=st.session_state["ita01_drafts"]
-    working=drafts.get(chosen)
-    initial=working or (adopted if adopted and adopted["variant"]==chosen else s)
-    token=source_scope+"_"+chosen
-    key="ita01_"+token+"_"
-    def adjust_extra():
-        old=st.session_state.get(key+"coast",initial["coast_nights"])
-        delta=1 if st.session_state["italy_honeymoon_extra_night"] else -1
-        st.session_state[key+"coast"]=max(1,min(13,old+delta))
-    st.checkbox("Comparar com uma noite adicional na costa",
-                value=False,key="italy_honeymoon_extra_night",on_change=adjust_extra)
-    a,b,c=st.columns(3)
-    rome=a.number_input("Noites em Roma",min_value=1,max_value=13,
-                        value=initial["rome_nights"],key=key+"rome")
-    coast=b.number_input("Noites na costa",min_value=1,max_value=13,
-                         value=initial["coast_nights"],key=key+"coast")
-    naples=c.number_input("Noites em Nápoles",min_value=0,max_value=12,
-                          value=initial["naples_nights"],key=key+"naples")
-    bases=[item["id"] for item in d["coast_bases"]]
-    initial_base=initial.get("coast_base_proposed",initial.get("coast_base"))
-    base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
-                      format_func=lambda x:x.title(),key=key+"base")
-    st.caption(f"{rome+coast+naples} noites · {rome+coast+naples+1} dias de calendário.")
-    config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
-    # Use the unsaved edited snapshot as the source of the next layout.
-    # The canonical adoption still checks the actual adopted snapshot.
-    source=working or (adopted if adopted and adopted["variant"]==chosen else None)
-    editorial_config={**config}
-    if source is not None:
-        editorial_config["previous_snapshot"]=source
-    if not 9<=rome+coast+naples<=14:
-        st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
-        return
-    try:
-        seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
-    except ValueError as exc:
-        st.warning(str(exc))
-        reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-        if source:
-            with st.expander("Programa anterior preservado no rascunho"):
-                for row in source["days_detail"]:
-                    st.caption(row[0]+" · "+row[1]+" — "+row[2])
-        if not st.checkbox("Confirmo reorganizar o programa editorial com dias livres; as edições anteriores podem ser substituídas",
-                           key=key+"reset_"+reset_key):
+    st.caption(f"Plano atual: {plan['italy_days']} dias · {len(active)} desejos · {len(included)} visitas incluídas"
+               + (" · proposta adotada" if plan.get("italy_proposal") else " · nenhuma proposta adotada"))
+    roteiro,logistica,custos=st.tabs(["Roteiro","Hospedagem e logística","Custos"])
+    with roteiro:
+        st.caption("Roma e costa são as estadias iniciais; Nápoles é opcional. Nada é incluído sem confirmação.")
+        labels={"Equilibrado":"balanced","Econômico e logístico":"economy",
+                "Lua de mel e experiência":"experience"}
+        adopted=plan.get("italy_proposal")
+        default=next((label for label,key in labels.items()
+                      if adopted and key==adopted["variant"]),"Equilibrado")
+        identity=st.session_state.get("rec03a_identity")
+        source_scope=sha256(json.dumps([identity,plan["plan_id"],adopted],
+                                       sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+        # Retain the active style across navigation; scope it to the same plan and
+        # adopted snapshot as the existing ITA01 working copies.
+        if st.session_state.get("ita01_draft_scope")!=source_scope:
+            st.session_state["ita01_draft_scope"]=source_scope
+            st.session_state["ita01_drafts"]={}
+            st.session_state["ita01_active_variant"]=default
+            st.session_state["italy_honeymoon_variant"]=default
+        active_style=st.session_state.get("ita01_active_variant",default)
+        if active_style not in labels:
+            active_style=default
+        if "italy_honeymoon_variant" not in st.session_state:
+            st.session_state["italy_honeymoon_variant"]=active_style
+        st.markdown("#### 1. Estilo, hospedagem e duração")
+        styles=st.columns(3,gap="small")
+        for col,(label,variant) in zip(styles,labels.items()):
+            scenario=by_id[variant]
+            with col.container(border=True):
+                st.markdown("**"+label+"**")
+                nights=f"Roma {scenario['rome_nights']} · {scenario['coast_base'].title()} {scenario['coast_nights']}"
+                if scenario["naples_nights"]:
+                    nights+=f" · Nápoles {scenario['naples_nights']}"
+                st.caption(nights+" noites (modelo inicial)")
+                st.caption(scenario["pros"][0])
+                st.caption("Atenção: "+scenario["cons"][0])
+
+        choice=st.segmented_control("Comparar estilos",list(labels),
+                                    key="italy_honeymoon_variant")
+        choice=choice if choice in labels else active_style
+        st.session_state["ita01_active_variant"]=choice
+        chosen=labels[choice]
+        s=by_id[chosen]
+        drafts=st.session_state["ita01_drafts"]
+        working=drafts.get(chosen)
+        initial=working or (adopted if adopted and adopted["variant"]==chosen else s)
+        token=source_scope+"_"+chosen
+        key="ita01_"+token+"_"
+        def adjust_extra():
+            old=st.session_state.get(key+"coast",initial["coast_nights"])
+            delta=1 if st.session_state["italy_honeymoon_extra_night"] else -1
+            st.session_state[key+"coast"]=max(1,min(13,old+delta))
+        st.checkbox("Comparar com uma noite adicional na costa",
+                    value=False,key="italy_honeymoon_extra_night",on_change=adjust_extra)
+        a,b,c=st.columns(3)
+        rome=a.number_input("Noites em Roma",min_value=1,max_value=13,
+                            value=initial["rome_nights"],key=key+"rome")
+        coast=b.number_input("Noites na costa",min_value=1,max_value=13,
+                             value=initial["coast_nights"],key=key+"coast")
+        naples=c.number_input("Noites em Nápoles",min_value=0,max_value=12,
+                              value=initial["naples_nights"],key=key+"naples")
+        bases=[item["id"] for item in d["coast_bases"]]
+        initial_base=initial.get("coast_base_proposed",initial.get("coast_base"))
+        base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
+                          format_func=lambda x:x.title(),key=key+"base")
+        st.caption(f"{rome+coast+naples} noites · {rome+coast+naples+1} dias de calendário.")
+        config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
+        # Use the unsaved edited snapshot as the source of the next layout.
+        # The canonical adoption still checks the actual adopted snapshot.
+        source=working or (adopted if adopted and adopted["variant"]==chosen else None)
+        editorial_config={**config}
+        if source is not None:
+            editorial_config["previous_snapshot"]=source
+        if not 9<=rome+coast+naples<=14:
+            st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
             return
-        editorial_config["reset_editorial"]=True
-        seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
-    lookup={item["id"]:item["name"] for item in d["itinerary_places"]}
-    required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
-    optional=[x for x in lookup if x not in required]
-    selected_initial=seed["itinerary_place_ids"]
-    st.markdown("#### 2. Composição da proposta de partida")
-    st.caption("Esta seleção pertence somente à proposta. Para pesquisar, priorizar ou editar "
-               "visitas individuais, use Descobrir, Minha lista ou Meu roteiro.")
-    selection_key=key+"dest_"+base+"_"+str(bool(naples))
-    initial_optional=[x for x in selected_initial if x in optional]
-    to_import=[row["destination_id"] for row in wishes
-               if row["priority"] in ("must_visit","interested") and row["destination_id"] in optional]
-    def import_wishes():
-        current=st.session_state.get(selection_key,initial_optional)
-        st.session_state[selection_key]=list(dict.fromkeys([*current,*to_import]))
-    st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
-              disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
-              on_click=import_wishes)
-    st.caption("A ação acrescenta destinos à composição do rascunho, sem redistribuir o programa diário, "
-               "remover escolhas anteriores, alterar a lista ou adotar visitas. "
-               "Destinos 'Talvez' podem ser escolhidos manualmente.")
-    selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
-                             default=initial_optional if selection_key not in st.session_state else None,
-                             format_func=lambda x:lookup[x],key=selection_key,
-                             placeholder="Escolha destinos adicionais")
-    # A base is not an obligation to do every optional attraction.
-    selected_set=set(required+selection)
-    ordered=[x for x in selected_initial if x in selected_set]
-    ordered.extend(x for x in required+selection if x not in ordered)
-    config["itinerary_place_ids"]=ordered
-    editorial_config["itinerary_place_ids"]=ordered
-    try:
-        editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
-    except ValueError as exc:
-        st.warning(str(exc))
-        reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-        if source:
-            with st.expander("Programa anterior preservado no rascunho"):
-                for row in source["days_detail"]:
-                    st.caption(row[0]+" · "+row[1]+" — "+row[2])
-        if not st.checkbox("Confirmo reorganizar o programa após mudar os destinos; edições anteriores podem ser substituídas",
-                           key=key+"reset_dest_"+reset_key):
-            return
-        editorial_config["reset_editorial"]=True
-        editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
-    # Layout changes rehydrate from the working draft; typing does not change
-    # widget identity. Scope includes identity, plan and adopted snapshot.
-    editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
-                                 ensure_ascii=False).encode()).hexdigest()[:16]
-    catalog=load_attractions()
-    from italy_timeline_ui import render_italy_timeline
-    edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
-    config["days_detail"]=edited
-    drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
-    st.session_state["ita01_drafts"]=drafts
-    preview=italy_starter_preview(plan,catalog,chosen,configuration=config)
-    outside=preview["retained_outside"]
-    removals=[]
-    if outside:
-        outside_ids=[v["destination_id"] for v in outside]
-        st.warning("Visitas já escolhidas fora desta proposta permanecem no roteiro e no orçamento, "
-                   "a menos que você confirme a remoção abaixo.")
-        for v in outside:
-            st.caption(lookup[v["destination_id"]]+" · "+
-                       (v.get("exact_date") or v["period"])+" · "+str(len(v["attractions"]))+" atrações")
-        removals=st.multiselect("Remover também do roteiro (inclui datas e atrações)",
-                               outside_ids,format_func=lambda x:lookup[x],
-                               key=key+"remove_"+sha256(json.dumps(outside_ids).encode()).hexdigest()[:12],
-                               placeholder="Nenhuma remoção automática")
-        if removals:
-            preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
-                                          remove_destinations=removals)
-    snapshot=preview["snapshot"]
-    groups=st.session_state.get("ux48_weekend_groups")
-    if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
-        from itinerary_flow_model import adopt_italy_starter
-        from ux48_weekend_groups_model import validate_groups
         try:
-            candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config,
-                                          remove_destinations=removals)
-            validate_groups(groups,candidate,catalog)
+            seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
         except ValueError as exc:
-            preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
-    nights=preview_nights(snapshot)
-    st.markdown("#### 3. Revisar e adotar")
-    stays=[("Roma",rome),(lookup["italy_"+base],coast)]
-    if naples:
-        stays.append(("Nápoles",naples))
-    st.markdown("**Hospedagens sugeridas**")
-    st.write(" → ".join(f"{name} · {count} noite(s)" for name,count in stays))
-    st.caption(f"{snapshot['days']} dias · {len(stays)} hospedagens · "
-               f"{sum(row[0]=='Dia livre' for row in snapshot['days_detail'])} dias livres explícitos no programa")
-    st.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
-    discarded=[places[row["destination_id"]] for row in wishes
-               if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
-    if discarded:
-        st.warning("A proposta existente contém destinos marcados para descartar: "+", ".join(discarded)+
-                   ". Revise a seleção ou hospedagem; nada será removido automaticamente.")
-    st.caption("Adotar salva a distribuição e o programa exibidos. "
-               "A aprovação de hotel, transporte e reservas continua separada.")
-    delta=preview["italy_days_delta"]
-    if delta:
-        from datetime import date,timedelta
-        departure=date.fromisoformat(plan["departure_date"])
-        before=departure+timedelta(days=plan["italy_days"])
-        after=departure+timedelta(days=snapshot["days"])
-        setup_end=after+timedelta(days=plan["setup_days"])
-        st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
-                f"Transição de {before:%d/%m/%Y} para {after:%d/%m/%Y}; instalação até {setup_end:%d/%m/%Y} (fim exclusivo). "
-                f"Férias disponíveis após instalação: {plan['vacation_days']-snapshot['days']-plan['setup_days']} dias. "
-                "A duração total e as férias permanecem iguais.")
-    if preview["conflict"]:
-        st.error(preview["conflict"])
-    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals],
-                                  sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    if st.button("Usar esta proposta como ponto de partida",
-                 key="italy_starter_open",disabled=bool(preview["conflict"])):
-        st.session_state["italy_starter_pending"]=review_token
-    if st.session_state.get("italy_starter_pending")==review_token:
-        with st.container(border=True):
-            st.markdown("**Revisar a proposta antes de incluir**")
-            st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
-            st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
-            st.markdown("**Lugares que serão acrescentados**")
-            for dest_id,_,period in preview["to_add"]:
-                st.caption("• "+lookup[dest_id]+" · "+period)
-            if preview["unchanged"]:
-                st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
-            if preview["retained_outside"]:
-                st.caption("Fora da proposta, mas mantidos no roteiro e orçamento: "+
-                           ", ".join(lookup[v["destination_id"]] for v in preview["retained_outside"]))
-            if preview["removed"]:
-                st.warning("Serão removidas somente as visitas explicitamente escolhidas: "+
-                           ", ".join(lookup[v["destination_id"]]+
-                                     (" ("+v["exact_date"]+")" if v.get("exact_date") else "")
-                                     for v in preview["removed"]))
-                prior_visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
-                prior_visits.extend({"destination_id":dest_id,"attractions":ids}
-                                    for dest_id,ids,_ in preview["to_add"])
-                after=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
-                before_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=prior_visits)
-                after_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=after)
-                st.caption("Referências de bilhetes conhecidas: "+_eur(before_sample["known_sample_subtotal_eur"])+
-                           " → "+_eur(after_sample["known_sample_subtotal_eur"])+
-                           ". Outros custos permanecem a revisar.")
-            a,b=st.columns(2)
-            with a:
-                if st.button("Confirmar inclusão",key="italy_starter_confirm",type="primary",
-                             disabled=bool(preview["conflict"])):
-                    try:
-                        accept_italy_starter(chosen,confirmed=True,configuration=config,
-                                             remove_destinations=removals)
-                    except ValueError as exc:
-                        st.error(str(exc))
-                    else:
+            st.warning(str(exc))
+            reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            if source:
+                with st.expander("Programa anterior preservado no rascunho"):
+                    for row in source["days_detail"]:
+                        st.caption(row[0]+" · "+row[1]+" — "+row[2])
+            if not st.checkbox("Confirmo reorganizar o programa editorial com dias livres; as edições anteriores podem ser substituídas",
+                               key=key+"reset_"+reset_key):
+                return
+            editorial_config["reset_editorial"]=True
+            seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
+        lookup={item["id"]:item["name"] for item in d["itinerary_places"]}
+        required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
+        optional=[x for x in lookup if x not in required]
+        selected_initial=seed["itinerary_place_ids"]
+        st.markdown("#### 2. Composição da proposta de partida")
+        st.caption("Escolhas do rascunho. Visitas oficiais são confirmadas depois.")
+        selection_key=key+"dest_"+base+"_"+str(bool(naples))
+        initial_optional=[x for x in selected_initial if x in optional]
+        to_import=[row["destination_id"] for row in wishes
+                   if row["priority"] in ("must_visit","interested") and row["destination_id"] in optional]
+        def import_wishes():
+            current=st.session_state.get(selection_key,initial_optional)
+            st.session_state[selection_key]=list(dict.fromkeys([*current,*to_import]))
+        st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
+                  disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
+                  on_click=import_wishes)
+        st.caption("Importa escolhas sem alterar o programa diário ou o plano. Destinos ‘Talvez’ são manuais.")
+        selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
+                                 default=initial_optional if selection_key not in st.session_state else None,
+                                 format_func=lambda x:lookup[x],key=selection_key,
+                                 placeholder="Escolha destinos adicionais")
+        # A base is not an obligation to do every optional attraction.
+        selected_set=set(required+selection)
+        ordered=[x for x in selected_initial if x in selected_set]
+        ordered.extend(x for x in required+selection if x not in ordered)
+        with st.expander(f"Minha lista · {sum(row['destination_id'] in selected_set for row in active)}/{len(active)} desejos na composição",
+                         expanded=False):
+            for priority in ("must_visit","interested","maybe","discarded"):
+                names=[places[row["destination_id"]] for row in wishes if row["priority"]==priority]
+                if names:
+                    st.caption(LABELS[priority]+": "+", ".join(names))
+            st.caption("Já no roteiro: "+(", ".join(places.get(x,x) for x in included) or "Nenhum destino"))
+        config["itinerary_place_ids"]=ordered
+        editorial_config["itinerary_place_ids"]=ordered
+        try:
+            editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
+        except ValueError as exc:
+            st.warning(str(exc))
+            reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            if source:
+                with st.expander("Programa anterior preservado no rascunho"):
+                    for row in source["days_detail"]:
+                        st.caption(row[0]+" · "+row[1]+" — "+row[2])
+            if not st.checkbox("Confirmo reorganizar o programa após mudar os destinos; edições anteriores podem ser substituídas",
+                               key=key+"reset_dest_"+reset_key):
+                return
+            editorial_config["reset_editorial"]=True
+            editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
+        # Layout changes rehydrate from the working draft; typing does not change
+        # widget identity. Scope includes identity, plan and adopted snapshot.
+        editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
+                                     ensure_ascii=False).encode()).hexdigest()[:16]
+        catalog=load_attractions()
+        from italy_timeline_ui import render_italy_timeline
+        edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
+        config["days_detail"]=edited
+        drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
+        st.session_state["ita01_drafts"]=drafts
+        preview=italy_starter_preview(plan,catalog,chosen,configuration=config)
+        outside=preview["retained_outside"]
+        removals=[]
+        if outside:
+            outside_ids=[v["destination_id"] for v in outside]
+            st.warning("Visitas já escolhidas fora desta proposta permanecem no roteiro e no orçamento, "
+                       "a menos que você confirme a remoção abaixo.")
+            for v in outside:
+                st.caption(lookup[v["destination_id"]]+" · "+
+                           (v.get("exact_date") or v["period"])+" · "+str(len(v["attractions"]))+" atrações")
+            removals=st.multiselect("Remover também do roteiro (inclui datas e atrações)",
+                                   outside_ids,format_func=lambda x:lookup[x],
+                                   key=key+"remove_"+sha256(json.dumps(outside_ids).encode()).hexdigest()[:12],
+                                   placeholder="Nenhuma remoção automática")
+            if removals:
+                preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
+                                              remove_destinations=removals)
+        snapshot=preview["snapshot"]
+        groups=st.session_state.get("ux48_weekend_groups")
+        if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
+            from itinerary_flow_model import adopt_italy_starter
+            from ux48_weekend_groups_model import validate_groups
+            try:
+                candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config,
+                                              remove_destinations=removals)
+                validate_groups(groups,candidate,catalog)
+            except ValueError as exc:
+                preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
+        nights=preview_nights(snapshot)
+        st.markdown("#### 3. Revisar e adotar")
+        stays=[("Roma",rome),(lookup["italy_"+base],coast)]
+        if naples:
+            stays.append(("Nápoles",naples))
+        st.markdown("**Hospedagens sugeridas**")
+        st.caption(" → ".join(f"{name} · {count} noites" for name,count in stays))
+        st.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
+        discarded=[places[row["destination_id"]] for row in wishes
+                   if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
+        if discarded:
+            st.warning("A proposta existente contém destinos marcados para descartar: "+", ".join(discarded)+
+                       ". Revise a seleção ou hospedagem; nada será removido automaticamente.")
+        st.caption("Adotar salva a distribuição e o programa exibidos. "
+                   "A aprovação de hotel, transporte e reservas continua separada.")
+        delta=preview["italy_days_delta"]
+        if delta:
+            from datetime import date,timedelta
+            departure=date.fromisoformat(plan["departure_date"])
+            before=departure+timedelta(days=plan["italy_days"])
+            after=departure+timedelta(days=snapshot["days"])
+            setup_end=after+timedelta(days=plan["setup_days"])
+            st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
+                    f"Transição de {before:%d/%m/%Y} para {after:%d/%m/%Y}; instalação até {setup_end:%d/%m/%Y} (fim exclusivo). "
+                    f"Férias disponíveis após instalação: {plan['vacation_days']-snapshot['days']-plan['setup_days']} dias. "
+                    "A duração total e as férias permanecem iguais.")
+        if preview["conflict"]:
+            st.error(preview["conflict"])
+        review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals],
+                                      sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        if st.button("Usar esta proposta como ponto de partida",
+                     key="italy_starter_open",type="primary",disabled=bool(preview["conflict"])):
+            st.session_state["italy_starter_pending"]=review_token
+        if st.session_state.get("italy_starter_pending")==review_token:
+            with st.container(border=True):
+                st.markdown("**Revisar a proposta antes de incluir**")
+                st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
+                st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
+                st.markdown("**Lugares que serão acrescentados**")
+                for dest_id,_,period in preview["to_add"]:
+                    st.caption("• "+lookup[dest_id]+" · "+period)
+                if preview["unchanged"]:
+                    st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
+                if preview["retained_outside"]:
+                    st.caption("Fora da proposta, mas mantidos no roteiro e orçamento: "+
+                               ", ".join(lookup[v["destination_id"]] for v in preview["retained_outside"]))
+                if preview["removed"]:
+                    st.warning("Serão removidas somente as visitas explicitamente escolhidas: "+
+                               ", ".join(lookup[v["destination_id"]]+
+                                         (" ("+v["exact_date"]+")" if v.get("exact_date") else "")
+                                         for v in preview["removed"]))
+                    prior_visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
+                    prior_visits.extend({"destination_id":dest_id,"attractions":ids}
+                                        for dest_id,ids,_ in preview["to_add"])
+                    after=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
+                    before_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=prior_visits)
+                    after_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=after)
+                    st.caption("Referências de bilhetes conhecidas: "+_eur(before_sample["known_sample_subtotal_eur"])+
+                               " → "+_eur(after_sample["known_sample_subtotal_eur"])+
+                               ". Outros custos permanecem a revisar.")
+                a,b=st.columns(2)
+                with a:
+                    if st.button("Confirmar inclusão",key="italy_starter_confirm",type="primary",
+                                 disabled=bool(preview["conflict"])):
+                        try:
+                            accept_italy_starter(chosen,confirmed=True,configuration=config,
+                                                 remove_destinations=removals)
+                        except ValueError as exc:
+                            st.error(str(exc))
+                        else:
+                            st.session_state.pop("italy_starter_pending",None)
+                            st.session_state["ita01_reset_extra_after_adoption"]=True
+                            st.session_state["flow_notice"]="Proposta "+snapshot["label"]+" incluída."
+                            st.rerun()
+                with b:
+                    if st.button("Cancelar",key="italy_starter_cancel"):
                         st.session_state.pop("italy_starter_pending",None)
-                        st.session_state["ita01_reset_extra_after_adoption"]=True
-                        st.session_state["flow_notice"]="Proposta "+snapshot["label"]+" incluída."
                         st.rerun()
-            with b:
-                if st.button("Cancelar",key="italy_starter_cancel"):
-                    st.session_state.pop("italy_starter_pending",None)
-                    st.rerun()
 
-    with st.expander("Por que esta proposta funciona (e quais os custos de esforço)",
-                     expanded=False):
-        st.markdown("**Vantagens**")
-        for x in s["pros"]:st.caption("• "+x)
-        st.markdown("**Desvantagens e riscos**")
-        for x in s["cons"]:st.caption("• "+x)
-    st.markdown("#### 4. Hospedagem, deslocamentos e custos de referência")
-    st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
-    st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
-    rows=[]
-    for b in d["coast_bases"]:
-        capri=capri_base_reference(d,b["id"])
-        rows.append({"Base":b["label"],"Praia":b["beach"],"Chegada e malas":b["luggage"],
-                     "Capri":_eur(capri["couple_eur"])+"/casal · "+capri["season_label"]+
-                     " · "+capri["connection"],"Acessos":b["access"],"Riscos":b["risk"]})
-    st.dataframe(rows,hide_index=True,width="stretch")
-    st.caption("Capri: ida e volta com taxa sazonal de desembarque; nenhuma cotação da data.")
-    for b in d["coast_bases"]:
-        with st.expander(b["label"]+(" · nesta proposta" if
-                                    base==b["id"] else "")):
-            st.write("**Praia:** "+b["beach"])
-            st.write("**Lua de mel:** "+b["romance"])
-            st.write("**Acessos:** "+b["access"])
-            st.caption("Malas: "+b["luggage"]+" · Riscos: "+b["risk"])
-            comparison=b.get("logistics_comparison")
-            if comparison:
-                st.caption("Comparação qualitativa: "+comparison["summary"])
-                st.caption("Pesquisa consultada em "+comparison["checked_at"])
-                for url in comparison["source_urls"]:
-                    st.markdown("[Referência logística]("+url+")")
-            st.warning("Hospedagem para as noites escolhidas em 2027: não cotada.")
+        with st.expander("Por que esta proposta funciona (e quais os custos de esforço)",
+                         expanded=False):
+            st.markdown("**Vantagens**")
+            for x in s["pros"]:st.caption("• "+x)
+            st.markdown("**Desvantagens e riscos**")
+            for x in s["cons"]:st.caption("• "+x)
 
-    visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
-    sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
-    with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
-        for row in sample["items"]:
-            st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
-                        " / casal** ([fonte]("+row["url"]+"))")
-            if row.get("published_period"):
-                st.caption("Temporada publicada: "+row["published_period"]["start"]+" a "+
-                           row["published_period"]["end"]+" · não é disponibilidade confirmada.")
-        st.metric("Subtotal de referências selecionadas (2026 e grades 2027, parcialmente promocionais)",
-                  _eur(sample["known_sample_subtotal_eur"]))
-        st.warning("Não é custo total do casal. Tarifas 'desde' e horários publicados "
-                   "dependem de disponibilidade. Não adicionamos essa soma ao orçamento "
-                   "global porque a Itália e os voos já possuem verbas agregadas.")
-    
-    with st.expander("Capri versus Pompeia: escolhas opcionais"):
-        st.caption("Referências de ingressos/ferry; não incluem refeições, transporte "
-                   "terrestre, transfers, clima, hospedagem e guias.")
-        for option in optional_comparison(d):
-            st.write("• **"+option["title"]+"** · "+
-                     _eur(option["known_ticket_reference_eur"])+
-                     " para 2 pessoas · falta: "+option["extra_needed"])
-        st.caption("Capri é mais associado a mar e paisagens, mas envolve travessia "
-                   "sujeita a cancelamento. Pompeia favorece arqueologia e pode "
-                   "ser planejada num dia alternativo; não tentar incluir ambos "
-                   "obrigatoriamente em dez dias.")
-    render_italy_regional_suggestions(d)
-    _logistics(base)
+    with logistica:
+        with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
+            _map_places()
+        st.markdown("#### Hospedagem e deslocamentos")
+        st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
+        st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
+        rows=[]
+        for b in d["coast_bases"]:
+            capri=capri_base_reference(d,b["id"])
+            rows.append({"Base":b["label"],"Praia":b["beach"],"Chegada e malas":b["luggage"],
+                         "Capri":_eur(capri["couple_eur"])+"/casal · "+capri["season_label"]+
+                         " · "+capri["connection"],"Acessos":b["access"],"Riscos":b["risk"]})
+        st.dataframe(rows,hide_index=True,width="stretch")
+        st.caption("Capri: ida e volta com taxa sazonal de desembarque; nenhuma cotação da data.")
+        for b in d["coast_bases"]:
+            with st.expander(b["label"]+(" · nesta proposta" if
+                                        base==b["id"] else "")):
+                st.write("**Praia:** "+b["beach"])
+                st.write("**Lua de mel:** "+b["romance"])
+                st.write("**Acessos:** "+b["access"])
+                st.caption("Malas: "+b["luggage"]+" · Riscos: "+b["risk"])
+                comparison=b.get("logistics_comparison")
+                if comparison:
+                    st.caption("Comparação qualitativa: "+comparison["summary"])
+                    st.caption("Pesquisa consultada em "+comparison["checked_at"])
+                    for url in comparison["source_urls"]:
+                        st.markdown("[Referência logística]("+url+")")
+                st.warning("Hospedagem para as noites escolhidas em 2027: não cotada.")
 
-    with st.expander("Quanto custaria? Simulação manual separada do orçamento"):
-        st.caption("Preencha preços totais do casal em €. Sem valores preenchidos, "
-                   "não tratamos referências publicadas como cotações da data. "
-                   "Zero digitado significa custo zero declarado; campo vazio "
-                   "é **desconhecido**.")
-        cost_scope=sha256(json.dumps([identity,plan["plan_id"],plan["revision"],chosen,
-                            rome,coast,naples,base,visits],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-        vals={}
-        for key,label in INPUTS.items():
-            if key=="naples_hotel_night" and snapshot["naples_nights"]==0:continue
-            raw=st.text_input(label,value="",key="italy_budget_"+cost_scope+"_"+key)
-            if not raw.strip():
-                vals[key]=None
+        with st.expander("Capri versus Pompeia: escolhas opcionais"):
+            st.caption("Referências de ingressos/ferry; não incluem refeições, transporte "
+                       "terrestre, transfers, clima, hospedagem e guias.")
+            for option in optional_comparison(d):
+                st.write("• **"+option["title"]+"** · "+
+                         _eur(option["known_ticket_reference_eur"])+
+                         " para 2 pessoas · falta: "+option["extra_needed"])
+            st.caption("Capri é mais associado a mar e paisagens, mas envolve travessia "
+                       "sujeita a cancelamento. Pompeia favorece arqueologia e pode "
+                       "ser planejada num dia alternativo; não tentar incluir ambos "
+                       "obrigatoriamente em dez dias.")
+        render_italy_regional_suggestions(d)
+        _logistics(base)
+
+
+    with custos:
+        st.markdown("#### Custos da proposta")
+        visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
+        sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
+        with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
+            for row in sample["items"]:
+                st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
+                            " / casal** ([fonte]("+row["url"]+"))")
+                if row.get("published_period"):
+                    st.caption("Temporada publicada: "+row["published_period"]["start"]+" a "+
+                               row["published_period"]["end"]+" · não é disponibilidade confirmada.")
+            st.metric("Subtotal de referências selecionadas (2026 e grades 2027, parcialmente promocionais)",
+                      _eur(sample["known_sample_subtotal_eur"]))
+            st.warning("Não é custo total do casal. Tarifas 'desde' e horários publicados "
+                       "dependem de disponibilidade. Não adicionamos essa soma ao orçamento "
+                       "global porque a Itália e os voos já possuem verbas agregadas.")
+        
+        with st.expander("Quanto custaria? Simulação manual separada do orçamento"):
+            st.caption("Preencha preços totais do casal em €. Sem valores preenchidos, "
+                       "não tratamos referências publicadas como cotações da data. "
+                       "Zero digitado significa custo zero declarado; campo vazio "
+                       "é **desconhecido**.")
+            cost_scope=sha256(json.dumps([identity,plan["plan_id"],plan["revision"],chosen,
+                                rome,coast,naples,base,visits],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            vals={}
+            for key,label in INPUTS.items():
+                if key=="naples_hotel_night" and snapshot["naples_nights"]==0:continue
+                raw=st.text_input(label,value="",key="italy_budget_"+cost_scope+"_"+key)
+                if not raw.strip():
+                    vals[key]=None
+                else:
+                    try:vals[key]=float(raw.replace(",","."))
+                    except ValueError:
+                        st.error("Informe um número válido para "+label)
+                        return
+            fx=st.number_input("Câmbio hipotético R$/€",min_value=0.01,
+                               value=6.3,step=0.1,key="italy_budget_"+cost_scope+"_fx")
+            try:
+                preview=manual_italy_cost(d,chosen,vals,fx,snapshot=snapshot,visits=visits)
+            except ValueError as e:
+                st.error(str(e))
+                return
+            if preview["missing_manual_inputs"]:
+                st.info("Ainda faltam "+", ".join(INPUTS[k] for k in
+                        preview["missing_manual_inputs"])+
+                        ". Subtotal conhecido não é total da Itália.")
             else:
-                try:vals[key]=float(raw.replace(",","."))
-                except ValueError:
-                    st.error("Informe um número válido para "+label)
-                    return
-        fx=st.number_input("Câmbio hipotético R$/€",min_value=0.01,
-                           value=6.3,step=0.1,key="italy_budget_"+cost_scope+"_fx")
-        try:
-            preview=manual_italy_cost(d,chosen,vals,fx,snapshot=snapshot,visits=visits)
-        except ValueError as e:
-            st.error(str(e))
-            return
-        if preview["missing_manual_inputs"]:
-            st.info("Ainda faltam "+", ".join(INPUTS[k] for k in
-                    preview["missing_manual_inputs"])+
-                    ". Subtotal conhecido não é total da Itália.")
-        else:
-            st.metric("Estimativa manual da etapa Itália (€)",
-                      _eur(preview["illustrative_italy_total_eur"]))
-            st.metric("Estimativa manual da etapa Itália (R$)",
-                      brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
-        try:
-            from italy_budget_ui import offer_support_draft
-        except ImportError:
-            logging.getLogger(__name__).exception("FIN03B Italy support export import failed")
-            st.warning("Transferência para Simulações temporariamente indisponível. "
-                       "A pesquisa e os valores desta tela continuam disponíveis.")
-        else:
-            offer_support_draft(active_plan(),chosen,vals,preview)
-        st.caption("Referências originais de orçamento do casal: Itália R$12.545 "
-                   "(teto global 60k) / R$14.636 (teto global 70k). "
-                   "Voos e seguro já possuem verba própria; não foram somados. "
-                   "Esta simulação não altera os números originais. A cópia opcional de valores "
-                   "para a tela financeira fica apenas nesta sessão e exige nova confirmação.")
-        st.warning("Saída Itália → França e voos internacionais seguem fora "
-                   "deste simulador, pois dependem do aeroporto da próxima base. "
-                   "Preços introduzidos manualmente não são cotações.")
+                st.metric("Estimativa manual da etapa Itália (€)",
+                          _eur(preview["illustrative_italy_total_eur"]))
+                st.metric("Estimativa manual da etapa Itália (R$)",
+                          brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
+            try:
+                from italy_budget_ui import offer_support_draft
+            except ImportError:
+                logging.getLogger(__name__).exception("FIN03B Italy support export import failed")
+                st.warning("Transferência para Simulações temporariamente indisponível. "
+                           "A pesquisa e os valores desta tela continuam disponíveis.")
+            else:
+                offer_support_draft(active_plan(),chosen,vals,preview)
+            st.caption("Referências originais de orçamento do casal: Itália R$12.545 "
+                       "(teto global 60k) / R$14.636 (teto global 70k). "
+                       "Voos e seguro já possuem verba própria; não foram somados. "
+                       "Esta simulação não altera os números originais. A cópia opcional de valores "
+                       "para a tela financeira fica apenas nesta sessão e exige nova confirmação.")
+            st.warning("Saída Itália → França e voos internacionais seguem fora "
+                       "deste simulador, pois dependem do aeroporto da próxima base. "
+                       "Preços introduzidos manualmente não são cotações.")
 
 
 EFFORT_LABELS={"low":"Leve","medium":"Moderado","high":"Intenso"}

@@ -111,43 +111,58 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
     view = project_italy_timeline(working, plan, catalog)
     st.markdown("#### Nossa lua de mel · roteiro diário")
     st.caption("Distribuição e programa adotados" if view["adopted"] else "Rascunho de proposta — não adotado")
-    st.caption("Sugestões editoriais não agendam visitas. Datas do roteiro usam a partida como referência, "
-               "não a chegada confirmada do voo.")
+    st.caption("Programa sugerido, não agenda. Datas oficiais têm prioridade; chegada do voo a confirmar.")
     st.write(f"**{view['days']} dias · {view['nights']} noites · {len(view['groups'])} hospedagens**")
+    cols=st.columns([g["nights"] for g in view["groups"]],gap="small")
+    for col,stay in zip(cols,view["groups"]):
+        with col.container(border=True):
+            st.markdown("**"+stay["name"]+"**")
+            st.caption(f"{stay['nights']} noites")
     if any(v for g in view["groups"] for d in g["days"] for v in d["official_visits"]) or view["other_visits"] or view["departure"]["official_visits"]:
         st.button("Organizar visitas no roteiro", key="ita05d_open_organize",
                   on_click=request_planning, args=(st.session_state, "organize", ITALY_STAGE))
-    labels = {"arrival": "Chegada", "transfer": "Troca de hospedagem",
-              "free": "Dia livre sugerido", "visit": "Programa sugerido", "departure": "Saída"}
+    focus_key=f"ita01_editor_{editor_key}_focus"
+    focus=st.session_state.get(focus_key) if editor_key is not None else None
+    labels = {"arrival":"Chegada","transfer":"Troca de hospedagem",
+              "free":"Dia livre sugerido","visit":"Programa sugerido","departure":"Saída"}
+
+    def toggle_day(number):
+        st.session_state[focus_key]=None if st.session_state.get(focus_key)==number else number
 
     def render_day(row):
-        number, kind = row["number"], row["kind"]
-        label = labels[kind]
-        if kind == "transfer":
-            label += " · " + row["from"] + " → " + row["overnight"]
-        st.markdown(f"**Dia {number:02d} · {label}**")
-        if row["title"]:
-            st.write(row["title"])
-        if row["activities"]:
-            st.caption(row["activities"])
-        for visit in row["official_visits"]:
-            _official_visit(visit)
-        with st.expander(f"Editar sugestão / detalhes do dia {number:02d}" if editor_key is not None
-                         else f"Detalhes do dia {number:02d}"):
+        number,kind=row["number"],row["kind"]
+        title=row["title"] or labels[kind]
+        if kind=="transfer":
+            title=labels[kind]+" · "+row["from"]+" → "+row["overnight"]
+        elif kind=="free":
+            title=labels[kind]
+        elif kind=="departure":
+            title="Saída da Itália" if title in ("Saída","Saída da Itália") else title
+        left,right=st.columns([8,2],gap="small")
+        with left:
+            st.markdown(f"**Dia {number:02d} · {title}**")
+            if row["activities"]:
+                st.caption(row["activities"])
+            for visit in row["official_visits"]:
+                _official_visit(visit)
+        with right:
             if editor_key is not None:
-                # Same ITA01 widget identity and limits; do not introduce a
-                # parallel draft or silently schedule the edited text.
-                original = snapshot["days_detail"][number-1]
-                title = st.text_input("Título do dia",value=original[0],max_chars=550,
-                                      key=f"ita01_editor_{editor_key}_{number}_title")
-                activities = st.text_area("Experiências e descanso",value=original[2],max_chars=550,
-                                          key=f"ita01_editor_{editor_key}_{number}_activities")
-                working["days_detail"][number-1][0] = title
-                working["days_detail"][number-1][2] = activities
-            st.caption("Esforço " + INTENSITY.get(row["intensity"], "a verificar")
-                       + " · " + MODES.get(row["mode"], "Transporte a verificar")
-                       + " · " + ATTENTION.get(row["attention"], "Condições a verificar"))
-            st.caption("Referência editorial; não indica disponibilidade ou reserva.")
+                st.button("Fechar" if focus==number else "Editar",
+                          key=f"ita05c_edit_day_{number}",on_click=toggle_day,args=(number,),
+                          width="stretch")
+        if focus==number:
+            with st.container(border=True):
+                original=working["days_detail"][number-1]
+                title=st.text_input("Título do dia",value=original[0],max_chars=550,
+                                    key=f"ita01_editor_{editor_key}_{number}_title")
+                activities=st.text_area("Experiências e descanso",value=original[2],max_chars=550,
+                                        key=f"ita01_editor_{editor_key}_{number}_activities")
+                working["days_detail"][number-1][0]=title
+                working["days_detail"][number-1][2]=activities
+                st.caption("Esforço "+INTENSITY.get(row["intensity"],"a verificar")
+                           +" · "+MODES.get(row["mode"],"Transporte a verificar")
+                           +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
+                st.caption("Edição da sugestão, sem alterar a agenda oficial.")
 
     for stay in view["groups"]:
         with st.container(border=True):
@@ -155,7 +170,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
                 {"id": stay["id"], "name": stay["name"]},
                 curated_destination_photo(stay["id"]))
             if photo:
-                media, header = st.columns([1, 5], gap="small")
+                media, header = st.columns([1, 7], gap="small")
                 with media:
                     _render_destination_media({"name": stay["name"]}, photo)
             else:
@@ -173,4 +188,9 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
                        "Datas e períodos continuam válidos até revisão explícita.")
             for visit in view["other_visits"]:
                 _official_visit(visit)
+    with st.expander("Esforço, transporte e condições dos dias"):
+        for row in [d for g in view["groups"] for d in g["days"]]+[view["departure"]]:
+            st.caption(f"Dia {row['number']:02d} · "+INTENSITY.get(row["intensity"],"a verificar")
+                       +" · "+MODES.get(row["mode"],"Transporte a verificar")
+                       +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
     return working["days_detail"]
