@@ -213,7 +213,8 @@ def schedule_italy_day(plan:dict,catalog:dict,dest_id:str,
     return change_plan(plan,{"flexible_visits":visits})
 
 
-def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None)->dict:
+def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None,
+                          remove_destinations:list[str]|None=None)->dict:
     """Preview the exact candidate and its calendar impacts without mutation."""
     from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
@@ -241,7 +242,18 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
         starter.append((dest_id,chosen,period))
     added=[x for x in starter if not is_selected(plan,x[0])]
     unchanged=[x[0] for x in starter if is_selected(plan,x[0])]
-    visits=deepcopy(plan.get("flexible_visits",[]))
+    selected=set(snapshot["itinerary_place_ids"])
+    outside=[deepcopy(v) for v in plan.get("flexible_visits",[])
+             if v["stage"]==ITALY_STAGE and v["destination_id"] not in selected]
+    removable={v["destination_id"] for v in outside}
+    remove=[] if remove_destinations is None else remove_destinations
+    if (not isinstance(remove,list) or any(not isinstance(x,str) for x in remove)
+            or len(set(remove))!=len(remove) or not set(remove)<=removable):
+        raise ValueError("Remova somente visitas italianas existentes fora da nova proposta")
+    removed=[v for v in outside if v["destination_id"] in remove]
+    retained=[v for v in outside if v["destination_id"] not in remove]
+    visits=[deepcopy(v) for v in plan.get("flexible_visits",[])
+            if not (v["stage"]==ITALY_STAGE and v["destination_id"] in remove)]
     for dest_id,ids,period in added:
         visits.append(_validated_choice(catalog,dest_id,ids,period))
     changes={"flexible_visits":visits,"italy_proposal":snapshot,"italy_days":snapshot["days"]}
@@ -251,22 +263,22 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
     except ValueError as exc:
         error=str(exc)
     return {"variant":variant,"snapshot":snapshot,"to_add":added,
-            "unchanged":unchanged,"requires_confirmation":True,
+            "unchanged":unchanged,"retained_outside":retained,"removed":removed,
+            "candidate_visits":visits,"requires_confirmation":True,
             "does_not_set_dates":True,"hotel_base_approved":False,
             "reservations":False,"conflict":error,
             "italy_days_delta":snapshot["days"]-plan["italy_days"]}
 
 
 def adopt_italy_starter(plan:dict,catalog:dict,variant:str,
-                        *,confirmed:bool=False,configuration:dict|None=None)->dict:
+                        *,confirmed:bool=False,configuration:dict|None=None,
+                        remove_destinations:list[str]|None=None)->dict:
     if not confirmed:return deepcopy(plan)
-    preview=italy_starter_preview(plan,catalog,variant,configuration=configuration)
+    preview=italy_starter_preview(plan,catalog,variant,configuration=configuration,
+                                  remove_destinations=remove_destinations)
     if preview["conflict"]:
         raise ValueError(preview["conflict"])
-    visits=deepcopy(plan.get("flexible_visits",[]))
-    for dest_id,ids,period in preview["to_add"]:
-        visits.append(_validated_choice(catalog,dest_id,ids,period))
-    return change_plan(plan,{"flexible_visits":visits,
+    return change_plan(plan,{"flexible_visits":preview["candidate_visits"],
                              "italy_proposal":preview["snapshot"],
                              "italy_days":preview["snapshot"]["days"]})
 
