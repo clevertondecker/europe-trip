@@ -12,3 +12,6 @@ As capturas mostram cabeçalho alto, indicadores soltos, próximo passo antes do
 4. Orçamento compacto: teto, projeção e margem nominal; pendências de preço próximas da margem, sem tratá-la como dinheiro disponível. Reutilizar cálculo oficial, sem refactoring financeiro.
 5. Compromissos: quando vazio, linha discreta; quando houver, até quatro registros e link para Organizar. Não transformar período em data confirmada.
 6. Preservar navegação e estados de edição/salvamento; não criar dashboard paralelo, schema ou dependência. Validar desktop, viewport estreito e estados vazio/parcial/salvo. Aprovação de UX antes da implementação.
+
+## Implementação após retomada
+Visão geral reorganizada: cabeçalho compacto, faixa proporcional às durações, quatro indicadores globais, fotos licenciadas existentes e cartões de etapas com desejos e ações contextuais; pendências depois das etapas, projeção financeira em destaque com avisos preservados e compromissos vazios sem cartão. Controles de configuração e alternativa existentes permanecem no contexto global para evitar widgets duplicados. Nenhuma escrita em TripPlan. CI e validação visual ainda pendentes.

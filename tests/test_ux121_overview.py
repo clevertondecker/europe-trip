@@ -34,6 +34,13 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual((self.plan,self.wishes,self.groups),before)
         return view
 
+    def test_duration_strip_uses_actual_days(self):
+        from ux121_overview_ui import duration_markup
+        markup=duration_markup(15,70)
+        self.assertIn("Itália: 15 dias; Temporada europeia: 55 dias",markup)
+        self.assertIn("flex:15;",markup)
+        self.assertIn("flex:55;",markup)
+
     def test_saved_undated_trip_has_same_next_action(self):
         for saved in (False,True):
             view=self.project(saved)
@@ -90,7 +97,7 @@ render_planning_journey(active_plan(),load_attractions(),summary_only=True)
             app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual({m.label:int(m.value) for m in app.metric},
-                             {"Incluídos":5,"Organizados":0,"A organizar":5})
+                             {"Desejados":1,"Incluídos":5,"Organizados":0,"A organizar":5})
             self.assertTrue(any("Metz" in c.value for c in app.caption))
             self.assertTrue(any("Conflito de versão" in m.value for m in app.markdown))
             self.assertTrue(any("A verificar" in c.value for c in app.caption))

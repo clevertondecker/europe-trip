@@ -273,8 +273,8 @@ render_planning_journey(active_plan(),load_attractions(),
             app.run()
             self.assertFalse(app.exception,str(app.exception))
             self.assertTrue(any("Nossa viagem" in x.value for x in app.markdown))
-            self.assertEqual(len(app.metric),3)
-            self.assertEqual({x.label for x in app.metric},{"Incluídos","Organizados","A organizar"})
+            self.assertEqual(len(app.metric),4)
+            self.assertEqual({x.label for x in app.metric},{"Desejados","Incluídos","Organizados","A organizar"})
             app.session_state["summary"]=False
             app.run()
             self.assertFalse(app.exception,str(app.exception))

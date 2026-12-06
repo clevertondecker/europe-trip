@@ -384,7 +384,7 @@ def _selected_stage(rows:list[dict],stage:str,catalog:dict)->None:
 
 
 def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
-                    finance_live:bool,*,show_link=True)->None:
+                    finance_live:bool,*,show_link=True,visual=False)->None:
     if trip_data is None:
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
@@ -393,11 +393,21 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
         st.warning(snapshot["country_budget_notice"])
     if not snapshot["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
-    st.caption("**Orçamento oficial:** projeção do casal "+
-               money_brl(snapshot["total"])+
-               " · margem nominal "+money_brl(snapshot["margin"])+
-               " · "+str(len(snapshot["missing"]))+
-               " componente(s) de passeio com preço pendente.")
+    if visual:
+        st.caption("Projeção do casal")
+        st.markdown("## "+money_brl(snapshot["total"]))
+        a,b=st.columns(2)
+        a.caption("Teto oficial")
+        a.markdown("**"+money_brl(snapshot["cap"])+"**")
+        b.caption("Margem nominal")
+        b.markdown("**"+money_brl(snapshot["margin"])+"**")
+        st.caption(str(len(snapshot["missing"]))+" componente(s) de passeio com preço pendente.")
+    else:
+        st.caption("**Orçamento oficial:** projeção do casal "+
+                   money_brl(snapshot["total"])+
+                   " · margem nominal "+money_brl(snapshot["margin"])+
+                   " · "+str(len(snapshot["missing"]))+
+                   " componente(s) de passeio com preço pendente.")
     if snapshot["margin"]<0:
         st.warning("A projeção parcial excede o teto; as escolhas continuam editáveis.")
     if snapshot["planned_days"]!=snapshot["reference_days"]:
