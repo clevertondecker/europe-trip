@@ -42,6 +42,8 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
         st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
     if not finance_live:
         st.info("Dados financeiros em snapshot histórico. Confirme no Drive antes de reservar.")
+    from route_budget_ui import render_route_budget
+    render_route_budget(data, finance_live, plan, target=scenario["cap_brl"])
     st.markdown(section_heading(
         "DISTRIBUIÇÃO","Principais despesas previstas",
         "Valores de referência por categoria, sem cotação definitiva.",

@@ -1751,6 +1751,16 @@ elif page == "Orçamento":
                 italy=italy_hypothesis)
             if custom and target is not None:
                 render_composition_margin_notice(result,composition)
+        # FIN04A: distinct estimate based on the actual selected itinerary,
+        # not another interpretation of the historical allowance.
+        from route_budget_ui import render_route_budget
+        route_plan = {**current_plan, "base_city": selected_base_id,
+                      "total_days": current_plan["italy_days"] + stay} if custom else current_plan
+        render_route_budget(data, live_finance, route_plan, context="simulation",
+                            result=result if custom else None,
+                            eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
+                            chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
+                            target=target if custom else official["cap"])
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
