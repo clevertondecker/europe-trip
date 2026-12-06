@@ -35,3 +35,21 @@ Foram adicionados testes unitários de projeção, escopo, alias, round-trip de 
 - CI 47683957188: checks aprovados; shard 3 executou 539 testes, com uma falha de texto de handoff europeu e um skip. Restaurado o texto de compatibilidade. Demais shards foram cancelados após novos commits; ainda não há aceite completo.
 - ITA02 (#374) e ITA03 (#375) continuam abertos; seus renderizadores e dados concorrentes precisam de integração explícita após entrarem na main. Não duplicar o renderizador de experiências ITA02 nem os cálculos FIN03B/ITA03.
 - Pendentes: auditoria final de consumidores, integração das dependências, benchmarks, inspeção visual e CI completa. Nenhum merge autorizado ou executado.
+
+
+## Auditoria de consumidores — rodada E1
+
+| Consumidor | Diagnóstico |
+|---|---|
+| UX132 / DATA24 rail | Inventário europeu separado da descoberta global; opção de interesse usa projeção filtrada. Teste integrado compara pares e denominadores das 34 bases. |
+| UX132C1 atrações | Mantém inventário europeu e filtro de interesses; teste compara contagens com lista mista. |
+| UX132C2 moradia | Universo de bases, não wishlist. Sem alteração. |
+| REC03A / REC08 | Projeção UX131 e escopo confirmado excluem desejos/visitas italianos. Teste de paridade de recomendações e economia. |
+| REC05 | Corrigido caminho de sessão para usar projeção UX131 quando o escopo tem plan_id; preservado caminho legado. Corrigida legenda planned_only. |
+| UX93 mapa | Mapa global deve exibir as duas etapas. Reutiliza aliases explícitos e informa pontos não mapeados; teste inclui Roma e Maiori. |
+| UX61 | Desejos italianos agora recebem etapa e elegibilidade correspondentes, em vez do default europeu. |
+| Orçamento oficial | Autoridade continua TripPlan; nenhuma alteração de valores ou schema nesta rodada. |
+
+Limitação identificada: a revisão global do documento continua sendo o controle de substituição/obsolescência do escopo REC02. Um interesse exclusivamente italiano não altera destinos confirmados nem a classificação, mas pode alterar a identidade do snapshot e invalidar contextos auxiliares REC08/DATA47E/UX114. Não remover a proteção de revisão sem validar todos os handoffs e restaurações. Tratar de forma coerente em E2, antes do aceite final.
+
+Testes acrescentados à branch, sem alegar aprovação antes de concluir a CI. ITA02/ITA03 continuam dependências abertas.
