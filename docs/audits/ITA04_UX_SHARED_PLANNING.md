@@ -53,3 +53,14 @@ Foram adicionados testes unitários de projeção, escopo, alias, round-trip de 
 Limitação identificada: a revisão global do documento continua sendo o controle de substituição/obsolescência do escopo REC02. Um interesse exclusivamente italiano não altera destinos confirmados nem a classificação, mas pode alterar a identidade do snapshot e invalidar contextos auxiliares REC08/DATA47E/UX114. Não remover a proteção de revisão sem validar todos os handoffs e restaurações. Tratar de forma coerente em E2, antes do aceite final.
 
 Testes acrescentados à branch, sem alegar aprovação antes de concluir a CI. ITA02/ITA03 continuam dependências abertas.
+
+
+## E2 — Identidade estável do escopo europeu
+
+A correção mantém a revisão global UX502 e sua persistência intactas. Na sessão, os callbacks canônicos registram uma revisão efetiva para comparação somente quando os itens europeus (incluindo descartados) são idênticos antes/depois. A prova é vinculada ao hash do documento global resultante, não a um país inferido. Mudanças europeias usam a revisão real; visitas europeias continuam sendo reconciliadas pelo modelo UX131.
+
+A projeção de sessão, REC05, handoffs legados REC03B e migração UX128 usam o mesmo insumo de comparação. O snapshot confirmado permanece idêntico em edição exclusivamente italiana; isso evita a invalidação de REC08, UX114, DATA47E e dos encaminhamentos que comparam o snapshot integral. Não há redução da revisão global, mudança de schema ou alteração de `reconcile_scope` para chamadas diretas sem prova de edição.
+
+A importação de wishlist, recuperação de arquivo/privada e troca de conta continuam limpando o contexto REC03A, incluindo a prova transitória. Substituições externas ao callback com prova existente são detectadas antes dos handoffs; o contexto é limpo. Testes novos cobrem inclusão, prioridade, remoção, no-op, revisão global, alteração europeia, nova visita europeia, visita italiana, contexto econômico, handoff, restauração e troca de conta.
+
+CI 47684880353: checks aprovados; shard 0 executou 558 testes, com uma falha em fixture REC02 que tratava Roma como novo destino europeu. Substituído por Basel para preservar a mesma asserção de reconfirmação de novo destino europeu; teste separado mantém o isolamento de Roma. Outros shards cancelados. Aceite E2 depende de CI no HEAD final.
