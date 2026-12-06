@@ -2,12 +2,12 @@
 from __future__ import annotations
 import streamlit as st
 from ux61_destination_board_model import build_destination_board, board_metrics
-from trip01_supplemental_discovery import build_exploration_discovery
+from trip01_supplemental_discovery import build_trip_discovery
 
 
 @st.cache_data(show_spinner=False)
 def _discovery():
-    return build_exploration_discovery()
+    return build_trip_discovery()
 
 
 def _open_research(destination_id, name):
