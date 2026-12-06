@@ -522,7 +522,10 @@ elif page == "Mapa & destinos" and (st.session_state.get(CONTEXT) or {}).get("ki
         st.rerun()
 
 elif page == "Mapa & destinos":
-    from ux93_map_projection import annotate_map_places,filter_map_places,unmapped_wishes,unmapped_planned_places
+    from ux93_map_projection import (annotate_map_places,filter_map_places,unmapped_wishes,
+                                     unmapped_planned_places,build_planning_map_catalog,
+                                     missing_destination_names)
+    from trip01_supplemental_discovery import build_trip_discovery
     from rail_evidence_unified_model import canonical_place
     from destination_photo_assets import preferred_destination_photo
     from ux501_destination_discovery_ui import _render_destination_media
@@ -534,6 +537,8 @@ elif page == "Mapa & destinos":
     catalog_destinations = load_attractions()["destinations"]
     enriched_catalog = build_catalog(data["places"],load_itinerary(),
                                      catalog_destinations)
+    discovery = build_trip_discovery()
+    enriched_catalog = build_planning_map_catalog(enriched_catalog, discovery)
     enriched_catalog = annotate_map_places(
         enriched_catalog, st.session_state.get("ux502_interests"), active_plan())
     countries_all = sorted({p["country"] for p in enriched_catalog})
@@ -548,13 +553,14 @@ elif page == "Mapa & destinos":
     unavailable=unmapped_wishes(
         enriched_catalog,st.session_state.get("ux502_interests"))
     if unavailable:
-        st.caption(f'{len(unavailable)} destino(s) desejados ainda não possuem '
-                   'coordenadas no mapa atual. Continuam salvos em Minha lista.')
+        st.caption(f'{len(unavailable)} destino(s) desejados sem ponto no mapa: '
+                   + missing_destination_names(unavailable, discovery)
+                   + '. Continuam salvos em Minha lista.')
     outside=unmapped_planned_places(enriched_catalog,active_plan())
     if outside:
-        st.warning(f'{len(outside)} visita(s) já incluídas no roteiro não possuem '
-                   'coordenadas verificadas neste mapa. O roteiro está preservado; '
-                   'consulte Planejar → Meus destinos para revisar.')
+        st.warning(f'{len(outside)} visita(s) já incluídas no roteiro sem ponto no mapa: '
+                   + missing_destination_names(outside, discovery)
+                   + '. O roteiro está preservado.')
     st.markdown(section_heading("NAVEGUE PELO MAPA","Filtre os lugares",
                                 variant="compact"),unsafe_allow_html=True)
     a,b=st.columns([1,1],gap="medium")
@@ -574,7 +580,7 @@ elif page == "Mapa & destinos":
     current=filter_map_places(
         filter_catalog(enriched_catalog,countries=countries,statuses=statuses),
         group=group,stage=stage)
-    st.caption(f"{len(current)} ponto(s) no mapa · cores refletem a pesquisa histórica; "
+    st.caption(f"{len(current)} ponto(s) no mapa · cores refletem o estado de pesquisa; "
                "o campo Mostrar distingue wishlist e roteiro. Não há trajetos desenhados.")
     if current:
         map_view(current,460,show_labels=False)
@@ -606,7 +612,10 @@ elif page == "Mapa & destinos":
             if chosen.get("source") in {"itinerary_research_2026",
                                         "attractions_research_2026"}:
                 source_url="https://github.com/clevertondecker/europe-trip/blob/main/data/itinerary_options_2027.json"
-            if source_url:
+            if chosen.get("coordinate_source_url"):
+                st.caption("Ponto geográfico aproximado; não representa uma estação, hotel ou entrada.")
+                st.link_button("Consultar fonte geográfica", chosen["coordinate_source_url"])
+            elif source_url:
                 st.link_button("Consultar fonte",source_url)
     else:
         st.info("Nenhum ponto atende aos filtros. Ajuste país, tipo ou etapa para visualizar.")
@@ -615,7 +624,7 @@ elif page == "Mapa & destinos":
               on_click=select_public_task,
               args=(st.session_state,"Explorar","Descobrir"),width="stretch")
     with st.expander("Como interpretar o mapa",expanded=False):
-        st.caption("O mapa representa dados geográficos de pesquisa histórica. "
+        st.caption("O mapa reúne pontos geográficos de pesquisa, incluindo referências aproximadas. "
                    "Desejado = wishlist; no roteiro = visita incluída; base candidata "
                    "= opção em estudo. Reservas, horários e rotas não são inferidos.")
 

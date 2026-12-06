@@ -11,7 +11,7 @@ from destination_identity import canonical_destination_id
 
 # Explicitly reconciled against itinerary_options_2027.json (map geometry)
 # and italy_honeymoon_research_2027.json (canonical TripPlan choice IDs).
-# Ravello and Pompeii have no supported map points, so deliberately absent.
+# The two additional Italian points retain their canonical outing IDs.
 ITALY_TO_MAP = {
     "italy_rome": "rome",
     "italy_naples": "naples",
@@ -90,3 +90,100 @@ def filter_map_places(places: list[dict], *, group: str = "Todos",
     return [p for p in places
             if (group == "Todos" or p["ux93_group"] == group)
             and (phase is None or p.get("phase") == phase)]
+
+def load_map_geometry():
+    """Reuse existing geographic research before the small MAP01 gap register.
+
+    File-backed only; no geocoding, railway requests or edits on app reruns.
+    """
+    import json
+    from pathlib import Path
+    from base_explorer_model import load_exploration
+    from data23_france_candidates_model import load_data23
+    from trip01_supplemental_discovery import DATA, append_trip01_candidates
+
+    root = Path(__file__).resolve().parent / "data"
+    exploration = load_exploration()
+    append_trip01_candidates({"destinations": []})
+    supplemental = json.loads(DATA.read_text(encoding="utf-8"))
+    sources = [
+        ("exploration_bases_2027.json", exploration["destinations"] + exploration["bases"]),
+        (DATA.name, supplemental["destinations"]),
+        ("data23_france_base_candidates_2026_11.json", load_data23()["cities"]),
+    ]
+    for filename in ("base03a_city_centers_2026_12.json",
+                     "base03b_city_centers_2026_12.json",
+                     "map01_geographic_gaps_2026_12.json"):
+        payload = json.loads((root / filename).read_text(encoding="utf-8"))
+        if payload.get("schema_version") != 1:
+            raise ValueError("Versão de geometria incompatível: " + filename)
+        sources.append((filename, payload["cities"]))
+    return sources
+
+
+def extend_map_catalog(places, discovery, sources, *, candidate_ids=()):
+    """Extend the historical map with explicit IDs and known geometry only.
+
+    Preserve existing markers, status and coordinates. Discovery determines
+    membership and stage; a geometry file alone cannot create a destination.
+    """
+    from math import isfinite
+    from urllib.parse import urlsplit
+
+    output = deepcopy(places)
+    mapped = {map_identity(p["id"]) for p in output}
+    if len(mapped) != len(output):
+        raise ValueError("Identidade geográfica duplicada no mapa histórico")
+    candidates = {map_identity(key) for key in candidate_ids}
+    geometry = {}
+    for filename, rows in sources:
+        for row in rows:
+            identity = map_identity(row["id"])
+            lat, lon = row.get("lat"), row.get("lon")
+            if (type(lat) not in (int, float) or type(lon) not in (int, float)
+                    or not isfinite(lat) or not isfinite(lon)
+                    or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+                raise ValueError("Coordenadas inválidas: " + identity)
+            # Ordered source precedence; do not replace higher-priority geometry.
+            geometry.setdefault((identity, row["country"]), (filename, row))
+    for destination in discovery["destinations"]:
+        identity = map_identity(destination["id"])
+        if identity in mapped:
+            continue
+        match = geometry.get((identity, destination["country"]))
+        if match is None:
+            continue
+        filename, point = match
+        source = point.get("source_url")
+        if not isinstance(source, str) or urlsplit(source).scheme != "https":
+            source = ("https://github.com/clevertondecker/europe-trip/blob/main/data/"
+                      + filename)
+        candidate = identity in candidates
+        scope = point.get("scope", "approximate_destination_point")
+        output.append({
+            "id": identity, "name": destination["name"], "country": destination["country"],
+            "lat": point["lat"], "lon": point["lon"],
+            "phase": "italy" if destination.get("stage") == "Itália" else "france",
+            "status": "candidata" if candidate else "opcional",
+            "role": "Cidade-base em pesquisa" if candidate else "Destino do catálogo de descoberta",
+            "description": "Referência geográfica; transporte, hospedagem e visitas não confirmados.",
+            "duration": "A verificar", "source": "map01:" + filename,
+            "coordinate_source_url": source, "coordinate_scope": scope,
+        })
+        mapped.add(identity)
+    return output
+
+
+def build_planning_map_catalog(places, discovery=None):
+    """Map-only composition; never change canonical planning or rail catalogs."""
+    from trip01_supplemental_discovery import build_trip_discovery
+    from base_research_expanded_model import load_research
+
+    discovery = build_trip_discovery() if discovery is None else discovery
+    candidates = [row["id"] for row in load_research(include_candidates=True)["cities"]]
+    return extend_map_catalog(places, discovery, load_map_geometry(), candidate_ids=candidates)
+
+
+def missing_destination_names(ids, discovery):
+    names = {map_identity(row["id"]): row["name"] for row in discovery["destinations"]}
+    return ", ".join(sorted({names.get(map_identity(key), key) for key in ids}, key=str.casefold))
