@@ -6,12 +6,19 @@ Unknown costs remain unknown; an optional range is a user hypothesis only.
 """
 from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
+from hashlib import sha256
+import json
 
 from attractions_model import load_attractions, load_base_routes
 from data_model import get_scenario
 from official_budget_model import planned_outing_costs, REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from rec08_economic_comparison_model import housing_window
 from unified_budget import resolve_french_budget, scenario_total
+from budget_composition_model import compose_budget, simulation_origins
+from base_scenario_model import base_country
+from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+from ux62_supplemental_outings import supplemental_attractions
+from destination_identity import outing_destination_id
 
 CENT = Decimal("0.01")
 
@@ -40,9 +47,40 @@ def itinerary_cost_basis(data, source_live, plan):
     return result
 
 
+def itinerary_cost_composition(data, source_live, plan, result):
+    """Use FIN03A to explain the actual-duration default result."""
+    scenario = get_scenario(data, plan["budget_scenario"])
+    budget = resolve_french_budget(scenario, source_live)
+    window = housing_window(plan)
+    origins = simulation_origins(budget, result, fx=REFERENCE_EUR_BRL,
+                                 chf_fx=REFERENCE_CHF_BRL, window=window)
+    return compose_budget(scenario, budget, result, custom=True, origins=origins,
+                          country=base_country(plan["base_city"]),
+                          italy_days=plan["italy_days"], window=window)
+
+
+def outing_hypothesis_scope(identity, plan, report):
+    """Only inputs relevant to pending outing costs; no revision, notes or target.
+
+    Dates can affect discounts and overnight costs. Account changes and
+    restores also clear FIN04A widget state through REC03A.
+    """
+    chosen = set(report["destination_ids"])
+    assignments = sorted((day, outing_destination_id(dest))
+                         for day, dest in plan.get("assignments", {}).items()
+                         if outing_destination_id(dest) in chosen)
+    payload = [identity, plan["plan_id"], plan["base_city"],
+               plan["departure_date"], plan["total_days"], plan["italy_days"],
+               report["basket"], assignments, report["breakdown"],
+               report["pending"], report["conditional"],
+               report["fx_eur"], report["fx_chf"]]
+    return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
+
+
 def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
-                            pending_range=None, target=None):
+                            pending_range=None, target=None, composition=None,
+                            manual_outing_delta=0, catalog_excess=0):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -59,6 +97,15 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     known_brl = (_money(known["EUR"]) * Decimal(str(eur_fx)) +
                  _money(known["CHF"]) * Decimal(str(chf_fx))).quantize(CENT, rounding=ROUND_HALF_UP)
     original_outings = _money(result["new_components"]["excursions"])
+    if type(manual_outing_delta) not in (int, float, Decimal) or not isfinite(manual_outing_delta):
+        raise ValueError("Ajuste manual inválido")
+    manual = Decimal(str(manual_outing_delta)).quantize(CENT, rounding=ROUND_HALF_UP)
+    excess = _money(catalog_excess)
+    inherited = original_outings - manual - excess
+    if inherited < 0:
+        raise ValueError("Rubrica de passeios incompatível")
+    if result["days"] != plan["total_days"] - plan["italy_days"]:
+        raise ValueError("Duração do cálculo não corresponde ao roteiro simulado")
     non_outing_total = _money(result["total"]) - original_outings
     if non_outing_total < 0:
         raise ValueError("Composição financeira incompatível")
@@ -66,6 +113,27 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     if reserve > non_outing_total:
         raise ValueError("Reserva incompatível com a composição")
     ids = tuple(costs.get("destination_ids", ()))
+    selected = selected_rows_for_stage(plan, catalog, FRANCE_STAGE) if available else []
+    names = {row["id"]: row["name"] for row in selected}
+    basket = tuple((dest, tuple(sorted(costs.get("by_destination", {}).get(dest, ()))))
+                   for dest in sorted(ids))
+    attraction_index = {a["id"]: a for a in (*catalog["attractions"], *supplemental_attractions())}
+    free_visits = tuple(attraction_index[key]["name"] for _, keys in basket for key in keys
+                        if attraction_index[key]["ticket"]["status"] == "not_applicable")
+    price_state = ("unavailable" if not available else "empty" if not ids else
+                   "partial" if costs.get("breakdown") else "unknown")
+
+    def readable(item):
+        for dest, name in names.items():
+            for pattern in ("Transporte entre " + plan["base_city"] + " e ",
+                            "Transporte urbano em ", "Atividades a definir em "):
+                if item == pattern + dest:
+                    return pattern + name
+            prefix = plan["base_city"] + " ↔ " + dest + ":"
+            if item.startswith(prefix):
+                return plan["base_city"] + " ↔ " + name + ":" + item[len(prefix):]
+        return item
+
     missing = list(costs.get("missing", ()))
     conditional = list(costs.get("conditional", ()))
     overnight = {d["id"]: d["name"] for d in catalog["destinations"] if d["kind"] == "overnight"}
@@ -74,11 +142,31 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             missing.append("Pernoite a verificar: " + overnight[dest])
     if ids:
         missing.append("Retornos, última milha e despesas complementares dos passeios a validar")
+    missing = [readable(item) for item in missing]
+    conditional = [readable(item) for item in conditional]
     if not available:
         missing.append("Seleção do roteiro indisponível; revise os destinos antigos")
     elif not ids:
         missing.append("Nenhum passeio europeu selecionado; valor não representa visitas futuras")
     partial = non_outing_total + known_brl if available else None
+    ledger = None
+    if composition is not None:
+        rows = composition["rows"]
+        outing_rows = [row for row in rows if row["key"] == "excursions"]
+        if (not composition["composition_reconciled"]
+                or composition["total_brl"] != _money(result["total"])
+                or len(outing_rows) != 1 or outing_rows[0]["amount_brl"] != original_outings):
+            raise ValueError("Composição FIN03A não reconciliada; revise a referência")
+        ledger = [{**row} for row in rows if row["key"] != "excursions"]
+        if available:
+            ledger.append({**outing_rows[0], "label": "Passeios europeus selecionados",
+                           "amount_brl": known_brl,
+                           "delta_brl": known_brl - outing_rows[0]["original_brl"],
+                           "origin": "Referências parciais do roteiro",
+                           "detail": "Uma ida e volta ilustrativa por destino; custos pendentes não somados."})
+            if sum(row["amount_brl"] for row in ledger) != partial:
+                raise ValueError("Composição FIN04A não reconciliada")
+
     interval = None
     if pending_range is not None:
         if not available or not ids or not missing:
@@ -102,7 +190,19 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "destination_ids": ids,
         "known_by_currency": dict(known),
         "known_outings_brl": known_brl if available else None,
-        "historical_outing_provision_brl": original_outings,
+        "removed_outing_amount_brl": original_outings,
+        "inherited_outing_provision_brl": inherited,
+        "removed_manual_outing_delta_brl": manual,
+        "removed_catalog_excess_brl": excess,
+        "destination_names": tuple(names[dest] for dest in ids),
+        "basket": basket,
+        "free_visits": free_visits,
+        "price_state": price_state,
+        "rows": ledger,
+        "reference_label": composition["reference_label"] if composition else None,
+        "other_pending": tuple(composition["pending"]) if composition else (),
+        "deposit_brl": composition["deposit_brl"] if composition else None,
+        "italy_reference_days": 10,
         "other_provisions_with_reserve_brl": non_outing_total,
         "reserve_brl": reserve,
         "partial_total_brl": partial,

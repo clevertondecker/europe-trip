@@ -30,7 +30,7 @@ class RouteBudgetTests(unittest.TestCase):
         b = self.estimate(plan, target=70000)
         self.assertEqual(a["partial_total_brl"], b["partial_total_brl"])
         self.assertGreater(a["known_outings_brl"], 0)
-        self.assertLess(a["known_outings_brl"], a["historical_outing_provision_brl"])
+        self.assertLess(a["known_outings_brl"], a["removed_outing_amount_brl"])
         self.assertEqual(a["partial_total_brl"] - empty["partial_total_brl"], a["known_outings_brl"])
         self.assertEqual(a["partial_difference_to_target_brl"] - b["partial_difference_to_target_brl"], 10000)
         self.assertEqual(a["partial_total_brl"], a["other_provisions_with_reserve_brl"] + a["known_outings_brl"])

@@ -29,7 +29,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     st.markdown("Passeios selecionados — referências monetárias disponíveis: **" +
                 money_brl(report["known_outings_brl"]) + "**")
     st.caption("Verba de passeios do cálculo de partida retirada: " +
-               money_brl(report["historical_outing_provision_brl"]) +
+               money_brl(report["removed_outing_amount_brl"]) +
                ". Não é somada novamente nem usada como piso.")
     st.metric("Subtotal parcial da viagem (inclui reserva)", money_brl(report["partial_total_brl"]))
     st.warning("Subtotal parcial, não valor final necessário nem economia confirmada. "
