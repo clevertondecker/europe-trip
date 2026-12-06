@@ -15,7 +15,7 @@ from trip01_supplemental_discovery import build_exploration_discovery, build_tri
 from trip_plan_model import new_plan
 from ux502_destination_interests_model import (
     empty_interests, set_interest, remove_interest, validate_interests,
-    export_interests, import_interests,
+    export_interests, import_interests, selected_destinations_for_comparison,
 )
 from ux61_destination_board_model import organizer_wishlist_candidates
 
@@ -61,6 +61,32 @@ class ItalianIntegrationTests(unittest.TestCase):
                                                research=research, plan=plan), economics)
         self.assertNotIn("italy_rome", {d["id"] for d in self.europe["destinations"]})
 
+    def test_real_coverage_and_map_keep_correct_stage_universes(self):
+        from ux132_research_coverage_model import build_coverage_view
+        from ux132c1_attraction_coverage_model import build_attraction_view
+        from ux133a_coverage_model import scope_rail, scope_attractions
+        from ux93_map_projection import annotate_map_places, unmapped_wishes
+
+        european, mixed = self.wishes()
+        expected = selected_destinations_for_comparison(european, self.europe)
+        actual = selected_destinations_for_comparison(mixed, self.europe)
+        self.assertEqual(expected, actual)
+        rail = build_coverage_view(discovery=self.europe)
+        attractions = build_attraction_view(discovery=self.europe)
+        bases = [row["id"] for row in rail["bases"]]
+        self.assertEqual(len(bases), 34)
+        self.assertEqual(len(rail["pairs"]), 34 * rail["destination_count"])
+        self.assertFalse(any(dest.startswith("italy_") for _, dest in rail["pairs"]))
+        self.assertEqual(scope_rail(rail, bases, expected), scope_rail(rail, bases, actual))
+        self.assertEqual(scope_attractions(attractions, expected),
+                         scope_attractions(attractions, actual))
+        places = [{"id": "rome", "phase": "italy"},
+                  {"id": "maiori", "phase": "italy"},
+                  {"id": "strasbourg", "phase": "france"}]
+        mapped = annotate_map_places(places, mixed, new_plan())
+        self.assertTrue(all(p["ux93_group"] == "Na minha lista" for p in mapped))
+        self.assertFalse({"italy_rome", "italy_maiori"} & unmapped_wishes(places, mixed))
+
     def test_default_validation_and_private_archive_roundtrip(self):
         european, mixed = self.wishes()
         self.assertEqual(validate_interests(mixed), mixed)
@@ -73,6 +99,10 @@ class ItalianIntegrationTests(unittest.TestCase):
         old = make_archive(plan, self.catalog, destination_interests=european)
         self.assertEqual(import_archive(export_archive(old, self.catalog), self.catalog)["destination_interests"],
                          european)
+        from ux61_destination_board_model import build_destination_board
+        board = {r["id"]: r for r in build_destination_board(mixed, plan, self.global_discovery, self.catalog)}
+        self.assertEqual(board["italy_rome"]["stage"], ITALY_STAGE)
+        self.assertEqual(board["italy_rome"]["eligibility"]["status"], "eligible")
         candidates = organizer_wishlist_candidates(mixed, plan, self.global_discovery,
                                                   self.catalog, ITALY_STAGE)
         self.assertEqual({r["id"] for r in candidates["eligible"]}, {"italy_rome", "italy_maiori"})
