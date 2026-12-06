@@ -394,6 +394,21 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     if not snapshot["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
     if visual:
+        from route_budget_model import itinerary_cost_basis, itinerary_cost_composition, route_budget_projection
+        try:
+            basis=itinerary_cost_basis(trip_data,finance_live,plan)
+            report=route_budget_projection(plan,basis,catalog=catalog,
+                composition=itinerary_cost_composition(trip_data,finance_live,plan,basis),
+                target=snapshot["cap"])
+            if report["available"]:
+                st.metric("Subtotal das despesas consideradas",money_brl(report["partial_total_brl"]))
+                st.caption("Estimativa do roteiro; inclui reserva e ainda tem custos pendentes. "
+                           "Consulte o orçamento para hipóteses adicionais.")
+            else:
+                st.warning("Estimativa do roteiro indisponível para a seleção atual.")
+        except (ValueError,KeyError,TypeError):
+            st.warning("Estimativa do roteiro indisponível nesta consulta.")
+        st.caption("Referência histórica ajustada — não somar à estimativa do roteiro.")
         st.caption("Projeção do casal")
         st.markdown("## "+money_brl(snapshot["total"]))
         a,b=st.columns(2)
