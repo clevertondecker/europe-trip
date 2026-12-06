@@ -1,0 +1,98 @@
+"""ITA03: conservative evidence and reuse of the existing Italian budget."""
+import unittest
+from copy import deepcopy
+from italy_housing_model import (load_italy_housing,validate_italy_housing,
+    stay_reference,prepare_fin03b_inputs,compare_fin03b_hypotheses)
+from italy_honeymoon_model import load_honeymoon,flexible_proposal_snapshot
+
+
+class ItalyHousingTests(unittest.TestCase):
+    def setUp(self):
+        self.research=load_italy_housing()
+        self.italy=load_honeymoon()
+        self.food=self.research["food_profiles"][1]
+
+    def snapshot(self,rome=4,coast=4,naples=1,base="maiori"):
+        return flexible_proposal_snapshot(self.italy,"balanced",rome_nights=rome,
+            coast_nights=coast,naples_nights=naples,coast_base=base)
+
+    def stays(self,base="maiori",naples=True):
+        rows={"rome":{"city":"rome","nightly_eur":130,"mandatory_fees_eur":48},
+              "coast":{"city":base,"nightly_eur":120,"mandatory_fees_eur":20}}
+        if naples:
+            rows["naples"]={"city":"naples","nightly_eur":80,"mandatory_fees_eur":6}
+        return rows
+
+    def test_sources_and_duplicate_property(self):
+        self.assertEqual({p["city"] for p in self.research["properties"]},
+            {"rome","maiori","minori","amalfi","salerno","positano","naples"})
+        invalid=deepcopy(self.research)
+        invalid["properties"].append(deepcopy(invalid["properties"][0]))
+        with self.assertRaises(ValueError):
+            validate_italy_housing(invalid)
+
+    def test_old_reference_never_confirms_stay(self):
+        prop=next(p for p in self.research["properties"] if p["id"]=="fontana")
+        out=stay_reference(prop,prop["offers"][0],8)
+        self.assertFalse(out["eligible_reference"])
+        self.assertIsNone(out["confirmed_total_eur"])
+        self.assertIsNone(out["tax_reference_eur"])
+        self.assertFalse(out["availability_confirmed"])
+
+    def test_tax_cap_and_room_variants(self):
+        p=next(p for p in self.research["properties"] if p["id"]=="europa")
+        out=stay_reference(p,p["offers"][0],8)
+        self.assertEqual(out["room_reference_range_eur"],[640,640])
+        self.assertEqual(out["tax_reference_eur"],30)
+        p=next(p for p in self.research["properties"] if p["id"]=="pensione_reale")
+        a,b=[stay_reference(p,o,8) for o in p["offers"]]
+        self.assertEqual(b["room_reference_range_eur"][0]-a["room_reference_range_eur"][0],80)
+
+    def test_unknown_mandatory_tax_not_zero(self):
+        stays=self.stays()
+        stays["coast"]["mandatory_fees_eur"]=None
+        values=prepare_fin03b_inputs(self.snapshot(),stays,self.food,breakfasts_covered=0)
+        self.assertIsNone(values["coast_hotel_night"])
+
+    def test_breakfast_removed_once_and_naples_optional(self):
+        snap=self.snapshot(5,9,0)
+        stays=self.stays(naples=False)
+        a=prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=0)
+        b=prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=9)
+        self.assertAlmostEqual((a["food_couple_per_day"]-b["food_couple_per_day"])*15,
+                               self.food["breakfast_per_couple"]*9)
+        self.assertNotIn("naples_hotel_night",b)
+        with self.assertRaises(ValueError):
+            prepare_fin03b_inputs(snap,self.stays(),self.food,breakfasts_covered=0)
+
+    def test_change_base_rejects_old_selection(self):
+        with self.assertRaises(ValueError):
+            prepare_fin03b_inputs(self.snapshot(base="amalfi"),self.stays(),self.food,
+                                  breakfasts_covered=0)
+
+    def test_durations_delegate_to_fin03b_fixed_and_variable(self):
+        variants=[]
+        for rome,coast,naples in ((4,4,1),(4,6,1),(5,8,1)):
+            snap=self.snapshot(rome,coast,naples)
+            values=prepare_fin03b_inputs(snap,self.stays(),self.food,breakfasts_covered=0,
+                extra_local_transport=100,additional_admissions=0)
+            variants.append({"label":str(snap["days"]),"snapshot":snap,"values":values,
+                             "remaining_allowance_eur":100,
+                             "airport_allocations":{"fco_termini":"airfare","naples_alibus":"italy"}})
+        visits=[{"destination_id":"italy_rome","attractions":["italy_rome__1"]}]
+        result=compare_fin03b_hypotheses(self.italy,variants,visits,6.3)
+        a,b,c=[r["preview"] for r in result]
+        self.assertTrue(all(p["eligible"] for p in (a,b,c)))
+        self.assertEqual([r["days"] for r in result],[10,12,15])
+        self.assertEqual(a["known_tickets_eur"],b["known_tickets_eur"])
+        self.assertEqual(a["known_tickets_eur"],c["known_tickets_eur"])
+        self.assertAlmostEqual(b["components_eur"]["coast_hotel_night"]-
+                               a["components_eur"]["coast_hotel_night"],240)
+        self.assertEqual(a["airfare_covered_sample_eur"],28)
+        self.assertEqual(c["components_eur"]["extra_local_transport"],100)
+        self.assertFalse(c["complete_2027_quote"])
+        self.assertTrue(c["global_budget_unchanged"])
+
+
+if __name__=="__main__":
+    unittest.main()
