@@ -105,7 +105,7 @@ def render_italy_honeymoon()->None:
     nav[3].button("Organizar visitas", key="ita05a_italy_organize",
                   on_click=open_italian_task,args=(st.session_state,"Organizar"))
     from itinerary_flow_model import ITALY_STAGE
-    from ux502_destination_interests_model import empty_interests, ordered_interests, LABELS
+    from ux502_destination_interests_model import empty_interests, ordered_interests
     from ux61_destination_board_ui import _discovery
     places={item["id"]:item["name"] for item in d["itinerary_places"]}
     try:
@@ -174,6 +174,7 @@ def render_italy_honeymoon()->None:
 
 
 def _render_italy_route(d,by_id,plan,places,wishes,included,active):
+    from ux502_destination_interests_model import LABELS
     st.caption("Roma e costa são as estadias iniciais; Nápoles é opcional. Nada é incluído sem confirmação.")
     labels={"Equilibrado":"balanced","Econômico e logístico":"economy",
             "Lua de mel e experiência":"experience"}

@@ -5,8 +5,8 @@ import unittest
 
 from attractions_model import load_attractions
 from italy_honeymoon_model import load_honeymoon,load_italy_transfers,flexible_proposal_snapshot
-from italy_personalization_model import suggest_program,wishlist_coverage
-from itinerary_flow_model import adopt_italy_starter,schedule_italy_day
+from italy_personalization_model import suggest_program,wishlist_coverage,adoption_choices
+from itinerary_flow_model import adopt_italy_starter,schedule_italy_day,italy_starter_preview,validate_flow_backup
 from trip_plan_model import new_plan
 
 
@@ -87,6 +87,8 @@ class ItalianPersonalizationTests(unittest.TestCase):
         self.assertTrue(row["suggested_days"])
         self.assertFalse(row["official"])
         snap["days_detail"][0][2]="Meu jantar"
+        self.assertEqual(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"],row["suggested_days"])
+        snap["days_detail"][row["suggested_days"][0]-1][2]="Outro programa"
         self.assertFalse(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"])
 
     def test_app_suggestion_explicit_and_editor_switch_preserves_text(self):
@@ -121,3 +123,134 @@ render_italy_honeymoon()
         app.button(key="italy_starter_cancel").click().run()
         self.assertEqual(app.session_state["advisor_plan"],original)
         self.assertTrue(any("Subtotal conhecido" in w.label for w in app.metric))
+
+
+    def test_explicit_pending_adoption_and_cost_scope(self):
+        from italy_honeymoon_model import ticket_sample
+        from continuity_archive_model import make_archive,export_archive,import_archive
+        snap=self.proposal(extras=("italy_maiori","italy_amalfi","italy_ravello",
+                                   "italy_positano","italy_capri","italy_salerno","italy_pompeii"))
+        plan=new_plan()
+        wishes=[{"destination_id":"italy_capri","priority":"discarded"},
+                {"destination_id":"italy_amalfi","priority":"must_visit"},
+                {"destination_id":"italy_positano","priority":"must_visit"}]
+        suggestion=suggest_program(self.data,self.transfers,snap,wishes,plan)
+        snap["days_detail"]=deepcopy(suggestion["days_detail"])
+        parts=adoption_choices(snap,[],wishes,suggestion,plan["departure_date"])
+        self.assertIn("italy_capri",parts["discarded"])
+        self.assertIn("italy_salerno",parts["pending"])
+        config={k:snap[k] for k in ("rome_nights","coast_nights","naples_nights",
+                                   "itinerary_place_ids","days_detail")}
+        config["coast_base"]=snap["coast_base_proposed"]
+        selected=parts["allocated"]+["italy_salerno"]
+        preview=italy_starter_preview(plan,self.catalog,"experience",configuration=config,
+                                     new_visit_destinations=selected)
+        self.assertEqual({x[0] for x in preview["to_add"]},set(selected))
+        adopted=adopt_italy_starter(plan,self.catalog,"experience",confirmed=True,configuration=config,
+                                  new_visit_destinations=selected)
+        self.assertEqual(adopted["flexible_visits"],preview["candidate_visits"])
+        self.assertIn("italy_capri",adopted["italy_proposal"]["itinerary_place_ids"])
+        self.assertNotIn("italy_capri",{v["destination_id"] for v in adopted["flexible_visits"]})
+        self.assertTrue(all(not v.get("exact_date") for v in adopted["flexible_visits"]))
+        tickets=ticket_sample(self.data,"experience",snapshot=adopted["italy_proposal"],
+                              visits=adopted["flexible_visits"])
+        self.assertFalse(any("capri" in v["id"] for v in tickets["items"]))
+        validate_flow_backup(adopted,self.catalog)
+        restored=import_archive(export_archive(make_archive(adopted,self.catalog),self.catalog),self.catalog)["plan"]
+        self.assertEqual(restored,adopted)
+        after=adoption_choices(restored["italy_proposal"],restored["flexible_visits"],[],adopted=restored["italy_proposal"])
+        self.assertIn("italy_capri",after["pending"])
+        self.assertNotIn("italy_capri",after["allocated"])
+
+    def test_neutral_protected_day_and_rome_remaining_activities(self):
+        from italy_timeline_ui import project_italy_timeline
+        plan=adopt_italy_starter(new_plan(),self.catalog,"balanced",confirmed=True)
+        start=date.fromisoformat(plan["departure_date"])
+        plan=schedule_italy_day(plan,self.catalog,"italy_rome",(start+timedelta(days=1)).isoformat())
+        plan=schedule_italy_day(plan,self.catalog,"italy_ravello",(start+timedelta(days=7)).isoformat())
+        snap=deepcopy(plan["italy_proposal"])
+        suggestion=suggest_program(self.data,self.transfers,snap,[],plan)
+        self.assertEqual(suggestion["days_detail"][7][0],"Dia flexível")
+        self.assertTrue(any("italy_rome" in a["destination_ids"] and "Alternativa editorial" in a["description"]
+                            for a in suggestion["assignments"]))
+        self.assertFalse(any("Visita oficial existente" in row[0] for row in suggestion["days_detail"]))
+        cfg={k:snap[k] for k in ("rome_nights","coast_nights","naples_nights","itinerary_place_ids")}
+        cfg.update(coast_base=snap["coast_base_proposed"],days_detail=suggestion["days_detail"])
+        plan=adopt_italy_starter(plan,self.catalog,"balanced",confirmed=True,configuration=cfg,new_visit_destinations=[])
+        for day in (10,None):
+            plan=schedule_italy_day(plan,self.catalog,"italy_ravello",
+                 (start+timedelta(days=day-1)).isoformat() if day else None)
+            view=project_italy_timeline(plan["italy_proposal"],plan,self.catalog)
+            rows=[d for g in view["groups"] for d in g["days"]]+[view["departure"]]
+            actual=[d["number"] for d in rows for v in d["official_visits"] if v["id"]=="italy_ravello"]
+            self.assertEqual(actual,[day] if day else [])
+            self.assertEqual(rows[7]["title"],"Dia flexível")
+            validate_flow_backup(plan,self.catalog)
+
+    def test_local_coastal_reference_does_not_reuse_arrival_transfer(self):
+        snap=self.proposal(extras=("italy_maiori",))
+        result=suggest_program(self.data,self.transfers,snap,[],new_plan())
+        pair=next(a for a in result["assignments"] if "italy_maiori" in a["destination_ids"])
+        self.assertEqual(len(pair["legs"]),1)
+        self.assertEqual(pair["legs"][0]["label"],"Maiori ↔ Minori")
+
+    def test_invalid_configuration_leaves_research_available(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        before=deepcopy(app.session_state["advisor_plan"])
+        next(w for w in app.number_input if w.key and w.key.startswith("ita01_") and
+             w.key.endswith("_rome")).set_value(1).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Ajuste a distribuição" in w.value for w in app.info))
+        self.assertTrue(any("Hospedagem e deslocamentos" in w.value for w in app.markdown))
+        self.assertFalse(any("Subtotal conhecido" in w.label for w in app.metric))
+        self.assertEqual(app.session_state["advisor_plan"],before)
+
+    def test_personalized_15_day_app_confirm_keeps_discarded_and_pending_out(self):
+        from streamlit.testing.v1 import AppTest
+        from trip01_supplemental_discovery import build_trip_discovery
+        from ux502_destination_interests_model import empty_interests,set_interest
+        from italy_honeymoon_model import ticket_sample
+        wishlist=empty_interests()
+        discovery=build_trip_discovery()
+        for k,p in (("italy_capri","discarded"),("italy_amalfi","must_visit"),
+                    ("italy_positano","must_visit"),("italy_salerno","interested")):
+            wishlist=set_interest(wishlist,k,p,discovery)
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120)
+        app.session_state["ux502_interests"]=wishlist
+        app.run()
+        before=deepcopy(app.session_state["advisor_plan"])
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def field(suffix):
+            return next(w for w in app.number_input if w.key and w.key.startswith("ita01_") and w.key.endswith(suffix))
+        field("_rome").set_value(5).run()
+        field("_coast").set_value(9).run()
+        clean()
+        selection=next(w for w in app.multiselect if w.label=="Outros destinos da proposta (opcionais)")
+        selection.set_value(list(dict.fromkeys(selection.value+["italy_capri","italy_salerno"]))).run()
+        clean()
+        next(w for w in app.checkbox if w.key and "_personalize_" in w.key).check().run()
+        app.button(key="ita05c_apply_program").click().run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],before)
+        app.button(key="italy_starter_open").click().run()
+        self.assertTrue(any("Apenas na composição" in w.value and "Capri" in w.value and "Salerno" in w.value
+                            for w in app.caption))
+        app.button(key="italy_starter_confirm").click().run()
+        clean()
+        adopted=app.session_state["advisor_plan"]
+        self.assertEqual(adopted["italy_days"],15)
+        self.assertTrue({"italy_capri","italy_salerno"}<=set(adopted["italy_proposal"]["itinerary_place_ids"]))
+        self.assertFalse({"italy_capri","italy_salerno"} & {v["destination_id"] for v in adopted["flexible_visits"]})
+        self.assertEqual(app.session_state["ux502_interests"],wishlist)
+        self.assertEqual(adopted["total_days"],before["total_days"])
+        tickets=ticket_sample(self.data,"balanced",snapshot=adopted["italy_proposal"],visits=adopted["flexible_visits"])
+        self.assertFalse(any("capri" in row["id"] for row in tickets["items"]))
+        validate_flow_backup(adopted,self.catalog)

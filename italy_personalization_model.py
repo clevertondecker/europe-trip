@@ -152,6 +152,9 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
     if dated_rome:
         chosen=set(dated_rome["attractions"])
         roman=[c for c in roman if not chosen.intersection(c["activity_ids"])]
+        if "italy_rome__5" not in chosen:
+            roman.append(item(["italy_rome"],"Villa Borghese e Pincio","Parque, mirantes e uma pausa tranquila.",
+                              "low","walk","flex",group="rome_relax",activity_ids=("italy_rome__5",)))
         for candidate in roman:
             candidate["description"]="Alternativa editorial não agendada: "+candidate["description"]
     for day in range(2,rome+1):
