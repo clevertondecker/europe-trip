@@ -7,7 +7,6 @@ from outing_cost_evidence import load_outing_evidence
 
 
 def _open_action(action) -> None:
-    from itinerary_flow_model import ITALY_STAGE
     from ux64_navigation_model import select_public_task
     from ux_planning_journey_ui import request_planning
     from destination_identity import canonical_destination_id
@@ -20,11 +19,13 @@ def _open_action(action) -> None:
     if kind=="organize":
         stage=action["stage"]
         request_planning(state,"organize",stage,
-                         destination=destination if stage==ITALY_STAGE else None)
+                         destination=destination)
         return
     if kind in ("housing","return"):
         base=state["advisor_plan"]["base_city"]
-        state.pop("rec03a_context",None)
+        from rec03b_handoffs import CONTEXT
+        state.pop(CONTEXT,None)
+        state.pop("ux37_return_research",None)
         set_task(state,"Explorar","Cidades-base")
         state["ux40_selected_city"]=base
         state["expanded_bases_detail_city"]=base

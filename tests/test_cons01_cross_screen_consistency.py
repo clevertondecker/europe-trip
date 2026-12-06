@@ -119,21 +119,79 @@ render_rail_coverage(view=scope_rail(view, ["metz","luxembourg_city"], ["luxembo
         self.assertEqual(app.session_state["advisor_plan"]["base_city"],"strasbourg")
         self.assertEqual(app.session_state["advisor_plan"]["italy_days"],8)
 
+    def test_workflow_drafts_cleared_on_restore_or_identity_change(self):
+        from rec03a_session import clear_recommendation_context,sync_identity
+        from ux_planning_journey_model import clear_workflow_context
+        plan=new_plan()
+        other=new_plan(base="metz")
+        preview=preview_settings(plan,{"base_city":"nancy"})
+        initial={"advisor_plan":other,"rec03a_identity":"owner:a",
+                 "workflow_alt_preview":preview,"workflow_alt_base":"nancy",
+                 "workflow_priority_destinations":["obernai"],"workflow_settings_open":True,
+                 "ux37_return_research":{"base":"nancy","destination":"colmar"}}
+        for clear in (clear_workflow_context,
+                      lambda s:clear_recommendation_context(s,clear_finance=True),
+                      lambda s:sync_identity(s,"owner:b")):
+            state=deepcopy(initial)
+            clear(state)
+            self.assertFalse(any(k.startswith(("workflow_","ux37_return_")) for k in state))
+            self.assertEqual(state["advisor_plan"],other)
+        state=deepcopy(initial)
+        clear_recommendation_context(state)
+        self.assertEqual(state["workflow_alt_preview"],preview)
+
+    def test_italian_preference_conflicts_are_explicit_and_read_only(self):
+        from planning_workflow_model import preference_review
+        plan=new_plan()
+        plan["mandatory_destinations"]=["roma","obernai"]
+        plan["excluded_destinations"]=["italy_ravello","lucerne"]
+        before=deepcopy(plan)
+        self.assertEqual(preference_review(plan,["italy_ravello","italy_amalfi"],
+                         scope_ids=["italy_rome","italy_ravello","italy_amalfi"]),
+                         {"avoided_included":["italy_ravello"],"priorities_missing":["italy_rome"]})
+        self.assertEqual(plan,before)
+
+    def test_next_action_italian_and_european_focus(self):
+        from itinerary_flow_model import ITALY_STAGE
+        catalog=load_attractions()
+        plan=add_undated_choices(new_plan(),catalog,["italy_ravello"],ITALY_STAGE)
+        plan=add_undated_choices(plan,catalog,["colmar"],FRANCE_STAGE)
+        for target,stage in (("italy_ravello",ITALY_STAGE),("colmar",FRANCE_STAGE)):
+            source="""
+import streamlit as st
+from ux37_next_actions_ui import _open_action
+from ux_planning_journey_ui import apply_planning_request
+st.button("Abrir",on_click=_open_action,args=(st.session_state["action"],))
+apply_planning_request(st.session_state)
+"""
+            app=AppTest.from_string(source)
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["action"]=next(a for a in next_actions(plan,catalog,{"items":[]},limit=20)
+                                              if a["id"]=="organize:"+target)
+            app.run()
+            app.button[0].click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["flow_journey_visit_focus"],(stage,target))
+            self.assertEqual(app.session_state["flow_active_stage"],stage)
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+
     def test_current_estimate_same_in_overview_and_detail(self):
         from data_model import load_data,money_brl
-        from route_budget_model import itinerary_cost_basis,itinerary_cost_composition,route_budget_projection
+        from route_budget_model import current_itinerary_projection
         plan=new_plan()
         plan["italy_days"]=15
+        plan=add_undated_choices(plan,load_attractions(),["obernai"],FRANCE_STAGE)
         data=load_data()
-        basis=itinerary_cost_basis(data,False,plan)
-        expected=route_budget_projection(plan,basis,
-            composition=itinerary_cost_composition(data,False,plan,basis))
+        expected=current_itinerary_projection(data,False,plan)
+        self.assertTrue(expected["pending"])
         common="""
 from trip_plan_model import new_plan
 from data_model import load_data
 from attractions_model import load_attractions
+from itinerary_flow_model import add_undated_choices,FRANCE_STAGE
 plan=new_plan()
 plan["italy_days"]=15
+plan=add_undated_choices(plan,load_attractions(),["obernai"],FRANCE_STAGE)
 data=load_data()
 """
         overview=AppTest.from_string(common+"""
@@ -145,7 +203,16 @@ _compact_budget(plan,load_attractions(),data,False,visual=True,show_link=False)
 from budget_sections_ui import render_budget_details
 render_budget_details(data,plan,False)
 """,default_timeout=120).run()
-        for app in (overview,detail):
+        with patch("budget_sections_ui.render_quotes_summary"):
+            summary=AppTest.from_string(common+"""
+from budget_sections_ui import render_budget_summary
+render_budget_summary(data,plan,False)
+""",default_timeout=120).run()
+        simulation=AppTest.from_string(common+"""
+from route_budget_ui import render_route_budget
+render_route_budget(data,False,plan,context="simulation")
+""",default_timeout=120).run()
+        for app in (overview,detail,summary,simulation):
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual(next(m.value for m in app.metric
                 if m.label=="Subtotal das despesas consideradas"),money_brl(expected["partial_total_brl"]))
