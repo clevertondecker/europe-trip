@@ -186,6 +186,7 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TGV Lyria 9211", "Dijon", "Basel Sbb"),
     ("TGV INOUI 5537", "Nancy", "Strasbourg"),
     ("TER 87408", "Kehl", "Strasbourg"),
     ("TER 96209", "Selestat", "Basel Sbb"),
@@ -459,7 +460,7 @@ def _validate_capture(capture, day, checked_at):
                 and capture["opened_table_date"]==day.isoformat()
                 and "indexed_table_date" not in capture)
     service = capture["service"]
-    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER ", "TRAIN NOMAD ",
+    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
                                                        "DB SNCF Voyageurs en coopération "))
             and service.split()[-1].isdigit())
     require((service,origin,destination) in REVIEWED_RAIL_SERVICES)

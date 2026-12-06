@@ -204,3 +204,13 @@ def data50b1_historical_pairs(test, live_pairs):
         result[key] = original
     test.assertEqual(found, expected)
     return result
+
+
+def data50b1a_historical_pairs(test, live_pairs):
+    """Restore only the explicitly reviewed Dijon replacement."""
+    entry = read("data50b1a_dijon_admission_2026_12.json")
+    key = ("dijon", "interlaken")
+    test.assertEqual(live_pairs[key], entry["record"])
+    test.assertEqual((entry["original"]["base_id"], entry["original"]["destination_id"]), key)
+    test.assertEqual(entry["original"]["source_crosscheck"]["status"], "pending")
+    return {**live_pairs, key: entry["original"]}

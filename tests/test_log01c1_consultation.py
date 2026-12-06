@@ -124,12 +124,12 @@ class ConsultationTests(unittest.TestCase):
         self.assertEqual((catalog,routes), before)
         self.assertEqual(len(routes["routes"]), 72)
         # DATA50B1 adds Kehl–Interlaken to the qualified core pairs.
-        self.assertEqual(counts["rail_time"], 270)
+        self.assertEqual(counts["rail_time"], 271)
         self.assertEqual(counts["integral"], 83)
         # Strasbourg–Lauterbrunnen is the only new legacy matrix row.
         self.assertEqual(counts["recovered_legacy"], 43)
-        self.assertEqual(counts["guide"], 353)
-        self.assertEqual(counts["advisor"], 353)
+        self.assertEqual(counts["guide"], 354)
+        self.assertEqual(counts["advisor"], 354)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
         self.assertEqual(counts["financial_projections_equal"],34)
         self.assertEqual(counts["guide_finance_equal"],612)
