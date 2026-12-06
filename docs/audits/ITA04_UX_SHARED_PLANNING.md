@@ -1,0 +1,27 @@
+# ITA04-UX — Auditoria inicial
+
+Base auditada: `e11423c9814676ad45661a68e4a250f090c24ad7`, confirmada como HEAD da main no início. ITA01 integrado; ITA02 (#374) e ITA03 (#375) abertos em draft. Este documento é incremental, não constitui aceite.
+
+## Constatações e primeira entrega
+
+- UX501 possui um contrato de apresentação de descoberta, busca por nome/atração/alias e galeria com mídia licenciada. A projeção europeia `build_exploration_discovery` também serve consumidores de recomendação e pesquisa; não ampliar indiscriminadamente.
+- UX502 possui documento de interesses versionado com IDs/prioridades e revisão, independente do TripPlan. A validação recebe um inventário completo; `continuity_archive_model.make_archive` e `import_archive` usam a validação padrão.
+- O catálogo italiano autoritativo (`italian_catalog`) contém 10 destinos e atividades editoriais. ITA02 amplia detalhes opcionais, categorias, referências e limitações; manter o ID existente e não inventar referências ausentes. A projeção `build_italy_discovery` permite testar a busca existente sem alterar o universo europeu.
+- `itinerary_eligibility` distingue a etapa pela identidade do destino; `organizer_wishlist_candidates` já admite desejos elegíveis separadamente por etapa. O fluxo UX Planning já projeta lotes para Itália e França.
+- `comparison_destinations_model` excluía visitas italianas do TripPlan, mas não da wishlist; sua entrada legada e o snapshot legado de `recommendation_scope_model` também exigiam proteção. A projeção filtrada valida a lista completa antes de selecionar interesses europeus; usa a etapa/identidade, não o país. O escopo conserva a revisão do documento e as regras de reconciliação existentes.
+- UX132 usa `selected_destinations_for_comparison` para a opção de interesse, mas também enumera todo o inventário para opções de cobertura. Não expor a Itália ao universo de pesquisa ferroviária.
+- `rec03a_suggestions_ui` utiliza `from_state`, `rec05_priority_research_ui` pode invocar o recomendador com a wishlist bruta, e `rec03b_handoffs` possui caminhos legado e projetado. A proteção do escopo e dos itens precisa ser verificada também em testes integrados.
+- UX501 exibe fontes de atrações assumindo URL e categoria presentes e chama DATA8/village research; esses caminhos precisam de tratamento contextual antes da ativação italiana.
+- UX501 resolve fotos sob demanda e possui fallback. Os títulos Wikimedia italianos devem ser desambiguados antes de habilitar consultas; não assumir que nomes portugueses resolvem os artigos corretos.
+
+## Gates antes de habilitar a wishlist mista
+
+1. Auditar os consumidores restantes do catálogo e da wishlist, incluindo universo integral das coberturas, mapas, pesquisa REC05/REC10/REC11/REC12 e recomendações; separar catálogo de descoberta global do inventário europeu de pesquisa sem duplicar dados.
+2. Garantir catálogo global na validação padrão e em todos os caminhos de leitura/escrita privada; testar arquivo antigo e misto, inclusive falha de salvamento.
+3. Exibir a etapa usando o seletor contextual compartilhado, manter a Europa padrão e isolar estados de filtros; usar catálogo global para ações e apenas subconjunto da etapa para apresentação.
+4. Reutilizar galeria, mídia e editor de roteiro; permitir fonte/categoria ausente e não invocar o motor francês em cards italianos.
+5. Validar integração com ITA02/ITA03 após integração à main; revisar propostas e seleção individual, datas e orçamento. Sem merge antes de revisão e CI no HEAD final.
+
+## Validação
+
+Foram adicionados testes unitários de projeção, escopo, alias, round-trip de lista mista usando inventário explícito e descoberta italiana. Ainda não comprovam persistência privada ponta a ponta, ranking/custos/cobertura das 34 bases, AppTest ou screenshots. A galeria italiana ainda não está ativada. Nenhum dado privado real foi modificado.
