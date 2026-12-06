@@ -55,11 +55,10 @@ def render_research_from_session(*,key,base_ids=None):
             return
         try:
             from rec03a_session import SCOPE
-            from ux502_destination_interests_model import empty_interests
             from base_recommendation_model import recommend_bases
             from rec04_candidate_capabilities import candidate_capabilities
             state=st.session_state
-            from comparison_destinations_model import from_state
+            from comparison_destinations_model import from_state, session_comparison_interests
             from trip01_supplemental_discovery import build_exploration_discovery
             discovery=build_exploration_discovery()
             scope=state.get(SCOPE)
@@ -67,7 +66,7 @@ def render_research_from_session(*,key,base_ids=None):
             # wishlist priority. Older session scopes still use the legacy path.
             interests=(from_state(state,discovery)
                        if "plan_id" in (scope or {}).get("snapshot",{})
-                       else state.get("ux502_interests",empty_interests()))
+                       else session_comparison_interests(state))
             result=recommend_bases(interests,scope,discovery=discovery)
             capabilities=candidate_capabilities()
             queue=prioritize_research(result,base_ids=base_ids,
