@@ -217,8 +217,18 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
     """Preview the exact candidate and its calendar impacts without mutation."""
     from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
-    snapshot=(proposal_snapshot(data,variant) if configuration is None else
-              flexible_proposal_snapshot(data,variant,**configuration))
+    if configuration is None:
+        snapshot=proposal_snapshot(data,variant)
+    else:
+        configuration=deepcopy(configuration)
+        previous=plan.get("italy_proposal")
+        if previous is not None and previous["variant"]==variant:
+            if configuration.get("previous_snapshot",previous)!=previous:
+                raise ValueError("O programa italiano foi alterado; revise a configuração")
+            configuration["previous_snapshot"]=previous
+        elif configuration.get("previous_snapshot") is not None:
+            raise ValueError("Programa italiano anterior incompatível com o plano")
+        snapshot=flexible_proposal_snapshot(data,variant,**configuration)
     lookup={d["id"]:d for d in destinations(catalog)}
     starter=[]
     for dest_id in snapshot["itinerary_place_ids"]:
@@ -274,6 +284,11 @@ def validate_flow_backup(plan:dict,catalog:dict)->None:
             raise ValueError("Formato da proposta italiana não reconhecido")
         if stored["status"]!="proposta exploratória" or stored["reserved"] or stored["hotel_confirmed"]:
             raise ValueError("Backup não pode afirmar reserva italiana")
+        from italy_honeymoon_model import flexible_proposal_snapshot
+        flexible_proposal_snapshot(load_honeymoon(),stored["variant"],
+            rome_nights=stored["rome_nights"],coast_nights=stored["coast_nights"],
+            naples_nights=stored["naples_nights"],coast_base=stored["coast_base_proposed"],
+            itinerary_place_ids=stored["itinerary_place_ids"],days_detail=stored["days_detail"])
     for row in plan.get("flexible_visits",[]):
         clean=_validated_choice(catalog,row["destination_id"],
                                 row["attractions"],row["period"])
