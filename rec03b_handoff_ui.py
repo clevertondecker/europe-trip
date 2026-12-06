@@ -380,7 +380,7 @@ def render_profile_context(plan):
     return True
 
 
-def render_contextual_map(plan):
+def render_contextual_map(plan, *, map_data=None):
     context,discovery,research=context_for("map")
     from_profile=bool(context and st.session_state.get("rec03a_profile_map_origin") in context["base_ids"])
     st.button("Voltar à ficha da cidade" if from_profile else "Voltar às cidades sugeridas",
@@ -395,7 +395,7 @@ def render_contextual_map(plan):
     st.markdown("## Mapa das alternativas e destinos selecionados")
     try:
         points,missing=contextual_points(context,plan,discovery=discovery,research=research,
-                                         exploration=load_exploration(),catalog=load_attractions())
+                                         exploration=load_exploration(),catalog=load_attractions(),map_data=map_data)
         origin=next((p for p in points if p["id"]==context["base_ids"][0]),None)
         render_map_view(points,center=(origin["lat"],origin["lon"]) if origin else None,zoom=4.5)
         if missing:

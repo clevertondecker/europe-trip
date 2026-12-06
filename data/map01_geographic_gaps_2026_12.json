@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "source": "GeoNames",
+  "note": "Approximate city-center or archaeological-site reference points only; not station, hotel or entrance coordinates.",
+  "cities": [
+    {
+      "id": "italy_ravello",
+      "country": "Itália",
+      "lat": 40.64932,
+      "lon": 14.61167,
+      "source_url": "https://www.geonames.org/3169562/ravello.html",
+      "checked_at": "2026-12-06",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "italy_pompeii",
+      "country": "Itália",
+      "lat": 40.75,
+      "lon": 14.48333,
+      "source_url": "https://www.geonames.org/3170336/pompeii.html",
+      "checked_at": "2026-12-06",
+      "scope": "approximate_archaeological_site"
+    },
+    {
+      "id": "saumur",
+      "country": "França",
+      "lat": 47.25931,
+      "lon": -0.07808,
+      "source_url": "https://www.geonames.org/2975758/saumur.html",
+      "checked_at": "2026-12-06",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "saint_malo",
+      "country": "França",
+      "lat": 48.647379,
+      "lon": -2.008769,
+      "source_url": "https://www.geonames.org/2978640/saint-malo.html",
+      "checked_at": "2026-12-06",
+      "scope": "approximate_city_center"
+    },
+    {
+      "id": "dinan",
+      "country": "França",
+      "lat": 48.455525,
+      "lon": -2.050493,
+      "source_url": "https://www.geonames.org/3021356/dinan.html",
+      "checked_at": "2026-12-06",
+      "scope": "approximate_city_center"
+    }
+  ]
+}
