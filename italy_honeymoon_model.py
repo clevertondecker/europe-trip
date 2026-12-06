@@ -157,6 +157,11 @@ def optional_comparison(payload:dict)->list[dict]:
     ]
 
 
+def priced_visit_scope(visits)->list:
+    """Canonical selection only: dates/editorial text do not determine ticket prices."""
+    return sorted((v["destination_id"],sorted(v["attractions"])) for v in (visits or []))
+
+
 def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
                       eurfx:float,extra_night:bool=False,*,remaining_allowance_eur=None,
                       airfare_covered_ticket_ids=(),snapshot=None,visits=None)->dict:
@@ -225,7 +230,8 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
             "extra_night_included":bool(extra_night),
             "window":preview_nights(scenario,extra_night),
             "snapshot":snapshot,
-            "other_missing":sample["missing"]}
+             "priced_visit_scope":priced_visit_scope(visits) if snapshot is not None else None,
+             "other_missing":sample["missing"]}
 
 
 def italy_itinerary_places(payload:dict|None=None)->list[dict]:
@@ -295,7 +301,7 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                 ids.insert(1,"italy_"+coast_base)
         if naples_nights and "italy_naples" not in ids:
             ids.append("italy_naples")
-        elif not naples_nights:
+        elif not naples_nights and original["naples_nights"]:
             ids=[x for x in ids if x!="italy_naples"]
     else:
         ids=deepcopy(itinerary_place_ids)
@@ -338,7 +344,8 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
             # Only reuse coastal transport descriptions when the departure
             # base and destination choices are unchanged.
             same_coast=(coast_base==original["coast_base_proposed"] and
-                        set(ids)-{"italy_naples"}==set(original["itinerary_place_ids"])-{"italy_naples"})
+                        (set(original["itinerary_place_ids"])-{"italy_naples"})<=
+                        (set(ids)-{"italy_naples"}))
             if same_coast and not reset_editorial:
                 coastal=deepcopy(old_rows[old_rome:old_rome+old_coast])
                 # Flexible/rest days may be removed first when shortening.
