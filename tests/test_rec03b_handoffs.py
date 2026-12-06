@@ -90,6 +90,18 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(len({p["id"] for p in pins}),len(pins))
         self.assertTrue(any(p["id"]=="angers" and "Base candidata" in p["role"] for p in pins))
         self.assertTrue(any(p["id"]=="mulhouse" and "Base oficial" in p["role"] for p in pins))
+        self.assertFalse(missing,missing)
+        self.assertTrue(any(p["id"]=="lucerne" for p in pins))
+        from data_model import load_data
+        from itinerary_planner import load_itinerary
+        from catalog import build_catalog
+        from ux93_map_projection import build_planning_map_catalog,map_identity
+        full=build_planning_map_catalog(build_catalog(load_data()["places"],load_itinerary(),
+                                                      load_attractions()["destinations"]))
+        by_id={map_identity(p["id"]):p for p in full}
+        for pin in pins:
+            general=by_id[map_identity(pin["id"])]
+            self.assertEqual((pin["lat"],pin["lon"]),(general["lat"],general["lon"]))
         for k in ("advisor_plan","scenario_base_selected","ux_mode","ux502_interests","ux41_favorites","ux36_cloud_dirty"):
             self.assertEqual(state[k],before[k])
         sync_identity(state,"new-account")

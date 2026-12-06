@@ -6,7 +6,6 @@ all REC03B context. The wishlist and TripPlan remain authoritative.
 from __future__ import annotations
 
 from copy import deepcopy
-from math import isfinite
 from recommendation_scope_model import reconcile_scope
 from ux64_navigation_model import select_public_task
 from ux_navigation import set_task
@@ -179,26 +178,27 @@ def current_context(state, kind, *, interests, discovery, research):
         return None
 
 
-def contextual_points(context, plan, *, discovery, research, exploration, catalog):
-    """Only existing catalog coordinates. No geocoding, no straight-line routes."""
+def contextual_points(context, plan, *, discovery, research, exploration, catalog, map_data=None):
+    """Use the same geometry as the general map, only for contextual IDs."""
     from rail_evidence_unified_model import canonical_place
     from itinerary_flow_model import selected_rows
-    wanted=set(context["scope"]["destination_ids"])
-    candidate=context["base_ids"][0]
-    official=plan["base_city"]
+    from ux93_map_projection import build_planning_map_catalog, map_identity
+    from trip01_supplemental_discovery import build_trip_discovery
+    from data_model import load_data
+    from itinerary_planner import load_itinerary
+    from catalog import build_catalog
+
+    wanted={canonical_place(key) for key in context["scope"]["destination_ids"]}
+    candidate=canonical_place(context["base_ids"][0])
+    official=canonical_place(plan["base_city"])
     planned={canonical_place(row["id"]) for row in selected_rows(plan,catalog)}
-    names={c["id"]:c for c in discovery["destinations"]}
-    names.update({c["id"]:c for c in research["cities"]})
-    indexed={}
-    for rows in (catalog["destinations"],exploration["destinations"],
-                 exploration["bases"],research["cities"]):
-        for row in rows:
-            lat,lon=row.get("lat"),row.get("lon")
-            if (type(lat) in (int,float) and type(lon) in (int,float)
-                    and isfinite(lat) and isfinite(lon)
-                    and -90<=lat<=90 and -180<=lon<=180
-                    and (lat,lon)!=(0,0)):
-                indexed.setdefault(canonical_place(row["id"]),(row,lat,lon))
+    names={canonical_place(c["id"]):c for c in discovery["destinations"]}
+    names.update({canonical_place(c["id"]):c for c in research["cities"]})
+    map_data=load_data() if map_data is None else map_data
+    historical=build_catalog(map_data["places"],load_itinerary(),catalog["destinations"])
+    full=build_planning_map_catalog(historical,build_trip_discovery(european=discovery),
+                                   exploration=exploration,research=research)
+    indexed={map_identity(row["id"]):row for row in full}
     points=[]
     missing=[]
     for key in sorted(wanted|{candidate,official}):
@@ -207,13 +207,13 @@ def contextual_points(context, plan, *, discovery, research, exploration, catalo
         if key==official: roles.append("Base oficial")
         if key in wanted: roles.append("Destino desejado no escopo")
         if key in planned: roles.append("Destino já no roteiro")
-        if key not in indexed:
+        row=indexed.get(map_identity(key))
+        if row is None:
             missing.append(names.get(key,{}).get("name",key))
             continue
-        row,lat,lon=indexed[key]
         meta=names.get(key,row)
         status="roteiro_proposto" if key==official or key in planned else (
             "candidata" if key==candidate else "opcional")
         points.append({"id":key,"name":meta["name"],"country":meta["country"],
-                       "lat":lat,"lon":lon,"status":status,"role":" · ".join(roles)})
+                       "lat":row["lat"],"lon":row["lon"],"status":status,"role":" · ".join(roles)})
     return points,missing

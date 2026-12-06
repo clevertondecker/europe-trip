@@ -516,7 +516,7 @@ if page == "Visão geral":
                   on_click=_ux125b_open_base_outings)
 
 elif page == "Mapa & destinos" and (st.session_state.get(CONTEXT) or {}).get("kind")=="map":
-    render_contextual_map(active_plan())
+    render_contextual_map(active_plan(), map_data=data)
     if st.button("Abrir mapa geral", key="rec03a_handoff_general_map"):
         st.session_state.pop(CONTEXT,None)
         st.rerun()
@@ -524,7 +524,7 @@ elif page == "Mapa & destinos" and (st.session_state.get(CONTEXT) or {}).get("ki
 elif page == "Mapa & destinos":
     from ux93_map_projection import (annotate_map_places,filter_map_places,unmapped_wishes,
                                      unmapped_planned_places,build_planning_map_catalog,
-                                     missing_destination_names)
+                                     missing_destination_names, planning_base_ids, map_group_counts)
     from trip01_supplemental_discovery import build_trip_discovery
     from rail_evidence_unified_model import canonical_place
     from destination_photo_assets import preferred_destination_photo
@@ -540,15 +540,15 @@ elif page == "Mapa & destinos":
     discovery = build_trip_discovery()
     enriched_catalog = build_planning_map_catalog(enriched_catalog, discovery)
     enriched_catalog = annotate_map_places(
-        enriched_catalog, st.session_state.get("ux502_interests"), active_plan())
+        enriched_catalog, st.session_state.get("ux502_interests"), active_plan(),
+        candidate_ids=planning_base_ids())
     countries_all = sorted({p["country"] for p in enriched_catalog})
-    counts = {group:sum(p["ux93_group"]==group for p in enriched_catalog)
-              for group in ("Na minha lista","No roteiro","Base candidata")}
+    counts = map_group_counts(enriched_catalog)
     st.caption(
         f'{counts["Na minha lista"]} lugar(es) da lista · '
         f'{counts["No roteiro"]} no roteiro · '
         f'{counts["Base candidata"]} bases candidatas no catálogo. '
-        "Nenhum marcador significa reserva confirmada."
+        "As categorias podem se sobrepor; nenhum marcador significa reserva confirmada."
     )
     unavailable=unmapped_wishes(
         enriched_catalog,st.session_state.get("ux502_interests"))
@@ -571,7 +571,7 @@ elif page == "Mapa & destinos":
                                      "Base candidata","Outros destinos"],
                            key="ux93_map_focus")
     with b:
-        statuses=st.multiselect("Etapa de decisão",list(STATUS_LABEL),
+        statuses=st.multiselect("Classificação de pesquisa",list(STATUS_LABEL),
                                 default=list(STATUS_LABEL),
                                 format_func=lambda key:STATUS_LABEL[key],
                                 key="map_statuses", placeholder="Escolha uma ou mais opções")
@@ -581,7 +581,7 @@ elif page == "Mapa & destinos":
         filter_catalog(enriched_catalog,countries=countries,statuses=statuses),
         group=group,stage=stage)
     st.caption(f"{len(current)} ponto(s) no mapa · cores refletem o estado de pesquisa; "
-               "o campo Mostrar distingue wishlist e roteiro. Não há trajetos desenhados.")
+               "o campo Mostrar filtra papéis independentes. Não há trajetos desenhados.")
     if current:
         map_view(current,460,show_labels=False)
         st.caption("Passe o cursor sobre um marcador para ver a classificação. "
@@ -594,7 +594,7 @@ elif page == "Mapa & destinos":
         chosen=by_id[chosen_id]
         with st.container(border=True):
             st.markdown("#### "+chosen["name"]+" · "+chosen["country"])
-            st.caption(chosen["ux93_group"]+" · "+
+            st.caption(" · ".join(chosen["ux93_groups"])+" · "+
                        STATUS_LABEL[chosen["status"]])
             editorial = next((row for row in catalog_destinations
                               if canonical_place(row["id"]) == canonical_place(chosen_id)),None)

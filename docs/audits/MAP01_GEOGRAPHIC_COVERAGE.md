@@ -14,4 +14,10 @@ Problema: o mapa geral combina trip.json, itinerary_options_2027.json e attracti
 - Validação de navegador e CI pendentes; sem alteração de persistência.
 
 ## Fontes novas
-GeoNames: Ravello 3169562, Pompeii 3170336, Saumur 2975758, Saint-Malo (Ille-et-Vilaine) na busca Breizh, Dinan (Côtes-d'Armor) na busca an Arvor. Dinan homônimo em Crozon foi descartado. Consulte o registro JSON para links e escopo.
+GeoNames: Ravello 3169562, Pompeii 3170336, Saumur 2975758, Saint-Malo 2978640 (Ille-et-Vilaine), Dinan 3021356 (Côtes-d'Armor). Dinan homônimo em Crozon foi descartado. Consulte o registro JSON para links e escopo.
+
+## Correções do review
+- Papéis independentes, com classificação histórica preservada como cor; cadastro oficial de bases determina o filtro e contador, inclusive para Colmar/Freiburg. Candidatas italianas de hospedagem não entram no total europeu.
+- Mapa contextual usa o mesmo catálogo e as mesmas coordenadas do geral, inclusive com dados live quando fornecidos pelo app; recorte e papéis do contexto continuam independentes.
+- URLs GeoNames individuais de Saint-Malo e Dinan conferidas. Coordenada (0,0) rejeitada.
+- Teste AppTest do mapa real e teste de paridade das coordenadas dos dois mapas. CI e validação no navegador pendentes.

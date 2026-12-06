@@ -55,7 +55,7 @@ STAGES = {"Itália": "italy", "Temporada europeia": "france"}
 
 
 def annotate_map_places(places: list[dict], interests: dict | None,
-                        plan: dict) -> list[dict]:
+                        plan: dict, *, candidate_ids=None) -> list[dict]:
     wishes = {map_identity(row["destination_id"])
               for row in (interests or {}).get("items", [])
               if row.get("priority") != "discarded"
@@ -64,20 +64,27 @@ def annotate_map_places(places: list[dict], interests: dict | None,
               for v in plan.get("flexible_visits", [])
               if isinstance(v.get("destination_id"), str)}
     visits.update(map_identity(key) for key in plan.get("packages", {}))
+    candidates = (None if candidate_ids is None else
+                  {map_identity(key) for key in candidate_ids})
     output = []
     for place in places:
         copy = deepcopy(place)
         destination_id = map_identity(copy["id"])
+        groups = []
         if destination_id in visits:
-            group = "No roteiro"
-        elif destination_id in wishes:
-            group = "Na minha lista"
-        elif copy.get("status") == "candidata":
-            group = "Base candidata"
-        else:
-            group = "Outros destinos"
-        copy["ux93_group"] = group
-        copy["role"] = group + " · " + (copy.get("role") or "Referência geográfica")
+            groups.append("No roteiro")
+        if destination_id in wishes:
+            groups.append("Na minha lista")
+        if (copy.get("status") == "candidata" if candidates is None
+                else destination_id in candidates):
+            groups.append("Base candidata")
+        if not groups:
+            groups.append("Outros destinos")
+        # Keep the primary label for existing consumers, but filters and
+        # counters use independent membership, not a priority bucket.
+        copy["ux93_group"] = groups[0]
+        copy["ux93_groups"] = groups
+        copy["role"] = " · ".join(groups) + " · " + (copy.get("role") or "Referência geográfica")
         output.append(copy)
     return output
 
@@ -88,10 +95,10 @@ def filter_map_places(places: list[dict], *, group: str = "Todos",
         raise ValueError("Filtro do mapa desconhecido")
     phase = STAGES.get(stage)
     return [p for p in places
-            if (group == "Todos" or p["ux93_group"] == group)
+            if (group == "Todos" or group in p.get("ux93_groups", [p["ux93_group"]]))
             and (phase is None or p.get("phase") == phase)]
 
-def load_map_geometry():
+def load_map_geometry(exploration=None):
     """Reuse existing geographic research before the small MAP01 gap register.
 
     File-backed only; no geocoding, railway requests or edits on app reruns.
@@ -103,7 +110,7 @@ def load_map_geometry():
     from trip01_supplemental_discovery import DATA, append_trip01_candidates
 
     root = Path(__file__).resolve().parent / "data"
-    exploration = load_exploration()
+    exploration = load_exploration() if exploration is None else exploration
     append_trip01_candidates({"destinations": []})
     supplemental = json.loads(DATA.read_text(encoding="utf-8"))
     sources = [
@@ -142,7 +149,8 @@ def extend_map_catalog(places, discovery, sources, *, candidate_ids=()):
             lat, lon = row.get("lat"), row.get("lon")
             if (type(lat) not in (int, float) or type(lon) not in (int, float)
                     or not isfinite(lat) or not isfinite(lon)
-                    or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+                    or not -90 <= lat <= 90 or not -180 <= lon <= 180
+                    or (lat, lon) == (0, 0)):
                 raise ValueError("Coordenadas inválidas: " + identity)
             # Ordered source precedence; do not replace higher-priority geometry.
             geometry.setdefault((identity, row["country"]), (filename, row))
@@ -174,14 +182,24 @@ def extend_map_catalog(places, discovery, sources, *, candidate_ids=()):
     return output
 
 
-def build_planning_map_catalog(places, discovery=None):
+def planning_base_ids(research=None):
+    """The official research roster, independent of historical marker colors."""
+    from base_research_expanded_model import load_research
+    research = load_research(include_candidates=True) if research is None else research
+    return {map_identity(row["id"]) for row in research["cities"]}
+
+
+def build_planning_map_catalog(places, discovery=None, *, exploration=None, research=None):
     """Map-only composition; never change canonical planning or rail catalogs."""
     from trip01_supplemental_discovery import build_trip_discovery
-    from base_research_expanded_model import load_research
 
     discovery = build_trip_discovery() if discovery is None else discovery
-    candidates = [row["id"] for row in load_research(include_candidates=True)["cities"]]
-    return extend_map_catalog(places, discovery, load_map_geometry(), candidate_ids=candidates)
+    return extend_map_catalog(places, discovery, load_map_geometry(exploration),
+                              candidate_ids=planning_base_ids(research))
+
+
+def map_group_counts(places):
+    return {group: len(filter_map_places(places, group=group)) for group in GROUPS}
 
 
 def missing_destination_names(ids, discovery):

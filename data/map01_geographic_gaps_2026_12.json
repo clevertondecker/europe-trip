@@ -35,7 +35,7 @@
       "country": "França",
       "lat": 48.647379,
       "lon": -2.008769,
-      "source_url": "https://www.geonames.org/advanced-search.html?country=FR&q=Breizh",
+      "source_url": "https://www.geonames.org/2978640/saint-malo.html",
       "checked_at": "2026-12-06",
       "scope": "approximate_city_center"
     },
@@ -44,7 +44,7 @@
       "country": "França",
       "lat": 48.455525,
       "lon": -2.050493,
-      "source_url": "https://www.geonames.org/advanced-search.html?country=FR&q=an+Arvor",
+      "source_url": "https://www.geonames.org/3021356/dinan.html",
       "checked_at": "2026-12-06",
       "scope": "approximate_city_center"
     }
