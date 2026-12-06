@@ -156,7 +156,7 @@ class ItineraryFlowAppTests(unittest.TestCase):
         at.button(key="flow_add_open_button").click().run()
         self.assertFalse(at.exception,[e.message for e in at.exception])
         at.selectbox(key="flow_add_destination").set_value("italy_amalfi").run()
-        at.multiselect(key="flow_pick_italy_amalfi").set_value(["italy_amalfi__1"]).run()
+        at.multiselect(key="flow_pick_italy_amalfi").set_value(["italy_amalfi__1","italy_salerno__3"]).run()
         at.selectbox(key="flow_period_italy_amalfi").set_value(
             "Durante a Costa Amalfitana").run()
         at.button(key="flow_add_confirm").click().run()
@@ -165,6 +165,8 @@ class ItineraryFlowAppTests(unittest.TestCase):
         self.assertEqual(plan["revision"],before+1)
         self.assertEqual(plan["assignments"],{})
         self.assertEqual(plan["flexible_visits"][0]["destination_id"],"italy_amalfi")
+        self.assertIn("italy_salerno__3",plan["flexible_visits"][0]["attractions"])
+        self.assertFalse(any(v["destination_id"]=="italy_salerno" for v in plan["flexible_visits"]))
         at.segmented_control(key="ux_section").set_value("Melhorar meu roteiro").run()
         at.selectbox(key="ux_improve_view").set_value("Itália").run()
         self.assertFalse(at.exception,[e.message for e in at.exception])

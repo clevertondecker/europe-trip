@@ -185,6 +185,12 @@ def _render_add(plan:dict,catalog:dict)->None:
                 st.session_state[pick_key]=[x for x in draft if x in labels]
             from ux55_visual_outing_ui import render_destination_preview
             render_destination_preview(dest,catalog,st.session_state[pick_key])
+            if stage==ITALY_STAGE:
+                from italy_honeymoon_ui import render_italy_activity_details
+                from italy_honeymoon_model import load_honeymoon
+                with st.expander("Detalhes das experiências · tempo, esforço e fontes"):
+                    research=load_honeymoon()
+                    render_italy_activity_details(dest["attractions"],research["prices"])
             st.markdown("##### Escolha as atrações para este passeio")
             picked=st.multiselect("Atrações desejadas (opcionais, até 5)",list(labels),
                                   format_func=lambda key:labels[key],

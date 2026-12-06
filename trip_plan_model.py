@@ -76,6 +76,7 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
     if not isinstance(flexible,list) or len(flexible)>80:
         raise ValueError("Visitas flexíveis inválidas")
     seen=set()
+    italy_activities=set()
     for visit in flexible:
         if not isinstance(visit,dict) or not (
                 set(visit)=={"destination_id","stage","attractions","period"}
@@ -95,8 +96,12 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
             len(set(choices))!=len(choices) or
             not isinstance(period,str) or len(period)>80):
             raise ValueError("Visita flexível inválida ou duplicada")
-        if stage=="Itália" and not destination.startswith("italy_"):
-            raise ValueError("Destino não pertence à Itália")
+        if stage=="Itália":
+            if not destination.startswith("italy_"):
+                raise ValueError("Destino não pertence à Itália")
+            if italy_activities.intersection(choices):
+                raise ValueError("Experiência italiana já selecionada em outro destino. Remova a seleção anterior antes de trocar o embarque.")
+            italy_activities.update(choices)
         if stage=="França" and destination.startswith("italy_"):
             raise ValueError("Passeio não pertence à temporada europeia")
         exact=visit.get("exact_date")
