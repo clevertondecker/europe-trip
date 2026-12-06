@@ -252,9 +252,10 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
     for a,b in keys:
         evidence = get_rail_evidence(a,b,rail=rail,exploration=exploration)
         # Source-key aliases are allowed, not a different place or reversal.
-        if (canonical_destination_id(evidence["origin_id"]),
-                canonical_destination_id(evidence["destination_id"])) != (a,b):
-            raise ValueError("Evidência direcional incompatível com o par solicitado")
+        for observation in (evidence, *evidence["observations"]):
+            if (canonical_destination_id(observation["origin_id"]),
+                    canonical_destination_id(observation["destination_id"])) != (a,b):
+                raise ValueError("Evidência direcional incompatível com o par solicitado")
         rows.append(pair_projection_row(a,b,evidence))
     options = dict(current_projection_options() if projection_options is None else projection_options)
     options["include_selected_duration"] = True
