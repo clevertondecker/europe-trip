@@ -47,7 +47,7 @@ class ItalianIntegrationTests(unittest.TestCase):
         scope = confirm_scope(baseline, expected, self.europe)
         original = recommend_bases(baseline, scope, discovery=self.europe, research=research)
         self.assertEqual(len(original["candidates"]), 34)
-        base_ids = [city["id"] for city in research["cities"]]
+        base_ids = ["strasbourg", "metz", "mulhouse"]
         economics = project_economics(base_ids, expected, research=research, plan=plan)
         changed_plan = add_undated_choices(plan, self.catalog, ["italy_rome"], ITALY_STAGE)
         for document in (mixed, set_interest(mixed, "italy_rome", "discarded", self.global_discovery),
