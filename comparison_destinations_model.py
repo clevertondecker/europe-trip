@@ -49,8 +49,11 @@ _REVISION_CONTEXT = "rec03a_comparison_revision_context"
 
 
 def _document_digest(document):
-    return sha256(json.dumps(document, sort_keys=True, ensure_ascii=False,
-                             separators=(",", ":")).encode()).hexdigest()
+    try:
+        return sha256(json.dumps(document, sort_keys=True, ensure_ascii=False,
+                                 separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    except (ValueError, TypeError):
+        return None
 
 
 def session_comparison_interests(state, document=None):
@@ -66,7 +69,8 @@ def session_comparison_interests(state, document=None):
             and type(document.get("revision")) is int
             and type(marker.get("revision")) is int
             and 0 <= marker["revision"] <= document["revision"]
-            and marker.get("digest") == _document_digest(document)):
+            and isinstance(marker.get("digest"), str)
+            and marker["digest"] == _document_digest(document)):
         return {**document, "revision": marker["revision"]}
     return document
 
