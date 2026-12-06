@@ -77,6 +77,8 @@ def render_italy_honeymoon()->None:
     d=load_honeymoon()
     by_id={s["id"]:s for s in d["scenarios"]}
     plan=active_plan()
+    if st.session_state.pop("ita01_reset_extra_after_adoption",False):
+        st.session_state.pop("italy_honeymoon_extra_night",None)
     st.markdown("### Nossa Itália: 10 a 15 dias, sem correr entre cidades")
     st.info("Roma e Costa Amalfitana são destinos obrigatórios. O restante "
             "continua como **proposta exploratória**, não altera o roteiro oficial "
@@ -84,7 +86,8 @@ def render_italy_honeymoon()->None:
     with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
         _map_places()
     st.caption("Escolha as noites de hospedagem. A chegada e a saída são dias de calendário, "
-               "não necessariamente dias inteiros de turismo.")
+               "não necessariamente dias inteiros de turismo. A chegada depende do voo; as datas usam "
+               "a partida como referência ilustrativa até confirmar a chegada.")
     labels={"Equilibrado":"balanced","Econômico e logístico":"economy",
             "Lua de mel e experiência":"experience"}
     adopted=plan.get("italy_proposal")
@@ -98,7 +101,7 @@ def render_italy_honeymoon()->None:
     extra=st.checkbox("Comparar com uma noite adicional na costa",
                       value=False,key="italy_honeymoon_extra_night")
     from hashlib import sha256
-    token=sha256(json.dumps([plan["plan_id"],adopted,chosen,extra],
+    token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],adopted,chosen,extra],
                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     key="ita01_"+token+"_"
     a,b,c=st.columns(3)
@@ -153,7 +156,7 @@ def render_italy_honeymoon()->None:
         config["reset_editorial"]=True
         editorial=flexible_proposal_snapshot(d,chosen,**config)
     # Scope editor widgets to the exact starting program, not an unrelated plan.
-    editor_key=sha256(json.dumps([plan["plan_id"],editorial],sort_keys=True,
+    editor_key=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],editorial],sort_keys=True,
                                  ensure_ascii=False).encode()).hexdigest()[:16]
     with st.expander("Personalizar programa diário"):
         st.caption("Edite o título e as experiências sugeridas. Dias livres são válidos; não são reservas.")
@@ -195,7 +198,7 @@ def render_italy_honeymoon()->None:
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
-    review_token=sha256(json.dumps([plan["plan_id"],plan["revision"],snapshot],
+    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if st.button("Usar esta proposta como ponto de partida",
                  key="italy_starter_open",disabled=bool(preview["conflict"])):
@@ -225,6 +228,7 @@ def render_italy_honeymoon()->None:
                         st.error(str(exc))
                     else:
                         st.session_state.pop("italy_starter_pending",None)
+                        st.session_state["ita01_reset_extra_after_adoption"]=True
                         st.session_state["flow_notice"]="Proposta "+snapshot["label"]+" incluída."
                         st.rerun()
             with b:
