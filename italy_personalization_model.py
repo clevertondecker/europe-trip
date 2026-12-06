@@ -301,3 +301,44 @@ def edit_suggested_day(suggestion, number, row, destination_ids, activities_by_d
             "visit_minutes_range":None,"group_note":None,"legs":[]})
     result["assignments"].sort(key=lambda a:a["day"])
     return result
+
+
+def carry_suggestion(suggestion, previous, snapshot):
+    """Carry only explicitly preserved days across compatible layout edits.
+
+    The existing snapshot builder owns editorial movement. Match its copied
+    rows at the same offset within a stay, never search text to identify a
+    destination or guess a new date.
+    """
+    if not suggestion or not previous or suggestion.get("layout")!=suggestion_layout(previous):
+        return suggestion
+    if suggestion_layout(previous)==suggestion_layout(snapshot):
+        return suggestion
+    old=[previous[k] for k in ("rome_nights","coast_nights","naples_nights")]
+    new=[snapshot[k] for k in ("rome_nights","coast_nights","naples_nights")]
+    selected=set(snapshot["itinerary_place_ids"])
+    result=deepcopy(suggestion)
+    result["layout"]=suggestion_layout(snapshot)
+    result["days_detail"]=deepcopy(snapshot["days_detail"])
+    result["assignments"]=[]
+    result["unallocated"]=[]
+    result["partial_notes"]=[]
+    result["protected_days"]=[]
+    result["rest_days"]=[i for i,row in enumerate(snapshot["days_detail"],1) if row[0]=="Dia livre"]
+    for item in suggestion["assignments"]:
+        if not set(item["destination_ids"])<=selected:
+            continue
+        old_start=new_start=0
+        for region,(old_count,new_count) in enumerate(zip(old,new)):
+            offset=item["day"]-1-old_start
+            if 0<=offset<old_count:
+                same_base=region!=1 or previous["coast_base_proposed"]==snapshot["coast_base_proposed"]
+                number=new_start+offset+1
+                if same_base and offset<new_count and (
+                    previous["days_detail"][item["day"]-1]==snapshot["days_detail"][number-1]
+                ):
+                    result["assignments"].append({**deepcopy(item),"day":number})
+                break
+            old_start+=old_count
+            new_start+=new_count
+    return result

@@ -168,6 +168,11 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
             named.extend(a["name"] for a in get_choice(catalog,key)["attractions"] if a["id"] in chosen.get(key,[]))
         updated=[" e ".join(names),original[1],"; ".join(named) or "Experiências a escolher.",
                  "medium","a definir","logistics"]
+    # Keep a manually written note when editing structured choices.
+    # A previous note may refer to an old destination; mark it for review.
+    prior=suggestion["days_detail"][number-1][2]
+    if original[2]!=prior and original[2]:
+        updated[2]=(updated[2]+" | Observação anterior (revise): "+original[2])[:550]
     proposed=edit_suggested_day(suggestion,number,updated,selected,chosen)
     for key in selected:
         combined={a for item in proposed["assignments"] for a in _assignment_activities(item).get(key,[])}

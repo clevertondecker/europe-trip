@@ -330,3 +330,22 @@ render_italy_honeymoon()
         self.assertEqual(adopted["italy_days"],15)
         self.assertEqual([adopted["italy_proposal"][k] for k in ("rome_nights","coast_nights","naples_nights")],[5,8,1])
         self.assertEqual(adopted["italy_proposal"]["days_detail"][1][0],"Dia livre")
+
+
+    def test_compatible_duration_extension_keeps_structured_choices(self):
+        from italy_personalization_model import carry_suggestion,new_visit_activity_choices
+        snap=self.proposal(extras=("italy_ravello","italy_amalfi","italy_capri"))
+        plan=new_plan()
+        suggestion=suggest_program(self.data,self.transfers,snap,[],plan)
+        suggestion["applied"]=True
+        snap["days_detail"]=deepcopy(suggestion["days_detail"])
+        day=next(a["day"] for a in suggestion["assignments"] if "italy_ravello" in a["destination_ids"])
+        snap["days_detail"][day-1][2]="Meu jantar"
+        expanded=flexible_proposal_snapshot(self.data,"experience",rome_nights=5,coast_nights=8,
+                    naples_nights=0,coast_base="minori",previous_snapshot=snap)
+        carried=carry_suggestion(suggestion,snap,expanded)
+        self.assertTrue(any(a["day"]==day+1 and "italy_ravello" in a["destination_ids"]
+                            for a in carried["assignments"]))
+        self.assertEqual(new_visit_activity_choices(expanded,carried,[],plan["departure_date"],
+                                                     ["italy_ravello"])["italy_ravello"],["italy_ravello__1"])
+        self.assertEqual(expanded["days_detail"][day][2],"Meu jantar")

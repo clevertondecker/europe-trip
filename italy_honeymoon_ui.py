@@ -332,11 +332,14 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
                                  ensure_ascii=False).encode()).hexdigest()[:16]
-    from italy_personalization_model import suggest_program,wishlist_coverage,adoption_choices,new_visit_activity_choices,suggestion_layout
+    from italy_personalization_model import suggest_program,wishlist_coverage,adoption_choices,new_visit_activity_choices,suggestion_layout,carry_suggestion
     # Session-only explicit associations, scoped to account, plan and style.
     applied_key="ita01_personalized_"+sha256(json.dumps(
         [identity,plan["plan_id"],chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     applied=st.session_state.get(applied_key)
+    if applied and source and not editorial_config.get("reset_editorial"):
+        applied=carry_suggestion(applied,source,editorial)
+        st.session_state[applied_key]=applied
     dirty_key=key+"manual_edits"
     suggestion=suggest_program(d,load_italy_transfers(),editorial,wishes,plan)
     # Widget values may be newer than the persisted in-session draft on
@@ -599,7 +602,8 @@ def _render_italy_costs(d,plan,*,snapshot,preview,chosen,identity,rome,coast,nap
     st.markdown("#### Custos da proposta")
     visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
-    st.metric("Bilhetes de referência do casal (subtotal parcial)",_eur(sample["known_sample_subtotal_eur"]))
+    summary=st.container()
+    st.caption("Bilhetes de referência do casal: "+_eur(sample["known_sample_subtotal_eur"]))
     st.caption("Inclui referências dos traslados e das visitas a acrescentar ou manter (inclusive pendentes explicitamente incluídas). Destinos apenas na composição não geram bilhetes de passeio. Não é cotação para 2027.")
     with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
         for row in sample["items"]:
@@ -637,31 +641,32 @@ def _render_italy_costs(d,plan,*,snapshot,preview,chosen,identity,rome,coast,nap
         except ValueError as e:
             st.error(str(e))
             return
-    components=preview["components_eur"]
-    st.markdown("**Resumo para o casal**")
-    categories=[("Hospedagem",["rome_hotel_night","coast_hotel_night"]+
-                 (["naples_hotel_night"] if snapshot["naples_nights"] else [])),
-                ("Alimentação",["food_couple_per_day"]),
-                ("Transporte adicional",["extra_local_transport"]),
-                ("Experiências adicionais",["additional_admissions"]),
-                ("Bilhetes pesquisados (transporte e ingressos)",["known_tickets"])]
-    for label,fields in categories:
-        known=[components.get(k) for k in fields if components.get(k) is not None]
-        value=_eur(sum(known)) if known else "A definir"
-        if known and len(known)!=len(fields):
-            value+=" · parcial"
-        st.write("**"+label+":** "+value)
-    st.metric("Subtotal conhecido — não é o custo total",
-              _eur(preview["manual_plus_known_reference_eur"]))
-    if preview["missing_manual_inputs"]:
-        st.info("Ainda faltam "+", ".join(INPUTS[k] for k in
-                preview["missing_manual_inputs"])+
-                ". Subtotal conhecido não é total da Itália.")
-    else:
-        st.metric("Estimativa manual da etapa Itália (€)",
-                  _eur(preview["illustrative_italy_total_eur"]))
-        st.metric("Estimativa manual da etapa Itália (R$)",
-                  brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
+    with summary:
+        components=preview["components_eur"]
+        st.markdown("**Resumo para o casal**")
+        categories=[("Hospedagem",["rome_hotel_night","coast_hotel_night"]+
+                     (["naples_hotel_night"] if snapshot["naples_nights"] else [])),
+                    ("Alimentação",["food_couple_per_day"]),
+                    ("Transporte adicional",["extra_local_transport"]),
+                    ("Experiências adicionais",["additional_admissions"]),
+                    ("Bilhetes pesquisados (transporte e ingressos)",["known_tickets"])]
+        for label,fields in categories:
+            known=[components.get(k) for k in fields if components.get(k) is not None]
+            value=_eur(sum(known)) if known else "A definir"
+            if known and len(known)!=len(fields):
+                value+=" · parcial"
+            st.write("**"+label+":** "+value)
+        st.metric("Subtotal conhecido — não é o custo total",
+                  _eur(preview["manual_plus_known_reference_eur"]))
+        if preview["missing_manual_inputs"]:
+            st.info("Ainda faltam "+", ".join(INPUTS[k] for k in
+                    preview["missing_manual_inputs"])+
+                    ". Subtotal conhecido não é total da Itália.")
+        else:
+            st.metric("Estimativa manual da etapa Itália (€)",
+                      _eur(preview["illustrative_italy_total_eur"]))
+            st.metric("Estimativa manual da etapa Itália (R$)",
+                      brl(preview["illustrative_italy_total_brl"], decimals=2, missing=REQUIRED, decimal_comma=False))
     try:
         from italy_budget_ui import offer_support_draft
     except ImportError:
