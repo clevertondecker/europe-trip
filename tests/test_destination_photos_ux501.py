@@ -80,6 +80,32 @@ class DestinationPhotosTests(TestCase):
             self.assertTrue(photo["license"].startswith("CC BY-SA"))
         self.assertIsNone(curated_destination_photo("nonexistent"))
 
+    def test_italian_catalog_has_reviewed_distinct_photo_for_every_destination(self):
+        from itinerary_flow_model import italian_catalog
+        from ux501_destination_discovery_model import build_italy_discovery
+        from ux501_destination_discovery_ui import resolve_destination_photos
+        curated_ids = {key for key in CURATED_COMMONS_FILES if key.startswith("italy_")}
+        catalog_ids = {place["id"] for place in italian_catalog()}
+        self.assertTrue({"italy_amalfi", "italy_ravello"} <= curated_ids)
+        self.assertTrue(curated_ids <= catalog_ids)
+        rows = [row for row in build_italy_discovery()["destinations"]
+                if row["id"] in curated_ids]
+        expected = curated_ids
+        before = deepcopy(rows)
+        with patch("ux501_destination_discovery_ui._cached_visible_photos",
+                   side_effect=AssertionError("Unexpected Wikipedia lookup")):
+            photos = resolve_destination_photos(rows)
+        self.assertEqual(set(photos), expected)
+        self.assertEqual(len({p["source_page"] for p in photos.values()}), len(expected))
+        for key, photo in photos.items():
+            from destination_photo_assets import local_destination_photo
+            self.assertEqual(photo, local_destination_photo(key) or curated_destination_photo(key))
+            self.assertTrue(photo["author"])
+            self.assertTrue(photo["license_url"].startswith("https://creativecommons.org/licenses/"))
+        self.assertEqual(rows, before)
+        self.assertEqual(photos["italy_amalfi"]["author"], "Beatriz Posada Alonso")
+        self.assertEqual(photos["italy_ravello"]["author"], "Luca Aless")
+
     def test_angers_and_annecy_photos_have_verified_credits(self):
         expected={
             "angers":("Marom~commonswiki","CC BY-SA 3.0","/by-sa/3.0/"),
