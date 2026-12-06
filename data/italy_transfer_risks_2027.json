@@ -39,11 +39,11 @@
     },
     {
       "id": "salerno_maiori",
-      "label": "Salerno → Maiori ou Minori",
+      "label": "Salerno → Maiori",
       "mode": "Ferry Travelmar, alternativa ônibus SITA 5120",
       "operator_minutes": 30,
       "known_couple_sample_eur": 20,
-      "fare_note": "€10 pessoa/trecho Salerno–Maiori em 2026; para Minori também €10",
+      "fare_note": "€10 por pessoa por trecho Salerno–Maiori; referência 2026.",
       "source_url": "https://www.travelmar.it/_download/tariffe-2026.pdf",
       "luggage": "30 min são navegação até Maiori; tempo entre estação/píer e hotel pendente",
       "risks": "Mar agitado, ferry sazonal ou lotado, malas no embarque",
@@ -52,7 +52,23 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "checked_at": "2026-12-06",
+          "period": "Tabela desde 06/06/2026",
+          "detail": "Salerno Piazza Concordia → Maiori: 30 min de navegação, 6 saídas listadas, 09:00 a 18:00. Maiori → Salerno: 7 saídas, 09:25 a 19:35.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "checked_at": "2026-12-06",
+          "period": "14/09–01/11/2026",
+          "detail": "Ônibus Amalfi–Maiori–Salerno com horários diferentes por dia e calendário escolar.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "base_amalfi",
@@ -69,7 +85,23 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "checked_at": "2026-12-06",
+          "period": "Tabela desde 06/06/2026",
+          "detail": "Maiori → Amalfi: 15 min, 8 saídas; Minori → Amalfi: 10 min, 8 saídas; Salerno Concordia → Amalfi: 35 min, 11 saídas. Retorno de Amalfi para Maiori/Minori até 19:10; para Salerno Concordia até 20:40.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "checked_at": "2026-12-06",
+          "period": "14/09–01/11/2026",
+          "detail": "Alternativa terrestre entre Amalfi e Salerno via Maiori/Minori; ponto de ônibus não equivale ao porto.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "base_positano",
@@ -86,7 +118,23 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "checked_at": "2026-12-06",
+          "period": "Tabela desde 06/06/2026",
+          "detail": "Salerno Concordia → Positano: 70 min; Amalfi → Positano: 25 min. Maiori/Minori: troca em Amalfi. Positano → Maiori/Minori: último horário listado 18:30, com troca; não é garantia de retorno.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "checked_at": "2026-12-06",
+          "period": "14/09–01/11/2026",
+          "detail": "Ônibus Amalfi–Positano–Sorrento em ambos sentidos; distinguir dias úteis e domingos. Trânsito e filas podem comprometer conexões.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "base_ravello",
@@ -103,7 +151,16 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "checked_at": "2026-12-06",
+          "period": "14/09–01/11/2026",
+          "detail": "Quadro XV inclui Scala–Ravello–Amalfi em ambos sentidos. Horários variam por dia; acesso ao jardim e espera não incluídos. Tarifa não verificada.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "base_capri",
@@ -120,7 +177,23 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.nlg.it/tratte/capri-maiori/",
+          "checked_at": "2026-12-06",
+          "period": "25/06–30/09/2026",
+          "detail": "Maiori → Capri: 08:25, 09:45, 15:45 com troca em Amalfi; Capri → Maiori: 09:45, 15:45, 17:15. Para retorno 15:45, operador publica chegada Amalfi 16:40 e saída Travelmar 18:00; retirar segundo cartão de embarque em Capri.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.nlg.it/tratte/capri-minori/",
+          "checked_at": "2026-12-06",
+          "period": "24/06–30/09/2026",
+          "detail": "Minori → Capri: 08:35, 09:55, 15:55; Capri → Minori: 09:45, 15:45, 17:15; troca em Amalfi. €56 ida e volta por adulto mais taxa de desembarque de €5/pessoa em abril–outubro.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "base_nap_airport",
@@ -137,7 +210,23 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "checked_at": "2026-12-06",
+          "period": "14/09–01/11/2026",
+          "detail": "Quadro XV tem ônibus Amalfi–Napoli via Maiori; linha 5080 alternativa por Agerola. Poucas partidas diretas da costa para Nápoles; não chegam necessariamente ao aeroporto.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.nlg.it/tratte/linea-napoli-beverello-maiori/",
+          "checked_at": "2026-12-06",
+          "period": "25/06–30/09/2026",
+          "detail": "Maiori → Napoli Beverello: quatro saídas listadas, 08:25, 09:45, 13:40 e 15:45, com troca em Amalfi. Não usar como plano principal para voo no mesmo dia.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "naples_french_base",
@@ -155,6 +244,84 @@
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
       "checked_at": "2026-11-15"
+    },
+    {
+      "id": "salerno_minori",
+      "label": "Salerno Piazza Concordia → Minori",
+      "mode": "Ferry Travelmar; ônibus SITA como alternativa",
+      "operator_minutes": 40,
+      "known_couple_sample_eur": 20,
+      "fare_note": "€10 por pessoa por trecho; 2026",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "luggage": "Acesso estação–porto–hotel não incluído; verificar bagagens",
+      "risks": "Mar, espera e escadas",
+      "backup": "SITA Amalfi–Salerno",
+      "complete_door_to_door_minutes": null,
+      "actual_2027_total_couple_eur": null,
+      "return_time_2027_confirmed": false,
+      "source_status": "published_2026_or_logistics_research",
+      "checked_at": "2026-12-06",
+      "observations": [
+        {
+          "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "checked_at": "2026-12-06",
+          "period": "Tabela desde 06/06/2026",
+          "detail": "6 saídas de Salerno 09:00–18:00; Minori → Salerno 7 saídas 09:15–19:25.",
+          "valid_for_2027": false
+        }
+      ]
+    },
+    {
+      "id": "maiori_minori",
+      "label": "Maiori ↔ Minori",
+      "mode": "Ferry, ônibus ou caminhada",
+      "operator_minutes": 5,
+      "known_couple_sample_eur": 6,
+      "fare_note": "€3 por pessoa/trecho; amostra do casal só ida",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "luggage": "Ferry é navegação curta; trilha tem desnível e não é indicada com malas",
+      "risks": "Mar ou calor e escadas",
+      "backup": "Ônibus SITA; caminhada sem bagagem se adequada",
+      "complete_door_to_door_minutes": null,
+      "actual_2027_total_couple_eur": null,
+      "return_time_2027_confirmed": false,
+      "source_status": "published_2026_or_logistics_research",
+      "checked_at": "2026-12-06",
+      "observations": [
+        {
+          "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "checked_at": "2026-12-06",
+          "period": "Tabela desde 06/06/2026",
+          "detail": "Maiori → Minori 7 saídas 08:25–18:40; Minori → Maiori 7 saídas 09:15–19:25.",
+          "valid_for_2027": false
+        }
+      ]
+    },
+    {
+      "id": "base_pompeii",
+      "label": "Salerno ou Nápoles → Pompei FS → parque arqueológico",
+      "mode": "Trenitalia + ônibus Pompei Link",
+      "operator_minutes": null,
+      "known_couple_sample_eur": null,
+      "fare_note": "Tarifa e duração não verificadas",
+      "source_url": "https://www.trenitalia.com/it/regionale/collegamenti-regionale/pompei-link.html",
+      "luggage": "Malas grandes não entram no parque; confirmar guarda-bagagens",
+      "risks": "Conexões distintas; acesso desde costa exige primeiro trecho extra",
+      "backup": "Fazer Pompeia a partir de Salerno ou Nápoles; não forçar no dia de voo",
+      "complete_door_to_door_minutes": null,
+      "actual_2027_total_couple_eur": null,
+      "return_time_2027_confirmed": false,
+      "source_status": "published_2026_or_logistics_research",
+      "checked_at": "2026-12-06",
+      "observations": [
+        {
+          "source_url": "https://www.trenitalia.com/it/regionale/collegamenti-regionale/pompei-link.html",
+          "checked_at": "2026-12-06",
+          "period": "Consulta 06/12/2026; 2027 pendente",
+          "detail": "Venda integrada trem + ônibus não elimina a existência de contratos de transporte distintos. Conferir parada e entrada do parque.",
+          "valid_for_2027": false
+        }
+      ]
     }
   ]
 }
