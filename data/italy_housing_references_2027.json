@@ -847,6 +847,45 @@
       ],
       "notes": "Confirmar taxa, horário e transfer para aeroporto; não pressupor noite obrigatória.",
       "extra_sources": []
+    },
+    {
+      "id": "casa_marisa",
+      "city": "amalfi",
+      "name": "Casa Marisa",
+      "region": "Amalfi, próximo a Atrani segundo anúncio",
+      "type": "apartamento privativo",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.airbnb.com/rooms/8878837",
+      "checked_at": "2026-12-06",
+      "features": [
+        "terraço",
+        "cozinha",
+        "acesso ao mar por escadas, compartilhado com outros hóspedes",
+        "elevador anunciado"
+      ],
+      "offers": [
+        {
+          "id": "casa_marisa_entire",
+          "room": "Apartamento inteiro",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "candidate_only",
+          "period": "Sem consulta de preço para setembro",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 3,
+            "max_nights": null
+          },
+          "conditions": "Limpeza €70 por estadia anunciada; taxa de março a outubro; confirmar total com taxa de serviço, cancelamento e condições. Não assumir preço da diária.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Anúncio Airbnb CIN IT065104C2HAN68BQT; confirmar endereço/município, trajeto com malas e existência de detector de fumaça (anúncio informa indisponível).",
+      "extra_sources": []
     }
   ],
   "food_evidence": [
@@ -921,6 +960,54 @@
       "source_url": "https://www.ilgolosario.it/it/giardiniello-ip00086",
       "checked_at": "2026-12-06",
       "note": "Guia gastronômico secundário; valores não confirmados pelo restaurante."
+    },
+    {
+      "city": "amalfi",
+      "name": "La Taverna del Duca",
+      "items": [
+        {
+          "name": "Carbonara",
+          "eur": 18,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Lasagna",
+          "eur": 18,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Prato especial do dia",
+          "eur": 25,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://amalfilatavernadelduca.com/menu/",
+      "checked_at": "2026-12-06",
+      "note": "Cardápio direto; não equivale a refeição completa."
+    },
+    {
+      "city": "salerno",
+      "name": "Fatte 'Na Pizza",
+      "items": [
+        {
+          "name": "Margherita (retirada)",
+          "eur": 4.5,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Frittatina de pasta (retirada)",
+          "eur": 3,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Capricciosa (salão)",
+          "eur": 7,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://fattenapizzasa.it/menu/",
+      "checked_at": "2026-12-06",
+      "note": "Diferenciar retirada e salão. Cardápio anunciado, não preço médio municipal."
     }
   ],
   "food_profiles": [

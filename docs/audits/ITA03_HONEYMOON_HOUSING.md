@@ -39,3 +39,15 @@ Próxima integração: após ITA02 #374, mostrar alternativas e comparação na 
 ## Pendências
 
 Cotar setembro de 2027 (ou evidência setembro 2026), especialmente Roma, Minori, Amalfi e Nápoles; adicionar apartamentos equivalentes, cardápios Salerno/Amalfi e transfer terrestre/serviços praia com condições. Confirmar banheiro, escadas, ruído, taxa vigente, condições de cancelamento e pagamento, horário do voo. Comparação econômica completa, adoção e AppTest após integração UI. CI ainda não confirmada. Sem reserva ou preço definitivo.
+
+## Segunda rodada — alimentação e saída terrestre
+
+- [La Taverna del Duca, Amalfi](https://amalfilatavernadelduca.com/menu/): carbonara/lasanha €18 e prato especial €25, por prato. [Fatte 'Na Pizza, Salerno](https://fattenapizzasa.it/menu/): Margherita para retirada €4,50, frittatina €3; capricciosa no salão €7. Consulta 06/12/2026. Não equiparar prato a refeição completa, nem retirada a jantar romântico.
+- [Casa Marisa, Airbnb](https://www.airbnb.com/rooms/8878837): apartamento inteiro para 2, terraço e cozinha; limpeza €70, taxa anunciada €3/pessoa/noite (março–outubro). Diária não disponível; não inferir preço. Identidade CIN no registro.
+- [Tabela municipal de táxis de Amalfi](https://comune.amalfi.sa.it/content/download/2546/48771/file/Tariffe_Taxi_Amalfi.pdf), p. 1, consultada 06/12/2026, vigência/ano não explícitos. Até 4 pessoas, saída Zona 1 sem parada/desvio: aeroporto ou estação de Nápoles €170; estação Salerno €130; Ravello €55; Positano €90; Minori €40; Maiori €50. Zona 2 +€10, Zona 3/Pogerola +€15. Não assumir tarifa reversa ou duração porta a porta.
+- [Maiori/Minori → Nápoles, DT Service](https://www.maiorishuttle.com/service/maiori-minori-to-naples-private-transfer/): €160 anunciado por transfer; aeroporto/estação ou hotel no centro com suplemento €15; Afragola +€25. Operador indica cerca de 75 min ou mais conforme trânsito. Data/horário/capacidade e bagagens ainda não cotados.
+- [Salerno → Nápoles, DT Service](https://www.maiorishuttle.com/service/salerno-to-naples-private-transfer/): página individual €174; listagem agregada €145, divergência não conciliada, priorizar confirmação no operador. Aproximadamente 1h segundo operador, trânsito variável. Não usar valor menor como tarifa garantida.
+
+Exemplo de trade-off (não cotação): comparar última noite na costa com última noite em Nápoles, mantendo total de noites. Diferença de hospedagem = diária total Nápoles - diária total costa; adicionar diferenças de transfer, taxas, alimentação e esforço, sem somar nova noite quando apenas redistribuir. Não presumir vencedor. Estas referências alimentam futuramente o campo de transporte complementar FIN03B, não duplicam o catálogo de bilhetes ITA02.
+
+Total após segunda rodada: 20 propriedades e 30 referências, 5 fontes de alimentação. Ainda sem cotação específica para setembro de 2027. Alfieri anuncia apartamentos a partir de €80 na estação de setembro, mas sem imóvel individual associado; não admitido no dataset. Lae Domus em Atrani apresenta preços conflitantes na mesma página e não é uma das bases canônicas; não admitido.
