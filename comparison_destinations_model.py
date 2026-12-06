@@ -1,7 +1,7 @@
 """UX131: explicit transient research projection, not a wishlist document."""
 from dataclasses import dataclass
 from destination_identity import outing_destination_id
-from ux502_destination_interests_model import validate_interests, ordered_interests, LABELS
+from ux502_destination_interests_model import validate_interests, comparison_interests, LABELS
 
 PLANNED = "planned_only"
 PRIORITY_LABELS = {**LABELS, PLANNED: "No roteiro · sem prioridade na lista"}
@@ -32,7 +32,7 @@ def project_comparison_destinations(interests, plan, discovery, catalog):
                 unmatched.append(row["name"])
             else:
                 planned.add(key)
-    priorities={r["destination_id"]:r["priority"] for r in wishes["items"]}
+    priorities={r["destination_id"]:r["priority"] for r in comparison_interests(wishes,discovery)}
     entries=[]
     for key in sorted(set(priorities)|planned):
         original=priorities.get(key)
@@ -50,7 +50,7 @@ def from_state(state, discovery):
 
 def comparison_items(value, discovery):
     if not isinstance(value,ComparisonDestinations):
-        return ordered_interests(value,discovery)
+        return comparison_interests(value,discovery)
     return sorted([{"destination_id":key,"priority":priority,
                     "wishlist_priority":original,"in_plan":planned,
                     "origin": ("Minha lista + No roteiro" if original not in (None,"discarded") and planned
