@@ -203,6 +203,66 @@ class FlexibleItalyProposalTests(unittest.TestCase):
         self.assertIn("Férias",preview["conflict"])
         self.assertEqual(plan["italy_days"],10)
 
+    def test_same_duration_redistribution_blocks_new_transfer_conflict(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import adopt_italy_starter,italy_starter_preview,schedule_italy_day
+        from attractions_model import load_attractions
+        from datetime import date,timedelta
+        catalog=load_attractions()
+        plan=adopt_italy_starter(new_plan(),catalog,"balanced",confirmed=True,
+                configuration=dict(rome_nights=4,coast_nights=8,naples_nights=0,coast_base="maiori"))
+        visit_date=(date.fromisoformat(plan["departure_date"])+timedelta(days=5)).isoformat()
+        plan=schedule_italy_day(plan,catalog,"italy_amalfi",visit_date)
+        before=deepcopy(plan)
+        config=dict(rome_nights=5,coast_nights=7,naples_nights=0,coast_base="maiori",
+                    reset_editorial=True)
+        preview=italy_starter_preview(plan,catalog,"balanced",configuration=config)
+        self.assertEqual(preview["italy_days_delta"],0)
+        self.assertIn(visit_date,preview["conflict"])
+        with self.assertRaisesRegex(ValueError,"deslocamento"):
+            adopt_italy_starter(plan,catalog,"balanced",configuration=config,confirmed=True)
+        self.assertEqual(plan,before)
+
+    def test_removed_optional_visit_is_explicit_and_budget_tracks_candidate(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import adopt_italy_starter,italy_starter_preview,upsert_choice,schedule_italy_day
+        from attractions_model import load_attractions
+        from italy_honeymoon_model import ticket_sample
+        catalog=load_attractions()
+        plan=upsert_choice(new_plan(),catalog,"italy_capri",["italy_capri__1"],
+                           "Durante a Costa Amalfitana")
+        plan=schedule_italy_day(plan,catalog,"italy_capri","2027-09-15")
+        config=dict(rome_nights=4,coast_nights=5,naples_nights=0,coast_base="maiori")
+        retained=italy_starter_preview(plan,catalog,"balanced",configuration=config)
+        removed=italy_starter_preview(plan,catalog,"balanced",configuration=config,
+                                      remove_destinations=["italy_capri"])
+        self.assertEqual(retained["retained_outside"][0]["destination_id"],"italy_capri")
+        self.assertEqual(removed["removed"][0]["exact_date"],"2027-09-15")
+        self.assertFalse(removed["retained_outside"])
+        def ids(p):
+            return {x["id"] for x in ticket_sample(self.data,"balanced",snapshot=p["snapshot"],
+                                      visits=p["candidate_visits"])["items"]}
+        self.assertIn("capri_landing",ids(retained))
+        self.assertNotIn("capri_landing",ids(removed))
+        self.assertEqual(adopt_italy_starter(plan,catalog,"balanced",configuration=config,
+                         remove_destinations=["italy_capri"]),plan)
+        final=adopt_italy_starter(plan,catalog,"balanced",configuration=config,
+                                 remove_destinations=["italy_capri"],confirmed=True)
+        self.assertEqual(final["revision"],plan["revision"]+1)
+        self.assertEqual(final["flexible_visits"],removed["candidate_visits"])
+        with self.assertRaises(ValueError):
+            italy_starter_preview(plan,catalog,"balanced",configuration=config,
+                                  remove_destinations=["italy_rome"])
+
+    def test_added_optional_destination_keeps_existing_editorial_rows(self):
+        initial=self.make(4,7,0)
+        initial["days_detail"][5][2]="Jantar especial"
+        ids=initial["itinerary_place_ids"]+["italy_capri","italy_naples"]
+        expanded=self.make(4,8,0,previous_snapshot=initial,itinerary_place_ids=ids)
+        self.assertEqual(expanded["days_detail"][5][2],"Jantar especial")
+        self.assertIn("italy_naples",expanded["itinerary_place_ids"])
+        self.assertEqual(self.make(4,8,0,previous_snapshot=expanded),expanded)
+
 
 class FlexibleItalyAppTests(unittest.TestCase):
     def test_edit_cancel_confirm_15_days_and_restore_on_rerun(self):
@@ -239,3 +299,33 @@ render_italy_honeymoon()
         app.run()
         clean()
         self.assertEqual(app.session_state["advisor_plan"],adopted)
+
+    def test_working_edits_survive_extension_and_manual_cost_isolated(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def field(suffix):
+            return next(w for w in app.number_input if w.key and
+                        w.key.startswith("ita01_") and w.key.endswith(suffix))
+        def day(index):
+            return next(w for w in app.text_area if w.key and
+                        w.key.startswith("ita01_editor_") and w.key.endswith(f"_{index}_activities"))
+        def price():
+            return next(w for w in app.text_input if w.key and
+                        w.key.startswith("italy_budget_") and w.key.endswith("_coast_hotel_night"))
+        clean()
+        original=deepcopy(app.session_state["advisor_plan"])
+        day(7).set_value("Passeio personalizado na costa").run()
+        price().set_value("123").run()
+        field("_rome").set_value(5).run()
+        clean()
+        self.assertEqual(day(8).value,"Passeio personalizado na costa")
+        self.assertEqual(price().value,"")
+        field("_coast").set_value(7).run()
+        clean()
+        self.assertEqual(day(8).value,"Passeio personalizado na costa")
+        self.assertEqual(app.session_state["advisor_plan"],original)
