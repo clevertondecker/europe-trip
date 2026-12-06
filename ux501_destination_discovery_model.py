@@ -112,6 +112,61 @@ def build_destination_discovery(*, catalog=None, exploration=None,
     }
 
 
+
+def build_italy_discovery(*, places=None) -> dict:
+    """Project the existing honeymoon catalog into the shared card contract.
+
+    ITA01 contains editorial activities; ITA02 adds optional documentary
+    details. Missing categories, source links and photos remain unknown.
+    This projection never enters European rail or base research.
+    """
+    from itinerary_flow_model import ITALY_STAGE, italian_catalog
+
+    places = italian_catalog() if places is None else places
+    rows = []
+    for place in places:
+        attractions = []
+        for activity in place["attractions"]:
+            details = activity.get("details") or {}
+            attractions.append({
+                "id": activity["id"],
+                "name": activity["name"],
+                "category": details.get("category"),
+                "source_url": details.get("source_url"),
+                "kind": "italy_honeymoon_reference",
+                "alias_names": [],
+                "additional_sources": [],
+                "reconciled_source_ids": [],
+                "documentary_record": deepcopy(activity),
+            })
+        rows.append({
+            "id": place["id"],
+            "name": place["name"],
+            "country": "Itália",
+            "stage": ITALY_STAGE,
+            "sources": [place["source"]] if place.get("source") else [],
+            "attractions": attractions,
+            "attraction_count": len(attractions),
+            "categories": sorted({a["category"] for a in attractions if a["category"]}),
+            "photo": deepcopy(place.get("photo")),
+            "source_url": place.get("source_url"),
+            "research_status": "italy_honeymoon_references",
+            "feasible_from_base": None,
+            "verified_weekend_return": False,
+            "officially_selected": False,
+        })
+    rows.sort(key=lambda row: (row["name"], row["id"]))
+    return {
+        "destinations": rows,
+        "destination_count": len(rows),
+        "unique_attractions_count": sum(row["attraction_count"] for row in rows),
+        "countries": sorted({row["country"] for row in rows}),
+        "categories": sorted({c for row in rows for c in row["categories"]}),
+        "base_required": False,
+        "read_only": True,
+    }
+
+
 def filter_destinations(discovery: dict, *, country=None, categories=(),
                         query="", selected=()) -> list[dict]:
     """Pure filtering; unknown destinations remain visible without rail proof."""
