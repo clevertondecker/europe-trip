@@ -277,7 +277,8 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
     # The legacy transient basket remains global; filtering never removes entries.
 
     if focused is not None:
-        st.caption("Destino em foco: "+focused["name"])
+        st.caption(("Destino escolhido na ficha da cidade-base: " if stage == FRANCE_STAGE else
+                    "Destino em foco: ")+focused["name"])
         subset = [focused]
     else:
         snapshot = _restore_filters(discovery)
