@@ -14,6 +14,20 @@ def _italy_proposal():
     open_italian_task(st.session_state, "Configurar lua de mel")
 
 
+def _discover_stage(stage):
+    """Keep the two discovery filter snapshots isolated on a stage handoff."""
+    from ux_planning_journey_ui import _discover
+    from ux501_destination_discovery_ui import _FILTER_DEFAULTS
+
+    state = st.session_state
+    if stage not in (ITALY_STAGE, FRANCE_STAGE):
+        raise ValueError("Etapa inválida")
+    if state.get("ux501_active_stage") == ITALY_STAGE and stage == FRANCE_STAGE:
+        state.setdefault("ux502_discovery_filters", {**_FILTER_DEFAULTS, "ux501_categories": []})
+    state["ux501_active_stage"] = stage
+    _discover()
+
+
 def duration_markup(italy_days, total_days):
     """The strip is proportional to the official plan, not a completion score."""
     italy = int(italy_days)
@@ -28,7 +42,7 @@ def duration_markup(italy_days, total_days):
 
 
 def _stage_card(plan, catalog, view, stage, base):
-    from ux_planning_journey_ui import request_planning, _discover
+    from ux_planning_journey_ui import request_planning
     from ux100_base_card_photos import render_base_card_photo
 
     state = st.session_state
@@ -63,25 +77,32 @@ def _stage_card(plan, catalog, view, stage, base):
         st.write(f'**{info["wished"]}** desejados · **{info["planned"]}** incluídos · '
                  f'**{info["organized"]}** organizados')
 
-        action = ("build" if info["eligible"] else "organize" if info["pending"]
-                  else "review" if info["planned"] else None)
-        labels = {"build": ("Incluir destinos", "Incluir destinos da minha lista"),
-                  "organize": ("Organizar visitas", "Organizar visitas pendentes"),
+        actions = []
+        if info["eligible"]:
+            actions.append("build")
+        if info["pending"]:
+            actions.append("organize")
+        if info["planned"]:
+            actions.append("review")
+        labels = {"build": (f'Incluir {info["eligible"]} destino(s)', "Incluir destinos da minha lista"),
+                  "organize": (f'Organizar {info["pending"]} visita(s)', "Organizar visitas pendentes"),
                   "review": ("Ver destinos", "Consultar meus destinos")}
         keys = {"build": "ux121_include_", "organize": "ux121_organize_",
                 "review": "ux121_destinations_"}
-        if action:
+        for action in actions:
+            # The global recommendation only controls emphasis, never availability.
             primary = view["next"] == action and view["next_stage"] == stage
-            st.button(labels[action][int(primary)], key="flow_journey_primary" if primary else keys[action] + stage,
+            st.button(labels[action][int(primary)],
+                      key="flow_journey_primary" if primary else keys[action] + stage,
                       type="primary" if primary else "secondary", width="stretch",
                       on_click=request_planning, args=(state, action, stage))
-        elif not italy and view["next"] not in ("choose", "exploratory"):
-            st.button("Explorar destinos", key="ux121_europe_discover", on_click=_discover,
-                      width="stretch")
+        if not italy and not actions:
+            st.button("Explorar destinos", key="ux121_europe_discover",
+                      on_click=_discover_stage, args=(FRANCE_STAGE,), width="stretch")
         if italy:
             st.button("Revisar proposta italiana" if proposal else "Configurar lua de mel",
-                      key="ux121_italy_proposal", on_click=_italy_proposal, width="stretch",
-                      type="secondary" if action else "primary")
+                      key="ux121_italy_proposal", on_click=_italy_proposal, width="stretch")
+
 
 
 def _render_pending(view):
@@ -113,10 +134,11 @@ def _render_commitments(view):
     st.markdown("#### Próximos compromissos planejados")
     commitments = view["commitments"]
     if not commitments:
-        st.caption("Nenhuma data individual ou viagem com período definido. Agendar é opcional.")
+        st.caption("Nenhuma visita ou viagem com período ou data definidos. Agendar é opcional.")
         return
     for entry in commitments[:4]:
-        label = "Viagem agrupada" if entry["kind"] == "group" else "Visita individual"
+        label = ("Viagem agrupada" if entry["kind"] == "group" else
+                 "Visita individual · data definida" if entry["start"] else "Visita individual · período definido")
         if entry["start"]:
             timing = _date(entry["start"])
             if entry["end"] != entry["start"]:
@@ -157,9 +179,10 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
     st.caption("Organizados = com período ou data · nenhuma reserva inferida")
     st.divider()
     st.markdown("#### Etapas da viagem")
-    for column, stage in zip(st.columns(2, gap="small"), (ITALY_STAGE, FRANCE_STAGE)):
-        with column:
-            _stage_card(plan, catalog, view, stage, base)
+    with st.container(key="ux121_stages"):
+        for column, stage in zip(st.columns(2, gap="small"), (ITALY_STAGE, FRANCE_STAGE)):
+            with column:
+                _stage_card(plan, catalog, view, stage, base)
     _render_pending(view)
 
     with st.container(border=True, key="ux121_budget"):
@@ -173,4 +196,5 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
     _render_commitments(view)
     # Existing sidebar/review own all persistence.
     st.button("Consultar meus destinos", key="flow_journey_primary" if view["next"] == "review" else "ux121_save_review",
+              type="primary" if view["next"] == "review" else "secondary",
               on_click=request_planning, args=(state, "review"))

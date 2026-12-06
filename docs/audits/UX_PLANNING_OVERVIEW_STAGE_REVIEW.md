@@ -15,3 +15,6 @@ As capturas mostram cabeçalho alto, indicadores soltos, próximo passo antes do
 
 ## Implementação após retomada
 Visão geral reorganizada: cabeçalho compacto, faixa proporcional às durações, quatro indicadores globais, fotos licenciadas existentes e cartões de etapas com desejos e ações contextuais; pendências depois das etapas, projeção financeira em destaque com avisos preservados e compromissos vazios sem cartão. Controles de configuração e alternativa existentes permanecem no contexto global para evitar widgets duplicados. Nenhuma escrita em TripPlan. CI e validação visual ainda pendentes.
+
+## Correções do review
+Exploração da temporada europeia encaminha explicitamente a etapa e evita herdar filtros italianos. Incluir, organizar e consultar ficam disponíveis simultaneamente quando aplicáveis, com destaque único da recomendação global. Visitas individuais com período sem data entram nos compromissos sem inferir reserva ou data. A moldura de foto existente recebe proporção 16:9 apenas na visão geral. Testes incluem handoff, ações independentes, estado vazio, foto ausente, proposta legada divergente e orçamento parcial. Validação no navegador permanece pendente.

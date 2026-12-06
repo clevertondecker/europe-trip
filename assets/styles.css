@@ -1164,3 +1164,14 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux124b-profile-header .st-key-ux109-city-photo [data-testid="stImage"] img,
  .st-key-ux124b-profile-header .st-key-ux109-city-photo .ux100-photo-fallback{height:120px}
 }
+
+/* UX121: the existing photo component gets an equal, responsive frame only here. */
+.st-key-ux121_stages div[class*="st-key-ux100_photo_"] [data-testid="stImage"] img,
+.st-key-ux121_stages .ux100-photo-fallback{
+ width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;box-sizing:border-box;
+}
+.st-key-ux121_stages .ux100-photo-credit{min-height:2.7em;}
+@media(max-width:680px){
+ .st-key-ux121_stages div[class*="st-key-ux100_photo_"] [data-testid="stImage"] img,
+ .st-key-ux121_stages .ux100-photo-fallback{aspect-ratio:16/9;height:auto;}
+}

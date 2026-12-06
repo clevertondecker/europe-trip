@@ -56,6 +56,9 @@ def project_planning(plan, interests, discovery, catalog, *, private_saved=False
         for day in row["individual_dates"]:
             commitments.append({"kind":"individual","name":row["name"],"stage":row["stage"],
                                 "start":day,"end":day,"period":None})
+        if not row["individual_dates"] and row["individual_period"]:
+            commitments.append({"kind":"individual","name":row["name"],"stage":row["stage"],
+                                "start":None,"end":None,"period":row["individual_period"]})
         group_id=row["group_id"]
         if group_id and group_id not in seen_groups:
             seen_groups.add(group_id)

@@ -67,8 +67,13 @@ class OverviewTests(unittest.TestCase):
         view=self.project(True)
         self.assertEqual(view["counts"]["organized"],4)
         self.assertEqual(view["counts"]["dated"],1)
-        self.assertEqual(len(view["commitments"]),2)
-        self.assertEqual([e["kind"] for e in view["commitments"]],["group","individual"])
+        self.assertEqual(len(view["commitments"]),3)
+        self.assertEqual([e["kind"] for e in view["commitments"]],["group","individual","individual"])
+        period_only=view["commitments"][-1]
+        self.assertEqual(period_only["name"],"Colmar")
+        self.assertEqual(period_only["period"],"Férias restantes")
+        self.assertIsNone(period_only["start"])
+        self.assertIsNone(period_only["end"])
         self.assertEqual(view["stages"][FRANCE_STAGE]["groups"],1)
         self.assertEqual(view["stages"][FRANCE_STAGE]["pending"],1)
         self.plan,_=apply_outing(self.plan,self.catalog,"obernai",[],"Férias restantes",confirmed=True)
@@ -112,6 +117,101 @@ render_planning_journey(active_plan(),load_attractions(),summary_only=True)
             self.assertEqual(app.session_state["ux502_interests"],self.wishes)
             self.assertEqual(app.session_state["ux48_weekend_groups"],self.groups)
 
+
+    def overview_app(self,plan,wishes):
+        source="""
+import streamlit as st
+from planning_session import active_plan
+from attractions_model import load_attractions
+from ux_planning_journey_ui import render_planning_journey, apply_planning_request
+from ux504_guided_journey_model import apply_navigation_request
+apply_navigation_request(st.session_state)
+apply_planning_request(st.session_state)
+render_planning_journey(active_plan(),load_attractions(),summary_only=True)
+"""
+        app=AppTest.from_string(source,default_timeout=90)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.session_state["ux502_interests"]=deepcopy(wishes)
+        return app
+
+    def test_europe_discovery_handoff_preserves_italian_filters(self):
+        plan=add_undated_choices(new_plan(),self.catalog,["italy_rome"],ITALY_STAGE)
+        wishes=empty_interests()
+        app=self.overview_app(plan,wishes)
+        italian={"ux501_search":"Roma","ux501_country":"Itália","ux501_categories":[],"ux501_page":2}
+        app.session_state["ux501_active_stage"]=ITALY_STAGE
+        app.session_state["ux502_italy_discovery_filters"]=deepcopy(italian)
+        app.session_state["ux501_search"]="Roma"
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            app.button(key="ux121_europe_discover").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux501_active_stage"],FRANCE_STAGE)
+            self.assertEqual(app.session_state["ux_area"],"Explorar")
+            self.assertEqual(app.session_state["ux502_italy_discovery_filters"],italian)
+            self.assertEqual(app.session_state["ux502_discovery_filters"]["ux501_search"],"")
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+
+    def test_inclusion_and_organization_are_independent(self):
+        wishes=set_interest(self.wishes,"brussels","must_visit",self.discovery)
+        app=self.overview_app(self.plan,wishes)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.button(key="flow_journey_primary").label,"Incluir destinos da minha lista")
+            self.assertIn("ux121_destinations_"+FRANCE_STAGE,{b.key for b in app.button})
+            self.assertEqual([b.key for b in app.button if b.proto.type=="primary"],["flow_journey_primary"])
+            app.button(key="ux121_organize_"+FRANCE_STAGE).click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["flow_journey_view"],"organize")
+            self.assertEqual(app.session_state["flow_active_stage"],FRANCE_STAGE)
+            self.assertEqual(app.session_state["advisor_plan"],self.plan)
+            self.assertEqual(app.session_state["ux502_interests"],wishes)
+
+    def test_empty_and_missing_photos_remain_actionable(self):
+        plan=new_plan()
+        app=self.overview_app(plan,empty_interests())
+        with patch("continuity_ui._private_store",return_value=None), \
+             patch("ux100_base_card_photos.base_card_photo_record",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual([b.key for b in app.button if b.proto.type=="primary"],["flow_journey_primary"])
+            self.assertIn("ux121_italy_proposal",{b.key for b in app.button})
+            self.assertIn("ux121_europe_discover",{b.key for b in app.button})
+            self.assertEqual(sum("ux100-photo-fallback" in m.value for m in app.markdown),2)
+            self.assertTrue(any("Nenhuma visita ou viagem" in c.value for c in app.caption))
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+
+    def test_legacy_proposal_with_different_duration_does_not_show_stale_stays(self):
+        from italy_honeymoon_model import load_honeymoon, proposal_snapshot
+        plan=new_plan()
+        plan["italy_days"]=15
+        plan["italy_proposal"]=proposal_snapshot(load_honeymoon(),"balanced")
+        app=self.overview_app(plan,empty_interests())
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("duração anterior" in c.value for c in app.caption))
+            self.assertFalse(any("Hospedagens propostas:" in c.value for c in app.caption))
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+
+    def test_visual_budget_preserves_unknown_cost_and_negative_margin_warnings(self):
+        source="""
+from itinerary_flow_ui import _compact_budget
+_compact_budget({}, {}, {}, False, show_link=False, visual=True)
+"""
+        snapshot=dict(country_budget_notice="Custos locais a verificar",outings_available=False,
+                      total=75000,cap=70000,margin=-5000,missing=["outro"],
+                      planned_days=70,reference_days=65)
+        with patch("itinerary_flow_ui.official_budget_for_plan",return_value=snapshot):
+            app=AppTest.from_string(source).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("projeção parcial excede o teto" in w.value for w in app.warning))
+            self.assertTrue(any("Custos locais a verificar" in w.value for w in app.warning))
+            self.assertTrue(any("1 componente(s)" in c.value for c in app.caption))
+            self.assertTrue(any("margem não é dinheiro livre" in c.value for c in app.caption))
+            self.assertTrue(any("sem reprecificação automática" in c.value for c in app.caption))
 
     def test_research_only_overview_opens_catalog_without_mutation(self):
         source="""
