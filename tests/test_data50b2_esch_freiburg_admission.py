@@ -2,10 +2,11 @@
 import json
 import unittest
 from copy import deepcopy
+from datetime import date
 from pathlib import Path
 
 from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
-from rec06_composed_rail import validate_composed_rail
+from rec06_composed_rail import validate_composed_rail, _validate_capture
 from rec10_recommendation_policy import usable_time
 from rec11_evidence_model import classify_evidence
 from ux132_research_coverage_model import build_coverage_view
@@ -84,3 +85,23 @@ class Data50b2FreiburgAdmissionTest(unittest.TestCase):
                 cap["rail_mode_evidence"][field] = value
                 with self.assertRaises(ValueError):
                     validate_composed_rail(row, altered)
+
+    def test_consistent_clock_mutations_cannot_escape_reviewed_mode_binding(self):
+        evidence = json.loads(DATA.with_name("rec06_composed_rail_evidence_2026_12.json").read_text())
+        capture = next(c for c in evidence["captures"] if c["id"] == "data50b2-bas-frei-104")
+        service_day = date.fromisoformat(capture["service_date"])
+        checked = date.fromisoformat(capture["checked_at"])
+        # Test the capture directly, so a mismatch in the parent journey
+        # cannot mask a weakness in the capture validator.
+        _validate_capture(capture, service_day, checked)
+        for departure, arrival, elapsed in (("15:17", "15:52", 35),
+                                            ("15:16", "15:53", 37),
+                                            ("15:26", "15:52", 26)):
+            with self.subTest(departure=departure, arrival=arrival):
+                altered = deepcopy(capture)
+                altered["stops"][0]["clock"] = departure
+                altered["stops"][-1]["clock"] = arrival
+                altered["direct_option"].update(departure=departure,
+                                                arrival=arrival, duration_min=elapsed)
+                with self.assertRaises(ValueError):
+                    _validate_capture(altered, service_day, checked)

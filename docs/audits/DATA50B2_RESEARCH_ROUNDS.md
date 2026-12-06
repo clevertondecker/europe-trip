@@ -104,3 +104,7 @@ HEAD 64eb412, CI 47699912411: checks aprovados; shards em andamento na consulta.
 ### Revisão de CI — preservação histórica
 
 CI 47699424657 e 47699912411 falharam exclusivamente em DATA41A: snapshot DATA40C contém as três referências Arlon anteriores, substituídas de forma explícita no manifesto DATA50B2. Aplicada a mesma restauração de pares históricos já utilizada em DATA33/DATA44B, sem alterar dado produtivo ou afrouxar comparações. Nova CI obrigatória.
+
+### Review final — correções
+
+Comparação estrutural contra a base original e os oito manifestos: 19 pares alterados (7 inseridos e 12 substituídos), sem duplicatas, sem alterações em moradia/urbano ou capturas/estações/viagens anteriores. Teste acumulado na CI 47700439287, shard 0, confirmou 8/13 tempos utilizáveis para cada base e +9 pares avaliáveis; catálogo 17/22/22/22/21 de 58. Os 14 IDs da captura privada não foram fornecidos. Corrigida a ligação do CFF 104 ao horário de chegada da evidência DB e aos relógios SNCF revisados, com mutações coerentes de relógios e duração testadas no próprio validador de captura. Cache SNCB ampliado para as duas origens efetivamente revisadas, sem alteração do contrato de fontes. Nenhum dado de viagem alterado. As 19 composições compartilham o TGV 9879: evidência indicativa correlacionada, não validações operacionais independentes. Nova CI após sincronização com main obrigatória.

@@ -310,7 +310,7 @@ def _cfl_annual_reference():
 _SNCB_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_rail_2026_12.json")
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def _sncb_annual_reference(origin="Namur"):
     reference = json.loads(_SNCB_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
     _validate_annual_reference(reference)
@@ -619,6 +619,12 @@ def _validate_capture(capture, day, checked_at):
             and option["service"]==service and type(option["transfers"]) is int and option["transfers"]==0
             and type(option["duration_min"]) is int
             and option["duration_min"]==minute(option["arrival"])-minute(option["departure"]))
+    if cff_104:
+        # Pin the reviewed SNCF endpoint clocks and reconcile the arrival with
+        # the DB mode evidence. The latter covers only Basel Bad Bf onward.
+        require(option["departure"] == "15:16"
+                and option["arrival"] == rail["arrival"] == "15:52"
+                and minute(option["departure"]) < minute(rail["departure"]) < minute(option["arrival"]))
     times = [minute(s["clock"]) for s in stops]
     require(all(b>a for a,b in zip(times,times[1:])))
     require(len({s["station"] for s in stops})==len(stops))
