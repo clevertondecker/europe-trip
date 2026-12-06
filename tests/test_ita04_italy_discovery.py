@@ -38,3 +38,19 @@ class ItalianDiscoveryTests(unittest.TestCase):
         self.assertIsNone(row["attractions"][1]["source_url"])
         self.assertIsNone(row["attractions"][1]["category"])
         self.assertIsNone(row["photo"])
+
+
+    def test_ita02_shared_sunset_counted_once_but_discoverable_at_each_boarding_place(self):
+        from italy_honeymoon_model import load_honeymoon
+        data = load_honeymoon()
+        discovery = build_italy_discovery()
+        expected = {a["id"] for p in data["itinerary_places"] for a in p["attractions"]}
+        self.assertEqual(discovery["unique_attractions_count"], len(expected))
+        self.assertGreater(len(expected), 22)
+        self.assertIn("Praia", discovery["categories"])
+        shared = "italy_salerno__3"
+        places = {p["id"] for p in discovery["destinations"]
+                  if shared in {a["id"] for a in p["attractions"]}}
+        self.assertEqual(places, {"italy_maiori", "italy_amalfi", "italy_salerno"})
+        self.assertEqual(len(expected), len({a["id"] for p in discovery["destinations"]
+                                            for a in p["attractions"]}))
