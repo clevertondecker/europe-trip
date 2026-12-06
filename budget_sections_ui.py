@@ -12,13 +12,12 @@ from ux64_navigation_model import select_public_task
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     st.markdown(page_header(
         "Visão financeira", "NOSSA EUROPA 2027 · ORÇAMENTO",
-        "Veja os custos considerados para o roteiro e as pendências antes de comparar a meta.",
+        "Veja as despesas consideradas para o roteiro e o que ainda precisa ser pesquisado.",
         tag="Estimativa do roteiro", variant="compact",
     ),unsafe_allow_html=True)
     official=official_budget_for_plan(data,finance_live,plan)
-    scenario=official["scenario"]
     from route_budget_ui import render_route_budget
-    render_route_budget(data, finance_live, plan, target=scenario["cap_brl"])
+    render_route_budget(data, finance_live, plan)
     with st.expander("Consultar referência histórica oficial"):
         _render_historical_summary(official, finance_live)
     render_quotes_summary(data,plan,finance_live)
@@ -37,7 +36,7 @@ def _render_historical_summary(official, finance_live):
     scenario=official["scenario"]
     cards=kpi_cards([
         {"name":"Teto planejado","value":money_brl(scenario["cap_brl"]),
-         "hint":"Cenário oficial · não é gasto","icon":"◎","highlight":True},
+         "hint":"Cenário oficial · não é gasto","icon":"◎"},
         {"name":"Total oficial estimado","value":money_brl(official["total"]),
          "hint":"Referência + excedente conhecido de passeios" if official["outings_available"] else "Planilha · sem recálculo de passeios","icon":"▤"},
         {"name":"Margem oficial","value":money_brl(official["margin"]),
@@ -81,43 +80,44 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
         "Consulte categorias, fontes e lacunas das estimativas cadastradas.",
         variant="compact",
     ),unsafe_allow_html=True)
-    official=official_budget_for_plan(data,finance_live,plan)
     from route_budget_ui import render_route_budget
-    render_route_budget(data,finance_live,plan,target=official["cap"])
-    st.markdown("#### Reconciliação da referência histórica")
-    st.caption("As categorias abaixo são os valores originais da planilha; "
-               "a estimativa do roteiro acima substitui a provisão de passeios e usa a duração atual. "
-               "Não some as duas projeções.")
-    labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
-            "transport":"Transporte local","excursions":"Passeios"}
-    from base_scenario_model import base_country
-    from official_budget_model import country_budget_notice
-    notice=country_budget_notice(base_country(plan["base_city"]))
-    if notice:
-        st.warning(notice)
-    st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
-                  for k in ("rent","groceries","dining","transport","excursions")],
-                 hide_index=True,width="stretch",height=240)
-    st.markdown(section_heading(
-        "CUSTOS POR CATEGORIA","Categorias da viagem completa",
-        variant="compact",
-    ),unsafe_allow_html=True)
-    st.bar_chart([{"Categoria":r["name"],"Valor (R$)":r["amount"]}
-                  for r in scenario["components"]],
-                 x="Categoria",y="Valor (R$)",horizontal=True,height=325)
-    st.caption("Total de referência: "+money_brl(baseline["total"])+
-               " · teto: "+money_brl(scenario["cap_brl"])+
-               " · margem: "+money_brl(baseline["balance"]))
-    st.caption("Excedente conhecido de passeios: "+money_brl(official["known_excursions_overage_brl"])+
-               " · projeção histórica ajustada: "+money_brl(official["total"])+
-               " · margem nominal ajustada: "+money_brl(official["margin"]))
-    if not official["outings_available"] or official["has_unknown_costs"]:
-        st.warning("Referência histórica ajustada incompleta; margem nominal não é valor disponível.")
-    if abs(baseline["rounding_difference"])>.1:
-        st.warning("Há diferença de arredondamento no orçamento. Validar planilha.")
-    st.warning("Valores não incluem cotações verificadas de hospedagem mobiliada para "
-               "60 noites nem todas as viagens de trem. Não classifique informação "
-               "desconhecida como €0.")
+    render_route_budget(data, finance_live, plan, context="details")
+    official = official_budget_for_plan(data, finance_live, plan)
+    with st.expander("Consultar categorias e fontes da referência histórica"):
+        st.markdown("#### Reconciliação da referência histórica")
+        st.caption("As categorias abaixo são os valores originais da planilha. "
+                   "A estimativa do roteiro acima substitui a provisão de passeios e usa a duração atual. "
+                   "Não some as duas projeções.")
+        labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
+                "transport":"Transporte local","excursions":"Passeios"}
+        from base_scenario_model import base_country
+        from official_budget_model import country_budget_notice
+        notice=country_budget_notice(base_country(plan["base_city"]))
+        if notice:
+            st.warning(notice)
+        st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
+                      for k in ("rent","groceries","dining","transport","excursions")],
+                     hide_index=True,width="stretch",height=240)
+        st.markdown(section_heading(
+            "CUSTOS POR CATEGORIA","Categorias da viagem completa",
+            variant="compact",
+        ),unsafe_allow_html=True)
+        st.bar_chart([{"Categoria":r["name"],"Valor (R$)":r["amount"]}
+                      for r in scenario["components"]],
+                     x="Categoria",y="Valor (R$)",horizontal=True,height=325)
+        st.caption("Total de referência: "+money_brl(baseline["total"])+
+                   " · teto: "+money_brl(scenario["cap_brl"])+
+                   " · margem: "+money_brl(baseline["balance"]))
+        st.caption("Excedente conhecido de passeios: "+money_brl(official["known_excursions_overage_brl"])+
+                   " · projeção histórica ajustada: "+money_brl(official["total"])+
+                   " · margem nominal ajustada: "+money_brl(official["margin"]))
+        if not official["outings_available"] or official["has_unknown_costs"]:
+            st.warning("Referência histórica ajustada incompleta; margem nominal não é valor disponível.")
+        if abs(baseline["rounding_difference"])>.1:
+            st.warning("Há diferença de arredondamento no orçamento. Validar planilha.")
+        st.warning("Valores não incluem cotações verificadas de hospedagem mobiliada para "
+                   "60 noites nem todas as viagens de trem. Não classifique informação "
+                   "desconhecida como €0.")
     render_quotes_details(plan)
     st.link_button("Consultar planilha financeira oficial",
                    data["sources"]["spreadsheet"],width="stretch")

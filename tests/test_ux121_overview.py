@@ -105,7 +105,7 @@ render_planning_journey(active_plan(),load_attractions(),summary_only=True)
                              {"Desejados":1,"Incluídos":5,"Organizados":0,"A organizar":5})
             self.assertTrue(any("Metz" in c.value for c in app.caption))
             self.assertTrue(any("Conflito de versão" in m.value for m in app.markdown))
-            self.assertTrue(any("A verificar" in c.value for c in app.caption))
+            self.assertTrue(any("Estimativa do roteiro: a verificar" == c.value for c in app.caption))
             self.assertIn("ux121_italy_proposal",{b.key for b in app.button})
             self.assertEqual(app.button(key="flow_journey_primary").label,"Organizar visitas pendentes")
             self.assertFalse(any((b.key or "").startswith("flow_edit_save_") for b in app.button))
@@ -232,22 +232,28 @@ _render_commitments({"commitments":[
             self.assertFalse(any("Hospedagens propostas:" in c.value for c in app.caption))
             self.assertEqual(app.session_state["advisor_plan"],plan)
 
-    def test_visual_budget_preserves_unknown_cost_and_negative_margin_warnings(self):
+    def test_visual_budget_uses_route_estimate_and_preserves_local_cost_warnings(self):
         source="""
 from itinerary_flow_ui import _compact_budget
-_compact_budget({}, {}, {}, False, show_link=False, visual=True)
+from trip_plan_model import new_plan
+from attractions_model import load_attractions
+from data_model import load_data
+plan = new_plan(base="freiburg")
+plan.update(total_days=65, italy_days=15)
+_compact_budget(plan, load_attractions(), load_data(), False, show_link=False, visual=True)
 """
-        snapshot=dict(country_budget_notice="Custos locais a verificar",outings_available=False,
-                      total=75000,cap=70000,margin=-5000,missing=["outro"],
-                      planned_days=70,reference_days=65)
-        with patch("itinerary_flow_ui.official_budget_for_plan",return_value=snapshot):
-            app=AppTest.from_string(source).run()
+        app=AppTest.from_string(source,default_timeout=90).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Subtotal das despesas consideradas" == m.label for m in app.metric))
+        self.assertTrue(any("Nenhum passeio europeu selecionado" in c.value for c in app.caption))
+        self.assertTrue(any("15 dias" in c.value and "10 dias" in c.value for c in app.caption))
+        self.assertTrue(any("França" in w.value for w in app.warning))
+        self.assertFalse(any("Margem nominal" == c.value or "Teto oficial" == c.value for c in app.caption))
+        with patch("route_budget_model.route_budget_projection",return_value={"available":False}):
+            app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            self.assertTrue(any("projeção parcial excede o teto" in w.value for w in app.warning))
-            self.assertTrue(any("Custos locais a verificar" in w.value for w in app.warning))
-            self.assertTrue(any("1 componente(s)" in c.value for c in app.caption))
-            self.assertTrue(any("margem não é dinheiro livre" in c.value for c in app.caption))
-            self.assertTrue(any("sem reprecificação automática" in c.value for c in app.caption))
+            self.assertTrue(any("Estimativa do roteiro indisponível" in w.value for w in app.warning))
+            self.assertFalse(any("Subtotal das despesas consideradas" == m.label for m in app.metric))
 
     def test_research_only_overview_opens_catalog_without_mutation(self):
         source="""

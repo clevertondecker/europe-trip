@@ -22,13 +22,21 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assertTrue(any(label in x.value and amount in x.value
                             for x in app.markdown), (label, amount))
 
-    def assert_overview_budget(self, app, total, margin):
-        # The visual overview separates official projection and nominal margin.
-        # Assert the exact canonical amounts, not the former combined caption.
-        self.assertTrue(any(x.value == "**" + total + "**" for x in app.markdown), total)
-        self.assertTrue(any(x.value == "**" + margin + "**" for x in app.markdown), margin)
-        self.assertTrue(any(x.value == "Projeção histórica do casal" for x in app.caption))
-        self.assertTrue(any(x.value == "Margem nominal histórica" for x in app.caption))
+    def assert_overview_budget(self, app, plan, catalog=None):
+        expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
+                                           catalog=catalog)
+        subtotal = money_brl(expected["partial_total_brl"])
+        self.assertEqual(next(x.value for x in app.metric
+                              if x.label == "Subtotal das despesas consideradas"), subtotal)
+        self.assertFalse(any(x.value in ("Teto oficial", "Margem nominal") for x in app.caption))
+
+    def assert_route_subtotal(self, app, plan, catalog=None):
+        expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
+                                           catalog=catalog)
+        self.assertEqual(next(x.value for x in app.metric
+                              if x.label == "Subtotal das despesas consideradas"),
+                         money_brl(expected["partial_total_brl"]))
+        self.assertFalse(any("Meta de comparação:" in x.value for x in app.caption))
 
     def assert_money_tables(self, app):
         for table in app.dataframe:
@@ -64,7 +72,7 @@ class BudgetParityAppTests(unittest.TestCase):
 
         def check_planning():
             self.assert_clean(app)
-            self.assert_overview_budget(app, total, margin)
+            self.assert_overview_budget(app, plan)
             self.assertEqual(app.session_state["advisor_plan"], plan)
 
         app.button(key="ux64_sidebar_nav_1").click().run()
@@ -73,12 +81,23 @@ class BudgetParityAppTests(unittest.TestCase):
         app.button(key="ux64_sidebar_nav_2").click().run()
         app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
         self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
         self.assert_cards(app, "Total oficial estimado", total)
         self.assert_cards(app, "Margem oficial", margin)
         self.assert_money_tables(app)
 
         app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
         self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
+        self.assertTrue(any(x.label == "Consultar referência histórica do planejamento" for x in app.expander))
+        self.assertTrue(any(x.label == "Premissas de consumo históricas (opcional)" for x in app.expander))
+        markdown = [x.value for x in app.markdown]
+        primary = next(i for i, v in enumerate(markdown) if "Quanto custará nossa viagem?" in v)
+        controls = next(i for i, v in enumerate(markdown) if "TESTE UMA ALTERNATIVA" in v)
+        historical = next(i for i, v in enumerate(markdown) if "#### Referência histórica do planejamento" == v)
+        self.assertLess(primary, controls)
+        self.assertLess(controls, historical)
+        self.assertEqual(app.slider(key="unified_stay").value, plan["total_days"] - plan["italy_days"])
         self.assert_cards(app, "Total oficial", total)
         self.assert_cards(app, "Margem oficial", margin)
         self.assert_cards(app, "Total simulado", total)
@@ -130,6 +149,38 @@ class BudgetParityAppTests(unittest.TestCase):
         app.segmented_control(key="ux64_public_task").set_value("Visão geral").run()
         check_planning()
 
+    def test_nondefault_duration_and_detailed_projection(self):
+        from trip_plan_model import new_plan
+        plan = new_plan()
+        plan.update(total_days=65, italy_days=15, packages={"interlaken": []})
+        app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+        app.session_state["advisor_plan"] = deepcopy(plan)
+        app.run()
+        self.assert_clean(app)
+        plan = deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ux64_sidebar_nav_2").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+        self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
+        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
+        self.assertEqual(app.slider(key="unified_stay").value, 50)
+        self.assertTrue(app.slider(key="unified_stay").disabled)
+        self.assertEqual(app.session_state["advisor_plan"], plan)
+        details = AppTest.from_string("""
+from budget_sections_ui import render_budget_details
+from trip_plan_model import new_plan
+from data_model import load_data
+plan = new_plan()
+plan.update(total_days=65, italy_days=15, packages={"interlaken": []})
+render_budget_details(load_data(), plan, False)
+""", default_timeout=120).run()
+        self.assert_clean(details)
+        self.assert_route_subtotal(details, plan)
+        self.assertTrue(any(x.label == "Composição detalhada das despesas" for x in details.expander))
+        self.assertTrue(any(x.label == "Consultar categorias e fontes da referência histórica" for x in details.expander))
+
     def test_parity_with_known_outing_overage(self):
         # Synthetic ticket fixture, not a research-data change. Choose a real
         # Colmar attraction and give it a controlled published price above the allowance.
@@ -149,7 +200,7 @@ class BudgetParityAppTests(unittest.TestCase):
             app.button(key="ux64_sidebar_nav_1").click().run()
             app.segmented_control(key="ux64_public_task").set_value("Visão geral").run()
             self.assert_clean(app)
-            self.assert_overview_budget(app, total, margin)
+            self.assert_overview_budget(app, plan, catalog=catalog)
             app.button(key="ux64_sidebar_nav_2").click().run()
             app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
             self.assert_clean(app)
@@ -201,10 +252,23 @@ class BudgetParityAppTests(unittest.TestCase):
             self.assert_cards(app, "Total simulado", total)
             self.assertTrue(any("R$ 0,00 vs. oficial" in x.value for x in app.caption))
             self.assertFalse(any("Margem simulada" in x.value for x in app.markdown))
+            history = next(x for x in app.expander if x.label == "Ajustes de passeios da referência histórica")
+            self.assertIn("budget_use_attraction_cost", {x.key for x in history.get("checkbox")})
+            subtotal = next(x.value for x in app.metric if x.label == "Subtotal das despesas consideradas")
+            app.checkbox(key="budget_use_attraction_cost").uncheck().run()
+            self.assert_clean(app)
+            self.assertEqual(next(x.value for x in app.metric if x.label == "Subtotal das despesas consideradas"), subtotal)
+            self.assert_cards(app, "Total simulado", money_brl(official["total"] - official["known_excursions_overage_brl"]))
+            app.checkbox(key="budget_use_attraction_cost").check().run()
+            self.assert_clean(app)
+            self.assert_cards(app, "Total simulado", total)
             app.checkbox(key="fin01_compare_target").check().run()
             self.assert_clean(app)
+            before_target = next(x.value for x in app.metric if x.label == "Subtotal das despesas consideradas")
             app.number_input(key="fin01_target").set_value(120000).run()
             self.assert_clean(app)
+            self.assertEqual(next(x.value for x in app.metric if x.label == "Subtotal das despesas consideradas"), before_target)
+            self.assertTrue(any("Meta de comparação:" in x.value and "R$ 120.000,00" in x.value for x in app.caption))
             self.assert_cards(app, "Total simulado", total)
             app.checkbox(key="fin01_fx_override").check().run()
             self.assert_clean(app)

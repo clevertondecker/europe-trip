@@ -191,7 +191,7 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
         if trip_data is not None:
             _compact_budget(plan, catalog, trip_data, finance_live, show_link=False, visual=True)
         else:
-            st.caption("Teto oficial e estimativa total: A verificar")
+            st.caption("Estimativa do roteiro: a verificar")
         st.button("Abrir orçamento", key="flow_journey_budget", on_click=select_public_task,
                   args=(state, "Orçamento", "Visão financeira"))
     _render_commitments(view)

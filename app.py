@@ -1390,8 +1390,7 @@ elif page == "Orçamento":
         import pandas as pd
         st.markdown(page_header(
             "Simulações financeiras", "NOSSA EUROPA 2027 · ORÇAMENTO",
-            "Compare premissas para dois viajantes sem modificar o teto oficial "
-            "até uma confirmação explícita.",
+            "Estime os custos do roteiro para dois viajantes e teste alternativas sem alterar o plano.",
             tag="Cenários exploratórios", variant="compact",
         ),unsafe_allow_html=True)
         live_finance = sync_sources["finance"]["status"] == "live"
@@ -1400,29 +1399,8 @@ elif page == "Orçamento":
         else:
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
-        st.markdown("#### Referência histórica do planejamento")
-        if official["country_budget_notice"]:
-            st.warning(official["country_budget_notice"])
-        if not official["outings_available"]:
-            st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
-        st.caption("Projeção parcial da viagem · mesma referência de Planejar e Visão financeira")
-        official_cards=kpi_cards([
-            {"name":"Total oficial","value":money_brl(official["total"]),
-             "hint":"Projeção parcial","icon":"▤"},
-            {"name":"Margem oficial","value":money_brl(official["margin"]),
-             "hint":"Teto menos projeção","icon":"◈"},
-            {"name":"Teto oficial","value":money_brl(official["cap"]),
-             "hint":"Cenário oficial","icon":"◎","highlight":True},
-        ])
-        with st.container(key="ux84_simulation_metrics"):
-            for column,markup in zip(st.columns(3,gap="small"),official_cards):
-                column.markdown(markup,unsafe_allow_html=True)
-        if official["margin"]<0:
-            st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
-        if official["has_unknown_outing_costs"]:
-            st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
-        if official["planned_days"]!=official["reference_days"]:
-            st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
+        # Reserve the first result position; render after the simulation inputs are resolved.
+        route_estimate_slot = st.container(key="fin04b_primary_estimate")
         # An explicit simulation handoff from Explore is not a fresh visit.
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
@@ -1434,15 +1412,16 @@ elif page == "Orçamento":
             _ux_mode_changed()
         custom=st.checkbox("Personalizar premissas da simulação",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
-                           help="Desmarque para restaurar a projeção oficial, sem alterar o roteiro.")
+                           help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
+        planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
         if not custom:
             # Restore before mounting controls. No stale hypothetical inputs
             # may be displayed as if they were official or applied on re-entry.
             st.session_state.update({
                 "unified_scenario":active_plan()["budget_scenario"],
-                "unified_stay":official["french"]["french_days"],
-                "ux_days":official["french"]["french_days"],
-                "ux_days_value":official["french"]["french_days"],
+                "unified_stay":planned_days,
+                "ux_days":planned_days,
+                "ux_days_value":planned_days,
                 "ux127_use_budget_dining":True,
                 "unified_style":"Equilibrado",
                 "unified_outings":2,"unified_outing_cost":60,
@@ -1456,9 +1435,10 @@ elif page == "Orçamento":
             })
         elif "unified_scenario" not in st.session_state:
             st.session_state["unified_scenario"]=active_plan()["budget_scenario"]
-        scenario_id = st.segmented_control(
-            "Premissas históricas de partida (não limitam o custo)", ["60k","70k"], default="70k",
-            format_func=lambda x:f"Referência {x[:-1]} mil", key="unified_scenario",selection_mode="single",disabled=not custom)
+        with st.expander("Premissas de consumo históricas (opcional)"):
+            scenario_id = st.segmented_control(
+                "Premissas históricas de partida (não limitam o custo)", ["60k","70k"], default="70k",
+                format_func=lambda x:f"Referência {x[:-1]} mil", key="unified_scenario",selection_mode="single",disabled=not custom)
         scenario_id = scenario_id or "70k"
         if scenario_id!=active_plan()["budget_scenario"]:
             st.info("Premissas históricas alternativas, sem alterar o planejamento oficial. "
@@ -1478,7 +1458,6 @@ elif page == "Orçamento":
             if custom and compare_target:
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
                                        value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
-            planned_days=active_plan()["total_days"]-active_plan()["italy_days"]
             st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
             if custom and 40<=planned_days<=80:
                 st.button("Usar duração do roteiro atual",key="fin01_use_plan_duration",
@@ -1511,8 +1490,9 @@ elif page == "Orçamento":
             window_plan={**active_plan(),"total_days":active_plan()["italy_days"]+stay}
             window=housing_window(window_plan)
             st.caption(f"Dias de consumo: {stay} · noites de hospedagem: {window['nights']} · "
-                       f"entrada {window['checkin']} / saída {window['checkout']}. "
-                       "A referência de partida mantém a duração histórica; ajuste para o roteiro desejado.")
+                       f"entrada {window['checkin']} / saída {window['checkout']}.")
+            if stay != french["french_days"]:
+                st.caption(f"A provisão histórica é para {french['french_days']} dias; a estimativa usa {stay} dias na base.")
             st.caption("Aluguel não pesquisado, retornos e bilhetes de 2027 "
                        "não devem ser interpretados como custo zero.")
         with advanced:
@@ -1624,7 +1604,8 @@ elif page == "Orçamento":
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
                                                  max_value=25000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
                 with extra2:
-                    excursions_delta=st.number_input("Variação em passeios (R$)",
+                    excursions_delta=st.number_input("Variação em passeios históricos (R$)",
+                                                     help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
                                                      min_value=-int(french["amounts"]["excursions"]*ratio),
                                                      max_value=20000,value=0,step=250,key="unified_tour_extra",disabled=not custom)
                 with extra3:
@@ -1661,6 +1642,7 @@ elif page == "Orçamento":
             else:
                 italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
                                                                  french_budget=french)
+        route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1676,31 +1658,30 @@ elif page == "Orçamento":
                 "base":current_plan["base_city"],
                 "incomplete":official["has_unknown_outing_costs"],
                 "destinations":official_cities}
-            st.caption("Na projeção histórica, os passeios mantêm a origem oficial. "
-                       "A estimativa baseada no roteiro recalcula as referências para a base hipotética.")
 
         if attraction_ref:
-            st.markdown("<div class='page-section'>Passeios escolhidos no roteiro</div>",
-                        unsafe_allow_html=True)
-            st.info(
-                f"Da base {escape(attraction_ref['base'].capitalize())}: bilhetes conhecidos "
-                f"€{attraction_ref['eur']:.2f} + CHF{attraction_ref['chf']:.2f} para dois. "
-                "A verba de passeios já está incluída no orçamento base; tarifas "
-                "reduzidas e ingressos desconhecidos não estão garantidos para 2027.")
-            use_catalog=st.checkbox(
-                "Considerar apenas eventual excedente dos bilhetes conhecidos sobre a verba de passeios",
-                value=True,key="budget_use_attraction_cost",disabled=not custom)
-            if use_catalog:
-                allocated_tours=french["amounts"]["excursions"]*stay/french["french_days"]+(excursions_delta if custom else 0)
-                catalog_extra=excursions_overage_brl(
-                    attraction_ref["eur"],attraction_ref["chf"],
-                    attraction_ref["fx_eur"],attraction_ref["fx_chf"],allocated_tours)
-                if attraction_ref["incomplete"]:
-                    st.warning("A cesta de passeios tem preços faltantes. A ausência de excedente NÃO "
-                               "significa que todos os passeios caibam na verba disponível.")
-                st.caption(f"Verba de passeios após ajustes: "
-                           f"{money_brl(allocated_tours)}. "
-                           f"Excedente conhecido somado uma vez: {money_brl(catalog_extra)}.")
+            with st.expander("Ajustes de passeios da referência histórica"):
+                st.caption("Estes controles alteram somente a referência histórica. "
+                           "O subtotal do roteiro usa suas próprias referências de passeios para a base selecionada.")
+                st.info(
+                    f"Da base {escape(attraction_ref['base'].capitalize())}: bilhetes conhecidos "
+                    f"€{attraction_ref['eur']:.2f} + CHF{attraction_ref['chf']:.2f} para dois. "
+                    "A verba de passeios já está incluída no orçamento base; tarifas "
+                    "reduzidas e ingressos desconhecidos não estão garantidos para 2027.")
+                use_catalog=st.checkbox(
+                    "Considerar apenas eventual excedente dos bilhetes conhecidos sobre a verba de passeios",
+                    value=True,key="budget_use_attraction_cost",disabled=not custom)
+                if use_catalog:
+                    allocated_tours=french["amounts"]["excursions"]*stay/french["french_days"]+(excursions_delta if custom else 0)
+                    catalog_extra=excursions_overage_brl(
+                        attraction_ref["eur"],attraction_ref["chf"],
+                        attraction_ref["fx_eur"],attraction_ref["fx_chf"],allocated_tours)
+                    if attraction_ref["incomplete"]:
+                        st.warning("A cesta de passeios tem preços faltantes. A ausência de excedente NÃO "
+                                   "significa que todos os passeios caibam na verba disponível.")
+                    st.caption(f"Verba de passeios após ajustes: "
+                               f"{money_brl(allocated_tours)}. "
+                               f"Excedente conhecido somado uma vez: {money_brl(catalog_extra)}.")
         result=scenario_total(
             scenario,french,french_days=stay,outings_weekly=outings,
             outing_couple_eur=spend,fx_brl_per_eur=fx,
@@ -1714,7 +1695,30 @@ elif page == "Orçamento":
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
-        route_estimate_slot = st.container()
+        with st.expander("Consultar referência histórica do planejamento"):
+            st.markdown("#### Referência histórica do planejamento")
+            if official["country_budget_notice"]:
+                st.warning(official["country_budget_notice"])
+            if not official["outings_available"]:
+                st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
+            st.caption("Projeção histórica da planilha · não é a estimativa do roteiro exibida acima")
+            official_cards=kpi_cards([
+                {"name":"Total oficial","value":money_brl(official["total"]),
+                 "hint":"Projeção parcial","icon":"▤"},
+                {"name":"Margem oficial","value":money_brl(official["margin"]),
+                 "hint":"Teto menos projeção","icon":"◈"},
+                {"name":"Teto oficial","value":money_brl(official["cap"]),
+                 "hint":"Cenário oficial","icon":"◎"},
+            ])
+            with st.container(key="ux84_simulation_metrics"):
+                for column,markup in zip(st.columns(3,gap="small"),official_cards):
+                    column.markdown(markup,unsafe_allow_html=True)
+            if official["margin"]<0:
+                st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
+            if official["has_unknown_outing_costs"]:
+                st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
+            if official["planned_days"]!=official["reference_days"]:
+                st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
         with st.expander("Consultar simulação da referência histórica"):
             st.markdown("#### Simulação da referência histórica")
             delta=round(result["total"]-official["total"],2)
@@ -1775,16 +1779,16 @@ elif page == "Orçamento":
                                 catalog_excess=catalog_extra if custom else 0,
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
-                                target=target if custom else official["cap"])
+                                target=target if custom else None, details_container=route_details_slot)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
                    "Uma hipótese italiana adotada em euros usa o câmbio efetivo atual da simulação.")
-        st.markdown("<div class='page-section'>Premissas históricas de referência</div>",unsafe_allow_html=True)
-        st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}
-                      for part in scenario["components"]],x="Categoria",y="Valor (R$)",
-                     horizontal=True,height=385)
-        with st.expander("Conciliação, origem e limitações"):
+        with st.expander("Conciliação, origem e limitações da referência histórica"):
+            st.markdown("##### Premissas históricas de referência")
+            st.bar_chart([{"Categoria":part["name"],"Valor (R$)":part["amount"]}
+                          for part in scenario["components"]],x="Categoria",y="Valor (R$)",
+                         horizontal=True,height=385)
             st.caption(f"Origem das subcategorias: {'Drive sincronizado' if live_finance else 'snapshot histórico do GitHub'}. "
                        "A reserva emergencial já está dentro do total da planilha. "
                        "Nenhum valor exibido é uma cotação fechada para setembro–novembro/2027.")
