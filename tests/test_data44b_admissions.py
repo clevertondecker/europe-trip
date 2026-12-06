@@ -112,7 +112,8 @@ class Data44bAdmissionsTest(unittest.TestCase):
         refs=manifest["secondary_admissions"]
         self.assertEqual({(r["base_id"],r["destination_id"]) for r in refs},SECONDARY_KEYS)
         self.assertEqual(len(refs),len(SECONDARY_KEYS))
-        self.assertNotIn(("nancy","interlaken"),live)
+        # DATA50B1A recovers this explicitly deferred DATA44B pair.
+        self.assertEqual(live["nancy","interlaken"]["composition_id"], "nancy-interlaken-2026-12-07")
         self.assertNotIn(("nancy","riquewihr"),live)
         self.assertNotIn(("thionville","vianden"),live)
         for entry in refs:

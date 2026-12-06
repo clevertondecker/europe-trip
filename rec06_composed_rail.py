@@ -20,6 +20,7 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Nancy": ["fr:nancy-central","nancy","FR","nancy","https://www.garesetconnexions.sncf/fr/gares-services/nancy"],
   "Kehl": ["de:kehl-main","kehl","DE","kehl","https://www.bahnhof.de/en/kehl/departure"],
   "Luxembourg": [
     "lu:luxembourg-central",
@@ -185,6 +186,7 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TGV INOUI 5537", "Nancy", "Strasbourg"),
     ("TER 87408", "Kehl", "Strasbourg"),
     ("TER 96209", "Selestat", "Basel Sbb"),
     ("TER 96209", "Saint-Louis", "Basel Sbb"),

@@ -8155,6 +8155,33 @@
         "duration_min": 448,
         "transfers": 2
       }
+    },
+    {
+      "base_id": "nancy",
+      "destination_id": "interlaken",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 296,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/nancy/strasbourg",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "origin_station": "Nancy",
+      "destination_station": "Interlaken West",
+      "composition_id": "nancy-interlaken-2026-12-07",
+      "service_sample": {
+        "date": "2026-12-07",
+        "departure_local": "12:26",
+        "arrival_local": "17:22",
+        "duration_min": 296,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA50B1: composição de três opções diretas SNCF/grade suíça em segunda-feira 07/12/2026, esperas editoriais 22/22 min, chega em West em período de obras. Não é mínimo, prova de passeio viável, retorno ou horário 2027. Amostra candidata anterior de 368 min preservada separadamente."
     }
   ],
   "housing": [
