@@ -145,8 +145,8 @@ def _destination_teaser(item: dict) -> str:
 def _destination_wishlist_state(interests: dict | None, destination_id: str) -> str:
     """Read the existing UX502 priority without treating discarded as active."""
     for row in (interests or {}).get("items", []):
-        from destination_identity import canonical_destination_id
-        if canonical_destination_id(row["destination_id"]) == canonical_destination_id(destination_id):
+        from destination_identity import outing_destination_id
+        if outing_destination_id(row["destination_id"]) == outing_destination_id(destination_id):
             return "discarded" if row["priority"] == "discarded" else "saved"
     return "new"
 
@@ -322,17 +322,24 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                                 st.caption("Na foto: "+photo["subject"])
                             if item["attractions"]:
                                 for attraction in item["attractions"]:
-                                    st.markdown("- ["+attraction["name"]+"]("+
-                                                attraction["source_url"]+") · "+
-                                                attraction["category"])
+                                    label = attraction["name"]
+                                    if attraction.get("source_url"):
+                                        label = "[" + label + "](" + attraction["source_url"] + ")"
+                                    if attraction.get("category"):
+                                        label += " · " + attraction["category"]
+                                    st.markdown("- " + label)
                             else:
                                 st.caption("Atrações individuais ainda não cadastradas.")
                             if item.get("source_url"):
                                 st.link_button("Consultar fonte turística",item["source_url"])
-                            from destination_village_research_ui import render_village_research
-                            render_village_research(item["id"])
-                            render_data8_destination_preview(
-                                item["id"], attraction_names={
-                                    a["id"]:a["name"] for a in item["attractions"]})
+                            if item.get("stage") == "Itália":
+                                for source in item.get("sources", []):
+                                    st.caption(source)
+                            else:
+                                from destination_village_research_ui import render_village_research
+                                render_village_research(item["id"])
+                                render_data8_destination_preview(
+                                    item["id"], attraction_names={
+                                        a["id"]:a["name"] for a in item["attractions"]})
     if focused is None:
         _render_pagination(page, pages, bottom=True)
