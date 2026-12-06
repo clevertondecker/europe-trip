@@ -34,7 +34,9 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
         index=item["day"]-1
         if not 0<=index<len(snapshot["days_detail"]):
             continue
-        # Titles and notes are editorial; explicit choices determine membership.
+        # Only a confirmed in-session suggestion can survive text edits.
+        if not suggestion.get("applied") and snapshot["days_detail"][index]!=suggestion["days_detail"][index]:
+            continue
         if snapshot["days_detail"][index][1]!=suggestion["days_detail"][index][1]:
             continue
         if snapshot["days_detail"][index][0]=="Dia livre" and suggestion["days_detail"][index][0]!="Dia livre":
@@ -273,6 +275,7 @@ def new_visit_activity_choices(snapshot, suggestion, visits, departure_date, new
 def edit_suggested_day(suggestion, number, row, destination_ids, activity_ids):
     """Update session-only choice; never write official visits."""
     result=deepcopy(suggestion)
+    result["applied"]=True
     result["assignments"]=[a for a in result["assignments"] if a["day"]!=number]
     result["days_detail"][number-1]=deepcopy(row)
     if destination_ids:

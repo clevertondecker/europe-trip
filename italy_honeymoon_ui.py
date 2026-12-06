@@ -235,8 +235,9 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     with st.expander("Editar distribuição e hospedagem"):
         rome=st.number_input("Noites em Roma",min_value=1,max_value=nights-1,
                             key=key+"rome")
+        naples_limit=nights-rome-1
         naples=st.number_input("Noites em Nápoles (opcional)",min_value=0,
-                              max_value=nights-rome-1,key=key+"naples")
+                              max_value=max(1,naples_limit),key=key+"naples",disabled=naples_limit==0)
         base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
                           format_func=lambda x:x.title(),key=key+"base")
         st.caption("As noites restantes ficam na costa. Nenhuma reserva é feita.")
@@ -360,6 +361,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 st.session_state.pop(widget,None)
         editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
         applied=deepcopy(suggestion)
+        applied["applied"]=True
         st.session_state[applied_key]=applied
         st.session_state[dirty_key]=False
         st.session_state.pop("italy_starter_pending",None)
@@ -400,7 +402,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     from italy_timeline_ui import render_italy_timeline
     structured=applied if applied and applied.get("layout")==suggestion_layout(editorial) else None
     edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
-                                discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"})
+                                discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"},
+                                show_distribution=False)
     if edited!=editorial["days_detail"]:
         st.session_state[dirty_key]=True
     if structured is not None:
