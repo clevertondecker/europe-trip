@@ -40,5 +40,11 @@ class Rec12dAuditTest(unittest.TestCase):
                             and "duration_kind" in r and "comparability" in r for r in report["references"]))
         self.assertTrue(all(set(g["competitive_bases"]) <= set(g["affected_bases"])
                             for g in report["research_gaps"]))
+        from tools.audit_rec12_recommendations import proximity_sensitivity
+        sensitivity = proximity_sensitivity(result)
+        self.assertFalse(sensitivity["policy_changed"])
+        self.assertEqual(sensitivity["category_changes"]["120"],[])
+        self.assertEqual(len(sensitivity["rows"]),34)
         self.assertEqual(result,before)
+        print("REC12B_SENSITIVITY "+json.dumps(sensitivity,ensure_ascii=False,separators=(",",":")))
         print("REC12D1_AUDIT "+json.dumps({k:v for k,v in report.items() if k!="references"},ensure_ascii=False,separators=(",",":")))
