@@ -10,7 +10,7 @@ from datetime import date,timedelta
 from trip_plan_model import BASES, PROFILES,validate_plan
 from planning_store import change_plan
 
-EDITABLE=("total_days","italy_days","vacation_days","setup_days",
+EDITABLE=("departure_date","total_days","italy_days","vacation_days","setup_days",
           "base_city","profile","budget_scenario","preferences",
           "mandatory_destinations","excluded_destinations")
 TRIP_STYLES={"balanced":"Equilibrado","economy":"Econômico",
