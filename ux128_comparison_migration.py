@@ -47,9 +47,9 @@ def migrate_restored_comparison(state):
         return False
     from base_research_expanded_model import load_research
     from trip01_supplemental_discovery import build_exploration_discovery
-    from ux502_destination_interests_model import empty_interests
+    from comparison_destinations_model import session_comparison_interests
     try:
-        migrate_legacy_comparison(state,state.get("ux502_interests",empty_interests()),
+        migrate_legacy_comparison(state,session_comparison_interests(state),
                                   build_exploration_discovery(),load_research(include_candidates=True))
     except (ValueError,KeyError,TypeError,ImportError,OSError):
         # Fail closed: leave canonical selections untouched; do not retry a

@@ -2,8 +2,8 @@
 from __future__ import annotations
 from copy import deepcopy
 import json
-from trip01_supplemental_discovery import build_exploration_discovery
-from destination_identity import canonical_destination_id as canonical_place
+from trip01_supplemental_discovery import build_exploration_discovery, build_trip_discovery
+from destination_identity import outing_destination_id as canonical_place
 
 KIND = "nossa-europa-destination-interests"
 VERSION = 1
@@ -17,7 +17,7 @@ def empty_interests() -> dict:
 
 
 def _ids(discovery=None) -> set[str]:
-    discovery = discovery if discovery is not None else build_exploration_discovery()
+    discovery = discovery if discovery is not None else build_trip_discovery()
     return {row["id"] for row in discovery["destinations"]}
 
 
@@ -84,8 +84,38 @@ def ordered_interests(document: dict, discovery=None) -> list[dict]:
                   PRIORITIES.index(row["priority"]))
 
 
+def comparison_document(interests: dict, discovery=None) -> dict:
+    """Validate all wishes once, then project only European research entries.
+
+    Explicit European inventories still accept authoritative honeymoon IDs
+    for validation, without adding them to the research universe. Preserve
+    explicit stage metadata for exploratory Italian places.
+    """
+    from itinerary_flow_model import ITALY_STAGE, italian_catalog
+    discovery = discovery if discovery is not None else build_exploration_discovery()
+    italian = italian_catalog()
+    italy = {canonical_place(row["id"]) for row in italian}
+    rows = discovery["destinations"]
+    italy.update(canonical_place(row["id"]) for row in rows
+                 if row.get("stage") == ITALY_STAGE)
+    known = {canonical_place(row["id"]) for row in rows}
+    validation = {"destinations": rows + [
+        {"id": row["id"]} for row in italian
+        if canonical_place(row["id"]) not in known
+    ]}
+    document = validate_interests(interests, validation)
+    document["items"] = [row for row in document["items"]
+                         if canonical_place(row["destination_id"]) not in italy]
+    return document
+
+
+def comparison_interests(interests: dict, discovery=None) -> list[dict]:
+    return sorted(comparison_document(interests, discovery)["items"],
+                  key=lambda row: PRIORITIES.index(row["priority"]))
+
+
 def selected_destinations_for_comparison(interests: dict, discovery=None) -> list[str]:
-    return [row["destination_id"] for row in ordered_interests(interests, discovery)
+    return [row["destination_id"] for row in comparison_interests(interests, discovery)
             if row["priority"] != "discarded"]
 
 

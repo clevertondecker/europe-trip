@@ -16,7 +16,7 @@ def _show(queue,key):
     full=st.checkbox("Ver mais pendências deste escopo",key=key+"_more",value=False)
     subset=queue["tasks"][:50 if full else 8]
     priorities={"must_visit":"Imperdível","interested":"Interesse","maybe":"Talvez",
-                "housing":"Moradia"}
+                "housing":"Moradia","planned_only":"No roteiro"}
     st.dataframe([{
         "Prioridade":priorities[x["priority"]],
         "Trajeto / cidade":x["direction"],
@@ -55,12 +55,19 @@ def render_research_from_session(*,key,base_ids=None):
             return
         try:
             from rec03a_session import SCOPE
-            from ux502_destination_interests_model import empty_interests
             from base_recommendation_model import recommend_bases
             from rec04_candidate_capabilities import candidate_capabilities
             state=st.session_state
-            result=recommend_bases(state.get("ux502_interests",empty_interests()),
-                                   state.get(SCOPE))
+            from comparison_destinations_model import from_state, session_comparison_interests
+            from trip01_supplemental_discovery import build_exploration_discovery
+            discovery=build_exploration_discovery()
+            scope=state.get(SCOPE)
+            # UX131 scopes include confirmed European visits, even without a
+            # wishlist priority. Older session scopes still use the legacy path.
+            interests=(from_state(state,discovery)
+                       if "plan_id" in (scope or {}).get("snapshot",{})
+                       else session_comparison_interests(state))
+            result=recommend_bases(interests,scope,discovery=discovery)
             capabilities=candidate_capabilities()
             queue=prioritize_research(result,base_ids=base_ids,
                                       capabilities=capabilities)

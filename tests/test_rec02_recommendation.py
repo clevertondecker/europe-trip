@@ -233,7 +233,7 @@ class RecommendationPolicyTests(unittest.TestCase):
 
 class ScopeTests(unittest.TestCase):
     def setUp(self):
-        self.discovery={"destinations":[{"id":x} for x in ("paris","colmar","rome")]}
+        self.discovery={"destinations":[{"id":x} for x in ("paris","colmar","basel")]}
         self.wishes=set_interest(empty_interests(),"paris","must_visit",self.discovery)
         self.wishes=set_interest(self.wishes,"colmar","maybe",self.discovery)
 
@@ -244,10 +244,10 @@ class ScopeTests(unittest.TestCase):
         result=reconcile_scope(changed,scope,self.discovery)
         self.assertEqual(result["state"],"ready")
         self.assertEqual(result["scope"]["destination_ids"],["paris"])
-        new=set_interest(changed,"rome","maybe",self.discovery)
+        new=set_interest(changed,"basel","maybe",self.discovery)
         review=reconcile_scope(new,result["scope"],self.discovery)
         self.assertEqual(review["state"],"scope_required")
-        self.assertEqual(review["pending_ids"],["rome"])
+        self.assertEqual(review["pending_ids"],["basel"])
         self.assertEqual(review["scope"]["destination_ids"],["paris"])
         self.assertEqual(reconcile_scope(new,review["scope"],self.discovery)["state"],"scope_required")
         self.assertEqual(reconcile_scope(new,review["scope"],self.discovery,reset=True)["scope"],None)

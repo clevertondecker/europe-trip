@@ -28,7 +28,9 @@ def _mark_exported(revision):
     st.session_state["ux502_status"] = "Arquivo local exportado; nuvem não confirmada"
 
 
-def _change(document):
+def _change(document, discovery):
+    from comparison_destinations_model import record_wishlist_edit
+    record_wishlist_edit(st.session_state, document, discovery)
     st.session_state["ux502_interests"] = document
     st.session_state["ux36_cloud_dirty"] = True
     st.session_state["ux502_local_exported_revision"] = None
@@ -38,20 +40,20 @@ def _change(document):
 def add_destination(destination_id, discovery):
     current = _current(discovery)
     if current is not None:
-        _change(set_interest(current, destination_id, "interested", discovery))
+        _change(set_interest(current, destination_id, "interested", discovery), discovery)
 
 
 def _set_priority(destination_id, widget_key, discovery):
     current = _current(discovery)
     if current is not None:
         _change(set_interest(current, destination_id,
-                             st.session_state[widget_key], discovery))
+                             st.session_state[widget_key], discovery), discovery)
 
 
 def _remove(destination_id, discovery):
     current = _current(discovery)
     if current is not None:
-        _change(remove_interest(current, destination_id, discovery))
+        _change(remove_interest(current, destination_id, discovery), discovery)
 
 
 def _recover_previous_session_interests(state) -> None:
@@ -74,8 +76,9 @@ def _discover_destinations():
     select_public_task(st.session_state, "Explorar", "Descobrir")
 
 
-def render_wishlist(discovery) -> bool:
+def render_wishlist(discovery, *, stage=None) -> bool:
     """Render controls and return True when 'Minha lista' is the selected view."""
+    from itinerary_flow_model import FRANCE_STAGE, ITALY_STAGE
     current = _current(discovery)
     if current is None:
         return False
@@ -86,7 +89,8 @@ def render_wishlist(discovery) -> bool:
         # Streamlit removes keys for controls not mounted in the alternate view.
         # Only recover pre-UX126B widget state. New filter callbacks already
         # own the snapshot, including explicit navigation handoffs.
-        if "ux502_discovery_filters" not in st.session_state:
+        if (st.session_state.get("ux501_active_stage") != ITALY_STAGE
+                and "ux502_discovery_filters" not in st.session_state):
             snapshot = {key: st.session_state[key] for key in keys if key in st.session_state}
             if snapshot:
                 st.session_state["ux502_discovery_filters"] = snapshot
@@ -117,7 +121,8 @@ def render_wishlist(discovery) -> bool:
     if view != "Minha lista":
         return False
 
-    items = ordered_interests(current, discovery)
+    items = [row for row in ordered_interests(current, discovery)
+             if stage is None or by_id[row["destination_id"]].get("stage", FRANCE_STAGE) == stage]
     active = [r for r in items if r["priority"] != "discarded"]
     st.caption(f'{len(active)} destino(s) desejados · '
                f'{sum(r["priority"] == "must_visit" for r in items)} imperdível(is) · '
@@ -130,6 +135,7 @@ def render_wishlist(discovery) -> bool:
         _, pending = reconcile_transient(current, transient, discovery)
     except ValueError:
         pending = []
+    pending = [key for key in pending if stage is None or by_id[key].get("stage", FRANCE_STAGE) == stage]
     if pending:
         st.info(f"{len(pending)} interesse(s) da seleção temporária anterior ainda não "
                 "foram adicionados à lista salva.")
@@ -137,7 +143,7 @@ def render_wishlist(discovery) -> bool:
             new = current
             for destination in pending:
                 new = set_interest(new, destination, "interested", discovery)
-            _change(new)
+            _change(new, discovery)
             st.rerun()
 
     if current["revision"] == st.session_state.get("ux502_private_saved_revision") and not st.session_state.get("ux36_cloud_dirty"):
@@ -155,33 +161,37 @@ def render_wishlist(discovery) -> bool:
     plan=active_plan()
     catalog=load_attractions()
     planning=project_planning(plan,current,discovery,catalog)
-    if active or planning["rows"]:
+    eligible_count = (planning["eligible_count"] if stage is None else
+                      len(planning["batches"][stage]["eligible"]))
+    planned_rows = [row for row in planning["rows"] if stage is None or row["stage"] == stage]
+    if active or planned_rows:
         # This is presentation of the same authoritative action used by the
         # existing CTA; do not recompute eligibility or introduce another state.
-        if planning["eligible_count"]:
+        if eligible_count:
             headline="Destinos compatíveis prontos para o roteiro"
-            detail=f'{planning["eligible_count"]} destino(s) podem ser incluídos sem definir datas.'
-        elif planning["rows"]:
+            detail=f'{eligible_count} destino(s) podem ser incluídos sem definir datas.'
+        elif planned_rows:
             headline="Seu rascunho está pronto para revisão"
             detail="Confira os destinos incluídos e salve suas escolhas."
         else:
             headline="Continue descobrindo destinos"
             detail="Os desejos atuais ainda estão disponíveis somente para pesquisa."
         st.markdown(next_action(headline, detail, variant="compact"), unsafe_allow_html=True)
-        primary, secondary = st.columns([2, 1])
-        if planning["eligible_count"]:
+        primary, secondary = st.columns([2, 1]) if stage != ITALY_STAGE else (st.container(), None)
+        if eligible_count:
             primary.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type="primary",
-                      on_click=request_planning,args=(st.session_state,"build"))
-        elif planning["rows"]:
+                      on_click=request_planning,args=(st.session_state,"build",stage))
+        elif planned_rows:
             primary.button("Revisar meu roteiro",key="flow_journey_from_wishlist",type="primary",
-                      on_click=request_planning,args=(st.session_state,"review"))
+                      on_click=request_planning,args=(st.session_state,"review",stage))
         else:
             primary.button("Abrir planejamento",key="ux130_open_planning",
-                      on_click=request_planning,args=(st.session_state,"build"))
+                      on_click=request_planning,args=(st.session_state,"build",stage))
             # Discovery remains accessible in the existing task tabs.
         # The canonical comparator is reachable through the public task.
-        secondary.button("Comparar cidades-base", key="rec03a_open_from_wishlist", type="primary" if not planning["eligible_count"] and not planning["rows"] else "secondary",
-                   on_click=request_navigation,args=(st.session_state,"suggestions"))
+        if secondary is not None:
+            secondary.button("Comparar cidades-base", key="rec03a_open_from_wishlist", type="primary" if not eligible_count and not planned_rows else "secondary",
+                             on_click=request_navigation,args=(st.session_state,"suggestions"))
 
     if not active:
         st.info("Nenhum destino desejado por enquanto. Explore as fotos e escolha o que interessa.")
@@ -215,7 +225,7 @@ def render_wishlist(discovery) -> bool:
                         flag = COUNTRY_FLAGS.get(destination["country"], "")
                         st.markdown("**" + destination["name"] + "**")
                         st.caption((flag + " " + destination["country"]).strip())
-                        status = itinerary_eligibility(destination_id, catalog, index=index)
+                        status = itinerary_eligibility(destination_id, catalog, destination.get("stage", FRANCE_STAGE), index=index)
                         st.caption(availability_label(status, plan))
                         widget_key = "ux502_priority_" + destination_id + "_" + fingerprint
                         st.selectbox("Prioridade", PRIORITIES,
@@ -290,7 +300,7 @@ def render_wishlist(discovery) -> bool:
                     # A replaced document is still a local revision, not a remote save.
                     restored = validate_interests(pending_import, discovery)
                     restored["revision"] = max(current["revision"], restored["revision"]) + 1
-                    _change(restored)
+                    _change(restored, discovery)
                     from rec03a_session import clear_recommendation_context
                     clear_recommendation_context(st.session_state)
                     from ux_planning_journey_model import clear_planning_context

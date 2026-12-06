@@ -240,6 +240,11 @@ def _edit_destination(row:dict,catalog:dict,*,force_expanded:bool=False)->None:
     labels={x["id"]:x["name"] for x in item["attractions"]}
     with st.expander("Editar "+item["name"],
                      expanded=force_expanded or st.session_state.get("flow_edit_target")==row["id"]):
+        if row["stage"]==ITALY_STAGE:
+            from italy_honeymoon_ui import render_italy_activity_details
+            from italy_honeymoon_model import load_honeymoon
+            with st.expander("Detalhes das experiências · tempo, esforço e fontes"):
+                render_italy_activity_details(item["attractions"],load_honeymoon()["prices"])
         attractions=st.multiselect(
             "Atrações em "+item["name"],list(labels),
             default=[x for x in row["attractions"] if x in labels],
@@ -302,6 +307,9 @@ def _render_integrated_destination(row:dict,item:dict,catalog:dict,
     """One photo + facts + existing editor in the same canonical destination card."""
     from ux47_destination_card_model import destination_card_view
     view=destination_card_view(plan,catalog,routes,row)
+    if row["stage"]==ITALY_STAGE and not view["photo"]:
+        from ux501_destination_discovery_ui import resolve_destination_photos
+        view["photo"]=resolve_destination_photos([{"id":row["id"],"name":view["name"]}]).get(row["id"])
     from ux47_photo_ui import photo_markup,photo_credit
     with st.container(border=True):
         image_col,details_col=st.columns([1,2],gap="medium",
@@ -325,11 +333,11 @@ def _render_integrated_destination(row:dict,item:dict,catalog:dict,
             if view["dates"]:
                 st.caption("Data(s): "+", ".join(view["dates"]))
             st.markdown("**"+str(view["attraction_count"])+" atração(ões) escolhida(s)**")
-            st.write(" · ".join(view["attractions"]))
-            st.caption("🚆 "+view["transport"])
+            st.write(" · ".join(view["attractions"]) or "Atrações a escolher")
+            st.caption(("🚆 " if row["stage"]==FRANCE_STAGE else "Deslocamento: ")+view["transport"])
             st.caption("💳 "+view["cost"])
         # Existing canonical editor fills the full card width, not the
-        # narrow text column. Italy branch stays unchanged.
+        # narrow text column, with the same editor for both stages.
         st.divider()
         _edit_destination(row,catalog)
 
@@ -367,25 +375,7 @@ def _selected_stage(rows:list[dict],stage:str,catalog:dict)->None:
     routes=load_base_routes() if stage==FRANCE_STAGE else None
     for row in stage_rows[:count]:
         item=get_choice(catalog,row["id"])
-        if stage==FRANCE_STAGE:
-            _render_integrated_destination(row,item,catalog,active_plan(),routes)
-        else:
-            with st.container(border=True):
-                name_col,status_col=st.columns([3,1],gap="small")
-                with name_col:
-                    st.markdown("**"+escape(row["name"])+"**")
-                    names={a["id"]:a["name"] for a in item["attractions"]}
-                    st.caption(" · ".join(names.get(x,x) for x in row["attractions"]))
-                    period=row["period"]
-                    if row["exact_dates"]:
-                        st.caption("Organizado em "+", ".join(row["exact_dates"]))
-                    else:
-                        st.caption(_period_label(period) if period!=UNASSIGNED
-                                   else "Sem período definido — pode organizar depois")
-                with status_col:
-                    st.caption("Organizado" if row["period"]!=UNASSIGNED
-                               or row["exact_dates"] else "No meu roteiro")
-                _edit_destination(row,catalog)
+        _render_integrated_destination(row,item,catalog,active_plan(),routes)
     if len(stage_rows)>count:
         if st.button("Ver mais lugares ("+str(len(stage_rows)-count)+")",
                      key="flow_more_"+stage):

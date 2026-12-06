@@ -75,7 +75,8 @@ def planning_handoff_projection(context, plan, interests, discovery, catalog):
     """Use #195 eligibility, limited to the confirmed REC02 stage and scope."""
     from itinerary_flow_model import FRANCE_STAGE
     from ux_planning_journey_model import project_planning
-    view=project_planning(plan,interests,discovery,catalog)
+    from ux502_destination_interests_model import comparison_document
+    view=project_planning(plan,comparison_document(interests,discovery),discovery,catalog)
     wanted=set(context["scope"]["destination_ids"])
     eligible=[r["id"] for r in view["batches"][FRANCE_STAGE]["eligible"] if r["id"] in wanted]
     unsupported=[r["id"] for r in view["unsupported"] if r["id"] in wanted]
@@ -101,14 +102,13 @@ def apply_handoff(state, *, interests=None, discovery=None, research=None):
     request=state.pop(PENDING,None)
     if request is None:
         return None
-    from ux502_destination_interests_model import empty_interests
+    from comparison_destinations_model import session_comparison_interests
     from trip01_supplemental_discovery import build_exploration_discovery
     from base_research_expanded_model import load_research
     try:
         if not isinstance(request,dict):
             raise ValueError("Encaminhamento inválido.")
-        if interests is None:
-            interests=state.get("ux502_interests",empty_interests())
+        interests=session_comparison_interests(state, interests)
         if discovery is None:
             discovery=build_exploration_discovery()
         if research is None:
@@ -171,8 +171,8 @@ def current_context(state, kind, *, interests, discovery, research):
     if context.get("scope")!=state.get(SCOPE):
         return None
     try:
-        from comparison_destinations_model import from_state
-        projected=from_state(state,discovery) if "plan_id" in context["scope"].get("snapshot",{}) else interests
+        from comparison_destinations_model import from_state, session_comparison_interests
+        projected=from_state(state,discovery) if "plan_id" in context["scope"].get("snapshot",{}) else session_comparison_interests(state, interests)
         return validate_handoff(context["scope"],projected,discovery,research,
                                 context["base_ids"],kind)
     except (ValueError,KeyError,TypeError):

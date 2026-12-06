@@ -7,7 +7,7 @@ from __future__ import annotations
 from ux502_destination_interests_model import (
     PRIORITIES, empty_interests, validate_interests,
 )
-from itinerary_flow_model import selected_rows
+from itinerary_flow_model import selected_rows, FRANCE_STAGE, ITALY_STAGE
 from destination_identity import canonical_destination_id
 from itinerary_eligibility import itinerary_eligibility, eligibility_index
 from ux63_timeline_model import project_timeline
@@ -31,6 +31,9 @@ def build_destination_board(interests, plan, discovery, catalog, weekend_groups=
             continue
         place = known.get(destination_id, {})
         temporal = timing.get(destination_id, {})
+        # Existing visits own their stage; discovery identifies wishlist-only
+        # places. Legacy European catalogs have no stage field.
+        stage = visit["stage"] if visit else place.get("stage", FRANCE_STAGE)
         rows.append({
             "id": destination_id,
             "name": place.get("name") or (visit["name"] if visit else destination_id),
@@ -49,8 +52,8 @@ def build_destination_board(interests, plan, discovery, catalog, weekend_groups=
             "group_dates": temporal.get("group_dates", []),
             "individual_period": temporal.get("period"),
             "individual_dates": temporal.get("dates", []),
-            "stage": visit["stage"] if visit else None,
-            "eligibility": itinerary_eligibility(destination_id, catalog, index=index),
+            "stage": stage,
+            "eligibility": itinerary_eligibility(destination_id, catalog, stage, index=index),
         })
     order = {p: i for i, p in enumerate(PRIORITIES)}
     rows.sort(key=lambda r: (0 if r["planned"] else 1,

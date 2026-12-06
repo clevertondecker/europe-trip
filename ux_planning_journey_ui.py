@@ -113,6 +113,9 @@ def _workspace_photo(destination_id, name, place):
     from ux47_photo_ui import photo_markup, photo_credit
     photo=preferred_destination_photo({**place,"id":destination_id},
                                       curated_destination_photo(destination_id))
+    if not photo and place.get("stage") == ITALY_STAGE:
+        from ux501_destination_discovery_ui import resolve_destination_photos
+        photo=resolve_destination_photos([{**place,"id":destination_id,"name":name}]).get(destination_id)
     if photo and photo.get("local_path"):
         st.image(photo["local_path"],width="stretch")
         credit=photo_credit({**photo,"url":photo["source_page"]})
@@ -327,14 +330,20 @@ def _workspace_cards(plan,catalog,view):
                     a,b=st.columns(2)
                     a.button("Editar passeio",key="flow_workspace_edit_"+key,on_click=_workspace_edit,args=(key,),width="stretch")
                     b.button("Organizar",key="flow_workspace_organize_"+key,on_click=_workspace_organize,args=(key,stage),width="stretch")
-                if stage==FRANCE_STAGE and st.checkbox("Consultar logística e custos",key="flow_journey_workspace_logistics_"+key):
+                if st.checkbox("Consultar logística e custos",key="flow_journey_workspace_logistics_"+key):
                     from attractions_model import load_base_routes
                     from ux47_destination_card_model import destination_card_view
                     try:
-                        details=destination_card_view(plan,catalog,load_base_routes(),row)
+                        routes=load_base_routes() if stage==FRANCE_STAGE else None
+                        details=destination_card_view(plan,catalog,routes,row)
                         st.caption(details["transport"])
                         st.caption(details["cost"])
                         st.caption(details["data_basis"])
+                        if stage==ITALY_STAGE:
+                            from itinerary_flow_ui import _navigate
+                            st.button("Consultar proposta e logística da Itália",
+                                      key="flow_workspace_italy_research_"+key,
+                                      on_click=_navigate,args=("Meu roteiro","Itália"))
                     except (ValueError,KeyError):
                         st.caption("Referências de logística ou custos ainda indisponíveis.")
                 if focus==key:
