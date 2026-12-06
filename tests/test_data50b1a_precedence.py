@@ -55,6 +55,47 @@ class Data50b1aPrecedenceTest(unittest.TestCase):
         self.assertEqual(projection["cells"][key], current)
         print("DATA50B1A_DIJON_GAIN", {"before": len(assessed(before)), "after": len(assessed(after))})
 
+    def test_baden_baden_reviewed_composition_and_exact_delta(self):
+        entry = json.loads((AUDITS / "data50b1a_baden_baden_admission_2026_12.json").read_text())
+        key = ("baden_baden", "interlaken")
+        live = load_rec06()
+        record = live["by_pair"][key]
+        self.assertEqual(record, entry["record"])
+        detail = composed_rail_detail(record)
+        self.assertEqual([leg["capture_id"] for leg in detail["legs"]], entry["capture_ids"])
+        self.assertEqual([c["wait_min"] for c in detail["connections"]], [16, 20])
+        self.assertFalse(detail["operation_verified"] or record["return_verified"] or record["valid_for_2027"])
+        self.assertEqual(entry["original"]["duration_min"], 197)
+        prior = deepcopy(live)
+        prior["by_pair"][key] = entry["original"]
+        calculate, wishes, scope, discovery, research = projection_context(["interlaken", "obernai", "strasbourg"])
+        before, after = calculate(prior), calculate(live)
+        self.assertEqual(len(before), 34)
+        old = before["baden_baden"]["evidence"]["interlaken"]
+        current = after["baden_baden"]["evidence"]["interlaken"]
+        self.assertFalse(usable_time(old))
+        self.assertEqual(current["display_min"], 258)
+        self.assertEqual(current["published_arrival_station"], "Interlaken West")
+        self.assertTrue(usable_time(current))
+        self.assertIsNone(current["fastest_min"])
+        self.assertFalse(current["comparison_minimum_eligible"])
+        self.assertTrue(current["selected_duration"]["qualified"])
+        self.assertEqual(classify_evidence(current, after["baden_baden"]["qualification"], "interlaken")["level"], "C")
+        def assessed(cities):
+            return {(b, d) for b, c in cities.items() for d in c["qualification"]["rail_ids"]}
+        self.assertEqual(assessed(after) - assessed(before), {key})
+        self.assertFalse(assessed(before) - assessed(after))
+        for base in before:
+            for dest, cell in before[base]["evidence"].items():
+                if (base, dest) != key:
+                    self.assertEqual(cell, after[base]["evidence"][dest], (base, dest))
+            if base != "baden_baden":
+                self.assertEqual(before[base]["qualification"], after[base]["qualification"], base)
+        projection = project_inline_comparison(wishes, scope, ["baden_baden", "strasbourg"],
+                                               discovery=discovery, research=research, rec06_overlay=live)
+        self.assertEqual(projection["cells"][key], current)
+        print("DATA50B1A_BADEN_BADEN_GAIN", {"before": len(assessed(before)), "after": len(assessed(after))})
+
     def test_nancy_reviewed_composition_and_exact_delta(self):
         manifest = json.loads((AUDITS / "data50b1_rail_admissions_2026_12.json").read_text())
         deferred, = manifest["deferred"]

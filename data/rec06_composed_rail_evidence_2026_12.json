@@ -4571,6 +4571,163 @@
       "calendar_note": "Annual table 500 p.4 and 310 p.4, legends 500 pp.17–18 and 310 pp.12–13 visually reviewed. No day restriction on the train clocks; note 58 in 310 is a bicycle restriction on 21–22 March, not an operating calendar restriction. Monday 7 December is within annual calendar. Published only; BLS truncates at West.",
       "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
       "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data50b1a-bad-str-9580",
+      "source_url": "https://www.sncf-connect.com/train/horaires/baden-baden/strasbourg",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "DB SNCF Voyageurs en coopération 9580",
+      "stops": [
+        {
+          "clock": "15:35",
+          "station": "Baden-Baden",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9580"
+        },
+        {
+          "clock": "16:05",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Baden-Baden",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "15:35",
+        "arrival": "16:05",
+        "service": "DB SNCF Voyageurs en coopération 9580",
+        "transfers": 0,
+        "duration_min": 30
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Baden-Baden - Strasbourg le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated table lines 21–23, 213–215.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b1a-str-bas-96227",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/bale",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 96227",
+      "stops": [
+        {
+          "clock": "16:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96227"
+        },
+        {
+          "clock": "17:38",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "16:21",
+        "arrival": "17:38",
+        "service": "TER 96227",
+        "transfers": 0,
+        "duration_min": 77
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Bâle le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated table lines 21–23, 178–185.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b1a-ic61-981-monday",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "IC61 981",
+      "stops": [
+        {
+          "clock": "17:58",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "IC61 981"
+        },
+        {
+          "clock": "19:53",
+          "station": "Interlaken West",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Interlaken West",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "17:58",
+        "arrival": "19:53",
+        "service": "IC61 981",
+        "transfers": 0,
+        "duration_min": 115
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review annual 500 p.6 and 310 p.5, legends 500 pp.17–18 and 310 pp.12–13.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 0
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 6,
+          "service": "IC61 981",
+          "from": "Basel SBB",
+          "to": "Bern",
+          "departure": "17:58",
+          "arrival": "18:56"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 5,
+          "service": "IC61 981",
+          "from": "Bern",
+          "to": "Interlaken West",
+          "departure": "19:04",
+          "arrival": "19:53"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        }
+      ],
+      "calendar_note": "Visual review 500 p.6 and 310 p.5; legend 310 p.12 clock restriction 12 (30 March–12 December) includes 7 December 2026. 500 legend pp.17–18, 310 pp.12–13; additional service-symbol notes are not clock restrictions. Published annual schedule only; BLS truncates at West.",
+      "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
     }
   ],
   "journeys": [
@@ -6901,6 +7058,65 @@
         {
           "station": "Basel Sbb",
           "wait_min": 35,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "baden-baden-interlaken-2026-12-07",
+      "base_id": "baden_baden",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b1a-bad-str-9580",
+          "service": "DB SNCF Voyageurs en coopération 9580",
+          "from": "Baden-Baden",
+          "departure": "15:35",
+          "to": "Strasbourg",
+          "arrival": "16:05",
+          "from_station_id": "de:baden-baden-main",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b1a-str-bas-96227",
+          "service": "TER 96227",
+          "from": "Strasbourg",
+          "departure": "16:21",
+          "to": "Basel Sbb",
+          "arrival": "17:38",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1a-ic61-981-monday",
+          "service": "IC61 981",
+          "from": "Basel Sbb",
+          "departure": "17:58",
+          "to": "Interlaken West",
+          "arrival": "19:53",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 16,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 20,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,

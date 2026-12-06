@@ -246,6 +246,7 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 96215", "Strasbourg", "Basel Sbb"),
     ("TER 96219", "Strasbourg", "Basel Sbb"),
     ("TER 96221", "Strasbourg", "Basel Sbb"),
+    ("TER 96227", "Strasbourg", "Basel Sbb"),
     ("TGV INOUI 5482 - TGV INOUI 5484", "Angers Saint-Laud", "Strasbourg"),
     ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg")
 }

@@ -10,8 +10,8 @@ def _date(value):
 
 
 def _italy_proposal():
-    from ux_navigation import set_from_legacy
-    set_from_legacy(st.session_state,"Roteiro","Itália")
+    from ita04_stage_navigation import open_italian_task
+    open_italian_task(st.session_state,"Configurar lua de mel")
 
 
 def render_overview(plan,catalog,view,storage_label,storage_hint,trip_data,finance_live,eurfx,chffx):
@@ -80,10 +80,11 @@ def render_overview(plan,catalog,view,storage_label,storage_hint,trip_data,finan
                     st.button("Organizar visitas",key="ux121_organize_"+stage,on_click=request_planning,args=(state,"organize",stage),width="stretch")
                 elif stage_info["planned"]:
                     st.button("Ver destinos",key="ux121_destinations_"+stage,on_click=request_planning,args=(state,"review",stage),width="stretch")
-                elif stage==ITALY_STAGE:
-                    st.button("Revisar proposta italiana",key="ux121_italy_proposal",on_click=_italy_proposal,width="stretch")
-                else:
+                elif stage==FRANCE_STAGE:
                     st.button("Explorar destinos",key="ux121_europe_discover",on_click=_discover,width="stretch")
+                if stage==ITALY_STAGE:
+                    st.button("Configurar lua de mel" if not plan.get("italy_proposal") else "Revisar proposta italiana",
+                              key="ux121_italy_proposal",on_click=_italy_proposal,width="stretch")
     with st.container(border=True,key="ux121_commitments"):
         st.markdown("#### Próximos compromissos planejados")
         commitments=view["commitments"]
