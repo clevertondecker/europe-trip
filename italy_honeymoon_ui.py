@@ -210,21 +210,12 @@ def render_italy_honeymoon()->None:
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
                                  ensure_ascii=False).encode()).hexdigest()[:16]
-    with st.expander("Personalizar programa diário"):
-        st.caption("Edite o título e as experiências sugeridas. Dias livres são válidos; não são reservas.")
-        edited=[]
-        for index,row in enumerate(editorial["days_detail"],1):
-            title,place,activities,*rest=row
-            st.markdown(f"**Dia {index} · {place}**")
-            title=st.text_input("Título do dia",value=title,max_chars=550,
-                                key=f"ita01_editor_{editor_key}_{index}_title")
-            activities=st.text_area("Experiências e descanso",value=activities,max_chars=550,
-                                    key=f"ita01_editor_{editor_key}_{index}_activities")
-            edited.append([title,place,activities,*rest])
-        config["days_detail"]=edited
+    catalog=load_attractions()
+    from italy_timeline_ui import render_italy_timeline
+    edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
+    config["days_detail"]=edited
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
     st.session_state["ita01_drafts"]=drafts
-    catalog=load_attractions()
     preview=italy_starter_preview(plan,catalog,chosen,configuration=config)
     outside=preview["retained_outside"]
     removals=[]
@@ -270,8 +261,6 @@ def render_italy_honeymoon()->None:
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
-    from italy_timeline_ui import render_italy_timeline
-    render_italy_timeline(snapshot,plan,catalog)
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if st.button("Usar esta proposta como ponto de partida",

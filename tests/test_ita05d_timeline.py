@@ -87,8 +87,31 @@ render_italy_timeline(snapshot,st.session_state["advisor_plan"],load_attractions
             self.assertEqual(sum("Troca de hospedagem" in line for line in days), 2)
             self.assertTrue(any("Rascunho de proposta" in c.value for c in app.caption))
             self.assertTrue(any("Visita do roteiro: Ravello" in m.value for m in app.markdown))
-            app.button(key="ita05d_open_organize").click().run()
+            app.button(key="ita05d_edit_visit_italy_ravello").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
             self.assertEqual(app.session_state["ux64_public_task"], "Organizar")
             self.assertEqual(app.session_state["flow_active_stage"], "Itália")
+            self.assertEqual(app.session_state["flow_journey_visit_focus"], ("Itália","italy_ravello"))
             self.assertEqual(app.session_state["advisor_plan"], plan)
+
+
+    def test_inline_editor_uses_existing_draft_keys_and_does_not_write_plan(self):
+        from streamlit.testing.v1 import AppTest
+        source = """
+import streamlit as st
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+"""
+        app = AppTest.from_string(source,default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        before = deepcopy(app.session_state["advisor_plan"])
+        day = next(w for w in app.text_area if w.key and
+                   w.key.startswith("ita01_editor_") and w.key.endswith("_7_activities"))
+        day.set_value("Passeio e jantar sem pressa").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Passeio e jantar sem pressa" in x.value for x in app.caption))
+        self.assertEqual(app.session_state["advisor_plan"],before)
+        app.button(key="italy_starter_open").click().run()
+        app.button(key="italy_starter_cancel").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"],before)
