@@ -21,3 +21,30 @@ Base: main 657dba82f0f82c82023431f427ad77262fd478b6. A antiga auditoria de seis 
 - Continuar até triagem suficiente ou bloqueios documentados, sem marcar cidade pronta por tentativa de pesquisa.
 
 Ganho esperado nesta rodada: uma lacuna remota (Rennes) removida. A CI integrada é necessária para confirmação. Sem nova UI, score, exclusão, disponibilidade de 2027 ou orçamento oficial. As demais lacunas permanecem abertas.
+
+## Rodada 2 — 2026-12-06
+
+Pesquisa complementar, mantendo os gates de DATA46B/47C e DATA48A. La Cordée Annecy Gare (Trail) admitido: EUR 299 HT por assinatura individual/mês, acesso ilimitado 24/7 por badge, Wi-Fi, sem compromisso de duração. Endereço 4 rue Saint-François de Sales. Fonte direta https://www.la-cordee.net/nos-villes/annecy-2/coworking-annecy-gare-3 (seções Équipements, Travailler à son rythme, FAQ). Não confirma dois postos, faturamento final ou 2027.
+
+| Fonte consultada | Limite observado |
+|---|---|
+| https://www.pap.fr/annonces/appartement-selestat-67600-r466201682 | Sélestat, T2 49 m², EUR 790/mês, fibra anunciada; não demonstrado prazo de 59 noites. |
+| https://www.locservice.fr/bas-rhin-67/location-appartement-saverne/247452 | Saverne, T2 59 m², EUR 750/mês com encargos, Wi-Fi anunciado; falta prazo contratual. |
+| https://www.morningcroissant.com/apts/1br-flat-fully-furnished-46381 | Reims, EUR 1466/mês, casal, 1–12 meses, fotos de unidade-tipo não contratuais e internet intensiva exige solução pessoal; não duplicar a referência de categoria 46377 já existente. |
+| https://sharies.co/fr/ville/reims/residence/reims-victor | T2 a partir de EUR 970, taxa a partir de EUR 690, locação desde um mês, lista de espera; preço de categoria sem oferta individual e ocupação do casal explicitada. |
+| https://www.studapart.com/fr/logement-Reims/Logement-entier-pour-2-personnes-de-40m2/property/e8de0c6e-d21c-4b11-bbe3-dfe97c51ea24 | Reims, EUR 650/mês, taxa de reserva EUR 389, caução EUR 1170; fiador físico obrigatório, prazo atual não reproduzido e utilidades a negociar. |
+| https://www.studapart.com/fr/logement-Reims/Logement-entier-pour-2-personnes-de-48m2/property/eaf8461b-fe0d-47a1-bc4b-a98cd7527cf4 | Reims, EUR 799/mês; página atual exige 10 meses, embora índice de busca mostrasse um mês. Não admitir. |
+| https://www.thi-pi.eu/hebergement/ | Thionville, EUR 120 TTC/mês, acesso 24/7, banda larga; prazo mínimo não reproduzido e contrato atual aceita tarifa HT. |
+| https://www.collab-coworking.fr/ | Reims, acesso 24/7 para contratos longos; FAQ explicita prazo habitual de três meses e aviso simétrico. |
+| https://www.ioio.fr/en/offices/granvelle-openspace-14 | Besançon, EUR 150 HT/mês, sem mínimo geral, mas acesso 24/7 explicitado para Carnot, não Granvelle. |
+| https://www.espaces.io/ | Besançon, EUR 250 HT/mês, sem fidelidade, fibra; horário divulgado 8–20h seg–sáb. |
+| https://www.ibureaubisontin.com/ | Besançon, EUR 299 HT/mês condicionado a um ano, prazo curto sob consulta. |
+| https://coworkingnamur.be/tarifs-coworking-abonnement/ | Namur, faturamento mensal, pré-aviso de três meses. |
+| https://www.meetingpointnamur.be/coworking-espace-namur/ | Namur, EUR 225 HT/mês full-time, sem pré-aviso, Wi-Fi; acesso noturno não explicitado. |
+| https://www.foxoffices.be/espaces-coworking | Namur, plano de dois postos limitado a 8–18h nos dias úteis. |
+| https://www.ginkgo-solutions.lu/en/workspaces/coworking | Esch-Belval, tarifas avulsas TTC, acesso condicionado ao horário do centro; sem preço mensal individual compatível. |
+| https://greenlabcoworking643632842.wordpress.com/tarifs/ | Arlon, EUR 200/mês sem fidelidade, horário publicado 8h30–17h30; fonte antiga, 24/7 não demonstrado. |
+| https://lokaburo.fr/coworking/ | Sélestat, acesso divulgado 8h30–19h dias úteis. |
+| https://capsule.reimscoworking.fr/ | Reims, EUR 80/mês + adesão anual, acesso 9–18h dias úteis. |
+
+Não adicionar plataformas nem flexibilizar contratos para admitir essas pistas. Reconfirmação de Rennes: https://lepodcoworking.com/espace/open-space-a-rennes-gare/ confirma tarifa mensal, acesso por badge e Wi-Fi. Acumulado esperado: duas lacunas de contexto remoto removidas (Rennes e Annecy); sem ganho de hospedagem/rotas/custo cotidiano nesta rodada. Confirmar por CI. Nenhuma oferta contatada.
