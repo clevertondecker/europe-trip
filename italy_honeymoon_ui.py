@@ -45,7 +45,7 @@ def _logistics()->None:
                             else "não cotado"))
                 st.caption(leg["fare_note"]+" · Bagagens: "+leg["luggage"])
                 st.caption("Risco: "+leg["risks"]+" · Plano B: "+leg["backup"])
-                st.markdown("[Operadora / fonte de referência]("+leg["source_url"]+")")
+                st.markdown("[Operadora / fonte de referência]("+leg["source_url"]+") · consulta "+leg["checked_at"])
                 for observation in leg.get("observations",[]):
                     st.caption(observation["period"]+" · "+observation["detail"]+
                                " · consultado "+observation["checked_at"]+
@@ -427,7 +427,7 @@ def render_italy_activity_details(activities,prices):
         st.caption(f"{low}–{high} min de visita (estimativa editorial, sem deslocamento) · "
                    +EFFORT_LABELS[info["effort"]])
         st.write(info["description"])
-        st.caption(info["planning"])
+        st.caption("Orientação editorial: "+info["planning"])
         if info.get("published"):
             st.caption("Informação publicada: "+info["published"])
         if info.get("price_ref") in refs:
@@ -440,6 +440,8 @@ def render_italy_activity_details(activities,prices):
             st.caption("Preço anunciado: "+("desde " if q["from"] else "")+
                        _eur(q["amount"])+" / "+unit+
                        " · confirmar data, condições e inclusões; não entra automaticamente no orçamento.")
+        if not info.get("advertised_eur") and info.get("price_ref") not in refs:
+            st.caption("Sem preço verificado; confirmar eventual ingresso ou consumo.")
         st.markdown("[Fonte]("+info["source_url"]+") · consulta "+info["checked_at"]+
                     " · "+{"operator":"Operador","official_tourism":"Turismo oficial",
                           "local_guide":"Guia local / referência secundária"}[info["source_kind"]])
