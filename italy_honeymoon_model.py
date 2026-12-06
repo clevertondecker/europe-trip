@@ -421,15 +421,30 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
     if any(allocations.get(k) is None for k in airport_ids):
         missing.append("airport_scope")
     preview["components_eur"].setdefault("remaining_allowance",None)
+    coverage=italy_coverage_items(variant) if snapshot is None else [
+        "Hospedagem, taxas e alimentação da distribuição escolhida.",
+        "Revisar deslocamentos entre bases, alternativas terrestres, bagagens, transporte local e saída ao aeroporto.",
+        "Cobrir atividades escolhidas sem referência e diferenças entre tarifas históricas e 2027; excluir opcionais não escolhidas.",
+    ]
+    if snapshot is not None:
+        selected={a for v in (visits or []) for a in v["attractions"]}
+        for place in payload["itinerary_places"]:
+            for activity in place["attractions"]:
+                quote=activity.get("details",{}).get("advertised_eur")
+                if activity["id"] not in selected or not quote:
+                    continue
+                unit={"person":"pessoa","couple":"casal","boat":"barco"}[quote["unit"]]
+                info=activity["details"]
+                coverage.append(activity["name"]+" — anúncio "+
+                    ("desde " if quote["from"] else "")+
+                    f"€{quote['amount']:g}/{unit} em {info['checked_at']}. "
+                    "Não somado; confirmar e incluir em Outros passeios ou provisão sem duplicar alimentação. Fonte: "+
+                    info["source_url"])
     return {**preview,"variant":variant,"label":scenario["label"],
             "coast_base":snapshot["coast_base_proposed"] if snapshot is not None else scenario["coast_base"],
             "window":preview["window"],"fx":eurfx,"source_date":payload["retrieved_at"],
             "airport_allocations":{k:allocations.get(k) for k in sorted(airport_ids)},
-            "coverage_items":italy_coverage_items(variant) if snapshot is None else [
-                "Hospedagem, taxas e alimentação da distribuição escolhida.",
-                "Revisar deslocamentos entre bases, alternativas terrestres, bagagens, transporte local e saída ao aeroporto.",
-                "Cobrir atividades escolhidas sem referência e diferenças entre tarifas históricas e 2027; excluir opcionais não escolhidas.",
-            ],
+            "coverage_items":coverage,
             "missing_inputs":missing,"eligible":not missing,
             "replacement_brl":preview["illustrative_italy_total_brl"] if not missing else None}
 
