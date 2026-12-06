@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "scope": "reviewed_annual_rail_cells",
+  "calendar": {
+    "valid_from": "2025-12-14",
+    "valid_until": "2026-12-12",
+    "reviewed_service_date": "2026-12-07",
+    "weekday": 0,
+    "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120"
+  },
+  "services": {
+    "RB 6885": {
+      "origin": "Esch-sur-Alzette",
+      "destination": "Luxembourg",
+      "sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2,
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "to": "Luxembourg",
+          "departure": "10:02",
+          "arrival": "10:30"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2
+        }
+      ],
+      "calendar_note": "Page 2: RB 6885 column, Monday–Saturday except public holidays; 7 December 2026 is Monday and is not a listed holiday. Annual indicative timetable, not live operation.",
+      "operation_context": "CFL published indicative timetable; actual operation and connection not verified."
+    }
+  }
+}

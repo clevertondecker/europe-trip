@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "admissions": [
+    {
+      "original": {
+        "base_id": "esch",
+        "destination_id": "basel",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 387,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Basel",
+        "origin_station": "Esch-sur-Alzette, Gare routière",
+        "destination_station": "Basel, Brausebad",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44C: opção integral publicada de ônibus, 387 min incluindo conexões. Other bus summary 398 min and train/bus summary 330 min have different scope; select only explicit 387 min chain, do not infer minimum or use indexed 289 min option. Captura aberta: last month. Contexto do corredor final: https://www.dev.bvb.ch/de/fahrplan/haltestellen-fahrplan/?j=2026&l=36Linie+50. Não é mínimo, horário operacional, confirmação independente, retorno ou validade 2027."
+      },
+      "record": {
+        "base_id": "esch",
+        "destination_id": "basel",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 288,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Esch-sur-Alzette",
+        "destination_station": "Basel Sbb",
+        "composition_id": "esch-basel-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:02",
+          "arrival_local": "14:50",
+          "duration_min": 288,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição datada CFL/SNCF. RB 6885 anterior ao RE 6836 retornado pelo Transitous, para margem editorial de 45 min em Luxembourg; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027. Opção rodoviária DATA44C anterior preservada no manifesto."
+      },
+      "capture_ids": [
+        "data50b2-esch-lux-rb6885",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bas-96123"
+      ],
+      "wait_minutes": [
+        45,
+        25
+      ],
+      "transitous_option": 4,
+      "transitous_elapsed_min": 258
+    },
+    {
+      "original": {
+        "base_id": "esch",
+        "destination_id": "colmar",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 288,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Colmar",
+        "origin_station": "Esch-sur-Alzette, Gare routière",
+        "destination_station": "Colmar",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44C: opção integral publicada de ônibus, 288 min incluindo conexões. FAQ gives complete origin and route; option headline only lists long-distance leg. Faster mixed option 269 min not selected. Destination bus stop city-level. Captura aberta: today. Contexto do corredor final: https://www.flixbus.com/bus-routes/bus-luxembourg-colmar. Não é mínimo, horário operacional, confirmação independente, retorno ou validade 2027."
+      },
+      "record": {
+        "base_id": "esch",
+        "destination_id": "colmar",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 229,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Esch-sur-Alzette",
+        "destination_station": "Colmar",
+        "composition_id": "esch-colmar-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:02",
+          "arrival_local": "13:51",
+          "duration_min": 229,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição datada CFL/SNCF. RB 6885 anterior ao RE 6836 retornado pelo Transitous, para margem editorial de 45 min em Luxembourg; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027. Opção rodoviária DATA44C anterior preservada no manifesto."
+      },
+      "capture_ids": [
+        "data50b2-esch-lux-rb6885",
+        "data50b2-lux-str-9879",
+        "data50b2-str-col-96253"
+      ],
+      "wait_minutes": [
+        45,
+        23
+      ],
+      "transitous_option": 3,
+      "transitous_elapsed_min": 199
+    }
+  ],
+  "limitations": [
+    "Replacement of integral bus options, not new REC10 assessed pairs if those options already qualify.",
+    "No minimum, operation, return or 2027 guarantee.",
+    "Earlier feeder from official table, not exact Transitous journey."
+  ]
+}

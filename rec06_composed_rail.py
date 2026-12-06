@@ -20,6 +20,8 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Esch-sur-Alzette": ["lu:esch-central", "esch", "LU", "esch-sur-alzette",
+                       "https://www.cfl.lu/fr-FR/network/station/Gare-de-Esch-sur-Alzette"],
   "Nancy": ["fr:nancy-central","nancy","FR","nancy","https://www.garesetconnexions.sncf/fr/gares-services/nancy"],
   "Kehl": ["de:kehl-main","kehl","DE","kehl","https://www.bahnhof.de/en/kehl/departure"],
   "Luxembourg": [
@@ -186,6 +188,10 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TGV INOUI 9879", "Luxembourg", "Mulhouse"),
+    ("TGV INOUI 9879", "Luxembourg", "Strasbourg"),
+    ("TER 96123", "Mulhouse", "Basel Sbb"),
+    ("TER 96253", "Strasbourg", "Colmar"),
     ("TGV Lyria 9211", "Dijon", "Basel Sbb"),
     ("TGV INOUI 5537", "Nancy", "Strasbourg"),
     ("TER 87408", "Kehl", "Strasbourg"),
@@ -266,6 +272,29 @@ def _annual_reference():
     return reference
 
 
+# Separate source/calendar for this specifically reviewed CFL train. Never
+# apply the Swiss calendar to a Luxembourg service or admit arbitrary PDFs.
+_CFL_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_cfl_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _cfl_annual_reference():
+    reference = json.loads(_CFL_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"RB 6885"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+    })
+    reviewed = reference["services"]["RB 6885"]
+    require(reviewed["origin"] == "Esch-sur-Alzette" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and all(page["source_url"] == reference["calendar"]["calendar_source_url"]
+                    and page["page"] == 2 for page in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
 def _validate_annual_reference(reference):
     """Validate the independently reviewed source registry before using any entry."""
     try:
@@ -319,7 +348,8 @@ def _validate_annual_reference(reference):
 
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
-    reference = _annual_reference()
+    reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
+                 else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]
     sections = capture["annual_sections"]

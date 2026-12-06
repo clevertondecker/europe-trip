@@ -217,3 +217,26 @@ def data50b1a_historical_pairs(test, live_pairs):
         test.assertEqual(entry["original"]["source_crosscheck"]["status"], "pending")
         result[key] = entry["original"]
     return result
+
+
+def data50b2_historical_pairs(test, live_pairs):
+    """Restore the two superseded DATA44C bus options for historical tests."""
+    result = dict(live_pairs)
+    entries = read("data50b2_esch_rail_admissions_2026_12.json")["admissions"]
+    expected = {("esch", "basel"), ("esch", "colmar")}
+    test.assertEqual(len(entries), len(expected))
+    found = set()
+    for entry in entries:
+        original, record = entry["original"], entry["record"]
+        key = (record["base_id"], record["destination_id"])
+        test.assertIn(key, expected)
+        test.assertNotIn(key, found)
+        test.assertEqual(live_pairs[key], record)
+        test.assertEqual((original["base_id"], original["destination_id"]), key)
+        test.assertEqual(original["kind"], "secondary_complete_option")
+        test.assertEqual(original["mode"], "multimodal")
+        test.assertEqual(record["kind"], COMPOSED_KIND)
+        result[key] = original
+        found.add(key)
+    test.assertEqual(found, expected)
+    return result

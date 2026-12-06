@@ -2,12 +2,14 @@
 import copy
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
 from rec06_composed_rail import validate_composed_rail
 from tools.audit_data40a_catalog import priority_gap_inventory
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
+    data50b2_historical_pairs,
 )
 
 SECONDARY_KEYS = {
@@ -43,10 +45,16 @@ WITHDRAWN_KEYS = {
 }
 
 class Data44cAdmissionsTest(unittest.TestCase):
+    def historical_overlay(self):
+        live = load_rec06()
+        live["by_pair"] = data50b2_historical_pairs(self, live["by_pair"])
+        return live
+
     def test_priority_delta_and_preservation(self):
-        before, after = assert_priority_delta_and_preservation(
-            self, RAIL_KEYS, SECONDARY_KEYS, "DATA44C_COVERAGE",
-            unchanged_keys=WITHDRAWN_KEYS - RAIL_KEYS)
+        with patch("composed_admission_assertions.load_rec06", return_value=self.historical_overlay()):
+            before, after = assert_priority_delta_and_preservation(
+                self, RAIL_KEYS, SECONDARY_KEYS, "DATA44C_COVERAGE",
+                unchanged_keys=WITHDRAWN_KEYS - RAIL_KEYS)
         inventory = priority_gap_inventory(after)
         self.assertGreater(inventory["total"], 0)
         self.assertGreaterEqual(inventory["usable"], inventory["goal_80_percent"])
@@ -57,8 +65,9 @@ class Data44cAdmissionsTest(unittest.TestCase):
                          after["priority_destinations"]["total"])
 
     def test_minimum_comparison_and_projection_parity(self):
-        assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS,
-                                                         impact_label="DATA44C_BASE_IMPACT")
+        with patch("composed_admission_assertions.load_rec06", return_value=self.historical_overlay()):
+            assert_minimum_comparison_and_projection_parity(self, RAIL_KEYS, SECONDARY_KEYS,
+                                                             impact_label="DATA44C_BASE_IMPACT")
 
     def test_manifest_matches_active_records(self):
         manifest = json.loads((Path(__file__).resolve().parents[1] /
@@ -66,7 +75,7 @@ class Data44cAdmissionsTest(unittest.TestCase):
         entries = manifest["admissions"]
         self.assertEqual(len(entries), len(SECONDARY_KEYS))
         self.assertEqual({(e["base_id"], e["destination_id"]) for e in entries}, SECONDARY_KEYS)
-        live = load_rec06()["by_pair"]
+        live = self.historical_overlay()["by_pair"]
         self.assertEqual(manifest["proposed_new"], len(SECONDARY_KEYS | RAIL_KEYS))
         withdrawn = manifest["review"]["withdrawn"]
         self.assertEqual({(e["entry"]["base_id"], e["entry"]["destination_id"]) for e in withdrawn},

@@ -302,6 +302,16 @@
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/nancy",
       "locator": "Official SNCF Nancy station page, Hall Thiers; distinct from Lorraine TGV. Editorial station identifier.",
       "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Esch-sur-Alzette",
+      "place_id": "esch",
+      "source_url": "https://www.cfl.lu/fr-FR/network/station/Gare-de-Esch-sur-Alzette",
+      "locator": "Official CFL Esch/Alzette station page; annual timetable page 2 names Esch-sur-Alzette.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "lu:esch-central",
+      "country": "LU",
+      "route_slug": "esch-sur-alzette"
     }
   ],
   "captures": [
@@ -4728,6 +4738,216 @@
       "calendar_note": "Visual review 500 p.6 and 310 p.5; legend 310 p.12 clock restriction 12 (30 March–12 December) includes 7 December 2026. 500 legend pp.17–18, 310 pp.12–13; additional service-symbol notes are not clock restrictions. Published annual schedule only; BLS truncates at West.",
       "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
       "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data50b2-esch-lux-rb6885",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "RB 6885",
+      "stops": [
+        {
+          "clock": "10:02",
+          "station": "Esch-sur-Alzette",
+          "role": "published_departure",
+          "service": "RB 6885"
+        },
+        {
+          "clock": "10:30",
+          "station": "Luxembourg",
+          "role": "published_arrival",
+          "service": "RB 6885"
+        }
+      ],
+      "page_origin": "Esch-sur-Alzette",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "10:02",
+        "arrival": "10:30",
+        "service": "RB 6885",
+        "transfers": 0,
+        "duration_min": 28
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review of CFL table 60c p.2, second block, RB 6885 column; weekday legend and holiday list on same page.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2,
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "to": "Luxembourg",
+          "departure": "10:02",
+          "arrival": "10:30"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2
+        }
+      ],
+      "calendar_note": "Page 2: RB 6885 column, Monday–Saturday except public holidays; 7 December 2026 is Monday and is not a listed holiday. Annual indicative timetable, not live operation.",
+      "operation_context": "CFL published indicative timetable; actual operation and connection not verified."
+    },
+    {
+      "id": "data50b2-lux-mul-9879",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TGV INOUI 9879",
+      "stops": [
+        {
+          "clock": "11:15",
+          "station": "Luxembourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9879"
+        },
+        {
+          "clock": "13:54",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Luxembourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "11:15",
+        "arrival": "13:54",
+        "service": "TGV INOUI 9879",
+        "transfers": 0,
+        "duration_min": 159
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Luxembourg - Mulhouse le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 96–101.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-lux-str-9879",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TGV INOUI 9879",
+      "stops": [
+        {
+          "clock": "11:15",
+          "station": "Luxembourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9879"
+        },
+        {
+          "clock": "12:58",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Luxembourg",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "11:15",
+        "arrival": "12:58",
+        "service": "TGV INOUI 9879",
+        "transfers": 0,
+        "duration_min": 103
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Luxembourg - Strasbourg le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 98–103.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-mul-bas-96123",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/bale",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 96123",
+      "stops": [
+        {
+          "clock": "14:19",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 96123"
+        },
+        {
+          "clock": "14:50",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "14:19",
+        "arrival": "14:50",
+        "service": "TER 96123",
+        "transfers": 0,
+        "duration_min": 31
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Bâle le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 215–224.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-str-col-96253",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 96253",
+      "stops": [
+        {
+          "clock": "13:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96253"
+        },
+        {
+          "clock": "13:51",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "13:21",
+        "arrival": "13:51",
+        "service": "TER 96253",
+        "transfers": 0,
+        "duration_min": 30
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Colmar le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 122–126.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
     }
   ],
   "journeys": [
@@ -7121,6 +7341,124 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "esch-basel-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "basel",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "esch-colmar-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-col-96253",
+          "service": "TER 96253",
+          "from": "Strasbourg",
+          "departure": "13:21",
+          "to": "Colmar",
+          "arrival": "13:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
         }
       ]
     }
