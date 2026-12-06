@@ -71,6 +71,8 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
+            if not is_https_url(offer.get("source_url",prop["source_url"])):
+                raise ValueError("Fonte da categoria inválida")
             start,end=(parse_iso_date(offer[k]) if offer[k] is not None else None
                        for k in ("period_start","period_end"))
             if start and end and start>end:
@@ -268,7 +270,8 @@ def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
     rows=[]
     for item in compared:
         p=item["preview"]
-        for days in (30,45,60):
+        # Include the actual remaining trip duration, not only generic reference periods.
+        for days in sorted({30,45,60,plan["total_days"]-item["days"]}):
             total_days=item["days"]+days
             compatible=(65<=total_days<=75 and
                         plan["vacation_days"]>item["days"]+plan["setup_days"])
@@ -276,7 +279,7 @@ def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
                  "compatible":compatible,"italy_brl":p["replacement_brl"],
                  "total_brl":None,"margin_brl":None,"france_brl":None,
                  "available_for_france_brl":None}
-            if compatible and p["eligible"]:
+            if compatible and p["eligible"] and p["replacement_brl"] is not None:
                 result=scenario_total(scenario,french,french_days=days,
                     outings_weekly=0,outing_couple_eur=0,fx_brl_per_eur=fx,
                     use_budget_dining=True,reprice_euro_components=True,

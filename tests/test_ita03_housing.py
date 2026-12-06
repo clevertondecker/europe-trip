@@ -169,11 +169,13 @@ class ItalyHousingTests(unittest.TestCase):
         compared=[{"days":10,"preview":{"eligible":True,"replacement_brl":18000}},
                   {"days":15,"preview":{"eligible":False,"replacement_brl":None}}]
         rows=global_duration_rows(compared,scenario,french,plan,6.3)
-        self.assertEqual(len(rows),6)
-        self.assertFalse(rows[0]["compatible"])
-        self.assertIsNone(rows[0]["total_brl"])
-        self.assertIsNotNone(rows[2]["total_brl"])
-        self.assertIsNone(rows[5]["total_brl"])
+        self.assertEqual(len(rows),7)
+        by_days={(r["italy_days"],r["france_days"]):r for r in rows}
+        self.assertFalse(by_days[10,30]["compatible"])
+        self.assertIsNone(by_days[10,30]["total_brl"])
+        self.assertIsNotNone(by_days[10,60]["total_brl"])
+        self.assertTrue(by_days[15,55]["compatible"])
+        self.assertIsNone(by_days[15,55]["total_brl"])
         self.assertEqual(plan,before)
         rows=exit_comparison([{"label":"coast","last_night_eur":120,"to_last_hotel_eur":0,
                                "to_airport_eur":160,"other_delta_eur":0},
@@ -214,6 +216,51 @@ render_exit_comparison(distribution,"test_")
         self.assertFalse(app.exception,[e.message for e in app.exception])
         app.checkbox(key="test_ita03_exit").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(before,app.session_state["test_plan"])
+
+
+    def test_copy_change_and_account_scope_require_new_confirmation(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from trip_plan_model import new_plan
+from italy_budget_ui import italy_session_scope
+from italy_housing_ui import render_housing_inputs
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"]=new_plan()
+plan=st.session_state["test_plan"]
+key="fin03b_"+italy_session_scope(plan)+"_balanced_"
+distribution={"days":10,"rome_nights":4,"coast_nights":4,"naples_nights":1,
+              "coast_base_proposed":"maiori"}
+st.session_state["test_key"]=key
+st.session_state["test_dirty"]=render_housing_inputs(plan,distribution,key,
+    ["rome_hotel_night","coast_hotel_night","naples_hotel_night","food_couple_per_day"])
+""",default_timeout=100).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        key=app.session_state["test_key"]
+        before=deepcopy(app.session_state["test_plan"])
+        for slot,room in (("rome",130.),("coast",120.),("naples",80.)):
+            app.number_input(key=key+"ita03_"+slot+"_manual_room").set_value(room).run()
+            app.number_input(key=key+"ita03_"+slot+"_manual_fees").set_value(0.).run()
+        app.button(key=key+"ita03_copy").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state[key+"coast_hotel_night"],120.)
+        self.assertFalse(app.session_state["test_dirty"])
+        app.session_state["fin03b_apply_test"]=True
+        app.number_input(key=key+"ita03_coast_manual_room").set_value(140.).run()
+        self.assertTrue(app.session_state["test_dirty"])
+        self.assertNotIn("fin03b_apply_test",app.session_state)
+        self.assertEqual(app.session_state[key+"coast_hotel_night"],120.)
+        app.button(key=key+"ita03_copy").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(app.session_state["test_dirty"])
+        self.assertEqual(app.session_state[key+"coast_hotel_night"],140.)
+        app.session_state["rec03a_identity"]="other-account"
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        new_key=app.session_state["test_key"]
+        self.assertNotEqual(key,new_key)
+        self.assertNotIn(new_key+"coast_hotel_night",app.session_state)
         self.assertEqual(before,app.session_state["test_plan"])
 
 

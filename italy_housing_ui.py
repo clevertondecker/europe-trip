@@ -1,5 +1,7 @@
 """ITA03 research and explicit input preparation inside the existing FIN03B editor."""
 from datetime import timedelta
+from hashlib import sha256
+import json
 import streamlit as st
 from evidence_validation import parse_iso_date
 from formatting import eur, brl
@@ -14,6 +16,8 @@ FOOD_LABELS=dict(zip(FOOD_FIELDS,("Café da manhã","Almoço","Jantar","Cafés, 
 
 def render_housing_inputs(plan,distribution,key,fields):
     """Copy manually confirmed assumptions into FIN03B before its widgets render."""
+    # Research selections are drafts; only an explicitly copied draft can affect FIN03B.
+    copied_key=key+"ita03_copied_scope"
     with st.expander("ITA03 · Pesquisar hospedagem e preparar valores"):
         try:
             data=load_italy_housing()
@@ -43,7 +47,7 @@ def render_housing_inputs(plan,distribution,key,fields):
                          "Taxa turística de referência":eur(ref["tax_reference_eur"],missing="Desconhecida"),
                          "Banheiro privativo":{True:"Informado",False:"Não",None:"Verificar"}[p["private_bath"]],
                          "Café":o["breakfast"]})
-            st.markdown("**"+p["name"]+" — "+o["room"]+"** · [Fonte]("+p["source_url"]+")")
+            st.markdown("**"+p["name"]+" — "+o["room"]+"** · [Fonte]("+o.get("source_url",p["source_url"])+")")
             st.caption(p["region"]+" · "+o["period"]+" · "+", ".join(p["features"])+" · "+o["conditions"])
             if o["tax"]:
                 st.markdown("[Fonte da taxa]("+o["tax"]["source_url"]+") · "+o["tax"]["status"])
@@ -60,6 +64,7 @@ def render_housing_inputs(plan,distribution,key,fields):
         st.caption("Informe a diária escolhida e o total de taxas obrigatórias da estadia. "
                    "Nenhuma tarifa ou taxa será copiada automaticamente.")
         stays={}
+        selected_offers={}
         checkin=parse_iso_date(plan["departure_date"])
         for slot,loc in (("rome","rome"),("coast",coast),("naples","naples")):
             n=distribution[slot+"_nights"]
@@ -70,6 +75,7 @@ def render_housing_inputs(plan,distribution,key,fields):
             chosen=st.selectbox("Referência ou hotel manual",["manual",*choices],
                 format_func=lambda x:"Outra hospedagem / manual" if x=="manual" else choices[x][0]["name"]+" · "+choices[x][1]["room"],
                 key=key+"ita03_offer_"+slot)
+            selected_offers[slot]=chosen
             sub=key+"ita03_"+slot+"_"+chosen
             if chosen!="manual":
                 p,o=choices[chosen]
@@ -78,7 +84,7 @@ def render_housing_inputs(plan,distribution,key,fields):
                            eur(o["nightly_eur_min"],missing="Desconhecida")+" a "+
                            eur(o["nightly_eur_max"],missing="Desconhecida")+" · taxa "+
                            eur(ref["tax_reference_eur"],missing="Desconhecida"))
-                st.markdown("[Condições e fonte]("+p["source_url"]+")")
+                st.markdown("[Condições e fonte]("+o.get("source_url",p["source_url"])+")")
                 if not ref["eligible_reference"]:
                     st.warning("Referência apenas contextual ou requisito não verificado; não é preço elegível para estas datas.")
             room=st.number_input("Diária do casal (€)",min_value=0.,max_value=10000.,value=None,step=5.,key=sub+"_room")
@@ -105,11 +111,22 @@ def render_housing_inputs(plan,distribution,key,fields):
             if coast in transfer["base_ids"]:
                 st.markdown("**Transfer de referência:** "+transfer["name"]+" · "+eur(transfer["eur_per_vehicle"],missing="Desconhecido")+" ([fonte]("+transfer["source_url"]+"))")
                 st.caption(transfer["conditions"]+" Não incluído automaticamente; evitar duplicação com bilhetes ou Passagens.")
+        fingerprint=sha256(json.dumps([distribution,selected_offers,stays,food],sort_keys=True,
+                                      ensure_ascii=False).encode()).hexdigest()
+        dirty=bool(st.session_state.get(copied_key) and st.session_state[copied_key]!=fingerprint)
+        if dirty:
+            st.warning("A pesquisa mudou após a cópia. Recopie os valores ou mantenha explicitamente os valores manuais anteriores. A confirmação anterior não será reutilizada.")
+            for name in list(st.session_state.keys()):
+                if isinstance(name,str) and name.startswith("fin03b_apply_"):
+                    st.session_state.pop(name,None)
+            if st.button("Manter valores manuais anteriores",key=key+"ita03_keep_manual"):
+                st.session_state.pop(copied_key,None)
+                dirty=False
         try:
             values=prepare_fin03b_inputs(distribution,stays,food,breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()))
         except ValueError as exc:
             st.warning(str(exc))
-            return
+            return dirty
         if st.button("Copiar hospedagem e alimentação para FIN03B",key=key+"ita03_copy"):
             for field in fields:
                 if field in values and field not in {"extra_local_transport","additional_admissions"}:
@@ -117,7 +134,10 @@ def render_housing_inputs(plan,distribution,key,fields):
             for name in list(st.session_state.keys()):
                 if isinstance(name,str) and name.startswith("fin03b_apply_"):
                     st.session_state.pop(name,None)
+            st.session_state[copied_key]=fingerprint
+            dirty=False
             st.success("Hipótese copiada. Revise transporte, taxas, provisão e confirme separadamente no FIN03B.")
+        return dirty
 
 
 def render_base_comparison(payload,variant,distribution,values,remaining,allocations,visits,fx,key):

@@ -156,7 +156,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         distribution={"days":days,"rome_nights":selected["rome_nights"],
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
                       "coast_base_proposed":coast_base}
-        render_housing_inputs(plan,distribution,key,fields)
+        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields)
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
@@ -194,6 +194,9 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             st.info("Subtotal parcial: "+eur(preview["manual_plus_known_reference_eur"],missing=REQUIRED)
                     +". A verba histórica permanece integralmente; faltam "
                     +", ".join(labels[k] for k in preview["missing_inputs"])+".")
+            return None
+        if housing_draft_changed:
+            st.info("Revise a alteração na pesquisa ITA03 antes de confirmar novamente a hipótese italiana.")
             return None
         total=preview["replacement_brl"]
         st.write("Hipótese da etapa: **"+brl(total,missing=REQUIRED)+"** · variação sobre a referência: "

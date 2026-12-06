@@ -306,10 +306,76 @@
             "service_eur": null,
             "other_eur": null
           }
+        },
+        {
+          "id": "santa_lucia_economy_june",
+          "room": "Economy Double, cama francesa",
+          "nightly_eur_min": 223,
+          "nightly_eur_max": 223,
+          "status": "generic_undated",
+          "period": "08/06/2027, amostra de fonte editorial (não setembro)",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 4,
+            "max_nights": null,
+            "cap_status": "all_nights",
+            "source_url": "https://static.paytourist.com/media/minori/documents/2/default/1014/Tariffe-Minori-2026.pdf-694abb6e11380.pdf",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "status": "municipal_2026_reference"
+          },
+          "conditions": "Fonte secundária relata consulta para dois adultos em 08/06/2027; café e IVA incluídos. Não cotação direta de setembro; reconfirmar preço, quarto e condições.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-06-08",
+          "period_end": "2027-06-08",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/"
+        },
+        {
+          "id": "santa_lucia_superior_june",
+          "room": "Superior",
+          "nightly_eur_min": 280,
+          "nightly_eur_max": 280,
+          "status": "generic_undated",
+          "period": "08/06/2027, amostra de fonte editorial (não setembro)",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 4,
+            "max_nights": null,
+            "cap_status": "all_nights",
+            "source_url": "https://static.paytourist.com/media/minori/documents/2/default/1014/Tariffe-Minori-2026.pdf-694abb6e11380.pdf",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "status": "municipal_2026_reference"
+          },
+          "conditions": "Fonte secundária relata consulta para dois adultos em 08/06/2027; café e IVA incluídos. Não cotação direta de setembro; reconfirmar preço, quarto e condições.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2027-06-08",
+          "period_end": "2027-06-08",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "source_url": "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/"
         }
       ],
       "notes": "Candidato de conforto; não estimar diária sem preço e tipo de quarto confirmado.",
-      "extra_sources": []
+      "extra_sources": [
+        "https://thebettertrip.app/amalfi-coast/hotel-santa-lucia-minori/which-room/"
+      ]
     },
     {
       "id": "fontana",
