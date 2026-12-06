@@ -149,3 +149,21 @@ MorningCroissant 44130, Hosmans/Jaurès 2: https://www.morningcroissant.fr/appar
 - Haguenau: https://icf-pavillon.com/ confirma EUR 212 HT/mês, Wi-Fi e acesso ilimitado, mas não horários 24/7. https://rockettower.fr/coworking/ refere-se à Place de Haguenau em Strasbourg, não ao município de Haguenau; não confundir geografia.
 
 Ganho esperado acumulado: 74 → 70 pendências (36 rotas, 16 hospedagem, 11 remoto, 7 alimentação). Cobertura mínima de moradia 18/34; Le Mans ainda carece de Vianden. Seis triagens completas. Teste integrado reconstrói snapshot de referência removendo apenas três coworkings e anúncio 44130, verifica delta de oferta e cidade qualificada, conservação de rotas e orçamento documental. A CI do novo HEAD ainda deve confirmar. Nenhuma alteração de política.
+
+## Rodada 8 — 2026-12-06 — preços preliminares e cobertura do coletor
+
+CI 47679161356 integralmente aprovada: 70 tarefas pendentes (36 rotas, 16 hospedagem, 11 remoto, 7 alimentação). Le Mans confirmado, 18/34 referências mínimas de hospedagem. Cobertura mínima 270/340; 6/34 baselines completas e classificação REC12 7/5/20/1/1 inalterada.
+
+### Pesquisa documental
+- Sélestat, https://www.leboncoin.fr/ad/locations/3313408503 (L42–60, L66–122, L159–183): T2 individual mobiliado, 22 m², EUR 490/mês (450+40), caução EUR 900. Duração e ocupação contratual desconhecidas. Novo registro preliminar, sem aplicação financeira.
+- Saverne, https://www.leboncoin.fr/ad/locations/3315725818 (L31–49, L55–111, L114–138): estúdio de 29 m², EUR 530/mês (500+30), caução EUR 1000; água, aquecimento e internet por conta do inquilino. Duração e ocupação contratual desconhecidas. Novo registro preliminar, sem aplicação financeira.
+- Saint-Louis, https://www.roomlala.fr/listing/studio-s-101-meuble-tout-equipe-courts-sejours-possibles-55651 (L32–81, L121–175, L204–215): EUR 800/mês, 25 m², dois hóspedes, 1–12 meses, adicional EUR 2 por hóspede sem periodicidade indicada. Já registrado, não duplicar.
+- Offenburg, https://www.immobilienscout24.de/expose/172439262 (L27–58, L76–90, L110–120): EUR 1500/mês, 90 m², mínimo 1 mês, até sete hóspedes, caução EUR 500, internet anunciada. Prazo máximo depende de negociação, número de quartos separados e banheiro privado não explicitados no texto recuperado. Não admitir. https://www.deinzimmer.de/wohnung/77654-offenburg-358530a9a7 (L53–74, L91–127): EUR 1500/mês para dois, mínimo explícito 60 noites, eletricidade separada; não compatível com 59 noites.
+- Kehl: https://www.immobilienscout24.de/expose/172344801 é quarto compartilhado, não apartamento inteiro. O anúncio 172469414 já consta da pesquisa anterior.
+- Sélestat, Lokaburo https://lokaburo.fr/cgv/ artigos 2, 3.4 e 4.7: EUR 140 HT/mês por espaço de coworking, seg–sex 8h30–19h; aviso de dois meses e penalidade por saída antecipada. Confirma limitação de acesso, não admitir.
+- Esch, https://www.lux-office.lu/ FAQ L189–205: operador confirma acesso 24/7, internet e contratos mensais flexíveis, mas preço individual não publicado. Não admitir. Reims, https://urbidesk.com/156/coworking/location-open-space/reims-51100/rue-hannequin/25m2/4postes: índice sugere EUR 264 HT/mês e acesso 24/7 sem compromisso mínimo; página individual não recuperada, não admitir.
+
+### Coleta ferroviária
+O resultado anterior preserva quatro candidatos de redes combinadas, mas não enumerava de forma independente itinerários de uma só rede com baldeações. A coleta advisory passa a chamar o coletor DATA37 existente para essas combinações, mantendo baldeações no mesmo ID de parada e separando Interlaken Ost e West no novo recorte. O hash suíço observado no run anterior agora está fixado. Os resultados continuam apenas candidatos, sem admissão automática. Nova execução e validação pendentes.
+
+Sem nova lacuna fechada nesta rodada; 70 pendências permanecem. As duas observações residenciais são preliminares e não devem influenciar o ranking ou o orçamento.
