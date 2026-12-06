@@ -261,6 +261,51 @@ def render_italy_honeymoon()->None:
         # widget identity. Scope includes identity, plan and adopted snapshot.
         editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
                                      ensure_ascii=False).encode()).hexdigest()[:16]
+        from italy_personalization_model import suggest_program,wishlist_coverage
+        suggestion=suggest_program(d,load_italy_transfers(),editorial,wishes,plan)
+        coverage=wishlist_coverage(wishes,editorial,plan.get("flexible_visits",[]),suggestion)
+        missing=[places[w["destination_id"]] for w in coverage
+                 if w["priority"] in ("must_visit","interested") and not w["selected"]]
+        if missing:
+            st.warning("Desejos ainda fora da composição: "+", ".join(missing))
+        with st.expander("Ver cobertura dos desejos",expanded=False):
+            for row in coverage:
+                states=["Na composição" if row["selected"] else "Fora da composição",
+                        "Visita adotada" if row["official"] else "Não adotada"]
+                if row["exact_date"]:
+                    states.append("Data oficial "+row["exact_date"])
+                if row["suggested_days"]:
+                    states.append("Sugestão: dias "+", ".join(map(str,row["suggested_days"])))
+                else:
+                    states.append("Dia editorial não associado")
+                st.caption(places[row["destination_id"]]+" · "+LABELS[row["priority"]]+" · "+" · ".join(states))
+        with st.expander("Sugerir programa a partir dos destinos escolhidos",expanded=False):
+            st.caption("Uma alternativa editorial, priorizando desejos, descanso e poucas trocas. Não é otimização nem agenda.")
+            if suggestion["protected_days"]:
+                st.info("Datas oficiais preservadas; dias de referência ocupados: "+", ".join(map(str,suggestion["protected_days"])))
+            for item in suggestion["assignments"]:
+                st.markdown(f"**Dia {item['day']:02d} · {item['title']}**")
+                st.caption(item["description"])
+                if item["visit_minutes_range"]:
+                    lo,hi=item["visit_minutes_range"]
+                    st.caption(f"Visita estimada: {lo}–{hi} min, sem deslocamentos, filas ou retorno.")
+                if item["group_note"]:
+                    st.caption(item["group_note"])
+            for item in suggestion["unallocated"]+suggestion["partial_notes"]:
+                st.caption(places[item["destination_id"]]+": "+item["reason"])
+            if missing:
+                st.caption("Importe os desejos pendentes antes de sugerir sua distribuição.")
+            review_suggestion=sha256(json.dumps([source_scope,editorial,suggestion,wishes],
+                                               sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+            accepted=st.checkbox("Entendo que aplicar substitui o programa editorial atual, não as visitas ou datas oficiais.",
+                                 key=key+"personalize_"+review_suggestion)
+            if st.button("Aplicar programa sugerido",key="ita05c_apply_program",disabled=not accepted):
+                for widget in list(st.session_state):
+                    if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
+                        st.session_state.pop(widget,None)
+                editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
+                st.session_state.pop("italy_starter_pending",None)
+                st.success("Programa do rascunho atualizado. Revise antes de adotar.")
         catalog=load_attractions()
         from italy_timeline_ui import render_italy_timeline
         edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
@@ -429,6 +474,8 @@ def render_italy_honeymoon()->None:
         st.markdown("#### Custos da proposta")
         visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
         sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
+        st.metric("Bilhetes de referência do casal (subtotal parcial)",_eur(sample["known_sample_subtotal_eur"]))
+        st.caption("Hospedagem, alimentação, demais transportes e experiências ainda precisam de valores. Não é cotação para 2027.")
         with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
             for row in sample["items"]:
                 st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
@@ -436,8 +483,6 @@ def render_italy_honeymoon()->None:
                 if row.get("published_period"):
                     st.caption("Temporada publicada: "+row["published_period"]["start"]+" a "+
                                row["published_period"]["end"]+" · não é disponibilidade confirmada.")
-            st.metric("Subtotal de referências selecionadas (2026 e grades 2027, parcialmente promocionais)",
-                      _eur(sample["known_sample_subtotal_eur"]))
             st.warning("Não é custo total do casal. Tarifas 'desde' e horários publicados "
                        "dependem de disponibilidade. Não adicionamos essa soma ao orçamento "
                        "global porque a Itália e os voos já possuem verbas agregadas.")
@@ -467,6 +512,22 @@ def render_italy_honeymoon()->None:
             except ValueError as e:
                 st.error(str(e))
                 return
+            components=preview["components_eur"]
+            st.markdown("**Resumo para o casal**")
+            categories=[("Hospedagem",["rome_hotel_night","coast_hotel_night"]+
+                         (["naples_hotel_night"] if snapshot["naples_nights"] else [])),
+                        ("Alimentação",["food_couple_per_day"]),
+                        ("Transporte adicional",["extra_local_transport"]),
+                        ("Experiências adicionais",["additional_admissions"]),
+                        ("Bilhetes pesquisados (transporte e ingressos)",["known_tickets"])]
+            for label,fields in categories:
+                known=[components.get(k) for k in fields if components.get(k) is not None]
+                value=_eur(sum(known)) if known else "A definir"
+                if known and len(known)!=len(fields):
+                    value+=" · parcial"
+                st.write("**"+label+":** "+value)
+            st.metric("Subtotal conhecido — não é o custo total",
+                      _eur(preview["manual_plus_known_reference_eur"]))
             if preview["missing_manual_inputs"]:
                 st.info("Ainda faltam "+", ".join(INPUTS[k] for k in
                         preview["missing_manual_inputs"])+

@@ -134,6 +134,8 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
         title=row["title"] or labels[kind]
         if kind=="transfer":
             title=labels[kind]+" · "+row["from"]+" → "+row["overnight"]
+            if row["title"] not in ("Troca de hospedagem","Troca de base","Chegada à costa","Transfer para "+row["overnight"]):
+                title+=" · "+row["title"]
         elif kind=="free":
             title=labels[kind]
         elif kind=="departure":
