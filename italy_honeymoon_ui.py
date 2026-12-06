@@ -240,7 +240,10 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     initial_days=initial["rome_nights"]+initial["coast_nights"]+initial["naples_nights"]+1
     if working is None and not (adopted and adopted["variant"]==chosen):
         prior=drafts.get(labels[active_style])
-        if prior is not None:
+        previous_duration=st.session_state.get("ita01_"+source_scope+"_"+labels[active_style]+"_days")
+        if previous_duration is not None:
+            initial_days=previous_duration
+        elif prior is not None:
             initial_days=prior["days"]
         elif adopted:
             initial_days=adopted["days"]
@@ -352,7 +355,15 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # this rerun. Review the exact editorial text that will be replaced.
     editorial=deepcopy(editorial)
     for number,row in enumerate(editorial["days_detail"],1):
-        if applied and applied.get("layout")==suggestion_layout(editorial):
+        if applied:
+            from italy_personalization_model import NOTE_LABEL,with_personal_note
+            note_widget=f"ita01_editor_{editor_key}_{number}_note"
+            if note_widget in st.session_state:
+                note=st.session_state[note_widget]
+                value=with_personal_note(row[2].split(NOTE_LABEL,1)[0],note)
+                if value!=row[2]:
+                    st.session_state[dirty_key]=True
+                    row[2]=value
             continue
         for index,suffix in ((0,"title"),(2,"activities")):
             widget=f"ita01_editor_{editor_key}_{number}_{suffix}"
@@ -429,7 +440,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         st.caption("Destinos no meu roteiro: "+(", ".join(places.get(x,x) for x in included) or "Nenhuma"))
     catalog=load_attractions()
     from italy_timeline_ui import render_italy_timeline
-    structured=applied if applied and applied.get("layout")==suggestion_layout(editorial) else None
+    structured=applied
     edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
                                 discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"},
                                 show_distribution=False)

@@ -377,15 +377,16 @@ def project_structured_program(snapshot, suggestion, catalog, visits=(), departu
     """Derived rows and eligible IDs, without writing to the plan or adding a schema."""
     from itinerary_flow_model import get_choice
     rows=deepcopy(snapshot["days_detail"])
-    if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
+    if not suggestion:
         return rows,[]
+    compatible=suggestion.get("layout")==suggestion_layout(snapshot)
     valid=matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids)
     by_day={a["day"]:a for a in valid}
     transfers={1,snapshot["rome_nights"]+1,snapshot["days"]}
     if snapshot["naples_nights"]:
         transfers.add(snapshot["rome_nights"]+snapshot["coast_nights"]+1)
     for day,row in enumerate(rows,1):
-        baseline=suggestion["days_detail"][day-1]
+        baseline=suggestion["days_detail"][day-1] if compatible else row
         note=personal_note(row,baseline)
         item=by_day.get(day)
         if item:

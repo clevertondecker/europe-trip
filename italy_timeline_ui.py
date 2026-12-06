@@ -118,7 +118,7 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     Existing saved visits are edited in the organizer. A changed outing
     invalidates its old logistic evidence and has to be reviewed anew.
     """
-    from italy_personalization_model import edit_suggested_day,_assignment_activities,personal_note,with_personal_note
+    from italy_personalization_model import edit_suggested_day,_assignment_activities,personal_note,with_personal_note,matching_assignments
     number=row["number"]
     current=row["suggestion"]
     official={v["destination_id"] for v in plan.get("flexible_visits",[]) if v["stage"]==ITALY_STAGE}
@@ -135,10 +135,13 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
              and (key=="italy_rome" if number<=rome_end else
                   key=="italy_naples" if number>coast_end else
                   key not in ("italy_rome","italy_naples"))]
-    # Do not offer another day for an already dated destination.
-    dated={v["destination_id"] for v in plan.get("flexible_visits",[])
+    # Match the same Rome exception used by the validated projection:
+    # different unscheduled experiences may be suggested on another day.
+    dated={v["destination_id"]:v for v in plan.get("flexible_visits",[])
            if v["stage"]==ITALY_STAGE and v.get("exact_date")}
-    allowed=[key for key in allowed if key not in dated]
+    allowed=[key for key in allowed if key not in dated or
+             (key=="italy_rome" and any(a["id"] not in dated[key]["attractions"]
+                                      for a in get_choice(catalog,key)["attractions"]))]
     ids=[key for key in (current["destination_ids"] if current else []) if key in allowed]
     activity_map=_assignment_activities(current) if current else {}
     from hashlib import sha256
@@ -155,7 +158,8 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
         selected=st.multiselect("Destinos do dia",allowed,default=ids,
                                 format_func=lambda x:labels[x],key=prefix+"destinations",placeholder="Escolha os destinos")
         for key in selected:
-            attractions={a["id"]:a["name"] for a in get_choice(catalog,key)["attractions"]}
+            attractions={a["id"]:a["name"] for a in get_choice(catalog,key)["attractions"]
+                         if key not in dated or a["id"] not in dated[key]["attractions"]}
             if key in official:
                 st.caption(labels[key]+": altere as atrações salvas em Meu roteiro. Este ajuste é apenas uma sugestão.")
             selected_activities=st.multiselect("Experiências · "+labels[key],list(attractions),
@@ -183,8 +187,12 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     if note:
         updated[2]=with_personal_note(updated[2],note)
     proposed=edit_suggested_day(suggestion,number,updated,selected,chosen)
+    candidate=deepcopy(snapshot)
+    candidate["days_detail"][number-1]=updated
+    valid=matching_assignments(candidate,proposed,plan.get("flexible_visits",[]),plan["departure_date"],
+                               discarded_ids=discarded_ids)
     for key in selected:
-        combined={a for item in proposed["assignments"] for a in _assignment_activities(item).get(key,[])}
+        combined={a for item in valid for a in _assignment_activities(item).get(key,[])}
         if len(combined)>5:
             st.warning("Cada destino admite até cinco atrações. Revise as experiências nos outros dias.")
             return None
@@ -218,6 +226,8 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                     row[index] = st.session_state[key]
     view = project_italy_timeline(working, plan, catalog,suggestion=suggestion,discarded_ids=discarded_ids)
     working["days_detail"]=view["program"]
+    from italy_personalization_model import suggestion_layout
+    compatible=bool(suggestion and suggestion.get("layout")==suggestion_layout(working))
     st.markdown("#### Nossa lua de mel · roteiro diário")
     st.caption("Distribuição e programa adotados" if view["adopted"] else "Rascunho de proposta — não adotado")
     st.caption("Programa sugerido, não agenda. Datas oficiais têm prioridade; chegada do voo a confirmar.")
@@ -279,7 +289,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
         if focus==number:
             with st.container(border=True):
                 original=working["days_detail"][number-1]
-                if suggestion is not None and kind in ("visit","free"):
+                if compatible and kind in ("visit","free"):
                     updated=_edit_day_structure(row,working,plan,catalog,suggestion,editor_key,discarded_ids)
                     if updated is not None:
                         working["days_detail"][number-1]=updated
@@ -288,7 +298,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                     st.caption("Gere uma sugestão para escolher experiências por dia. Visitas salvas são editadas no organizador.")
                 if suggestion is not None:
                     from italy_personalization_model import NOTE_LABEL,personal_note,with_personal_note
-                    baseline=suggestion["days_detail"][number-1]
+                    baseline=suggestion["days_detail"][number-1] if compatible else original
                     note=personal_note(original,baseline)
                     note_key=f"ita01_editor_{editor_key}_{number}_note"
                     note=st.text_area("Observações pessoais",value=note,max_chars=550-len(NOTE_LABEL),key=note_key)

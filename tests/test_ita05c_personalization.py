@@ -455,3 +455,21 @@ render_italy_honeymoon()
                          "Talvez Positano em outra viagem")
         self.assertTrue(any("Dia 02" in w.value and "Roma" in w.value for w in app.markdown))
         self.assertFalse(any("Dia 02" in w.value and "Positano" in w.value for w in app.markdown))
+
+
+    def test_incompatible_structured_layout_shows_no_stale_outings(self):
+        from italy_personalization_model import project_structured_program
+        snap=self.proposal(5,9,0,extras=("italy_amalfi","italy_ravello"))
+        plan=new_plan()
+        suggestion=suggest_program(self.data,self.transfers,snap,[],plan)
+        suggestion["applied"]=True
+        snap["days_detail"]=deepcopy(suggestion["days_detail"])
+        changed=deepcopy(snap)
+        changed["itinerary_place_ids"].remove("italy_ravello")
+        rows,valid=project_structured_program(changed,suggestion,self.catalog,[],
+                                            plan["departure_date"])
+        self.assertEqual(valid,[])
+        number=next(a["day"] for a in suggestion["assignments"] if "italy_ravello" in a["destination_ids"])
+        self.assertEqual(rows[number-1][0],"Dia flexível")
+        self.assertNotIn("Ravello",rows[number-1][2])
+        self.assertEqual(changed["days_detail"],snap["days_detail"])
