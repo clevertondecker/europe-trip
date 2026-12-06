@@ -72,11 +72,12 @@ class ResearchPlanningTests(unittest.TestCase):
                         counts["integral_not_admitted_as_rail"]+=1
         # DATA50B2: Esch–Colmar/Basel/Freiburg switch integral to rail (ordinary);
         # Interlaken adds an overnight reference. Obernai/Belfort are supplemental.
-        self.assertEqual(counts["recovered_rail_filter"],276)
-        self.assertEqual(counts["integral_not_admitted_as_rail"],80)
+        # Namur adds Basel (ordinary, replaces integral) and Interlaken (overnight).
+        self.assertEqual(counts["recovered_rail_filter"],278)
+        self.assertEqual(counts["integral_not_admitted_as_rail"],79)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
-        self.assertLessEqual(counts["provisional_ordinary_rail"],192)
-        self.assertEqual(counts["ordinary_rail_candidates"],192)
+        self.assertLessEqual(counts["provisional_ordinary_rail"],193)
+        self.assertEqual(counts["ordinary_rail_candidates"],193)
         self.assertEqual(counts["pairs_exercised"],612)
         self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
         self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])

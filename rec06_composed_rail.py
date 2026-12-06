@@ -20,6 +20,8 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Namur": ["be:namur-central", "namur", "BE", "namur",
+            "https://www.belgiantrain.be/en/station-information/namur/namur"],
   "Esch-sur-Alzette": ["lu:esch-central", "esch", "LU", "esch-sur-alzette",
                        "https://www.cfl.lu/fr-FR/network/station/Gare-de-Esch-sur-Alzette"],
   "Nancy": ["fr:nancy-central","nancy","FR","nancy","https://www.garesetconnexions.sncf/fr/gares-services/nancy"],
@@ -298,6 +300,30 @@ def _cfl_annual_reference():
     return reference
 
 
+# Separate reviewed SNCB source, calendar and service; no generic PDF admission.
+_SNCB_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _sncb_annual_reference():
+    reference = json.loads(_SNCB_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"IC 2107"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+    })
+    reviewed = reference["services"]["IC 2107"]
+    require(reviewed["origin"] == "Namur" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [7]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [1, 2, 4, 7]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
 def _validate_annual_reference(reference):
     """Validate the independently reviewed source registry before using any entry."""
     try:
@@ -352,6 +378,7 @@ def _validate_annual_reference(reference):
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
     reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
+                 else _sncb_annual_reference() if capture.get("service") == "IC 2107"
                  else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]

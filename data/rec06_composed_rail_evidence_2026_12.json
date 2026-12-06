@@ -312,6 +312,16 @@
       "station_id": "lu:esch-central",
       "country": "LU",
       "route_slug": "esch-sur-alzette"
+    },
+    {
+      "station": "Namur",
+      "place_id": "namur",
+      "source_url": "https://www.belgiantrain.be/en/station-information/namur/namur",
+      "locator": "Official SNCB Namur station page, Place de la Station; line 162 names Namur.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "be:namur-central",
+      "country": "BE",
+      "route_slug": "namur"
     }
   ],
   "captures": [
@@ -5069,6 +5079,79 @@
         "destination": "Freiburg (Breisgau) Hbf",
         "arrival": "15:52"
       }
+    },
+    {
+      "id": "data50b2-nam-lux-2107",
+      "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "IC 2107",
+      "stops": [
+        {
+          "clock": "08:46",
+          "station": "Namur",
+          "role": "published_departure",
+          "service": "IC 2107"
+        },
+        {
+          "clock": "10:49",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Namur",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "08:46",
+        "arrival": "10:49",
+        "service": "IC 2107",
+        "transfers": 0,
+        "duration_min": 123
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visually inspected line 162 pp.1,2,4,7; IC 2107 column. Prior 2024 edition is not valid for this sample.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7,
+          "service": "IC 2107",
+          "from": "Namur",
+          "to": "Luxembourg",
+          "departure": "08:46",
+          "arrival": "10:49"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 4
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7
+        }
+      ],
+      "calendar_note": "Edition 14.12.2025, line 162, pp.1/2/4/7, weekday table; IC 2107 Namur 08:46 to Luxembourg 10:49. Footnote 1 excludes 30 March to 10 April; 7 December is Monday, within the annual calendar and not a listed holiday or exclusion. Published schedule only.",
+      "operation_context": "No live operation confirmation; SNCB journey planner and works notices can supersede annual timetable. CFL line 50 p.3 corroborates IC 2107 Arlon 10:29–Luxembourg 10:49, not complete independent itinerary."
     }
   ],
   "journeys": [
@@ -7848,6 +7931,260 @@
         {
           "station": "Basel Sbb",
           "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "namur-basel-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "basel",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "namur-obernai-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "namur-belfort-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "namur-interlaken-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
