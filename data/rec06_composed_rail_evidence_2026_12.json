@@ -302,6 +302,56 @@
       "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/nancy",
       "locator": "Official SNCF Nancy station page, Hall Thiers; distinct from Lorraine TGV. Editorial station identifier.",
       "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Esch-sur-Alzette",
+      "place_id": "esch",
+      "source_url": "https://www.cfl.lu/fr-FR/network/station/Gare-de-Esch-sur-Alzette",
+      "locator": "Official CFL Esch/Alzette station page; annual timetable page 2 names Esch-sur-Alzette.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "lu:esch-central",
+      "country": "LU",
+      "route_slug": "esch-sur-alzette"
+    },
+    {
+      "station": "Namur",
+      "place_id": "namur",
+      "source_url": "https://www.belgiantrain.be/en/station-information/namur/namur",
+      "locator": "Official SNCB Namur station page, Place de la Station; line 162 names Namur.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "be:namur-central",
+      "country": "BE",
+      "route_slug": "namur"
+    },
+    {
+      "station": "Arlon",
+      "place_id": "arlon",
+      "source_url": "https://www.belgiantrain.be/en/station-information/luxembourg/arlon",
+      "locator": "SNCB named station, 32 Avenue de la Gare, 6700 Arlon; same named boarding row on line 162.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "be:arlon-central",
+      "country": "BE",
+      "route_slug": "arlon"
+    },
+    {
+      "station": "Liège-Guillemins",
+      "place_id": "liege",
+      "source_url": "https://www.belgiantrain.be/en/station-information/liege/liege-guillemins",
+      "locator": "Official SNCB named Liege-Guillemins station at Place des Guillemins, Liège; identical named station on line 43 p.5.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "be:liege-guillemins",
+      "country": "BE",
+      "route_slug": "liege-guillemins"
+    },
+    {
+      "station": "Trier Hbf",
+      "place_id": "trier",
+      "source_url": "https://www.bahnhof.de/trier-hbf",
+      "locator": "Official DB named Trier Hbf, Bahnhofsplatz 1; CFL table spells Trier-Hbf, same named central station.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "de:trier-hbf",
+      "country": "DE",
+      "route_slug": "treves"
     }
   ],
   "captures": [
@@ -4728,6 +4778,621 @@
       "calendar_note": "Visual review 500 p.6 and 310 p.5; legend 310 p.12 clock restriction 12 (30 March–12 December) includes 7 December 2026. 500 legend pp.17–18, 310 pp.12–13; additional service-symbol notes are not clock restrictions. Published annual schedule only; BLS truncates at West.",
       "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
       "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data50b2-esch-lux-rb6885",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "RB 6885",
+      "stops": [
+        {
+          "clock": "10:02",
+          "station": "Esch-sur-Alzette",
+          "role": "published_departure",
+          "service": "RB 6885"
+        },
+        {
+          "clock": "10:30",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Esch-sur-Alzette",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "10:02",
+        "arrival": "10:30",
+        "service": "RB 6885",
+        "transfers": 0,
+        "duration_min": 28
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review of CFL table 60c p.2, second block, RB 6885 column; weekday legend and holiday list on same page.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2,
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "to": "Luxembourg",
+          "departure": "10:02",
+          "arrival": "10:30"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+          "page": 2
+        }
+      ],
+      "calendar_note": "Page 2: RB 6885 column, Monday–Saturday except public holidays; 7 December 2026 is Monday and is not a listed holiday. Annual indicative timetable, not live operation.",
+      "operation_context": "CFL published indicative timetable; actual operation and connection not verified."
+    },
+    {
+      "id": "data50b2-lux-mul-9879",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TGV INOUI 9879",
+      "stops": [
+        {
+          "clock": "11:15",
+          "station": "Luxembourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9879"
+        },
+        {
+          "clock": "13:54",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Luxembourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "11:15",
+        "arrival": "13:54",
+        "service": "TGV INOUI 9879",
+        "transfers": 0,
+        "duration_min": 159
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Luxembourg - Mulhouse le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 96–101.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-lux-str-9879",
+      "source_url": "https://www.sncf-connect.com/train/horaires/luxembourg/strasbourg",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TGV INOUI 9879",
+      "stops": [
+        {
+          "clock": "11:15",
+          "station": "Luxembourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9879"
+        },
+        {
+          "clock": "12:58",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Luxembourg",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "11:15",
+        "arrival": "12:58",
+        "service": "TGV INOUI 9879",
+        "transfers": 0,
+        "duration_min": 103
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Luxembourg - Strasbourg le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 98–103.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-mul-bas-96123",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/bale",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 96123",
+      "stops": [
+        {
+          "clock": "14:19",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 96123"
+        },
+        {
+          "clock": "14:50",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "14:19",
+        "arrival": "14:50",
+        "service": "TER 96123",
+        "transfers": 0,
+        "duration_min": 31
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Bâle le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 215–224.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-str-col-96253",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 96253",
+      "stops": [
+        {
+          "clock": "13:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96253"
+        },
+        {
+          "clock": "13:51",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "13:21",
+        "arrival": "13:51",
+        "service": "TER 96253",
+        "transfers": 0,
+        "duration_min": 30
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Colmar le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened dated SNCF table lines 21–23 and 122–126.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-str-ob-31712",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 31712",
+      "stops": [
+        {
+          "clock": "13:15",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 31712"
+        },
+        {
+          "clock": "13:54",
+          "station": "Obernai",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Obernai",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "13:15",
+        "arrival": "13:54",
+        "service": "TER 31712",
+        "transfers": 0,
+        "duration_min": 39
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Obernai le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF table dated 7 December 2026, lines 197–209; direct TER 31712.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-mul-bel-30420",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 30420",
+      "stops": [
+        {
+          "clock": "14:23",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30420"
+        },
+        {
+          "clock": "14:56",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "14:23",
+        "arrival": "14:56",
+        "service": "TER 30420",
+        "transfers": 0,
+        "duration_min": 33
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF table 7 December 2026, heading lines 21–23, direct TER 30420 at lines 110–116.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-bas-frei-104",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/fribourg-en-brisgau",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "CFF 104",
+      "stops": [
+        {
+          "clock": "15:16",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "CFF 104"
+        },
+        {
+          "clock": "15:52",
+          "station": "Freiburg (Breisgau) Hbf",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Freiburg (Breisgau) Hbf",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "15:16",
+        "arrival": "15:52",
+        "service": "CFF 104",
+        "transfers": 0,
+        "duration_min": 36
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Bâle - Fribourg-en-Brisgau le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF dated table heading 21–23, lines 123–127. DB departure board p.9 visually identifies ICE 104; supporting mode only, not an independent full origin-destination confirmation.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07",
+      "rail_mode_evidence": {
+        "kind": "reviewed_ice_mode",
+        "service_number": "104",
+        "source_url": "https://db.info/downloads/schedule/Regeltafel_424.pdf",
+        "page": 9,
+        "edition_valid_from": "2026-10-12",
+        "intermediate_station": "Basel Bad Bf",
+        "departure": "15:25",
+        "destination": "Freiburg (Breisgau) Hbf",
+        "arrival": "15:52"
+      }
+    },
+    {
+      "id": "data50b2-nam-lux-2107",
+      "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "IC 2107",
+      "stops": [
+        {
+          "clock": "08:46",
+          "station": "Namur",
+          "role": "published_departure",
+          "service": "IC 2107"
+        },
+        {
+          "clock": "10:49",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Namur",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "08:46",
+        "arrival": "10:49",
+        "service": "IC 2107",
+        "transfers": 0,
+        "duration_min": 123
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visually inspected line 162 pp.1,2,4,7; IC 2107 column. Prior 2024 edition is not valid for this sample.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7,
+          "service": "IC 2107",
+          "from": "Namur",
+          "to": "Luxembourg",
+          "departure": "08:46",
+          "arrival": "10:49"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 4
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7
+        }
+      ],
+      "calendar_note": "Edition 14.12.2025, line 162, pp.1/2/4/7, weekday table; IC 2107 Namur 08:46 to Luxembourg 10:49. Footnote 1 excludes 30 March to 10 April; 7 December is Monday, within the annual calendar and not a listed holiday or exclusion. Published schedule only.",
+      "operation_context": "No live operation confirmation; SNCB journey planner and works notices can supersede annual timetable. CFL line 50 p.3 corroborates IC 2107 Arlon 10:29–Luxembourg 10:49, not complete independent itinerary."
+    },
+    {
+      "id": "data50b2-arl-lux-2107",
+      "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "IC 2107",
+      "stops": [
+        {
+          "clock": "10:29",
+          "station": "Arlon",
+          "role": "published_departure",
+          "service": "IC 2107"
+        },
+        {
+          "clock": "10:49",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Arlon",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "10:29",
+        "arrival": "10:49",
+        "service": "IC 2107",
+        "transfers": 0,
+        "duration_min": 20
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visually checked SNCB line 162 p.7, IC 2107 departure row (not arrival 10:22), legend p.2 and CFL line 50 p.3.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7,
+          "service": "IC 2107",
+          "from": "Arlon",
+          "to": "Luxembourg",
+          "departure": "10:29",
+          "arrival": "10:49"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 4
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7
+        }
+      ],
+      "calendar_note": "Edition 14.12.2025, line 162, pp.1/2/4/7: IC 2107 departure Arlon 10:29, arrival Luxembourg 10:49. Footnote 1 excludes 30 March to 10 April; Monday 7 December is within the annual calendar and not a listed holiday or exclusion. Published schedule only.",
+      "operation_context": "CFL line 50 p.3, https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/50.pdf?v=20251120, also shows IC 2107 Arlon 10:29 to Luxembourg 10:49. No live operation confirmation, independent complete journey confirmation or guarantee of transfer."
+    },
+    {
+      "id": "data50b2-lie-lux-5308",
+      "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "IC 5308",
+      "stops": [
+        {
+          "clock": "08:07",
+          "station": "Liège-Guillemins",
+          "role": "published_departure",
+          "service": "IC 5308"
+        },
+        {
+          "clock": "10:46",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Liège-Guillemins",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "08:07",
+        "arrival": "10:46",
+        "service": "IC 5308",
+        "transfers": 0,
+        "duration_min": 159
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review SNCB lines 42/43 pp.1–3 and 5, IC 5308 column; boarding row Liège-Guillemins, arrival Luxembourg (LU).",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+          "page": 5,
+          "service": "IC 5308",
+          "from": "Liège-Guillemins",
+          "to": "Luxembourg",
+          "departure": "08:07",
+          "arrival": "10:46"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+          "page": 3
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+          "page": 5
+        }
+      ],
+      "calendar_note": "SNCB lines 42/43, edition 14.12.2025, weekday table p.5; IC 5308 has no individual date restriction, 7 December is a Monday within the 2026 annual timetable and not a listed holiday. Pages 1–3 cover edition, calendar and InterCity mode.",
+      "operation_context": "Published annual timetable; SNCB journey planner and works notices can supersede it. No live operation or independent complete journey confirmation."
+    },
+    {
+      "id": "data50b2-tri-lux-5104",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "RE 5104",
+      "stops": [
+        {
+          "clock": "09:37",
+          "station": "Trier Hbf",
+          "role": "published_departure",
+          "service": "RE 5104"
+        },
+        {
+          "clock": "10:23",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Trier Hbf",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "09:37",
+        "arrival": "10:23",
+        "service": "RE 5104",
+        "transfers": 0,
+        "duration_min": 46
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review CFL line 30 p.3 second block RE 5104 column, p.4 legend/calendar.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3,
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "to": "Luxembourg",
+          "departure": "09:37",
+          "arrival": "10:23"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3
+        },
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 4
+        }
+      ],
+      "calendar_note": "CFL line 30, p.3 second block, RE 5104 column: Trier-Hbf 09:37, Luxembourg 10:23; no individual weekday restriction in column. Page 4 legend and holidays: Monday 7 December is within 14.12.2025–12.12.2026. Published indicative timetable only.",
+      "operation_context": "Published CFL annual timetable, not live operation. Dynamic CFL works page does not independently establish service operation on this date; no guarantee of transfer."
     }
   ],
   "journeys": [
@@ -7121,6 +7786,1217 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "esch-basel-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "basel",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "esch-colmar-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "colmar",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-col-96253",
+          "service": "TER 96253",
+          "from": "Strasbourg",
+          "departure": "13:21",
+          "to": "Colmar",
+          "arrival": "13:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "esch-obernai-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "esch-interlaken-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "esch-belfort-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "esch-freiburg-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b2-bas-frei-104",
+          "service": "CFF 104",
+          "from": "Basel Sbb",
+          "departure": "15:16",
+          "to": "Freiburg (Breisgau) Hbf",
+          "arrival": "15:52",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "de:freiburg-breisgau-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "namur-basel-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "basel",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "namur-obernai-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "namur-belfort-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "namur-interlaken-2026-12-07",
+      "base_id": "namur",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-nam-lux-2107",
+          "service": "IC 2107",
+          "from": "Namur",
+          "departure": "08:46",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:namur-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "arlon-obernai-2026-12-07",
+      "base_id": "arlon",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-arl-lux-2107",
+          "service": "IC 2107",
+          "from": "Arlon",
+          "departure": "10:29",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:arlon-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "arlon-belfort-2026-12-07",
+      "base_id": "arlon",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-arl-lux-2107",
+          "service": "IC 2107",
+          "from": "Arlon",
+          "departure": "10:29",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:arlon-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "arlon-interlaken-2026-12-07",
+      "base_id": "arlon",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-arl-lux-2107",
+          "service": "IC 2107",
+          "from": "Arlon",
+          "departure": "10:29",
+          "to": "Luxembourg",
+          "arrival": "10:49",
+          "from_station_id": "be:arlon-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "liege-obernai-2026-12-07",
+      "base_id": "liege",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-lie-lux-5308",
+          "service": "IC 5308",
+          "from": "Liège-Guillemins",
+          "departure": "08:07",
+          "to": "Luxembourg",
+          "arrival": "10:46",
+          "from_station_id": "be:liege-guillemins",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "liege-belfort-2026-12-07",
+      "base_id": "liege",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-lie-lux-5308",
+          "service": "IC 5308",
+          "from": "Liège-Guillemins",
+          "departure": "08:07",
+          "to": "Luxembourg",
+          "arrival": "10:46",
+          "from_station_id": "be:liege-guillemins",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "liege-interlaken-2026-12-07",
+      "base_id": "liege",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-lie-lux-5308",
+          "service": "IC 5308",
+          "from": "Liège-Guillemins",
+          "departure": "08:07",
+          "to": "Luxembourg",
+          "arrival": "10:46",
+          "from_station_id": "be:liege-guillemins",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "trier-obernai-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "trier-belfort-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "trier-colmar-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-col-96253",
+          "service": "TER 96253",
+          "from": "Strasbourg",
+          "departure": "13:21",
+          "to": "Colmar",
+          "arrival": "13:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
         }
       ]
     }

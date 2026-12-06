@@ -20,6 +20,16 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Trier Hbf": ["de:trier-hbf", "trier", "DE", "treves",
+            "https://www.bahnhof.de/trier-hbf"],
+  "Liège-Guillemins": ["be:liege-guillemins", "liege", "BE", "liege-guillemins",
+            "https://www.belgiantrain.be/en/station-information/liege/liege-guillemins"],
+  "Arlon": ["be:arlon-central", "arlon", "BE", "arlon",
+            "https://www.belgiantrain.be/en/station-information/luxembourg/arlon"],
+  "Namur": ["be:namur-central", "namur", "BE", "namur",
+            "https://www.belgiantrain.be/en/station-information/namur/namur"],
+  "Esch-sur-Alzette": ["lu:esch-central", "esch", "LU", "esch-sur-alzette",
+                       "https://www.cfl.lu/fr-FR/network/station/Gare-de-Esch-sur-Alzette"],
   "Nancy": ["fr:nancy-central","nancy","FR","nancy","https://www.garesetconnexions.sncf/fr/gares-services/nancy"],
   "Kehl": ["de:kehl-main","kehl","DE","kehl","https://www.bahnhof.de/en/kehl/departure"],
   "Luxembourg": [
@@ -186,6 +196,13 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("CFF 104", "Basel Sbb", "Freiburg (Breisgau) Hbf"),
+    ("TER 30420", "Mulhouse", "Belfort-Ville"),
+    ("TER 31712", "Strasbourg", "Obernai"),
+    ("TGV INOUI 9879", "Luxembourg", "Mulhouse"),
+    ("TGV INOUI 9879", "Luxembourg", "Strasbourg"),
+    ("TER 96123", "Mulhouse", "Basel Sbb"),
+    ("TER 96253", "Strasbourg", "Colmar"),
     ("TGV Lyria 9211", "Dijon", "Basel Sbb"),
     ("TGV INOUI 5537", "Nancy", "Strasbourg"),
     ("TER 87408", "Kehl", "Strasbourg"),
@@ -266,6 +283,109 @@ def _annual_reference():
     return reference
 
 
+# Separate source/calendar for this specifically reviewed CFL train. Never
+# apply the Swiss calendar to a Luxembourg service or admit arbitrary PDFs.
+_CFL_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_cfl_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _cfl_annual_reference():
+    reference = json.loads(_CFL_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"RB 6885"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+    })
+    reviewed = reference["services"]["RB 6885"]
+    require(reviewed["origin"] == "Esch-sur-Alzette" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and all(page["source_url"] == reference["calendar"]["calendar_source_url"]
+                    and page["page"] == 2 for page in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
+# Separate reviewed SNCB source, calendar and service; no generic PDF admission.
+_SNCB_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_rail_2026_12.json")
+
+
+@lru_cache(maxsize=2)
+def _sncb_annual_reference(origin="Namur"):
+    reference = json.loads(_SNCB_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(origin in {"Namur", "Arlon"})
+    additional = reference["additional_origin_reviews"]
+    require(set(additional) == {"Arlon"})
+    if origin == "Arlon":
+        # Retained boarding row on the same numbered service; do not infer
+        # arbitrary intermediate stations from the Namur–Luxembourg record.
+        reference = {**reference, "services": {"IC 2107": additional["Arlon"]}}
+        _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"IC 2107"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+    })
+    reviewed = reference["services"]["IC 2107"]
+    require(reviewed["origin"] == origin and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [7]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [1, 2, 4, 7]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
+# Line 42/43 has its own retained timetable and reviewed service.
+_SNCB_LIEGE_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_liege_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _sncb_liege_annual_reference():
+    reference = json.loads(_SNCB_LIEGE_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"IC 5308"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+    })
+    reviewed = reference["services"]["IC 5308"]
+    require(reviewed["origin"] == "Liège-Guillemins" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [5]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [1, 2, 3, 5]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
+# Separate CFL line 30 calendar and specifically reviewed feeder.
+_CFL_TRIER_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_cfl_trier_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _cfl_trier_annual_reference():
+    reference = json.loads(_CFL_TRIER_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"RE 5104"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+    })
+    reviewed = reference["services"]["RE 5104"]
+    require(reviewed["origin"] == "Trier Hbf" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [3]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [3, 4]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
 def _validate_annual_reference(reference):
     """Validate the independently reviewed source registry before using any entry."""
     try:
@@ -319,7 +439,11 @@ def _validate_annual_reference(reference):
 
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
-    reference = _annual_reference()
+    reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
+                 else _sncb_annual_reference(capture.get("page_origin")) if capture.get("service") == "IC 2107"
+                 else _sncb_liege_annual_reference() if capture.get("service") == "IC 5308"
+                 else _cfl_trier_annual_reference() if capture.get("service") == "RE 5104"
+                 else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]
     sections = capture["annual_sections"]
@@ -461,9 +585,17 @@ def _validate_capture(capture, day, checked_at):
                 and capture["opened_table_date"]==day.isoformat()
                 and "indexed_table_date" not in capture)
     service = capture["service"]
-    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
-                                                       "DB SNCF Voyageurs en coopération "))
+    # One exact cross-border service, corroborated as ICE by the DB board.
+    # Do not allow the generic CFF operator prefix to imply rail mode.
+    cff_104 = (service, origin, destination) == ("CFF 104", "Basel Sbb", "Freiburg (Breisgau) Hbf")
+    require(isinstance(service,str) and (cff_104 or service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
+                                                       "DB SNCF Voyageurs en coopération ")))
             and service.split()[-1].isdigit())
+    if cff_104:
+        rail = capture["rail_mode_evidence"]
+        require(day.isoformat() == "2026-12-07"
+                and type(rail.get("page")) is int
+                and rail == {"kind":"reviewed_ice_mode","service_number":"104","source_url":"https://db.info/downloads/schedule/Regeltafel_424.pdf","page":9,"edition_valid_from":"2026-10-12","intermediate_station":"Basel Bad Bf","departure":"15:25","destination":"Freiburg (Breisgau) Hbf","arrival":"15:52"})
     require((service,origin,destination) in REVIEWED_RAIL_SERVICES)
     if origin=="Saarbrucken Hbf":
         rail = capture["rail_mode_evidence"]
@@ -487,6 +619,12 @@ def _validate_capture(capture, day, checked_at):
             and option["service"]==service and type(option["transfers"]) is int and option["transfers"]==0
             and type(option["duration_min"]) is int
             and option["duration_min"]==minute(option["arrival"])-minute(option["departure"]))
+    if cff_104:
+        # Pin the reviewed SNCF endpoint clocks and reconcile the arrival with
+        # the DB mode evidence. The latter covers only Basel Bad Bf onward.
+        require(option["departure"] == "15:16"
+                and option["arrival"] == rail["arrival"] == "15:52"
+                and minute(option["departure"]) < minute(rail["departure"]) < minute(option["arrival"]))
     times = [minute(s["clock"]) for s in stops]
     require(all(b>a for a,b in zip(times,times[1:])))
     require(len({s["station"] for s in stops})==len(stops))

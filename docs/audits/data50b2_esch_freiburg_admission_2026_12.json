@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "admissions": [
+    {
+      "original": {
+        "base_id": "esch",
+        "destination_id": "freiburg",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 394,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Esch-sur-Alzette/Freiburg-im-Breisgau",
+        "origin_station": "Esch-sur-Alzette, Gare routière",
+        "destination_station": "Freiburg",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44C: opção integral publicada de ônibus, 394 min incluindo conexões. Use full-chain FAQ not long-distance boarding summary. Other 349 min mixed option not selected; Luxembourg and Freiburg stops city-level. Captura aberta: today. Contexto do corredor final: https://www.flixbus.com/bus-routes/bus-strasbourg-freiburg. Não é mínimo, horário operacional, confirmação independente, retorno ou validade 2027."
+      },
+      "record": {
+        "base_id": "esch",
+        "destination_id": "freiburg",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 350,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Esch-sur-Alzette",
+        "destination_station": "Freiburg (Breisgau) Hbf",
+        "composition_id": "esch-freiburg-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:02",
+          "arrival_local": "15:52",
+          "duration_min": 350,
+          "transfers": 3
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial CFL/SNCF via Mulhouse e Basel SBB; alternativa ao itinerário Transitous via Offenburg. CFF 104 corroborado como ICE por quadro DB em Basel Bad Bf, apenas modalidade. Esperas 45/25/26 min. Não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027. Opção rodoviária DATA44C preservada no manifesto."
+      },
+      "capture_ids": [
+        "data50b2-esch-lux-rb6885",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bas-96123",
+        "data50b2-bas-frei-104"
+      ],
+      "wait_minutes": [
+        45,
+        25,
+        26
+      ]
+    }
+  ],
+  "limitations": [
+    "Alternative via Basel, not reproduction of Transitous sample via Offenburg.",
+    "DB board is mode corroboration of service 104, not independent complete route confirmation.",
+    "Prior bus reference replaced and preserved in this manifest."
+  ]
+}

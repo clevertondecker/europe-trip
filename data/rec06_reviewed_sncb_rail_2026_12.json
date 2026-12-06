@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "scope": "reviewed_annual_rail_cells",
+  "calendar": {
+    "valid_from": "2025-12-14",
+    "valid_until": "2026-12-12",
+    "reviewed_service_date": "2026-12-07",
+    "weekday": 0,
+    "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx"
+  },
+  "services": {
+    "IC 2107": {
+      "origin": "Namur",
+      "destination": "Luxembourg",
+      "sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7,
+          "service": "IC 2107",
+          "from": "Namur",
+          "to": "Luxembourg",
+          "departure": "08:46",
+          "arrival": "10:49"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 4
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7
+        }
+      ],
+      "calendar_note": "Edition 14.12.2025, line 162, pp.1/2/4/7, weekday table; IC 2107 Namur 08:46 to Luxembourg 10:49. Footnote 1 excludes 30 March to 10 April; 7 December is Monday, within the annual calendar and not a listed holiday or exclusion. Published schedule only.",
+      "operation_context": "No live operation confirmation; SNCB journey planner and works notices can supersede annual timetable. CFL line 50 p.3 corroborates IC 2107 Arlon 10:29–Luxembourg 10:49, not complete independent itinerary."
+    }
+  },
+  "additional_origin_reviews": {
+    "Arlon": {
+      "origin": "Arlon",
+      "destination": "Luxembourg",
+      "sections": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7,
+          "service": "IC 2107",
+          "from": "Arlon",
+          "to": "Luxembourg",
+          "departure": "10:29",
+          "arrival": "10:49"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 1
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 2
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 4
+        },
+        {
+          "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+          "page": 7
+        }
+      ],
+      "calendar_note": "Edition 14.12.2025, line 162, pp.1/2/4/7: IC 2107 departure Arlon 10:29, arrival Luxembourg 10:49. Footnote 1 excludes 30 March to 10 April; Monday 7 December is within the annual calendar and not a listed holiday or exclusion. Published schedule only.",
+      "operation_context": "CFL line 50 p.3, https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/50.pdf?v=20251120, also shows IC 2107 Arlon 10:29 to Luxembourg 10:49. No live operation confirmation, independent complete journey confirmation or guarantee of transfer."
+    }
+  }
+}

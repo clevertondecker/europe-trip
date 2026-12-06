@@ -7,6 +7,7 @@ from rec06_composed_rail import validate_composed_rail, _validate_annual_referen
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
     data46a_historical_pairs, rec12a_historical_pairs, data50b1_historical_pairs, data50b1a_historical_pairs,
+    data50b2_arlon_historical_pairs,
 )
 
 RAIL_KEYS = {
@@ -44,6 +45,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
         actual = data46a_historical_pairs(self, {
             (row["base_id"], row["destination_id"]): row for row in historical})
         actual = rec12a_historical_pairs(self, data50b1_historical_pairs(self, data50b1a_historical_pairs(self, actual)))
+        actual = data50b2_arlon_historical_pairs(self, actual)
         for row in baseline["routes"]:
             self.assertEqual(actual.get((row["base_id"], row["destination_id"])), row)
 

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope": "reviewed_annual_rail_cells",
+  "calendar": {
+    "valid_from": "2025-12-14",
+    "valid_until": "2026-12-12",
+    "reviewed_service_date": "2026-12-07",
+    "weekday": 0,
+    "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120"
+  },
+  "services": {
+    "RE 5104": {
+      "origin": "Trier Hbf",
+      "destination": "Luxembourg",
+      "sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3,
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "to": "Luxembourg",
+          "departure": "09:37",
+          "arrival": "10:23"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3
+        },
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 4
+        }
+      ],
+      "calendar_note": "CFL line 30, p.3 second block, RE 5104 column: Trier-Hbf 09:37, Luxembourg 10:23; no individual weekday restriction in column. Page 4 legend and holidays: Monday 7 December is within 14.12.2025–12.12.2026. Published indicative timetable only.",
+      "operation_context": "Published CFL annual timetable, not live operation. Dynamic CFL works page does not independently establish service operation on this date; no guarantee of transfer."
+    }
+  }
+}

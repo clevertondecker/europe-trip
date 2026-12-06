@@ -3,7 +3,7 @@ import unittest
 from rec06_base_research_model import load_rec06, validate_research
 from tools.audit_rec11_evidence import read
 from test_data37_reconciliation import projection_context
-from composed_admission_assertions import data46a_historical_pairs, rec12a_historical_pairs, data50b1_historical_pairs, data50b1a_historical_pairs
+from composed_admission_assertions import data46a_historical_pairs, rec12a_historical_pairs, data50b1_historical_pairs, data50b1a_historical_pairs, data50b2_arlon_historical_pairs
 from test_data39_documentary_recovery import pair_sets
 from trip01_supplemental_discovery import build_exploration_discovery
 
@@ -13,6 +13,7 @@ class Data41aAdmissionsTest(unittest.TestCase):
         old=validate_research(read("data40c_rec06_snapshot_2026_12.json"))
         live=load_rec06()
         live["by_pair"] = rec12a_historical_pairs(self, data46a_historical_pairs(self, data50b1_historical_pairs(self, data50b1a_historical_pairs(self, live["by_pair"]))))
+        live["by_pair"] = data50b2_arlon_historical_pairs(self, live["by_pair"])
         additions={(a["row"]["base_id"],a["row"]["destination_id"]):a for a in audit["admissions"]}
         self.assertEqual(len(additions),len(audit["admissions"]))
         # Freeze this historical round, not all future live admissions.
