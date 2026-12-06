@@ -94,3 +94,20 @@ Nova fonte oficial: https://data.opentransportdata.swiss/de/dataset/timetable-20
 tools/data50b1_post_change_scan.py reutiliza collect e validadores DATA37, data fixa domingo 20/12/2026, 11 pares restantes após as três propostas de admissão (incluindo Baden-Baden/Dijon). Duas fontes: nova edição suíça e arquivo alemão de longa distância de 29/11 com calendário observado até 28/12. Verifica recurso/redirect, calendário ativo, hash alemão conhecido, calcula hash suíço para revisão e separa Ost/West por endpoint; não usa GTFS suíço anterior a 13/12. Limite de duas baldeações no mesmo feed e parada, sem equivalência de redes. Ausência de candidato não demonstra inviabilidade. Não expandir aliases ou relaxar restrições de identidade para obter ganhos. Workflow independente em .github/workflows/data50b1-post-change.yml, teste de escopo e redirect; resultados ainda pendentes. A seleção de 20/12 é uma amostra posterior à obra e à troca anual, não comprovação de horários nas datas reais da viagem.
 
 Nenhuma nova linha REC06 nesta rodada; cobertura projetada permanece 273/340, condicionada à CI. A CI intermediária 47683309113 foi cancelada por novos commits e o agregador falhou por cancelamento de checks/testes, não por falha de teste demonstrada. Não confundir esse resultado com aprovação da suíte. Próximo passo: inspecionar resultados do novo arquivo, revisar referências Trier/Liège/Arras e os gates existentes, medir delta real e parar a rodada se não houver admissões proporcionais ao esforço.
+
+
+## Rodada 6 — piloto Transitous fornecido pelo usuário
+
+Arquivo local transitous-baden-interlaken.json, 256111 bytes, SHA-256 c1b62fc40b2e3b84425de8f02bc095d374a4eb45f18a3cf314b17eebb92ec075. Resposta fornecida pelo usuário, sem nova chamada pelo aplicativo. Coordenadas START 48.790328,8.191269; END 46.690424,7.869029; cinco itinerários de 20/12/2026. requestParameters vazio; parâmetros originais informados na conversa, não reproduzidos pelo próprio arquivo. Todos os trechos observados sem realtime; horários convertidos de UTC para UTC+01:00. Não reter geometria ou IDs opacos de itinerário no catálogo.
+
+| Primeiro serviço | Últimos serviços | Partida/chegada locais (inclui acesso) | Minutos totais | Trocas |
+|---|---|---|---:|---:|
+| ICE 273 | IC61 615 | 07:14–11:30 | 256 | 1 |
+| ICE 275 | Trenitalia 63 / BLS 4068 | 08:13–12:51 | 278 | 2 |
+| ICE 101 | IC61 619 | 09:14–13:30 | 256 | 1 |
+| ICE 277 | Trenitalia 65 / SBB 818 | 10:13–15:01 | 288 | 2 |
+| ICE 103 | IC61 623 | 11:14–15:31 | 257 | 1 |
+
+Primeira opção: Baden-Baden 07:16 → Basel SBB 08:47 ICE 273 (DB Fernverkehr AG, de_DELFI.gtfs.zip); Basel SBB 09:30 → Interlaken Ost 11:28 IC61 615 (SBB, ch_opentransportdataswiss27.gtfs.zip). 252 min entre estações, 43 min de intervalo em Basel, incluindo perna WALK de 15 min/352 m modelada. Não confundir tempo de transferência modelado com mínimo oficial. Último trecho chega a Ost, não West. 31 min abaixo dos 283 min da amostra Germany long de 20/12 (mesmo destino e data), sem alegar mínimo global. Alternativas incluem feeds it_trenitalia.gtfs.zip, não necessariamente novas fontes independentes. A origem DELFI é um sinal concreto de ampliação de cobertura: https://www.opendata-oepnv.de/ht/en/organisation/delfi/start ; download oficial exige cadastro. Transitous agrega os feeds e não comprova independência ou circulação.
+
+Fonte e atribuição: https://transitous.org/sources/ ; política https://transitous.org/api/ permite teste leve de protótipo e exige aplicação não comercial/open source para integração, identificação com contato no User-Agent, atribuição e coordenação para uso automatizado significativo. Sem agendamento, chamadas em CI, importação automática ou gravação do JSON bruto. Não foi verificada licença individual de todos os feeds. Nenhuma nova admissão produtiva: validar proveniência, identidade, calendário e compatibilidade com contrato REC06 antes de qualquer promoção. Priorizar poucas consultas manuais dirigidas se conforme a política, não coletar catálogo inteiro pela API pública. Cobertura projetada continua 273/340, sujeita à CI.
