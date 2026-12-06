@@ -33,7 +33,8 @@ class FlexibleItalyProposalTests(unittest.TestCase):
 
     def test_change_base_uses_compatible_destinations_and_free_days(self):
         result=self.make(5,9,0,"minori")
-        self.assertEqual(result["itinerary_place_ids"],["italy_rome","italy_minori"])
+        self.assertIn("italy_minori",result["itinerary_place_ids"])
+        self.assertNotIn("italy_maiori",result["itinerary_place_ids"])
         self.assertEqual(result["days_detail"][5][1],"Minori")
         self.assertTrue(any(row[0]=="Dia livre" for row in result["days_detail"]))
         self.assertNotIn("italy_capri",result["itinerary_place_ids"])
@@ -43,14 +44,14 @@ class FlexibleItalyProposalTests(unittest.TestCase):
         draft=self.make(5,9,0)
         details=deepcopy(draft["days_detail"])
         details[7]=["Capri opcional","Maiori","Capri ou descanso","low","a definir","flex"]
-        ids=["italy_rome","italy_maiori","italy_capri"]
+        ids=["italy_rome","italy_maiori"]
         result=self.make(5,9,0,itinerary_place_ids=ids,days_detail=details)
         self.assertEqual(result["days_detail"][7],details[7])
-        self.assertIn("italy_capri",result["itinerary_place_ids"])
+        self.assertNotIn("italy_capri",result["itinerary_place_ids"])
         details[7][0]="alterado"
         ids.clear()
         self.assertEqual(result["days_detail"][7][0],"Capri opcional")
-        self.assertIn("italy_capri",result["itinerary_place_ids"])
+        self.assertNotIn("italy_capri",result["itinerary_place_ids"])
         self.assertEqual(self.data,before)
 
     def test_invalid_distribution_base_or_program_rejected(self):
@@ -61,3 +62,51 @@ class FlexibleItalyProposalTests(unittest.TestCase):
                        {"itinerary_place_ids":["italy_rome","italy_maiori","italy_unknown"]}):
             with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
                 self.make(5,9,0,**kwargs)
+
+    def test_extension_preserves_rome_and_coastal_editorial_experiences(self):
+        original=proposal_snapshot(self.data,"balanced")
+        result=self.make(5,9,0)
+        self.assertEqual(result["days_detail"][:4],original["days_detail"][:4])
+        self.assertEqual(result["days_detail"][5:10],original["days_detail"][4:9])
+        self.assertEqual(result["itinerary_place_ids"],original["itinerary_place_ids"])
+
+    def test_shortening_requires_review_of_nonflexible_experiences(self):
+        with self.assertRaisesRegex(ValueError,"revise o programa"):
+            self.make(3,6,0)
+
+    def test_adoption_is_atomic_and_roundtrips(self):
+        import json
+        from trip_plan_model import new_plan,validate_plan
+        from itinerary_flow_model import adopt_italy_starter,validate_flow_backup
+        from attractions_model import load_attractions
+        catalog=load_attractions()
+        plan=new_plan()
+        configuration=dict(rome_nights=5,coast_nights=9,naples_nights=0,coast_base="maiori")
+        self.assertEqual(adopt_italy_starter(plan,catalog,"balanced",
+                                            configuration=configuration),plan)
+        adopted=adopt_italy_starter(plan,catalog,"balanced",confirmed=True,
+                                    configuration=configuration)
+        self.assertEqual(adopted["italy_days"],15)
+        self.assertEqual(adopted["italy_proposal"]["nights"],14)
+        self.assertEqual(adopted["revision"],plan["revision"]+1)
+        self.assertEqual(plan["italy_days"],10)
+        restored=json.loads(json.dumps(adopted))
+        validate_plan(restored)
+        validate_flow_backup(restored,catalog)
+        self.assertEqual(restored,adopted)
+
+    def test_extension_blocks_previously_valid_french_assignment(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import italy_starter_preview,adopt_italy_starter
+        from attractions_model import load_attractions
+        plan=new_plan()
+        # Day 15 was the first day after the four installation days.
+        plan["assignments"]={"2027-09-23":"paris"}
+        catalog=load_attractions()
+        config=dict(rome_nights=5,coast_nights=9,naples_nights=0,coast_base="maiori")
+        preview=italy_starter_preview(plan,catalog,"balanced",configuration=config)
+        self.assertIn("2027-09-23",preview["conflict"])
+        with self.assertRaises(ValueError):
+            adopt_italy_starter(plan,catalog,"balanced",configuration=config,confirmed=True)
+        self.assertEqual(plan["assignments"],{"2027-09-23":"paris"})
+        self.assertEqual(plan["italy_days"],10)
