@@ -26,7 +26,7 @@ def _assignment_activities(item):
             for key in item["destination_ids"]}
 
 
-def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
+def matching_assignments(snapshot, suggestion, visits=(), departure_date=None, *, discarded_ids=()):
     """Only an explicitly applied structured suggestion can establish a link."""
     if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
         return []
@@ -37,6 +37,7 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
         for key,v in dated.items():
             day=(date.fromisoformat(v["exact_date"])-start).days+1
             occupied.setdefault(day,set()).add(key)
+    selected=set(snapshot["itinerary_place_ids"])-set(discarded_ids)
     result=[]
     for item in suggestion["assignments"]:
         index=item["day"]-1
@@ -47,18 +48,22 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
             continue
         if snapshot["days_detail"][index][1]!=suggestion["days_detail"][index][1]:
             continue
-        if snapshot["days_detail"][index][0]=="Dia livre" and suggestion["days_detail"][index][0]!="Dia livre":
+        if not suggestion.get("applied") and snapshot["days_detail"][index][0]=="Dia livre" and suggestion["days_detail"][index][0]!="Dia livre":
             continue
         if item["day"] in occupied:
             continue
         activity_map=_assignment_activities(item)
-        ids=[k for k in item["destination_ids"] if k not in dated or
+        ids=[k for k in item["destination_ids"] if k in selected and (k not in dated or
              (k=="italy_rome" and activity_map.get(k) and
-              not set(activity_map[k]) & set(dated[k]["attractions"]))]
+              not set(activity_map[k]) & set(dated[k]["attractions"])))]
         if ids:
             mapped={k:list(activity_map.get(k,[])) for k in ids}
-            result.append({**item,"destination_ids":ids,"activities_by_destination":mapped,
-                           "activity_ids":list(dict.fromkeys(a for values in mapped.values() for a in values))})
+            projected={**item,"destination_ids":ids,"activities_by_destination":mapped,
+                       "activity_ids":list(dict.fromkeys(a for values in mapped.values() for a in values))}
+            if ids!=item["destination_ids"]:
+                projected.update(title="",description="",legs=[],group_note=None,
+                                 visit_minutes_range=None,mode="a definir",attention="logistics")
+            result.append(projected)
     return result
 
 
@@ -67,7 +72,8 @@ def wishlist_coverage(wishes, snapshot, visits, suggestion=None, departure_date=
     selected=set(snapshot["itinerary_place_ids"])
     official={v["destination_id"]:v for v in visits if v["stage"]==ITALY}
     days={}
-    for item in matching_assignments(snapshot,suggestion,visits,departure_date):
+    discarded={w["destination_id"] for w in wishes if w["priority"]=="discarded"}
+    for item in matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded):
         for key in item["destination_ids"]:
             days.setdefault(key,[]).append(item["day"])
     return [{"destination_id":w["destination_id"],"priority":w["priority"],
@@ -88,7 +94,7 @@ def adoption_choices(snapshot, visits, wishes, suggestion=None, departure_date=N
     selected=snapshot["itinerary_place_ids"]
     existing={v["destination_id"] for v in visits if v["stage"]==ITALY}
     discarded={w["destination_id"] for w in wishes if w["priority"]=="discarded"}
-    assigned={key for item in matching_assignments(snapshot,suggestion,visits,departure_date)
+    assigned={key for item in matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded)
               for key in item["destination_ids"]}
     personalized=bool(suggestion)
     prior=set(adopted["itinerary_place_ids"]) if adopted else set()
@@ -273,10 +279,10 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             "protected_days":sorted(occupied),"rest_days":[i for i,row in enumerate(rows,1) if row[0]=="Dia livre"]}
 
 
-def new_visit_activity_choices(snapshot, suggestion, visits, departure_date, new_visits):
+def new_visit_activity_choices(snapshot, suggestion, visits, departure_date, new_visits, *, discarded_ids=()):
     """Exact selected IDs, including empty pending visits; no legacy defaults."""
     choices={key:[] for key in new_visits}
-    for item in matching_assignments(snapshot,suggestion,visits,departure_date):
+    for item in matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids):
         for key,activities in _assignment_activities(item).items():
             if key in choices:
                 for activity in activities:
@@ -342,3 +348,61 @@ def carry_suggestion(suggestion, previous, snapshot):
             old_start+=old_count
             new_start+=new_count
     return result
+
+
+# Human-readable editorial snapshot; never parse this text to recover IDs.
+NOTE_LABEL="\nObservações pessoais: "
+
+
+def personal_note(row, baseline):
+    text=row[2]
+    if NOTE_LABEL in text:
+        return text.split(NOTE_LABEL,1)[1]
+    if text.startswith(("Experiências: ","Programa: ")):
+        return ""
+    return text if text!=baseline[2] else ""
+
+
+def with_personal_note(program, note):
+    if not note:
+        return program[:550]
+    note=note[:550-len(NOTE_LABEL)]
+    limit=550-len(NOTE_LABEL)-len(note)
+    if len(program)>limit:
+        program=program[:max(0,limit-1)]+("…" if limit else "")
+    return program+NOTE_LABEL+note
+
+
+def project_structured_program(snapshot, suggestion, catalog, visits=(), departure_date=None, *, discarded_ids=()):
+    """Derived rows and eligible IDs, without writing to the plan or adding a schema."""
+    from itinerary_flow_model import get_choice
+    rows=deepcopy(snapshot["days_detail"])
+    if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
+        return rows,[]
+    valid=matching_assignments(snapshot,suggestion,visits,departure_date,discarded_ids=discarded_ids)
+    by_day={a["day"]:a for a in valid}
+    transfers={1,snapshot["rome_nights"]+1,snapshot["days"]}
+    if snapshot["naples_nights"]:
+        transfers.add(snapshot["rome_nights"]+snapshot["coast_nights"]+1)
+    for day,row in enumerate(rows,1):
+        baseline=suggestion["days_detail"][day-1]
+        note=personal_note(row,baseline)
+        item=by_day.get(day)
+        if item:
+            mapping=_assignment_activities(item)
+            places=[get_choice(catalog,key) for key in item["destination_ids"]]
+            title=" e ".join(p["name"] for p in places)
+            names=[a["name"] for p in places for a in p["attractions"]
+                   if a["id"] in mapping.get(p["id"],[])]
+            row[:]=[title,row[1],with_personal_note("Experiências: "+(" · ".join(names) or "A escolher"),note),
+                    item["effort"],item["mode"],item["attention"]]
+        elif day in transfers:
+            row[:]=[baseline[0],row[1],with_personal_note("Programa: "+baseline[2].split(NOTE_LABEL,1)[0].removeprefix("Programa: "),note),
+                    baseline[3],baseline[4],baseline[5]]
+        else:
+            # Invalidated assignments must not retain their old trip title,
+            # attractions or evidence as if still eligible.
+            title="Dia livre" if baseline[0]=="Dia livre" else "Dia flexível"
+            row[:]=[title,row[1],with_personal_note("Programa: Descanso ou experiências a definir.",note),
+                    "low","a definir","flex"]
+    return rows,valid
