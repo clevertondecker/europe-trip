@@ -159,7 +159,7 @@ def build_italy_discovery(*, places=None) -> dict:
     return {
         "destinations": rows,
         "destination_count": len(rows),
-        "unique_attractions_count": sum(row["attraction_count"] for row in rows),
+        "unique_attractions_count": len({a["id"] for row in rows for a in row["attractions"]}),
         "countries": sorted({row["country"] for row in rows}),
         "categories": sorted({c for row in rows for c in row["categories"]}),
         "base_required": False,
