@@ -1407,7 +1407,7 @@ elif page == "Orçamento":
                 st.warning(official["country_budget_notice"])
             if not official["outings_available"]:
                 st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
-            st.caption("Projeção parcial da viagem · mesma referência de Planejar e Visão financeira")
+            st.caption("Projeção histórica da planilha · não é a estimativa do roteiro exibida acima")
             official_cards=kpi_cards([
                 {"name":"Total oficial","value":money_brl(official["total"]),
                  "hint":"Projeção parcial","icon":"▤"},
