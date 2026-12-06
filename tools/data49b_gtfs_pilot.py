@@ -101,13 +101,85 @@ def scan(feed, raw, final):
         return report
 
 
+# Exact TER stop identities observed in the retained SNCF archive, not global aliases.
+PILOT_STOPS = {
+    "mulhouse": "StopPoint:OCETrain TER-87182063",
+    "colmar": "StopPoint:OCETrain TER-87182014",
+    "strasbourg": "StopPoint:OCETrain TER-87212027",
+    "obernai": "StopPoint:OCETrain TER-87214288",
+}
+
+
+def compare_pilot(report):
+    """Offline, sample-duration sensitivity only; not a REC11 admission or itinerary."""
+    if (report.get("service_date") != DAY.isoformat()
+            or report.get("archive_url") != ARCHIVES["sncf"][0]
+            or report.get("reference_kind") != "archived_GTFS_candidate_only"
+            or not report.get("calendar", {}).get("date_covered")
+            or not report["calendar"].get("active_services")):
+        raise ValueError("incompatible pilot source/date")
+    times = {}
+    for obs in report["observations"]:
+        pair = obs["origin"], obs["destination"]
+        legs = obs["legs"]
+        if (pair[0] not in PILOT_STOPS or pair[1] not in PILOT_STOPS
+                or pair[0] == pair[1] or pair in times or len(legs) not in (1, 2)
+                or legs[0]["origin_stop_id"] != PILOT_STOPS[pair[0]]
+                or legs[-1]["destination_stop_id"] != PILOT_STOPS[pair[1]]):
+            raise ValueError("invalid directional endpoints")
+        for leg in legs:
+            if (leg["route_type"] != "2" or not leg["origin_stop_id"].startswith("StopPoint:OCETrain TER-")
+                    or not leg["destination_stop_id"].startswith("StopPoint:OCETrain TER-")
+                    or not leg["trip_id"] or not leg["service_id"]
+                    or not 0 <= leg["departure_seconds"] < leg["arrival_seconds"]):
+                raise ValueError("incompatible service sample")
+        connections = obs["connections"]
+        if len(connections) != len(legs)-1:
+            raise ValueError("missing connection details")
+        for left, right, connection in zip(legs, legs[1:], connections):
+            wait = right["departure_seconds"]-left["arrival_seconds"]
+            if (left["destination_stop_id"] != right["origin_stop_id"]
+                    or connection["from_stop_id"] != left["destination_stop_id"]
+                    or connection["to_stop_id"] != right["origin_stop_id"]
+                    or connection["wait_seconds"] != wait or wait < 1200
+                    or wait < connection["minimum_seconds"]):
+                raise ValueError("incompatible transfer")
+        duration = legs[-1]["arrival_seconds"]-legs[0]["departure_seconds"]
+        if duration <= 0 or duration % 60:
+            raise ValueError("invalid sample duration")
+        times[pair] = duration // 60
+
+    from rec12c_grouped_outings_model import directed_strategy_legs
+    results = []
+    for base in ("mulhouse", "colmar", "strasbourg"):
+        strategies = {}
+        for strategy in ("individual", "grouped", "reverse"):
+            legs = directed_strategy_legs(base, ["strasbourg", "obernai"], strategy=strategy)
+            local = sum(a == b for a, b, _ in legs)
+            needed = [(a, b) for a, b, _ in legs if a != b]
+            complete = not local and all(pair in times for pair in needed)
+            strategies[strategy] = {
+                "intercity_legs": len(needed), "local_unknown_legs": local,
+                "sample_sum_min": sum(times[pair] for pair in needed) if complete else None,
+            }
+        results.append({"base_id": base, "strategies": strategies})
+    return {"rows": results, "comparison_basis": "selected_TER_sample_duration_including_transfer_wait",
+            "operationally_confirmed": False, "ranking_modified": False, "promotion_count": 0}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--feed", required=True, choices=sorted(ARCHIVES))
+    parser.add_argument("--feed", choices=sorted(ARCHIVES))
+    parser.add_argument("--compare", type=Path, help="compare retained SNCF pilot observations offline")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    raw, final = download_feed(args.feed, source=ARCHIVES[args.feed])
-    report = scan(args.feed, raw, final)
+    if bool(args.feed) == bool(args.compare):
+        parser.error("choose exactly one of --feed or --compare")
+    if args.compare:
+        report = compare_pilot(json.loads(args.compare.read_text(encoding="utf-8")))
+    else:
+        raw, final = download_feed(args.feed, source=ARCHIVES[args.feed])
+        report = scan(args.feed, raw, final)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print("DATA49B_GTFS", json.dumps(report, ensure_ascii=False))
 
