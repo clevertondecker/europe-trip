@@ -106,7 +106,7 @@ def build_trip_discovery(*, european=None) -> dict:
         identities.add(identity)
     output["destinations"] = sorted(rows, key=lambda r: (r["country"], r["name"], r["id"]))
     output["destination_count"] = len(rows)
-    output["unique_attractions_count"] = sum(r["attraction_count"] for r in rows)
+    output["unique_attractions_count"] = len({a["id"] for r in rows for a in r["attractions"]})
     output["countries"] = sorted({r["country"] for r in rows})
     output["categories"] = sorted({c for r in rows for c in r["categories"]})
     return output
