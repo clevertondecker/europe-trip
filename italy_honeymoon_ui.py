@@ -136,8 +136,24 @@ def render_italy_honeymoon()->None:
             rows.append({"Base":b["label"],"Praia":b["beach"],"Chegada e malas":b["luggage"],
                          "Capri":_eur(capri["couple_eur"])+"/casal · "+capri["season_label"]+
                          " · "+capri["connection"],"Acessos":b["access"],"Riscos":b["risk"]})
-        st.dataframe(rows,hide_index=True,width="stretch")
+        with st.expander("Comparação detalhada das bases"):
+            st.dataframe(rows,hide_index=True,width="stretch")
         st.caption("Capri: ida e volta com taxa sazonal de desembarque; nenhuma cotação da data.")
+        from destination_photo_assets import preferred_destination_photo
+        from ux501_destination_photo_service import curated_destination_photo
+        from ux501_destination_discovery_ui import _render_destination_media
+        for start in range(0,len(d["coast_bases"]),2):
+            cols=st.columns(2,gap="small")
+            for col,b in zip(cols,d["coast_bases"][start:start+2]):
+                with col.container(border=True):
+                    dest="italy_"+b["id"]
+                    photo=preferred_destination_photo({"id":dest,"name":b["label"]},curated_destination_photo(dest))
+                    if photo:
+                        _render_destination_media({"name":b["label"]},photo)
+                    st.markdown("**"+b["label"]+"**"+(" · Base escolhida" if base==b["id"] else ""))
+                    st.caption(b["beach"])
+                    st.caption("Atenção: "+b["luggage"])
+                    st.caption("Hospedagem em 2027: a cotar.")
         for b in d["coast_bases"]:
             with st.expander(b["label"]+(" · nesta proposta" if
                                         base==b["id"] else "")):
@@ -366,8 +382,10 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         st.session_state[dirty_key]=False
         st.session_state.pop("italy_starter_pending",None)
         st.success("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
-    if applied:
+    if applied and applied.get("layout")==suggestion_layout(editorial):
         st.caption("Sugestão personalizada · você pode editar dias e experiências antes de confirmar.")
+    elif applied:
+        st.info("A distribuição ou os destinos mudaram. Gere uma nova sugestão para revisar as experiências; o rascunho anterior está preservado.")
     else:
         st.caption("Modelo inicial · personalize com os lugares que deseja conhecer.")
     coverage=wishlist_coverage(wishes,editorial,plan.get("flexible_visits",[]),applied,plan["departure_date"])
@@ -412,9 +430,16 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     config["days_detail"]=edited
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
     st.session_state["ita01_drafts"]=drafts
+    if st.session_state.pop("ita05c_day_structure_changed",False):
+        st.rerun()
     partition=adoption_choices(drafts[chosen],plan.get("flexible_visits",[]),wishes,
                                applied,plan["departure_date"],adopted)
     if partition["pending"]:
+        if applied and applied.get("layout")==suggestion_layout(editorial):
+            reasons={x["destination_id"]:x["reason"] for x in applied.get("unallocated",[])}
+            with st.expander("Por que alguns destinos ainda não têm dia"):
+                for dest in partition["pending"]:
+                    st.caption(lookup[dest]+": "+reasons.get(dest,"Revise os dias ou escolha as experiências."))
         st.warning("Ainda sem dia sugerido: "+", ".join(lookup[x] for x in partition["pending"])+
                    ". Continuam na proposta, mas só entram nas novas visitas e bilhetes se você escolher abaixo.")
     pending_store=key+"pending_saved"

@@ -18,6 +18,14 @@ def suggestion_layout(snapshot):
                                   "itinerary_place_ids")]
 
 
+def _assignment_activities(item):
+    """Explicit membership, including catalog cross-references."""
+    if "activities_by_destination" in item:
+        return item["activities_by_destination"]
+    return {key:[a for a in item.get("activity_ids",[]) if a.split("__",1)[0]==key]
+            for key in item["destination_ids"]}
+
+
 def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
     """Only an explicitly applied structured suggestion can establish a link."""
     if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
@@ -43,12 +51,14 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
             continue
         if item["day"] in occupied:
             continue
+        activity_map=_assignment_activities(item)
         ids=[k for k in item["destination_ids"] if k not in dated or
-             (k=="italy_rome" and item.get("activity_ids") and
-              not set(item["activity_ids"]) & set(dated[k]["attractions"]))]
+             (k=="italy_rome" and activity_map.get(k) and
+              not set(activity_map[k]) & set(dated[k]["attractions"]))]
         if ids:
-            result.append({**item,"destination_ids":ids,
-                           "activity_ids":[a for a in item.get("activity_ids",[]) if a.split("__",1)[0] in ids]})
+            mapped={k:list(activity_map.get(k,[])) for k in ids}
+            result.append({**item,"destination_ids":ids,"activities_by_destination":mapped,
+                           "activity_ids":list(dict.fromkeys(a for values in mapped.values() for a in values))})
     return result
 
 
@@ -140,7 +150,9 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
     def item(ids,title,description,effort,mode,attention,*,group=None,leg_ids=(),activity_ids=()):
         reference=groups.get(group)
         refs=[legs[key] for key in leg_ids if key in legs and base in legs[key].get("base_ids",[])]
-        return {"destination_ids":ids,"activity_ids":list(activity_ids),"title":title,"description":description,"effort":effort,
+        return {"destination_ids":ids,"activity_ids":list(activity_ids),
+                "activities_by_destination":{key:[a for a in activity_ids if a.split("__",1)[0]==key] for key in ids},
+                "title":title,"description":description,"effort":effort,
                 "mode":mode,"attention":attention,"visit_minutes_range":reference["visit_minutes_range"] if reference else None,
                 "group_note":reference["note"] if reference else None,
                 "legs":[{"label":l["label"],"mode":l["mode"],"operator_minutes":l["operator_minutes"],
@@ -265,22 +277,26 @@ def new_visit_activity_choices(snapshot, suggestion, visits, departure_date, new
     """Exact selected IDs, including empty pending visits; no legacy defaults."""
     choices={key:[] for key in new_visits}
     for item in matching_assignments(snapshot,suggestion,visits,departure_date):
-        for activity in item.get("activity_ids",[]):
-            key=activity.split("__",1)[0]
-            if key in choices and activity not in choices[key]:
-                choices[key].append(activity)
+        for key,activities in _assignment_activities(item).items():
+            if key in choices:
+                for activity in activities:
+                    if activity not in choices[key]:
+                        choices[key].append(activity)
     return choices
 
 
-def edit_suggested_day(suggestion, number, row, destination_ids, activity_ids):
+def edit_suggested_day(suggestion, number, row, destination_ids, activities_by_destination):
     """Update session-only choice; never write official visits."""
     result=deepcopy(suggestion)
     result["applied"]=True
     result["assignments"]=[a for a in result["assignments"] if a["day"]!=number]
     result["days_detail"][number-1]=deepcopy(row)
     if destination_ids:
+        mapped={key:list(activities_by_destination.get(key,[])) for key in destination_ids}
         result["assignments"].append({"day":number,"destination_ids":list(destination_ids),
-            "activity_ids":list(activity_ids),"title":row[0],"description":row[2],
+            "activities_by_destination":mapped,
+            "activity_ids":list(dict.fromkeys(a for values in mapped.values() for a in values)),
+            "title":row[0],"description":row[2],
             "effort":row[3],"mode":row[4],"attention":row[5],
             "visit_minutes_range":None,"group_note":None,"legs":[]})
     result["assignments"].sort(key=lambda a:a["day"])

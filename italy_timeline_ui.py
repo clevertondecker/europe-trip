@@ -113,7 +113,7 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     Existing saved visits are edited in the organizer. A changed outing
     invalidates its old logistic evidence and has to be reviewed anew.
     """
-    from italy_personalization_model import edit_suggested_day
+    from italy_personalization_model import edit_suggested_day,_assignment_activities
     number=row["number"]
     current=next((a for a in suggestion["assignments"] if a["day"]==number),None)
     official={v["destination_id"] for v in plan.get("flexible_visits",[]) if v["stage"]==ITALY_STAGE}
@@ -135,13 +135,13 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
            if v["stage"]==ITALY_STAGE and v.get("exact_date")}
     allowed=[key for key in allowed if key not in dated]
     ids=[key for key in (current["destination_ids"] if current else []) if key in allowed]
-    activity_ids=list(current.get("activity_ids",[])) if current else []
+    activity_map=_assignment_activities(current) if current else {}
     prefix=f"ita01_editor_{editor_key}_{number}_structure_"
     # Key scopes to the structural choice, not the text of personal notes.
     kind=st.radio("Tipo de dia",["Passeio","Dia livre"],index=0 if ids else 1,
                   horizontal=True,key=prefix+"kind")
     selected=[]
-    chosen=[]
+    chosen={}
     if kind=="Passeio":
         labels={key:get_choice(catalog,key)["name"] for key in allowed}
         selected=st.multiselect("Destinos do dia",allowed,default=ids,
@@ -151,9 +151,9 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
             if key in official:
                 st.caption(labels[key]+": altere as atrações salvas em Meu roteiro. Este ajuste é apenas uma sugestão.")
             selected_activities=st.multiselect("Experiências · "+labels[key],list(attractions),
-                                default=[a for a in activity_ids if a in attractions],
+                                default=[a for a in activity_map.get(key,[]) if a in attractions],
                                 format_func=lambda x:attractions[x],max_selections=5,key=prefix+key)
-            chosen.extend(selected_activities)
+            chosen[key]=selected_activities
     if not st.button("Concluir edição do passeio",key=prefix+"save",
                      disabled=kind=="Passeio" and not selected):
         return None
@@ -165,18 +165,18 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
         names=[get_choice(catalog,key)["name"] for key in selected]
         named=[]
         for key in selected:
-            named.extend(a["name"] for a in get_choice(catalog,key)["attractions"] if a["id"] in chosen)
+            named.extend(a["name"] for a in get_choice(catalog,key)["attractions"] if a["id"] in chosen.get(key,[]))
         updated=[" e ".join(names),original[1],"; ".join(named) or "Experiências a escolher.",
                  "medium","a definir","logistics"]
     proposed=edit_suggested_day(suggestion,number,updated,selected,chosen)
     for key in selected:
-        combined={a for item in proposed["assignments"] for a in item.get("activity_ids",[])
-                  if a.split("__",1)[0]==key}
+        combined={a for item in proposed["assignments"] for a in _assignment_activities(item).get(key,[])}
         if len(combined)>5:
             st.warning("Cada destino admite até cinco atrações. Revise as experiências nos outros dias.")
             return None
     suggestion.clear()
     suggestion.update(proposed)
+    st.session_state["ita05c_day_structure_changed"]=True
     # These two widgets have not been instantiated on this run.
     for suffix in ("title","activities"):
         st.session_state.pop(f"ita01_editor_{editor_key}_{number}_{suffix}",None)
@@ -240,10 +240,12 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             st.markdown(f"**Dia {number:02d} · {symbol} {title}**")
             item=next((a for a in suggestion["assignments"] if a["day"]==number),None) if suggestion else None
             if item:
+                from italy_personalization_model import _assignment_activities
                 names=[]
+                mapping=_assignment_activities(item)
                 for dest in item["destination_ids"]:
                     names.extend(a["name"] for a in get_choice(catalog,dest)["attractions"]
-                                 if a["id"] in item.get("activity_ids",[]))
+                                 if a["id"] in mapping.get(dest,[]))
                 if names:
                     st.caption(" · ".join(names))
             parts=[row["activities"]] if row["activities"] else []
@@ -296,7 +298,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                            "–" + str(stay["days"][-1]["number"]))
             for index,row in enumerate(stay["days"]):
                 if index:
-                    st.markdown("---")
+                    st.markdown('<div style="height:1px;background:currentColor;opacity:.14"></div>',unsafe_allow_html=True)
                 render_day(row)
     with st.container(border=True):
         render_day(view["departure"])
