@@ -3596,6 +3596,25 @@
       "location_source_url": "https://lepodcoworking.com/espace/open-space-a-rennes-gare/",
       "source_locator": "Nos formules open space à Rennes — Au mois; FAQ engagement; localisation et services.",
       "note": "Posto individual por mês, HT. Acesso 24/7 via badge para residentes, Wi-Fi anunciado. Contrato mensal com pré-aviso de um mês; confirmar faturamento e dois postos, chamadas e disponibilidade de 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-06",
+      "base_id": "annecy",
+      "name": "La Cordée Annecy Gare — Trail",
+      "address": "4 rue Saint-François de Sales, 74000 Annecy, France",
+      "price_eur": 299,
+      "minimum_months": 0,
+      "source_url": "https://www.la-cordee.net/nos-villes/annecy-2/coworking-annecy-gare-3",
+      "location_source_url": "https://www.la-cordee.net/nos-villes/annecy-2/coworking-annecy-gare-3",
+      "source_locator": "Travailler à son rythme — Trail, illimité, 299 EUR HT/mois; FAQ accès, durée, adresse; Équipements et services.",
+      "note": "Abonnement nomade individuel sans engagement de durée; accès membre par badge 24/7, Wi-Fi haut débit, cabines téléphoniques. Préavis/facturation de sortie et disponibilité de deux places à confirmer pour 2027."
     }
   ]
 }
