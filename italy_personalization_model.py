@@ -34,7 +34,10 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
         index=item["day"]-1
         if not 0<=index<len(snapshot["days_detail"]):
             continue
-        if snapshot["days_detail"][index]!=suggestion["days_detail"][index]:
+        # Titles and notes are editorial; explicit choices determine membership.
+        if snapshot["days_detail"][index][1]!=suggestion["days_detail"][index][1]:
+            continue
+        if snapshot["days_detail"][index][0]=="Dia livre" and suggestion["days_detail"][index][0]!="Dia livre":
             continue
         if item["day"] in occupied:
             continue
@@ -42,7 +45,8 @@ def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
              (k=="italy_rome" and item.get("activity_ids") and
               not set(item["activity_ids"]) & set(dated[k]["attractions"]))]
         if ids:
-            result.append({**item,"destination_ids":ids})
+            result.append({**item,"destination_ids":ids,
+                           "activity_ids":[a for a in item.get("activity_ids",[]) if a.split("__",1)[0] in ids]})
     return result
 
 
@@ -171,32 +175,36 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             ". Reserve tempo para malas, espera e check-in; não é dia inteiro de turismo.",
             "medium","rail" if base=="salerno" else "rail_bus_or_ferry","logistics"])
     candidates=[]
-    def add(keys,title,desc,effort,mode,attention,**kwargs):
+    def add(keys,title,desc,effort,mode,attention,*,activity_ids=(),**kwargs):
         ids=["italy_"+k for k in keys if "italy_"+k in available]
         if ids:
-            candidates.append(item(ids,title,desc,effort,mode,attention,**kwargs))
+            candidates.append(item(ids,title,desc,effort,mode,attention,
+                                   activity_ids=[a for a in activity_ids if a.split("__",1)[0] in ids],**kwargs))
     if {"italy_maiori","italy_minori"}<=available:
         add(["maiori","minori"],"Maiori e Minori","Orla, gastronomia e caminho dos limões se adequado; planeje a volta.",
-            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori",))
+            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori",),
+            activity_ids=("italy_maiori__3","italy_minori__4"))
     else:
         for name in ("maiori","minori"):
             add([name],places["italy_"+name],"Praia, orla e gastronomia; acesso e retorno a confirmar.",
-                "low","ferry_or_bus","weather",leg_ids=("maiori_minori",) if base in ("maiori","minori") and base!=name else ())
+                "low","ferry_or_bus","weather",leg_ids=("maiori_minori",) if base in ("maiori","minori") and base!=name else (),
+                activity_ids=("italy_"+name+"__2",))
     if {"italy_amalfi","italy_ravello"}<=available:
         add(["amalfi","ravello"],"Amalfi e Ravello","Centro de Amalfi e jardins de Ravello; separar se a subida ou o retorno apertarem.",
-            "high","ferry_bus","weather",group="amalfi_ravello",leg_ids=("base_amalfi","base_ravello"))
+            "high","ferry_bus","weather",group="amalfi_ravello",leg_ids=("base_amalfi","base_ravello"),
+            activity_ids=("italy_amalfi__1","italy_ravello__1"))
     else:
-        add(["amalfi"],"Amalfi","Centro histórico e litoral, com pausa para almoço.","medium","ferry_or_bus","weather",leg_ids=("base_amalfi",))
+        add(["amalfi"],"Amalfi","Centro histórico e litoral, com pausa para almoço.","medium","ferry_or_bus","weather",leg_ids=("base_amalfi",),activity_ids=("italy_amalfi__1","italy_amalfi__2"))
         add(["ravello"],"Ravello","Jardins e mirantes; transporte terrestre via Amalfi e última volta a confirmar.",
-            "medium","ferry_bus","weather",leg_ids=("base_ravello",))
+            "medium","ferry_bus","weather",leg_ids=("base_ravello",),activity_ids=("italy_ravello__1",))
     add(["positano"],"Positano","Centro, praia e tempo livre; confirme a volta antes de sair.",
-        "medium","ferry_or_bus","weather",group="positano_relax",leg_ids=("base_positano",))
+        "medium","ferry_or_bus","weather",group="positano_relax",leg_ids=("base_positano",),activity_ids=("italy_positano__1","italy_positano__2"))
     add(["capri"],"Capri (condicionado)","Dia dedicado à ilha somente com mar, tarifas e retorno adequados. Plano B: descanso na costa.",
-        "medium","optional_ferry","weather",leg_ids=("base_capri",))
+        "medium","optional_ferry","weather",leg_ids=("base_capri",),activity_ids=("italy_capri__1",))
     add(["pompeii"],"Pompeia (condicionado)","Dia dedicado ao sítio arqueológico; acesso via Salerno/Nápoles e retorno a verificar.",
-        "high","train_or_ferry","logistics",leg_ids=("base_pompeii",))
+        "high","train_or_ferry","logistics",leg_ids=("base_pompeii",),activity_ids=("italy_pompeii__1",))
     if base=="salerno":
-        add(["salerno"],"Salerno","Centro histórico e orla, sem transfer adicional.","low","walk","flex")
+        add(["salerno"],"Salerno","Centro histórico e orla, sem transfer adicional.","low","walk","flex",activity_ids=("italy_salerno__1","italy_salerno__2"))
     elif "italy_salerno" in available:
         reasons["italy_salerno"]="Passar por Salerno na transferência não equivale a visitar; ida e volta dedicada não qualificada."
     def rank(c):
@@ -233,7 +241,7 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             if day in occupied:
                 append(protected("Nápoles"))
             elif "italy_naples" in available and not any("italy_naples" in a["destination_ids"] for a in assignments):
-                assign(item(["italy_naples"],"Nápoles","Centro histórico e gastronomia, em ritmo leve.","low","walk","flex"),"Nápoles")
+                assign(item(["italy_naples"],"Nápoles","Centro histórico e gastronomia, em ritmo leve.","low","walk","flex",activity_ids=("italy_naples__1","italy_naples__3")),"Nápoles")
             else:
                 append(free("Nápoles"))
     append(["Saída da Itália","A definir","Transfer terrestre e margem para o voo; não depender exclusivamente de ferry.","medium","road_or_bus","flight"])
@@ -249,3 +257,28 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
     return {"layout":suggestion_layout(snapshot),"days_detail":deepcopy(rows),"assignments":assignments,"unallocated":unallocated,
             "partial_notes":[{"destination_id":k,"reason":v} for k,v in reasons.items() if k in assigned],
             "protected_days":sorted(occupied),"rest_days":[i for i,row in enumerate(rows,1) if row[0]=="Dia livre"]}
+
+
+def new_visit_activity_choices(snapshot, suggestion, visits, departure_date, new_visits):
+    """Exact selected IDs, including empty pending visits; no legacy defaults."""
+    choices={key:[] for key in new_visits}
+    for item in matching_assignments(snapshot,suggestion,visits,departure_date):
+        for activity in item.get("activity_ids",[]):
+            key=activity.split("__",1)[0]
+            if key in choices and activity not in choices[key]:
+                choices[key].append(activity)
+    return choices
+
+
+def edit_suggested_day(suggestion, number, row, destination_ids, activity_ids):
+    """Update session-only choice; never write official visits."""
+    result=deepcopy(suggestion)
+    result["assignments"]=[a for a in result["assignments"] if a["day"]!=number]
+    result["days_detail"][number-1]=deepcopy(row)
+    if destination_ids:
+        result["assignments"].append({"day":number,"destination_ids":list(destination_ids),
+            "activity_ids":list(activity_ids),"title":row[0],"description":row[2],
+            "effort":row[3],"mode":row[4],"attention":row[5],
+            "visit_minutes_range":None,"group_note":None,"legs":[]})
+    result["assignments"].sort(key=lambda a:a["day"])
+    return result

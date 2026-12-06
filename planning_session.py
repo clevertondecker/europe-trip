@@ -146,12 +146,14 @@ def schedule_italy_visit(destination:str,day:str|None)->dict:
 
 def accept_italy_starter(variant:str,*,confirmed:bool=False,configuration:dict|None=None,
                          remove_destinations:list[str]|None=None,
-                         new_visit_destinations:list[str]|None=None)->dict:
+                         new_visit_destinations:list[str]|None=None,
+                         new_visit_attractions:dict[str,list[str]]|None=None)->dict:
     from itinerary_flow_model import adopt_italy_starter
     before=bootstrap()
     candidate=adopt_italy_starter(before,load_attractions(),variant,
                                   confirmed=confirmed,configuration=configuration,
-                                  remove_destinations=remove_destinations,new_visit_destinations=new_visit_destinations)
+                                  remove_destinations=remove_destinations,new_visit_destinations=new_visit_destinations,
+                                  new_visit_attractions=new_visit_attractions)
     validate_timing_groups(before,candidate)
     return _commit(candidate)
 

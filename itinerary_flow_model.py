@@ -215,7 +215,8 @@ def schedule_italy_day(plan:dict,catalog:dict,dest_id:str,
 
 def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None,
                           remove_destinations:list[str]|None=None,
-                          new_visit_destinations:list[str]|None=None)->dict:
+                          new_visit_destinations:list[str]|None=None,
+                          new_visit_attractions:dict[str,list[str]]|None=None)->dict:
     """Preview the exact candidate and its calendar impacts without mutation."""
     from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
@@ -249,6 +250,11 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
             raise ValueError("Novas visitas devem pertencer à composição italiana")
     allowed=set(snapshot["itinerary_place_ids"] if new_visit_destinations is None else new_visit_destinations)
     added=[x for x in starter if x[0] in allowed and not is_selected(plan,x[0])]
+    if new_visit_attractions is not None:
+        if not isinstance(new_visit_attractions,dict) or set(new_visit_attractions)!={x[0] for x in added}:
+            raise ValueError("Revise as experiências de cada nova visita")
+        added=[(dest,_validated_choice(catalog,dest,new_visit_attractions[dest],period)["attractions"],period)
+               for dest,_,period in added]
     unchanged=[x[0] for x in starter if is_selected(plan,x[0])]
     selected=set(snapshot["itinerary_place_ids"])
     outside=[deepcopy(v) for v in plan.get("flexible_visits",[])
@@ -281,10 +287,12 @@ def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dic
 def adopt_italy_starter(plan:dict,catalog:dict,variant:str,
                         *,confirmed:bool=False,configuration:dict|None=None,
                         remove_destinations:list[str]|None=None,
-                        new_visit_destinations:list[str]|None=None)->dict:
+                        new_visit_destinations:list[str]|None=None,
+                        new_visit_attractions:dict[str,list[str]]|None=None)->dict:
     if not confirmed:return deepcopy(plan)
     preview=italy_starter_preview(plan,catalog,variant,configuration=configuration,
-                                  remove_destinations=remove_destinations,new_visit_destinations=new_visit_destinations)
+                                  remove_destinations=remove_destinations,new_visit_destinations=new_visit_destinations,
+                                  new_visit_attractions=new_visit_attractions)
     if preview["conflict"]:
         raise ValueError(preview["conflict"])
     return change_plan(plan,{"flexible_visits":preview["candidate_visits"],
