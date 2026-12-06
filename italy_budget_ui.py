@@ -151,7 +151,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         _copy_support_inputs(scope,variant,key,fields)
-        from italy_housing_ui import render_housing_inputs
+        from italy_housing_ui import render_housing_inputs,render_base_comparison
         distribution={"days":days,"rome_nights":selected["rome_nights"],
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
                       "coast_base_proposed":coast_base}
@@ -169,6 +169,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
                                      remaining_allowance_eur=remaining,airport_allocations=allocations,
                                      snapshot=snapshot,visits=visits)
+        render_base_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key)
         labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",

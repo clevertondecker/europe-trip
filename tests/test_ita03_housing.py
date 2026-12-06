@@ -101,6 +101,38 @@ class ItalyHousingTests(unittest.TestCase):
             prepare_fin03b_inputs(self.snapshot(base="amalfi"),self.stays(),self.food,
                                   breakfasts_covered=0)
 
+    def test_base_comparison_same_basket_and_unknown_fields(self):
+        visits=[{"destination_id":"italy_rome","attractions":["italy_rome__1"]},
+                {"destination_id":"italy_positano","attractions":[]}]
+        variants=[]
+        for base in ("maiori","minori","amalfi","salerno"):
+            snap=self.snapshot(base=base)
+            stays=self.stays(base=base)
+            if base=="amalfi":
+                stays["coast"]["mandatory_fees_eur"]=None
+            values=prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=0,
+                extra_local_transport=100,additional_admissions=0)
+            variants.append({"label":base,"snapshot":snap,"values":values,
+                             "remaining_allowance_eur":100,
+                             "airport_allocations":{"fco_termini":"airfare","naples_alibus":"italy"}})
+        before=deepcopy(variants)
+        result=compare_fin03b_hypotheses(self.italy,variants,visits,6.3)
+        self.assertEqual(len(result),4)
+        self.assertEqual(variants,before)
+        for row in result:
+            p=row["preview"]
+            self.assertEqual(p["priced_visit_scope"],
+                             [("italy_positano",[]),("italy_rome",["italy_rome__1"])])
+            self.assertTrue(p["global_budget_unchanged"])
+            if row["base"]=="amalfi":
+                self.assertFalse(p["eligible"])
+                self.assertIsNone(p["replacement_brl"])
+            else:
+                self.assertTrue(p["eligible"])
+        more=compare_fin03b_hypotheses(self.italy,variants,visits,7)
+        self.assertAlmostEqual(more[0]["preview"]["replacement_brl"],
+                               round(result[0]["preview"]["illustrative_italy_total_eur"]*7,2),places=2)
+
     def test_durations_delegate_to_fin03b_fixed_and_variable(self):
         variants=[]
         for rome,coast,naples in ((4,4,1),(4,6,1),(5,8,1)):
@@ -123,6 +155,34 @@ class ItalyHousingTests(unittest.TestCase):
         self.assertEqual(c["components_eur"]["extra_local_transport"],100)
         self.assertFalse(c["complete_2027_quote"])
         self.assertTrue(c["global_budget_unchanged"])
+
+
+class ItalyHousingAppTests(unittest.TestCase):
+    def test_research_and_base_comparison_stay_exploratory(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from italy_housing_ui import render_housing_inputs, render_base_comparison
+from italy_honeymoon_model import load_honeymoon
+from trip_plan_model import new_plan
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"]=new_plan()
+plan=st.session_state["test_plan"]
+distribution={"days":10,"rome_nights":4,"coast_nights":4,"naples_nights":1,
+              "coast_base_proposed":"maiori"}
+render_housing_inputs(plan,distribution,"test_",["rome_hotel_night","coast_hotel_night",
+                      "naples_hotel_night","food_couple_per_day"])
+render_base_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_")
+""",default_timeout=100).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        before=deepcopy(app.session_state["test_plan"])
+        app.selectbox(key="test_ita03_city").set_value("amalfi").run()
+        app.multiselect(key="test_ita03_compare_amalfi").set_value(["la_bambagina_double"]).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.checkbox(key="test_ita03_compare_bases").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Comparação exploratória" in c.value for c in app.caption))
+        self.assertEqual(before,app.session_state["test_plan"])
 
 
 if __name__=="__main__":

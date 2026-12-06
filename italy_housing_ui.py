@@ -2,8 +2,9 @@
 from datetime import timedelta
 import streamlit as st
 from evidence_validation import parse_iso_date
-from formatting import eur
-from italy_housing_model import load_italy_housing, stay_reference, prepare_fin03b_inputs, FOOD_FIELDS
+from formatting import eur, brl
+from italy_housing_model import (load_italy_housing, stay_reference, prepare_fin03b_inputs,
+                                compare_fin03b_hypotheses, FOOD_FIELDS)
 
 LABELS={"published_2027_season":"Temporada 2027 publicada","historical_september":"Histórico setembro 2026",
         "seasonal_undated":"Sazonal sem ano","generic_undated":"Genérico sem datas",
@@ -105,3 +106,63 @@ def render_housing_inputs(plan,distribution,key,fields):
                 if isinstance(name,str) and name.startswith("fin03b_apply_"):
                     st.session_state.pop(name,None)
             st.success("Hipótese copiada. Revise transporte, taxas, provisão e confirme separadamente no FIN03B.")
+
+
+def render_base_comparison(payload,variant,distribution,values,remaining,allocations,visits,fx,key):
+    """Same duration and activities; every alternative declares its own local costs.
+
+    Never transfer alternative estimates to the current plan or adopt them here.
+    The main FIN03B editor remains the only adoption path.
+    """
+    if not st.checkbox("Comparar as quatro bases com a mesma duração e visitas",key=key+"ita03_compare_bases"):
+        return
+    from italy_honeymoon_model import flexible_proposal_snapshot, ticket_sample, AIRPORT_TICKET_IDS
+    st.caption("Roma, Nápoles, alimentação e ingressos manuais ficam iguais nesta comparação. "
+               "Para cada outra base, informe a diária média já com taxas, transportes complementares e provisão própria. "
+               "Se o café incluído ou as experiências mudarem, refaça a hipótese; não compare como se fossem iguais. "
+               "Bilhetes documentados podem ter coberturas diferentes; nenhum preço ausente vale zero.")
+    names={p["id"]:p["name"] for p in payload["itinerary_places"]}
+    st.caption("Visitas mantidas: "+(", ".join(names.get(v["destination_id"],v["destination_id"])
+                    for v in visits) or "Nenhuma visita selecionada no roteiro")+
+               ". Não são acrescentados passeios automaticamente.")
+    variants=[]
+    for base in payload["coast_bases"]:
+        ident=base["id"]
+        snapshot=flexible_proposal_snapshot(payload,variant,rome_nights=distribution["rome_nights"],
+            coast_nights=distribution["coast_nights"],naples_nights=distribution["naples_nights"],coast_base=ident)
+        sample=ticket_sample(payload,variant,snapshot=snapshot,visits=visits)
+        airport_ids={row["id"] for row in sample["items"]}&AIRPORT_TICKET_IDS
+        scope={k:allocations.get(k) for k in airport_ids}
+        inputs=dict(values)
+        current=ident==distribution["coast_base_proposed"]
+        provision=remaining if current else None
+        if not current:
+            st.markdown("**"+base["label"]+"**")
+            st.caption("Bilhetes da hipótese: "+", ".join(row["name"]+" "+eur(row["couple_sample_eur"])
+                       for row in sample["items"])+". Complete os trechos ausentes, incluindo saída ao aeroporto.")
+            sub=key+"ita03_alt_"+ident
+            for field,label in (("coast_hotel_night","Diária média da costa com taxas (€ casal)"),
+                                ("extra_local_transport","Transportes não cobertos pelos bilhetes (€ casal)")):
+                inputs[field]=st.number_input(label,min_value=0.,max_value=100000.,value=None,
+                    step=10.,placeholder="Desconhecido",key=sub+"_"+field)
+            provision=st.number_input("Provisão complementar própria (€ casal)",min_value=0.,
+                max_value=100000.,value=None,step=10.,placeholder="Desconhecido",key=sub+"_remaining")
+        variants.append({"label":base["label"]+(" (atual)" if current else ""),
+                         "snapshot":snapshot,"values":inputs,
+                         "remaining_allowance_eur":provision,"airport_allocations":scope})
+    compared=compare_fin03b_hypotheses(payload,variants,visits,fx)
+    rows=[]
+    for row in compared:
+        p=row["preview"]
+        c=p["components_eur"]
+        rows.append({"Base":row["label"],"Hospedagem costa":eur(c["coast_hotel_night"],missing="Desconhecida"),
+                     "Bilhetes atribuídos":eur(c["known_tickets"]),
+                     "Transporte complementar":eur(c["extra_local_transport"],missing="Desconhecido"),
+                     "Subtotal parcial":eur(p["manual_plus_known_reference_eur"]),
+                     "Hipótese total Itália":eur(p["illustrative_italy_total_eur"]) if p["eligible"] else "Incompleta",
+                     "Hipótese em R$":brl(p["replacement_brl"],missing="Incompleta"),
+                     "Campos pendentes":len(p["missing_inputs"])})
+    st.dataframe(rows,hide_index=True,width="stretch")
+    st.caption("Comparação exploratória recalculada com o mesmo conjunto de visitas. "
+               "A proposta histórica sem snapshot pode ter bilhetes diferentes da hipótese atual desta tabela. "
+               "Sem classificação por subtotal parcial, sem escolha automática, sem alteração do orçamento.")
