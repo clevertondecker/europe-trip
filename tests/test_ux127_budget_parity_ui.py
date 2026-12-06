@@ -25,10 +25,10 @@ class BudgetParityAppTests(unittest.TestCase):
     def assert_overview_budget(self, app, total, margin):
         # The visual overview separates official projection and nominal margin.
         # Assert the exact canonical amounts, not the former combined caption.
-        self.assertTrue(any(x.value == "## " + total for x in app.markdown), total)
+        self.assertTrue(any(x.value == "**" + total + "**" for x in app.markdown), total)
         self.assertTrue(any(x.value == "**" + margin + "**" for x in app.markdown), margin)
-        self.assertTrue(any(x.value == "Projeção do casal" for x in app.caption))
-        self.assertTrue(any(x.value == "Margem nominal" for x in app.caption))
+        self.assertTrue(any(x.value == "Projeção histórica do casal" for x in app.caption))
+        self.assertTrue(any(x.value == "Margem nominal histórica" for x in app.caption))
 
     def assert_money_tables(self, app):
         for table in app.dataframe:

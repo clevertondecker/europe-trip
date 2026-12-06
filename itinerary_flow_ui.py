@@ -394,12 +394,25 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     if not snapshot["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
     if visual:
-        st.caption("Projeção do casal")
-        st.markdown("## "+money_brl(snapshot["total"]))
+        from route_budget_model import current_itinerary_projection
+        try:
+            report=current_itinerary_projection(trip_data,finance_live,plan,catalog=catalog,
+                                               target=snapshot["cap"])
+            if report["available"]:
+                st.metric("Subtotal das despesas consideradas",money_brl(report["partial_total_brl"]))
+                st.caption("Estimativa do roteiro; inclui reserva e ainda tem custos pendentes. "
+                           "Consulte o orçamento para hipóteses adicionais.")
+            else:
+                st.warning("Estimativa do roteiro indisponível para a seleção atual.")
+        except (ValueError,KeyError,TypeError):
+            st.warning("Estimativa do roteiro indisponível nesta consulta.")
+        st.caption("Referência histórica ajustada — não somar à estimativa do roteiro.")
+        st.caption("Projeção histórica do casal")
+        st.markdown("**"+money_brl(snapshot["total"])+"**")
         a,b=st.columns(2)
         a.caption("Teto oficial")
         a.markdown("**"+money_brl(snapshot["cap"])+"**")
-        b.caption("Margem nominal")
+        b.caption("Margem nominal histórica")
         b.markdown("**"+money_brl(snapshot["margin"])+"**")
         st.caption(str(len(snapshot["missing"]))+" componente(s) de passeio com preço pendente.")
     else:

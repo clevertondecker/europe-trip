@@ -108,6 +108,35 @@ class HandoffTests(unittest.TestCase):
         self.assertNotIn(CONTEXT,state)
         self.assertNotIn(SCOPE,state)
 
+    def test_contextual_map_uses_same_current_recommendation_evidence(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        from rec06_base_research_model import current_projection_options
+        from comparison_destinations_model import from_state
+        state=self.state()
+        queue_handoff(state,"map",["angers"])
+        self.assertEqual(self.apply(state),"map")
+        expected=recommend_bases(from_state(state,self.discovery),state[CONTEXT]["scope"],
+                                 discovery=self.discovery,research=self.research,
+                                 projection_options=current_projection_options())
+        with patch("rec03b_handoff_ui.context_for",return_value=(state[CONTEXT],self.discovery,self.research)), \
+             patch("rec03b_handoff_ui.contextual_points",return_value=([],[])), \
+             patch("base_recommendation_model.recommend_bases",wraps=recommend_bases) as calculate, \
+             patch("map_presentation_ui.render_map_view"), \
+             patch("rec05_priority_research_ui.render_research_result") as research_view:
+            app=AppTest.from_string("""
+import streamlit as st
+from rec03b_handoff_ui import render_contextual_map
+render_contextual_map(st.session_state["advisor_plan"])
+""",default_timeout=120)
+            for key,value in state.items():
+                app.session_state[key]=deepcopy(value)
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            calculate.assert_called_once()
+            self.assertEqual(calculate.call_args.kwargs["projection_options"],current_projection_options())
+            self.assertEqual(research_view.call_args.args[0],expected)
+
     def test_planning_handoff_uses_canonical_intent_without_including(self):
         from ux_planning_journey_ui import apply_planning_request
         state=self.state()

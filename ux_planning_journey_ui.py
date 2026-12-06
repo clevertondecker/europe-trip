@@ -40,8 +40,8 @@ def request_planning(state, action="build", stage=None, *, destination=None):
     """Session-only intent shared by wishlist and future REC03B handoffs."""
     if action not in ("build","organize","review") or stage not in (None,*STAGES):
         raise ValueError("Encaminhamento inválido")
-    if destination is not None and (action!="organize" or stage!=ITALY_STAGE):
-        raise ValueError("Foco de visita italiana inválido")
+    if destination is not None and (action!="organize" or stage not in STAGES):
+        raise ValueError("Foco de visita inválido")
     state["flow_journey_intent"]={"action":action,"stage":stage,
                                   "identity":state.get("rec03a_identity"),
                                   "plan_id":state.get("advisor_plan",{}).get("plan_id")}
@@ -79,9 +79,12 @@ def apply_planning_request(state):
         state["flow_active_stage"]=stage
         state["flow_stage"]=stage
     target=intent.get("destination")
-    if (action=="organize" and stage==ITALY_STAGE and isinstance(target,str) and
-            any(row["destination_id"]==target and row["stage"]==ITALY_STAGE
-                for row in state["advisor_plan"].get("flexible_visits",[]))):
+    if action=="organize" and stage in STAGES and isinstance(target,str):
+        from attractions_model import load_attractions
+        from itinerary_flow_model import selected_rows
+        if not any(row["id"]==target and row["stage"]==stage
+                   for row in selected_rows(state["advisor_plan"],load_attractions())):
+            return
         from ux129_visit_focus import FOCUS,_clear_widgets
         _clear_widgets(state)
         state[FOCUS]=(stage,target)
