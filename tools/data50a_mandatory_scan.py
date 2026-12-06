@@ -14,7 +14,10 @@ from tools.data37_crossfeed_candidates import (
     calendar_metadata, dated_feed_source, final_url_matches_source, join_segments,
     scan_segments, stable_final_url,
 )
-from tools.data37_gtfs_candidates import check_archive, download_feed
+from tools.data37_gtfs_candidates import (
+    batch_aliases, batch_endpoint_allowed, check_archive, collect, download_feed,
+    reviewed_endpoint_matches, rows,
+)
 from tools.data49b_gtfs_pilot import ARCHIVES, ARCHIVE_SHA256, DAY
 
 # Frozen from DATA50A_SCREENING, CI job 146166037895; not a new ranking.
@@ -35,14 +38,40 @@ def scan(feed):
     if feed == "sncf":
         if stable_final_url(final) != source[0] or digest != ARCHIVE_SHA256["sncf"]:
             raise ValueError("SNCF archive identity changed")
-    elif not final_url_matches_source(feed, DAY, final):
-        raise ValueError("Unexpected Swiss archive identity")
+    elif (not final_url_matches_source(feed, DAY, final)
+          or digest != "ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd"):
+        raise ValueError("Unexpected Swiss archive identity or digest")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         check_archive(z, feed)
         calendar = calendar_metadata(z, DAY)
         if not calendar["date_covered"] or not calendar["active_services"]:
             raise ValueError("No dated service calendar; no coverage claim")
         result = scan_segments(z, feed, DAY, PENDING)
+        # DATA37 crossfeed join returns only mixed-network winners. A separate
+        # bounded, existing single-feed collector can recover same-stop
+        # connections without requiring a mixed network candidate.
+        stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
+        aliases = batch_aliases()
+        single = []
+        # Keep endpoint variants separate in the search, not just the output.
+        # The two calls are intentionally scoped to only their target pairs.
+        for endpoint in ("Interlaken Ost", "Interlaken West"):
+            pairs = {p for p in PENDING if p[1] == "interlaken"}
+            candidates, _ = collect(
+                z, DAY, pairs, max_transfers=2, rail_only=True,
+                endpoint_aliases={**aliases, "interlaken": [endpoint]},
+                endpoint_filter=batch_endpoint_allowed, include_metadata=True,
+                station_matches=reviewed_endpoint_matches(feed, stops),
+                transfer_links={})
+            single.extend(candidates)
+        candidates, _ = collect(
+            z, DAY, {p for p in PENDING if p[1] == "obernai"},
+            max_transfers=2, rail_only=True, endpoint_aliases=aliases,
+            endpoint_filter=batch_endpoint_allowed, include_metadata=True,
+            station_matches=reviewed_endpoint_matches(feed, stops),
+            transfer_links={})
+        single.extend(candidates)
+        result["single_feed_candidates"] = single
     return {**result, "source_url": source[1], "archive_url": source[0],
             "download_url": stable_final_url(final), "sha256": digest}
 
@@ -64,17 +93,32 @@ def summarize(scans):
             old = direct.get(key)
             if old is None or duration < old["arrival_seconds"]-old["departure_seconds"]:
                 direct[key] = leg
-    found = {(c["base_id"], c["destination_id"]) for c in candidates}
+    single = []
+    for s in scans:
+        for c in s["single_feed_candidates"]:
+            pair = c["base_id"], c["destination_id"]
+            legs = c["legs"]
+            if (pair not in PENDING or c["status"] != "candidate_only"
+                    or not 1 <= len(legs) <= 3
+                    or len({l["trip_id"] for l in legs}) != len(legs)
+                    or c["duration_seconds"] != legs[-1]["arrival_seconds"] - legs[0]["departure_seconds"]
+                    or any(a["destination_stop_id"] != b["origin_stop_id"]
+                           or b["departure_seconds"]-a["arrival_seconds"] < 1200
+                           for a, b in zip(legs, legs[1:]))):
+                raise ValueError("Unexpected single-feed candidate")
+            single.append({**c, "feed": s["feed"]})
+    found = {(c["base_id"], c["destination_id"]) for c in candidates + single}
     found.update((leg["base_id"], leg["destination_id"]) for leg in direct.values())
     return {"service_date": DAY.isoformat(), "scope": sorted(PENDING),
-            "feeds": [{k:v for k,v in s.items() if k not in ("segments", "hub_stop_ids")}
+            "feeds": [{k:v for k,v in s.items() if k not in ("segments", "hub_stop_ids", "single_feed_candidates")}
                       for s in scans],
             "crossfeed_candidates": candidates,
+            "single_feed_candidates": single,
             "direct_candidates": [direct[k] for k in sorted(direct)],
             "candidate_pairs": sorted(found), "unresolved_pairs": sorted(PENDING-found),
             "promotion_count": 0, "operationally_confirmed": False,
             "limitations": ["Exact IDs and labels require manual endpoint review",
-                            "At most two reviewed-hub transfers, hypothetical waits",
+                            "At most two reviewed-hub or same-stop transfers, hypothetical waits",
                             "No independence claim, return, fare or 2027 confirmation",
                             "Absence from bounded scan is not absence of transport"]}
 
