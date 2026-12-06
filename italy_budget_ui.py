@@ -25,11 +25,21 @@ def offer_support_draft(plan,variant,values,preview):
     """Explicit one-way copy of manual EUR inputs; no FX, scope approval or total."""
     snapshot=preview.get("snapshot")
     adopted=plan.get("italy_proposal")
-    if (plan["italy_days"]!=preview["window"]["calendar_days"] or
-            (snapshot is not None and snapshot!=adopted) or
-            (snapshot is None and adopted is not None)):
-
-        st.caption("Valores não transferíveis: a duração da hipótese difere da etapa oficial.")
+    compatible=plan["italy_days"]==preview["window"]["calendar_days"]
+    if adopted is not None:
+        compatible=compatible and snapshot==adopted
+    elif snapshot is not None:
+        # Preserve the legacy support-copy workflow only when manual amounts
+        # correspond to its original base and exact distribution.
+        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]==variant)
+        extra=plan["italy_days"]==11
+        compatible=compatible and plan["italy_days"] in (10,11) and (
+            snapshot["coast_base_proposed"]==scenario["coast_base"] and
+            snapshot["rome_nights"]==scenario["rome_nights"] and
+            snapshot["coast_nights"]==scenario["coast_nights"]+int(extra) and
+            snapshot["naples_nights"]==scenario["naples_nights"])
+    if not compatible:
+        st.caption("Adote a configuração italiana correspondente antes de transferir os valores.")
         return
     if any(v is not None and not 0<=v<=100000 for v in values.values()):
         st.caption("Revise os valores antes de transferir para a simulação financeira.")
