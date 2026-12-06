@@ -59,3 +59,36 @@ class ItalianTimelineTests(unittest.TestCase):
         self.assertEqual([v["exact_dates"] for v in result["other_visits"]
                           if v["id"]=="italy_ravello"],[[chosen]])
         self.assertFalse(any(d["official_visits"] for g in result["groups"] for d in g["days"]))
+
+
+    def test_render_15_days_with_no_photos_and_real_organizer_handoff(self):
+        from streamlit.testing.v1 import AppTest
+        from unittest.mock import patch
+
+        source = """
+import streamlit as st
+from attractions_model import load_attractions
+from italy_honeymoon_model import load_honeymoon, flexible_proposal_snapshot
+from italy_timeline_ui import render_italy_timeline
+from ux_planning_journey_ui import apply_planning_request
+apply_planning_request(st.session_state)
+snapshot=flexible_proposal_snapshot(load_honeymoon(),"balanced",rome_nights=5,
+                                   coast_nights=8,naples_nights=1,coast_base="maiori")
+render_italy_timeline(snapshot,st.session_state["advisor_plan"],load_attractions())
+"""
+        plan = adopt_italy_starter(new_plan(), self.catalog, "balanced", confirmed=True)
+        app = AppTest.from_string(source, default_timeout=120)
+        app.session_state["advisor_plan"] = deepcopy(plan)
+        with patch("destination_photo_assets.preferred_destination_photo", return_value=None):
+            app.run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            days = [m.value for m in app.markdown if m.value.startswith("**Dia ")]
+            self.assertEqual(len(days), 15)
+            self.assertEqual(sum("Troca de hospedagem" in line for line in days), 2)
+            self.assertTrue(any("Rascunho de proposta" in c.value for c in app.caption))
+            self.assertTrue(any("Visita do roteiro: Ravello" in m.value for m in app.markdown))
+            app.button(key="ita05d_open_organize").click().run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux64_public_task"], "Organizar")
+            self.assertEqual(app.session_state["flow_active_stage"], "Itália")
+            self.assertEqual(app.session_state["advisor_plan"], plan)

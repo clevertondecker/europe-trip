@@ -71,21 +71,21 @@ def _official_visit(visit):
 
 
 def render_italy_timeline(snapshot, plan, catalog):
-    from ita04_stage_navigation import open_italian_task
+    from ux_planning_journey_ui import request_planning
     from destination_photo_assets import preferred_destination_photo
     from ux501_destination_photo_service import curated_destination_photo
     from ux501_destination_discovery_ui import _render_destination_media
 
     view = project_italy_timeline(snapshot, plan, catalog)
     st.markdown("#### Nossa lua de mel · roteiro diário")
-    st.caption("Proposta adotada" if view["adopted"] else "Rascunho de proposta — não adotado")
+    st.caption("Distribuição e programa adotados" if view["adopted"] else "Rascunho de proposta — não adotado")
     st.caption("O programa diário é uma referência editorial, não uma agenda confirmada. "
                "Visitas escolhidas e datas oficiais aparecem separadamente. As datas do roteiro "
                "usam a partida como referência, não a chegada do voo confirmada.")
     st.write(f"**{view['days']} dias · {view['nights']} noites · {len(view['groups'])} hospedagens**")
     if any(v for g in view["groups"] for d in g["days"] for v in d["official_visits"]) or view["other_visits"] or view["departure"]["official_visits"]:
         st.button("Organizar visitas no roteiro", key="ita05d_open_organize",
-                  on_click=open_italian_task, args=(st.session_state, "Meus destinos"))
+                  on_click=request_planning, args=(st.session_state, "organize", ITALY_STAGE))
     labels = {"arrival": "Chegada", "transfer": "Troca de hospedagem",
               "free": "Dia livre", "visit": "Programa sugerido", "departure": "Saída"}
 
@@ -126,8 +126,19 @@ def render_italy_timeline(snapshot, plan, catalog):
             _official_visit(visit)
     with st.expander("Detalhes de esforço e transporte do programa"):
         intensity = {"low": "leve", "medium": "moderado", "high": "alto"}
+        modes = {"leonardo": "Trem aeroportuário (referência)", "walk": "A pé",
+                 "metro_walk": "Metrô e caminhada", "rail": "Trem",
+                 "rail_bus_or_ferry": "Trem e ônibus ou ferry", "ferry_bus": "Ferry e ônibus",
+                 "ferry_or_bus": "Ferry ou ônibus", "bus_or_ferry": "Ônibus ou ferry",
+                 "optional_ferry": "Ferry opcional", "walk_or_optional_ferry": "A pé ou ferry opcional",
+                 "train_or_ferry": "Trem ou ferry", "road_or_bus": "Transporte terrestre",
+                 "alibus": "Ônibus aeroportuário (referência)", "a definir": "A definir"}
+        attention = {"flex": "Flexível", "reservation": "Verificar ingressos e horários",
+                     "weather": "Condições e retorno a confirmar", "logistics": "Logística a verificar",
+                     "flight": "Conexão de saída a confirmar"}
         st.caption("Referências editoriais ITA02; consulte hospedagem, deslocamentos e fontes abaixo. "
                    "Não indicam disponibilidade, duração ou reserva confirmada.")
         for row in [d for g in view["groups"] for d in g["days"]] + [view["departure"]]:
-            st.caption(f"Dia {row['number']:02d} · Esforço {intensity.get(row['intensity'], row['intensity'])}"
-                       + " · " + row["title"])
+            st.caption(f"Dia {row['number']:02d} · Esforço {intensity.get(row['intensity'], 'a verificar')}"
+                       + " · " + modes.get(row["mode"], "Transporte a verificar")
+                       + " · " + attention.get(row["attention"], "Condições a verificar"))
