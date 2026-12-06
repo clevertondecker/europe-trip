@@ -17,12 +17,18 @@ def italy_session_scope(plan):
     # the same plan id happens to be restored.
     return sha256(json.dumps([st.session_state.get("rec03a_identity"),
                               plan["plan_id"],plan["revision"],plan["departure_date"],
-                              plan["italy_days"]],ensure_ascii=False).encode()).hexdigest()[:16]
+                              plan["italy_days"],plan.get("italy_proposal"),
+                              plan.get("flexible_visits",[])],ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def offer_support_draft(plan,variant,values,preview):
     """Explicit one-way copy of manual EUR inputs; no FX, scope approval or total."""
-    if plan["italy_days"]!=10+int(preview["extra_night_included"]):
+    snapshot=preview.get("snapshot")
+    adopted=plan.get("italy_proposal")
+    if (plan["italy_days"]!=preview["window"]["calendar_days"] or
+            (snapshot is not None and snapshot!=adopted) or
+            (snapshot is None and adopted is not None)):
+
         st.caption("Valores não transferíveis: a duração da hipótese difere da etapa oficial.")
         return
     if any(v is not None and not 0<=v<=100000 for v in values.values()):
@@ -62,7 +68,11 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
             return None
         days=plan["italy_days"]
-        if days not in (10,11):
+        snapshot=plan.get("italy_proposal")
+        if snapshot is not None and snapshot["days"]!=days:
+            st.warning("A proposta salva diverge da duração atual. Revise e adote novamente a configuração italiana.")
+            return None
+        if snapshot is None and days not in (10,11):
             st.warning("A pesquisa atual cobre 10 dias ou 11 dias com uma noite extra na costa. "
                        "Para esta duração, mantenha a verba histórica até existir uma distribuição compatível.")
             return None
@@ -79,17 +89,28 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"
         scope=italy_session_scope(plan)
-        variant=st.selectbox("Proposta italiana hipotética",list(variants),
-                             index=list(variants).index(default),
-                             format_func=lambda k:variants[k]["label"],
-                             key="fin03b_variant_"+scope)
-        selected=variants[variant]
+        if snapshot is None:
+            variant=st.selectbox("Proposta italiana hipotética",list(variants),
+                                 index=list(variants).index(default),
+                                 format_func=lambda k:variants[k]["label"],
+                                 key="fin03b_variant_"+scope)
+            selected=variants[variant]
+            nights=selected["nights"]+int(days==11)
+            coast_nights=selected["coast_nights"]+int(days==11)
+            coast_base=selected["coast_base"]
+        else:
+            variant=snapshot["variant"]
+            selected=snapshot
+            nights=snapshot["nights"]
+            coast_nights=snapshot["coast_nights"]
+            coast_base=snapshot["coast_base_proposed"]
+            st.caption("Configuração adotada no roteiro: "+snapshot["label"])
+        visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
         key="fin03b_"+scope+"_"+variant+"_"
-        nights=selected["nights"]+int(days==11)
         st.caption(f"{days} dias / {nights} noites · Roma {selected['rome_nights']} · "
-                   f"Costa {selected['coast_nights']+int(days==11)} ({selected['coast_base'].title()}) · "
-                   f"Nápoles {selected['naples_nights']}. Proposta hipotética, não valida todas as visitas do roteiro.")
-        sample=ticket_sample(data,variant)
+                   f"Costa {coast_nights} ({coast_base.title()}) · "
+                   f"Nápoles {selected['naples_nights']}. Hipótese, sem validar reservas.")
+        sample=ticket_sample(data,variant,snapshot=snapshot,visits=visits)
         st.write("Bilhetes históricos selecionados: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
                  +" para dois. Tarifas 2026, algumas promocionais, sem garantia para 2027.")
         for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
@@ -128,7 +149,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                                   help="Estimativa dos gastos locais ainda ausentes e variações de tarifas; "
                                        "não é outra reserva de emergência. Zero só se nenhuma parcela faltar.")
         preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
-                                     remaining_allowance_eur=remaining,airport_allocations=allocations)
+                                     remaining_allowance_eur=remaining,airport_allocations=allocations,
+                                     snapshot=snapshot,visits=visits)
         labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",
