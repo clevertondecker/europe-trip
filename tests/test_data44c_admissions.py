@@ -48,6 +48,15 @@ class Data44cAdmissionsTest(unittest.TestCase):
     def historical_overlay(self):
         live = load_rec06()
         live["by_pair"] = data50b2_historical_pairs(self, live["by_pair"])
+        entries = json.loads((Path(__file__).resolve().parents[1] /
+            "docs/audits/data50b2_esch_freiburg_admission_2026_12.json").read_text())["admissions"]
+        self.assertEqual(len(entries), 1)
+        entry = entries[0]
+        key = ("esch", "freiburg")
+        self.assertEqual(live["by_pair"][key], entry["record"])
+        self.assertEqual((entry["original"]["base_id"], entry["original"]["destination_id"]), key)
+        self.assertEqual(entry["original"]["kind"], "secondary_complete_option")
+        live["by_pair"][key] = entry["original"]
         return live
 
     def test_priority_delta_and_preservation(self):

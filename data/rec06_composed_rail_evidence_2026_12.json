@@ -5021,6 +5021,54 @@
       "locator": "Opened SNCF table 7 December 2026, heading lines 21–23, direct TER 30420 at lines 110–116.",
       "access_method": "opened_dated_table",
       "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-bas-frei-104",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/fribourg-en-brisgau",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "CFF 104",
+      "stops": [
+        {
+          "clock": "15:16",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "CFF 104"
+        },
+        {
+          "clock": "15:52",
+          "station": "Freiburg (Breisgau) Hbf",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Freiburg (Breisgau) Hbf",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "15:16",
+        "arrival": "15:52",
+        "service": "CFF 104",
+        "transfers": 0,
+        "duration_min": 36
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Bâle - Fribourg-en-Brisgau le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF dated table heading 21–23, lines 123–127. DB departure board p.9 visually identifies ICE 104; supporting mode only, not an independent full origin-destination confirmation.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07",
+      "rail_mode_evidence": {
+        "kind": "reviewed_ice_mode",
+        "service_number": "104",
+        "source_url": "https://db.info/downloads/schedule/Regeltafel_424.pdf",
+        "page": 9,
+        "edition_valid_from": "2026-10-12",
+        "intermediate_station": "Basel Bad Bf",
+        "departure": "15:25",
+        "destination": "Freiburg (Breisgau) Hbf",
+        "arrival": "15:52"
+      }
     }
   ],
   "journeys": [
@@ -7727,6 +7775,83 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "esch-freiburg-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "freiburg",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b2-bas-frei-104",
+          "service": "CFF 104",
+          "from": "Basel Sbb",
+          "departure": "15:16",
+          "to": "Freiburg (Breisgau) Hbf",
+          "arrival": "15:52",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "de:freiburg-breisgau-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 26,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
         }
       ]
     }

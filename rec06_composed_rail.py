@@ -188,6 +188,7 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("CFF 104", "Basel Sbb", "Freiburg (Breisgau) Hbf"),
     ("TER 30420", "Mulhouse", "Belfort-Ville"),
     ("TER 31712", "Strasbourg", "Obernai"),
     ("TGV INOUI 9879", "Luxembourg", "Mulhouse"),
@@ -493,9 +494,17 @@ def _validate_capture(capture, day, checked_at):
                 and capture["opened_table_date"]==day.isoformat()
                 and "indexed_table_date" not in capture)
     service = capture["service"]
-    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
-                                                       "DB SNCF Voyageurs en coopération "))
+    # One exact cross-border service, corroborated as ICE by the DB board.
+    # Do not allow the generic CFF operator prefix to imply rail mode.
+    cff_104 = (service, origin, destination) == ("CFF 104", "Basel Sbb", "Freiburg (Breisgau) Hbf")
+    require(isinstance(service,str) and (cff_104 or service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
+                                                       "DB SNCF Voyageurs en coopération ")))
             and service.split()[-1].isdigit())
+    if cff_104:
+        rail = capture["rail_mode_evidence"]
+        require(day.isoformat() == "2026-12-07"
+                and type(rail.get("page")) is int
+                and rail == {"kind":"reviewed_ice_mode","service_number":"104","source_url":"https://db.info/downloads/schedule/Regeltafel_424.pdf","page":9,"edition_valid_from":"2026-10-12","intermediate_station":"Basel Bad Bf","departure":"15:25","destination":"Freiburg (Breisgau) Hbf","arrival":"15:52"})
     require((service,origin,destination) in REVIEWED_RAIL_SERVICES)
     if origin=="Saarbrucken Hbf":
         rail = capture["rail_mode_evidence"]
