@@ -6,7 +6,7 @@ from rec06_base_research_model import DATA, load_rec06, composed_rail_detail
 from rec06_composed_rail import validate_composed_rail, _validate_annual_reference
 from composed_admission_assertions import (
     assert_priority_delta_and_preservation, assert_minimum_comparison_and_projection_parity,
-    data46a_historical_pairs, rec12a_historical_pairs, data50b1_historical_pairs,
+    data46a_historical_pairs, rec12a_historical_pairs, data50b1_historical_pairs, data50b1a_historical_pairs,
 )
 
 RAIL_KEYS = {
@@ -43,7 +43,7 @@ class Data44bAdmissionsTest(unittest.TestCase):
         baseline = json.loads(DATA.with_name("data44b_historical_routes.json").read_text(encoding="utf-8"))
         actual = data46a_historical_pairs(self, {
             (row["base_id"], row["destination_id"]): row for row in historical})
-        actual = rec12a_historical_pairs(self, data50b1_historical_pairs(self, actual))
+        actual = rec12a_historical_pairs(self, data50b1_historical_pairs(self, data50b1a_historical_pairs(self, actual)))
         for row in baseline["routes"]:
             self.assertEqual(actual.get((row["base_id"], row["destination_id"])), row)
 
@@ -112,7 +112,8 @@ class Data44bAdmissionsTest(unittest.TestCase):
         refs=manifest["secondary_admissions"]
         self.assertEqual({(r["base_id"],r["destination_id"]) for r in refs},SECONDARY_KEYS)
         self.assertEqual(len(refs),len(SECONDARY_KEYS))
-        self.assertNotIn(("nancy","interlaken"),live)
+        # DATA50B1A recovers this explicitly deferred DATA44B pair.
+        self.assertEqual(live["nancy","interlaken"]["composition_id"], "nancy-interlaken-2026-12-07")
         self.assertNotIn(("nancy","riquewihr"),live)
         self.assertNotIn(("thionville","vianden"),live)
         for entry in refs:

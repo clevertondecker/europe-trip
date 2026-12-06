@@ -20,6 +20,9 @@ class Data50b1AdmissionTest(unittest.TestCase):
                     ("kehl", "interlaken"): (238, [17, 22])}
         self.assertEqual(len(manifest["admissions"]), len(expected))
         live = load_rec06()
+        # Freeze this round before the subsequent DATA50B1A admission.
+        later = live["by_pair"].pop(("nancy", "interlaken"))
+        self.assertEqual(later, manifest["deferred"][0]["record"])
         before_overlay = deepcopy(live)
         found = set()
         for entry in manifest["admissions"]:

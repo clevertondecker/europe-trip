@@ -2,6 +2,7 @@
 import json
 import unittest
 from copy import deepcopy
+from composed_admission_assertions import data50b1a_historical_pairs
 from pathlib import Path
 from base_recommendation_model import recommend_bases
 from base_research_expanded_model import load_research
@@ -18,6 +19,8 @@ class Rec12aRecoveryTest(unittest.TestCase):
         entry = manifest["admissions"][0]
         key = ("dijon", "obernai")
         live = load_rec06()
+        # Restore the reviewed pre-DATA50B1A references for this historical gate.
+        live["by_pair"] = data50b1a_historical_pairs(self, live["by_pair"])
         row = live["by_pair"][key]
         self.assertEqual(row, entry["record"])
         self.assertEqual(entry["original"]["source_crosscheck"]["status"], "pending")

@@ -69,6 +69,42 @@ def _cached_data26c():
     return load_data26c_rail()
 
 
+def _reviewed_nancy_composition(key, row, evidence, extra):
+    """DATA50B1A: replace this disputed display, not its historical observation.
+
+    West is a different station from Ost. The 7 December composition is an
+    explicit planning sample, not a recheck of the old minimum.
+    Fail closed on changes to the reviewed historical or composed facts.
+    """
+    if (key != ("nancy", "interlaken") or row.get("divergent_sources")
+            or evidence.get("conflict_with_legacy")
+            or evidence.get("display_basis") != "data26c_priority_reference"
+            or evidence.get("source_kind") != "secondary_sample"
+            or evidence.get("display_min") != 290
+            or evidence.get("average_min") != 377
+            or evidence.get("source_url") != "https://www.thetrainline.com/en/train-times/nancy-to-interlaken-ost"
+            or evidence.get("checked_at") != "2026-11-28"
+            or evidence.get("published_arrival_station") != "Interlaken Ost"
+            or evidence.get("station_status") != "not_reconciled"
+            or (evidence.get("data26c_quality_review") or {}).get("selected_summary_reproduced") is not False
+            or (evidence.get("data26c_quality_review") or {}).get("modality_status") != "rail_summary"
+            or not extra
+            or extra.get("kind") != "official_composed_rail_schedule"
+            or extra.get("composition_id") != "nancy-interlaken-2026-12-07"
+            or extra.get("duration_min") != 296
+            or extra.get("service_date") != "2026-12-07"
+            or extra.get("origin_station") != "Nancy"
+            or extra.get("destination_station") != "Interlaken West"):
+        return False
+    from rec06_base_research_model import composed_rail_detail
+    # The underlying captures, calendar, endpoint bindings and wait times
+    # must pass the same existing contract as other REC06 compositions.
+    try:
+        return composed_rail_detail(extra) is not None
+    except ValueError:
+        return False
+
+
 def decorate_comparison(result, *, references=None, gap_overlay=None,
                         connectivity_overlay=None, priority_overlay=None,
                         lille_overlay=None, data13_overlay=None, supplemental_overlay=None,
@@ -348,14 +384,15 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
         exact_service = bool(extra and extra.get("kind") == "official_dated_rail_service"
                              and (extra.get("source_crosscheck") or {}).get("status") == "corroborated"
                              and (extra.get("source_crosscheck") or {}).get("agreement_kind") == "exact_dated_service")
+        nancy_reviewed = composed and _reviewed_nancy_composition(key, row, evidence, extra)
         if (extra and extra["mode"] == "rail"
-                and (reconciled or (evidence.get("display_min") is None
+                and (reconciled or nancy_reviewed or (evidence.get("display_min") is None
                                     and (extra.get("kind") != "official_dated_rail_service"
                                          or (exact_service and not reconciliation))))
                 and row["evidence_status"] != "local"
                 and evidence.get("status") != "modality_inconclusive"):
             # Fresh observation, as in DATA26C: never inherit unrelated ROUTES7 fields.
-            historical_reference = deepcopy(evidence) if reconciled else None
+            historical_reference = deepcopy(evidence) if reconciled or nancy_reviewed else None
             from rec06_base_research_model import source_crosscheck_pending
             evidence = {
                 "status": ("unreproduced_snapshot" if extra.get("capture_origin") == "cache"
@@ -384,6 +421,10 @@ def decorate_comparison(result, *, references=None, gap_overlay=None,
                 evidence.update(fastest_provenance="composed_schedule_not_minimum",
                                 station_comparability="reviewed_named_station_chain",
                                 comparison_minimum_eligible=False)
+            if nancy_reviewed:
+                evidence.update(historical_reference=historical_reference,
+                                historical_reference_replaced_for_planning=True,
+                                evidence_notes=extra["notes"] + " Referência histórica de 290 min para Ost não reproduzida; amostra de 296 min para West selecionada separadamente.")
             if exact_service:
                 evidence["fastest_provenance"] = "dated_service_not_global_minimum"
             if reconciled:
