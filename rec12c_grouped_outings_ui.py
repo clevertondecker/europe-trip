@@ -1,7 +1,14 @@
 """REC12C optional research preview; no session or TripPlan writes."""
 import streamlit as st
 from formatting import minutes
+from evidence_validation import is_https_url
 from rec12c_grouped_outings_model import group_hypotheses, project_grouped_outings
+
+
+MODES = {"rail":"Trem","bus":"Ônibus","rail_bus":"Trem + ônibus","multimodal":"Multimodal"}
+DURATIONS = {"dated_service":"serviço datado","historical_minimum":"mínimo histórico",
+             "published_average":"média publicada","operator_advertised_minimum":"mínimo anunciado",
+             "published_approximation":"aproximação publicada"}
 
 
 def _leg_reference_label(leg):
@@ -12,7 +19,26 @@ def _leg_reference_label(leg):
     suffix = " · contexto do corredor" if leg["status"] == "corridor_context" else " · indicativo"
     if leg["status"] == "recovered_reference":
         suffix = " · referência recuperada (fora da REC11)"
-    return minutes(leg["minutes"], missing="Sem referência nesta análise") + suffix
+    mode = MODES.get(leg.get("mode"))
+    kind = DURATIONS.get(leg.get("duration_kind"))
+    return " · ".join(x for x in (mode, minutes(leg["minutes"]), kind) if x) + suffix
+
+
+def _compact_reference(ref):
+    if ref is None:
+        return "Sem referência nesta análise"
+    parts = [_leg_reference_label(ref)]
+    if ref.get("origin_station") or ref.get("destination_station"):
+        parts.append((ref.get("origin_station") or "a confirmar")+" → "+
+                     (ref.get("destination_station") or "a confirmar"))
+    date = ref.get("service_date") or ref.get("checked_at")
+    if date:
+        parts.append(str(date))
+    if is_https_url(ref.get("source_url")):
+        parts.append("[Fonte]("+ref["source_url"]+")")
+    if ref.get("status") == "corridor_context":
+        parts.append("não qualificado")
+    return " · ".join(parts)
 
 
 def render_grouped_outing_preview(result, names, selected, *, lookup=None):
@@ -79,11 +105,11 @@ def render_grouped_outing_preview(result, names, selected, *, lookup=None):
                                    key=f'rec03a_rec12c_link_{row["base_id"]}_{row["group_id"]}_{index}')
             st.caption("Idas individuais (alternativa de pesquisa): "+ "; ".join(
                 f'{names.get(x["destination_id"],x["destination_id"])}: '+
-                (_leg_reference_label(x["reference"]) if x["reference"] else "sem referência")
+                _compact_reference(x["reference"])
                 for x in row["independent_outbound_references"]))
             st.caption("Retornos individuais · referências direcionais: "+ "; ".join(
-                f'{names.get(x["destination_id"],x["destination_id"])}: '+_leg_reference_label(x["reference"])
+                f'{names.get(x["destination_id"],x["destination_id"])}: '+_compact_reference(x["reference"])
                 for x in row["independent_return_references"]))
-        st.caption("Sem soma de mínimos, economias ou noites inferidas. "
+        st.caption("Referência disponível não implica comparabilidade entre trechos. Sem soma de mínimos, economias ou noites inferidas. "
                    "Conexões, estações, visitas, retorno e horários de 2027 precisam de validação. "
                    "O agrupamento não altera a classificação nem o roteiro; organize viagens reais em Organizar.")

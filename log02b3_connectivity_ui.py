@@ -115,13 +115,25 @@ def _route_options(options,origin,month):
     return ", ".join(dict.fromkeys(entries)) or UNKNOWN
 
 
-def summary_rows(report,names,arrival_month=None):
+def summary_rows(report,names,arrival_month=None,return_month=None):
     rows=[]
     for c in report["cities"]:
         opts=c["options"]
         def returns(kind):
-            return ", ".join(airport_label(o["airport_code"]) for o in opts
-                              if any(r["kind"]==kind for r in o["brazil_return"])) or UNKNOWN
+            labels=[]
+            for o in opts:
+                for r in o["brazil_return"]:
+                    if r["kind"] != kind:
+                        continue
+                    label=airport_label(o["airport_code"])
+                    if return_month is not None:
+                        context=route_month_context(r,return_month)
+                        if context=="outside_observed_window":
+                            label+=" (alerta sazonal)"
+                        elif context=="unknown":
+                            label+=" (sazonalidade desconhecida)"
+                    labels.append(label)
+            return ", ".join(dict.fromkeys(labels)) or UNKNOWN
         def access_times(direction,route_key):
             return "; ".join(airport_label(o["airport_code"])+": "+_ground_time(o["ground"],direction)
                              for o in opts if o[route_key]) or UNKNOWN
@@ -227,7 +239,7 @@ def render_comparison_access(base_ids,names,plan=None):
                "Roma e Nápoles são alternativas; Guarulhos é referência internacional. "
                "Tempos entre pontos de transporte, não porta a porta; 2 × tarifa individual não é cotação do casal. "
                "Sem alerta conhecido não significa serviço confirmado.")
-    st.dataframe(summary_rows(report,names,arrival_month),hide_index=True,width="stretch")
+    st.dataframe(summary_rows(report,names,arrival_month,return_month),hide_index=True,width="stretch")
     # An expander alone is not lazy in Streamlit. No detail tables until
     # an explicit selection, and never mount every city's evidence at once.
     scope=sha256("|".join(base_ids).encode()).hexdigest()[:12]
@@ -272,6 +284,7 @@ def render_budget_access(base_id,base_name,window,fx,provision):
     report=project_access([base_id])
     names={base_id:base_name}
     arrival=date.fromisoformat(window["checkin"]).month
+    return_month=date.fromisoformat(window["checkout"]).month if window.get("checkout") else None
     with st.expander("Passagens e deslocamentos entre etapas · referências",expanded=False):
         st.caption("Cidade-base hipotética: "+base_name+". Brasil → Itália permanece na verba agregada. "
                    "As referências abaixo são parciais; nenhum valor é aplicado automaticamente.")
@@ -279,7 +292,7 @@ def render_budget_access(base_id,base_name,window,fx,provision):
             st.caption("Provisão histórica de passagens e deslocamentos do casal: "+brl(provision,missing=UNKNOWN))
         else:
             st.caption("Provisão agregada não identificada de forma única.")
-        st.dataframe(summary_rows(report,names,arrival),hide_index=True,width="stretch")
+        st.dataframe(summary_rows(report,names,arrival,return_month),hide_index=True,width="stretch")
         fares=fare_rows(report,names,fx)
         if fares:
             st.dataframe(fares,hide_index=True,width="stretch")

@@ -141,6 +141,44 @@ class DirectedRecoveryTests(unittest.TestCase):
         self.assertEqual(view["rows"][0]["independent_return_references"][0]["reference"]["status"],"unknown")
         self.assertEqual(result,before)
 
+    def test_recovery_rejects_mismatched_direction_or_station_identity(self):
+        from unittest.mock import patch
+        from rec12c_grouped_outings_model import recover_directed_references, _directed_reference
+        for origin, destination, returned_origin, returned_destination in (
+            ("luxemburgo","vianden","vianden","luxembourg_city"),
+            ("interlaken_ost","wengen","interlaken_west","wengen"),
+            ("saint_louis","colmar","saint_louis_la_chaussee","colmar"),
+            ("colmar_gare_sncf","riquewihr","colmar_place_scheurer_kestner","riquewihr"),
+            ("riquewihr_poste","colmar","riquewihr_jacques_preiss","colmar"),
+        ):
+            with self.subTest(origin=origin,destination=destination):
+                with patch("evidence_query_model.get_rail_evidence",return_value={
+                    "origin_id":returned_origin,"destination_id":returned_destination,"observations":[],
+                }):
+                    with self.assertRaises(ValueError):
+                        recover_directed_references([(origin,destination)],rail={},exploration={})
+        for origin, destination in (("interlaken_west","lauterbrunnen"),
+                                    ("riquewihr_jacques_preiss","colmar"),
+                                    ("obernai","saint_louis_la_chaussee")):
+            self.assertEqual(_directed_reference(origin,destination,{}, {},
+                allow_corridor=True)["status"],"unknown")
+
+    def test_recovery_checks_observation_direction_not_just_envelope(self):
+        from unittest.mock import patch
+        from rec12c_grouped_outings_model import recover_directed_references
+        evidence = {"origin_id":"luxembourg_city","destination_id":"vianden",
+                    "observations":[{"origin_id":"vianden","destination_id":"luxembourg_city"}]}
+        with patch("evidence_query_model.get_rail_evidence",return_value=evidence):
+            with self.assertRaisesRegex(ValueError,"Evidência direcional incompatível"):
+                recover_directed_references([("luxemburgo","vianden")],rail={},exploration={})
+
+    def test_recovery_aliases_preserve_canonical_pair(self):
+        from rec12c_grouped_outings_model import recover_directed_references
+        refs = recover_directed_references([("luxemburgo","vianden"),
+                                            ("luxembourg_city","vianden")])
+        self.assertEqual(set(refs),{("luxembourg","vianden")})
+        self.assertFalse(refs["luxembourg","vianden"]["return_verified"])
+
     def test_real_projection_accepts_pairs_outside_recommendation(self):
         from rec12c_grouped_outings_model import recover_directed_references
         result = recover_directed_references([("strasbourg","colmar"),("colmar","strasbourg"),

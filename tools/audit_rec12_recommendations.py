@@ -78,6 +78,55 @@ def binary_category(q):
                             share(q["near_scope"]), q["unfavorable_signal"])[0]
 
 
+def proximity_sensitivity(live, full_until=(120, 110, 100)):
+    """Read-only sensitivity: keep every REC10 gate except full-credit floor.
+
+    The 120-minute row must reproduce production; local remains a separate
+    policy contribution, not zero travel minutes. No new formula in the app.
+    """
+    from rec10_recommendation_policy import SHORT_MAX_MIN, LONG_MIN_EXCLUSIVE
+    scope_size = len(live["destinations"])
+    if not scope_size or not full_until or full_until[0] != SHORT_MAX_MIN:
+        raise ValueError("Sensitivity requires the existing production floor first")
+    rows = []
+    for c in live["candidates"]:
+        q = c["qualification"]
+        durations = [c["evidence"][d]["display_min"] for d in q["rail_ids"]]
+        durations.extend(q["integral_other_minutes"].values())
+        locals_count = len(q["local_ids"])
+        assessed = q["assessed"]["numerator"]
+        if len(durations)+locals_count != assessed:
+            raise ValueError("Assessed duration partition mismatch")
+        coverage = min(share(q["assessed"]), share(q["assessed_weighted"]))
+        scenarios = {}
+        for floor in full_until:
+            width = LONG_MIN_EXCLUSIVE-floor
+            if not 0 < width < LONG_MIN_EXCLUSIVE:
+                raise ValueError("Invalid diagnostic floor")
+            units = sum(max(0,min(width,LONG_MIN_EXCLUSIVE-m)) for m in durations)+width*locals_count
+            proximity = Fraction(units,width*scope_size)
+            favorable = bool(assessed) and Fraction(units,width*assessed) >= FAVORABLE_SHARE
+            category = classify_signals(coverage,q["must_pending_ids"],favorable,
+                                        proximity,q["unfavorable_signal"])[0]
+            scenarios[str(floor)] = {"category":category,"proximity_scope":float(proximity)}
+            if floor == SHORT_MAX_MIN and (category != q["category"]
+                    or proximity != share(q["proximity_scope"])):
+                raise ValueError("Diagnostic baseline differs from production")
+        bands = {"up_to_60":sum(m<=60 for m in durations),
+                 "61_to_120":sum(60<m<=120 for m in durations),
+                 "121_to_180":sum(120<m<=180 for m in durations),
+                 "over_180":sum(m>180 for m in durations),"local":locals_count}
+        rows.append({"base_id":c["base_id"],"coverage":float(coverage),
+                     "must_assessed":q["must_assessed"],"duration_bands":bands,
+                     "scenarios":scenarios})
+    baseline = str(SHORT_MAX_MIN)
+    return {"rows":rows,"category_changes":{str(f):[
+                r["base_id"] for r in rows if r["scenarios"][str(f)]["category"]
+                    != r["scenarios"][baseline]["category"]] for f in full_until},
+            "category_counts":{str(f):dict(Counter(r["scenarios"][str(f)]["category"]
+                for r in rows)) for f in full_until},"policy_changed":False}
+
+
 def audit_results(live, without_rec06, include_pairs=False):
     """Compare the same scope/universe with and without the REC06 overlay.
 
