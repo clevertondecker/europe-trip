@@ -61,6 +61,30 @@ class ItalianIntegrationTests(unittest.TestCase):
                                                research=research, plan=plan), economics)
         self.assertNotIn("italy_rome", {d["id"] for d in self.europe["destinations"]})
 
+    def test_rec05_session_uses_same_projected_scope(self):
+        from rec05_priority_research_ui import render_research_from_session
+        from itinerary_flow_model import FRANCE_STAGE
+        from rec03a_session import SCOPE
+        from unittest.mock import MagicMock
+
+        _, mixed = self.wishes()
+        plan = add_undated_choices(new_plan(), self.catalog, ["colmar"], FRANCE_STAGE)
+        projected = project_comparison_destinations(mixed, plan, self.europe, self.catalog)
+        scope = confirm_scope(projected, ["colmar"], self.europe)
+        state = {"advisor_plan": plan, "ux502_interests": mixed, SCOPE: scope}
+        fake = MagicMock()
+        fake.checkbox.return_value = True
+        fake.session_state = state
+        with patch("rec05_priority_research_ui.st", fake), patch(
+                "base_recommendation_model.recommend_bases", return_value={}) as recommend, patch(
+                "rec04_candidate_capabilities.candidate_capabilities", return_value={}), patch(
+                "rec05_priority_research_ui.prioritize_research", return_value={}), patch(
+                "rec05_priority_research_ui._show"):
+            render_research_from_session(key="ita04")
+        self.assertEqual(recommend.call_args.args[0], projected)
+        self.assertEqual(recommend.call_args.args[1], scope)
+        self.assertEqual(state[SCOPE], scope)
+
     def test_real_coverage_and_map_keep_correct_stage_universes(self):
         from ux132_research_coverage_model import build_coverage_view
         from ux132c1_attraction_coverage_model import build_attraction_view
