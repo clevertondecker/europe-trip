@@ -20,6 +20,7 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Kehl": ["de:kehl-main","kehl","DE","kehl","https://www.bahnhof.de/en/kehl/departure"],
   "Luxembourg": [
     "lu:luxembourg-central",
     "luxembourg_city",
@@ -184,6 +185,7 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 87408", "Kehl", "Strasbourg"),
     ("TER 96209", "Selestat", "Basel Sbb"),
     ("TER 96209", "Saint-Louis", "Basel Sbb"),
     ("TER 30409", "Belfort-Ville", "Mulhouse"),
@@ -197,6 +199,8 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 96213", "Strasbourg", "Mulhouse"),
     ("TER 32903", "Haguenau", "Strasbourg"),
     ("TER 39708", "Reims", "Champagne-Ardenne Tgv"),
+    ("TGV INOUI 2407 - TGV INOUI 12113", "Champagne-Ardenne Tgv", "Strasbourg"),
+    ("TER 31614", "Strasbourg", "Obernai"),
     ("TGV INOUI 2407", "Champagne-Ardenne Tgv", "Strasbourg"),
     ("TER 96249", "Strasbourg", "Mulhouse"),
     ("TER 39656", "Reims", "Champagne-Ardenne Tgv"),

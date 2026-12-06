@@ -184,3 +184,23 @@ def rec12a_historical_pairs(test, live_pairs):
             result[key] = original
     test.assertEqual(found, replacements)
     return result
+
+
+def data50b1_historical_pairs(test, live_pairs):
+    """Reverse exactly the two explicitly reviewed DATA50B1 replacements."""
+    expected = {("reims", "obernai"), ("kehl", "interlaken")}
+    result = dict(live_pairs)
+    found = set()
+    for entry in read("data50b1_rail_admissions_2026_12.json")["admissions"]:
+        record, original = entry["record"], entry["original"]
+        key = (record["base_id"], record["destination_id"])
+        test.assertIn(key, expected)
+        test.assertNotIn(key, found)
+        test.assertEqual((original["base_id"], original["destination_id"]), key)
+        test.assertEqual(original["source_crosscheck"]["status"], "pending")
+        test.assertEqual(live_pairs[key], record)
+        test.assertEqual(record["kind"], COMPOSED_KIND)
+        found.add(key)
+        result[key] = original
+    test.assertEqual(found, expected)
+    return result

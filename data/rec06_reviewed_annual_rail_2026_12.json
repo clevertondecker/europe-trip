@@ -90,6 +90,16 @@
             "weekday": 6
           },
           "calendar_note": "Reviewed Sunday 6 December 2026 separately against tables 500 and 310 page 2 and calendar legends 500 pp.17–18 / 310 pp.12–13. IC61 615 clocks carry no operating-day restriction; notes 20 (500) and 17 (310) concern bicycle reservations, not train operation. Annual schedule only; BLS works truncate at West."
+        },
+        "2026-12-07": {
+          "calendar": {
+            "valid_from": "2025-12-14",
+            "valid_until": "2026-12-12",
+            "reviewed_service_date": "2026-12-07",
+            "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+            "weekday": 0
+          },
+          "calendar_note": "Reviewed Monday 7 December 2026 separately against tables 500 and 310 page 2 and calendar legends 500 pp.17–18 / 310 pp.12–13. IC61 615 clocks carry no operating-day restriction; notes 20 (500) and 17 (310) concern bicycle reservations, not train operation. Annual schedule only; BLS works truncate at West."
         }
       }
     },
