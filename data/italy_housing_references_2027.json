@@ -1527,6 +1527,49 @@
       "source_url": "https://fattenapizzasa.it/menu/",
       "checked_at": "2026-12-06",
       "note": "Diferenciar retirada e salão. Cardápio anunciado, não preço médio municipal."
+    },
+    {
+      "city": "minori",
+      "name": "Garum — menus degustação",
+      "items": [
+        {
+          "name": "Menu três pratos",
+          "eur": 50,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Menu cinco pratos",
+          "eur": 70,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://www.restaurantgarumamalficoast.com/",
+      "checked_at": "2026-12-06",
+      "note": "Preço anunciado por menu, não média diária. Confirmar bebidas, serviço e data; substituir jantar já provisionado, não somar integralmente."
+    },
+    {
+      "city": "amalfi",
+      "name": "Marina Grande — vista para o mar",
+      "items": [
+        {
+          "name": "Menu primavera: risoto",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Dourada grelhada",
+          "eur": 28,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Sobremesa babà",
+          "eur": 8,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://www.ristorantemarinagrande.com/en/Menu_food.php",
+      "checked_at": "2026-12-06",
+      "note": "Menu de primavera, ano não indicado; não representa tarifa de setembro. Confirmar menu e preços vigentes."
     }
   ],
   "food_profiles": [
@@ -1587,6 +1630,17 @@
       "source_url": "https://www.maiorishuttle.com/service/salerno-to-naples-private-transfer/",
       "checked_at": "2026-12-06",
       "conditions": "Página individual €174; listagem €145 divergente. Confirmar preço, horário, malas e destino. Não é cotação."
+    }
+  ],
+  "leisure_evidence": [
+    {
+      "name": "Maiori — praia pública equipada, 2 espreguiçadeiras e 1 guarda-sol",
+      "eur": 25,
+      "unit": "conjunto/dia para não residentes",
+      "period": "01–30/09/2025",
+      "source_url": "https://www.portodimaiori.com/wp-content/uploads/2025/06/TARIFFE_DEMANIO_MARITTIMO_PORTUALE.pdf#page=11",
+      "checked_at": "2026-12-06",
+      "note": "Anexo M, p.11; tarifa histórica municipal, não preço de beach club privado ou de 2027."
     }
   ]
 }

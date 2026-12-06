@@ -2,7 +2,7 @@
 import unittest
 from copy import deepcopy
 from italy_housing_model import (load_italy_housing,validate_italy_housing,
-    stay_reference,prepare_fin03b_inputs,compare_fin03b_hypotheses)
+    stay_reference,prepare_fin03b_inputs,compare_fin03b_hypotheses,global_duration_rows,exit_comparison)
 from italy_honeymoon_model import load_honeymoon,flexible_proposal_snapshot
 
 
@@ -155,6 +155,32 @@ class ItalyHousingTests(unittest.TestCase):
         self.assertEqual(c["components_eur"]["extra_local_transport"],100)
         self.assertFalse(c["complete_2027_quote"])
         self.assertTrue(c["global_budget_unchanged"])
+
+
+    def test_global_and_exit_use_partial_not_zero(self):
+        from trip_plan_model import new_plan
+        from unified_budget import resolve_french_budget
+        import json
+        from pathlib import Path
+        scenario=json.loads((Path(__file__).resolve().parents[1]/"data"/"trip.json").read_text())["budget_scenarios"][1]
+        french=resolve_french_budget(scenario,False)
+        plan=new_plan()
+        before=deepcopy(plan)
+        compared=[{"days":10,"preview":{"eligible":True,"replacement_brl":18000}},
+                  {"days":15,"preview":{"eligible":False,"replacement_brl":None}}]
+        rows=global_duration_rows(compared,scenario,french,plan,6.3)
+        self.assertEqual(len(rows),6)
+        self.assertFalse(rows[0]["compatible"])
+        self.assertIsNone(rows[0]["total_brl"])
+        self.assertIsNotNone(rows[2]["total_brl"])
+        self.assertIsNone(rows[5]["total_brl"])
+        self.assertEqual(plan,before)
+        rows=exit_comparison([{"label":"coast","last_night_eur":120,"to_last_hotel_eur":0,
+                               "to_airport_eur":160,"other_delta_eur":0},
+                              {"label":"naples","last_night_eur":80,"to_airport_eur":10}])
+        self.assertEqual(rows[0]["total_eur"],280)
+        self.assertIsNone(rows[1]["total_eur"])
+        self.assertEqual(rows[1]["known_subtotal_eur"],90)
 
 
 class ItalyHousingAppTests(unittest.TestCase):

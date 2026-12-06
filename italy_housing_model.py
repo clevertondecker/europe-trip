@@ -252,3 +252,53 @@ def compare_fin03b_hypotheses(payload,variants,visits,eurfx):
         result.append({"label":variant["label"],"base":snapshot["coast_base_proposed"],
                        "days":snapshot["days"],"preview":preview})
     return result
+
+
+def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
+    """Existing unified-budget sensitivity; no modification of the canonical plan.
+
+    French reference costs are used unless a monthly rent hypothesis is entered.
+    Invalid total durations are displayed as outside the current plan, not projected.
+    """
+    from unified_budget import scenario_total
+    rows=[]
+    for item in compared:
+        p=item["preview"]
+        for days in (30,45,60):
+            total_days=item["days"]+days
+            compatible=(65<=total_days<=75 and
+                        plan["vacation_days"]>item["days"]+plan["setup_days"])
+            row={"italy_days":item["days"],"france_days":days,"total_days":total_days,
+                 "compatible":compatible,"italy_brl":p["replacement_brl"],
+                 "total_brl":None,"margin_brl":None,"france_brl":None,
+                 "available_for_france_brl":None}
+            if compatible and p["eligible"]:
+                result=scenario_total(scenario,french,french_days=days,
+                    outings_weekly=0,outing_couple_eur=0,fx_brl_per_eur=fx,
+                    use_budget_dining=True,reprice_euro_components=True,
+                    rent_override_eur_month=rent_month,lodging_nights=days-1,
+                    italy_override_brl=p["replacement_brl"])
+                france=sum(result["new_components"].values())
+                row.update(total_brl=result["total"],margin_brl=result["margin"],
+                           france_brl=round(france,2),
+                           available_for_france_brl=round(france+result["margin"],2))
+            rows.append(row)
+    return rows
+
+
+def exit_comparison(options):
+    """Same final night; only costs which differ between exit strategies.
+
+    Keep costs for the rest of the trip outside this comparison. Each transport
+    field is the complete incremental cost of that segment, not a fare added
+    to existing FIN03B tickets. Zero requires an explicit input.
+    """
+    rows=[]
+    for option in options:
+        fields=("last_night_eur","to_last_hotel_eur","to_airport_eur","other_delta_eur")
+        vals=[_money(option.get(k)) for k in fields]
+        total=None if any(v is None for v in vals) else float(sum(vals,Decimal(0)))
+        rows.append({"label":option["label"],"total_eur":total,
+                     "missing": [k for k,v in zip(fields,vals) if v is None],
+                     "known_subtotal_eur":float(sum((v for v in vals if v is not None),Decimal(0)))})
+    return rows

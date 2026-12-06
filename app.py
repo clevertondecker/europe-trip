@@ -1648,7 +1648,8 @@ elif page == "Orçamento":
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
             else:
-                italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom)
+                italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
+                                                                 french_budget=french)
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
