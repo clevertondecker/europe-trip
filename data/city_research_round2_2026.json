@@ -3615,6 +3615,25 @@
       "location_source_url": "https://www.la-cordee.net/nos-villes/annecy-2/coworking-annecy-gare-3",
       "source_locator": "Travailler à son rythme — Trail, illimité, 299 EUR HT/mois; FAQ accès, durée, adresse; Équipements et services.",
       "note": "Abonnement nomade individuel sans engagement de durée; accès membre par badge 24/7, Wi-Fi haut débit, cabines téléphoniques. Préavis/facturation de sortie et disponibilité de deux places à confirmer pour 2027."
+    },
+    {
+      "price_basis": "per_person_month_excluding_vat",
+      "source_type": "provider",
+      "schedule": "24/7",
+      "internet_advertised": true,
+      "late_work_compatible": true,
+      "verified_2027": false,
+      "two_person_remote_work_verified": false,
+      "checked_at": "2026-12-06",
+      "base_id": "baden_baden",
+      "name": "Opera Coworking — Coworking Flatrate",
+      "address": "Lange Straße 75, 76530 Baden-Baden, Germany",
+      "price_eur": 299,
+      "minimum_months": 1,
+      "source_url": "https://operacoworking.cobot.me/",
+      "location_source_url": "https://goodspaces.de/baden-baden/opera-coworking",
+      "source_locator": "Membership Plans > Coworking Flatrate, EUR 299/month excluding VAT, 14-day cancellation notice, EUR 39 registration fee, 1 month minimum, 24/7, high-speed internet (lines 160–200); operator address and tariff on GoodSpaces.",
+      "note": "Preço por assinatura individual, lugar flexível não garantido. Taxa de inscrição de EUR 39, aviso de cancelamento de 14 dias, renovação automática. Confirmar dois postos, faturamento, disponibilidade e condições de 2027."
     }
   ]
 }
