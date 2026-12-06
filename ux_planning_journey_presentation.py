@@ -9,13 +9,14 @@ from html import escape
 from ux_shared_ui_presentation import page_header, kpi_cards, next_action, status_indicator
 
 
-def project_visual_state(view: dict, storage_label: str, focused: str | None = None) -> dict:
+def project_visual_state(view: dict, storage_label: str, focused: str | None = None, *, stage: str | None = None) -> dict:
     """Derive hierarchy from canonical journey counts, not widget guesses."""
-    counts = view["counts"]
+    scoped = view["stages"][stage] if stage is not None else None
+    counts = scoped if scoped is not None else view["counts"]
     wished, planned, organized = (
         int(counts[key]) for key in ("wished", "planned", "organized")
     )
-    eligible = int(view["eligible_count"])
+    eligible = int(scoped["eligible"] if scoped is not None else view["eligible_count"])
     action = focused if focused in ("build", "organize", "review") else view["next"]
     current_step = "choose" if action in ("choose", "exploratory") else action
     saved = storage_label == "Salvo em espaço privado" and bool(view["private_saved"])
@@ -43,6 +44,17 @@ def project_visual_state(view: dict, storage_label: str, focused: str | None = N
         ),
     }
     headline, explanation = descriptions[action]
+    if scoped is not None and action == "organize":
+        pending = planned - organized
+        if not planned:
+            headline = "Nenhum destino incluído nesta etapa."
+            explanation = "Adicione destinos para organizar os passeios. Não é necessário definir datas agora."
+        elif pending:
+            headline = f"{pending} destino(s) ainda a organizar nesta etapa."
+            explanation = "Definir período ou data é opcional. Você pode salvar sem preencher essas informações."
+        else:
+            headline = "Todos os destinos desta etapa têm período ou data."
+            explanation = "Revise as visitas quando quiser. Isso não confirma reservas."
     if saved and action == "review":
         headline = "Seu rascunho está salvo em espaço privado."
         explanation = ("Continue planejando quando quiser. Salvar o roteiro "

@@ -445,19 +445,29 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         state[VIEW]="organize"
     if state.get(VIEW)=="build" and not view["eligible_count"]:
         state[VIEW]="review" if view["rows"] else None
-    visual=project_visual_state({**view,"next":view["editor_next"]},label,focused=state[VIEW])
     organizing=(state.get("ux_area"),state.get("ux_section"))==(
         "Meu roteiro","Organizar viagem")
+    # The overview and unfiltered destination workspace retain global counts.
+    metric_stage=None
+    if organizer_stage in STAGES:
+        metric_stage=organizer_stage
+    elif organizing and state[VIEW]=="organize":
+        if state.get("flow_active_stage") not in STAGES:
+            stages={r["stage"] for r in view["rows"]}
+            state["flow_active_stage"]=next(iter(stages)) if len(stages)==1 else ITALY_STAGE
+        metric_stage=state["flow_active_stage"]
+    visual=project_visual_state({**view,"next":view["editor_next"]},label,
+                                focused=state[VIEW],stage=metric_stage)
     st.markdown(header_html(
         label,hint,saved=visual["saved"],
         title="Organizar nossa viagem" if organizing else "Meus destinos" if state.get("ux_section")=="Meu planejamento" else "Meu roteiro",
-        tag="Visitas por período ou data" if organizing
-            else "Gerencie os lugares da sua viagem",
+        tag=("Visitas · "+_stage_label(metric_stage)) if metric_stage else
+            "Visitas por período ou data" if organizing else "Gerencie os lugares da sua viagem",
     ),unsafe_allow_html=True)
     with st.container(key="flow_journey_metrics"):
         metric_columns=st.columns(3,gap="small")
         metrics=visual["metrics"]
-        if state.get("ux_section")=="Meu planejamento":
+        if metric_stage is None and state.get("ux_section")=="Meu planejamento":
             metrics=[
                 {"id":"planned","icon":"▣","name":"Incluídos","value":counts["planned"],
                  "hint":"No roteiro","highlight":False},
