@@ -30,12 +30,26 @@
           "breakfast": "extra",
           "tax": {
             "per_person_night_eur": 0.5,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://www.acquamarineamalficoast.it/en/rates/",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Café adicional €5/pessoa/dia; entrada 14h–22h, sinal de 50%. Confirme vigência da taxa municipal.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Tarifa sazonal, não consulta de disponibilidade; confirmar ruído, escadas e cancelamento.",
@@ -73,7 +87,15 @@
           "conditions": "Tarifa 2026; cancelamento/alteração sem cobrança até 15 dias antes; mínimo de 2 noites em fins de semana.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2026-07-01",
+          "period_end": "2026-10-04",
+          "cancellation": "Até 15 dias antes, conforme tabela 2026; confirmar em 2027.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "pensione_reale_sea",
@@ -87,7 +109,15 @@
           "conditions": "Mesma tabela; taxa turística não identificada.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2026-07-01",
+          "period_end": "2026-10-04",
+          "cancellation": "Até 15 dias antes, conforme tabela 2026; confirmar em 2027.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027.",
@@ -120,12 +150,26 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 2,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://www.bebamalbamaiori.it/en/low-cost-rates-amalfi-coast.html",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Sinal 50%; cancelamento reembolsável até 20 dias; meia pensão opcional €30/pessoa/dia.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": "Sinal reembolsável até 20 dias conforme anúncio; confirmar.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "amalba_corallo",
@@ -137,12 +181,26 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 2,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://www.bebamalbamaiori.it/en/low-cost-rates-amalfi-coast.html",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Confirmar tarifa para ocupação dupla e banheiro.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Confirmar banheiro privativo, café, taxa vigente e condições.",
@@ -174,12 +232,26 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 3,
-            "max_nights": 5
+            "max_nights": null,
+            "cap_status": "all_nights",
+            "source_url": "https://static.paytourist.com/media/minori/documents/2/default/1014/Tariffe-Minori-2026.pdf-694abb6e11380.pdf",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "status": "municipal_2026_reference"
           },
-          "conditions": "Tabela anuncia taxa €3 por pessoa/noite nos primeiros cinco dias; verificar vigência e café.",
+          "conditions": "Tabela municipal 2026: €3 por pessoa por pernoite; confirmar café e regra 2027.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Possível ruído de via; confirmar características, cancelamento e condições atuais.",
@@ -213,12 +285,26 @@
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 4,
-            "max_nights": 5
+            "max_nights": null,
+            "cap_status": "all_nights",
+            "source_url": "https://static.paytourist.com/media/minori/documents/2/default/1014/Tariffe-Minori-2026.pdf-694abb6e11380.pdf",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "status": "municipal_2026_reference"
           },
-          "conditions": "Recepção 14h–20h, check-out até 11h; taxa anunciada €4/pessoa/noite primeiros cinco dias.",
+          "conditions": "Recepção 14h–20h, check-out até 11h; tabela municipal 2026: €4/pessoa por pernoite, reconfirmar 2027.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": "Site anuncia opção de cancelamento gratuito até três dias; confirmar tarifa.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Candidato de conforto; não estimar diária sem preço e tipo de quarto confirmado.",
@@ -252,7 +338,15 @@
           "conditions": "Tabela explicitamente de 2023; mínimo 2 noites em setembro. Não usar como preço atual.",
           "min_nights": 2,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2023-09-01",
+          "period_end": "2023-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "fontana_sea",
@@ -266,7 +360,15 @@
           "conditions": "Suplemento publicado €50/noite sobre a tarifa de 2023.",
           "min_nights": 2,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2023-09-01",
+          "period_end": "2023-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Somente contexto antigo; precisa cotação atual. Não misturar com preços 2026/2027.",
@@ -301,7 +403,15 @@
           "conditions": "Faixa ampla; site afirma taxas e serviços incluídos, mas taxa turística e vigência precisam confirmação.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "bellevue_sea",
@@ -315,7 +425,15 @@
           "conditions": "Cancelamento 30 dias sem cobrança; 29–10 dias, duas noites em setembro; menos de 10 dias, total.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Não interpretar como preço de setembro; comparar conforto e localização, cotar datas.",
@@ -349,7 +467,15 @@
           "conditions": "Tabela de 2015: não utilizar para simulação atual.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2015-05-01",
+          "period_end": "2015-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Candidato logístico com ressalva de escadas; dado antigo excluído de estimativas.",
@@ -381,13 +507,27 @@
           "period": "24/03–dezembro de 2027",
           "breakfast": "included",
           "tax": {
-            "per_person_night_eur": 1,
-            "max_nights": null
+            "per_person_night_eur": 3,
+            "max_nights": 7,
+            "cap_status": "published_limit",
+            "source_url": "https://www.comune.salerno.it/novita/incremento-tariffe-imposta-di-soggiorno-dal-1deg-giugno-2026",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-06-01",
+            "effective_to": null,
+            "status": "municipal_2026_reference"
           },
           "conditions": "Pode exigir estadia mínima; banheiro exclusivo fora do quarto. Cancelamento até 30 dias, exceto não reembolsáveis.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2027-03-24",
+          "period_end": null,
+          "cancellation": "Cancelamento até 30 dias, exceto tarifa não reembolsável; confirmar condições.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "salerno_centro_ensuite",
@@ -398,13 +538,27 @@
           "period": "24/03–dezembro de 2027",
           "breakfast": "included",
           "tax": {
-            "per_person_night_eur": 1,
-            "max_nights": null
+            "per_person_night_eur": 3,
+            "max_nights": 7,
+            "cap_status": "published_limit",
+            "source_url": "https://www.comune.salerno.it/novita/incremento-tariffe-imposta-di-soggiorno-dal-1deg-giugno-2026",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-06-01",
+            "effective_to": null,
+            "status": "municipal_2026_reference"
           },
-          "conditions": "Tarifa para duas pessoas; taxa publicada de fevereiro a setembro; verificar vigência.",
+          "conditions": "Tarifa para duas pessoas; taxa municipal de 2026, reconfirmar 2027.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2027-03-24",
+          "period_end": null,
+          "cancellation": "Cancelamento até 30 dias, exceto tarifa não reembolsável; confirmar condições.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "salerno_centro_terrace",
@@ -415,13 +569,27 @@
           "period": "24/03–dezembro de 2027",
           "breakfast": "included",
           "tax": {
-            "per_person_night_eur": 1,
-            "max_nights": null
+            "per_person_night_eur": 3,
+            "max_nights": 7,
+            "cap_status": "published_limit",
+            "source_url": "https://www.comune.salerno.it/novita/incremento-tariffe-imposta-di-soggiorno-dal-1deg-giugno-2026",
+            "checked_at": "2026-12-06",
+            "effective_from": "2026-06-01",
+            "effective_to": null,
+            "status": "municipal_2026_reference"
           },
           "conditions": "Terraço privativo; condições e disponibilidade sob consulta.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2027-03-24",
+          "period_end": null,
+          "cancellation": "Cancelamento até 30 dias, exceto tarifa não reembolsável; confirmar condições.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Mesmo estabelecimento, três categorias; sem consulta de data.",
@@ -455,7 +623,15 @@
           "conditions": "Tabela apresenta outra standard vista cidade a €185; confirmar tipologia. Taxa municipal excluída, valor não identificado.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "vittoria_partial",
@@ -469,7 +645,15 @@
           "conditions": "Confirmar escadas e condições.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "vittoria_sea",
@@ -483,7 +667,15 @@
           "conditions": "Confirmar escadas, cancelamento e taxa.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Referência premium adicional, não nova base no TripPlan.",
@@ -514,12 +706,26 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 3,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://hotelcaliforniapositano.it/rates/",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Tarifa diária; taxa publicada abril–outubro.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "california_terrace",
@@ -531,12 +737,26 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 3,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://hotelcaliforniapositano.it/rates/",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Comparação de conforto dentro do mesmo hotel.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Confirmar café, banheiro, acesso e condições.",
@@ -569,12 +789,26 @@
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 2.5,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://mammarosapositano.com/en/Rates",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Mínimo 2 noites; sinal de 50%; taxa de 2% no saldo pago em cartão. Promoções 5/7 noites exigem pré-pagamento integral e não reembolsável; descontos não aplicados automaticamente.",
           "min_nights": 2,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": "2027-06-01",
+          "period_end": "2027-09-30",
+          "cancellation": "Promoções de 5/7 noites não reembolsáveis; demais condições confirmar.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Confirmar localização exata, banheiro, escadas e disponibilidade.",
@@ -607,12 +841,26 @@
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 6,
-            "max_nights": 10
+            "max_nights": 10,
+            "source_url": "https://www.casasangiuseppe.it/le-camere",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "published_limit",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Taxa publicada €6/pessoa/noite por até 10 noites; confirmar vigência, tarifa para datas e cancelamento.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Referência geral de conforto, não tarifa de setembro.",
@@ -646,7 +894,15 @@
           "conditions": "Preço inicial; quartos mais baratos têm banheiro compartilhado e foram excluídos.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Confirmar subida, bagagem, cancelamento, impostos e preço em setembro.",
@@ -680,7 +936,15 @@
           "conditions": "Sinal 25%, cancelamento até 7 dias; taxa antiga anunciada €3,50 não utilizada sem confirmação.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": "Até sete dias antes, conforme anúncio; verificar condições atuais.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         },
         {
           "id": "monti_suite",
@@ -694,7 +958,15 @@
           "conditions": "Sala e banheiro privativo; confirmar ocupação de dois e condições.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": "Até sete dias antes, conforme anúncio; verificar condições atuais.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Boa referência de localização e conforto, não diária de setembro.",
@@ -727,12 +999,26 @@
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 5,
-            "max_nights": 10
+            "max_nights": 10,
+            "source_url": "https://www.hotelprati.com/tariffe/?flag=IT",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "published_limit",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Taxa publicada; cama de casal deve ser solicitada.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Cotar estadia de 4–6 noites.",
@@ -765,12 +1051,26 @@
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 6,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://terminiguesthouse-roma.com/it/tariffe-beb",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Tabela principal €60–100; texto secundário €55–90. Confirmar a tarifa e cap de taxa.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Não usar como cotação; verificar banheiro, ruído e segurança no trajeto.",
@@ -804,7 +1104,15 @@
           "conditions": "Preço inicial promocional, confirmar quarto de casal, banheiro, impostos e condições.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Referência especial, não cotação de setembro.",
@@ -842,7 +1150,15 @@
           "conditions": "Café pode estar incluído ou ser extra; check-in 14h30–20h30 (horário diferente em fins de semana); chegada fora do horário depende de confirmação e suplemento.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Confirmar taxa, horário e transfer para aeroporto; não pressupor noite obrigatória.",
@@ -876,16 +1192,31 @@
           "breakfast": "unknown",
           "tax": {
             "per_person_night_eur": 3,
-            "max_nights": null
+            "max_nights": null,
+            "source_url": "https://www.airbnb.com/rooms/8878837",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
           },
           "conditions": "Limpeza €70 por estadia anunciada; taxa de março a outubro; confirmar total com taxa de serviço, cancelamento e condições. Não assumir preço da diária.",
           "min_nights": null,
           "availability_confirmed": false,
-          "reserved": false
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": 70,
+            "service_eur": null,
+            "other_eur": null
+          }
         }
       ],
       "notes": "Anúncio Airbnb CIN IT065104C2HAN68BQT; confirmar endereço/município, trajeto com malas e existência de detector de fumaça (anúncio informa indisponível).",
-      "extra_sources": []
+      "extra_sources": [],
+      "cin": "IT065104C2HAN68BQT"
     }
   ],
   "food_evidence": [
@@ -1036,5 +1367,38 @@
       "snacks_drinks_per_couple": 22
     }
   ],
-  "food_profile_status": "editorial_assumption_editable_not_city_average"
+  "food_profile_status": "editorial_assumption_editable_not_city_average",
+  "transfer_references": [
+    {
+      "base_ids": [
+        "maiori",
+        "minori"
+      ],
+      "name": "DT Service — Maiori/Minori → Nápoles",
+      "eur_per_vehicle": 160,
+      "source_url": "https://www.maiorishuttle.com/service/maiori-minori-to-naples-private-transfer/",
+      "checked_at": "2026-12-06",
+      "conditions": "Anúncio, sem data cotada. Destino no centro pode ter adicional €15; Afragola +€25. Cerca de 75 min ou mais; confirmar aeroporto, malas e horário."
+    },
+    {
+      "base_ids": [
+        "amalfi"
+      ],
+      "name": "Tabela municipal — Amalfi zona 1 → Nápoles",
+      "eur_per_vehicle": 170,
+      "source_url": "https://comune.amalfi.sa.it/content/download/2546/48771/file/Tariffe_Taxi_Amalfi.pdf",
+      "checked_at": "2026-12-06",
+      "conditions": "Até quatro passageiros, sem parada/desvio; zona 2 +€10, zona 3 +€15. Vigência não explícita; confirmar 2027."
+    },
+    {
+      "base_ids": [
+        "salerno"
+      ],
+      "name": "DT Service — Salerno → Nápoles",
+      "eur_per_vehicle": 174,
+      "source_url": "https://www.maiorishuttle.com/service/salerno-to-naples-private-transfer/",
+      "checked_at": "2026-12-06",
+      "conditions": "Página individual €174; listagem €145 divergente. Confirmar preço, horário, malas e destino. Não é cotação."
+    }
+  ]
 }

@@ -151,6 +151,11 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         _copy_support_inputs(scope,variant,key,fields)
+        from italy_housing_ui import render_housing_inputs
+        distribution={"days":days,"rome_nights":selected["rome_nights"],
+                      "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
+                      "coast_base_proposed":coast_base}
+        render_housing_inputs(plan,distribution,key,fields)
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:

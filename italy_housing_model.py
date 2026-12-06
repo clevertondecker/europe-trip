@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 from decimal import Decimal
+from datetime import date, timedelta
+import re
 from pathlib import Path
 from evidence_validation import is_https_url, parse_iso_date
 from money_units import amount
@@ -36,7 +38,7 @@ def validate_italy_housing(payload):
     if payload["schema_version"]!=1 or payload["currency"]!="EUR":
         raise ValueError("Contrato de hospedagem italiana incompatível")
     parse_iso_date(payload["checked_at"])
-    property_ids,property_names,offer_ids=set(),set(),set()
+    property_ids,property_names,offer_ids,cin_ids,urls=set(),set(),set(),set(),set()
     for prop in payload["properties"]:
         key=(prop["city"],prop["name"].strip().casefold())
         if (prop["id"] in property_ids or key in property_names
@@ -45,6 +47,15 @@ def validate_italy_housing(payload):
                 or prop["private_bath"] not in (True,False,None)
                 or not is_https_url(prop["source_url"])):
             raise ValueError("Hospedagem italiana inválida ou duplicada")
+        cin=prop.get("cin")
+        url=prop["source_url"].rstrip("/")
+        if url in urls or cin is not None and (
+                not isinstance(cin,str) or not re.fullmatch(r"IT[A-Z0-9]{13,20}",cin)
+                or cin in cin_ids):
+            raise ValueError("Identidade de hospedagem duplicada ou inválida")
+        urls.add(url)
+        if cin is not None:
+            cin_ids.add(cin)
         property_ids.add(prop["id"])
         property_names.add(key)
         parse_iso_date(prop["checked_at"])
@@ -60,6 +71,23 @@ def validate_italy_housing(payload):
                     or offer["availability_confirmed"] is not False
                     or offer["reserved"] is not False):
                 raise ValueError("Referência de hospedagem inválida")
+            start,end=(parse_iso_date(offer[k]) if offer[k] is not None else None
+                       for k in ("period_start","period_end"))
+            if start and end and start>end:
+                raise ValueError("Vigência invertida")
+            if offer["status"]=="published_2027_season" and (
+                    start is None or start.year!=2027 or end and end.year!=2027):
+                raise ValueError("Temporada 2027 sem evidência temporal")
+            if offer["status"]=="historical_september" and (
+                    start is None or end is None or not start<=date(2026,9,30)
+                    or not end>=date(2026,9,1)):
+                raise ValueError("Histórico de setembro incompatível")
+            if offer["cancellation"] is not None and not offer["cancellation"].strip():
+                raise ValueError("Condição de cancelamento inválida")
+            if set(offer["mandatory_fees"])!={"cleaning_eur","service_eur","other_eur"}:
+                raise ValueError("Taxas complementares inválidas")
+            for value in offer["mandatory_fees"].values():
+                _money(value)
             offer_ids.add(offer["id"])
             lo,hi=(_money(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
             if (offer["status"]=="candidate_only" and (lo is not None or hi is not None)
@@ -70,8 +98,17 @@ def validate_italy_housing(payload):
             if offer["tax"] is not None:
                 rate=_money(offer["tax"]["per_person_night_eur"])
                 cap=offer["tax"]["max_nights"]
-                if rate is None or cap is not None and (type(cap) is not int or cap<1):
+                tax=offer["tax"]
+                if (rate is None or cap is not None and (type(cap) is not int or cap<1)
+                        or tax["cap_status"] not in {"all_nights","published_limit","unknown"}
+                        or (tax["cap_status"]=="published_limit")!=(cap is not None)
+                        or not is_https_url(tax["source_url"])):
                     raise ValueError("Taxa publicada inválida")
+                parse_iso_date(tax["checked_at"])
+                start,end=(parse_iso_date(tax[k]) if tax[k] is not None else None
+                           for k in ("effective_from","effective_to"))
+                if start and end and start>end:
+                    raise ValueError("Vigência de taxa inválida")
             minimum=offer["min_nights"]
             if minimum is not None and (type(minimum) is not int or minimum<1):
                 raise ValueError("Estadia mínima inválida")
@@ -82,6 +119,12 @@ def validate_italy_housing(payload):
         for item in row["items"]:
             if item["unit"]!="person_dish" or _money(item["eur"]) is None:
                 raise ValueError("Preço de prato inválido")
+    for transfer in payload.get("transfer_references",[]):
+        if (not transfer["base_ids"] or not set(transfer["base_ids"])<=CITIES
+                or not is_https_url(transfer["source_url"])
+                or _money(transfer["eur_per_vehicle"]) is None):
+            raise ValueError("Transfer de referência inválido")
+        parse_iso_date(transfer["checked_at"])
     ids=set()
     for profile in payload["food_profiles"]:
         if profile["id"] in ids or any(_money(profile[k]) is None for k in FOOD_FIELDS):
@@ -89,7 +132,7 @@ def validate_italy_housing(payload):
         ids.add(profile["id"])
 
 
-def stay_reference(prop,offer,nights):
+def stay_reference(prop,offer,nights,*,checkin=None):
     """Arithmetic illustration of a published nightly reference; never a quote.
 
     Generic, old and unpriced offers remain contextual. An unverified bathroom
@@ -102,18 +145,32 @@ def stay_reference(prop,offer,nights):
     eligible=(offer["status"] in SEPTEMBER_REFERENCES
               and prop["private_bath"] is True
               and (offer["min_nights"] is None or nights>=offer["min_nights"]))
+    date_match=None
+    if checkin is not None:
+        checkin=parse_iso_date(checkin)
+        last=checkin+timedelta(days=nights-1)
+        if offer["period_start"] and offer["period_end"]:
+            start,end=(parse_iso_date(offer[k]) for k in ("period_start","period_end"))
+            date_match=start<=checkin<=last<=end
+            if offer["status"]=="historical_september":
+                date_match=None
+        elif offer["period_start"] and checkin<parse_iso_date(offer["period_start"]):
+            date_match=False
+    if date_match is False:
+        eligible=False
     lo,hi=(_money(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
     room_range=[float(lo*nights) if lo is not None else None,
                 float(hi*nights) if hi is not None else None]
     tax=offer["tax"]
     tax_sample=None
-    if tax is not None:
+    if tax is not None and tax["cap_status"]!="unknown":
         charged=min(nights,tax["max_nights"]) if tax["max_nights"] is not None else nights
         tax_sample=float(_money(tax["per_person_night_eur"])*2*charged)
     return {"property_id":prop["id"],"offer_id":offer["id"],"city":prop["city"],
             "nights":nights,"room_reference_range_eur":room_range,
             "tax_reference_eur":tax_sample,
-            "tax_cap_documented":tax is not None and tax["max_nights"] is not None,
+            "tax_cap_documented":tax is not None and tax["cap_status"]!="unknown",
+            "date_match":date_match,"mandatory_fees":dict(offer["mandatory_fees"]),
             "breakfast":offer["breakfast"],"eligible_reference":eligible,
             "reference_status":offer["status"],"confirmed_total_eur":None,
             "availability_confirmed":False,"reserved":False}
@@ -125,8 +182,8 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
 
     stays has city slots Rome/coast/Naples with nightly room and *total*
     mandatory fees for that stay. None is unknown; zero must be declared.
-    Breakfasts already paid in lodging or experiences are explicit counts,
-    not inferred from unverified offers. A weighted daily food hypothesis
+    Each stay declares its own breakfasts already paid, from zero to its nights.
+    The aggregate must match those explicit declarations. A weighted daily food hypothesis
     preserves the existing FIN03B total. No persistence or adoption occurs.
     """
     nights={slot:snapshot[slot+"_nights"] for slot in ("rome","coast","naples")}
@@ -139,6 +196,7 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
         raise ValueError("Hospedagem de etapa desconhecida")
     expected={"rome":"rome","coast":snapshot["coast_base_proposed"],"naples":"naples"}
     values={}
+    covered=0
     for slot,n in nights.items():
         if not n:
             if stays.get(slot) is not None:
@@ -150,11 +208,18 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
             continue
         if row["city"]!=expected[slot]:
             raise ValueError("Hospedagem incompatível com a base selecionada")
+        included=row.get("breakfasts_covered",0)
+        if type(included) is not int or not 0<=included<=n:
+            raise ValueError("Cafés incluídos excedem as noites da hospedagem")
+        if included and (row.get("breakfast_included") is not True
+                         or row["nightly_eur"] is None or row["mandatory_fees_eur"] is None):
+            raise ValueError("Cafés incluídos exigem hipótese de hospedagem com cobertura explícita")
+        covered+=included
         nightly,fees=(_money(row[k]) for k in ("nightly_eur","mandatory_fees_eur"))
         values[slot+"_hotel_night"]=(None if nightly is None or fees is None
                                     else float((nightly*n+fees)/n))
     days=snapshot["days"]
-    if type(breakfasts_covered) is not int or not 0<=breakfasts_covered<=sum(nights.values()):
+    if type(breakfasts_covered) is not int or breakfasts_covered!=covered:
         raise ValueError("Quantidade de cafés já incluídos inválida")
     meals={k:_money(food.get(k)) for k in FOOD_FIELDS}
     if any(v is None for v in meals.values()):

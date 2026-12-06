@@ -43,7 +43,11 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="europa")
         out=stay_reference(p,p["offers"][0],8)
         self.assertEqual(out["room_reference_range_eur"],[640,640])
-        self.assertEqual(out["tax_reference_eur"],30)
+        self.assertEqual(out["tax_reference_eur"],48)
+        p=next(p for p in self.research["properties"] if p["id"]=="salerno_centro")
+        self.assertEqual(stay_reference(p,p["offers"][0],8)["tax_reference_eur"],42)
+        p=next(p for p in self.research["properties"] if p["id"]=="santa_lucia")
+        self.assertEqual(stay_reference(p,p["offers"][0],8)["tax_reference_eur"],64)
         p=next(p for p in self.research["properties"] if p["id"]=="pensione_reale")
         a,b=[stay_reference(p,o,8) for o in p["offers"]]
         self.assertEqual(b["room_reference_range_eur"][0]-a["room_reference_range_eur"][0],80)
@@ -58,12 +62,26 @@ class ItalyHousingTests(unittest.TestCase):
         snap=self.snapshot(5,9,0)
         stays=self.stays(naples=False)
         a=prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=0)
+        with self.assertRaises(ValueError):
+            prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=9)
+        stays["coast"].update(breakfast_included=True,breakfasts_covered=9)
         b=prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=9)
+        stays["coast"]["breakfasts_covered"]=10
+        with self.assertRaises(ValueError):
+            prepare_fin03b_inputs(snap,stays,self.food,breakfasts_covered=10)
         self.assertAlmostEqual((a["food_couple_per_day"]-b["food_couple_per_day"])*15,
                                self.food["breakfast_per_couple"]*9)
         self.assertNotIn("naples_hotel_night",b)
         with self.assertRaises(ValueError):
             prepare_fin03b_inputs(snap,self.stays(),self.food,breakfasts_covered=0)
+
+    def test_date_and_unknown_cap_not_confirmed(self):
+        p=next(p for p in self.research["properties"] if p["id"]=="mamma_rosa")
+        o=p["offers"][0]
+        self.assertFalse(stay_reference(p,o,8,checkin="2027-09-26")["date_match"])
+        self.assertTrue(stay_reference(p,o,8,checkin="2027-09-10")["date_match"])
+        p=next(p for p in self.research["properties"] if p["id"]=="acquamarine")
+        self.assertIsNone(stay_reference(p,p["offers"][0],8)["tax_reference_eur"])
 
     def test_change_base_rejects_old_selection(self):
         with self.assertRaises(ValueError):
