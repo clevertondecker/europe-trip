@@ -84,3 +84,16 @@ O teste integrado do job 146166037895 (run 47676030754, HEAD dc36f7a) confirmou 
 | trier | interlaken | 60–240 / 780 | sim |
 
 Limites coletivos já produzidos por DATA46B; não são estimativas de duração, impacto individual ou autorização para exclusão. Nenhuma nova admissão nesta rodada. Evitar repetir as mesmas consultas sem nova fonte; orientar o próximo lote a itinerários oficiais com identidade exata e a contratos individuais verificáveis. A triagem permanece incompleta.
+
+## Rodada 4 — 2026-12-06 — coleta oficial direcionada
+
+CI 47676030754 integralmente aprovada; 72 pendências confirmadas no catálogo, com 14 pares obrigatórios faltantes em 12 cidades. Foi iniciado um lote de coleta ferroviária para esses 14 pares em 06/12/2026, usando o arquivo SNCF fixado pela DATA49B e a edição suíça GTFS2020 de 28/11/2026. Reutiliza o coletor DATA37 (até duas baldeações em hubs previamente revisados). O script e o workflow são de pesquisa, não alteram os dados de produção. Manter os candidatos, os IDs de parada, o sentido e as conexões para revisão antes de qualquer admissão. Não confundir ausência de resultado da busca limitada com inexistência de serviço.
+
+Fontes oficiais verificadas nesta rodada:
+- https://data.opentransportdata.swiss/dataset/timetable-2026-gtfs2020 — edição arquivada GTFS_FP2026_20261128.zip.
+- https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/kehl-80142927 — confirma estação Kehl e serviços ferroviários Fluo, não itinerário completo a Interlaken.
+- https://www.bahn.de/angebot/urlaub/staedtereisen/direktverbindung-europa — DB confirma serviço para Interlaken com paradas em Karlsruhe, Offenburg e Freiburg; Baden-Baden é mencionado no corredor de Basel, não naquela descrição de Interlaken.
+- https://assets.static-bahn.de/dam/jcr%3Abf83d354-74db-4131-b7fe-a775e7380bdf/KBS%20702_Karlsruhe-Basel.f6e129c6697d400e00237254c690fea4.pdf — edição 2027, tabela 702, p.2 visualmente inspecionada: ICE 271 para Interlaken Ost com passagem por Baden-Baden e Basel SBB. A tabela termina em Basel; não reproduz chegada a Interlaken. Contexto futuro, não amostra integral de 2026.
+- https://news.sbb.ch/de/01a18d12-662c-7ede-9038-01740abe96d4/sbb-fahrplan-2027-die-wichtigsten-aenderungen — novo horário entra em vigor em 13/12/2026. Não misturar edições.
+
+Sem nova admissão nesta etapa; aguardar artefatos da execução advisory, validar os resultados e atualizar a auditoria com a medição real. Nenhum gate relaxado.
