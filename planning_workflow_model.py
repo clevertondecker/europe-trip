@@ -80,11 +80,33 @@ def preview_settings(plan:dict,changes:dict)->dict:
                          "rejected_recommendations","source_versions"]}
 
 
+def reviewed_changes(plan, preview, *, expected_changes=None):
+    """Check plan identity, revision and the exact currently reviewed delta."""
+    if (plan["plan_id"] != preview["plan_id"]
+            or plan["revision"] != preview["original_revision"]):
+        raise ValueError("O planejamento mudou; revise novamente")
+    changes = {key: d["proposed"] for key, d in preview["changes"].items()}
+    if expected_changes is not None and changes != expected_changes:
+        raise ValueError("A alternativa mudou; revise novamente")
+    if changes and preview_settings(plan, changes)["changes"] != preview["changes"]:
+        raise ValueError("A revisão não corresponde ao plano atual")
+    return deepcopy(changes)
+
+
+def preference_options(plan, discovery):
+    """Expose the global catalog, preserving existing persisted alias keys."""
+    from destination_identity import outing_destination_id
+    names = {outing_destination_id(d["id"]): (d["id"], d["name"])
+             for d in discovery["destinations"]}
+    for old in plan.get("mandatory_destinations", []) + plan.get("excluded_destinations", []):
+        identity = outing_destination_id(old)
+        names[identity] = (old, names.get(identity, (old, old + " (registrado anteriormente)"))[1])
+    return {key: name for key, name in names.values()}
+
+
 def approve_settings(plan:dict,preview:dict,*,confirmed:bool=False)->dict:
     if not confirmed:return deepcopy(plan)
-    if plan["plan_id"]!=preview["plan_id"] or plan["revision"]!=preview["original_revision"]:
-        raise ValueError("O planejamento mudou; revise novamente")
-    changes={key:d["proposed"] for key,d in preview["changes"].items()}
+    changes=reviewed_changes(plan,preview)
     return change_plan(plan,changes) if changes else deepcopy(plan)
 
 
