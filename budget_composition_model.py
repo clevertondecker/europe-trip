@@ -94,6 +94,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
     """
     origins=origins or {}
     terms=terms or {}
+    reference_italy_days=scenario.get("reference_italy_days",10)
     rows=[]
     def add(key,label,original,amount,origin=PROVISION,detail=""):
         original=_ledger_cents(original) if original is not None else None
@@ -145,7 +146,8 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             add("reference_"+str(index),"Itália (hipótese adotada)",amount,adopted,
                 "Hipótese manual + bilhetes históricos",detail)
         else:
-            add("reference_"+str(index),label,amount,amount+delta,
+            display_label=(f"Itália (~{reference_italy_days} dias)" if label==ITALY_COMPONENT else label)
+            add("reference_"+str(index),display_label,amount,amount+delta,
                 MANUAL+" + provisão" if delta else PROVISION,
                 source+"; valor de referência, não cotação.")
     if counts[FLIGHT]!=1 and result.get("flight_delta",0):
@@ -229,7 +231,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             pending.extend("Itália — validar: "+item for item in italy["coverage_items"])
     else:
         pending.append("Itália: provisão histórica mantida; hospedagem, alimentação e bilhetes ainda não adotados.")
-        if italy_days!=scenario.get("reference_italy_days",10):
+        if italy_days!=reference_italy_days:
             pending.append("Duração da Itália diverge da referência; verba italiana não foi recalculada.")
     if not housing or not housing.get("complete_expense"):
         pending.append("Moradia: verificar taxas, contas e condições ainda não reconciliadas.")
@@ -265,6 +267,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             "assumptions_complete":False,"confirmed_2027":False,"pending":pending,
             "source":source,"reference_label":scenario.get("label",scenario["id"]),
             "reference_days":scenario["days"],"reference_base_days":budget["french_days"],
+            "reference_italy_days":reference_italy_days,
             "reference_total_brl":_ledger_cents(scenario["reported_total_brl"]),
             "days":days,"lodging_nights":result.get("lodging_nights"),
             "window":dict(window) if custom and window is not None else None,

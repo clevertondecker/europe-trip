@@ -32,10 +32,10 @@ def clear_recommendation_context(state, *, clear_finance=False):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
             or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_"))
-            or (clear_finance and key.startswith("fin03b_"))
+            or (clear_finance and key.startswith(("fin03b_", "fin04a_")))
         ):
             state.pop(key, None)
-    # FIN03B (including ITA03) contains session-only cost inputs, copies and consent.
+    # FIN03B (including ITA03) and FIN04A contain session-only financial hypotheses.
     # Restore or account change must not resurrect those even for the same plan ID.
     # Importing only the wishlist does not invalidate the independent financial draft.
     # Never migrate another account's legacy comparison filters.
