@@ -26,6 +26,13 @@ ARCHIVES = {
 }
 
 
+# Fingerprints reproduced in advisory run 47672149513, not current live feeds.
+ARCHIVE_SHA256 = {
+    "sncf": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+    "fluo_integrated": "0570bfb7105f78f925ac76fa09dbb6017c77ffada904e377f58ec54fdd3e2f83",
+}
+
+
 def scope(feed):
     # Both directions explicitly requested; never infer one from the other.
     pairs = {
@@ -43,13 +50,16 @@ def scan(feed, raw, final):
     requested, catalog = ARCHIVES[feed]
     if stable_final_url(final) != requested:
         raise ValueError("unexpected archive identity")
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != ARCHIVE_SHA256[feed]:
+        raise ValueError("archive digest differs from retained pilot")
     pairs = scope(feed)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         check_archive(z, feed)
         calendar = calendar_metadata(z, DAY)
         report = {
             "source_url": catalog, "archive_url": requested,
-            "sha256": hashlib.sha256(raw).hexdigest(),
+            "sha256": digest,
             "service_date": DAY.isoformat(), "calendar": calendar,
             "scope": [list(p) for p in sorted(pairs)],
             "status": "calendar_inconclusive", "candidates": [],
@@ -114,6 +124,8 @@ def compare_pilot(report):
     """Offline, sample-duration sensitivity only; not a REC11 admission or itinerary."""
     if (report.get("service_date") != DAY.isoformat()
             or report.get("archive_url") != ARCHIVES["sncf"][0]
+            or report.get("source_url") != ARCHIVES["sncf"][1]
+            or report.get("sha256") != ARCHIVE_SHA256["sncf"]
             or report.get("reference_kind") != "archived_GTFS_candidate_only"
             or not report.get("calendar", {}).get("date_covered")
             or not report["calendar"].get("active_services")):
@@ -124,6 +136,7 @@ def compare_pilot(report):
         legs = obs["legs"]
         if (pair[0] not in PILOT_STOPS or pair[1] not in PILOT_STOPS
                 or pair[0] == pair[1] or pair in times or len(legs) not in (1, 2)
+                or len({leg["trip_id"] for leg in legs}) != len(legs)
                 or legs[0]["origin_stop_id"] != PILOT_STOPS[pair[0]]
                 or legs[-1]["destination_stop_id"] != PILOT_STOPS[pair[1]]):
             raise ValueError("invalid directional endpoints")
@@ -131,14 +144,16 @@ def compare_pilot(report):
             if (leg["route_type"] != "2" or not leg["origin_stop_id"].startswith("StopPoint:OCETrain TER-")
                     or not leg["destination_stop_id"].startswith("StopPoint:OCETrain TER-")
                     or not leg["trip_id"] or not leg["service_id"]
-                    or not 0 <= leg["departure_seconds"] < leg["arrival_seconds"]):
+                    or leg["origin_stop_sequence"] >= leg["destination_stop_sequence"]
+                    or not 0 <= leg["departure_seconds"] < leg["arrival_seconds"] < 86400):
                 raise ValueError("incompatible service sample")
         connections = obs["connections"]
         if len(connections) != len(legs)-1:
             raise ValueError("missing connection details")
         for left, right, connection in zip(legs, legs[1:], connections):
             wait = right["departure_seconds"]-left["arrival_seconds"]
-            if (left["destination_stop_id"] != right["origin_stop_id"]
+            if (left["destination_stop_id"] != "StopPoint:OCETrain TER-87214056"
+                    or left["destination_stop_id"] != right["origin_stop_id"]
                     or connection["from_stop_id"] != left["destination_stop_id"]
                     or connection["to_stop_id"] != right["origin_stop_id"]
                     or connection["wait_seconds"] != wait or wait < 1200
