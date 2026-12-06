@@ -49,7 +49,7 @@ class Data50aScreeningTest(unittest.TestCase):
         before_round2 = deepcopy(sources["round2"])
         before_round2["coworking_references"] = [
             x for x in before_round2["coworking_references"]
-            if x["base_id"] != "rennes"]
+            if x["base_id"] not in {"rennes", "annecy"}]
         validate_round2(before_round2)
         validate_round2(sources["round2"])
         live = recommend_bases(interests, scope, discovery=discovery, research=research,
@@ -69,7 +69,8 @@ class Data50aScreeningTest(unittest.TestCase):
         self.assertEqual(after["unresolved_pairs"], before["unresolved_pairs"])
         self.assertEqual(after["economic_basket"], before["economic_basket"])
         self.assertEqual(task_keys(before) - task_keys(after),
-                         {("rennes", "remote_work_context", None)})
+                         {("rennes", "remote_work_context", None),
+                          ("annecy", "remote_work_context", None)})
         self.assertFalse(task_keys(after) - task_keys(before))
         for report in (before, after):
             m = report["minimum_screening"]
