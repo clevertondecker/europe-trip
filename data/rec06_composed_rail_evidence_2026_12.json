@@ -4755,8 +4755,7 @@
         {
           "clock": "10:30",
           "station": "Luxembourg",
-          "role": "published_arrival",
-          "service": "RB 6885"
+          "role": "published_arrival"
         }
       ],
       "page_origin": "Esch-sur-Alzette",
@@ -4946,6 +4945,43 @@
       "source_relation": "operator_same_family",
       "raw_html_archived": false,
       "locator": "Opened dated SNCF table lines 21–23 and 122–126.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-str-ob-31712",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 31712",
+      "stops": [
+        {
+          "clock": "13:15",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 31712"
+        },
+        {
+          "clock": "13:54",
+          "station": "Obernai",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Obernai",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "13:15",
+        "arrival": "13:54",
+        "service": "TER 31712",
+        "transfers": 0,
+        "duration_min": 39
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Obernai le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF table dated 7 December 2026, lines 197–209; direct TER 31712.",
       "access_method": "opened_dated_table",
       "opened_table_date": "2026-12-07"
     }
@@ -7459,6 +7495,142 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "esch-obernai-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "esch-interlaken-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "interlaken",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bas-96123",
+          "service": "TER 96123",
+          "from": "Mulhouse",
+          "departure": "14:19",
+          "to": "Basel Sbb",
+          "arrival": "14:50",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data50b1-ic61-627-monday",
+          "service": "IC61 627",
+          "from": "Basel Sbb",
+          "departure": "15:30",
+          "to": "Interlaken West",
+          "arrival": "17:22",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "ch:interlaken-west"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 25,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Basel Sbb",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
         }
       ]
     }

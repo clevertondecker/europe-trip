@@ -8119,6 +8119,60 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA50B1: composição de três opções diretas SNCF/grade suíça em segunda-feira 07/12/2026, esperas editoriais 22/22 min, chega em West em período de obras. Não é mínimo, prova de passeio viável, retorno ou horário 2027. Amostra candidata anterior de 368 min preservada separadamente."
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "obernai",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 232,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "origin_station": "Esch-sur-Alzette",
+      "destination_station": "Obernai",
+      "composition_id": "esch-obernai-2026-12-07",
+      "service_sample": {
+        "date": "2026-12-07",
+        "departure_local": "10:02",
+        "arrival_local": "13:54",
+        "duration_min": 232,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA50B2: composição oficial datada CFL/SNCF; 17 min em Strasbourg, apenas 2 acima do limiar editorial. Não é mínimo, retorno, garantia operacional ou horário 2027."
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "interlaken",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 440,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "origin_station": "Esch-sur-Alzette",
+      "destination_station": "Interlaken West",
+      "composition_id": "esch-interlaken-2026-12-07",
+      "service_sample": {
+        "date": "2026-12-07",
+        "departure_local": "10:02",
+        "arrival_local": "17:22",
+        "duration_min": 440,
+        "transfers": 3
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA50B2: composição oficial datada CFL/SNCF/SBB, reaproveita IC61 627 previamente revisado. Obras BLS: termina em West, não Ost. Não é mínimo, retorno, garantia operacional ou horário 2027."
     }
   ],
   "housing": [
