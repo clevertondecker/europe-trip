@@ -53,7 +53,7 @@ def render_housing_inputs(plan,distribution,key,fields):
         if len(options)==2:
             a,b=[lookup[i][1] for i in options]
             if all(o["nightly_eur_min"] is not None and o["nightly_eur_min"]==o["nightly_eur_max"] for o in (a,b)):
-                st.caption("Diferença aritmética da diária × noites (segunda menos primeira): "+eur((b["nightly_eur_min"]-a["nightly_eur_min"])*nights)+". Não inclui taxas e não equivale a cotação comparável se os períodos diferirem.")
+                st.caption("Diferença aritmética da diária × noites (segunda menos primeira): "+eur((b["nightly_eur_min"]-a["nightly_eur_min"])*nights,missing="Desconhecido")+". Não inclui taxas e não equivale a cotação comparável se os períodos diferirem.")
         if rows:
             st.dataframe(rows,hide_index=True,width="stretch")
         st.markdown("**Preparar hipótese para a distribuição atual**")
@@ -96,14 +96,14 @@ def render_housing_inputs(plan,distribution,key,fields):
         with st.expander("Referências de gastronomia e lazer"):
             for item in data["food_evidence"]:
                 st.markdown("**"+item["name"]+"** · "+item["city"].title()+" · [fonte]("+item["source_url"]+")")
-                st.caption(" · ".join(x["name"]+" "+eur(x["eur"])+" por pessoa" for x in item["items"])+". "+item["note"])
+                st.caption(" · ".join(x["name"]+" "+eur(x["eur"],missing="Desconhecido")+" por pessoa" for x in item["items"])+". "+item["note"])
             for item in data.get("leisure_evidence",[]):
-                st.markdown("**"+item["name"]+"** · "+eur(item["eur"])+" · "+item["unit"]+" · [fonte]("+item["source_url"]+")")
+                st.markdown("**"+item["name"]+"** · "+eur(item["eur"],missing="Desconhecido")+" · "+item["unit"]+" · [fonte]("+item["source_url"]+")")
                 st.caption(item["period"]+" · "+item["note"])
             st.caption("Jantar especial substitui a refeição já provisionada; contabilize apenas a diferença. Praia e barco são opcionais.")
         for transfer in data.get("transfer_references",[]):
             if coast in transfer["base_ids"]:
-                st.markdown("**Transfer de referência:** "+transfer["name"]+" · "+eur(transfer["eur_per_vehicle"])+" ([fonte]("+transfer["source_url"]+"))")
+                st.markdown("**Transfer de referência:** "+transfer["name"]+" · "+eur(transfer["eur_per_vehicle"],missing="Desconhecido")+" ([fonte]("+transfer["source_url"]+"))")
                 st.caption(transfer["conditions"]+" Não incluído automaticamente; evitar duplicação com bilhetes ou Passagens.")
         try:
             values=prepare_fin03b_inputs(distribution,stays,food,breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()))
@@ -150,7 +150,7 @@ def render_base_comparison(payload,variant,distribution,values,remaining,allocat
         provision=remaining if current else None
         if not current:
             st.markdown("**"+base["label"]+"**")
-            st.caption("Bilhetes da hipótese: "+", ".join(row["name"]+" "+eur(row["couple_sample_eur"])
+            st.caption("Bilhetes da hipótese: "+", ".join(row["name"]+" "+eur(row["couple_sample_eur"],missing="Desconhecido")
                        for row in sample["items"])+". Complete os trechos ausentes, incluindo saída ao aeroporto.")
             sub=key+"ita03_alt_"+ident
             for field,label in (("coast_hotel_night","Diária média da costa com taxas (€ casal)"),
@@ -169,10 +169,10 @@ def render_base_comparison(payload,variant,distribution,values,remaining,allocat
         p=row["preview"]
         c=p["components_eur"]
         rows.append({"Base":row["label"],"Hospedagem costa":eur(c["coast_hotel_night"],missing="Desconhecida"),
-                     "Bilhetes atribuídos":eur(c["known_tickets"]),
+                     "Bilhetes atribuídos":eur(c["known_tickets"],missing="Desconhecido"),
                      "Transporte complementar":eur(c["extra_local_transport"],missing="Desconhecido"),
-                     "Subtotal parcial":eur(p["manual_plus_known_reference_eur"]),
-                     "Hipótese total Itália":eur(p["illustrative_italy_total_eur"]) if p["eligible"] else "Incompleta",
+                     "Subtotal parcial":eur(p["manual_plus_known_reference_eur"],missing="Desconhecido"),
+                     "Hipótese total Itália":eur(p["illustrative_italy_total_eur"],missing="Desconhecido") if p["eligible"] else "Incompleta",
                      "Hipótese em R$":brl(p["replacement_brl"],missing="Incompleta"),
                      "Campos pendentes":len(p["missing_inputs"])})
     st.dataframe(rows,hide_index=True,width="stretch")
@@ -229,10 +229,10 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
                       if all(r["preview"]["components_eur"].get(k) is not None for k in ("rome_hotel_night","coast_hotel_night"))
                       and ("naples_hotel_night" not in r["preview"]["components_eur"] or r["preview"]["components_eur"]["naples_hotel_night"] is not None) else "Incompleta",
                     "Alimentação":eur(r["preview"]["components_eur"]["food_couple_per_day"],missing="Desconhecida"),
-                    "Bilhetes":eur(r["preview"]["known_tickets_eur"]),
-                    "Subtotal parcial":eur(r["preview"]["manual_plus_known_reference_eur"]),
+                    "Bilhetes":eur(r["preview"]["known_tickets_eur"],missing="Desconhecido"),
+                    "Subtotal parcial":eur(r["preview"]["manual_plus_known_reference_eur"],missing="Desconhecido"),
                     "Total Itália":brl(r["preview"]["replacement_brl"],missing="Incompleto"),
-                    "Diferença vs 10 dias":brl(r["preview"]["replacement_brl"]-baseline)
+                    "Diferença vs 10 dias":brl(r["preview"]["replacement_brl"]-baseline,missing="Desconhecido")
                       if baseline is not None and r["preview"]["replacement_brl"] is not None else "Incompleta"}
                   for r in compared],hide_index=True,width="stretch")
     if french is None:
@@ -270,7 +270,7 @@ def render_exit_comparison(distribution,key):
             row[field]=st.number_input(caption+" (€ casal)",min_value=0.,max_value=100000.,value=None,step=10.,
                 placeholder="Desconhecido",key=sub+"_"+field)
         options.append(row)
-    st.dataframe([{"Estratégia":r["label"],"Subtotal conhecido":eur(r["known_subtotal_eur"]),
+    st.dataframe([{"Estratégia":r["label"],"Subtotal conhecido":eur(r["known_subtotal_eur"],missing="Desconhecido"),
                    "Custo comparável":eur(r["total_eur"],missing="Incompleto"),
                    "Pendências":len(r["missing"])} for r in exit_comparison(options)],hide_index=True,width="stretch")
     st.caption("Nápoles reduz o risco de um deslocamento longo no dia do voo, mas exige outra instalação. "

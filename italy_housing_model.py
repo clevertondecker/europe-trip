@@ -20,7 +20,7 @@ CONTEXT_ONLY={"old_historical","generic_undated","candidate_only"}
 FOOD_FIELDS=("breakfast_per_couple","lunch_per_couple","dinner_per_couple","snacks_drinks_per_couple")
 
 
-def _money(value):
+def _optional_amount(value):
     if value is None:
         return None
     if type(value) not in (float,int):
@@ -87,16 +87,16 @@ def validate_italy_housing(payload):
             if set(offer["mandatory_fees"])!={"cleaning_eur","service_eur","other_eur"}:
                 raise ValueError("Taxas complementares inválidas")
             for value in offer["mandatory_fees"].values():
-                _money(value)
+                _optional_amount(value)
             offer_ids.add(offer["id"])
-            lo,hi=(_money(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
+            lo,hi=(_optional_amount(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
             if (offer["status"]=="candidate_only" and (lo is not None or hi is not None)
                     or offer["status"]!="candidate_only" and (lo is None or lo<=0)
                     or hi is not None and (lo is None or hi<lo)
                     or offer["status"] in SEPTEMBER_REFERENCES and hi is None):
                 raise ValueError("Preço anunciado incoerente")
             if offer["tax"] is not None:
-                rate=_money(offer["tax"]["per_person_night_eur"])
+                rate=_optional_amount(offer["tax"]["per_person_night_eur"])
                 cap=offer["tax"]["max_nights"]
                 tax=offer["tax"]
                 if (rate is None or cap is not None and (type(cap) is not int or cap<1)
@@ -117,17 +117,21 @@ def validate_italy_housing(payload):
             raise ValueError("Fonte de alimentação inválida")
         parse_iso_date(row["checked_at"])
         for item in row["items"]:
-            if item["unit"]!="person_dish" or _money(item["eur"]) is None:
+            if item["unit"]!="person_dish" or _optional_amount(item["eur"]) is None:
                 raise ValueError("Preço de prato inválido")
+    for item in payload.get("leisure_evidence",[]):
+        if not is_https_url(item["source_url"]) or _optional_amount(item["eur"]) is None or not item["unit"] or not item["period"]:
+            raise ValueError("Referência de lazer inválida")
+        parse_iso_date(item["checked_at"])
     for transfer in payload.get("transfer_references",[]):
         if (not transfer["base_ids"] or not set(transfer["base_ids"])<=CITIES
                 or not is_https_url(transfer["source_url"])
-                or _money(transfer["eur_per_vehicle"]) is None):
+                or _optional_amount(transfer["eur_per_vehicle"]) is None):
             raise ValueError("Transfer de referência inválido")
         parse_iso_date(transfer["checked_at"])
     ids=set()
     for profile in payload["food_profiles"]:
-        if profile["id"] in ids or any(_money(profile[k]) is None for k in FOOD_FIELDS):
+        if profile["id"] in ids or any(_optional_amount(profile[k]) is None for k in FOOD_FIELDS):
             raise ValueError("Hipótese alimentar inválida")
         ids.add(profile["id"])
 
@@ -158,14 +162,14 @@ def stay_reference(prop,offer,nights,*,checkin=None):
             date_match=False
     if date_match is False:
         eligible=False
-    lo,hi=(_money(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
+    lo,hi=(_optional_amount(offer[k]) for k in ("nightly_eur_min","nightly_eur_max"))
     room_range=[float(lo*nights) if lo is not None else None,
                 float(hi*nights) if hi is not None else None]
     tax=offer["tax"]
     tax_sample=None
     if tax is not None and tax["cap_status"]!="unknown":
         charged=min(nights,tax["max_nights"]) if tax["max_nights"] is not None else nights
-        tax_sample=float(_money(tax["per_person_night_eur"])*2*charged)
+        tax_sample=float(_optional_amount(tax["per_person_night_eur"])*2*charged)
     return {"property_id":prop["id"],"offer_id":offer["id"],"city":prop["city"],
             "nights":nights,"room_reference_range_eur":room_range,
             "tax_reference_eur":tax_sample,
@@ -215,13 +219,13 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
                          or row["nightly_eur"] is None or row["mandatory_fees_eur"] is None):
             raise ValueError("Cafés incluídos exigem hipótese de hospedagem com cobertura explícita")
         covered+=included
-        nightly,fees=(_money(row[k]) for k in ("nightly_eur","mandatory_fees_eur"))
+        nightly,fees=(_optional_amount(row[k]) for k in ("nightly_eur","mandatory_fees_eur"))
         values[slot+"_hotel_night"]=(None if nightly is None or fees is None
                                     else float((nightly*n+fees)/n))
     days=snapshot["days"]
     if type(breakfasts_covered) is not int or breakfasts_covered!=covered:
         raise ValueError("Quantidade de cafés já incluídos inválida")
-    meals={k:_money(food.get(k)) for k in FOOD_FIELDS}
+    meals={k:_optional_amount(food.get(k)) for k in FOOD_FIELDS}
     if any(v is None for v in meals.values()):
         values["food_couple_per_day"]=None
     else:
@@ -230,7 +234,7 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
         values["food_couple_per_day"]=float(meal_total/days)
     for field,v in (("extra_local_transport",extra_local_transport),
                     ("additional_admissions",additional_admissions)):
-        parsed=_money(v)
+        parsed=_optional_amount(v)
         values[field]=None if parsed is None else float(parsed)
     return values
 
@@ -296,7 +300,7 @@ def exit_comparison(options):
     rows=[]
     for option in options:
         fields=("last_night_eur","to_last_hotel_eur","to_airport_eur","other_delta_eur")
-        vals=[_money(option.get(k)) for k in fields]
+        vals=[_optional_amount(option.get(k)) for k in fields]
         total=None if any(v is None for v in vals) else float(sum(vals,Decimal(0)))
         rows.append({"label":option["label"],"total_eur":total,
                      "missing": [k for k,v in zip(fields,vals) if v is None],

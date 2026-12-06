@@ -188,7 +188,7 @@ class ItalyHousingAppTests(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""
 import streamlit as st
-from italy_housing_ui import render_housing_inputs, render_base_comparison
+from italy_housing_ui import render_housing_inputs, render_base_comparison, render_duration_comparison, render_exit_comparison
 from italy_honeymoon_model import load_honeymoon
 from trip_plan_model import new_plan
 if "test_plan" not in st.session_state:
@@ -199,6 +199,8 @@ distribution={"days":10,"rome_nights":4,"coast_nights":4,"naples_nights":1,
 render_housing_inputs(plan,distribution,"test_",["rome_hotel_night","coast_hotel_night",
                       "naples_hotel_night","food_couple_per_day"])
 render_base_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_")
+render_duration_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_",plan,{},None)
+render_exit_comparison(distribution,"test_")
 """,default_timeout=100).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         before=deepcopy(app.session_state["test_plan"])
@@ -208,6 +210,10 @@ render_base_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.
         app.checkbox(key="test_ita03_compare_bases").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Comparação exploratória" in c.value for c in app.caption))
+        app.checkbox(key="test_ita03_duration").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.checkbox(key="test_ita03_exit").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(before,app.session_state["test_plan"])
 
 

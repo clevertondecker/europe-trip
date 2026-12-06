@@ -1405,6 +1405,101 @@
         "https://www.airbnb.com.br/rooms/1502876467371024287"
       ],
       "cin": "IT065068C29BIZMTON"
+    },
+    {
+      "id": "city_lights",
+      "city": "rome",
+      "name": "City Lights Rome",
+      "region": "Ostiense / metrô Piramide",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "cin": "IT058091B4TCL6HP2Z",
+      "source_url": "https://bbcitylightsrome.com/it/tariffe/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "café da manhã incluído",
+        "preço por quarto/noite com IVA"
+      ],
+      "offers": [
+        {
+          "id": "city_lights_double",
+          "room": "Doppia",
+          "nightly_eur_min": 80,
+          "nightly_eur_max": 180,
+          "status": "generic_undated",
+          "period": "Tabela sem período definido",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": null,
+            "source_url": "https://bbcitylightsrome.com/it/tariffe/",
+            "checked_at": "2026-12-06",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
+          },
+          "conditions": "Tarifa €80–180 por noite; semanal €400–900. Não aplicar desconto semanal automaticamente. Confirmar banheiro, taxa vigente e datas.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Referência geral, não tarifa de setembro. Verificar quarto e condições na fonte.",
+      "extra_sources": []
+    },
+    {
+      "id": "san_giovanni_mare",
+      "city": "minori",
+      "name": "San Giovanni a Mare",
+      "region": "Via San Giovanni a Mare 21",
+      "type": "apartamento privativo",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.sangiovanniamare.com/tariffe.aspx",
+      "checked_at": "2026-12-06",
+      "features": [
+        "limpeza inicial/final incluída",
+        "troca semanal de roupa de cama",
+        "dois apartamentos"
+      ],
+      "offers": [
+        {
+          "id": "san_giovanni_mare_double",
+          "room": "San Giovanni / San Giovannino",
+          "nightly_eur_min": 140,
+          "nightly_eur_max": 140,
+          "status": "old_historical",
+          "period": "Setembro de 2024",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Tabela 2024; mínimo 2 noites; limpeza incluída. Troca adicional de roupa €30 opcional; não inferir preço 2027.",
+          "min_nights": 2,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2024-09-01",
+          "period_end": "2024-09-30",
+          "cancellation": "Sem cobrança até 15 dias; sinal de 30% de 15 a 7 dias; depois, valor integral segundo tabela histórica.",
+          "mandatory_fees": {
+            "cleaning_eur": 0,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Contexto antigo somente; não preencher hipótese sazonal atual. Verificar banheiro e condições vigentes.",
+      "extra_sources": []
     }
   ],
   "food_evidence": [
