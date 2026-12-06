@@ -295,7 +295,7 @@ def render_italy_honeymoon()->None:
                                                sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
             accepted=st.checkbox("Entendo que aplicar substitui o programa editorial atual, não as visitas ou datas oficiais.",
                                  key=key+"personalize_"+review_suggestion)
-            if st.button("Aplicar programa sugerido",key="ita05c_apply_program",disabled=not accepted):
+            if st.button("Aplicar programa sugerido",key="ita05c_apply_program",disabled=not accepted) and accepted:
                 for widget in list(st.session_state):
                     if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
                         st.session_state.pop(widget,None)

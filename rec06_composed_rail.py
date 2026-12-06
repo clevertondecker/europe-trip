@@ -20,6 +20,7 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Nancy": ["fr:nancy-central","nancy","FR","nancy","https://www.garesetconnexions.sncf/fr/gares-services/nancy"],
   "Kehl": ["de:kehl-main","kehl","DE","kehl","https://www.bahnhof.de/en/kehl/departure"],
   "Luxembourg": [
     "lu:luxembourg-central",
@@ -185,6 +186,8 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TGV Lyria 9211", "Dijon", "Basel Sbb"),
+    ("TGV INOUI 5537", "Nancy", "Strasbourg"),
     ("TER 87408", "Kehl", "Strasbourg"),
     ("TER 96209", "Selestat", "Basel Sbb"),
     ("TER 96209", "Saint-Louis", "Basel Sbb"),
@@ -243,6 +246,7 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 96215", "Strasbourg", "Basel Sbb"),
     ("TER 96219", "Strasbourg", "Basel Sbb"),
     ("TER 96221", "Strasbourg", "Basel Sbb"),
+    ("TER 96227", "Strasbourg", "Basel Sbb"),
     ("TGV INOUI 5482 - TGV INOUI 5484", "Angers Saint-Laud", "Strasbourg"),
     ("TGV INOUI 5482 - TGV INOUI 5484", "Le Mans", "Strasbourg")
 }
@@ -457,7 +461,7 @@ def _validate_capture(capture, day, checked_at):
                 and capture["opened_table_date"]==day.isoformat()
                 and "indexed_table_date" not in capture)
     service = capture["service"]
-    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TER ", "TRAIN NOMAD ",
+    require(isinstance(service,str) and service.startswith(("TGV INOUI ", "TGV Lyria ", "TER ", "TRAIN NOMAD ",
                                                        "DB SNCF Voyageurs en coopération "))
             and service.split()[-1].isdigit())
     require((service,origin,destination) in REVIEWED_RAIL_SERVICES)

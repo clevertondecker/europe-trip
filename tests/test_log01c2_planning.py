@@ -71,7 +71,7 @@ class ResearchPlanningTests(unittest.TestCase):
                     if view["category"]=="integral" and item["route"]["train_minutes_one_way"] is None:
                         counts["integral_not_admitted_as_rail"]+=1
         # DATA50B1 adds the Kehl–Interlaken overnight reference.
-        self.assertEqual(counts["recovered_rail_filter"],269)
+        self.assertEqual(counts["recovered_rail_filter"],272)
         self.assertEqual(counts["integral_not_admitted_as_rail"],83)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
         self.assertLessEqual(counts["provisional_ordinary_rail"],189)
