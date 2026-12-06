@@ -100,8 +100,10 @@ def _form_settings(plan:dict)->None:
             a,b,c=st.columns(3)
             total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
                                  value=plan["total_days"],step=1)
-            italy=b.number_input("Dias na Itália",min_value=8,max_value=12,
-                                 value=plan["italy_days"],step=1)
+            italy=b.number_input("Dias na Itália",min_value=min(10,plan["italy_days"]),max_value=15,
+                                 value=plan["italy_days"],step=1,disabled=bool(plan.get("italy_proposal")))
+            if plan.get("italy_proposal"):
+                st.caption("Ajuste a duração e as noites juntas na etapa Itália.")
             c.metric("Temporada europeia",str(int(total)-int(italy))+" dias")
             with st.expander("Detalhes de férias e instalação"):
                 x,y=st.columns(2)
@@ -219,7 +221,7 @@ def _form_alternative(plan:dict)->None:
                              value=plan["total_days"],step=1,
                              key="workflow_alt_total_days")
         c,d=st.columns(2)
-        italy=c.number_input("Dias na Itália (alternativa)",min_value=8,max_value=12,
+        italy=c.number_input("Dias na Itália (alternativa)",min_value=min(10,plan["italy_days"]),max_value=15,
                              value=plan["italy_days"],step=1,key="workflow_alt_italy_days")
         budget=d.selectbox("Orçamento da alternativa",list(BUDGET_LABELS),
                            index=list(BUDGET_LABELS).index(plan["budget_scenario"]),
@@ -256,7 +258,9 @@ def _form_alternative(plan:dict)->None:
                 st.button("Ver impactos em passeios, rotas e custos",
                           key="workflow_alt_detailed_impact",
                           on_click=open_detailed_impact)
-            if not comparison["can_apply_official"]:
+            if comparison.get("requires_italy_review"):
+                st.info("Para adotar outra duração, revise a distribuição de noites na etapa Itália.")
+            elif not comparison["can_apply_official"]:
                 st.info("A candidata tem pesquisa exploratória, mas ainda não integra "
                         "as quatro bases validadas no modelo oficial. Não pode ser "
                         "promovida sem revisão de rotas, custos e regras.")
@@ -265,8 +269,11 @@ def _form_alternative(plan:dict)->None:
                              key="workflow_alt_review"):
                     changes={key:after for key,(_,after) in
                              comparison["differences"].items()}
-                    st.session_state["workflow_alt_preview"]=preview_settings(
-                        plan,changes)
+                    try:
+                        st.session_state["workflow_alt_preview"]=preview_settings(plan,changes)
+                    except (ValueError,KeyError,TypeError) as exc:
+                        st.session_state.pop("workflow_alt_preview",None)
+                        st.error(str(exc))
                 approved=st.session_state.get("workflow_alt_preview")
                 if approved:
                     if approved["original_revision"]!=plan["revision"]:
