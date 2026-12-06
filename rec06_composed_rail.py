@@ -197,6 +197,8 @@ REVIEWED_RAIL_SERVICES = {
     ("TER 96213", "Strasbourg", "Mulhouse"),
     ("TER 32903", "Haguenau", "Strasbourg"),
     ("TER 39708", "Reims", "Champagne-Ardenne Tgv"),
+    ("TGV INOUI 2407 - TGV INOUI 12113", "Champagne-Ardenne Tgv", "Strasbourg"),
+    ("TER 31614", "Strasbourg", "Obernai"),
     ("TGV INOUI 2407", "Champagne-Ardenne Tgv", "Strasbourg"),
     ("TER 96249", "Strasbourg", "Mulhouse"),
     ("TER 39656", "Reims", "Champagne-Ardenne Tgv"),
