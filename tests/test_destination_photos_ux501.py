@@ -80,6 +80,27 @@ class DestinationPhotosTests(TestCase):
             self.assertTrue(photo["license"].startswith("CC BY-SA"))
         self.assertIsNone(curated_destination_photo("nonexistent"))
 
+    def test_italian_catalog_has_reviewed_distinct_photo_for_every_destination(self):
+        from itinerary_flow_model import italian_catalog
+        from ux501_destination_discovery_model import build_italy_discovery
+        from ux501_destination_discovery_ui import resolve_destination_photos
+        rows = build_italy_discovery()["destinations"]
+        expected = {place["id"] for place in italian_catalog()}
+        self.assertEqual(len(expected), 10)
+        before = deepcopy(rows)
+        with patch("ux501_destination_discovery_ui._cached_visible_photos",
+                   side_effect=AssertionError("Unexpected Wikipedia lookup")):
+            photos = resolve_destination_photos(rows)
+        self.assertEqual(set(photos), expected)
+        self.assertEqual(len({p["source_page"] for p in photos.values()}), len(expected))
+        for key, photo in photos.items():
+            self.assertEqual(photo, curated_destination_photo(key))
+            self.assertTrue(photo["author"])
+            self.assertTrue(photo["license_url"].startswith("https://creativecommons.org/licenses/"))
+        self.assertEqual(rows, before)
+        self.assertEqual(photos["italy_amalfi"]["author"], "Beatriz Posada Alonso")
+        self.assertEqual(photos["italy_ravello"]["author"], "Luca Aless")
+
     def test_angers_and_annecy_photos_have_verified_credits(self):
         expected={
             "angers":("Marom~commonswiki","CC BY-SA 3.0","/by-sa/3.0/"),
