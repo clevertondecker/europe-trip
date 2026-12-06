@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from ux502_destination_interests_model import validate_interests, comparison_interests
+from ux502_destination_interests_model import comparison_document
 
 STAGE = "europe_season"
 
@@ -14,10 +14,10 @@ def _snapshot(interests, discovery):
                 "items":sorted((key,priority) for key,priority,_,_ in interests.entries),
                 "wishlist_items":sorted((key,original) for key,_,original,_ in interests.entries if original is not None),
                 "planned_ids":sorted(key for key,_,_,planned in interests.entries if planned)}
-    doc = validate_interests(interests, discovery)
+    doc = comparison_document(interests, discovery)
     return {
         "revision": doc["revision"],
-        "items": sorted((x["destination_id"], x["priority"]) for x in comparison_interests(doc, discovery)),
+        "items": sorted((x["destination_id"], x["priority"]) for x in doc["items"]),
     }
 
 
