@@ -59,6 +59,17 @@ def change_plan(plan:dict,changes:dict)->dict:
         conflicts=sorted(set(candidate["assignments"]) & (eligible(plan)-eligible(candidate)))
         if conflicts:
             raise ValueError("Mudança conflita com passeios já agendados: "+", ".join(conflicts))
+    if timing & delta.keys() or "italy_proposal" in delta:
+        # Do not silently move an existing visit onto a new transfer day.
+        # A previously planned partial activity on an unchanged transfer day
+        # remains valid; removal or rescheduling is an explicit decision.
+        from calendar_model import italy_transfer_days
+        new_transfers=italy_transfer_days(candidate)-italy_transfer_days(plan)
+        conflicts=[v for v in candidate.get("flexible_visits",[])
+                   if v.get("stage")=="Itália" and v.get("exact_date") in new_transfers]
+        if conflicts:
+            detail=", ".join(v["destination_id"]+" ("+v["exact_date"]+")" for v in conflicts)
+            raise ValueError("Mudança cria conflito com deslocamento na Itália: "+detail)
     if "assignments" in delta:
         candidate={**plan,**delta}
         validate_new_assignments(candidate,candidate["assignments"],
