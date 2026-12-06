@@ -36,13 +36,13 @@ def project_planning(plan, interests, discovery, catalog, *, private_saved=False
         action="organize"
     stages={}
     for stage in (ITALY_STAGE,FRANCE_STAGE):
-        stage_rows=[r for r in board if r["planned"] and r["stage"]==stage]
+        stage_rows=[r for r in board if r["stage"]==stage]
         stage_counts=board_metrics(stage_rows)
         stages[stage]={**stage_counts,
                        "days":plan["italy_days"] if stage==ITALY_STAGE else plan["total_days"]-plan["italy_days"],
                        "pending":stage_counts["planned"]-stage_counts["organized"],
                        "eligible":len(batches[stage]["eligible"]),
-                       "groups":len({r["group_id"] for r in stage_rows if r["group_id"]})}
+                       "groups":len({r["group_id"] for r in stage_rows if r["planned"] and r["group_id"]})}
     next_stage=None
     if action in ("build","organize"):
         field="eligible" if action=="build" else "pending"
