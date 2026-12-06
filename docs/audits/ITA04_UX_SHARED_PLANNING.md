@@ -25,3 +25,13 @@ Base auditada: `e11423c9814676ad45661a68e4a250f090c24ad7`, confirmada como HEAD 
 ## Validação
 
 Foram adicionados testes unitários de projeção, escopo, alias, round-trip de lista mista usando inventário explícito e descoberta italiana. Ainda não comprovam persistência privada ponta a ponta, ranking/custos/cobertura das 34 bases, AppTest ou screenshots. A galeria italiana ainda não está ativada. Nenhum dado privado real foi modificado.
+
+
+## Atualização: implementação A–D (06/12/2026)
+
+- A galeria global está habilitada por etapa na branch, com filtros independentes. A persistência continua em um documento UX502, sem alteração de schema.
+- O inventário europeu permanece separado. Adicionados testes de recomendação de 34 bases, custos REC08 no limite de bases permitido, arquivo privado e conflito, AppTest de descoberta e isolamento do calendário italiano. Execução final ainda não comprovada.
+- Cards do roteiro usam o adaptador UX47 e editor existentes. A página especializada mantém configuração de noites, proposta e confirmação de adoção, referências e simulação manual; programa editorial e comparações de atrações foram recolhidos em expanders. Atalhos reutilizam a navegação pública.
+- CI 47683957188: checks aprovados; shard 3 executou 539 testes, com uma falha de texto de handoff europeu e um skip. Restaurado o texto de compatibilidade. Demais shards foram cancelados após novos commits; ainda não há aceite completo.
+- ITA02 (#374) e ITA03 (#375) continuam abertos; seus renderizadores e dados concorrentes precisam de integração explícita após entrarem na main. Não duplicar o renderizador de experiências ITA02 nem os cálculos FIN03B/ITA03.
+- Pendentes: auditoria final de consumidores, integração das dependências, benchmarks, inspeção visual e CI completa. Nenhum merge autorizado ou executado.
