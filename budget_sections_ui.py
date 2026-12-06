@@ -80,33 +80,36 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
         "Consulte categorias, fontes e lacunas das estimativas cadastradas.",
         variant="compact",
     ),unsafe_allow_html=True)
-    st.caption("Valores originais por categoria. As estimativas de uma simulação "
-               "são exibidas na aba Simulações, sem sobrescrever o orçamento oficial.")
-    labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
-            "transport":"Transporte local","excursions":"Passeios"}
-    from base_scenario_model import base_country
-    from official_budget_model import country_budget_notice
-    notice=country_budget_notice(base_country(plan["base_city"]))
-    if notice:
-        st.warning(notice)
-    st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
-                  for k in ("rent","groceries","dining","transport","excursions")],
-                 hide_index=True,width="stretch",height=240)
-    st.markdown(section_heading(
-        "CUSTOS POR CATEGORIA","Categorias da viagem completa",
-        variant="compact",
-    ),unsafe_allow_html=True)
-    st.bar_chart([{"Categoria":r["name"],"Valor (R$)":r["amount"]}
-                  for r in scenario["components"]],
-                 x="Categoria",y="Valor (R$)",horizontal=True,height=325)
-    st.caption("Total de referência: "+money_brl(baseline["total"])+
-               " · teto: "+money_brl(scenario["cap_brl"])+
-               " · margem: "+money_brl(baseline["balance"]))
-    if abs(baseline["rounding_difference"])>.1:
-        st.warning("Há diferença de arredondamento no orçamento. Validar planilha.")
-    st.warning("Valores não incluem cotações verificadas de hospedagem mobiliada para "
-               "60 noites nem todas as viagens de trem. Não classifique informação "
-               "desconhecida como €0.")
+    from route_budget_ui import render_route_budget
+    render_route_budget(data, finance_live, plan, context="details")
+    with st.expander("Consultar categorias e fontes da referência histórica"):
+        st.caption("Valores históricos por categoria. As estimativas de uma simulação "
+                   "são exibidas na aba Simulações, sem sobrescrever o orçamento oficial.")
+        labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
+                "transport":"Transporte local","excursions":"Passeios"}
+        from base_scenario_model import base_country
+        from official_budget_model import country_budget_notice
+        notice=country_budget_notice(base_country(plan["base_city"]))
+        if notice:
+            st.warning(notice)
+        st.dataframe([{"Categoria":labels[k],"Verba francesa (R$)":money_brl(french["amounts"][k])}
+                      for k in ("rent","groceries","dining","transport","excursions")],
+                     hide_index=True,width="stretch",height=240)
+        st.markdown(section_heading(
+            "CUSTOS POR CATEGORIA","Categorias da viagem completa",
+            variant="compact",
+        ),unsafe_allow_html=True)
+        st.bar_chart([{"Categoria":r["name"],"Valor (R$)":r["amount"]}
+                      for r in scenario["components"]],
+                     x="Categoria",y="Valor (R$)",horizontal=True,height=325)
+        st.caption("Total de referência: "+money_brl(baseline["total"])+
+                   " · teto: "+money_brl(scenario["cap_brl"])+
+                   " · margem: "+money_brl(baseline["balance"]))
+        if abs(baseline["rounding_difference"])>.1:
+            st.warning("Há diferença de arredondamento no orçamento. Validar planilha.")
+        st.warning("Valores não incluem cotações verificadas de hospedagem mobiliada para "
+                   "60 noites nem todas as viagens de trem. Não classifique informação "
+                   "desconhecida como €0.")
     render_quotes_details(plan)
     st.link_button("Consultar planilha financeira oficial",
                    data["sources"]["spreadsheet"],width="stretch")

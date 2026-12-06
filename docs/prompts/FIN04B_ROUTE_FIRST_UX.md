@@ -12,3 +12,11 @@ Eliminar a predominância visual do teto histórico de R$ 60/70 mil. Usar o subt
 
 ## Limites
 O orçamento continua parcial, com provisões herdadas, e não representa cotação final. Não expandir pesquisa de preços neste PR. Validação automatizada e inspeção visual ainda necessárias. Não mergear sem autorização.
+
+## Revisão e correções
+- CI anterior: falhas confirmadas em dois testes UX121 por legenda antiga e mock do modelo substituído.
+- Detalhamento legado usa a mesma composição do roteiro, com a referência histórica separada; o acesso compacto aponta para a Visão financeira pública.
+- Resultado resumido acima dos controles; composição, distribuição e referências em seção própria abaixo dos controles.
+- Duração padrão igual à etapa real do roteiro, sem alterar o cálculo histórico preservado.
+- Sem contagem enganosa de pendências; estado vazio separado, alertas locais e custos condicionais preservados.
+- Preparação compartilhada, testes de duração não padrão, paridade no detalhamento e ordem da apresentação.

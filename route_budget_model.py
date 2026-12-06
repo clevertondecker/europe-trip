@@ -58,6 +58,12 @@ def itinerary_cost_composition(data, source_live, plan, result):
                           italy_days=plan["italy_days"], window=window)
 
 
+def itinerary_cost_inputs(data, source_live, plan):
+    """Shared preparation of the reconciled current-route projection."""
+    basis = itinerary_cost_basis(data, source_live, plan)
+    return basis, itinerary_cost_composition(data, source_live, plan, basis)
+
+
 def outing_hypothesis_scope(identity, plan, report):
     """Only inputs relevant to pending outing costs; no revision, notes or target.
 

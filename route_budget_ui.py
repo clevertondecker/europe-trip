@@ -1,26 +1,38 @@
 """FIN04A read-only itinerary estimate; no mutation of plan or historical budget."""
+from contextlib import nullcontext
 import streamlit as st
 from data_model import money_brl
 from ux_widget_state import widget_state
 from base_scenario_model import base_country, base_options, hypothetical_city_name
-from route_budget_model import (itinerary_cost_basis, itinerary_cost_composition,
-                                route_budget_projection, outing_hypothesis_scope)
+from route_budget_model import (itinerary_cost_inputs, route_budget_projection,
+                                outing_hypothesis_scope)
+
+
+def outing_status_text(report):
+    """No misleading count: pending includes both costs and logistics."""
+    state = report["price_state"]
+    if state == "empty":
+        return "Nenhum passeio europeu selecionado."
+    if state == "unknown":
+        return "Passeios selecionados: custos a pesquisar."
+    return "Passeios selecionados: referências parciais; custos e condições a validar."
 
 
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
-                        eur_fx=6.3, chf_fx=7.1, target=None):
+                        eur_fx=6.3, chf_fx=7.1, target=None, details_container=None):
     st.markdown("#### Quanto custará nossa viagem?")
     if context == "simulation" and result is not None:
         st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
     else:
         st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     try:
-        basis = itinerary_cost_basis(data, source_live, plan) if result is None else result
         if result is None:
-            composition = itinerary_cost_composition(data, source_live, plan, basis)
-        elif composition is None:
-            raise ValueError("Composição da simulação indisponível")
+            basis, composition = itinerary_cost_inputs(data, source_live, plan)
+        else:
+            basis = result
+            if composition is None:
+                raise ValueError("Composição da simulação indisponível")
         kwargs = dict(composition=composition, manual_outing_delta=manual_outing_delta,
                       catalog_excess=catalog_excess, eur_fx=eur_fx, chf_fx=chf_fx, target=target)
         report = route_budget_projection(plan, basis, **kwargs)
@@ -41,29 +53,23 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
     st.caption(f'{city} · {report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
                f'{len(report["destination_ids"])} destinos europeus selecionados.')
-    if report["destination_names"]:
-        st.caption("Destinos: " + ", ".join(report["destination_names"]))
     st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
     st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
-    st.caption(f'Pendências de passeios a verificar: {len(report["pending"])}. Outras despesas também dependem de validação.')
-    if report["target_brl"] is not None:
-        st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
-                   " · diferença aritmética (não é margem disponível): " +
-                   money_brl(report["partial_difference_to_target_brl"]))
-    st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
-               " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")
     state = report["price_state"]
     outing_label = ("Nenhum passeio selecionado" if state == "empty" else
                     "Custos a pesquisar" if state == "unknown" else
                     money_brl(report["known_outings_brl"]) + " em referências parciais")
-    st.markdown("**Passeios europeus:** " + outing_label)
-    if report["free_visits"]:
-        st.caption("Visitas externas/públicas sem ingresso aplicável: " + ", ".join(report["free_visits"]) +
-                   ". Não significa que transporte ou outras atividades sejam gratuitos.")
-    st.dataframe([{"Categoria": row["label"],
-                   "Valor considerado": outing_label if row["key"] == "excursions" else money_brl(row["amount_brl"]),
-                   "Origem": row["origin"]}
-                  for row in report["rows"]], hide_index=True, width="stretch")
+    reserve_col, outing_col = st.columns(2)
+    reserve_col.caption("Reserva de emergência (já incluída)")
+    reserve_col.markdown("**" + money_brl(report["reserve_brl"]) + "**")
+    outing_col.caption("Passeios europeus")
+    outing_col.markdown("**" + outing_label + "**")
+    st.caption(outing_status_text(report))
+    st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
+    if report["target_brl"] is not None:
+        st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
+                   " · diferença aritmética (não é margem disponível): " +
+                   money_brl(report["partial_difference_to_target_brl"]))
     if not report["italy_hypothesis_adopted"]:
         reference_days = report["italy_reference_days"]
         italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
@@ -71,81 +77,110 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             text = ("Itália: " + money_brl(italy["amount_brl"]) +
                     f' em provisão histórica de cerca de {reference_days} dias; roteiro de {report["italy_days"]} dias.')
             if report["italy_days"] != report["italy_reference_days"]:
-                st.warning(text + " O valor não foi recalculado. Revise a hipótese FIN03B em Simulações → Personalizar gastos.")
+                st.warning(text + " O valor não foi recalculado. Revise a hipótese da Itália em Simulações → Personalizar gastos.")
             else:
                 st.caption(text + " Revise em Simulações → Personalizar gastos.")
     else:
-        st.caption("Itália: hipótese FIN03B adotada para a duração atual, preservada na composição acima.")
+        st.caption("Itália: hipótese adotada para a duração atual, incluída no subtotal.")
     if base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
-    if report["deposit_brl"] is None:
-        st.caption("Caução desconhecida e fora do subtotal.")
-    else:
-        st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
-    can_add_range = bool(report["destination_ids"] and report["pending"])
-    if report["removed_manual_outing_delta_brl"]:
-        guidance = (
-            "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
-            if can_add_range else
-            "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
-        st.warning("O ajuste manual anterior de passeios (" +
-                   money_brl(report["removed_manual_outing_delta_brl"]) +
-                   ") não foi transferido automaticamente. " + guidance)
-    with st.expander("Origem, substituição e referências dos passeios"):
-        st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
-                   " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
-                   " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
-                   " · excedente conhecido anterior: " + money_brl(report["removed_catalog_excess_brl"]) +
-                   ". Nenhuma dessas parcelas é somada automaticamente aos novos bilhetes.")
-        st.caption(f'Câmbio: R$ {eur_fx:g}/€ e R$ {chf_fx:g}/CHF. '
-                   "Uma ida e volta ilustrativa para o casal por destino. "
-                   "Destinos são calculados independentemente; agrupamentos podem mudar os custos. "
-                   "Não confirma retorno, descontos ou tarifa de 2027.")
-        if report["breakdown"]:
-            st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
-                           "Valor de referência": r["known_eur"], "Condição": r["condition"]}
-                          for r in report["breakdown"]], hide_index=True, width="stretch")
-        for row in report["rows"]:
-            if row["key"] != "excursions":
-                st.text(row["label"] + " — " + row["detail"])
-    with st.expander("Custos pendentes e condições", expanded=bool(report["destination_ids"])):
-        for item in (*report["pending"], *report["conditional"]):
-            st.text("• " + item)
-        st.caption("Outras despesas da viagem ainda dependem de validação:")
-        for item in report["other_pending"]:
-            if not item.startswith(("Passeios do roteiro oficial:", "Bilhetes do roteiro oficial", "Passeios:")):
-                st.text("• " + item)
-    if can_add_range:
-        with st.expander("Faixa com hipóteses adicionais dos passeios"):
-            st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
-                       "bilhetes conhecidos, alimentação diária ou moradia principal. "
-                       "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
-            enabled = st.checkbox("Incluir faixa hipotética",
-                                  **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
-            if enabled:
-                c1, c2 = st.columns(2)
-                def valid_amount(value):
-                    return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
-                low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
-                                      value=None, step=100.,
-                                      **widget_state("fin04a_low_" + scope, None, valid_amount))
-                high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
-                                       value=None, step=100.,
-                                       **widget_state("fin04a_high_" + scope, None, valid_amount))
-                if low is None or high is None:
-                    st.caption("Informe os dois valores; campos vazios não significam zero.")
-                else:
-                    try:
-                        report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
-                    except ValueError as exc:
-                        st.warning(str(exc))
+    with (details_container if details_container is not None else nullcontext()):
+        with st.expander("Composição detalhada das despesas", expanded=context == "details"):
+            st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
+                       " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")
+            rows = report["rows"]
+            st.dataframe([{"Categoria": row["label"],
+                           "Valor considerado": outing_label if row["key"] == "excursions" else money_brl(row["amount_brl"]),
+                           "Origem": row["origin"]} for row in rows],
+                         hide_index=True, width="stretch", height=min(650, 38 + 35 * len(rows)))
+            chart_rows = [{"Categoria": row["label"], "Valor (R$)": float(row["amount_brl"])}
+                          for row in rows if row["key"] != "excursions" or state == "partial"]
+            if chart_rows:
+                st.bar_chart(chart_rows, x="Categoria", y="Valor (R$)", horizontal=True, height=300)
+                st.caption("Distribuição das parcelas consideradas; despesas sem preço não são barras de valor zero.")
+                if any(row["Valor (R$)"] < 0 for row in chart_rows):
+                    st.caption("Valores negativos são deduções de despesas já cobertas, não receitas.")
+            if report["destination_names"]:
+                st.caption("Destinos: " + ", ".join(report["destination_names"]))
+            if report["free_visits"]:
+                st.caption("Visitas externas/públicas sem ingresso aplicável: " + ", ".join(report["free_visits"]) +
+                           ". Não significa que transporte ou outras atividades sejam gratuitos.")
+        if report["deposit_brl"] is None:
+            st.caption("Caução desconhecida e fora do subtotal.")
+        else:
+            st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
+        can_add_range = bool(report["destination_ids"] and report["pending"])
+        if report["removed_manual_outing_delta_brl"]:
+            guidance = (
+                "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
+                if can_add_range else
+                "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
+            st.warning("O ajuste manual anterior de passeios (" +
+                       money_brl(report["removed_manual_outing_delta_brl"]) +
+                       ") não foi transferido automaticamente. " + guidance)
+        with st.expander("Origem, substituição e referências dos passeios"):
+            st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
+                       " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
+                       " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
+                       " · excedente conhecido anterior: " + money_brl(report["removed_catalog_excess_brl"]) +
+                       ". Nenhuma dessas parcelas é somada automaticamente aos novos bilhetes.")
+            st.caption(f'Câmbio: R$ {eur_fx:g}/€ e R$ {chf_fx:g}/CHF. '
+                       "Uma ida e volta ilustrativa para o casal por destino. "
+                       "Destinos são calculados independentemente; agrupamentos podem mudar os custos. "
+                       "Não confirma retorno, descontos ou tarifa de 2027.")
+            if report["breakdown"]:
+                st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
+                               "Valor de referência": r["known_eur"], "Condição": r["condition"]}
+                              for r in report["breakdown"]], hide_index=True, width="stretch")
+            for row in report["rows"]:
+                if row["key"] != "excursions":
+                    st.text(row["label"] + " — " + row["detail"])
+        with st.expander("Custos pendentes e condições"):
+            if not report["destination_ids"]:
+                st.caption("Nenhum passeio europeu selecionado; o subtotal não inclui visitas futuras.")
+            else:
+                st.caption("Despesas e logística dos passeios a verificar:")
+                for item in report["pending"]:
+                    st.text("• " + item)
+                if report["conditional"]:
+                    st.caption("Condições das referências:")
+                    for item in report["conditional"]:
+                        st.text("• " + item)
+            st.caption("Outras despesas da viagem ainda dependem de validação:")
+            for item in report["other_pending"]:
+                if not item.startswith(("Passeios do roteiro oficial:", "Bilhetes do roteiro oficial", "Passeios:")):
+                    st.text("• " + item)
+        if can_add_range:
+            with st.expander("Faixa com hipóteses adicionais dos passeios"):
+                st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
+                           "bilhetes conhecidos, alimentação diária ou moradia principal. "
+                           "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
+                enabled = st.checkbox("Incluir faixa hipotética",
+                                      **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
+                if enabled:
+                    c1, c2 = st.columns(2)
+                    def valid_amount(value):
+                        return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
+                    low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
+                                          value=None, step=100.,
+                                          **widget_state("fin04a_low_" + scope, None, valid_amount))
+                    high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
+                                           value=None, step=100.,
+                                           **widget_state("fin04a_high_" + scope, None, valid_amount))
+                    if low is None or high is None:
+                        st.caption("Informe os dois valores; campos vazios não significam zero.")
                     else:
-                        a, b = report["conditional_range_brl"]
-                        st.markdown("Com adicionais hipotéticos: **" + money_brl(a) +
-                                    " – " + money_brl(b) + "**.")
-                        st.caption("Somente a hipótese adicional dos passeios foi incluída. Não é previsão probabilística; outras despesas ainda podem variar.")
-    if report["target_brl"] is not None:
-        if report["range_difference_to_target_brl"] is not None:
-            a, b = report["range_difference_to_target_brl"]
-            st.caption("Diferença da faixa hipotética para a meta: " + money_brl(a) + " a " + money_brl(b) + ".")
+                        try:
+                            report = route_budget_projection(plan, basis, pending_range=(low, high), **kwargs)
+                        except ValueError as exc:
+                            st.warning(str(exc))
+                        else:
+                            a, b = report["conditional_range_brl"]
+                            st.markdown("Com adicionais hipotéticos: **" + money_brl(a) +
+                                        " – " + money_brl(b) + "**.")
+                            st.caption("Somente a hipótese adicional dos passeios foi incluída. Não é previsão probabilística; outras despesas ainda podem variar.")
+        if report["target_brl"] is not None:
+            if report["range_difference_to_target_brl"] is not None:
+                a, b = report["range_difference_to_target_brl"]
+                st.caption("Diferença da faixa hipotética para a meta: " + money_brl(a) + " a " + money_brl(b) + ".")
     return report

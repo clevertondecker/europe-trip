@@ -91,6 +91,13 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assert_route_subtotal(app, plan)
         self.assertTrue(any(x.label == "Consultar referência histórica do planejamento" for x in app.expander))
         self.assertTrue(any(x.label == "Premissas de consumo históricas (opcional)" for x in app.expander))
+        markdown = [x.value for x in app.markdown]
+        primary = next(i for i, v in enumerate(markdown) if "Quanto custará nossa viagem?" in v)
+        controls = next(i for i, v in enumerate(markdown) if "TESTE UMA ALTERNATIVA" in v)
+        historical = next(i for i, v in enumerate(markdown) if "#### Referência histórica do planejamento" == v)
+        self.assertLess(primary, controls)
+        self.assertLess(controls, historical)
+        self.assertEqual(app.slider(key="unified_stay").value, plan["total_days"] - plan["italy_days"])
         self.assert_cards(app, "Total oficial", total)
         self.assert_cards(app, "Margem oficial", margin)
         self.assert_cards(app, "Total simulado", total)
@@ -141,6 +148,38 @@ class BudgetParityAppTests(unittest.TestCase):
         app.button(key="ux64_sidebar_nav_1").click().run()
         app.segmented_control(key="ux64_public_task").set_value("Visão geral").run()
         check_planning()
+
+    def test_nondefault_duration_and_detailed_projection(self):
+        from trip_plan_model import new_plan
+        plan = new_plan()
+        plan.update(total_days=65, italy_days=15, packages={"interlaken": []})
+        app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+        app.session_state["advisor_plan"] = deepcopy(plan)
+        app.run()
+        self.assert_clean(app)
+        plan = deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ux64_sidebar_nav_2").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+        self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
+        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        self.assert_clean(app)
+        self.assert_route_subtotal(app, plan)
+        self.assertEqual(app.slider(key="unified_stay").value, 50)
+        self.assertTrue(app.slider(key="unified_stay").disabled)
+        self.assertEqual(app.session_state["advisor_plan"], plan)
+        details = AppTest.from_string("""
+from budget_sections_ui import render_budget_details
+from trip_plan_model import new_plan
+from data_model import load_data
+plan = new_plan()
+plan.update(total_days=65, italy_days=15, packages={"interlaken": []})
+render_budget_details(load_data(), plan, False)
+""", default_timeout=120).run()
+        self.assert_clean(details)
+        self.assert_route_subtotal(details, plan)
+        self.assertTrue(any(x.label == "Composição detalhada das despesas" for x in details.expander))
+        self.assertTrue(any(x.label == "Consultar categorias e fontes da referência histórica" for x in details.expander))
 
     def test_parity_with_known_outing_overage(self):
         # Synthetic ticket fixture, not a research-data change. Choose a real

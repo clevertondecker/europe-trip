@@ -1401,30 +1401,6 @@ elif page == "Orçamento":
         official=official_budget_for_plan(data,live_finance,active_plan())
         # Reserve the first result position; render after the simulation inputs are resolved.
         route_estimate_slot = st.container(key="fin04b_primary_estimate")
-        with st.expander("Consultar referência histórica do planejamento"):
-            st.markdown("#### Referência histórica do planejamento")
-            if official["country_budget_notice"]:
-                st.warning(official["country_budget_notice"])
-            if not official["outings_available"]:
-                st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
-            st.caption("Projeção histórica da planilha · não é a estimativa do roteiro exibida acima")
-            official_cards=kpi_cards([
-                {"name":"Total oficial","value":money_brl(official["total"]),
-                 "hint":"Projeção parcial","icon":"▤"},
-                {"name":"Margem oficial","value":money_brl(official["margin"]),
-                 "hint":"Teto menos projeção","icon":"◈"},
-                {"name":"Teto oficial","value":money_brl(official["cap"]),
-                 "hint":"Cenário oficial","icon":"◎"},
-            ])
-            with st.container(key="ux84_simulation_metrics"):
-                for column,markup in zip(st.columns(3,gap="small"),official_cards):
-                    column.markdown(markup,unsafe_allow_html=True)
-            if official["margin"]<0:
-                st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
-            if official["has_unknown_outing_costs"]:
-                st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
-            if official["planned_days"]!=official["reference_days"]:
-                st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
         # An explicit simulation handoff from Explore is not a fresh visit.
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
@@ -1437,14 +1413,15 @@ elif page == "Orçamento":
         custom=st.checkbox("Personalizar premissas da simulação",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
+        planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
         if not custom:
             # Restore before mounting controls. No stale hypothetical inputs
             # may be displayed as if they were official or applied on re-entry.
             st.session_state.update({
                 "unified_scenario":active_plan()["budget_scenario"],
-                "unified_stay":official["french"]["french_days"],
-                "ux_days":official["french"]["french_days"],
-                "ux_days_value":official["french"]["french_days"],
+                "unified_stay":planned_days,
+                "ux_days":planned_days,
+                "ux_days_value":planned_days,
                 "ux127_use_budget_dining":True,
                 "unified_style":"Equilibrado",
                 "unified_outings":2,"unified_outing_cost":60,
@@ -1481,7 +1458,6 @@ elif page == "Orçamento":
             if custom and compare_target:
                 target=st.number_input("Meta financeira de comparação (R$)",min_value=1000,max_value=10000000,
                                        value=int(scenario["cap_brl"]),step=1000,key="fin01_target")
-            planned_days=active_plan()["total_days"]-active_plan()["italy_days"]
             st.caption(f"Duração da etapa no roteiro atual: {planned_days} dias. A simulação pode ter outra duração.")
             if custom and 40<=planned_days<=80:
                 st.button("Usar duração do roteiro atual",key="fin01_use_plan_duration",
@@ -1514,8 +1490,9 @@ elif page == "Orçamento":
             window_plan={**active_plan(),"total_days":active_plan()["italy_days"]+stay}
             window=housing_window(window_plan)
             st.caption(f"Dias de consumo: {stay} · noites de hospedagem: {window['nights']} · "
-                       f"entrada {window['checkin']} / saída {window['checkout']}. "
-                       "A referência de partida mantém a duração histórica; ajuste para o roteiro desejado.")
+                       f"entrada {window['checkin']} / saída {window['checkout']}.")
+            if stay != french["french_days"]:
+                st.caption(f"A provisão histórica é para {french['french_days']} dias; a estimativa usa {stay} dias na base.")
             st.caption("Aluguel não pesquisado, retornos e bilhetes de 2027 "
                        "não devem ser interpretados como custo zero.")
         with advanced:
@@ -1717,6 +1694,31 @@ elif page == "Orçamento":
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
+        route_details_slot = st.container(key="fin04b_route_details")
+        with st.expander("Consultar referência histórica do planejamento"):
+            st.markdown("#### Referência histórica do planejamento")
+            if official["country_budget_notice"]:
+                st.warning(official["country_budget_notice"])
+            if not official["outings_available"]:
+                st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga. A margem é incompleta.")
+            st.caption("Projeção histórica da planilha · não é a estimativa do roteiro exibida acima")
+            official_cards=kpi_cards([
+                {"name":"Total oficial","value":money_brl(official["total"]),
+                 "hint":"Projeção parcial","icon":"▤"},
+                {"name":"Margem oficial","value":money_brl(official["margin"]),
+                 "hint":"Teto menos projeção","icon":"◈"},
+                {"name":"Teto oficial","value":money_brl(official["cap"]),
+                 "hint":"Cenário oficial","icon":"◎"},
+            ])
+            with st.container(key="ux84_simulation_metrics"):
+                for column,markup in zip(st.columns(3,gap="small"),official_cards):
+                    column.markdown(markup,unsafe_allow_html=True)
+            if official["margin"]<0:
+                st.caption("A projeção supera a antiga meta de referência; isso não invalida a viagem.")
+            if official["has_unknown_outing_costs"]:
+                st.caption("Há preços de passeios pendentes; a margem não é dinheiro livre.")
+            if official["planned_days"]!=official["reference_days"]:
+                st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
         with st.expander("Consultar simulação da referência histórica"):
             st.markdown("#### Simulação da referência histórica")
             delta=round(result["total"]-official["total"],2)
@@ -1777,7 +1779,7 @@ elif page == "Orçamento":
                                 catalog_excess=catalog_extra if custom else 0,
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
-                                target=target if custom else None)
+                                target=target if custom else None, details_container=route_details_slot)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
