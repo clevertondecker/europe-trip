@@ -388,33 +388,29 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     if trip_data is None:
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
-    snapshot=official_budget_for_plan(trip_data,finance_live,plan,catalog=catalog)
-    if snapshot["country_budget_notice"]:
-        st.warning(snapshot["country_budget_notice"])
-    if not snapshot["outings_available"]:
-        st.warning("Referência da planilha, sem recálculo dos passeios do roteiro; revise a seleção antiga.")
-    if visual:
-        st.caption("Projeção do casal")
-        st.markdown("## "+money_brl(snapshot["total"]))
-        a,b=st.columns(2)
-        a.caption("Teto oficial")
-        a.markdown("**"+money_brl(snapshot["cap"])+"**")
-        b.caption("Margem nominal")
-        b.markdown("**"+money_brl(snapshot["margin"])+"**")
-        st.caption(str(len(snapshot["missing"]))+" componente(s) de passeio com preço pendente.")
+    from route_budget_model import (itinerary_cost_basis, itinerary_cost_composition,
+                                    route_budget_projection)
+    try:
+        basis = itinerary_cost_basis(trip_data, finance_live, plan)
+        composition = itinerary_cost_composition(trip_data, finance_live, plan, basis)
+        report = route_budget_projection(plan, basis, catalog=catalog,
+                                         composition=composition)
+    except ValueError:
+        st.warning("Estimativa do roteiro indisponível; revise as premissas em Orçamento.")
     else:
-        st.caption("**Orçamento oficial:** projeção do casal "+
-                   money_brl(snapshot["total"])+
-                   " · margem nominal "+money_brl(snapshot["margin"])+
-                   " · "+str(len(snapshot["missing"]))+
-                   " componente(s) de passeio com preço pendente.")
-    if snapshot["margin"]<0:
-        st.warning("A projeção parcial excede o teto; as escolhas continuam editáveis.")
-    if snapshot["planned_days"]!=snapshot["reference_days"]:
-        st.caption(f'Verba de referência para {snapshot["reference_days"]} dias; '
-                   f'roteiro atual de {snapshot["planned_days"]} dias, sem reprecificação automática.')
-    st.caption("A Itália permanece na verba agregada, sem somar novamente ingressos. "
-               "Valores faltantes não são €0; a margem não é dinheiro livre.")
+        if not report["available"]:
+            st.warning("Estimativa do roteiro indisponível; revise a seleção antiga.")
+        else:
+            value = money_brl(report["partial_total_brl"])
+            if visual:
+                st.caption("Subtotal das despesas consideradas")
+                st.markdown("## " + value)
+            else:
+                st.caption("**Subtotal das despesas consideradas:** " + value)
+            st.caption("Inclui reserva; não é custo final. Há provisões e despesas ainda a validar.")
+            st.caption(str(len(report["pending"])) + " pendência(s) de passeios a verificar.")
+            if report["italy_days"] != report["italy_reference_days"]:
+                st.caption(f'Itália: roteiro de {report["italy_days"]} dias; provisão histórica de {report["italy_reference_days"]} dias.')
     if show_link:
         st.button("Ver orçamento detalhado",key="flow_go_budget",
                   on_click=_navigate,args=("Orçamento","Detalhamento"))
