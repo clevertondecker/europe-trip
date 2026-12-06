@@ -46,6 +46,8 @@ def preview_settings(plan:dict,changes:dict)->dict:
         raise ValueError("Configuração não permitida")
     proposed=deepcopy(plan)
     proposed.update(deepcopy(changes))
+    if plan.get("italy_proposal") and proposed["italy_days"]!=plan["italy_days"]:
+        raise ValueError("Altere a duração pela configuração de noites na etapa Itália")
     validate_plan(proposed)
     # Existing dated outings must remain inside their respective journey stages.
     departure=date.fromisoformat(proposed["departure_date"])
@@ -59,6 +61,8 @@ def preview_settings(plan:dict,changes:dict)->dict:
         exact=item.get("exact_date")
         if exact and not departure<=date.fromisoformat(exact)<italy_end:
             raise ValueError("A nova duração colocaria visitas italianas fora da etapa")
+    # Run the same mutation validation now, before any confirmation.
+    change_plan(plan,changes)
     # Compare against the model-approved defaults for optional legacy fields.
     # This avoids KeyError and phantom edits while preserving the original
     # document and its revision until a user confirms an actual change.
@@ -96,7 +100,7 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
     for key in ("total_days","italy_days"):
         if type(alternative[key]) is not int:
             raise ValueError("Duração inválida")
-    if not 65<=alternative["total_days"]<=75 or not 8<=alternative["italy_days"]<=12:
+    if not 65<=alternative["total_days"]<=75 or not 8<=alternative["italy_days"]<=15:
         raise ValueError("Duração hipotética fora dos limites estudados")
     if alternative["profile"] not in PROFILES or alternative["budget_scenario"] not in BUDGET_LABELS:
         raise ValueError("Premissa hipotética inválida")
@@ -104,6 +108,11 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
         if not isinstance(alternative["base_city"],str):
             raise ValueError("Base inválida")
         alternative["base_city"]="mulhouse" # validate unrelated fields only
+    requires_italy_review=bool(plan.get("italy_proposal") and
+                              alternative["italy_days"]!=plan["italy_days"])
+    if requires_italy_review:
+        # A hypothetical duration is not a new overnight distribution.
+        alternative["italy_proposal"]=None
     validate_plan(alternative)
     alternative["base_city"]=candidate.get("base_city",plan["base_city"])
     differences={key:(plan[key],alternative[key]) for key in permitted
@@ -111,10 +120,11 @@ def compare_alternative(plan:dict,candidate:dict)->dict:
     return {"official":deepcopy(plan),"alternative":alternative,
             "differences":differences,
             "unchanged":["passeios escolhidos","datas e períodos planejados",
-                         "propostas italianas","reservas (não confirmadas)",
+                         ("proposta italiana oficial preservada; alternativa sem distribuição" if requires_italy_review else "propostas italianas"),"reservas (não confirmadas)",
                          "fontes e decisões do Drive"],
             "official_base_supported":not unsupported,
-            "can_apply_official":not unsupported,
+            "can_apply_official":not unsupported and not requires_italy_review,
+            "requires_italy_review":requires_italy_review,
             "not_quoted":["hospedagem de 2027","transporte entre etapas",
                           "viagens e bilhetes sem pesquisa equivalente"]}
 
