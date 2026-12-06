@@ -197,3 +197,26 @@ class RouteBudgetTests(unittest.TestCase):
             self.data, False, other, basis))
         self.assertEqual(comparison["known_outings_brl"], report["known_outings_brl"])
         self.assertNotEqual(comparison["reference_label"], report["reference_label"])
+
+    def test_reference_italy_duration_comes_from_reconciled_scenario(self):
+        from route_budget_model import itinerary_cost_composition
+        data = deepcopy(self.data)
+        plan = {**self.plan, "italy_days": 15, "total_days": 75}
+        scenario = get_scenario(data, plan["budget_scenario"])
+        scenario["reference_italy_days"] = 12
+        basis = itinerary_cost_basis(data, False, plan)
+        ledger = itinerary_cost_composition(data, False, plan, basis)
+        report = route_budget_projection(plan, basis, composition=ledger)
+        self.assertTrue(ledger["composition_reconciled"])
+        self.assertEqual(ledger["reference_italy_days"], 12)
+        self.assertEqual(report["italy_reference_days"], 12)
+        self.assertEqual(report["italy_days"], 15)
+        italy = [r for r in report["rows"] if r["label"].startswith("Itália")]
+        self.assertEqual(len(italy), 1)
+        self.assertEqual(italy[0]["label"], "Itália (~12 dias)")
+        self.assertTrue(any("Duração da Itália diverge" in x for x in ledger["pending"]))
+        self.assertEqual(report["partial_total_brl"],
+                         sum(r["amount_brl"] for r in report["rows"]))
+        scenario.pop("reference_italy_days")
+        fallback = itinerary_cost_composition(data, False, plan, basis)
+        self.assertEqual(fallback["reference_italy_days"], 10)
