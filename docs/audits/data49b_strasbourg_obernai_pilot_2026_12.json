@@ -1,0 +1,375 @@
+{
+  "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+  "archive_url": "https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83582/83582.20261205.003351.187084.zip",
+  "sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350",
+  "service_date": "2026-12-06",
+  "utc_offset_seconds": 3600,
+  "calendar": {
+    "calendar_start": "2026-12-04",
+    "calendar_end": "2027-05-31",
+    "date_covered": true,
+    "active_services": 150,
+    "feed_info": [
+      {
+        "start": "20261204",
+        "end": "20270531",
+        "version": "2026-12-04"
+      }
+    ]
+  },
+  "source_run_id": 47672149513,
+  "source_job_id": 146153514644,
+  "reference_kind": "archived_GTFS_candidate_only",
+  "observations": [
+    {
+      "origin": "mulhouse",
+      "destination": "strasbourg",
+      "selection": "first_direct_TER_morning",
+      "legs": [
+        {
+          "trip_id": "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261212",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182063",
+          "origin_stop": "Mulhouse",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop": "Strasbourg",
+          "departure_seconds": 24300,
+          "arrival_seconds": 27540,
+          "reviewed_hub_path": [],
+          "service_id": "000009",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 2,
+          "destination_stop_sequence": 5
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "strasbourg",
+      "destination": "mulhouse",
+      "selection": "first_direct_TER_late",
+      "legs": [
+        {
+          "trip_id": "OCESN96233F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1908:20261206",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "origin_stop": "Strasbourg",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+          "destination_stop": "Mulhouse",
+          "departure_seconds": 64260,
+          "arrival_seconds": 67440,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 3
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "colmar",
+      "destination": "strasbourg",
+      "selection": "first_direct_TER_morning",
+      "legs": [
+        {
+          "trip_id": "OCESN96206F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:739:20261212",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182014",
+          "origin_stop": "Colmar",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop": "Strasbourg",
+          "departure_seconds": 25560,
+          "arrival_seconds": 27540,
+          "reviewed_hub_path": [],
+          "service_id": "000009",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 3,
+          "destination_stop_sequence": 5
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "strasbourg",
+      "destination": "colmar",
+      "selection": "first_direct_TER_late",
+      "legs": [
+        {
+          "trip_id": "OCESN96233F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1908:20261206",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "origin_stop": "Strasbourg",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182014",
+          "destination_stop": "Colmar",
+          "departure_seconds": 64260,
+          "arrival_seconds": 66060,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 2
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "strasbourg",
+      "destination": "obernai",
+      "selection": "first_direct_TER_morning",
+      "legs": [
+        {
+          "trip_id": "OCESN831770F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87212027:87214056:15:809:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87212027",
+          "origin_stop": "Strasbourg",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214288",
+          "destination_stop": "Obernai",
+          "departure_seconds": 25200,
+          "arrival_seconds": 26940,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 6
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "obernai",
+      "destination": "strasbourg",
+      "selection": "first_direct_TER_late",
+      "legs": [
+        {
+          "trip_id": "OCESN831677F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87214247:87212027:10:1730:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214288",
+          "origin_stop": "Obernai",
+          "destination_stop_id": "StopPoint:OCETrain TER-87212027",
+          "destination_stop": "Strasbourg",
+          "departure_seconds": 61200,
+          "arrival_seconds": 63000,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 3,
+          "destination_stop_sequence": 9
+        }
+      ],
+      "connections": []
+    },
+    {
+      "origin": "mulhouse",
+      "destination": "obernai",
+      "selection": "bounded_best_sample",
+      "legs": [
+        {
+          "trip_id": "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261212",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182063",
+          "origin_stop": "Mulhouse",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214056",
+          "destination_stop": "Sélestat",
+          "departure_seconds": 37020,
+          "arrival_seconds": 39420,
+          "reviewed_hub_path": [],
+          "service_id": "000012",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 3
+        },
+        {
+          "trip_id": "OCESN831777F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87214056:87212027:15:1230:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214056",
+          "origin_stop": "Sélestat",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214288",
+          "destination_stop": "Obernai",
+          "departure_seconds": 40920,
+          "arrival_seconds": 43020,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 8
+        }
+      ],
+      "connections": [
+        {
+          "from_stop_id": "StopPoint:OCETrain TER-87214056",
+          "to_stop_id": "StopPoint:OCETrain TER-87214056",
+          "wait_seconds": 1500,
+          "minimum_seconds": 1200,
+          "status": "same_stop_hypothesis"
+        }
+      ]
+    },
+    {
+      "origin": "obernai",
+      "destination": "mulhouse",
+      "selection": "bounded_best_sample",
+      "legs": [
+        {
+          "trip_id": "OCESN831782F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87212027:87214056:15:1805:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214288",
+          "origin_stop": "Obernai",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214056",
+          "destination_stop": "Sélestat",
+          "departure_seconds": 63060,
+          "arrival_seconds": 65100,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 6,
+          "destination_stop_sequence": 14
+        },
+        {
+          "trip_id": "OCESN96281F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1914:20261206",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214056",
+          "origin_stop": "Sélestat",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182063",
+          "destination_stop": "Mulhouse",
+          "departure_seconds": 67260,
+          "arrival_seconds": 69240,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 3
+        }
+      ],
+      "connections": [
+        {
+          "from_stop_id": "StopPoint:OCETrain TER-87214056",
+          "to_stop_id": "StopPoint:OCETrain TER-87214056",
+          "wait_seconds": 2160,
+          "minimum_seconds": 1200,
+          "status": "same_stop_hypothesis"
+        }
+      ]
+    },
+    {
+      "origin": "colmar",
+      "destination": "obernai",
+      "selection": "bounded_best_sample",
+      "legs": [
+        {
+          "trip_id": "OCESN20100F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87182139:87212027:5:1126:20261212",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87182014",
+          "origin_stop": "Colmar",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214056",
+          "destination_stop": "Sélestat",
+          "departure_seconds": 38580,
+          "arrival_seconds": 39420,
+          "reviewed_hub_path": [],
+          "service_id": "000012",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 2,
+          "destination_stop_sequence": 3
+        },
+        {
+          "trip_id": "OCESN831777F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87214056:87212027:15:1230:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214056",
+          "origin_stop": "Sélestat",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214288",
+          "destination_stop": "Obernai",
+          "departure_seconds": 40920,
+          "arrival_seconds": 43020,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 0,
+          "destination_stop_sequence": 8
+        }
+      ],
+      "connections": [
+        {
+          "from_stop_id": "StopPoint:OCETrain TER-87214056",
+          "to_stop_id": "StopPoint:OCETrain TER-87214056",
+          "wait_seconds": 1500,
+          "minimum_seconds": 1200,
+          "status": "same_stop_hypothesis"
+        }
+      ]
+    },
+    {
+      "origin": "obernai",
+      "destination": "colmar",
+      "selection": "bounded_best_sample",
+      "legs": [
+        {
+          "trip_id": "OCESN831782F1187_F:TER:FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989::87212027:87214056:15:1805:20261206",
+          "route_id": "FR:Line::5ed2f41e-5576-4745-96f5-3682a3f86989:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214288",
+          "origin_stop": "Obernai",
+          "destination_stop_id": "StopPoint:OCETrain TER-87214056",
+          "destination_stop": "Sélestat",
+          "departure_seconds": 63060,
+          "arrival_seconds": 65100,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "C23+",
+          "origin_stop_sequence": 6,
+          "destination_stop_sequence": 14
+        },
+        {
+          "trip_id": "OCESN96281F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182063:4:1914:20261206",
+          "route_id": "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:",
+          "route_type": "2",
+          "origin_stop_id": "StopPoint:OCETrain TER-87214056",
+          "origin_stop": "Sélestat",
+          "destination_stop_id": "StopPoint:OCETrain TER-87182014",
+          "destination_stop": "Colmar",
+          "departure_seconds": 67260,
+          "arrival_seconds": 67860,
+          "reviewed_hub_path": [],
+          "service_id": "000014",
+          "trip_short_name": null,
+          "route_short_name": "K200",
+          "origin_stop_sequence": 1,
+          "destination_stop_sequence": 2
+        }
+      ],
+      "connections": [
+        {
+          "from_stop_id": "StopPoint:OCETrain TER-87214056",
+          "to_stop_id": "StopPoint:OCETrain TER-87214056",
+          "wait_seconds": 2160,
+          "minimum_seconds": 1200,
+          "status": "same_stop_hypothesis"
+        }
+      ]
+    }
+  ]
+}
