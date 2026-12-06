@@ -64,3 +64,12 @@ A projeção de sessão, REC05, handoffs legados REC03B e migração UX128 usam 
 A importação de wishlist, recuperação de arquivo/privada e troca de conta continuam limpando o contexto REC03A, incluindo a prova transitória. Substituições externas ao callback com prova existente são detectadas antes dos handoffs; o contexto é limpo. Testes novos cobrem inclusão, prioridade, remoção, no-op, revisão global, alteração europeia, nova visita europeia, visita italiana, contexto econômico, handoff, restauração e troca de conta.
 
 CI 47684880353: checks aprovados; shard 0 executou 558 testes, com uma falha em fixture REC02 que tratava Roma como novo destino europeu. Substituído por Basel para preservar a mesma asserção de reconfirmação de novo destino europeu; teste separado mantém o isolamento de Roma. Outros shards cancelados. Aceite E2 depende de CI no HEAD final.
+
+
+## D2 — integração ITA02 com main 6225add
+
+Merge de main na branch ITA04 (commit de merge 92f4f3f). Conflitos resolvidos em `italy_honeymoon_ui.py` e `itinerary_flow_ui.py`; dados, validação de atividades compartilhadas, testes e FIN03B do ITA02 preservados. A galeria compartilhada usa o renderizador documental ITA02 para categorias, duração, condições e fontes; o editor italiano reaproveita o mesmo renderizador. Configuração especializada mantém logística por base, comparação de Capri, referências de preços/grades, sugestões agrupadas e vilarejos complementares; não repete o seletor de experiências por cidade. Função histórica permanece compatível com testes existentes.
+
+39 atividades únicas em 10 destinos, seis categorias, 23 referências de preços e sete sugestões de agrupamento. A atividade de barco ao pôr do sol é visível em três cidades, mas contada uma vez no inventário global. Acrescentado teste dessa paridade. Corrigidos caminhos legados de recuperação de filtros para não misturar etapas ao navegar primeiro pela Itália.
+
+ITA03 #375 ainda em draft: integração final de hospedagem e FIN03B aguarda a versão que entrar na main. D2 permanece aberto. CI e inspeção visual ainda não concluídas; sem merge do ITA04.
