@@ -260,6 +260,58 @@
       "retrieved_at": "2026-11-15",
       "valid_for_2027": false,
       "notes": "Tarifa 2026 de Minori–Amalfi €5/pessoa/trecho; horários e volta não verificados."
+    },
+    {
+      "id": "salerno_amalfi",
+      "name": "Salerno → Amalfi ferry",
+      "eur_per_person": 12,
+      "unit": "person_oneway",
+      "category": "ferry",
+      "operator_minutes": 35,
+      "status": "operator_published_2026",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "retrieved_at": "2026-12-06",
+      "valid_for_2027": false,
+      "notes": "Trecho direto observado na tabela de 06/06/2026; sem acesso ao porto e hotel."
+    },
+    {
+      "id": "minori_positano_rt",
+      "name": "Minori ↔ Positano ferry",
+      "eur_per_person": 15,
+      "unit": "person_each_way",
+      "category": "ferry",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "retrieved_at": "2026-12-06",
+      "valid_for_2027": false,
+      "notes": "Tabela 06/06/2026; troca em Amalfi, espera não incluída."
+    },
+    {
+      "id": "amalfi_positano_rt",
+      "name": "Amalfi ↔ Positano ferry",
+      "eur_per_person": 10,
+      "unit": "person_each_way",
+      "category": "ferry",
+      "operator_minutes": 25,
+      "status": "operator_published_2026",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "retrieved_at": "2026-12-06",
+      "valid_for_2027": false,
+      "notes": "Tabela 06/06/2026; navegação, não porta a porta."
+    },
+    {
+      "id": "minori_capri_rt",
+      "name": "Minori ↔ Capri, NLG 2026",
+      "eur_per_person": 56,
+      "unit": "person_roundtrip",
+      "category": "ferry",
+      "operator_minutes": null,
+      "status": "operator_published_2026",
+      "source_url": "https://www.nlg.it/tratte/capri-minori/",
+      "retrieved_at": "2026-12-06",
+      "valid_for_2027": false,
+      "notes": "24/06–30/09/2026, troca em Amalfi; taxa de desembarque separada."
     }
   ],
   "scenarios": [
@@ -629,7 +681,18 @@
       "access": "estação alta velocidade, ferries e ônibus",
       "luggage": "mais simples desde Roma e ao sair para Nápoles",
       "risk": "ferry suspenso aumenta dependência de ônibus e limita passeios",
-      "hotel_five_nights_eur": null
+      "hotel_five_nights_eur": null,
+      "logistics_comparison": {
+        "summary": "Trem desde Roma e para Nápoles; acesso a Pompeia. Ferry direto a Amalfi e Positano; maior deslocamento para dias de praia costeira.",
+        "source_urls": [
+          "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "https://www.nlg.it/tratte/capri-maiori/",
+          "https://www.nlg.it/tratte/capri-minori/"
+        ],
+        "checked_at": "2026-12-06",
+        "status": "editorial_comparison"
+      }
     },
     {
       "id": "maiori",
@@ -639,7 +702,18 @@
       "access": "ferry sazonal e ônibus SITA 5120",
       "luggage": "uma conexão extra desde a estação Salerno; acompanhar bagagens no ferry ou ônibus",
       "risk": "se mar ruim, ir por estrada; Capri direto não é garantido no período",
-      "hotel_five_nights_eur": null
+      "hotel_five_nights_eur": null,
+      "logistics_comparison": {
+        "summary": "Praia e atividades locais reduzem deslocamentos; Positano e Capri exigem troca em Amalfi. SITA como alternativa; planejar saída.",
+        "source_urls": [
+          "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "https://www.nlg.it/tratte/capri-maiori/",
+          "https://www.nlg.it/tratte/capri-minori/"
+        ],
+        "checked_at": "2026-12-06",
+        "status": "editorial_comparison"
+      }
     },
     {
       "id": "minori",
@@ -649,7 +723,18 @@
       "access": "perto de Maiori/Amalfi via ônibus, ferry e caminhada",
       "luggage": "sem estação ferroviária; transferência adicional",
       "risk": "ferries e frequência sazonal pendentes",
-      "hotel_five_nights_eur": null
+      "hotel_five_nights_eur": null,
+      "logistics_comparison": {
+        "summary": "Praia menor, gastronomia, Villa Romana e limoeiros. Positano e Capri exigem troca em Amalfi. Sem estação ferroviária.",
+        "source_urls": [
+          "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "https://www.nlg.it/tratte/capri-maiori/",
+          "https://www.nlg.it/tratte/capri-minori/"
+        ],
+        "checked_at": "2026-12-06",
+        "status": "editorial_comparison"
+      }
     },
     {
       "id": "amalfi",
@@ -659,7 +744,18 @@
       "access": "nó de ferry e ônibus para Ravello/Positano",
       "luggage": "escadas, ladeiras, acesso do hotel e estacionamento podem ser difíceis",
       "risk": "preço de hotel desconhecido e pressão turística",
-      "hotel_five_nights_eur": null
+      "hotel_five_nights_eur": null,
+      "logistics_comparison": {
+        "summary": "Nó de ferries para Positano e Capri e ônibus para Ravello. Menos trocas; porto e praia movimentados; verificar escadas até hotel.",
+        "source_urls": [
+          "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+          "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
+          "https://www.nlg.it/tratte/capri-maiori/",
+          "https://www.nlg.it/tratte/capri-minori/"
+        ],
+        "checked_at": "2026-12-06",
+        "status": "editorial_comparison"
+      }
     }
   ],
   "unknown_costs": [
@@ -683,19 +779,157 @@
       "attractions": [
         {
           "id": "italy_rome__1",
-          "name": "Coliseu e Fórum Romano"
+          "name": "Coliseu e Fórum Romano",
+          "details": {
+            "category": "Cultura",
+            "description": "Coliseu, Fórum e Palatino no mesmo conjunto arqueológico.",
+            "visit_minutes_range": [
+              180,
+              300
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Horário marcado para o Coliseu; terreno irregular e trechos expostos. Reserve só este grande programa no período.",
+            "source_url": "https://colosseo.it/en/tickets/colosseum-roman-forum-palatine/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Fórum e Palatino na janela de 24 horas antes ou depois do horário reservado no Coliseu.",
+            "advertised_eur": null,
+            "price_ref": "colosseum_forum",
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_rome__2",
-          "name": "Vaticano e São Pedro"
+          "name": "Vaticano e São Pedro",
+          "details": {
+            "category": "Cultura",
+            "description": "Museus Vaticanos, Capela Sistina e, se houver disposição, Basílica de São Pedro.",
+            "visit_minutes_range": [
+              180,
+              300
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Reserve museus; confira acesso à basílica separadamente.",
+            "source_url": "https://www.museivaticani.va/content/museivaticani/en/info/orari-musei-vaticani.html",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Museus seg–sáb 08:00–20:00, última entrada 18:00; domingo normalmente fechado, exceção do último domingo. Revalidar calendário 2027.",
+            "advertised_eur": null,
+            "price_ref": "vatican_online",
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_rome__3",
-          "name": "Centro histórico, Panteão e Trevi"
+          "name": "Centro histórico, Panteão e Trevi",
+          "details": {
+            "category": "Cultura",
+            "description": "Panteão, Navona e Trevi formam passeio central a pé.",
+            "visit_minutes_range": [
+              120,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Pausas em cafés; ingresso do Panteão separado das praças. Verificar regras de acesso a Trevi.",
+            "source_url": "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": "pantheon",
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_rome__4",
-          "name": "Trastevere"
+          "name": "Trastevere",
+          "details": {
+            "category": "Gastronomia",
+            "description": "Ruas e praças de Trastevere, com pausa para jantar.",
+            "visit_minutes_range": [
+              90,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Refeição sem horário rígido; consumo não cotado.",
+            "source_url": "https://turismoroma.it/en/quartieri/trastevere-testaccio",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_rome__5",
+          "name": "Villa Borghese e Pincio",
+          "details": {
+            "category": "Descanso",
+            "description": "Parque, lago e terraço panorâmico; museu é visita separada.",
+            "visit_minutes_range": [
+              90,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Caminhada flexível; aluguel de barco e museu não incluídos.",
+            "source_url": "https://www.turismoroma.it/en/places/villa-borghese",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_rome__6",
+          "name": "Gianicolo e pôr do sol",
+          "details": {
+            "category": "Paisagem",
+            "description": "Mirante sobre Roma e alamedas do Gianicolo.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Subida desde Trastevere; considere transporte na subida.",
+            "source_url": "https://www.turismoroma.it/en/quartieri/prati-vaticano",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_rome__7",
+          "name": "Castel Sant’Angelo e margem do Tibre",
+          "details": {
+            "category": "Cultura",
+            "description": "Ponte, exterior do castelo e caminhada ribeirinha; interior opcional.",
+            "visit_minutes_range": [
+              60,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Confira ingresso e horário se entrar; alternativa exterior mais leve.",
+            "source_url": "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -706,15 +940,139 @@
       "attractions": [
         {
           "id": "italy_amalfi__1",
-          "name": "Centro histórico e Duomo"
+          "name": "Centro histórico e Duomo",
+          "details": {
+            "category": "Cultura",
+            "description": "Duomo e ruas da antiga república marítima.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Escadarias e lotação; conferir ingresso e abertura de áreas internas.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_amalfi__2",
-          "name": "Litoral e passeios a pé"
+          "name": "Litoral e passeios a pé",
+          "details": {
+            "category": "Praia",
+            "description": "Orla, praia e pausa junto ao porto.",
+            "visit_minutes_range": [
+              60,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Custos de beach club, refeições e barco não incluídos.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_amalfi__3",
-          "name": "Vista da costa"
+          "name": "Vista da costa",
+          "details": {
+            "category": "Paisagem",
+            "description": "Observar a costa sem contratar passeio.",
+            "visit_minutes_range": [
+              45,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Passeio local conforme calor e lotação.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_amalfi__4",
+          "name": "Museu do Papel",
+          "details": {
+            "category": "Cultura",
+            "description": "Antigo moinho de papel na direção de Valle delle Ferriere.",
+            "visit_minutes_range": [
+              45,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Subida a pé; conferir horários, acesso e preço.",
+            "source_url": "https://www.visitamalfi.info/en/poi/paper-museum/",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_amalfi__5",
+          "name": "Atrani — extensão a pé de Amalfi",
+          "details": {
+            "category": "Descanso",
+            "description": "Vilarejo vizinho com praia e ruelas.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Turismo oficial indica cerca de 700 m entre vilarejos; conferir percurso pedestre e escadas.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_amalfi__6",
+          "name": "Limoeiro e aula de culinária — Amalfi Lemon Experience",
+          "details": {
+            "category": "Gastronomia",
+            "description": "Cultivo e preparo de refeição tradicional em grupo.",
+            "visit_minutes_range": [
+              180,
+              300
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Agendar; degraus íngremes e terreno irregular. Duração editorial.",
+            "source_url": "https://www.amalfilemonexperience.it/tour/lemon-tour-classic-cooking-class/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Experiência compartilhada.",
+            "advertised_eur": {
+              "amount": 200,
+              "unit": "person",
+              "from": false
+            },
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -725,11 +1083,47 @@
       "attractions": [
         {
           "id": "italy_ravello__1",
-          "name": "Mirantes e jardins"
+          "name": "Mirantes e jardins",
+          "details": {
+            "category": "Paisagem",
+            "description": "Jardins da Villa Cimbrone e Terraço do Infinito.",
+            "visit_minutes_range": [
+              90,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Acesso terrestre a Ravello e caminhada até o jardim.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_ravello__2",
-          "name": "Centro histórico"
+          "name": "Centro histórico",
+          "details": {
+            "category": "Descanso",
+            "description": "Centro histórico e pausa em praça.",
+            "visit_minutes_range": [
+              60,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Esforço inclui ônibus de subida e retorno; táxi como alternativa cotada.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -740,11 +1134,47 @@
       "attractions": [
         {
           "id": "italy_positano__1",
-          "name": "Centro e mirantes"
+          "name": "Centro e mirantes",
+          "details": {
+            "category": "Paisagem",
+            "description": "Ruas, casas e mirantes em desnível.",
+            "visit_minutes_range": [
+              90,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Escadas e ladeiras; não presumir acessibilidade.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_positano__2",
-          "name": "Praia e passeio costeiro"
+          "name": "Praia e passeio costeiro",
+          "details": {
+            "category": "Praia",
+            "description": "Descanso à beira-mar e passeio costeiro.",
+            "visit_minutes_range": [
+              90,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Planeje subida e volta ao porto ou ponto de ônibus; serviços não cotados.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -755,11 +1185,91 @@
       "attractions": [
         {
           "id": "italy_capri__1",
-          "name": "Passeio pela ilha"
+          "name": "Passeio pela ilha",
+          "details": {
+            "category": "Paisagem",
+            "description": "Centro de Capri, Piazzetta e tempo livre.",
+            "visit_minutes_range": [
+              120,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Ferry, acesso ao centro e filas elevam esforço do dia; mantenha retorno com margem.",
+            "source_url": "https://www.capri.com/en/sights",
+            "source_kind": "local_guide",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_capri__2",
-          "name": "Vistas da costa"
+          "name": "Vistas da costa",
+          "details": {
+            "category": "Paisagem",
+            "description": "Jardins de Augusto e vistas de Faraglioni e Marina Piccola.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Esforço considera o dia desde a costa; confira ingresso e horário.",
+            "source_url": "https://www.capri.com/en/sights",
+            "source_kind": "local_guide",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_capri__3",
+          "name": "Anacapri e Monte Solaro",
+          "details": {
+            "category": "Paisagem",
+            "description": "Alternativa panorâmica ao centro de Capri, com teleférico de cadeirinhas.",
+            "visit_minutes_range": [
+              120,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Ônibus e filas; confirme equipamento, preço e última volta.",
+            "source_url": "https://www.capri.com/en/e/getting-around",
+            "source_kind": "local_guide",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_capri__4",
+          "name": "Gruta Azul ou passeio de barco pela ilha",
+          "details": {
+            "category": "Paisagem",
+            "description": "Experiência marítima alternativa aos passeios terrestres.",
+            "visit_minutes_range": [
+              120,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Gruta depende do mar; não combine com vários pontos terrestres. Barco e entrada não cotados.",
+            "source_url": "https://www.capri.com/en/e/getting-around",
+            "source_kind": "local_guide",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -770,7 +1280,25 @@
       "attractions": [
         {
           "id": "italy_pompeii__1",
-          "name": "Sítio arqueológico"
+          "name": "Sítio arqueológico",
+          "details": {
+            "category": "Cultura",
+            "description": "Parque arqueológico; escolha percurso temático.",
+            "visit_minutes_range": [
+              180,
+              300
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Calor, pavimento irregular e deslocamento; ingresso nominal, guia opcional. Malas maiores que 30×30×15 cm não entram.",
+            "source_url": "https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Consulta complementar: https://pompeiisites.org/en/visiting-info/visitor-services/",
+            "advertised_eur": null,
+            "price_ref": "pompeii_express",
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -781,11 +1309,69 @@
       "attractions": [
         {
           "id": "italy_maiori__1",
-          "name": "Passeio à beira-mar"
+          "name": "Passeio à beira-mar",
+          "details": {
+            "category": "Descanso",
+            "description": "Orla e caminhada à beira-mar.",
+            "visit_minutes_range": [
+              45,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Pode ser feita após check-in, sem visita paga.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_maiori__2",
-          "name": "Praia"
+          "name": "Praia",
+          "details": {
+            "category": "Praia",
+            "description": "Descanso na praia de Maiori.",
+            "visit_minutes_range": [
+              90,
+              240
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Escolha área pública ou serviço privado conforme disponibilidade; beach clubs não cotados.",
+            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_maiori__3",
+          "name": "Sentiero dei Limoni até Minori",
+          "details": {
+            "category": "Paisagem",
+            "description": "Caminho entre vilarejos por terraços de limoeiros.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Escadas e calor; leve água e volte por ônibus/ferry se necessário.",
+            "source_url": "https://www.travelmar.it/it/tour-del-sentiero-dei-limoni-da-tutte-le-localita-della-costiera-amalfitana",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -796,11 +1382,117 @@
       "attractions": [
         {
           "id": "italy_minori__1",
-          "name": "Centro e orla"
+          "name": "Centro e orla",
+          "details": {
+            "category": "Descanso",
+            "description": "Centro, orla e pausa em confeitaria.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Combine com Maiori sem preencher o dia.",
+            "source_url": "https://www.italia.it/en/campania/salerno/minori",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_minori__2",
-          "name": "Praia"
+          "name": "Praia",
+          "details": {
+            "category": "Praia",
+            "description": "Praia e descanso em Minori.",
+            "visit_minutes_range": [
+              90,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Confira mar e custos dos serviços.",
+            "source_url": "https://www.italia.it/en/campania/salerno/minori",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_minori__3",
+          "name": "Villa Romana de Minori",
+          "details": {
+            "category": "Cultura",
+            "description": "Ruínas e pinturas de antiga villa romana.",
+            "visit_minutes_range": [
+              45,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Horário, ingresso e acessibilidade a revalidar.",
+            "source_url": "https://www.italia.it/en/campania/salerno/minori",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_minori__4",
+          "name": "Confeitaria e sabores locais",
+          "details": {
+            "category": "Gastronomia",
+            "description": "Doces da região em pausa no centro.",
+            "visit_minutes_range": [
+              45,
+              90
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Consumo conforme escolha; não precisa reservar tour.",
+            "source_url": "https://www.italia.it/en/campania/salerno/minori",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_minori__5",
+          "name": "Visita a limoeiro — Sotto i Limoni",
+          "details": {
+            "category": "Gastronomia",
+            "description": "Passeio guiado pelo cultivo local, com degustação.",
+            "visit_minutes_range": [
+              45,
+              75
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Reserva e acesso ao cultivo a confirmar.",
+            "source_url": "https://www.sottoilimoni.com/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Operador anuncia cerca de 45 minutos.",
+            "advertised_eur": {
+              "amount": 30,
+              "unit": "person",
+              "from": true
+            },
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -811,11 +1503,73 @@
       "attractions": [
         {
           "id": "italy_salerno__1",
-          "name": "Centro histórico"
+          "name": "Centro histórico",
+          "details": {
+            "category": "Cultura",
+            "description": "Centro histórico e catedral de Salerno.",
+            "visit_minutes_range": [
+              90,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Confira horários religiosos; combine com almoço.",
+            "source_url": "https://www.italia.it/en/campania/salerno/salerno-il-duomo",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_salerno__2",
-          "name": "Orla"
+          "name": "Orla",
+          "details": {
+            "category": "Descanso",
+            "description": "Orla urbana e jantar sem deslocamento costeiro.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Atividade local; consumo não cotado.",
+            "source_url": "https://www.italia.it/en/campania/salerno",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_salerno__3",
+          "name": "Passeio de barco ao pôr do sol — saída de Salerno",
+          "details": {
+            "category": "Paisagem",
+            "description": "Passeio marítimo compartilhado ou privado com aperitivo.",
+            "visit_minutes_range": [
+              150,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Agendar e verificar clima e porto; não pressupor retorno a outra base após o passeio.",
+            "source_url": "https://noleggiobarchesalerno.it/en/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Duração anunciada de 2,5–3 h para opção privada; compartilhada tem preço próprio.",
+            "advertised_eur": {
+              "amount": 89,
+              "unit": "person",
+              "from": true
+            },
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -826,14 +1580,204 @@
       "attractions": [
         {
           "id": "italy_naples__1",
-          "name": "Centro histórico"
+          "name": "Centro histórico",
+          "details": {
+            "category": "Cultura",
+            "description": "Centro histórico e ruas antigas de Nápoles.",
+            "visit_minutes_range": [
+              90,
+              150
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Se houver só uma noite, escolha percurso curto.",
+            "source_url": "https://www.italia.it/en/campania/naples/naples",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         },
         {
           "id": "italy_naples__2",
-          "name": "Passeios urbanos"
+          "name": "Passeios urbanos",
+          "details": {
+            "category": "Paisagem",
+            "description": "Passeio urbano e orla com vista do Vesúvio.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Castel dell’Ovo apenas exterior até verificar visita interna.",
+            "source_url": "https://www.italia.it/en/campania/naples/naples",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_naples__3",
+          "name": "Jantar napolitano",
+          "details": {
+            "category": "Gastronomia",
+            "description": "Pausa gastronômica na última noite perto do hotel.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "low",
+            "planning": "Escolha restaurante conforme voo; preço não cotado.",
+            "source_url": "https://www.italia.it/en/campania/naples/naples",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
+    }
+  ],
+  "optional_groups": [
+    {
+      "id": "rome_ancient",
+      "name": "Roma antiga",
+      "activity_ids": [
+        "italy_rome__1"
+      ],
+      "visit_minutes_range": [
+        180,
+        300
+      ],
+      "effort": "high",
+      "note": "Reserve Coliseu e faça pausa antes de outra atividade."
+    },
+    {
+      "id": "rome_centre",
+      "name": "Centro histórico de Roma",
+      "activity_ids": [
+        "italy_rome__3"
+      ],
+      "visit_minutes_range": [
+        120,
+        180
+      ],
+      "effort": "medium",
+      "note": "Praças e Panteão a pé; pausa para café."
+    },
+    {
+      "id": "rome_relax",
+      "name": "Villa Borghese e Pincio",
+      "activity_ids": [
+        "italy_rome__5"
+      ],
+      "visit_minutes_range": [
+        90,
+        150
+      ],
+      "effort": "low",
+      "note": "Alternativa de descanso sem ingresso de galeria pressuposto."
+    },
+    {
+      "id": "maiori_minori",
+      "name": "Maiori e Minori",
+      "activity_ids": [
+        "italy_maiori__3",
+        "italy_minori__4"
+      ],
+      "visit_minutes_range": [
+        120,
+        210
+      ],
+      "effort": "medium",
+      "note": "Limoeiros e confeitaria; caminhada num sentido e retorno por transporte."
+    },
+    {
+      "id": "amalfi_atrani",
+      "name": "Amalfi e Atrani",
+      "activity_ids": [
+        "italy_amalfi__1",
+        "italy_amalfi__5"
+      ],
+      "visit_minutes_range": [
+        150,
+        240
+      ],
+      "effort": "medium",
+      "note": "Combine centro e vizinhança se percurso adequado; almoço e praia livres."
+    },
+    {
+      "id": "amalfi_ravello",
+      "name": "Amalfi e Ravello",
+      "activity_ids": [
+        "italy_amalfi__1",
+        "italy_ravello__1"
+      ],
+      "visit_minutes_range": [
+        150,
+        270
+      ],
+      "effort": "high",
+      "note": "Subida terrestre; faixa exclui deslocamentos e filas. Preferir separado se retorno apertado."
+    },
+    {
+      "id": "positano_relax",
+      "name": "Centro e praia de Positano",
+      "activity_ids": [
+        "italy_positano__1",
+        "italy_positano__2"
+      ],
+      "visit_minutes_range": [
+        180,
+        300
+      ],
+      "effort": "medium",
+      "note": "Tempo para escadarias, almoço e retorno; não marque ferry no limite."
+    }
+  ],
+  "complementary_destinations": [
+    {
+      "name": "Atrani",
+      "decision": "extension",
+      "related_activity_id": "italy_amalfi__5",
+      "reason": "Proximidade de Amalfi permite passeio opcional sem criar outra cidade.",
+      "access": "A pé quando percurso adequado; ferry em horários limitados.",
+      "effort": "medium",
+      "cost_note": "Consumo e transporte não cotados.",
+      "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+      "checked_at": "2026-12-06"
+    },
+    {
+      "name": "Cetara",
+      "decision": "defer",
+      "related_activity_id": null,
+      "reason": "Vila pesqueira com diferencial gastronômico; não necessária em toda proposta.",
+      "access": "Travelmar e SITA; conferir retorno. Ferry Maiori–Cetara: 20 min de navegação.",
+      "effort": "medium",
+      "cost_note": "€8 por pessoa/trecho desde Maiori na tabela junho 2026; alimentação não cotada.",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "checked_at": "2026-12-06"
+    },
+    {
+      "name": "Vietri sul Mare",
+      "decision": "defer",
+      "related_activity_id": null,
+      "reason": "Cerâmica artesanal é diferencial; priorizar se interesse específico ou hospedagem em Salerno.",
+      "access": "Travelmar desde Salerno; alternativa terrestre a confirmar.",
+      "effort": "medium",
+      "cost_note": "€6 por pessoa/trecho desde Salerno na tabela junho 2026; consumo não cotado.",
+      "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
+      "checked_at": "2026-12-06"
     }
   ]
 }
