@@ -151,3 +151,91 @@ class FlexibleItalyProposalTests(unittest.TestCase):
         self.assertIn("minori_amalfi_rt",ids)
         self.assertNotIn("salerno_maiori",ids)
         self.assertNotIn("maiori_amalfi_rt",ids)
+
+    def test_adopted_custom_program_is_preserved_when_extended(self):
+        initial=self.make(4,7,0)
+        initial["days_detail"][2][2]="Experiência personalizada em Roma"
+        initial["days_detail"][6][2]="Jantar reservado apenas como hipótese"
+        expanded=self.make(5,9,0,previous_snapshot=initial)
+        self.assertEqual(expanded["days_detail"][2][2],initial["days_detail"][2][2])
+        self.assertEqual(expanded["days_detail"][7][2],initial["days_detail"][6][2])
+        self.assertIn("Dia livre",[row[0] for row in expanded["days_detail"]])
+        with self.assertRaisesRegex(ValueError,"revise o programa"):
+            self.make(3,8,0,previous_snapshot=initial)
+
+    def test_calendar_and_archive_roundtrip_keep_editorial_and_transfer_days(self):
+        import json
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import adopt_italy_starter
+        from attractions_model import load_attractions
+        from smart_calendar_model import availability_matrix,assess_day
+        from continuity_archive_model import make_archive,validate_archive
+        from planning_workflow_model import preview_settings,compare_alternative
+        catalog=load_attractions()
+        plan=adopt_italy_starter(new_plan(),catalog,"balanced",confirmed=True,
+                configuration=dict(rome_nights=5,coast_nights=8,naples_nights=1,coast_base="maiori"))
+        matrix=availability_matrix(plan)
+        self.assertEqual([row["day"] for row in matrix if row["italy_transfer"]],[1,6,14,15])
+        self.assertTrue(all(not row["open_full_day"] for row in matrix if row["italy_transfer"]))
+        self.assertEqual(matrix[15]["activity"],"Instalação")
+        self.assertEqual(matrix[1]["italy_editorial"],plan["italy_proposal"]["days_detail"][1])
+        self.assertFalse(assess_day(plan,{"id":"italy_rome","stage":"Itália"},matrix[0]["date"])["allowed"])
+        self.assertTrue(any(row["open_full_day"] and row["italy_editorial"][0]=="Dia livre"
+                            for row in matrix if row["italy_editorial"]))
+        archive=make_archive(plan,catalog)
+        restored=validate_archive(json.loads(json.dumps(archive)),catalog)
+        self.assertEqual(restored["plan"],plan)
+        with self.assertRaisesRegex(ValueError,"etapa Itália"):
+            preview_settings(plan,{"italy_days":12})
+        alt=compare_alternative(plan,{"italy_days":12})
+        self.assertFalse(alt["can_apply_official"])
+        self.assertIsNone(alt["alternative"]["italy_proposal"])
+        self.assertEqual(alt["official"],plan)
+
+    def test_insufficient_vacation_blocks_adoption_before_confirmation(self):
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import italy_starter_preview
+        from attractions_model import load_attractions
+        plan=new_plan()
+        plan.update(vacation_days=20,setup_days=5)
+        preview=italy_starter_preview(plan,load_attractions(),"balanced",
+                configuration=dict(rome_nights=5,coast_nights=9,naples_nights=0,coast_base="maiori"))
+        self.assertIn("Férias",preview["conflict"])
+        self.assertEqual(plan["italy_days"],10)
+
+
+class FlexibleItalyAppTests(unittest.TestCase):
+    def test_edit_cancel_confirm_15_days_and_restore_on_rerun(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def field(suffix):
+            return next(w for w in app.number_input if w.key and
+                        w.key.startswith("ita01_") and w.key.endswith(suffix))
+        clean()
+        original=deepcopy(app.session_state["advisor_plan"])
+        field("_rome").set_value(5).run()
+        field("_coast").set_value(9).run()
+        clean()
+        custom=next(w for w in app.text_area if w.key and
+                    w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
+        custom.set_value("Dia livre para gastronomia").run()
+        app.button(key="italy_starter_open").click().run()
+        app.button(key="italy_starter_cancel").click().run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],original)
+        app.button(key="italy_starter_open").click().run()
+        app.button(key="italy_starter_confirm").click().run()
+        clean()
+        adopted=app.session_state["advisor_plan"]
+        self.assertEqual(adopted["italy_days"],15)
+        self.assertEqual(adopted["italy_proposal"]["days_detail"][4][2],"Dia livre para gastronomia")
+        self.assertEqual(adopted["revision"],original["revision"]+1)
+        self.assertEqual(field("_coast").value,9)
+        app.run()
+        clean()
+        self.assertEqual(app.session_state["advisor_plan"],adopted)
