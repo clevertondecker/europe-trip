@@ -4006,6 +4006,117 @@
         "transfers": 0,
         "duration_min": 7
       }
+    },
+    {
+      "id": "data50b1-rei-tgv-39708",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "date_heading": "Quels sont les horaires des trains Reims - Champagne-Ardenne TGV le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 39708",
+      "locator": "Opened Monday 7 December table, lines 21–23, 43–48; direct rail, 12 min.",
+      "stops": [
+        {
+          "clock": "08:05",
+          "station": "Reims",
+          "role": "published_departure",
+          "service": "TER 39708"
+        },
+        {
+          "clock": "08:17",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Reims",
+      "page_destination": "Champagne-Ardenne Tgv",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07",
+      "direct_option": {
+        "departure": "08:05",
+        "arrival": "08:17",
+        "service": "TER 39708",
+        "transfers": 0,
+        "duration_min": 12
+      }
+    },
+    {
+      "id": "data50b1-tgv-str-2407",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bezannes/strasbourg",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "date_heading": "Quels sont les horaires des trains Bezannes - Strasbourg le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 2407 - TGV INOUI 12113",
+      "locator": "Opened Monday 7 December table, lines 21–23, 26–30; direct TGV, 78 min.",
+      "stops": [
+        {
+          "clock": "08:41",
+          "station": "Champagne-Ardenne Tgv",
+          "role": "published_departure",
+          "service": "TGV INOUI 2407 - TGV INOUI 12113"
+        },
+        {
+          "clock": "09:59",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Champagne-Ardenne Tgv",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07",
+      "direct_option": {
+        "departure": "08:41",
+        "arrival": "09:59",
+        "service": "TGV INOUI 2407 - TGV INOUI 12113",
+        "transfers": 0,
+        "duration_min": 78
+      }
+    },
+    {
+      "id": "data50b1-str-ob-31614",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/obernai",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Obernai le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31614",
+      "locator": "Opened Monday 7 December table, lines 21–23, 142–149; direct TER, 30 min.",
+      "stops": [
+        {
+          "clock": "10:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 31614"
+        },
+        {
+          "clock": "10:52",
+          "station": "Obernai",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Obernai",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07",
+      "direct_option": {
+        "departure": "10:22",
+        "arrival": "10:52",
+        "service": "TER 31614",
+        "transfers": 0,
+        "duration_min": 30
+      }
     }
   ],
   "journeys": [
@@ -6122,6 +6233,65 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "reims-obernai-2026-12-07",
+      "base_id": "reims",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b1-rei-tgv-39708",
+          "service": "TER 39708",
+          "from": "Reims",
+          "departure": "08:05",
+          "to": "Champagne-Ardenne Tgv",
+          "arrival": "08:17",
+          "from_station_id": "fr:reims-central",
+          "to_station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "capture_id": "data50b1-tgv-str-2407",
+          "service": "TGV INOUI 2407 - TGV INOUI 12113",
+          "from": "Champagne-Ardenne Tgv",
+          "departure": "08:41",
+          "to": "Strasbourg",
+          "arrival": "09:59",
+          "from_station_id": "fr:champagne-ardenne-tgv",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b1-str-ob-31614",
+          "service": "TER 31614",
+          "from": "Strasbourg",
+          "departure": "10:22",
+          "to": "Obernai",
+          "arrival": "10:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Champagne-Ardenne Tgv",
+          "wait_min": 24,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:champagne-ardenne-tgv"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
         }
       ]
     }
