@@ -97,6 +97,10 @@ def _form_settings(plan:dict)->None:
         st.caption("Suas escolhas atuais são a referência. Alterações são revisadas "
                    "e confirmadas antes de atualizar o plano.")
         with st.form("workflow_trip_settings",clear_on_submit=False):
+            from datetime import date
+            depart=st.date_input("Data de partida",value=date.fromisoformat(plan["departure_date"]),
+                                 min_value=date(2027,9,5),key="workflow_departure_date")
+            st.caption("A data de chegada dependerá do voo; o calendário usa a partida como referência ilustrativa.")
             a,b,c=st.columns(3)
             total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
                                  value=plan["total_days"],step=1)
@@ -144,14 +148,17 @@ def _form_settings(plan:dict)->None:
                     "Preferências específicas continuam editáveis ao escolher passeios.")
             submitted=st.form_submit_button("Revisar as mudanças",type="primary")
         if submitted:
-            candidate=dict(total_days=int(total),italy_days=int(italy),
+            candidate=dict(departure_date=depart.isoformat(),total_days=int(total),italy_days=int(italy),
                            vacation_days=int(vacation),setup_days=int(setup),
                            base_city=city,profile=profile,budget_scenario=budget,
                            mandatory_destinations=list(must),
                            excluded_destinations=list(avoid))
             try:
-                st.session_state["workflow_settings_preview"]=preview_settings(
-                    active_plan(),candidate)
+                review=preview_settings(active_plan(),candidate)
+                if {"departure_date","total_days","italy_days","vacation_days","setup_days"} & review["changes"].keys():
+                    from planning_session import validate_timing_groups
+                    validate_timing_groups(active_plan(),review["proposed_plan"])
+                st.session_state["workflow_settings_preview"]=review
             except (ValueError,TypeError,KeyError) as exc:
                 st.session_state.pop("workflow_settings_preview",None)
                 st.error("Revise suas premissas: "+str(exc))
@@ -164,7 +171,7 @@ def _form_settings(plan:dict)->None:
                 st.info("As configurações já são iguais às do plano.")
             else:
                 st.markdown("**Antes de aplicar**")
-                labels={"total_days":"Duração total","italy_days":"Dias na Itália",
+                labels={"departure_date":"Data de partida","total_days":"Duração total","italy_days":"Dias na Itália",
                         "vacation_days":"Férias iniciais","setup_days":"Instalação",
                         "base_city":"Base","profile":"Estilo","budget_scenario":"Orçamento",
                         "mandatory_destinations":"Destinos prioritários",
