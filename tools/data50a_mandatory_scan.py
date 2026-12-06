@@ -76,10 +76,30 @@ def scan(feed):
             "download_url": stable_final_url(final), "sha256": digest}
 
 
+def crossfeed_by_endpoint(scans):
+    """Reuse the bounded join, keeping Ost and West independent."""
+    candidates = join_segments(scans, {p for p in PENDING if p[1] != "interlaken"}, DAY)
+    pairs = {p for p in PENDING if p[1] == "interlaken"}
+    for endpoint in ("Interlaken Ost", "Interlaken West"):
+        filtered = [
+            {**s, "segments": [
+                leg for leg in s["segments"]
+                if leg["destination_id"] != "interlaken"
+                or leg["destination_stop"] == endpoint
+            ]}
+            for s in scans
+        ]
+        matches = join_segments(filtered, pairs, DAY)
+        if any(c["legs"][-1]["destination_stop"] != endpoint for c in matches):
+            raise ValueError("Crossfeed endpoint mismatch")
+        candidates.extend(matches)
+    return candidates
+
+
 def summarize(scans):
     if {s["feed"] for s in scans} != {"sncf", "swiss"} or len(scans) != 2:
         raise ValueError("Both reviewed feeds required")
-    candidates = join_segments(scans, PENDING, DAY)
+    candidates = crossfeed_by_endpoint(scans)
     # Retain exact station identities for direct legs as well; never combine
     # Interlaken Ost and West durations into an asserted common minimum.
     direct = {}
