@@ -7,6 +7,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 from data_model import load_data, money_brl
 from official_budget_model import official_budget_for_plan
+from route_budget_model import itinerary_cost_basis, route_budget_projection
 from attractions_model import load_attractions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -154,6 +155,11 @@ class BudgetParityAppTests(unittest.TestCase):
             self.assert_clean(app)
             self.assert_cards(app, "Total oficial estimado", total)
             self.assert_cards(app, "Margem oficial", margin)
+            expected_route = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
+                                                     catalog=catalog)
+            self.assertEqual(next(x.value for x in app.metric
+                                  if x.label == "Subtotal das despesas consideradas"),
+                             money_brl(expected_route["partial_total_brl"]))
             self.assertTrue(any("Excedente conhecido de passeios" in table.value.to_string()
                                 and money_brl(official["known_excursions_overage_brl"]) in table.value.to_string()
                                 for table in app.dataframe))
@@ -162,6 +168,9 @@ class BudgetParityAppTests(unittest.TestCase):
             self.assert_cards(app, "Total oficial", total)
             self.assert_cards(app, "Total simulado", total)
             self.assert_cards(app, "Margem simulada", margin)
+            self.assertEqual(next(x.value for x in app.metric
+                                  if x.label == "Subtotal das despesas consideradas"),
+                             money_brl(expected_route["partial_total_brl"]))
             self.assertTrue(any("R$ 0,00 vs. oficial" in x.value for x in app.caption))
             app.checkbox(key="ux127_custom_simulation").check().run()
             self.assert_clean(app)

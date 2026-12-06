@@ -9,7 +9,6 @@ from math import isfinite
 from hashlib import sha256
 import json
 
-from attractions_model import load_attractions, load_base_routes
 from data_model import get_scenario
 from official_budget_model import planned_outing_costs, REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from rec08_economic_comparison_model import housing_window
@@ -86,6 +85,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     The target is used only after calculating the amount. The return fare is
     illustrative and one round-trip per destination, not an optimized itinerary.
     """
+    from attractions_model import load_attractions, load_base_routes
     catalog = load_attractions() if catalog is None else catalog
     routes = load_base_routes() if routes is None else routes
     for fx in (eur_fx, chf_fx):
@@ -197,6 +197,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "price_state": price_state,
         "rows": ledger,
         "reference_label": composition["reference_label"] if composition else None,
+        "reference_source": composition["source"] if composition else None,
         "other_pending": tuple(composition["pending"]) if composition else (),
         "deposit_brl": composition["deposit_brl"] if composition else None,
         "italy_reference_days": 10,
@@ -207,7 +208,11 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "target_brl": target,
         "partial_difference_to_target_brl": partial - target if partial is not None and target is not None else None,
         "range_difference_to_target_brl": tuple(v-target for v in interval) if interval is not None and target is not None else None,
-        "breakdown": tuple(costs.get("breakdown", ())),
+        "breakdown": tuple({**row, "item": next(
+            ("Transporte " + names.get(plan["base_city"], plan["base_city"]) + " ↔ " + name
+             for dest, name in names.items()
+             if row["item"] == "Transporte " + plan["base_city"] + " ↔ " + dest),
+            row["item"])} for row in costs.get("breakdown", ())),
         "pending": tuple(dict.fromkeys(missing)),
         "conditional": tuple(conditional),
         "fx_eur": eur_fx,

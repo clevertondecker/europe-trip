@@ -45,7 +45,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
                    " · diferença aritmética (não é margem disponível): " +
                    money_brl(report["partial_difference_to_target_brl"]))
-    st.caption("Premissas de consumo: " + str(report["reference_label"]) +
+    st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
                " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")
     state = report["price_state"]
     outing_label = ("Nenhum passeio selecionado" if state == "empty" else

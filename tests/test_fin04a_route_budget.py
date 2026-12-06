@@ -167,3 +167,33 @@ class RouteBudgetTests(unittest.TestCase):
         self.assertEqual(local["known_outings_brl"], 0)
         self.assertTrue(any("Transporte urbano" in p for p in local["pending"]))
         self.assertEqual(original["other_provisions_with_reserve_brl"], local["other_provisions_with_reserve_brl"])
+
+    def test_fin03b_replacement_and_reference_changes(self):
+        from italy_honeymoon_model import load_honeymoon, italy_budget_preview
+        from unified_budget import resolve_french_budget, scenario_total
+        from budget_composition_model import compose_budget
+        values = dict(rome_hotel_night=150, coast_hotel_night=130,
+                      food_couple_per_day=75, extra_local_transport=150,
+                      additional_admissions=0)
+        preview = italy_budget_preview(load_honeymoon(), "balanced", values, 7.1,
+                                      airport_allocations={"fco_termini": "italy"},
+                                      italy_days=10, remaining_allowance_eur=200)
+        plan = {**self.plan, "packages": {"colmar": []}}
+        scenario = get_scenario(self.data, "70k")
+        budget = resolve_french_budget(scenario, False)
+        result = scenario_total(scenario, budget, french_days=60, outings_weekly=0,
+                                outing_couple_eur=0, fx_brl_per_eur=7.1, use_budget_dining=True,
+                                italy_override_brl=preview["replacement_brl"], compare_historical_cap=False)
+        ledger = compose_budget(scenario, budget, result, custom=True, italy=preview)
+        report = route_budget_projection(plan, result, composition=ledger)
+        italy = [r for r in report["rows"] if r["label"].startswith("Itália")]
+        self.assertEqual(len(italy), 1)
+        self.assertEqual(italy[0]["amount_brl"], Decimal(str(preview["replacement_brl"])))
+        self.assertTrue(report["italy_hypothesis_adopted"])
+        other = {**plan, "budget_scenario": "60k"}
+        from route_budget_model import itinerary_cost_composition
+        basis = itinerary_cost_basis(self.data, False, other)
+        comparison = route_budget_projection(other, basis, composition=itinerary_cost_composition(
+            self.data, False, other, basis))
+        self.assertEqual(comparison["known_outings_brl"], report["known_outings_brl"])
+        self.assertNotEqual(comparison["reference_label"], report["reference_label"])
