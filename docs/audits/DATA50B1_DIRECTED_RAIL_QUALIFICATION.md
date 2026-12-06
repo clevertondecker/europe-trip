@@ -30,3 +30,18 @@ As amostras são unidirecionais, hipotéticas, sem tarifa e sem validade operaci
 4. Recalcular auditoria somente após admissões; 70 tarefas não mudaram nesta rodada. A cobertura de grupos continua distinta da cobertura de pares e o gate de REC12D2 segue condicionado à prova de benefício conforme DATA49B_PILOT_DECISION.
 
 Sem alterações em dados produtivos, regras, orçamento ou UI. Nenhuma alegação de nova cobertura qualificada. Testes novos pendentes de CI.
+
+
+## Rodada 2 — 2026-12-06 — primeira proposta de admissão
+
+A consulta a 06/12 retornou tabelas publicadas para segunda-feira 07/12/2026 em três páginas direcionais oficiais da SNCF. Não se trata de operação observada, nem de revalidação da amostra dominical. As opções diretas da mesma data permitem composição de 167 min, com esperas editoriais de 24 e 23 min.
+
+| Trecho | Serviço | Horário | Fonte / localizador |
+|---|---|---|---|
+| Reims → Champagne-Ardenne TGV | TER 39708 | 08:05–08:17 | https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv, L21–23, L43–48 |
+| Champagne-Ardenne TGV → Strasbourg | TGV INOUI 2407 - TGV INOUI 12113 | 08:41–09:59 | https://www.sncf-connect.com/train/horaires/bezannes/strasbourg, L21–23, L26–30 |
+| Strasbourg → Obernai | TER 31614 | 10:22–10:52 | https://www.sncf-connect.com/train/horaires/strasbourg/obernai, L21–23, L142–149 |
+
+Esta composição é mais curta que a amostra dominical candidata de 173 min, sem validar ou invalidar o mínimo pendente de 138 min. O mínimo anterior permanece no manifesto data50b1_rail_admissions_2026_12.json. A composição de segunda-feira segue o contrato REC06 existente: apenas duas novas vinculações serviço/sentido, estações já revisadas, três capturas factuais e nenhuma mudança de limiar. Não confirma conexão, retorno ou 2027, nem é duração mínima, média, horário de fim de semana ou itinerário completo publicado pela operadora. Não confundir cobertura com viabilidade operacional.
+
+A linha REC06 foi atualizada no branch; teste integrado exige delta de exatamente um par avaliado no mesmo escopo REC12, nível C, nenhum ganho de mínimo comparável e nenhuma alteração nas qualificações das outras 33 cidades. Projeção condicionada à CI: 203/238 pares essenciais, 271/340 requisitos (79,71%), 69 tarefas, 13 pares obrigatórios pendentes. Sem alegar cobertura confirmada antes da CI e revisão. Os demais candidatos permanecem pendentes, inclusive as conexões internacionais via Basel. Não iniciar REC12D2.
