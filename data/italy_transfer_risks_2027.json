@@ -10,7 +10,7 @@
       "operator_minutes": 32,
       "known_couple_sample_eur": 28,
       "fare_note": "€14 por pessoa FCO→Termini, trecho conhecido; hotel depois da estação não incluído",
-      "source_url": "https://www.trenitalia.com/en/services/leonardo-express.html",
+      "source_url": "https://www.trenitalia.com/it/regionale/collegamenti-regionale/leonardo-express.html",
       "luggage": "Sair do aeroporto, localizar plataforma e chegar ao hotel requer margem adicional; táxi alternativo",
       "risks": "Atraso do voo, imigração, bagagens",
       "backup": "Transfer de aeroporto ou táxi oficial até hotel",
@@ -18,7 +18,16 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.trenitalia.com/it/regionale/collegamenti-regionale/leonardo-express.html",
+          "checked_at": "2026-12-06",
+          "period": "Condições consultadas 06/12/2026",
+          "detail": "FCO → Termini sem paradas: 32 min; €14 por pessoa, frequência usual 15 min (algumas faixas 30 min). Estação interna do aeroporto; malas grandes sem suplemento no trem.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "rome_salerno",
@@ -35,7 +44,16 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "observations": [
+        {
+          "source_url": "https://www.italotreno.com/en/destinations-timetable/rome-salerno-tickets",
+          "checked_at": "2026-12-06",
+          "period": "Página comercial consultada 06/12/2026",
+          "detail": "Operador anuncia 1h39 e 10 trens diários; preço desde €14,90. Na classe Smart, volume máximo 75×53×30 cm; verificar classe e tarifa para o dia.",
+          "valid_for_2027": false
+        }
+      ]
     },
     {
       "id": "salerno_maiori",
@@ -66,6 +84,13 @@
           "checked_at": "2026-12-06",
           "period": "14/09–01/11/2026",
           "detail": "Ônibus Amalfi–Maiori–Salerno com horários diferentes por dia e calendário escolar.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.travelmar.it/en/conditions-of-transport",
+          "checked_at": "2026-12-06",
+          "period": "Condições consultadas 06/12/2026",
+          "detail": "Travelmar admite uma mala de 45×35×20 cm por passageiro; excedente pago. Passageiro cuida do embarque e desembarque. Apresentar-se 15 min antes e reservar horário de retorno com antecedência conforme regras.",
           "valid_for_2027": false
         }
       ]
@@ -192,6 +217,13 @@
           "period": "24/06–30/09/2026",
           "detail": "Minori → Capri: 08:35, 09:55, 15:55; Capri → Minori: 09:45, 15:45, 17:15; troca em Amalfi. €56 ida e volta por adulto mais taxa de desembarque de €5/pessoa em abril–outubro.",
           "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.nlg.it/en/general-conditions-of-carriage/",
+          "checked_at": "2026-12-06",
+          "period": "Condições consultadas 06/12/2026",
+          "detail": "NLG inclui um volume até 50×30×15 cm e 5 kg; excedentes pagos. Passageiro responsável por movimentar bagagem. Não assumir mesma franquia Travelmar.",
+          "valid_for_2027": false
         }
       ]
     },
@@ -201,7 +233,7 @@
       "mode": "Ônibus para Nápoles / transfer terrestre; Alibus em Nápoles",
       "operator_minutes": null,
       "known_couple_sample_eur": null,
-      "fare_note": "€5 por pessoa no Alibus Nápoles; transfer entre costa e Nápoles pendente",
+      "fare_note": "Referência original de €5/pessoa no Alibus (novembro de 2026), não revalidada nesta rodada; transfer costa–Nápoles pendente.",
       "source_url": "https://www.anm.it/s/alibus?language=it",
       "luggage": "Saindo de Maiori/Minori exige transporte terrestre e margem de check-in; sem tempo exato de porta-a-porta",
       "risks": "Trânsito e voo cedo; ferry não é meio confiável no dia do voo",
@@ -267,6 +299,13 @@
           "checked_at": "2026-12-06",
           "period": "Tabela desde 06/06/2026",
           "detail": "6 saídas de Salerno 09:00–18:00; Minori → Salerno 7 saídas 09:15–19:25.",
+          "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.travelmar.it/en/conditions-of-transport",
+          "checked_at": "2026-12-06",
+          "period": "Condições consultadas 06/12/2026",
+          "detail": "Bagagem adicional sujeita a tarifa; acesso e manuseio das malas são responsabilidade do passageiro.",
           "valid_for_2027": false
         }
       ]
