@@ -1667,9 +1667,8 @@ elif page == "Orçamento":
                 "base":current_plan["base_city"],
                 "incomplete":official["has_unknown_outing_costs"],
                 "destinations":official_cities}
-            st.caption("Passeios importados do roteiro oficial. Os custos destas "
-                       "atrações ainda não foram recalculados para a base hipotética "
-                       "selecionada; compare as rotas em Roteiro → Explorar bases.")
+            st.caption("Na projeção histórica, os passeios mantêm a origem oficial. "
+                       "A estimativa baseada no roteiro recalcula as referências para a base hipotética.")
 
         if attraction_ref:
             st.markdown("<div class='page-section'>Passeios escolhidos no roteiro</div>",
@@ -1706,7 +1705,8 @@ elif page == "Orçamento":
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
-        st.markdown("#### Simulação")
+        route_estimate_slot = st.container()
+        st.markdown("#### Simulação da referência histórica")
         delta=round(result["total"]-official["total"],2)
         delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
         st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
@@ -1727,6 +1727,7 @@ elif page == "Orçamento":
                             f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
                             unsafe_allow_html=True)
         # FIN03A: explain the same canonical result without re-running the calculator.
+        composition = None
         try:
             from budget_composition_ui import render_budget_composition, render_composition_margin_notice
             from budget_composition_model import simulation_origins
@@ -1756,11 +1757,15 @@ elif page == "Orçamento":
         from route_budget_ui import render_route_budget
         route_plan = {**current_plan, "base_city": selected_base_id,
                       "total_days": current_plan["italy_days"] + stay} if custom else current_plan
-        render_route_budget(data, live_finance, route_plan, context="simulation",
-                            result=result if custom else None,
-                            eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
-                            chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
-                            target=target if custom else official["cap"])
+        with route_estimate_slot:
+            render_route_budget(data, live_finance, route_plan, context="simulation",
+                                result=result if custom else None,
+                                composition=composition if custom else None,
+                                manual_outing_delta=excursions_delta if custom else 0,
+                                catalog_excess=catalog_extra if custom else 0,
+                                eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
+                                chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
+                                target=target if custom else official["cap"])
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "

@@ -12,10 +12,26 @@ from ux64_navigation_model import select_public_task
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     st.markdown(page_header(
         "Visão financeira", "NOSSA EUROPA 2027 · ORÇAMENTO",
-        "Consulte as estimativas e a margem do cenário oficial, sempre com contexto de fonte.",
-        tag="Valores de referência", variant="compact",
+        "Veja os custos considerados para o roteiro e as pendências antes de comparar a meta.",
+        tag="Estimativa do roteiro", variant="compact",
     ),unsafe_allow_html=True)
     official=official_budget_for_plan(data,finance_live,plan)
+    scenario=official["scenario"]
+    from route_budget_ui import render_route_budget
+    render_route_budget(data, finance_live, plan, target=scenario["cap_brl"])
+    with st.expander("Consultar referência histórica oficial"):
+        _render_historical_summary(official, finance_live)
+    render_quotes_summary(data,plan,finance_live)
+    st.markdown(next_action(
+        "Compare cenários sem alterar o plano",
+        "Simule duração, cidade-base e gastos antes de confirmar decisões.",
+        variant="compact",
+    ),unsafe_allow_html=True)
+    st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
+              on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
+    st.caption("A referência oficial não muda ao simular alternativas.")
+
+def _render_historical_summary(official, finance_live):
     if not official["outings_available"]:
         st.warning("Referência da planilha, sem recálculo dos passeios do roteiro. A verba original de passeios permanece incluída; revise a seleção antiga.")
     scenario=official["scenario"]
@@ -42,8 +58,6 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
         st.caption(f'Verba de referência para {official["reference_days"]} dias; roteiro atual de {official["planned_days"]} dias.')
     if not finance_live:
         st.info("Dados financeiros em snapshot histórico. Confirme no Drive antes de reservar.")
-    from route_budget_ui import render_route_budget
-    render_route_budget(data, finance_live, plan, target=scenario["cap_brl"])
     st.markdown(section_heading(
         "DISTRIBUIÇÃO","Principais despesas previstas",
         "Valores de referência por categoria, sem cotação definitiva.",
@@ -55,15 +69,7 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
         rows.append({"Categoria":"Excedente conhecido de passeios",
                      "Valor (R$)":money_brl(official["known_excursions_overage_brl"])})
     st.dataframe(rows,hide_index=True,width="stretch",height=265)
-    render_quotes_summary(data,plan,finance_live)
-    st.markdown(next_action(
-        "Compare cenários sem alterar o plano",
-        "Simule duração, cidade-base e gastos antes de confirmar decisões.",
-        variant="compact",
-    ),unsafe_allow_html=True)
-    st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
-              on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    st.caption("A referência oficial não muda ao simular alternativas.")
+
 
 
 def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
