@@ -1,0 +1,31 @@
+name: DATA50A supplemental rail research (advisory)
+on:
+  push:
+    branches: [data50a-unbiased-base-screening]
+    paths:
+      - 'tools/data50a_supplemental_rail.py'
+      - '.github/workflows/data50a-supplemental-rail.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [germany_long, germany_regional, belgium, luxembourg]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Sample dated railway archive
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data50a_supplemental_rail --feed "$FEED" --output "data50a-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50a-supplemental-${{ matrix.feed }}
+          path: data50a-${{ matrix.feed }}.json
+          if-no-files-found: error
