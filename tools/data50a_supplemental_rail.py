@@ -31,12 +31,21 @@ ARCHIVES = {
 }
 
 
+ARCHIVE_SHA256 = {
+    "germany_long": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+    "germany_regional": "5b8c8d3a9a93b55748a257f4ef74f567cb4213ba638ba2122ed066c630be99e3",
+    "luxembourg": "25dc4dd98b3d9dab483d0664ee7d17a64dc3da9cf9b4c06cac222cd5106f0e8a",
+}
+
+
 def scan(feed):
     source = ARCHIVES[feed]
     raw, final = download_feed(feed, source=source)
     if stable_final_url(final) != source[0]:
         raise ValueError("Unexpected archive URL")
     digest = hashlib.sha256(raw).hexdigest()
+    if feed in ARCHIVE_SHA256 and digest != ARCHIVE_SHA256[feed]:
+        raise ValueError("Archive digest changed")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         check_archive(z, feed)
         calendar = calendar_metadata(z, DAY)
@@ -68,7 +77,7 @@ def scan(feed):
             "unresolved_pairs": sorted(PENDING - found), "promotion_count": 0,
             "limitations": ["Single-feed bounded same-stop rail search only",
                             "No cross-network interchange verification",
-                            "First-read digest, endpoint IDs need review",
+                            "Pinned digest where previously observed; endpoint IDs need review",
                             "No return, fare, independence or 2027 confirmation"]}
 
 
