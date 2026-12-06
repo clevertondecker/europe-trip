@@ -102,7 +102,9 @@ from trip_plan_model import new_plan
 from unified_budget import resolve_french_budget, scenario_total
 from budget_composition_model import compose_budget
 data = load_data()
-plan = new_plan()
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"] = new_plan()
+plan = dict(st.session_state["test_plan"])
 plan.update(italy_days=15, total_days=75, packages=st.session_state.get("test_packages", {}))
 scenario = get_scenario(data, plan["budget_scenario"])
 scenario["reference_italy_days"] = 12

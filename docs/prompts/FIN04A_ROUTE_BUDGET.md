@@ -27,3 +27,5 @@ CI inicial 47702549597: única falha real em ARCH15B, helper `_money` com nome r
 - Hipóteses adicionais usam ux_widget_state.widget_state e chaves shadow de sessão, limpas pelo ciclo REC03A existente. Permanecem quando widgets são desmontados e remontados, desde que o escopo seja compatível. Sem persistência externa.
 - Detalhamento simulado histórico recolhido em expander na tela de Simulações. Não alteradas fórmulas financeiras, nem removidos controles e valores.
 - Validação visual local: Chromium disponível, mas Streamlit não instalado e checkout GitHub indisponível por DNS neste ambiente. Sem screenshots reais; não confundir AppTest com inspeção visual.
+
+Validação anterior aos ajustes finais: HEAD f990d9c, workflow 47703803632, seis jobs aprovados. Testes novos: referência italiana 12 dias e fallback, orientação com/sem destinos, restauração de widgets após desmontagem, navegação real Visão financeira → Simulações → Visão financeira → Planejar → Visão financeira, valores da faixa, troca de meta, câmbio, revisão, destinos, conta e limpeza na recuperação real UX122. CI do novo HEAD exigida; não confundir aprovação anterior com aprovação final.
