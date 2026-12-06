@@ -82,8 +82,21 @@ def accept_approved_plan(next_plan:dict)->dict:
     """Adopt a reviewed optimizer proposal; may queue opt-in persistence."""
     return _commit(next_plan)
 
+def validate_timing_groups(before:dict,candidate:dict)->None:
+    timing=("departure_date","total_days","italy_days","vacation_days","setup_days")
+    if not any(before[key]!=candidate[key] for key in timing):
+        return
+    groups=st.session_state.get("ux48_weekend_groups")
+    if groups is not None:
+        from ux48_weekend_groups_model import validate_groups
+        validate_groups(groups,candidate,load_attractions())
+
+
 def update_fields(**changes)->dict:
-    return _commit(change_plan(bootstrap(),changes))
+    before=bootstrap()
+    candidate=change_plan(before,changes)
+    validate_timing_groups(before,candidate)
+    return _commit(candidate)
 
 def select_package(destination:str,items:list[str])->dict:
     # Enforce catalog membership at the canonical UI mutation boundary.
@@ -136,12 +149,7 @@ def accept_italy_starter(variant:str,*,confirmed:bool=False,configuration:dict|N
     before=bootstrap()
     candidate=adopt_italy_starter(before,load_attractions(),variant,
                                   confirmed=confirmed,configuration=configuration)
-    groups=st.session_state.get("ux48_weekend_groups")
-    if candidate["italy_days"]!=before["italy_days"] and groups is not None:
-        # Reject incompatible existing groups rather than letting reconciliation
-        # remove them as an incidental consequence of a longer honeymoon.
-        from ux48_weekend_groups_model import validate_groups
-        validate_groups(groups,candidate,load_attractions())
+    validate_timing_groups(before,candidate)
     return _commit(candidate)
 
 
