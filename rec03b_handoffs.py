@@ -102,14 +102,13 @@ def apply_handoff(state, *, interests=None, discovery=None, research=None):
     request=state.pop(PENDING,None)
     if request is None:
         return None
-    from ux502_destination_interests_model import empty_interests
+    from comparison_destinations_model import session_comparison_interests
     from trip01_supplemental_discovery import build_exploration_discovery
     from base_research_expanded_model import load_research
     try:
         if not isinstance(request,dict):
             raise ValueError("Encaminhamento inválido.")
-        if interests is None:
-            interests=state.get("ux502_interests",empty_interests())
+        interests=session_comparison_interests(state, interests)
         if discovery is None:
             discovery=build_exploration_discovery()
         if research is None:
@@ -172,8 +171,8 @@ def current_context(state, kind, *, interests, discovery, research):
     if context.get("scope")!=state.get(SCOPE):
         return None
     try:
-        from comparison_destinations_model import from_state
-        projected=from_state(state,discovery) if "plan_id" in context["scope"].get("snapshot",{}) else interests
+        from comparison_destinations_model import from_state, session_comparison_interests
+        projected=from_state(state,discovery) if "plan_id" in context["scope"].get("snapshot",{}) else session_comparison_interests(state, interests)
         return validate_handoff(context["scope"],projected,discovery,research,
                                 context["base_ids"],kind)
     except (ValueError,KeyError,TypeError):
