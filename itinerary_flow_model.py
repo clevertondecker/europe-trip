@@ -213,41 +213,52 @@ def schedule_italy_day(plan:dict,catalog:dict,dest_id:str,
     return change_plan(plan,{"flexible_visits":visits})
 
 
-def italy_starter_preview(plan:dict,catalog:dict,variant:str)->dict:
-    """Preview a *complete, distinct* proposal before a single atomic adoption."""
+def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None)->dict:
+    """Preview the exact candidate and its calendar impacts without mutation."""
+    from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
-    snapshot=proposal_snapshot(data,variant)
+    snapshot=(proposal_snapshot(data,variant) if configuration is None else
+              flexible_proposal_snapshot(data,variant,**configuration))
     lookup={d["id"]:d for d in destinations(catalog)}
     starter=[]
     for dest_id in snapshot["itinerary_place_ids"]:
         available=lookup[dest_id]["attractions"]
-        # Rome's three major research clusters and Amalfi's first two,
-        # plus at least one attraction per other research-backed stop.
         count=3 if dest_id=="italy_rome" else 2 if dest_id=="italy_amalfi" else 1
         chosen=[a["id"] for a in available[:count]]
         period=("Durante Roma" if dest_id=="italy_rome"
-                else "Última noite em Nápoles" if dest_id=="italy_naples"
+                else "Última noite em Nápoles" if dest_id=="italy_naples" and snapshot["naples_nights"]
                 else "Durante a Costa Amalfitana")
         starter.append((dest_id,chosen,period))
     added=[x for x in starter if not is_selected(plan,x[0])]
     unchanged=[x[0] for x in starter if is_selected(plan,x[0])]
+    visits=deepcopy(plan.get("flexible_visits",[]))
+    for dest_id,ids,period in added:
+        visits.append(_validated_choice(catalog,dest_id,ids,period))
+    changes={"flexible_visits":visits,"italy_proposal":snapshot,"italy_days":snapshot["days"]}
+    error=None
+    try:
+        change_plan(plan,changes)
+    except ValueError as exc:
+        error=str(exc)
     return {"variant":variant,"snapshot":snapshot,"to_add":added,
             "unchanged":unchanged,"requires_confirmation":True,
             "does_not_set_dates":True,"hotel_base_approved":False,
-            "reservations":False}
+            "reservations":False,"conflict":error,
+            "italy_days_delta":snapshot["days"]-plan["italy_days"]}
 
 
 def adopt_italy_starter(plan:dict,catalog:dict,variant:str,
-                        *,confirmed:bool=False)->dict:
+                        *,confirmed:bool=False,configuration:dict|None=None)->dict:
     if not confirmed:return deepcopy(plan)
-    preview=italy_starter_preview(plan,catalog,variant)
+    preview=italy_starter_preview(plan,catalog,variant,configuration=configuration)
+    if preview["conflict"]:
+        raise ValueError(preview["conflict"])
     visits=deepcopy(plan.get("flexible_visits",[]))
     for dest_id,ids,period in preview["to_add"]:
         visits.append(_validated_choice(catalog,dest_id,ids,period))
-    # A single revision contains the full proposal (day by day, coast base,
-    # and 4/4/1 vs. 4/5/0 nights), preserving existing individual selections.
     return change_plan(plan,{"flexible_visits":visits,
-                             "italy_proposal":preview["snapshot"]})
+                             "italy_proposal":preview["snapshot"],
+                             "italy_days":preview["snapshot"]["days"]})
 
 
 def validate_flow_backup(plan:dict,catalog:dict)->None:
