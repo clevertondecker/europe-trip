@@ -131,10 +131,18 @@ def schedule_italy_visit(destination:str,day:str|None)->dict:
                                       destination,day))
 
 
-def accept_italy_starter(variant:str,*,confirmed:bool=False)->dict:
+def accept_italy_starter(variant:str,*,confirmed:bool=False,configuration:dict|None=None)->dict:
     from itinerary_flow_model import adopt_italy_starter
-    return _commit(adopt_italy_starter(bootstrap(),load_attractions(),
-                                      variant,confirmed=confirmed))
+    before=bootstrap()
+    candidate=adopt_italy_starter(before,load_attractions(),variant,
+                                  confirmed=confirmed,configuration=configuration)
+    groups=st.session_state.get("ux48_weekend_groups")
+    if candidate["italy_days"]!=before["italy_days"] and groups is not None:
+        # Reject incompatible existing groups rather than letting reconciliation
+        # remove them as an incidental consequence of a longer honeymoon.
+        from ux48_weekend_groups_model import validate_groups
+        validate_groups(groups,candidate,load_attractions())
+    return _commit(candidate)
 
 
 def schedule_package(day:str,destination:str)->dict:
