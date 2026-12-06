@@ -105,12 +105,11 @@ class ItalyHoneymoonAppTests(unittest.TestCase):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertIn("italy_honeymoon_variant",
                       {x.key for x in app.segmented_control})
-        self.assertIn("italy_honeymoon_extra_night",
-                      {x.key for x in app.checkbox})
+        self.assertTrue(any(x.key and x.key.startswith("ita01_") and x.key.endswith("_days") for x in app.slider))
         app.segmented_control(key="italy_honeymoon_variant").set_value(
             "Econômico e logístico").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        app.checkbox(key="italy_honeymoon_extra_night").check().run()
+        next(w for w in app.slider if w.key and w.key.startswith("ita01_") and w.key.endswith("_days")).set_value(11).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.session_state["advisor_plan"],initial)
 
