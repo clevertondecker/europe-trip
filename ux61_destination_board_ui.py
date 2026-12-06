@@ -15,7 +15,14 @@ def _open_research(destination_id, name):
     state = st.session_state
     select_public_task(state, "Explorar", "Descobrir")
     # An explicit target must remain visible even after incompatible filters.
-    state["ux502_discovery_filters"] = {
+    from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE
+    from destination_identity import outing_destination_id
+    place = next((row for row in _discovery()["destinations"]
+                  if destination_id and outing_destination_id(row["id"]) == outing_destination_id(destination_id)), None)
+    stage = place.get("stage", FRANCE_STAGE) if place else state.get("ux501_active_stage", FRANCE_STAGE)
+    state["ux501_active_stage"] = stage
+    key = "ux502_italy_discovery_filters" if stage == ITALY_STAGE else "ux502_discovery_filters"
+    state[key] = {
         "ux501_country": "Todos os países", "ux501_categories": [],
         "ux501_search": name, "ux501_page": 1,
     }
