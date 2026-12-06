@@ -12,7 +12,7 @@ from city_market import load_market
 from city_compare import load_cities
 from city_research import load_audit
 from trip01_supplemental_discovery import build_exploration_discovery
-from ux502_destination_interests_model import empty_interests,ordered_interests,PRIORITIES
+from ux502_destination_interests_model import empty_interests,comparison_interests,PRIORITIES
 from base_recommendation_evidence_model import _wishlist_matrix_builder
 from base_scenario_model import expanded_rail_routes
 from rail_evidence_unified_model import canonical_place
@@ -108,7 +108,7 @@ def city_profile(base_id,*,research=None,discovery=None,interests=None,projectio
     editorial=next((c for c in historical["cities"] if c["id"]==base_id),None)
     audit=next((c for c in load_audit()["cities"] if c["id"]==base_id),None)
     names={d["id"]:d for d in discovery["destinations"]}
-    priorities={i["destination_id"]:i["priority"] for i in ordered_interests(
+    priorities={i["destination_id"]:i["priority"] for i in comparison_interests(
         empty_interests() if interests is None else interests,discovery)}
     # Private interests are never overwritten. This temporary document is only
     # a request to the existing read-only matrix to enumerate the full catalog.
@@ -144,7 +144,9 @@ def city_profile(base_id,*,research=None,discovery=None,interests=None,projectio
     candidates=base_attractions(base_id)
     candidate_by_id={a["id"]:a for a in candidates}
     local=[]
-    for item in names.get(base_id,{}).get("attractions",[]):
+    local_destination=next((row for row in names.values()
+                            if canonical_place(row["id"])==canonical_place(base_id)), {})
+    for item in local_destination.get("attractions",[]):
         original=canonical.get(item["id"],{})
         candidate=candidate_by_id.get(item["id"],{})
         local.append({**item,"summary":original.get("summary") or candidate.get("notes"),

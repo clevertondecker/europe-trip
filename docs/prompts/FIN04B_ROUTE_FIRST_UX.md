@@ -25,3 +25,8 @@ O orçamento continua parcial, com provisões herdadas, e não representa cotaç
 - Excedente de bilhetes e seus avisos recolhidos em seção explicitamente histórica; controle manual de variação de passeios identificado como histórico.
 - Faixa hipotética válida exibida junto ao subtotal, sem duplicar a soma; campos vazios, faixa inválida e opção desativada não exibem resultado antigo.
 - Testes cobrem posição, invalidação, restauração e independência do subtotal ao alternar o excedente histórico.
+
+## Integração com CONS01
+- Mantida a API compartilhada itinerary_projection_inputs/current_itinerary_projection de CONS01, sem helper concorrente.
+- Subtotal em métrica nas quatro superfícies, sem teto/margem no resumo; reconciliação histórica completa preservada no detalhamento recolhido, com aviso de não somar as projeções.
+- Mantidos os contratos de consistência e demais mudanças da main. Nova CI obrigatória no merge commit.

@@ -4,7 +4,7 @@ import streamlit as st
 from data_model import money_brl
 from ux_widget_state import widget_state
 from base_scenario_model import base_country, base_options, hypothetical_city_name
-from route_budget_model import (itinerary_cost_inputs, route_budget_projection,
+from route_budget_model import (itinerary_projection_inputs, route_budget_projection,
                                 outing_hypothesis_scope)
 
 
@@ -27,14 +27,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     else:
         st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     try:
-        if result is None:
-            basis, composition = itinerary_cost_inputs(data, source_live, plan)
-        else:
-            basis = result
-            if composition is None:
-                raise ValueError("Composição da simulação indisponível")
-        kwargs = dict(composition=composition, manual_outing_delta=manual_outing_delta,
-                      catalog_excess=catalog_excess, eur_fx=eur_fx, chf_fx=chf_fx, target=target)
+        basis, kwargs = itinerary_projection_inputs(
+            data, source_live, plan, result=result, composition=composition,
+            manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
+            eur_fx=eur_fx, chf_fx=chf_fx, target=target)
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))

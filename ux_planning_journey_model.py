@@ -87,3 +87,10 @@ def clear_planning_context(state):
         if isinstance(key,str) and (key.startswith(("flow_journey_","ita01_","ita05c_","italy_honeymoon_"))
                                     or key=="italy_starter_pending"):
             state.pop(key,None)
+
+
+def clear_workflow_context(state):
+    """Only on plan replacement/identity transition, not ordinary navigation."""
+    for key in list(state.keys()):
+        if isinstance(key,str) and key.startswith(("workflow_","ux37_return_")):
+            state.pop(key,None)

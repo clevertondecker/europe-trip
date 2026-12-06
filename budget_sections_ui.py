@@ -82,9 +82,12 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
     ),unsafe_allow_html=True)
     from route_budget_ui import render_route_budget
     render_route_budget(data, finance_live, plan, context="details")
+    official = official_budget_for_plan(data, finance_live, plan)
     with st.expander("Consultar categorias e fontes da referência histórica"):
-        st.caption("Valores históricos por categoria. As estimativas de uma simulação "
-                   "são exibidas na aba Simulações, sem sobrescrever o orçamento oficial.")
+        st.markdown("#### Reconciliação da referência histórica")
+        st.caption("As categorias abaixo são os valores originais da planilha. "
+                   "A estimativa do roteiro acima substitui a provisão de passeios e usa a duração atual. "
+                   "Não some as duas projeções.")
         labels={"rent":"Moradia","groceries":"Supermercado","dining":"Restaurantes e bares",
                 "transport":"Transporte local","excursions":"Passeios"}
         from base_scenario_model import base_country
@@ -105,6 +108,11 @@ def render_budget_details(data:dict,plan:dict,finance_live:bool)->None:
         st.caption("Total de referência: "+money_brl(baseline["total"])+
                    " · teto: "+money_brl(scenario["cap_brl"])+
                    " · margem: "+money_brl(baseline["balance"]))
+        st.caption("Excedente conhecido de passeios: "+money_brl(official["known_excursions_overage_brl"])+
+                   " · projeção histórica ajustada: "+money_brl(official["total"])+
+                   " · margem nominal ajustada: "+money_brl(official["margin"]))
+        if not official["outings_available"] or official["has_unknown_costs"]:
+            st.warning("Referência histórica ajustada incompleta; margem nominal não é valor disponível.")
         if abs(baseline["rounding_difference"])>.1:
             st.warning("Há diferença de arredondamento no orçamento. Validar planilha.")
         st.warning("Valores não incluem cotações verificadas de hospedagem mobiliada para "

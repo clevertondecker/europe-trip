@@ -244,7 +244,7 @@ _compact_budget(plan, load_attractions(), load_data(), False, show_link=False, v
 """
         app=AppTest.from_string(source,default_timeout=90).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(any("Subtotal das despesas consideradas" == c.value for c in app.caption))
+        self.assertTrue(any("Subtotal das despesas consideradas" == m.label for m in app.metric))
         self.assertTrue(any("Nenhum passeio europeu selecionado" in c.value for c in app.caption))
         self.assertTrue(any("15 dias" in c.value and "10 dias" in c.value for c in app.caption))
         self.assertTrue(any("França" in w.value for w in app.warning))
@@ -253,7 +253,7 @@ _compact_budget(plan, load_attractions(), load_data(), False, show_link=False, v
             app.run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertTrue(any("Estimativa do roteiro indisponível" in w.value for w in app.warning))
-            self.assertFalse(any("Subtotal das despesas consideradas" == c.value for c in app.caption))
+            self.assertFalse(any("Subtotal das despesas consideradas" == m.label for m in app.metric))
 
     def test_research_only_overview_opens_catalog_without_mutation(self):
         source="""

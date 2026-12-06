@@ -387,15 +387,13 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     if trip_data is None:
         st.caption("Custos disponíveis em Orçamento; ainda há valores sem cotação.")
         return
-    from route_budget_model import itinerary_cost_inputs, route_budget_projection
+    from route_budget_model import current_itinerary_projection
     from route_budget_ui import outing_status_text
     from official_budget_model import country_budget_notice
     from base_scenario_model import base_country
     try:
-        basis, composition = itinerary_cost_inputs(trip_data, finance_live, plan)
-        report = route_budget_projection(plan, basis, catalog=catalog,
-                                         composition=composition)
-    except ValueError:
+        report = current_itinerary_projection(trip_data, finance_live, plan, catalog=catalog)
+    except (ValueError, KeyError, TypeError):
         st.warning("Estimativa do roteiro indisponível; revise as premissas em Orçamento.")
     else:
         if not report["available"]:
@@ -403,8 +401,7 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
         else:
             value = money_brl(report["partial_total_brl"])
             if visual:
-                st.caption("Subtotal das despesas consideradas")
-                st.markdown("## " + value)
+                st.metric("Subtotal das despesas consideradas", value)
             else:
                 st.caption("**Subtotal das despesas consideradas:** " + value)
             st.caption("Inclui reserva; não é custo final. Há provisões e despesas ainda a validar.")

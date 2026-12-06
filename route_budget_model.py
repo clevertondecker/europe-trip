@@ -58,10 +58,25 @@ def itinerary_cost_composition(data, source_live, plan, result):
                           italy_days=plan["italy_days"], window=window)
 
 
-def itinerary_cost_inputs(data, source_live, plan):
-    """Shared preparation of the reconciled current-route projection."""
-    basis = itinerary_cost_basis(data, source_live, plan)
-    return basis, itinerary_cost_composition(data, source_live, plan, basis)
+def itinerary_projection_inputs(data, source_live, plan, *, result=None, composition=None,
+                                manual_outing_delta=0, catalog_excess=0,
+                                eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
+                                target=None, catalog=None):
+    """Single composition path for all standard and hypothetical route estimates."""
+    if result is None:
+        result=itinerary_cost_basis(data,source_live,plan)
+        composition=itinerary_cost_composition(data,source_live,plan,result)
+    elif composition is None:
+        raise ValueError("Composição da simulação indisponível")
+    kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
+                catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
+                catalog=catalog)
+    return result,kwargs
+
+
+def current_itinerary_projection(data, source_live, plan, **options):
+    basis,kwargs=itinerary_projection_inputs(data,source_live,plan,**options)
+    return route_budget_projection(plan,basis,**kwargs)
 
 
 def outing_hypothesis_scope(identity, plan, report):

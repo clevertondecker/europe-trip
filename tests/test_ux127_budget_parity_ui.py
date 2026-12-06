@@ -26,8 +26,8 @@ class BudgetParityAppTests(unittest.TestCase):
         expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan),
                                            catalog=catalog)
         subtotal = money_brl(expected["partial_total_brl"])
-        self.assertTrue(any(x.value == "## " + subtotal for x in app.markdown), subtotal)
-        self.assertTrue(any(x.value == "Subtotal das despesas consideradas" for x in app.caption))
+        self.assertEqual(next(x.value for x in app.metric
+                              if x.label == "Subtotal das despesas consideradas"), subtotal)
         self.assertFalse(any(x.value in ("Teto oficial", "Margem nominal") for x in app.caption))
 
     def assert_route_subtotal(self, app, plan, catalog=None):

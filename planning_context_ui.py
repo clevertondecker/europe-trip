@@ -11,7 +11,7 @@ from base_scenario_model import base_options
 from planning_session import active_plan,update_fields
 from planning_workflow_model import (
     BUDGET_LABELS,TRIP_STYLES,settings,preview_settings,
-    compare_alternative,resume_target,breadcrumb,
+    compare_alternative,resume_target,breadcrumb,reviewed_changes,preference_options,
 )
 
 def show_settings(*,initial:bool=False)->None:
@@ -104,7 +104,7 @@ def _form_settings(plan:dict)->None:
             a,b,c=st.columns(3)
             total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
                                  value=plan["total_days"],step=1)
-            italy=b.number_input("Dias na Itália",min_value=min(10,plan["italy_days"]),max_value=15,
+            italy=b.number_input("Dias na Itália",min_value=8,max_value=15,
                                  value=plan["italy_days"],step=1,disabled=bool(plan.get("italy_proposal")))
             if plan.get("italy_proposal"):
                 st.caption("Ajuste a duração e as noites juntas na etapa Itália.")
@@ -130,13 +130,13 @@ def _form_settings(plan:dict)->None:
             budget=b.selectbox("Cenário financeiro",list(BUDGET_LABELS),
                                index=list(BUDGET_LABELS).index(plan["budget_scenario"]),
                                format_func=lambda k:BUDGET_LABELS[k])
-            from attractions_model import load_attractions
-            catalog=load_attractions()
-            named={d["id"]:d["name"] for d in catalog["destinations"]}
-            for old in (plan.get("mandatory_destinations",[])+
-                        plan.get("excluded_destinations",[])):
-                named.setdefault(old,old+" (registrado anteriormente)")
+            from trip01_supplemental_discovery import build_trip_discovery
+            named=preference_options(plan,build_trip_discovery())
             with st.expander("Preferências principais"):
+                st.caption("Intenções do planejamento, distintas de Minha lista. "
+                           "O consultor europeu considera exclusões nas alternativas pesquisadas; "
+                           "as demais preferências orientam a revisão manual. "
+                           "Não filtram automaticamente as sugestões de bases nem substituem o roteiro.")
                 must=st.multiselect("Destinos que quero priorizar",list(named),
                     default=plan.get("mandatory_destinations",[]),
                     format_func=lambda key:named[key],key="workflow_priority_destinations", placeholder="Escolha uma ou mais opções")
@@ -164,7 +164,8 @@ def _form_settings(plan:dict)->None:
                 st.error("Revise suas premissas: "+str(exc))
         review=st.session_state.get("workflow_settings_preview")
         if review:
-            if review["original_revision"]!=active_plan()["revision"]:
+            if (review["plan_id"]!=plan["plan_id"]
+                    or review["original_revision"]!=active_plan()["revision"]):
                 st.warning("O plano foi alterado em outra ação. Revise as mudanças novamente.")
                 st.session_state.pop("workflow_settings_preview",None)
             elif review["same_choice"]:
@@ -186,10 +187,7 @@ def _form_settings(plan:dict)->None:
                 if left.button("Confirmar mudanças do meu plano",
                                key="workflow_settings_confirm",type="primary"):
                     try:
-                        changes={key:delta["proposed"]
-                                 for key,delta in review["changes"].items()}
-                        if active_plan()["revision"]!=review["original_revision"]:
-                            raise ValueError("Plano alterado; revise novamente")
+                        changes=reviewed_changes(active_plan(),review)
                         update_fields(**changes)
                         st.session_state["workflow_settings_open"]=False
                         st.session_state.pop("workflow_settings_preview",None)
@@ -228,7 +226,7 @@ def _form_alternative(plan:dict)->None:
                              value=plan["total_days"],step=1,
                              key="workflow_alt_total_days")
         c,d=st.columns(2)
-        italy=c.number_input("Dias na Itália (alternativa)",min_value=min(10,plan["italy_days"]),max_value=15,
+        italy=c.number_input("Dias na Itália (alternativa)",min_value=8,max_value=15,
                              value=plan["italy_days"],step=1,key="workflow_alt_italy_days")
         budget=d.selectbox("Orçamento da alternativa",list(BUDGET_LABELS),
                            index=list(BUDGET_LABELS).index(plan["budget_scenario"]),
@@ -246,6 +244,17 @@ def _form_alternative(plan:dict)->None:
         except (ValueError,KeyError,TypeError) as exc:
             st.warning(str(exc))
             comparison=None
+        current_changes = ({key: after for key, (_, after) in comparison["differences"].items()}
+                           if comparison and comparison["can_apply_official"] else {})
+        approved=st.session_state.get("workflow_alt_preview")
+        if approved is not None:
+            try:
+                if not current_changes:
+                    raise ValueError("A alternativa mudou; revise novamente")
+                reviewed_changes(plan,approved,expected_changes=current_changes)
+            except (ValueError,KeyError,TypeError):
+                st.session_state.pop("workflow_alt_preview",None)
+                st.warning("A alternativa ou o plano mudou; revise novamente.")
         if comparison:
             if not comparison["differences"]:
                 st.info("A alternativa é idêntica ao seu plano.")
@@ -269,7 +278,7 @@ def _form_alternative(plan:dict)->None:
                 st.info("Para adotar outra duração, revise a distribuição de noites na etapa Itália.")
             elif not comparison["can_apply_official"]:
                 st.info("A candidata tem pesquisa exploratória, mas ainda não integra "
-                        "as quatro bases validadas no modelo oficial. Não pode ser "
+                        "o cadastro de bases aceitas no modelo oficial. Não pode ser "
                         "promovida sem revisão de rotas, custos e regras.")
             elif comparison["differences"]:
                 if st.button("Revisar aplicação ao meu plano",
@@ -277,7 +286,10 @@ def _form_alternative(plan:dict)->None:
                     changes={key:after for key,(_,after) in
                              comparison["differences"].items()}
                     try:
-                        st.session_state["workflow_alt_preview"]=preview_settings(plan,changes)
+                        preview=preview_settings(plan,changes)
+                        from planning_session import validate_timing_groups
+                        validate_timing_groups(plan,preview["proposed_plan"])
+                        st.session_state["workflow_alt_preview"]=preview
                     except (ValueError,KeyError,TypeError) as exc:
                         st.session_state.pop("workflow_alt_preview",None)
                         st.error(str(exc))
@@ -291,13 +303,16 @@ def _form_alternative(plan:dict)->None:
                                    "dias e premissas, mas não cria reservas.")
                         if st.button("Confirmar aplicação ao plano atual",
                                      key="workflow_alt_confirm"):
-                            changes={k:v["proposed"] for k,v in
-                                     approved["changes"].items()}
-                            update_fields(**changes)
-                            st.session_state.pop("workflow_alt_preview",None)
-                            st.session_state["workflow_change_notice"]=(
-                                "Alternativa aplicada ao plano da sessão; salve sua revisão.")
-                            st.rerun()
+                            try:
+                                changes=reviewed_changes(active_plan(),approved,expected_changes=current_changes)
+                                update_fields(**changes)
+                                st.session_state.pop("workflow_alt_preview",None)
+                                st.session_state["workflow_change_notice"]=(
+                                    "Alternativa aplicada ao plano da sessão; salve sua revisão.")
+                                st.rerun()
+                            except (ValueError,KeyError,TypeError) as exc:
+                                st.session_state.pop("workflow_alt_preview",None)
+                                st.error(str(exc))
         if st.button("Fechar comparação",key="workflow_alt_close"):
             st.session_state["workflow_compare_open"]=False
             st.session_state.pop("workflow_alt_preview",None)

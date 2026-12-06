@@ -529,6 +529,19 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if discarded:
         st.warning("A proposta contém destinos marcados para descartar: "+", ".join(discarded)+
                    ". Revise a seleção ou hospedagem; nada será removido automaticamente.")
+    from planning_workflow_model import preference_review
+    from destination_identity import outing_destination_id
+    preference_names={outing_destination_id(key): name for key,name in places.items()}
+    proposed_ids=list(snapshot["itinerary_place_ids"])+[
+        v["destination_id"] for v in preview["candidate_visits"] if v["stage"]=="Itália"]
+    preferences=preference_review(plan,proposed_ids,scope_ids=places)
+    if preferences["avoided_included"]:
+        st.warning("Preferências do planejamento: destinos a evitar presentes na proposta ou nas visitas: "
+                   +", ".join(preference_names[key] for key in preferences["avoided_included"])
+                   +". Revise antes de adotar; não removemos visitas automaticamente.")
+    if preferences["priorities_missing"]:
+        st.info("Preferências do planejamento: prioridades ainda fora da proposta e das visitas: "
+                +", ".join(preference_names[key] for key in preferences["priorities_missing"])+".")
     st.caption("Adotar salva a distribuição e o programa exibidos; não confirma hotel, datas ou reservas.")
     review_visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     review_sample=ticket_sample(d,chosen,snapshot=snapshot,visits=review_visits)
