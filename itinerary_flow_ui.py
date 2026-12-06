@@ -185,6 +185,12 @@ def _render_add(plan:dict,catalog:dict)->None:
                 st.session_state[pick_key]=[x for x in draft if x in labels]
             from ux55_visual_outing_ui import render_destination_preview
             render_destination_preview(dest,catalog,st.session_state[pick_key])
+            if stage==ITALY_STAGE:
+                from italy_honeymoon_ui import render_italy_activity_details
+                from italy_honeymoon_model import load_honeymoon
+                with st.expander("Detalhes das experiências · tempo, esforço e fontes"):
+                    research=load_honeymoon()
+                    render_italy_activity_details(dest["attractions"],research["prices"])
             st.markdown("##### Escolha as atrações para este passeio")
             picked=st.multiselect("Atrações desejadas (opcionais, até 5)",list(labels),
                                   format_func=lambda key:labels[key],
@@ -234,6 +240,11 @@ def _edit_destination(row:dict,catalog:dict,*,force_expanded:bool=False)->None:
     labels={x["id"]:x["name"] for x in item["attractions"]}
     with st.expander("Editar "+item["name"],
                      expanded=force_expanded or st.session_state.get("flow_edit_target")==row["id"]):
+        if row["stage"]==ITALY_STAGE:
+            from italy_honeymoon_ui import render_italy_activity_details
+            from italy_honeymoon_model import load_honeymoon
+            with st.expander("Detalhes das experiências · tempo, esforço e fontes"):
+                render_italy_activity_details(item["attractions"],load_honeymoon()["prices"])
         attractions=st.multiselect(
             "Atrações em "+item["name"],list(labels),
             default=[x for x in row["attractions"] if x in labels],
