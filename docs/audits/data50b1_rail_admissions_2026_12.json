@@ -156,7 +156,9 @@
         "data50b1-str-bas-96209",
         "data50b1-ic61-615-monday"
       ]
-    },
+    }
+  ],
+  "deferred": [
     {
       "original": null,
       "record": {
@@ -190,7 +192,246 @@
         "data50b1-nan-str-5537",
         "data50b1-str-bas-96221",
         "data50b1-ic61-627-monday"
-      ]
+      ],
+      "reason": "CI 47684855342 did not establish a new REC10 assessed pair. Retain the full evidence outside the live overlay until the projection discrepancy is reconciled, without relaxing qualification.",
+      "station": {
+        "station": "Nancy",
+        "station_id": "fr:nancy-central",
+        "place_id": "nancy",
+        "country": "FR",
+        "route_slug": "nancy",
+        "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/nancy",
+        "locator": "Official SNCF Nancy station page, Hall Thiers; distinct from Lorraine TGV. Editorial station identifier.",
+        "review_status": "reviewed_station_binding"
+      },
+      "captures": [
+        {
+          "id": "data50b1-nan-str-5537",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/nancy/strasbourg",
+          "checked_at": "2026-12-06",
+          "service_date": "2026-12-07",
+          "date_heading": "Quels sont les horaires des trains Nancy - Strasbourg le Lundi 7 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TGV INOUI 5537",
+          "locator": "Opened Monday 7 December table L21–23, L107–109, direct TGV.",
+          "stops": [
+            {
+              "clock": "12:26",
+              "station": "Nancy",
+              "role": "published_departure",
+              "service": "TGV INOUI 5537"
+            },
+            {
+              "clock": "13:29",
+              "station": "Strasbourg",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Nancy",
+          "page_destination": "Strasbourg",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-07",
+          "direct_option": {
+            "departure": "12:26",
+            "arrival": "13:29",
+            "service": "TGV INOUI 5537",
+            "transfers": 0,
+            "duration_min": 63
+          }
+        },
+        {
+          "id": "data50b1-str-bas-96221",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/bale",
+          "checked_at": "2026-12-06",
+          "service_date": "2026-12-07",
+          "date_heading": "Quels sont les horaires des trains Strasbourg - Bâle le Lundi 7 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TER 96221",
+          "locator": "Opened Monday 7 December table L21–23, L145–152, direct TER.",
+          "stops": [
+            {
+              "clock": "13:51",
+              "station": "Strasbourg",
+              "role": "published_departure",
+              "service": "TER 96221"
+            },
+            {
+              "clock": "15:08",
+              "station": "Basel Sbb",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Strasbourg",
+          "page_destination": "Basel Sbb",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-07",
+          "direct_option": {
+            "departure": "13:51",
+            "arrival": "15:08",
+            "service": "TER 96221",
+            "transfers": 0,
+            "duration_min": 77
+          }
+        },
+        {
+          "id": "data50b1-ic61-627-monday",
+          "kind": "retained_official_annual_rail_rows",
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "checked_at": "2026-12-06",
+          "service_date": "2026-12-07",
+          "source_relation": "official_annual_timetable",
+          "raw_source_archived": false,
+          "service": "IC61 627",
+          "locator": "Monday-specific visual re-review of annual tables 500 p.5 / 310 p.4 and legends; existing BLS notice retained.",
+          "stops": [
+            {
+              "clock": "15:30",
+              "station": "Basel Sbb",
+              "role": "published_departure",
+              "service": "IC61 627"
+            },
+            {
+              "clock": "17:22",
+              "station": "Interlaken West",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Basel Sbb",
+          "page_destination": "Interlaken West",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "official_annual_timetable",
+          "direct_option": {
+            "departure": "15:30",
+            "arrival": "17:22",
+            "service": "IC61 627",
+            "transfers": 0,
+            "duration_min": 112
+          },
+          "annual_calendar": {
+            "valid_from": "2025-12-14",
+            "valid_until": "2026-12-12",
+            "reviewed_service_date": "2026-12-07",
+            "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+            "weekday": 0
+          },
+          "annual_sections": [
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "page": 5,
+              "service": "IC61 627",
+              "from": "Basel SBB",
+              "to": "Bern",
+              "departure": "15:30",
+              "arrival": "16:26"
+            },
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "page": 4,
+              "service": "IC61 627",
+              "from": "Bern",
+              "to": "Interlaken West",
+              "departure": "16:34",
+              "arrival": "17:22"
+            }
+          ],
+          "annual_calendar_pages": [
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "page": 17
+            },
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+              "page": 18
+            },
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "page": 12
+            },
+            {
+              "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+              "page": 13
+            }
+          ],
+          "calendar_note": "Reviewed Monday 7 December 2026 separately against tables 500 p.5 and 310 p.4, calendar legends 500 pp.17–18 and 310 pp.12–13. No operating-day restriction on IC61 627 clocks; notes 20 and 17 refer to bicycle reservations. Annual schedule only; BLS works truncate at West.",
+          "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
+          "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+        }
+      ],
+      "journey": {
+        "id": "nancy-interlaken-2026-12-07",
+        "base_id": "nancy",
+        "destination_id": "interlaken",
+        "service_date": "2026-12-07",
+        "review_status": "manual_direct_passenger_rows_rechecked",
+        "independent_crosscheck": false,
+        "operation_verified": false,
+        "legs": [
+          {
+            "capture_id": "data50b1-nan-str-5537",
+            "service": "TGV INOUI 5537",
+            "from": "Nancy",
+            "departure": "12:26",
+            "to": "Strasbourg",
+            "arrival": "13:29",
+            "from_station_id": "fr:nancy-central",
+            "to_station_id": "fr:strasbourg-central"
+          },
+          {
+            "capture_id": "data50b1-str-bas-96221",
+            "service": "TER 96221",
+            "from": "Strasbourg",
+            "departure": "13:51",
+            "to": "Basel Sbb",
+            "arrival": "15:08",
+            "from_station_id": "fr:strasbourg-central",
+            "to_station_id": "ch:basel-sbb"
+          },
+          {
+            "capture_id": "data50b1-ic61-627-monday",
+            "service": "IC61 627",
+            "from": "Basel Sbb",
+            "departure": "15:30",
+            "to": "Interlaken West",
+            "arrival": "17:22",
+            "from_station_id": "ch:basel-sbb",
+            "to_station_id": "ch:interlaken-west"
+          }
+        ],
+        "connections": [
+          {
+            "station": "Strasbourg",
+            "wait_min": 22,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "fr:strasbourg-central"
+          },
+          {
+            "station": "Basel Sbb",
+            "wait_min": 22,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "ch:basel-sbb"
+          }
+        ]
+      },
+      "annual_date_review": {
+        "calendar": {
+          "valid_from": "2025-12-14",
+          "valid_until": "2026-12-12",
+          "reviewed_service_date": "2026-12-07",
+          "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+          "weekday": 0
+        },
+        "calendar_note": "Reviewed Monday 7 December 2026 separately against tables 500 p.5 and 310 p.4, calendar legends 500 pp.17–18 and 310 pp.12–13. No operating-day restriction on IC61 627 clocks; notes 20 and 17 refer to bicycle reservations. Annual schedule only; BLS works truncate at West."
+      }
     }
   ]
 }
