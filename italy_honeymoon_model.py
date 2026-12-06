@@ -220,6 +220,82 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
     }
 
 
+
+def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
+                               coast_nights:int,naples_nights:int,coast_base:str,
+                               itinerary_place_ids:list[str]|None=None,
+                               days_detail:list[list[str]]|None=None)->dict:
+    """Build an editable hypothesis in the existing snapshot format.
+
+    The original research remains immutable. No dates, bookings, ticket prices
+    or attendance are inferred from a changed distribution. Free days are
+    explicit editorial rows rather than unscheduled obligations.
+    """
+    from copy import deepcopy
+
+    original=proposal_snapshot(payload,scenario_id)
+    counts=(rome_nights,coast_nights,naples_nights)
+    if (any(type(n) is not int for n in counts) or
+            rome_nights<1 or coast_nights<1 or naples_nights<0 or
+            not 9<=sum(counts)<=14):
+        raise ValueError("Distribua de 9 a 14 noites entre Roma e a costa; Nápoles é opcional")
+    bases={b["id"]:b["label"] for b in payload["coast_bases"]}
+    if coast_base not in bases:
+        raise ValueError("Base costeira não pesquisada")
+    places={p["id"]:p["name"] for p in payload["itinerary_places"]}
+    same_distribution=(counts==(original["rome_nights"],original["coast_nights"],
+                                original["naples_nights"]) and
+                       coast_base==original["coast_base_proposed"])
+    if itinerary_place_ids is None:
+        if same_distribution:
+            ids=original["itinerary_place_ids"]
+        else:
+            # A changed distribution is not permission to book every stop
+            # in the old template. Start with the lodging bases.
+            ids=["italy_rome","italy_"+coast_base]
+            if naples_nights:
+                ids.append("italy_naples")
+    else:
+        ids=deepcopy(itinerary_place_ids)
+    required={"italy_rome","italy_"+coast_base}
+    if naples_nights:
+        required.add("italy_naples")
+    if (not isinstance(ids,list) or any(not isinstance(x,str) for x in ids) or
+            len(ids)!=len(set(ids)) or not required<=set(ids) or
+            not set(ids)<=set(places)):
+        raise ValueError("Destinos incompatíveis com as hospedagens ou o catálogo")
+    nights=sum(counts)
+    if days_detail is None:
+        if same_distribution and ids==original["itinerary_place_ids"]:
+            program=original["days_detail"]
+        else:
+            def free(place):
+                return ["Dia livre",place,"Descanso, praia ou experiências à escolha.",
+                        "low","a definir","flex"]
+            def transfer(title,place,description):
+                return [title,place,description,"low","a definir","logistics"]
+            coast=places["italy_"+coast_base]
+            program=[transfer("Chegada","Roma","Chegada, instalação e descanso.")]
+            program.extend(free("Roma") for _ in range(rome_nights-1))
+            program.append(transfer("Troca de base",coast,"Deslocamento e instalação; não é dia inteiro de turismo."))
+            program.extend(free(coast) for _ in range(coast_nights-1))
+            if naples_nights:
+                program.append(transfer("Troca de base","Nápoles","Deslocamento e instalação."))
+                program.extend(free("Nápoles") for _ in range(naples_nights-1))
+            program.append(transfer("Saída da Itália","A definir","Transição para a França; logística a confirmar."))
+    else:
+        program=deepcopy(days_detail)
+    if (not isinstance(program,list) or len(program)!=nights+1 or
+            any(not isinstance(row,list) or len(row)!=6 or
+                any(not isinstance(value,str) or len(value)>550 for value in row)
+                for row in program)):
+        raise ValueError("O programa deve conter uma linha editorial para cada dia")
+    return {**original,"days":nights+1,"nights":nights,
+            "rome_nights":rome_nights,"coast_nights":coast_nights,
+            "naples_nights":naples_nights,"coast_base_proposed":coast_base,
+            "itinerary_place_ids":deepcopy(ids),"days_detail":deepcopy(program)}
+
+
 def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None,
                          airport_allocations=None):
     """FIN03B: a compatible, explicitly scoped hypothesis; no plan mutation.
