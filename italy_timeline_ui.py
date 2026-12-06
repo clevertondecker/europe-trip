@@ -1,0 +1,133 @@
+"""Read-only projection of ITA01 lodging and editorial days, not a calendar writer."""
+from datetime import date
+
+import streamlit as st
+
+from itinerary_flow_model import ITALY_STAGE, UNASSIGNED, get_choice, selected_rows_for_stage
+
+
+def project_italy_timeline(snapshot, plan, catalog):
+    """Group relative days by nights; never derive visit IDs from editorial text.
+
+    Exact dates belong to selected_rows_for_stage. Only associate them with
+    relative days when the displayed snapshot is the adopted one; a different
+    draft cannot reinterpret the official dates or silently move visits.
+    """
+    stays = [("italy_rome", snapshot["rome_nights"]),
+             ("italy_" + snapshot["coast_base_proposed"], snapshot["coast_nights"])]
+    if snapshot["naples_nights"]:
+        stays.append(("italy_naples", snapshot["naples_nights"]))
+    names = {key: get_choice(catalog, key)["name"] for key, _ in stays}
+    total = sum(nights for _, nights in stays)
+    if total + 1 != snapshot["days"] or len(snapshot["days_detail"]) != total + 1:
+        raise ValueError("Distribuição e programa italiano incompatíveis")
+    adopted = snapshot == plan.get("italy_proposal") and snapshot["days"] == plan["italy_days"]
+    departure = date.fromisoformat(plan["departure_date"])
+    visits_by_day = {}
+    other_visits = []
+    for visit in selected_rows_for_stage(plan, catalog, ITALY_STAGE):
+        names_by_id = {a["id"]: a["name"] for a in get_choice(catalog, visit["id"])["attractions"]}
+        row = {**visit, "attraction_names": [names_by_id[a] for a in visit["attractions"] if a in names_by_id]}
+        if adopted and visit["exact_dates"]:
+            day = (date.fromisoformat(visit["exact_dates"][0]) - departure).days + 1
+            if 1 <= day <= snapshot["days"]:
+                visits_by_day.setdefault(day, []).append(row)
+                continue
+        other_visits.append(row)
+
+    def day_row(number, kind, overnight):
+        title, place, activities, intensity, mode, attention = snapshot["days_detail"][number-1]
+        return {"number": number, "kind": kind, "overnight": overnight,
+                "title": title, "editorial_place": place, "activities": activities,
+                "intensity": intensity, "mode": mode, "attention": attention,
+                "official_visits": visits_by_day.get(number, [])}
+
+    groups = []
+    number = 1
+    previous = None
+    for key, nights in stays:
+        rows = []
+        for offset in range(nights):
+            title = snapshot["days_detail"][number-1][0]
+            kind = ("arrival" if number == 1 else
+                    "transfer" if offset == 0 else
+                    "free" if title == "Dia livre" else "visit")
+            row = day_row(number, kind, names[key])
+            if kind == "transfer":
+                row["from"] = previous
+            rows.append(row)
+            number += 1
+        groups.append({"id": key, "name": names[key], "nights": nights, "days": rows})
+        previous = names[key]
+    return {"adopted": adopted, "groups": groups, "departure": day_row(number, "departure", None),
+            "other_visits": other_visits, "days": snapshot["days"], "nights": total}
+
+
+def _official_visit(visit):
+    timing = ", ".join(visit["exact_dates"]) or (
+        visit["period"] if visit["period"] != UNASSIGNED else "Data e período a definir")
+    st.markdown("**Visita do roteiro: " + visit["name"] + "**")
+    st.caption(timing + " · " + (" · ".join(visit["attraction_names"]) or "Atrações a escolher"))
+
+
+def render_italy_timeline(snapshot, plan, catalog):
+    from ita04_stage_navigation import open_italian_task
+    from destination_photo_assets import preferred_destination_photo
+    from ux501_destination_photo_service import curated_destination_photo
+    from ux501_destination_discovery_ui import _render_destination_media
+
+    view = project_italy_timeline(snapshot, plan, catalog)
+    st.markdown("#### Nossa lua de mel · roteiro diário")
+    st.caption("Proposta adotada" if view["adopted"] else "Rascunho de proposta — não adotado")
+    st.caption("O programa diário é uma referência editorial, não uma agenda confirmada. "
+               "Visitas escolhidas e datas oficiais aparecem separadamente. As datas do roteiro "
+               "usam a partida como referência, não a chegada do voo confirmada.")
+    st.write(f"**{view['days']} dias · {view['nights']} noites · {len(view['groups'])} hospedagens**")
+    if any(v for g in view["groups"] for d in g["days"] for v in d["official_visits"]) or view["other_visits"] or view["departure"]["official_visits"]:
+        st.button("Organizar visitas no roteiro", key="ita05d_open_organize",
+                  on_click=open_italian_task, args=(st.session_state, "Meus destinos"))
+    labels = {"arrival": "Chegada", "transfer": "Troca de hospedagem",
+              "free": "Dia livre", "visit": "Programa sugerido", "departure": "Saída"}
+
+    def render_day(row):
+        title = row["title"]
+        kind = row["kind"]
+        label = labels[kind]
+        if kind == "transfer":
+            label += " · " + row["from"] + " → " + row["overnight"]
+        st.markdown(f"**Dia {row['number']:02d} · {label}**")
+        st.write(title if not row["activities"] else title + " — " + row["activities"])
+        for visit in row["official_visits"]:
+            _official_visit(visit)
+
+    for stay in view["groups"]:
+        with st.container(border=True):
+            photo = preferred_destination_photo(
+                {"id": stay["id"], "name": stay["name"]},
+                curated_destination_photo(stay["id"]))
+            if photo:
+                media, header = st.columns([1, 4], gap="small")
+                with media:
+                    _render_destination_media({"name": stay["name"]}, photo)
+            else:
+                header = st.container()
+            header.markdown("**" + stay["name"] + " · " + str(stay["nights"]) + " noite(s)**")
+            header.caption("Hospedagem sugerida · dias " + str(stay["days"][0]["number"]) +
+                           "–" + str(stay["days"][-1]["number"]))
+            for row in stay["days"]:
+                render_day(row)
+    with st.container(border=True):
+        render_day(view["departure"])
+    if view["other_visits"]:
+        st.markdown("**Visitas já incluídas no roteiro**")
+        st.caption("Estas escolhas não são agendadas pelo programa editorial. "
+                   "As datas e períodos abaixo continuam válidos até revisão explícita.")
+        for visit in view["other_visits"]:
+            _official_visit(visit)
+    with st.expander("Detalhes de esforço e transporte do programa"):
+        intensity = {"low": "leve", "medium": "moderado", "high": "alto"}
+        st.caption("Referências editoriais ITA02; consulte hospedagem, deslocamentos e fontes abaixo. "
+                   "Não indicam disponibilidade, duração ou reserva confirmada.")
+        for row in [d for g in view["groups"] for d in g["days"]] + [view["departure"]]:
+            st.caption(f"Dia {row['number']:02d} · Esforço {intensity.get(row['intensity'], row['intensity'])}"
+                       + " · " + row["title"])

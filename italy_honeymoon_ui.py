@@ -270,6 +270,8 @@ def render_italy_honeymoon()->None:
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
+    from italy_timeline_ui import render_italy_timeline
+    render_italy_timeline(snapshot,plan,catalog)
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if st.button("Usar esta proposta como ponto de partida",
@@ -279,10 +281,7 @@ def render_italy_honeymoon()->None:
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
             st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
-            st.markdown("**Programa planejado por dia (sem datas reservadas)**")
-            for index,detail in enumerate(snapshot["days_detail"],1):
-                title,place,activities,*_=detail
-                st.caption(f"Dia {index} · {place} — {title}: {activities}")
+            st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
             st.markdown("**Lugares que serão acrescentados**")
             for dest_id,_,period in preview["to_add"]:
                 st.caption("• "+lookup[dest_id]+" · "+period)
@@ -330,12 +329,6 @@ def render_italy_honeymoon()->None:
         for x in s["pros"]:st.caption("• "+x)
         st.markdown("**Desvantagens e riscos**")
         for x in s["cons"]:st.caption("• "+x)
-    with st.expander("Consultar programa diário sugerido"):
-        st.caption("Referência editorial, não calendário oficial. Organize visitas em Meu roteiro.")
-        for n,(title,place,activities,intensity,mode,attention) in enumerate(snapshot["days_detail"],1):
-            st.markdown("**Dia "+str(n)+" · "+title+"** — "+place)
-            st.caption(activities+" · Intensidade: "+intensity+" · Transporte: "+mode+
-                       " · Prioridade de revisão: "+attention)
     st.markdown("#### 4. Hospedagem, deslocamentos e custos de referência")
     st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
     st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
