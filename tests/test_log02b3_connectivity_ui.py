@@ -26,6 +26,27 @@ class AccessPresentationTests(unittest.TestCase):
         details=detail_rows(selected["cities"][1],9,11)
         self.assertTrue(any("Direto anunciado" in r["Retorno a GRU"] for r in details))
 
+    def test_return_summary_preserves_seasonal_route_kinds(self):
+        def route(kind, months):
+            return {"kind":kind,"observed_service_months":months}
+        opts=[{"airport_code":"CDG","italy_arrival":[],"ground":[],"fares":[],
+               "brazil_return":[route("published_direct",[9,10])]},
+              {"airport_code":"GVA","italy_arrival":[],"ground":[],"fares":[],
+               "brazil_return":[route("announced_direct",None)]},
+              {"airport_code":"BSL_MLH_EAP","italy_arrival":[],"ground":[],"fares":[],
+               "brazil_return":[route("connection",[9,11])]}]
+        report={"cities":[{"base_id":"a","options":opts}]}
+        original=deepcopy(report)
+        names={"a":"A"}
+        inside=summary_rows(report,names,9,9)[0]
+        outside=summary_rows(report,names,9,11)[0]
+        self.assertEqual(inside["Retorno direto publicado"],"CDG")
+        self.assertEqual(outside["Retorno direto publicado"],"CDG (alerta sazonal)")
+        self.assertEqual(outside["Retorno direto anunciado"],"GVA (sazonalidade desconhecida)")
+        self.assertEqual(outside["Retorno com conexão"],"BSL / MLH / EAP")
+        self.assertEqual(summary_rows(report,names,9)[0]["Retorno direto anunciado"],"GVA")
+        self.assertEqual(report,original)
+
     def test_price_units_and_exchange_are_read_only(self):
         report=project_access(["mulhouse"])
         before=deepcopy(report)
