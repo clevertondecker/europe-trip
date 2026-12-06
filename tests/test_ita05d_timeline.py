@@ -105,6 +105,7 @@ render_italy_honeymoon()
         app = AppTest.from_string(source,default_timeout=120).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         before = deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ita05c_edit_day_7").click().run()
         day = next(w for w in app.text_area if w.key and
                    w.key.startswith("ita01_editor_") and w.key.endswith("_7_activities"))
         day.set_value("Passeio e jantar sem pressa").run()

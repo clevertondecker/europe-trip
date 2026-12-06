@@ -56,8 +56,8 @@ class ItalianPilotTests(TestCase):
             app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
             app.button(key="ita05a_wishlist_proposal").click().run()
             clean()
+            next(w for w in app.slider if w.key and w.key.startswith("ita01_") and w.key.endswith("_days")).set_value(15).run()
             field("_rome").set_value(5).run()
-            field("_coast").set_value(9).run()
             clean()
             selected=next(w for w in app.multiselect
                           if w.label=="Outros destinos da proposta (opcionais)")
@@ -66,6 +66,7 @@ class ItalianPilotTests(TestCase):
             self.assertEqual(len(days),15)
             self.assertEqual(sum("Troca de hospedagem" in x for x in days),1)
             self.assertTrue(any("Dia livre sugerido" in x for x in days))
+            app.button(key="ita05c_edit_day_5").click().run()
             free_day=next(w for w in app.text_area if w.key and
                           w.key.startswith("ita01_editor_") and w.key.endswith("_5_activities"))
             free_day.set_value("Descanso, gastronomia e tempo a dois").run()
