@@ -84,8 +84,26 @@ def ordered_interests(document: dict, discovery=None) -> list[dict]:
                   PRIORITIES.index(row["priority"]))
 
 
+def comparison_interests(interests: dict, discovery=None) -> list[dict]:
+    """Validate the complete wishlist, then project only European-base wishes.
+
+    The Italian itinerary catalog owns stage membership; use outing identity
+    so legacy Rome/Naples aliases cannot enter the base comparator. Explicit
+    stage metadata also protects future research-only Italian discoveries.
+    Unclassified legacy research destinations keep their previous behavior.
+    """
+    from itinerary_flow_model import ITALY_STAGE, italian_catalog
+    from destination_identity import outing_destination_id
+    discovery = discovery if discovery is not None else build_exploration_discovery()
+    rows = ordered_interests(interests, discovery)
+    italy = {outing_destination_id(row["id"]) for row in italian_catalog()}
+    italy.update(outing_destination_id(row["id"]) for row in discovery["destinations"]
+                 if row.get("stage") == ITALY_STAGE)
+    return [row for row in rows if outing_destination_id(row["destination_id"]) not in italy]
+
+
 def selected_destinations_for_comparison(interests: dict, discovery=None) -> list[str]:
-    return [row["destination_id"] for row in ordered_interests(interests, discovery)
+    return [row["destination_id"] for row in comparison_interests(interests, discovery)
             if row["priority"] != "discarded"]
 
 
