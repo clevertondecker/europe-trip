@@ -97,3 +97,26 @@ Fontes oficiais verificadas nesta rodada:
 - https://news.sbb.ch/de/01a18d12-662c-7ede-9038-01740abe96d4/sbb-fahrplan-2027-die-wichtigsten-aenderungen — novo horário entra em vigor em 13/12/2026. Não misturar edições.
 
 Sem nova admissão nesta etapa; aguardar artefatos da execução advisory, validar os resultados e atualizar a auditoria com a medição real. Nenhum gate relaxado.
+
+## Rodada 5 — 2026-12-06 — resultados oficiais e pesquisa complementar
+
+CI 47676831572 aprovada integralmente. Execução advisory 47676787095: SNCF, Swiss e join concluídos com sucesso. O resultado integral do job 146169484331 foi preservado em `data50a_mandatory_candidates_2026_12_06.json`. Verificados aritmeticamente tempos completos, esperas, escopo e status candidato; não se trata de revalidação independente da fonte. Ambos os calendários cobrem 06/12/2026 (150 serviços ativos SNCF, 3854 suíços). Hash Swiss: ae94830d8b0af966a14fec448f0092973d1606249f297a3acdf18b60b0492acd.
+
+| Par | Duração amostrada | Conexões | Limite |
+|---|---:|---|---|
+| baden_baden → Interlaken West | 287 min | strasbourg 46 min; basel 22 min | Desvio via Strasbourg; não confundir com mínimo |
+| dijon → Interlaken West | 315 min | mulhouse 25 min; basel 82 min | Baldeações hipotéticas; não é mínimo publicado |
+| kehl → Interlaken West | 268 min | strasbourg 47 min; basel 22 min | Ost no registro REC06 anterior; não reconciliar estações |
+| nancy → Interlaken West | 368 min | strasbourg 40 min; basel 52 min | Baldeações hipotéticas; não é mínimo publicado |
+
+4/14 pares com candidatos; 10 sem candidato neste recorte. Sem amostra direta, sem corroboração de itinerário publicado, sem retorno. Não sobrescrever mínimos históricos por amostras mais lentas. O coletor usa aliases de extremos e hubs revisados; a identidade do extremo ainda requer revisão e a ausência de correspondência em Aachen, Arlon, Esch, Liège e Namur mostra limitação de escopo, não ausência de transporte. As dez lacunas remanescentes estão preservadas no JSON, inclusive quatro para Obernai. Nenhuma admissão na matriz.
+
+### Pesquisa complementar de permanência e custo cotidiano
+- Kehl, ImmoScout24 172469414: https://www.immobilienscout24.de/expose/172469414 ; índice menciona estúdio 40 m² para quatro e prazo mínimo de um mês; página individual não recuperável. Pode ser a mesma unidade de EUR 1300 já documentada; não duplicar nem inferir máximo. Resultados 171415291, 172702362 e 172468177 são quartos compartilhados.
+- Reims, MorningCroissant 41709: https://www.morningcroissant.fr/appartement/appartement-en-residence-41709 ; página individual EUR 1440/mês, caução EUR 1440, 1–12 meses e utilidades incluídas, mas capacidade explicitamente uma pessoa e fotos de unidade-tipo. Não admitir para casal.
+- Reims, Sharies Victor: https://sharies.co/fr/ville/reims/coworking/victor-coworking ; operador publica internet, posto nomade a partir de EUR 190/mês e atribuído a partir de EUR 230/mês, endereço Impasse des Docks Rémois. Prazo mínimo, IVA e acesso contínuo do plano não reproduzidos na fonte primária; https://reims.cc/coworking-reims/ menciona 24h mas é secundária. Não admitir.
+- Sélestat, https://www.anciennedouane-restaurant.fr/selestat/ ; menu EUR 15 limitado ao almoço e semana encerrada em 04/12. https://aubonpichet.fr/ ; componentes do plat du jour totalizam EUR 26, porém sem vínculo explícito à carta de jantar. https://www.chezyoupel.fr/menuDuJours/menu-du-jour/ ; fórmula do almoço. Não admitir.
+- Saverne, https://www.chez-jean.com/restaurant-a-saverne/winstub-en-alsace.php ; menu EUR 17 somente almoço; serviço de jantar existe, mas não confirma a fórmula. Là-Haut já está no catálogo; não duplicar.
+- Thionville, https://www.arseneetclara-restaurant.fr/es/men%C3%BAs/ ; carta Primavera 2024 e fórmula com bebida apenas almoço. Esch, https://cohsi.lu/?page_id=5113 ; índice menciona serviço de jantar, mas página direta indisponível; menu de EUR 23 não comprovado à noite.
+
+72 tarefas continuam abertas. Próximo lote deve mudar fontes (itinerário integral de operadoras, contratos individualizados, cardápios de jantar explicitamente vinculados), não repetir buscas rejeitadas. Nenhuma alteração de critérios ou dados produtivos nesta rodada.
