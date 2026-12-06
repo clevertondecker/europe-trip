@@ -1,4 +1,6 @@
 """Guard the post-change research scope and archive identity."""
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -51,6 +53,54 @@ class Data50b1PostChangeTest(unittest.TestCase):
         scans[0]["sha256"] = "wrong"
         with self.assertRaisesRegex(ValueError, "Mismatched archive"):
             combine(scans)
+
+
+
+    def test_retained_post_change_samples_are_not_admissions(self):
+        root = Path(__file__).resolve().parents[1] / "docs/audits"
+        single = json.loads((root / "data50b1_post_change_2026_12_20.json").read_text(encoding="utf-8"))
+        joined = json.loads((root / "data50b1_post_change_crossfeed_2026_12_20.json").read_text(encoding="utf-8"))
+        self.assertEqual(single["service_date"], DAY.isoformat())
+        self.assertEqual(single["promotion_count"], 0)
+        reports = [r["report"] for r in single["runs"]]
+        self.assertEqual({r["feed"] for r in reports}, {"swiss", "germany_long"})
+        reports.append(joined["report"])
+        observed = set()
+        for report in reports:
+            self.assertEqual(report["service_date"], DAY.isoformat())
+            self.assertEqual({tuple(p) for p in report["scope"]}, SCOPE)
+            self.assertEqual(report["promotion_count"], 0)
+            feeds = report.get("feeds", [report])
+            for feed in feeds:
+                self.assertEqual(feed["sha256"], PINNED[feed["feed"]])
+                self.assertTrue(feed["calendar"]["date_covered"])
+            found = set()
+            for candidate in report["candidates"]:
+                pair = candidate["base_id"], candidate["destination_id"]
+                self.assertIn(pair, SCOPE)
+                found.add(pair)
+                self.assertEqual(candidate["status"], "candidate_only")
+                self.assertFalse(candidate["valid_for_2027"])
+                self.assertFalse(candidate["return_verified"])
+                legs = candidate["legs"]
+                self.assertEqual(candidate["duration_seconds"],
+                                 legs[-1]["arrival_seconds"] - legs[0]["departure_seconds"])
+                self.assertEqual(candidate["transfers"], len(legs) - 1)
+                self.assertIn(legs[-1]["destination_stop"], {"Interlaken Ost", "Interlaken West"})
+                for left, right, connection in zip(legs, legs[1:], candidate["connections"]):
+                    self.assertEqual(connection["from_stop_id"], left["destination_stop_id"])
+                    self.assertEqual(connection["to_stop_id"], right["origin_stop_id"])
+                    self.assertEqual(connection["wait_seconds"],
+                                     right["departure_seconds"] - left["arrival_seconds"])
+                    self.assertGreaterEqual(connection["wait_seconds"], connection["minimum_seconds"])
+            self.assertEqual(found, {tuple(p) for p in report["candidate_pairs"]})
+            self.assertEqual(SCOPE - found, {tuple(p) for p in report["unresolved_pairs"]})
+            observed.update(found)
+        self.assertEqual(observed, {("baden_baden", "interlaken"), ("dijon", "interlaken"),
+                                    ("liege", "interlaken")})
+        self.assertEqual({(c["legs"][-1]["destination_stop"], c["duration_seconds"] // 60)
+                          for c in joined["report"]["candidates"]},
+                         {("Interlaken Ost", 238), ("Interlaken West", 232)})
 
 
 if __name__ == "__main__":
