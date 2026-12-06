@@ -68,7 +68,7 @@ def _copy_support_inputs(scope,variant,key,fields):
         st.caption("Valores copiados. Revise traslados, provisão restante e confirme novamente.")
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None):
     with st.expander("Etapa Itália · substituir a provisão histórica (opcional)"):
         if disabled:
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
@@ -124,8 +124,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                    f"Costa {coast_nights} ({coast_base.title()}) · "
                    f"Nápoles {selected['naples_nights']}. Hipótese, sem validar reservas.")
         sample=ticket_sample(data,variant,snapshot=snapshot,visits=visits)
-        st.write("Bilhetes históricos selecionados: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
-                 +" para dois. Tarifas 2026, algumas promocionais, sem garantia para 2027.")
+        st.write("Referências de bilhetes selecionadas: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
+                 +" para dois. Tarifas históricas e grades publicadas para 2027, algumas promocionais, sem garantia para a data.")
         for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
             st.markdown("**"+title+"**")
             for row in sample["items"]:
@@ -151,6 +151,17 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         _copy_support_inputs(scope,variant,key,fields)
+        try:
+            from italy_housing_ui import (render_housing_inputs,render_base_comparison,
+                                          render_duration_comparison,render_exit_comparison,
+                                          render_comparison_airports)
+        except (ImportError,ValueError,OSError) as exc:
+            st.warning("Apoio ITA03 indisponível; continue com os valores manuais FIN03B: "+str(exc))
+            render_housing_inputs=render_base_comparison=render_duration_comparison=render_exit_comparison=None
+        distribution={"days":days,"rome_nights":selected["rome_nights"],
+                      "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
+                      "coast_base_proposed":coast_base}
+        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields) if render_housing_inputs else False
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
@@ -164,7 +175,12 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
         preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
                                      remaining_allowance_eur=remaining,airport_allocations=allocations,
                                      snapshot=snapshot,visits=visits)
-        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
+        if render_base_comparison:
+            comparison_allocations=render_comparison_airports(data,allocations,key)
+            render_base_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key)
+            render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget)
+            render_exit_comparison(distribution,key)
+        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (referências publicadas)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",
                       coast_hotel_night="Hospedagem Costa · estadia",
@@ -185,6 +201,9 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
             st.info("Subtotal parcial: "+eur(preview["manual_plus_known_reference_eur"],missing=REQUIRED)
                     +". A verba histórica permanece integralmente; faltam "
                     +", ".join(labels[k] for k in preview["missing_inputs"])+".")
+            return None
+        if housing_draft_changed:
+            st.info("Revise a alteração na pesquisa ITA03 antes de confirmar novamente a hipótese italiana.")
             return None
         total=preview["replacement_brl"]
         st.write("Hipótese da etapa: **"+brl(total,missing=REQUIRED)+"** · variação sobre a referência: "

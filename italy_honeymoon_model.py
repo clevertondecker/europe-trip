@@ -37,6 +37,13 @@ def load_honeymoon(path:Path=FILE)->dict:
                 price["valid_for_2027"] is not False or
                 not price["source_url"].startswith("https://")):
             raise ValueError("Tarifa histórica inválida ou sem fonte")
+    from datetime import date
+    for price in payload["prices"]:
+        if price["status"]=="operator_published_2027_schedule":
+            period=price["published_period"]
+            start,end=date.fromisoformat(period["start"]),date.fromisoformat(period["end"])
+            if start.year!=2027 or end.year!=2027 or start>end:
+                raise ValueError("Temporada publicada inválida")
     scenarios=payload["scenarios"]
     if {x["id"] for x in scenarios}!={"balanced","economy","experience"}:
         raise ValueError("Três propostas obrigatórias")
@@ -65,6 +72,7 @@ def load_honeymoon(path:Path=FILE)->dict:
             if not a["id"].startswith(place["id"]+"__") or a["id"] in activity_ids:
                 raise ValueError("Atração italiana duplicada ou incompatível")
             activity_ids.add(a["id"])
+    validate_italy_details(payload)
     for scenario in scenarios:
         chosen=scenario.get("itinerary_place_ids",[])
         if not chosen or len(set(chosen))!=len(chosen) or not set(chosen)<=ids:
@@ -85,7 +93,7 @@ def preview_nights(scenario:dict,extra_night:bool=False)->dict:
 
 
 def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,visits=None)->dict:
-    """Selected distinct *2026 ticket samples*, not all costs of the holiday."""
+    """Distinct published references, not quotes for a specific travel date."""
     if type(travelers) is not int or travelers<1:raise ValueError("Invalid party size")
     s=next((x for x in payload["scenarios"] if x["id"]==scenario_id),None)
     if s is None:raise ValueError("Cenário desconhecido")
@@ -101,7 +109,7 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
         selected={v["destination_id"] for v in (visits or [])}
         activities={a for v in (visits or []) for a in v["attractions"]}
         keys=["fco_termini","rome_salerno"]
-        transfers={"maiori":"salerno_maiori","minori":"salerno_minori"}
+        transfers={"maiori":"salerno_maiori","minori":"salerno_minori","amalfi":"salerno_amalfi"}
         if base in transfers:
             keys.append(transfers[base])
         if snapshot["naples_nights"]:
@@ -116,7 +124,7 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
             key=base+"_"+destination+"_rt"
             if "italy_"+destination in selected and key in prices:
                 keys.append(key)
-        if "italy_capri" in selected and base in {"maiori","amalfi"}:
+        if "italy_capri" in selected and base in {"maiori","minori","amalfi","salerno"}:
             keys.extend([base+"_capri_rt","capri_landing"])
     for key in keys:
         p=prices[key]
@@ -124,7 +132,8 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
         items.append({"id":p["id"],"name":p["name"],
                       "couple_sample_eur":float(subtotal),
                       "status":p["status"],"url":p["source_url"],
-                      "notes":p["notes"],"unit":p["unit"]})
+                      "notes":p["notes"],"unit":p["unit"],
+                      **({"published_period":p["published_period"]} if "published_period" in p else {})})
     total=sum(Decimal(str(x["couple_sample_eur"])) for x in items)
     return {"scenario_id":scenario_id,"known_sample_subtotal_eur":float(total),
             "items":items,"is_complete_cost":False,
@@ -139,6 +148,21 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
             ]}
 
 
+def capri_base_reference(payload:dict,base:str)->dict:
+    """One monetary source for comparison and optional itinerary samples."""
+    refs={r["id"]:r for r in payload["prices"]}
+    fare=refs[base+"_capri_rt"]
+    tax=refs["capri_landing"]
+    amount=sum(Decimal(str(row["eur_per_person"]))*2*UNITS[row["unit"]]
+               for row in (fare,tax))
+    period=fare.get("published_period")
+    return {"couple_eur":float(amount),
+            "season_label":("grade publicada "+period["start"]+" a "+period["end"]
+                            if period else "grade 2026"),
+            "connection":"troca em Amalfi" if base in {"maiori","minori"} else "direto",
+            "tax_note":"Taxa sazonal de desembarque incluída; confirmar condições da data."}
+
+
 def optional_comparison(payload:dict)->list[dict]:
     p={r["id"]:r for r in payload["prices"]}
     def total(x:str,legs:int=1)->float:
@@ -146,11 +170,17 @@ def optional_comparison(payload:dict)->list[dict]:
         return float(Decimal(str(row["eur_per_person"]))*2*UNITS[row["unit"]]*legs)
     return [
         {"id":"capri_from_amalfi","title":"Capri via Amalfi, NLG, ida+volta",
-         "known_ticket_reference_eur":total("amalfi_capri_rt")+total("capri_landing"),
-         "extra_needed":"Transfer até Amalfi, passeio terrestre em Capri, alimentação, mar calmo, último retorno e 2027"},
+         "known_ticket_reference_eur":capri_base_reference(payload,"amalfi")["couple_eur"],
+         "extra_needed":"Grade publicada 01/04–03/11/2027; acesso a Amalfi, passeio terrestre, alimentação, clima e confirmação da data"},
         {"id":"capri_from_maiori","title":"Capri via Maiori, NLG, ida+volta",
-         "known_ticket_reference_eur":total("maiori_capri_rt")+total("capri_landing"),
+         "known_ticket_reference_eur":capri_base_reference(payload,"maiori")["couple_eur"],
          "extra_needed":"Viagem de 2026 até 30/09; troca em Amalfi, passeio terrestre, 2027 e clima"},
+        {"id":"capri_from_minori","title":"Capri via Minori, NLG, ida+volta",
+         "known_ticket_reference_eur":capri_base_reference(payload,"minori")["couple_eur"],
+         "extra_needed":"Grade 2026; troca em Amalfi, transporte na ilha, clima e confirmação 2027"},
+        {"id":"capri_from_salerno","title":"Capri via Salerno Molo Manfredi, NLG, ida+volta",
+         "known_ticket_reference_eur":capri_base_reference(payload,"salerno")["couple_eur"],
+         "extra_needed":"Grade publicada 01/04–03/11/2027; confirmar data, bagagem, acesso ao porto, clima e transporte na ilha"},
         {"id":"pompeii","title":"Pompeia Express para dois",
          "known_ticket_reference_eur":total("pompeii_express"),
          "extra_needed":"Trem/ônibus, último horário, guia, bagagens e tempo do passeio"},
@@ -238,7 +268,11 @@ def italy_itinerary_places(payload:dict|None=None)->list[dict]:
     """One reference catalog in the same file as the honeymoon scenarios."""
     from copy import deepcopy
     data=payload if payload is not None else load_honeymoon()
-    return deepcopy(data["itinerary_places"])
+    places=deepcopy(data["itinerary_places"])
+    # Expand only the read model; original documentary records stay unique.
+    for place in places:
+        place["attractions"].extend(deepcopy(related_italy_experiences(data,place["id"])))
+    return places
 
 
 def proposal_snapshot(payload:dict,scenario_id:str)->dict:
@@ -420,15 +454,36 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
     if any(allocations.get(k) is None for k in airport_ids):
         missing.append("airport_scope")
     preview["components_eur"].setdefault("remaining_allowance",None)
+    coverage=italy_coverage_items(variant) if snapshot is None else [
+        "Hospedagem, taxas e alimentação da distribuição escolhida.",
+        "Revisar deslocamentos entre bases, alternativas terrestres, bagagens, transporte local e saída ao aeroporto.",
+        "Cobrir atividades escolhidas sem referência e diferenças entre tarifas históricas e 2027; excluir opcionais não escolhidas.",
+    ]
+    if visits:
+        selected={a for v in visits for a in v["attractions"]}
+        if snapshot is None:
+            coverage.append("Sem proposta adotada: os bilhetes do cenário são ilustrativos, não recalculados pelas visitas selecionadas.")
+        for place in payload["itinerary_places"]:
+            for activity in place["attractions"]:
+                quote=activity.get("details",{}).get("advertised_eur")
+                if activity["id"] not in selected or not quote:
+                    continue
+                unit={"person":"pessoa","couple":"casal","boat":"barco"}[quote["unit"]]
+                info=activity["details"]
+                coverage.append(activity["name"]+" — anúncio "+
+                    ("desde " if quote["from"] else "")+
+                    f"€{quote['amount']:g}/{unit} em {info['checked_at']}. "
+                    "Não somado; confirmar e incluir em Outros passeios ou provisão sem duplicar alimentação. Fonte: "+
+                    info["source_url"]+
+                    (" · Condições: "+quote["conditions"] if quote.get("conditions") else ""))
+                for offer in info.get("alternative_offers",[]):
+                    coverage.append("Alternativa (não cumulativa): "+offer["label"]+f" — €{offer['amount']:g}/"+
+                        {"person":"pessoa","couple":"casal","boat":"barco"}[offer["unit"]]+". "+offer["conditions"])
     return {**preview,"variant":variant,"label":scenario["label"],
             "coast_base":snapshot["coast_base_proposed"] if snapshot is not None else scenario["coast_base"],
             "window":preview["window"],"fx":eurfx,"source_date":payload["retrieved_at"],
             "airport_allocations":{k:allocations.get(k) for k in sorted(airport_ids)},
-            "coverage_items":italy_coverage_items(variant) if snapshot is None else [
-                "Hospedagem, taxas e alimentação da distribuição escolhida.",
-                "Revisar deslocamentos entre bases, alternativas terrestres, bagagens, transporte local e saída ao aeroporto.",
-                "Cobrir atividades escolhidas sem referência e diferenças entre tarifas históricas e 2027; excluir opcionais não escolhidas.",
-            ],
+            "coverage_items":coverage,
             "missing_inputs":missing,"eligible":not missing,
             "replacement_brl":preview["illustrative_italy_total_brl"] if not missing else None}
 
@@ -465,3 +520,110 @@ def italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,pre
              preview["source_date"],preview["replacement_brl"],preview["components_eur"],
              preview["airport_allocations"],preview["coverage_items"],sample["items"],preview.get("snapshot")]
     return sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
+
+
+def validate_italy_details(payload:dict)->None:
+    """Validate optional research without changing the saved TripPlan format."""
+    from datetime import date
+    from math import isfinite
+    activities={a["id"]:a for p in payload["itinerary_places"] for a in p["attractions"]}
+    refs={p["id"] for p in payload["prices"]}
+    places={p["id"] for p in payload["itinerary_places"]}
+    def source(row):
+        if not row["source_url"].startswith("https://"):
+            raise ValueError("Fonte turística inválida")
+        date.fromisoformat(row["checked_at"])
+    def duration(row):
+        bounds=row["visit_minutes_range"]
+        if (not isinstance(bounds,list) or len(bounds)!=2
+                or any(type(x) is not int for x in bounds)
+                or not 10<=bounds[0]<=bounds[1]<=600
+                or row["effort"] not in {"low","medium","high"}):
+            raise ValueError("Duração editorial ou esforço inválido")
+    for a in activities.values():
+        r=a.get("details")
+        if r is None:
+            continue
+        source(r)
+        duration(r)
+        if (r["duration_status"]!="editorial_assumption" or r["valid_for_2027"] is not False
+                or r["source_kind"] not in {"official_tourism","operator","local_guide"}
+                or not all(isinstance(r[k],str) and r[k].strip()
+                           for k in ("category","description","planning"))):
+            raise ValueError("Detalhe turístico inválido")
+        if r.get("price_ref") is not None and r["price_ref"] not in refs:
+            raise ValueError("Referência financeira inexistente")
+        if r.get("cost_kind") not in (None,"published","free_public_space","variable_consumption","unknown"):
+            raise ValueError("Tipo de custo inválido")
+        if r.get("published_minutes_range") is not None:
+            duration({**r,"visit_minutes_range":r["published_minutes_range"]})
+            if r["source_kind"]!="operator" or not r.get("published"):
+                raise ValueError("Duração publicada sem evidência")
+        if not set(r.get("related_place_ids",[]))<=places:
+            raise ValueError("Destino de referência inexistente")
+        quote=r.get("advertised_eur")
+        for quote in ([quote] if quote is not None else [])+r.get("alternative_offers",[]):
+            if (r["source_kind"]!="operator" or r.get("price_ref") is not None
+                or type(quote["amount"]) not in (int,float) or not isfinite(quote["amount"])
+                or quote["amount"]<=0 or quote["unit"] not in {"person","couple","boat"}
+                or type(quote["from"]) is not bool):
+                raise ValueError("Preço anunciado inválido")
+    group_ids=set()
+    for group in payload.get("optional_groups",[]):
+        duration(group)
+        ids=group["activity_ids"]
+        if (group["id"] in group_ids or not ids or len(ids)!=len(set(ids))
+                or not set(ids)<=set(activities)):
+            raise ValueError("Agrupamento turístico inválido")
+        group_ids.add(group["id"])
+    for candidate in payload.get("complementary_destinations",[]):
+        source(candidate)
+        if candidate["decision"]=="extension":
+            if candidate["related_activity_id"] not in activities:
+                raise ValueError("Extensão turística inexistente")
+        elif candidate["decision"]!="defer" or candidate["related_activity_id"] is not None:
+            raise ValueError("Decisão turística inválida")
+
+
+TRANSFER_FILE=FILE.parent/"italy_transfer_risks_2027.json"
+
+
+def load_italy_transfers(path:Path=TRANSFER_FILE)->dict:
+    """Reject malformed route evidence and any accidental confirmation of a trip."""
+    from datetime import date
+    from math import isfinite
+    payload=json.loads(path.read_text(encoding="utf-8"))
+    if payload["schema_version"]!=1:
+        raise ValueError("Logística italiana incompatível")
+    ids=set()
+    bases={"maiori","minori","amalfi","salerno"}
+    for leg in payload["legs"]:
+        if leg["id"] in ids or not set(leg.get("base_ids",bases))<=bases:
+            raise ValueError("Grupo logístico inválido")
+        ids.add(leg["id"])
+        if (leg["complete_door_to_door_minutes"] is not None or
+                leg["actual_2027_total_couple_eur"] is not None or
+                leg["return_time_2027_confirmed"] is not False):
+            raise ValueError("Deslocamento não confirmado tratado como confirmado")
+        for field in ("operator_minutes","known_couple_sample_eur"):
+            value=leg[field]
+            if value is not None and (type(value) not in (int,float) or
+                                      not isfinite(value) or value<0):
+                raise ValueError("Referência logística inválida")
+        for row in [leg,*leg.get("observations",[])]:
+            if not row["source_url"].startswith("https://"):
+                raise ValueError("Fonte logística inválida")
+            date.fromisoformat(row["checked_at"])
+        for observation in leg.get("observations",[]):
+            if (observation["valid_for_2027"] is not False or not observation["period"]
+                    or not observation["detail"] or observation.get("publication_kind","historical")
+                    not in {"historical","published_2027_schedule"}):
+                raise ValueError("Observação logística inválida")
+    return payload
+
+
+def related_italy_experiences(payload,place_id):
+    """Read-only cross references; the canonical activity ID stays unique."""
+    return [a for p in payload["itinerary_places"] if p["id"]!=place_id
+            for a in p["attractions"]
+            if place_id in a.get("details",{}).get("related_place_ids",[])]
