@@ -17,8 +17,7 @@ class Data50b1AdmissionTest(unittest.TestCase):
         manifest = json.loads((Path(__file__).resolve().parents[1] /
             "docs/audits/data50b1_rail_admissions_2026_12.json").read_text(encoding="utf-8"))
         expected = {("reims", "obernai"): (167, [24, 23]),
-                    ("kehl", "interlaken"): (238, [17, 22]),
-                    ("nancy", "interlaken"): (296, [22, 22])}
+                    ("kehl", "interlaken"): (238, [17, 22])}
         self.assertEqual(len(manifest["admissions"]), len(expected))
         live = load_rec06()
         before_overlay = deepcopy(live)
@@ -46,6 +45,13 @@ class Data50b1AdmissionTest(unittest.TestCase):
             else:
                 before_overlay["by_pair"][key] = entry["original"]
         self.assertEqual(found, set(expected))
+        self.assertEqual(len(manifest["deferred"]), 1)
+        deferred = manifest["deferred"][0]
+        self.assertEqual((deferred["record"]["base_id"], deferred["record"]["destination_id"]),
+                         ("nancy", "interlaken"))
+        self.assertNotIn(("nancy", "interlaken"), live["by_pair"])
+        self.assertEqual(deferred["record"]["duration_min"], 296)
+        self.assertEqual([c["id"] for c in deferred["captures"]], deferred["capture_ids"])
         discovery = build_exploration_discovery()
         interests, scope = example_scope(discovery)
         research = load_research(include_candidates=True)
