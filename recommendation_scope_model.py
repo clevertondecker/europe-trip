@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from ux502_destination_interests_model import validate_interests
+from ux502_destination_interests_model import validate_interests, comparison_interests
 
 STAGE = "europe_season"
 
@@ -17,7 +17,7 @@ def _snapshot(interests, discovery):
     doc = validate_interests(interests, discovery)
     return {
         "revision": doc["revision"],
-        "items": sorted((x["destination_id"], x["priority"]) for x in doc["items"]),
+        "items": sorted((x["destination_id"], x["priority"]) for x in comparison_interests(doc, discovery)),
     }
 
 
