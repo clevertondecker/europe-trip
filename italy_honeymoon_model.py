@@ -65,6 +65,7 @@ def load_honeymoon(path:Path=FILE)->dict:
             if not a["id"].startswith(place["id"]+"__") or a["id"] in activity_ids:
                 raise ValueError("Atração italiana duplicada ou incompatível")
             activity_ids.add(a["id"])
+    validate_italy_details(payload)
     for scenario in scenarios:
         chosen=scenario.get("itinerary_place_ids",[])
         if not chosen or len(set(chosen))!=len(chosen) or not set(chosen)<=ids:
@@ -101,7 +102,7 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
         selected={v["destination_id"] for v in (visits or [])}
         activities={a for v in (visits or []) for a in v["attractions"]}
         keys=["fco_termini","rome_salerno"]
-        transfers={"maiori":"salerno_maiori","minori":"salerno_minori"}
+        transfers={"maiori":"salerno_maiori","minori":"salerno_minori","amalfi":"salerno_amalfi"}
         if base in transfers:
             keys.append(transfers[base])
         if snapshot["naples_nights"]:
@@ -116,7 +117,7 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
             key=base+"_"+destination+"_rt"
             if "italy_"+destination in selected and key in prices:
                 keys.append(key)
-        if "italy_capri" in selected and base in {"maiori","amalfi"}:
+        if "italy_capri" in selected and base in {"maiori","minori","amalfi"}:
             keys.extend([base+"_capri_rt","capri_landing"])
     for key in keys:
         p=prices[key]
@@ -465,3 +466,56 @@ def italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,pre
              preview["source_date"],preview["replacement_brl"],preview["components_eur"],
              preview["airport_allocations"],preview["coverage_items"],sample["items"],preview.get("snapshot")]
     return sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]
+
+
+def validate_italy_details(payload:dict)->None:
+    """Validate optional research without changing the saved TripPlan format."""
+    from datetime import date
+    from math import isfinite
+    activities={a["id"]:a for p in payload["itinerary_places"] for a in p["attractions"]}
+    refs={p["id"] for p in payload["prices"]}
+    def source(row):
+        if not row["source_url"].startswith("https://"):
+            raise ValueError("Fonte turística inválida")
+        date.fromisoformat(row["checked_at"])
+    def duration(row):
+        bounds=row["visit_minutes_range"]
+        if (not isinstance(bounds,list) or len(bounds)!=2
+                or any(type(x) is not int for x in bounds)
+                or not 10<=bounds[0]<=bounds[1]<=600
+                or row["effort"] not in {"low","medium","high"}):
+            raise ValueError("Duração editorial ou esforço inválido")
+    for a in activities.values():
+        r=a.get("details")
+        if r is None:
+            continue
+        source(r)
+        duration(r)
+        if (r["duration_status"]!="editorial_assumption" or r["valid_for_2027"] is not False
+                or r["source_kind"] not in {"official_tourism","operator","local_guide"}
+                or not all(isinstance(r[k],str) and r[k].strip()
+                           for k in ("category","description","planning"))):
+            raise ValueError("Detalhe turístico inválido")
+        if r.get("price_ref") is not None and r["price_ref"] not in refs:
+            raise ValueError("Referência financeira inexistente")
+        quote=r.get("advertised_eur")
+        if quote is not None and (r["source_kind"]!="operator" or r.get("price_ref") is not None
+                or type(quote["amount"]) not in (int,float) or not isfinite(quote["amount"])
+                or quote["amount"]<=0 or quote["unit"] not in {"person","couple","boat"}
+                or type(quote["from"]) is not bool):
+            raise ValueError("Preço anunciado inválido")
+    group_ids=set()
+    for group in payload.get("optional_groups",[]):
+        duration(group)
+        ids=group["activity_ids"]
+        if (group["id"] in group_ids or not ids or len(ids)!=len(set(ids))
+                or not set(ids)<=set(activities)):
+            raise ValueError("Agrupamento turístico inválido")
+        group_ids.add(group["id"])
+    for candidate in payload.get("complementary_destinations",[]):
+        source(candidate)
+        if candidate["decision"]=="extension":
+            if candidate["related_activity_id"] not in activities:
+                raise ValueError("Extensão turística inexistente")
+        elif candidate["decision"]!="defer" or candidate["related_activity_id"] is not None:
+            raise ValueError("Decisão turística inválida")
