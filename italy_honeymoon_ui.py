@@ -261,21 +261,12 @@ def render_italy_honeymoon()->None:
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
                                  ensure_ascii=False).encode()).hexdigest()[:16]
-    with st.expander("Personalizar programa diário"):
-        st.caption("Edite o título e as experiências sugeridas. Dias livres são válidos; não são reservas.")
-        edited=[]
-        for index,row in enumerate(editorial["days_detail"],1):
-            title,place,activities,*rest=row
-            st.markdown(f"**Dia {index} · {place}**")
-            title=st.text_input("Título do dia",value=title,max_chars=550,
-                                key=f"ita01_editor_{editor_key}_{index}_title")
-            activities=st.text_area("Experiências e descanso",value=activities,max_chars=550,
-                                    key=f"ita01_editor_{editor_key}_{index}_activities")
-            edited.append([title,place,activities,*rest])
-        config["days_detail"]=edited
+    catalog=load_attractions()
+    from italy_timeline_ui import render_italy_timeline
+    edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
+    config["days_detail"]=edited
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
     st.session_state["ita01_drafts"]=drafts
-    catalog=load_attractions()
     preview=italy_starter_preview(plan,catalog,chosen,configuration=config)
     outside=preview["retained_outside"]
     removals=[]
@@ -343,10 +334,7 @@ def render_italy_honeymoon()->None:
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
             st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
-            st.markdown("**Programa planejado por dia (sem datas reservadas)**")
-            for index,detail in enumerate(snapshot["days_detail"],1):
-                title,place,activities,*_=detail
-                st.caption(f"Dia {index} · {place} — {title}: {activities}")
+            st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
             st.markdown("**Lugares que serão acrescentados**")
             for dest_id,_,period in preview["to_add"]:
                 st.caption("• "+lookup[dest_id]+" · "+period)
@@ -394,12 +382,6 @@ def render_italy_honeymoon()->None:
         for x in s["pros"]:st.caption("• "+x)
         st.markdown("**Desvantagens e riscos**")
         for x in s["cons"]:st.caption("• "+x)
-    with st.expander("Consultar programa diário sugerido"):
-        st.caption("Referência editorial, não calendário oficial. Organize visitas em Meu roteiro.")
-        for n,(title,place,activities,intensity,mode,attention) in enumerate(snapshot["days_detail"],1):
-            st.markdown("**Dia "+str(n)+" · "+title+"** — "+place)
-            st.caption(activities+" · Intensidade: "+intensity+" · Transporte: "+mode+
-                       " · Prioridade de revisão: "+attention)
     st.markdown("#### 4. Hospedagem, deslocamentos e custos de referência")
     st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
     st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
