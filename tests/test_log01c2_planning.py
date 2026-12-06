@@ -70,12 +70,13 @@ class ResearchPlanningTests(unittest.TestCase):
                     self.assertFalse(insight["eligible"])
                     if view["category"]=="integral" and item["route"]["train_minutes_one_way"] is None:
                         counts["integral_not_admitted_as_rail"]+=1
-        # DATA50B1 adds the Kehl–Interlaken overnight reference.
-        self.assertEqual(counts["recovered_rail_filter"],272)
-        self.assertEqual(counts["integral_not_admitted_as_rail"],83)
+        # DATA50B2: Esch–Colmar/Basel switch integral to rail (ordinary);
+        # Interlaken adds an overnight reference. Obernai/Belfort are supplemental.
+        self.assertEqual(counts["recovered_rail_filter"],275)
+        self.assertEqual(counts["integral_not_admitted_as_rail"],81)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
-        self.assertLessEqual(counts["provisional_ordinary_rail"],189)
-        self.assertEqual(counts["ordinary_rail_candidates"],189)
+        self.assertLessEqual(counts["provisional_ordinary_rail"],191)
+        self.assertEqual(counts["ordinary_rail_candidates"],191)
         self.assertEqual(counts["pairs_exercised"],612)
         self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
         self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])

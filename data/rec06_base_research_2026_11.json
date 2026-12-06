@@ -8173,6 +8173,33 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA50B2: composição oficial datada CFL/SNCF/SBB, reaproveita IC61 627 previamente revisado. Obras BLS: termina em West, não Ost. Não é mínimo, retorno, garantia operacional ou horário 2027."
+    },
+    {
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 294,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/60c.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "origin_station": "Esch-sur-Alzette",
+      "destination_station": "Belfort-Ville",
+      "composition_id": "esch-belfort-2026-12-07",
+      "service_sample": {
+        "date": "2026-12-07",
+        "departure_local": "10:02",
+        "arrival_local": "14:56",
+        "duration_min": 294,
+        "transfers": 2
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA50B2: composição de horários oficiais CFL/SNCF na mesma data; chegada Belfort-Ville, não Belfort-Montbéliard TGV. Esperas 45/29 min; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
     }
   ],
   "housing": [

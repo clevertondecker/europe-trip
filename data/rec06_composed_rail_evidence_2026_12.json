@@ -4984,6 +4984,43 @@
       "locator": "Opened SNCF table dated 7 December 2026, lines 197–209; direct TER 31712.",
       "access_method": "opened_dated_table",
       "opened_table_date": "2026-12-07"
+    },
+    {
+      "id": "data50b2-mul-bel-30420",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "TER 30420",
+      "stops": [
+        {
+          "clock": "14:23",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30420"
+        },
+        {
+          "clock": "14:56",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "14:23",
+        "arrival": "14:56",
+        "service": "TER 30420",
+        "transfers": 0,
+        "duration_min": 33
+      },
+      "kind": "retained_direct_passenger_option_rows",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Lundi 7 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "locator": "Opened SNCF table 7 December 2026, heading lines 21–23, direct TER 30420 at lines 110–116.",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-07"
     }
   ],
   "journeys": [
@@ -7631,6 +7668,65 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "esch-belfort-2026-12-07",
+      "base_id": "esch",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-esch-lux-rb6885",
+          "service": "RB 6885",
+          "from": "Esch-sur-Alzette",
+          "departure": "10:02",
+          "to": "Luxembourg",
+          "arrival": "10:30",
+          "from_station_id": "lu:esch-central",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 45,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
         }
       ]
     }
