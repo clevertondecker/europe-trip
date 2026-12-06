@@ -144,19 +144,28 @@ def render_italy_honeymoon()->None:
     adopted=plan.get("italy_proposal")
     default=next((label for label,key in labels.items()
                   if adopted and key==adopted["variant"]),"Equilibrado")
-    st.markdown("#### 1. Estilo, hospedagem e duração")
-    choice=st.segmented_control("Comparar estilos",list(labels),
-                                default=default,key="italy_honeymoon_variant")
-    chosen=labels.get(choice,"balanced")
-    s=by_id[chosen]
     identity=st.session_state.get("rec03a_identity")
     source_scope=sha256(json.dumps([identity,plan["plan_id"],adopted],
                                    sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-    # Bounded session-only drafts, one per style. Recovery of another plan or
-    # adoption of a new snapshot invalidates the old working copies.
+    # Retain the active style across navigation; scope it to the same plan and
+    # adopted snapshot as the existing ITA01 working copies.
     if st.session_state.get("ita01_draft_scope")!=source_scope:
         st.session_state["ita01_draft_scope"]=source_scope
         st.session_state["ita01_drafts"]={}
+        st.session_state["ita01_active_variant"]=default
+        st.session_state["italy_honeymoon_variant"]=default
+    active_style=st.session_state.get("ita01_active_variant",default)
+    if active_style not in labels:
+        active_style=default
+    if "italy_honeymoon_variant" not in st.session_state:
+        st.session_state["italy_honeymoon_variant"]=active_style
+    st.markdown("#### 1. Estilo, hospedagem e duração")
+    choice=st.segmented_control("Comparar estilos",list(labels),
+                                key="italy_honeymoon_variant")
+    choice=choice if choice in labels else active_style
+    st.session_state["ita01_active_variant"]=choice
+    chosen=labels[choice]
+    s=by_id[chosen]
     drafts=st.session_state["ita01_drafts"]
     working=drafts.get(chosen)
     initial=working or (adopted if adopted and adopted["variant"]==chosen else s)
@@ -221,8 +230,9 @@ def render_italy_honeymoon()->None:
     st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
               disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
               on_click=import_wishes)
-    st.caption("A ação acrescenta à seleção do rascunho, sem remover escolhas anteriores, "
-               "alterar a lista ou adotar visitas. Destinos 'Talvez' podem ser escolhidos manualmente.")
+    st.caption("A ação acrescenta destinos à composição do rascunho, sem redistribuir o programa diário, "
+               "remover escolhas anteriores, alterar a lista ou adotar visitas. "
+               "Destinos 'Talvez' podem ser escolhidos manualmente.")
     selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
                              default=initial_optional if selection_key not in st.session_state else None,
                              format_func=lambda x:lookup[x],key=selection_key,
