@@ -1,6 +1,7 @@
 """FIN04A read-only itinerary estimate; no mutation of plan or historical budget."""
 import streamlit as st
 from data_model import money_brl
+from ux_widget_state import widget_state
 from base_scenario_model import base_country, base_options, hypothetical_city_name
 from route_budget_model import (itinerary_cost_basis, itinerary_cost_composition,
                                 route_budget_projection, outing_hypothesis_scope)
@@ -60,10 +61,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                    "Origem": row["origin"]}
                   for row in report["rows"]], hide_index=True, width="stretch")
     if not report["italy_hypothesis_adopted"]:
-        italy = next((r for r in report["rows"] if r["label"] == "Itália (~10 dias)"), None)
+        reference_days = report["italy_reference_days"]
+        italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
         if italy:
             text = ("Itália: " + money_brl(italy["amount_brl"]) +
-                    f' em provisão histórica de cerca de 10 dias; roteiro de {report["italy_days"]} dias.')
+                    f' em provisão histórica de cerca de {reference_days} dias; roteiro de {report["italy_days"]} dias.')
             if report["italy_days"] != report["italy_reference_days"]:
                 st.warning(text + " O valor não foi recalculado. Revise a hipótese FIN03B em Simulações → Personalizar gastos.")
             else:
@@ -76,10 +78,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.caption("Caução desconhecida e fora do subtotal.")
     else:
         st.caption("Caução conhecida, fora do subtotal: " + money_brl(report["deposit_brl"]) + ".")
+    can_add_range = bool(report["destination_ids"] and report["pending"])
     if report["removed_manual_outing_delta_brl"]:
+        guidance = (
+            "Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo."
+            if can_add_range else
+            "O ajuste pertence à simulação da referência histórica. Selecione destinos com despesas pendentes para utilizar a hipótese adicional do roteiro.")
         st.warning("O ajuste manual anterior de passeios (" +
                    money_brl(report["removed_manual_outing_delta_brl"]) +
-                   ") não foi transferido automaticamente. Se ainda necessário, informe somente a parcela não coberta na faixa adicional abaixo.")
+                   ") não foi transferido automaticamente. " + guidance)
     with st.expander("Origem, substituição e referências dos passeios"):
         st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                    " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
@@ -104,18 +111,23 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         for item in report["other_pending"]:
             if not item.startswith(("Passeios do roteiro oficial:", "Bilhetes do roteiro oficial", "Passeios:")):
                 st.text("• " + item)
-    if report["destination_ids"] and report["pending"]:
+    if can_add_range:
         with st.expander("Faixa com hipóteses adicionais dos passeios"):
             st.caption("Informe uma faixa para despesas ainda não incluídas acima, sem repetir "
                        "bilhetes conhecidos, alimentação diária ou moradia principal. "
                        "Esta faixa é uma hipótese sua, não uma cotação pesquisada.")
-            enabled = st.checkbox("Incluir faixa hipotética", key="fin04a_range_" + scope)
+            enabled = st.checkbox("Incluir faixa hipotética",
+                                  **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
             if enabled:
                 c1, c2 = st.columns(2)
+                def valid_amount(value):
+                    return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
                 low = c1.number_input("Adicional mínimo (R$)", min_value=0., max_value=10000000.,
-                                      value=None, step=100., key="fin04a_low_" + scope)
+                                      value=None, step=100.,
+                                      **widget_state("fin04a_low_" + scope, None, valid_amount))
                 high = c2.number_input("Adicional máximo (R$)", min_value=0., max_value=10000000.,
-                                       value=None, step=100., key="fin04a_high_" + scope)
+                                       value=None, step=100.,
+                                       **widget_state("fin04a_high_" + scope, None, valid_amount))
                 if low is None or high is None:
                     st.caption("Informe os dois valores; campos vazios não significam zero.")
                 else:

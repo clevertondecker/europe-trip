@@ -20,3 +20,10 @@ Pesquisa automática de tarifas completas de ida/volta, última milha e hospedag
 - Testes de modelo e AppTest adicionados; CI obrigatória. Neste ambiente conectado não foi executado navegador; nenhuma evidência visual real produzida. Não alegar validação visual ou responsividade concluída.
 
 CI inicial 47702549597: única falha real em ARCH15B, helper `_money` com nome reservado à apresentação. Substituído por validação `money_units.amount`, ajuste `money_delta` e conversão `known_brl`; preservado arredondamento de conciliação. Não alterado o teste arquitetural.
+
+## Estabilização final
+- Mensagem de ajuste anterior depende da disponibilidade real da faixa adicional; sem destinos, mantém ajuste na projeção histórica e orienta selecionar destinos, sem link/controle inexistente.
+- FIN03A fornece reference_italy_days a partir do cenário (fallback histórico de 10 dias); FIN04A consome o metadado reconciliado e usa a mesma duração no rótulo e aviso, sem alterar rubrica canônica nem valor.
+- Hipóteses adicionais usam ux_widget_state.widget_state e chaves shadow de sessão, limpas pelo ciclo REC03A existente. Permanecem quando widgets são desmontados e remontados, desde que o escopo seja compatível. Sem persistência externa.
+- Detalhamento simulado histórico recolhido em expander na tela de Simulações. Não alteradas fórmulas financeiras, nem removidos controles e valores.
+- Validação visual local: Chromium disponível, mas Streamlit não instalado e checkout GitHub indisponível por DNS neste ambiente. Sem screenshots reais; não confundir AppTest com inspeção visual.

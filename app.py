@@ -1706,52 +1706,53 @@ elif page == "Orçamento":
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
         route_estimate_slot = st.container()
-        st.markdown("#### Simulação da referência histórica")
-        delta=round(result["total"]-official["total"],2)
-        delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
-        st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
-        stats=[
-            ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
-            ("Margem simulada",money_brl(result["margin"]) if result["margin"] is not None else "Sem meta","Reserva de emergência já incluída"),
-            ("Reserva protegida",money_brl(result["reserve_already_in_total"]),
-             "Não utilizar para lazer"),
-            ("Uso da meta" if custom else "Uso do teto",(f"{result['budget_fraction']*100:.1f}%" if result["budget_fraction"] is not None else "Sem meta"),"Sem preços contratados")
-        ]
-        if custom and target is None:
-            stats=[stats[0],stats[2]]
-        for col,(label,value,hint) in zip(st.columns(len(stats),gap="small"),stats):
-            with col:
-                st.markdown(f"<div class='page-stat page-stat--blue'>"
-                            f"<div class='page-stat__label'>{escape(label)}</div>"
-                            f"<div class='page-stat__value'>{escape(value)}</div>"
-                            f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
-                            unsafe_allow_html=True)
-        # FIN03A: explain the same canonical result without re-running the calculator.
-        composition = None
-        try:
-            from budget_composition_ui import render_budget_composition, render_composition_margin_notice
-            from budget_composition_model import simulation_origins
-        except ImportError:
-            logging.getLogger(__name__).exception("FIN03A budget composition import failed")
-            st.warning("Composição detalhada temporariamente indisponível. "
-                       "O total calculado foi preservado, mas a conciliação não pôde ser verificada. "
-                       "A margem é apenas aritmética; não use como confirmação de orçamento reconciliado.")
-        else:
-            origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
-                quoted_rent=quoted_rent,charged_months=charged_months,window=window,
-                groceries_override=grocery_override,use_budget_dining=use_budget_dining,
-                outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
-                excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
-            composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
-                housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
-                country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
-                outing_missing=official["missing"],outings_available=official["outings_available"],
-                hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
-                catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
-                use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None,
-                italy=italy_hypothesis)
-            if custom and target is not None:
-                render_composition_margin_notice(result,composition)
+        with st.expander("Consultar simulação da referência histórica"):
+            st.markdown("#### Simulação da referência histórica")
+            delta=round(result["total"]-official["total"],2)
+            delta_label=("+" if delta>0 else "−" if delta<0 else "")+money_brl(abs(delta))
+            st.caption("Simulação, não altera o oficial · "+delta_label+" vs. oficial")
+            stats=[
+                ("Total simulado",money_brl(result["total"]),"Valor necessário estimado · inclui reserva" if custom else "Viagem completa · estimativa"),
+                ("Margem simulada",money_brl(result["margin"]) if result["margin"] is not None else "Sem meta","Reserva de emergência já incluída"),
+                ("Reserva protegida",money_brl(result["reserve_already_in_total"]),
+                 "Não utilizar para lazer"),
+                ("Uso da meta" if custom else "Uso do teto",(f"{result['budget_fraction']*100:.1f}%" if result["budget_fraction"] is not None else "Sem meta"),"Sem preços contratados")
+            ]
+            if custom and target is None:
+                stats=[stats[0],stats[2]]
+            for col,(label,value,hint) in zip(st.columns(len(stats),gap="small"),stats):
+                with col:
+                    st.markdown(f"<div class='page-stat page-stat--blue'>"
+                                f"<div class='page-stat__label'>{escape(label)}</div>"
+                                f"<div class='page-stat__value'>{escape(value)}</div>"
+                                f"<div class='page-stat__hint'>{escape(hint)}</div></div>",
+                                unsafe_allow_html=True)
+            # FIN03A: explain the same canonical result without re-running the calculator.
+            composition = None
+            try:
+                from budget_composition_ui import render_budget_composition, render_composition_margin_notice
+                from budget_composition_model import simulation_origins
+            except ImportError:
+                logging.getLogger(__name__).exception("FIN03A budget composition import failed")
+                st.warning("Composição detalhada temporariamente indisponível. "
+                           "O total calculado foi preservado, mas a conciliação não pôde ser verificada. "
+                           "A margem é apenas aritmética; não use como confirmação de orçamento reconciliado.")
+            else:
+                origins=simulation_origins(french,result,fx=fx,chf_fx=chf_fx,housing=adopted_housing,
+                    quoted_rent=quoted_rent,charged_months=charged_months,window=window,
+                    groceries_override=grocery_override,use_budget_dining=use_budget_dining,
+                    outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
+                    excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
+                composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
+                    housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
+                    country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
+                    outing_missing=official["missing"],outings_available=official["outings_available"],
+                    hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
+                    catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
+                    use_catalog=(not attraction_ref or use_catalog) if custom else True,window=window if custom else None,
+                    italy=italy_hypothesis)
+                if custom and target is not None:
+                    render_composition_margin_notice(result,composition)
         # FIN04A: distinct estimate based on the actual selected itinerary,
         # not another interpretation of the historical allowance.
         from route_budget_ui import render_route_budget

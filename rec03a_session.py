@@ -35,7 +35,7 @@ def clear_recommendation_context(state, *, clear_finance=False):
             or (clear_finance and key.startswith(("fin03b_", "fin04a_")))
         ):
             state.pop(key, None)
-    # FIN03B (including ITA03) contains session-only cost inputs, copies and consent.
+    # FIN03B (including ITA03) and FIN04A contain session-only financial hypotheses.
     # Restore or account change must not resurrect those even for the same plan ID.
     # Importing only the wishlist does not invalidate the independent financial draft.
     # Never migrate another account's legacy comparison filters.
