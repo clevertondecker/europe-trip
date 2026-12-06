@@ -24,7 +24,15 @@ def render_housing_inputs(plan,distribution,key,fields):
             data=load_italy_housing()
         except (ValueError,KeyError,OSError,TypeError) as exc:
             st.warning("Pesquisa de hospedagem indisponível: "+str(exc))
-            return
+            # Manual FIN03B remains usable; a previously copied draft must be explicitly released.
+            if st.session_state.get(copied_key):
+                for name in list(st.session_state.keys()):
+                    if isinstance(name,str) and name.startswith("fin03b_apply_"):
+                        st.session_state.pop(name,None)
+                if not st.button("Manter valores manuais anteriores",key=key+"ita03_release_unavailable"):
+                    return True
+                st.session_state.pop(copied_key,None)
+            return False
         st.caption("Preços anunciados, não disponibilidade ou reserva. Taxas de 2026 devem ser reconfirmadas. "
                    "Compare conforto e condições; valores desconhecidos ficam vazios.")
         props=data["properties"]

@@ -64,14 +64,20 @@ class ContinuityTests(unittest.TestCase):
         with patch.object(ui.st,"session_state",self.state),patch.object(ui,"_private_store",return_value=self.store),patch.object(ui,"bootstrap",side_effect=lambda:self.state["advisor_plan"]),patch.object(ui,"sync_legacy_view"):
             archive=ui._private_archive(self.plan,self.catalog)
             preview=preview_restore(self.plan,archive,self.catalog,current_archive=archive)
+            self.state.update(fin03b_support_draft={"values":{"coast_hotel_night":120}},
+                              fin03b_scope_balanced_ita03_copied_scope="hash",
+                              fin03b_scope_balanced_coast_hotel_night=120,
+                              fin03b_apply_test=True)
             self.state["ux36_pending_restore"]={"archive":archive,"preview":preview,"identity":"other"}
             ui.apply_pending_restore(self.catalog)
             self.assertIn("ux36_error",self.state)
             self.assertEqual(self.state["advisor_plan"],self.plan)
+            self.assertTrue(self.state["fin03b_apply_test"])
             self.state["ux36_pending_restore"]={"archive":archive,"preview":preview,"identity":"owner-test"}
             self.state["ux36_private_autosave"]=True
             ui.apply_pending_restore(self.catalog)
             self.assertFalse(self.state["ux36_private_autosave"])
+            self.assertFalse(any(k.startswith("fin03b_") for k in self.state))
             self.assertTrue(self.state["ux36_cloud_dirty"])
             ui.autosave_private_if_requested(self.catalog)
         self.store.save.assert_not_called()

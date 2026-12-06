@@ -221,6 +221,8 @@ import streamlit as st
 from italy_housing_ui import render_housing_inputs, render_base_comparison, render_duration_comparison, render_exit_comparison
 from italy_honeymoon_model import load_honeymoon
 from trip_plan_model import new_plan
+from data_model import load_data,get_scenario
+from unified_budget import resolve_french_budget
 if "test_plan" not in st.session_state:
     st.session_state["test_plan"]=new_plan()
 plan=st.session_state["test_plan"]
@@ -229,7 +231,8 @@ distribution={"days":10,"rome_nights":4,"coast_nights":4,"naples_nights":1,
 render_housing_inputs(plan,distribution,"test_",["rome_hotel_night","coast_hotel_night",
                       "naples_hotel_night","food_couple_per_day"])
 render_base_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_")
-render_duration_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_",plan,{},None)
+scenario=get_scenario(load_data(),"70k")
+render_duration_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_",plan,scenario,resolve_french_budget(scenario,False))
 render_exit_comparison(distribution,"test_")
 """,default_timeout=100).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -242,6 +245,21 @@ render_exit_comparison(distribution,"test_")
         self.assertTrue(any("Comparação exploratória" in c.value for c in app.caption))
         app.checkbox(key="test_ita03_duration").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.number_input(key="test_ita03_duration_admissions").set_value(0.)
+        for field,value in (("rome_hotel_night",130.),("coast_hotel_night",120.),
+                            ("naples_hotel_night",80.),("food_couple_per_day",100.),
+                            ("extra_local_transport",150.)):
+            app.number_input(key="test_ita03_duration_10_"+field+"_amount").set_value(value)
+        app.number_input(key="test_ita03_duration_10_provision").set_value(100.)
+        app.radio(key="test_ita03_duration_10_airport_fco_termini").set_value("airfare")
+        app.radio(key="test_ita03_duration_10_airport_naples_alibus").set_value("italy")
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        global_table=next(df.value for df in app.dataframe if "Total viagem" in df.value.columns)
+        ten=global_table[(global_table["Itália"]==10)&(global_table["França"]==60)].iloc[0]
+        self.assertIn("R$",ten["Total viagem"])
+        fifteen=global_table[(global_table["Itália"]==15)&(global_table["França"]==60)].iloc[0]
+        self.assertEqual(fifteen["Total viagem"],"—")
         app.checkbox(key="test_ita03_exit").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(before,app.session_state["test_plan"])
