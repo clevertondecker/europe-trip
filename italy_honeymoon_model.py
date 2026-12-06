@@ -257,7 +257,8 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
 def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                                coast_nights:int,naples_nights:int,coast_base:str,
                                itinerary_place_ids:list[str]|None=None,
-                               days_detail:list[list[str]]|None=None,reset_editorial:bool=False)->dict:
+                               days_detail:list[list[str]]|None=None,reset_editorial:bool=False,
+                               previous_snapshot:dict|None=None)->dict:
     """Build an editable hypothesis in the existing snapshot format.
 
     The original research remains immutable. No dates, bookings, ticket prices
@@ -267,6 +268,10 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
     from copy import deepcopy
 
     original=proposal_snapshot(payload,scenario_id)
+    if previous_snapshot is not None:
+        if previous_snapshot["variant"]!=scenario_id:
+            raise ValueError("O programa anterior pertence a outro estilo")
+        original=deepcopy(previous_snapshot)
     counts=(rome_nights,coast_nights,naples_nights)
     if (any(type(n) is not int for n in counts) or
             rome_nights<1 or coast_nights<1 or naples_nights<0 or
@@ -313,6 +318,10 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                 return [title,place,description,"low","a definir","logistics"]
             def fit(rows,capacity,place):
                 # Do not silently discard a template activity on shortening.
+                rows=deepcopy(rows)
+                # Only explicitly free generated rows can be removed automatically.
+                while len(rows)>capacity and len(rows)>1 and rows[-1][0]=="Dia livre" and rows[-1][2]=="Descanso, praia ou experiências à escolha.":
+                    rows.pop()
                 if len(rows)>capacity:
                     raise ValueError("Menos noites em "+place+
                                      ": revise o programa editorial antes de aplicar")
@@ -333,16 +342,31 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
             if same_coast and not reset_editorial:
                 coastal=deepcopy(old_rows[old_rome:old_rome+old_coast])
                 # Flexible/rest days may be removed first when shortening.
-                while len(coastal)>coast_nights and len(coastal)>1 and coastal[-1][5]=="flex":
+                while len(coastal)>coast_nights and len(coastal)>1 and (
+                        coastal[-1][0]=="Dia livre" and coastal[-1][2]=="Descanso, praia ou experiências à escolha."
+                        or previous_snapshot is None and coastal[-1][5]=="flex"):
                     coastal.pop()
                 program.extend(fit(coastal,coast_nights,coast))
             else:
+                if previous_snapshot is not None and not reset_editorial:
+                    raise ValueError("Mudança de base ou destinos: revise o programa anterior antes de reorganizar")
                 program.append(transfer("Troca de base",coast,"Deslocamento e instalação; não é dia inteiro de turismo."))
                 program.extend(free(coast) for _ in range(coast_nights-1))
-            if naples_nights:
+            old_naples=original["naples_nights"]
+            if old_naples and not reset_editorial:
+                naples_rows=old_rows[old_rome+old_coast:-1]
+                if not naples_nights:
+                    if previous_snapshot is not None:
+                        raise ValueError("Sem noites em Nápoles: revise o programa anterior antes de reorganizar")
+                else:
+                    program.extend(fit(naples_rows,naples_nights,"Nápoles"))
+            elif naples_nights:
                 program.append(transfer("Troca de base","Nápoles","Deslocamento e instalação."))
                 program.extend(free("Nápoles") for _ in range(naples_nights-1))
-            program.append(transfer("Saída da Itália","A definir","Transição para a França; logística a confirmar."))
+            if same_coast and bool(old_naples)==bool(naples_nights) and not reset_editorial:
+                program.append(deepcopy(old_rows[-1]))
+            else:
+                program.append(transfer("Saída da Itália","A definir","Transição para a França; logística a confirmar."))
     else:
         program=deepcopy(days_detail)
     if (not isinstance(program,list) or len(program)!=nights+1 or
