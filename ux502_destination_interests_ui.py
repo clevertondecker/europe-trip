@@ -164,6 +164,11 @@ def render_wishlist(discovery, *, stage=None) -> bool:
     eligible_count = (planning["eligible_count"] if stage is None else
                       len(planning["batches"][stage]["eligible"]))
     planned_rows = [row for row in planning["rows"] if stage is None or row["stage"] == stage]
+    if stage == ITALY_STAGE:
+        from ita04_stage_navigation import open_italian_task
+        st.button("Configurar lua de mel",key="ita05a_wishlist_proposal",type="primary",
+                  on_click=open_italian_task,args=(st.session_state,"Configurar lua de mel"))
+        st.caption("Use a proposta para distribuir as noites e aproveitar os destinos desejados; incluir visitas manualmente continua opcional.")
     if active or planned_rows:
         # This is presentation of the same authoritative action used by the
         # existing CTA; do not recompute eligibility or introduce another state.
@@ -179,7 +184,7 @@ def render_wishlist(discovery, *, stage=None) -> bool:
         st.markdown(next_action(headline, detail, variant="compact"), unsafe_allow_html=True)
         primary, secondary = st.columns([2, 1]) if stage != ITALY_STAGE else (st.container(), None)
         if eligible_count:
-            primary.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type="primary",
+            primary.button("Montar roteiro com meus destinos",key="flow_journey_from_wishlist",type="secondary" if stage==ITALY_STAGE else "primary",
                       on_click=request_planning,args=(st.session_state,"build",stage))
         elif planned_rows:
             primary.button("Revisar meu roteiro",key="flow_journey_from_wishlist",type="primary",
