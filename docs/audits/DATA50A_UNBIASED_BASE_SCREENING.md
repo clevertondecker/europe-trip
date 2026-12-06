@@ -48,3 +48,39 @@ Pesquisa complementar, mantendo os gates de DATA46B/47C e DATA48A. La Cordée An
 | https://capsule.reimscoworking.fr/ | Reims, EUR 80/mês + adesão anual, acesso 9–18h dias úteis. |
 
 Não adicionar plataformas nem flexibilizar contratos para admitir essas pistas. Reconfirmação de Rennes: https://lepodcoworking.com/espace/open-space-a-rennes-gare/ confirma tarifa mensal, acesso por badge e Wi-Fi. Acumulado esperado: duas lacunas de contexto remoto removidas (Rennes e Annecy); sem ganho de hospedagem/rotas/custo cotidiano nesta rodada. Confirmar por CI. Nenhuma oferta contatada.
+
+## Rodada 3 — 2026-12-06 — revisão de lacunas decisivas
+
+O teste integrado do job 146166037895 (run 47676030754, HEAD dc36f7a) confirmou a redução de 74 para 72 tarefas: Rennes e Annecy em contexto remoto. 6/34 baselines completas, 202/238 pares essenciais avaliados, 17 referências mínimas de moradia, 22 contextos remotos, 27 referências de alimentação. Classificação REC12 inalterada (7/5/20/1/1). A CI completa ainda deve ser verificada.
+
+### Rotas obrigatórias — novas observações contextuais, não admitidas
+- Kehl → Interlaken Ost: https://www.thetrainline.com/train-times/kehl-to-interlaken-ost ; tabela de 01/12/2026, 15:24–19:03, 219 min, duas trocas. O resumo mantém mínimo 210 min e média 279 min. A referência REC06 continua pendente: mesma fonte não é corroboração independente; não trocar mínimo por amostra.
+- Baden-Baden → Interlaken Ost: https://www.thetrainline.com/train-times/baden-baden-to-interlaken-ost ; página aberta apresenta tabela antiga de 09/09/2025, 11:16–14:59, 223 min. Não usar snippet mais recente como confirmação da tabela. REC06 pendente é para Interlaken West, não Ost.
+- Dijon → Interlaken Ost: https://www.thetrainline.com/train-times/dijon-to-interlaken-ost ; tabela anunciada para 15/12/2026, 14:01–17:59, 238 min, uma troca. Data futura à consulta; não é operação observada. REC06 pendente refere-se a Interlaken West. Sem promoção.
+- Próxima ação: reproduzir horários integrais dos mesmos pares de estações em fontes operadoras/GTFS arquivado; não somar mínimos entre cidades nem inferir a volta.
+
+### Outras verificações
+- Kehl: https://www.immobilienscout24.de/expose/171893618 ; índice menciona estúdio e mínimo de um mês, mas página individual não abriu. Não admitir. Anúncios 171102092, 170626696, 171023020, 172997226 e 172343272 são quartos compartilhados, fora do recorte.
+- Besançon: https://www.ioio.fr/nos-espaces ; internet e EUR 150 HT por posto em Granvelle (https://www.ioio.fr/en/offices/granvelle-openspace-14), mas acesso contínuo explicitado para Carnot. Não transferir atributos entre unidades. https://le-comptoir-general.fr/coworking ; fibra e plano mensal, horário publicado 8h30–18h30. https://maison-blanche-coworking.fr/ ; EUR 250 HT/mês por lugar, sem acesso 24/7 reproduzido.
+- Thionville: https://www.thi-pi.eu/hebergement/ ; EUR 120 TTC/mês, posto, acesso 24/7 e banda larga explícitos; prazo mínimo ausente. Agência econômica https://www.entreprendre.mosl.fr/pepinieres_hotels/thipi-totem-french-tech-east-thionville/ anuncia preço inicial EUR 90 HT, sem equivalência contratual demonstrada. Não converter ou combinar tarifas.
+- Arras: https://la-nef.fr/ e https://la-nef.fr/nos-espaces/coworking/ ; acesso 24/7 para residentes, Wi-Fi e flexibilidade, tarifa mensal individual e prazo não reproduzidos.
+- Namur: https://coworkingnamur.be/tarifs-coworking-abonnement/inscription-coworking-namur/cgu-coworking-namur/ ; pré-aviso de três meses. https://www.the-swamp.be/coworking ; página sem conteúdo recuperável.
+- Saverne: https://www.chez-jean.com/restaurant-a-saverne/savourez-menu-plaisir-3.php ; EUR 42 inclui etapa extra com granité de Crémant, não equivalente à cesta. Sélestat: https://www.anciennedouane-restaurant.fr/selestat/ ; fórmula semanal publicada para almoço. Thionville: https://www.latypique-gourmet.fr/ ; fórmula almoço e carta geral, não confirmação explícita da composição à la carte ao jantar.
+
+### Fila de verificação de imperdíveis (diagnóstico do teste integrado)
+| Cidade | Imperdíveis pendentes | Limite inferior–superior de proximidade (unidades / denominador) | Maioria longa robusta |
+|---|---|---|---|
+| aachen | obernai | 18–258 / 780 | sim |
+| arlon | interlaken | 114–414 / 780 | não |
+| arras | interlaken | 67–367 / 780 | não |
+| baden_baden | interlaken | 323–623 / 780 | não |
+| dijon | interlaken | 315–555 / 780 | não |
+| esch | interlaken, obernai | 145–565 / 780 | não |
+| kehl | interlaken | 419–599 / 780 | não |
+| liege | interlaken | 49–289 / 780 | sim |
+| namur | interlaken, obernai | 11–431 / 780 | não |
+| nancy | interlaken | 272–392 / 780 | não |
+| reims | obernai | 164–404 / 780 | não |
+| trier | interlaken | 60–240 / 780 | sim |
+
+Limites coletivos já produzidos por DATA46B; não são estimativas de duração, impacto individual ou autorização para exclusão. Nenhuma nova admissão nesta rodada. Evitar repetir as mesmas consultas sem nova fonte; orientar o próximo lote a itinerários oficiais com identidade exata e a contratos individuais verificáveis. A triagem permanece incompleta.
