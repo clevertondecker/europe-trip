@@ -93,3 +93,77 @@ class RouteBudgetTests(unittest.TestCase):
         self.assertGreater(b["known_outings_brl"], a["known_outings_brl"])
         self.assertEqual(ref, official_budget_for_plan(self.data, False, plan))
         self.assertEqual((self.data, plan), before)
+
+    def test_manual_adjustments_are_removed_and_ledger_matches(self):
+        from route_budget_model import itinerary_cost_composition
+        from unified_budget import resolve_french_budget, scenario_total
+        from budget_composition_model import compose_budget, simulation_origins
+        scenario = get_scenario(self.data, "70k")
+        budget = resolve_french_budget(scenario, False)
+        plan = {**self.plan, "packages": {"colmar": []}}
+        basis = scenario_total(scenario, budget, french_days=60, outings_weekly=0,
+                               outing_couple_eur=0, fx_brl_per_eur=6.3, use_budget_dining=True,
+                               excursions_delta_brl=2500, reserve_override_brl=6000,
+                               rent_override_total_brl=15000, compare_historical_cap=False)
+        ledger = compose_budget(scenario, budget, basis, custom=True,
+                                origins=simulation_origins(budget, basis, fx=6.3, chf_fx=7.1,
+                                                           excursions_delta=2000, reserve_override=6000),
+                                catalog_extra=500)
+        report = route_budget_projection(plan, basis, catalog=self.catalog, routes=self.routes,
+                                         composition=ledger, manual_outing_delta=2000, catalog_excess=500)
+        self.assertEqual(report["removed_outing_amount_brl"], report["inherited_outing_provision_brl"] + 2500)
+        self.assertEqual(report["removed_manual_outing_delta_brl"], 2000)
+        self.assertEqual(report["removed_catalog_excess_brl"], 500)
+        self.assertEqual(sum(r["amount_brl"] for r in report["rows"]), report["partial_total_brl"])
+        self.assertEqual(next(r["amount_brl"] for r in report["rows"] if r["key"] == "rent"), 15000)
+        self.assertEqual(next(r["amount_brl"] for r in report["rows"] if r["key"] == "reserve"), 6000)
+        baseline = itinerary_cost_composition(self.data, False, self.plan, self.basis)
+        self.assertTrue(baseline["composition_reconciled"])
+        broken = {**ledger, "composition_reconciled": False}
+        with self.assertRaises(ValueError):
+            route_budget_projection(plan, basis, composition=broken)
+
+    def test_semantic_scope_and_privacy(self):
+        from route_budget_model import outing_hypothesis_scope
+        from rec03a_session import sync_identity, clear_recommendation_context
+        plan = {**self.plan, "packages": {"colmar": []}}
+        report = self.estimate(plan)
+        scope = outing_hypothesis_scope("account-a", plan, report)
+        self.assertEqual(scope, outing_hypothesis_scope("account-a",
+                         {**plan, "revision": 99, "budget_scenario": "60k", "notes": "edit"},
+                         self.estimate(plan, target=80000)))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-b", plan, report))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-a", plan, self.estimate(plan, eur_fx=8)))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-a",
+                            {**plan, "assignments": {"2027-10-03": "colmar"}}, report))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-a", {**plan, "base_city": "metz"}, report))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-a", {**plan, "total_days": 75}, report))
+        self.assertNotEqual(scope, outing_hypothesis_scope("account-a", plan,
+                            self.estimate({**plan, "packages": {"basel": []}})))
+        state = {"rec03a_identity": "account-a", "fin04a_scope": scope, "fin04a_low_" + scope: 1000}
+        sync_identity(state, "account-b")
+        self.assertFalse(any(k.startswith("fin04a_") for k in state))
+        state["fin04a_scope"] = scope
+        clear_recommendation_context(state, clear_finance=True)
+        self.assertNotIn("fin04a_scope", state)
+
+    def test_unknown_empty_and_free_public_visit(self):
+        self.assertEqual(self.estimate()["price_state"], "empty")
+        unknown = self.estimate({**self.plan, "packages": {"interlaken": []}})
+        self.assertEqual(unknown["price_state"], "unknown")
+        self.assertEqual(unknown["destination_names"], ("Interlaken",))
+        self.assertEqual(unknown["known_outings_brl"], 0)
+        free = next(a for a in self.catalog["attractions"]
+                    if a["ticket"]["status"] == "not_applicable")
+        report = self.estimate({**self.plan, "packages": {free["destination_id"]: [free["id"]]}})
+        self.assertIn(free["name"], report["free_visits"])
+        self.assertFalse(report["complete"])
+
+    def test_hypothetical_origin_reprices_route_and_preserves_provisions(self):
+        plan = {**self.plan, "packages": {"colmar": []}}
+        original = self.estimate(plan)
+        local = self.estimate({**plan, "base_city": "colmar"})
+        self.assertGreater(original["known_outings_brl"], 0)
+        self.assertEqual(local["known_outings_brl"], 0)
+        self.assertTrue(any("Transporte urbano" in p for p in local["pending"]))
+        self.assertEqual(original["other_provisions_with_reserve_brl"], local["other_provisions_with_reserve_brl"])

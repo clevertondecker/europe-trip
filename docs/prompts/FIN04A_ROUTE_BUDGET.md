@@ -12,3 +12,9 @@ Objetivo: responder quanto será necessário para a viagem escolhida, sem limita
 
 ## Pendências futuras (fora da entrega inicial)
 Pesquisa automática de tarifas completas de ida/volta, última milha e hospedagem externa, validação de descontos, deslocamentos agrupados (REC12D), adoção automatizada das cotações por categoria, estimativa de Itália por duração com evidência suficiente e integração ampla de preços locais por base. Sem presumir que as 19 durações DATA50B2 sejam tarifas. A faixa manual não é uma previsão pesquisada nem intervalo probabilístico.
+
+## Revisão de integração
+- FIN03A fornece as linhas e origens da composição FIN04A; total reconciliado obrigatório na UI. A rubrica de passeios retirada é explicitamente composta por provisão proporcional, ajuste manual anterior e excedente anterior. Ajustes não são transferidos automaticamente; faixa manual nova apenas para pendências dos passeios.
+- Resumo prioriza FIN04A, histórico fica expansível. Simulações mantém controles e apresentação histórica por compatibilidade UX127, com FIN04A antes do detalhamento simulado. Nomes canônicos; desconhecido/sem passeio distinguido de zero; visita pública sem ingresso não implica transporte gratuito. Itália 15 dias com verba de 10 dias gera aviso; hipótese FIN03B preservada e verificada pela composição.
+- Escopo da hipótese adicional usa conta, plano, base, duração, datas de passeio, atrações, condições e câmbio; ignora revisão, observações, meta e referência histórica quando não afetam o escopo dos passeios. Limpeza via REC03A em troca de conta/restauração. Sem persistência. Agrupamento permanece fora do escopo.
+- Testes de modelo e AppTest adicionados; CI obrigatória. Neste ambiente conectado não foi executado navegador; nenhuma evidência visual real produzida. Não alegar validação visual ou responsividade concluída.

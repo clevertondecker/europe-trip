@@ -1,0 +1,60 @@
+"""FIN04A AppTest: actual displayed amounts and state isolation."""
+import unittest
+from streamlit.testing.v1 import AppTest
+from data_model import load_data, money_brl
+from route_budget_model import itinerary_cost_basis, route_budget_projection
+
+
+class RouteBudgetAppTest(unittest.TestCase):
+    def test_rendered_subtotal_range_target_and_account_reset(self):
+        script = """
+import streamlit as st
+from route_budget_ui import render_route_budget
+from data_model import load_data
+from trip_plan_model import new_plan
+from rec03a_session import sync_identity
+if "test_plan" not in st.session_state:
+    plan = new_plan()
+    plan["packages"] = {"colmar": [], "interlaken": []}
+    st.session_state["test_plan"] = plan
+sync_identity(st.session_state, st.session_state.get("test_identity", "a"))
+render_route_budget(load_data(), False, st.session_state["test_plan"],
+                    target=st.session_state.get("test_target", 70000))
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        self.assertFalse(app.exception, [x.message for x in app.exception])
+        plan = app.session_state["test_plan"]
+        expected = route_budget_projection(plan, itinerary_cost_basis(load_data(), False, plan))
+        self.assertEqual(app.metric[0].value, money_brl(expected["partial_total_brl"]))
+        scope = app.session_state["fin04a_scope"]
+        app.checkbox(key="fin04a_range_" + scope).check().run()
+        app.number_input(key="fin04a_low_" + scope).set_value(1000.).run()
+        app.number_input(key="fin04a_high_" + scope).set_value(2000.).run()
+        self.assertFalse(app.exception, [x.message for x in app.exception])
+        self.assertTrue(any(money_brl(expected["partial_total_brl"] + 1000) in x.value and
+                            money_brl(expected["partial_total_brl"] + 2000) in x.value for x in app.markdown))
+        app.session_state["test_target"] = 80000
+        app.run()
+        self.assertEqual(app.metric[0].value, money_brl(expected["partial_total_brl"]))
+        self.assertEqual(app.number_input(key="fin04a_low_" + scope).value, 1000.)
+        app.session_state["test_identity"] = "b"
+        app.run()
+        self.assertFalse(app.exception, [x.message for x in app.exception])
+        self.assertNotEqual(app.session_state["fin04a_scope"], scope)
+        self.assertFalse(app.checkbox(key="fin04a_range_" + app.session_state["fin04a_scope"]).value)
+
+    def test_unknown_does_not_show_zero_and_italy_warning(self):
+        script = """
+from route_budget_ui import render_route_budget
+from data_model import load_data
+from trip_plan_model import new_plan
+plan = new_plan()
+plan.update(italy_days=15, total_days=75, packages={"interlaken": []})
+render_route_budget(load_data(), False, plan)
+"""
+        app = AppTest.from_string(script, default_timeout=120).run()
+        self.assertFalse(app.exception, [x.message for x in app.exception])
+        row = app.dataframe[0].value
+        self.assertEqual(row.loc[row["Categoria"] == "Passeios europeus selecionados", "Valor considerado"].iloc[0],
+                         "Custos a pesquisar")
+        self.assertTrue(any("15 dias" in x.value and "10 dias" in x.value for x in app.warning))
