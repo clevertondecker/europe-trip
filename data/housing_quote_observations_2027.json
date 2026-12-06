@@ -3829,6 +3829,110 @@
         "upload_mbps": null,
         "workspace_advertised": true
       }
+    },
+    {
+      "platform": "leboncoin",
+      "checked_at": "2026-12-06",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": null,
+      "min_stay_months": null,
+      "max_stay_months": null,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-06",
+      "evidence_issues": [
+        "minimum_stay_unknown",
+        "maximum_stay_unknown",
+        "occupancy_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "snapshot_age": "Página individual consultada em 06/12/2026",
+      "base_id": "selestat",
+      "listing_id": "3313408503",
+      "name": "T2 meublé centre-ville — 22 m²",
+      "source_url": "https://www.leboncoin.fr/ad/locations/3313408503",
+      "size_m2": 22,
+      "bedrooms": 1,
+      "advertised_monthly": 490,
+      "refundable_deposit": 900,
+      "utility_scope": "unknown",
+      "utilities": {
+        "water": null,
+        "electricity": null,
+        "heating": null,
+        "internet": null
+      },
+      "source_locator": "L42–60; L66–122; L159–183.",
+      "location": {
+        "municipality": "Sélestat",
+        "country": "França",
+        "basis": "L54: Sélestat 67600, Centre-ville."
+      },
+      "notes": "Aluguel residencial mensal EUR 450 + encargos EUR 40. Aquecimento elétrico individual; componentes das contas, permanência mínima/máxima e capacidade contratual para casal não documentados. Unidade compacta; sem comprovação de trabalho remoto. Referência preliminar, não oferta de 59 noites."
+    },
+    {
+      "platform": "leboncoin",
+      "checked_at": "2026-12-06",
+      "price_basis": "advertised_monthly_total_undecomposed",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": null,
+      "min_stay_months": null,
+      "max_stay_months": null,
+      "rent_monthly": null,
+      "charges_monthly": null,
+      "cleaning_fee": null,
+      "other_fee": null,
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-06",
+      "evidence_issues": [
+        "minimum_stay_unknown",
+        "maximum_stay_unknown",
+        "occupancy_uncertain"
+      ],
+      "seasonal_surcharges": [],
+      "snapshot_age": "Página individual consultada em 06/12/2026",
+      "base_id": "saverne",
+      "listing_id": "3315725818",
+      "name": "Studio meublé centre-ville — 29 m²",
+      "source_url": "https://www.leboncoin.fr/ad/locations/3315725818",
+      "size_m2": 29,
+      "bedrooms": 0,
+      "advertised_monthly": 530,
+      "refundable_deposit": 1000,
+      "utility_scope": "partial",
+      "utilities": {
+        "water": false,
+        "electricity": null,
+        "heating": false,
+        "internet": false
+      },
+      "source_locator": "L31–49; L55–111; L114–138.",
+      "location": {
+        "municipality": "Saverne",
+        "country": "França",
+        "basis": "L43: Saverne 67700, Centre-ville - Zornhoff."
+      },
+      "notes": "EUR 500 aluguel + EUR 30 encargos (manutenção e eletricidade comuns). Água, aquecimento elétrico e internet por conta do inquilino; eletricidade privada não individualizada. Ficha indica um quarto, mas descrição identifica estúdio de uma peça, sem dormitório separado. Sem prazo mínimo/máximo ou capacidade contratual para casal. Referência preliminar apenas."
     }
   ]
 }
