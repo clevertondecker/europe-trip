@@ -257,7 +257,8 @@
       "notes": "Possível ruído de via; confirmar características, cancelamento e condições atuais.",
       "extra_sources": [
         "https://www.hoteleuropaminori.it/camere.html"
-      ]
+      ],
+      "cin": "IT065068A1OCE4C5LQ"
     },
     {
       "id": "santa_lucia",
@@ -372,7 +373,8 @@
         }
       ],
       "notes": "Somente contexto antigo; precisa cotação atual. Não misturar com preços 2026/2027.",
-      "extra_sources": []
+      "extra_sources": [],
+      "cin": "IT065006A1UTEDNMI"
     },
     {
       "id": "bellevue",
@@ -1217,6 +1219,192 @@
       "notes": "Anúncio Airbnb CIN IT065104C2HAN68BQT; confirmar endereço/município, trajeto com malas e existência de detector de fumaça (anúncio informa indisponível).",
       "extra_sources": [],
       "cin": "IT065104C2HAN68BQT"
+    },
+    {
+      "id": "la_bambagina",
+      "city": "amalfi",
+      "name": "La Bambagina",
+      "region": "Largo Duca Piccolomini 2, Piazza Duomo",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://book.octorate.com/octobook/site/reservation/calendar.xhtml%3Boctobooksessionid%3D512c3191e6a4c90414a9d156c28f?codice=654303&lang=EN&room=184065",
+      "checked_at": "2026-12-06",
+      "features": [
+        "quarto 21 m² com varanda",
+        "banheiro interno",
+        "ar-condicionado",
+        "serviço gratuito de malas 08h30–19h30 anunciado"
+      ],
+      "offers": [
+        {
+          "id": "la_bambagina_double",
+          "room": "King Zio Nicola's Studio",
+          "nightly_eur_min": 410,
+          "nightly_eur_max": 410,
+          "status": "historical_september",
+          "period": "13–20/09/2026 (oito preços diários iguais)",
+          "breakfast": "extra",
+          "tax": null,
+          "conditions": "Calendário Room only no refundable, ocupação máxima dois; café servido em bistrô mas não incluído nesta tarifa. Taxas não confirmadas. Oito diárias exibidas; sem total contratado.",
+          "min_nights": 1,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2026-09-13",
+          "period_end": "2026-09-20",
+          "cancellation": "Não reembolsável.",
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Calendário histórico recuperado via página indexada do motor oficial; não é consulta ao inventário atual. Fonte comercial pode mudar. A estadia completa não foi cotada.",
+      "extra_sources": [
+        "https://labambagina.it/"
+      ],
+      "cin": "IT065006B47HFFT8ZV"
+    },
+    {
+      "id": "prima_prati",
+      "city": "rome",
+      "name": "Prima Guesthouse Collection",
+      "region": "Lungotevere Michelangelo 9, Prati / Lepanto",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://book.octorate.com/octobook/site/reservation/calendar.xhtml%3Boctobooksessionid%3Deaee28815d698b1a752f19198bf4?codice=548146&lang=EN&room=501838",
+      "checked_at": "2026-12-06",
+      "features": [
+        "14 m²",
+        "banheiro privativo",
+        "ar-condicionado",
+        "metrô Lepanto a 500 m segundo operador"
+      ],
+      "offers": [
+        {
+          "id": "prima_prati_double",
+          "room": "Double Room, room only",
+          "nightly_eur_min": 183,
+          "nightly_eur_max": 209,
+          "status": "historical_september",
+          "period": "27–30/09/2026: €190, €209, €183, €189",
+          "breakfast": "extra",
+          "tax": null,
+          "conditions": "Ocupação máxima dois, tarifa sem café; soma das quatro noites €771, antes de taxas não verificadas. Não é cotação para setembro de 2027.",
+          "min_nights": 1,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": "2026-09-27",
+          "period_end": "2026-09-30",
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Apenas quatro noites no fim de setembro de 2026; não extrapolar a todo o mês. Motor direto indexado, página pode mudar.",
+      "extra_sources": []
+    },
+    {
+      "id": "eden_cusmano",
+      "city": "rome",
+      "name": "Casa per Ferie Eden Cusmano",
+      "region": "Via dell'Imbrecciato 103, Portuense",
+      "type": "casa per ferie",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.edencusmano.it/tariffe/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "café incluído",
+        "ar-condicionado",
+        "banheiro privativo segundo Booking"
+      ],
+      "offers": [
+        {
+          "id": "eden_cusmano_double",
+          "room": "Doppia / matrimoniale",
+          "nightly_eur_min": 110,
+          "nightly_eur_max": 110,
+          "status": "seasonal_undated",
+          "period": "01/05–15/09; ano não indicado",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "€110 por noite na alta temporada; €90 na tabela geral. Café 7h30–9h30; check-in após 14h30, check-out até 10h. Taxa €6 por pernoite anunciada, unidade e vigência a confirmar.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Fora do centro histórico (Booking indica 6,3 km dos Fori Imperiali); comparar deslocamentos, não assumir melhor custo-benefício. Ano da tabela não informado.",
+      "extra_sources": [
+        "https://www.booking.com/hotel/it/casa-per-ferie-eden-cusmano.it.html"
+      ]
+    },
+    {
+      "id": "nanninella",
+      "city": "minori",
+      "name": "Nanninella Guest House",
+      "region": "Via delle Fontane 7, Minori",
+      "type": "apartamento privativo",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.booking.com/hotel/it/nanninella-guest-house-minori1.en-gb.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "apartamento inteiro 53 m²",
+        "dois quartos",
+        "varandas",
+        "cozinha",
+        "ar-condicionado",
+        "40 degraus no acesso"
+      ],
+      "offers": [
+        {
+          "id": "nanninella_double",
+          "room": "Apartamento inteiro",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "candidate_only",
+          "period": "Sem tarifa de setembro verificável",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Solicitar total com taxas, limpeza e cancelamento; conferir escadas com malas.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "cancellation": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          }
+        }
+      ],
+      "notes": "Identidade corroborada pelo cadastro municipal e anúncios Airbnb/Vrbo. A página de preços sazonais não pôde ser aberta; não admitir o valor de setembro do snippet. Consultar oferta para casal e condições.",
+      "extra_sources": [
+        "https://minori.paytourist.com/strutture-certificate/affitti-brevi/slsa000065-0021.html",
+        "https://www.airbnb.com.br/rooms/1502876467371024287"
+      ],
+      "cin": "IT065068C29BIZMTON"
     }
   ],
   "food_evidence": [

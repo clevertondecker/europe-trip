@@ -83,6 +83,19 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="acquamarine")
         self.assertIsNone(stay_reference(p,p["offers"][0],8)["tax_reference_eur"])
 
+    def test_september_calendar_evidence_keeps_historical_scope(self):
+        p=next(p for p in self.research["properties"] if p["id"]=="la_bambagina")
+        o=p["offers"][0]
+        ref=stay_reference(p,o,8,checkin="2027-09-13")
+        self.assertEqual(ref["room_reference_range_eur"],[3280,3280])
+        self.assertIsNone(ref["date_match"])
+        self.assertIsNone(ref["confirmed_total_eur"])
+        self.assertFalse(ref["availability_confirmed"])
+        self.assertEqual(o["breakfast"],"extra")
+        p=next(p for p in self.research["properties"] if p["id"]=="nanninella")
+        self.assertIsNone(p["offers"][0]["nightly_eur_min"])
+        self.assertEqual(p["cin"],"IT065068C29BIZMTON")
+
     def test_change_base_rejects_old_selection(self):
         with self.assertRaises(ValueError):
             prepare_fin03b_inputs(self.snapshot(base="amalfi"),self.stays(),self.food,

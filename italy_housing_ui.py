@@ -29,7 +29,7 @@ def render_housing_inputs(plan,distribution,key,fields):
         nights=distribution["rome_nights"] if city=="rome" else max(1,distribution["naples_nights"]) if city=="naples" else distribution["coast_nights"]
         candidates=[(p,o) for p in props if p["city"]==city for o in p["offers"]]
         lookup={o["id"]:(p,o) for p,o in candidates}
-        options=st.multiselect("Comparar até quatro categorias",list(lookup),max_selections=4,
+        options=st.multiselect("Comparar até quatro categorias",list(lookup),max_selections=4,placeholder="Escolha até quatro categorias",
             format_func=lambda x:lookup[x][0]["name"]+" · "+lookup[x][1]["room"],key=key+"ita03_compare_"+city)
         rows=[]
         for ident in options:
@@ -46,6 +46,8 @@ def render_housing_inputs(plan,distribution,key,fields):
             st.caption(p["region"]+" · "+o["period"]+" · "+", ".join(p["features"])+" · "+o["conditions"])
             if o["tax"]:
                 st.markdown("[Fonte da taxa]("+o["tax"]["source_url"]+") · "+o["tax"]["status"])
+            st.caption("Consulta "+p["checked_at"]+" · Cancelamento: "+(o["cancellation"] or "não verificado"))
+            st.caption("Suplementos obrigatórios documentados: "+", ".join(k+" "+eur(v,missing="desconhecido") for k,v in o["mandatory_fees"].items()))
             st.caption(p["notes"])
         if rows:
             st.dataframe(rows,hide_index=True,width="stretch")
