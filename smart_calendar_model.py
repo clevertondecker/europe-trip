@@ -64,19 +64,33 @@ def availability_matrix(plan:dict,work_preferences:dict|None=None)->list[dict]:
                    for v in plan.get("flexible_visits",[])
                    if v.get("stage")==ITALY_STAGE and v.get("exact_date")}
     french_occupied=plan.get("assignments",{})
+    proposal=plan.get("italy_proposal")
+    if proposal and proposal["days"]!=plan["italy_days"]:
+        proposal=None  # mismatched legacy snapshot remains readable, not projected
+    transfer_indices=set()
+    if proposal:
+        transfer_indices={0,proposal["rome_nights"],proposal["days"]-1}
+        if proposal["naples_nights"]:
+            transfer_indices.add(proposal["rome_nights"]+proposal["coast_nights"])
     result=[]
     for row in days:
         occupied=(italy_occupied if row["stage"]==ITALY_STAGE
                   else french_occupied).get(row["date"])
         is_work="Trabalho remoto" in row["activity"]
         is_setup=row["activity"]=="Instalação"
+        index=row["day"]-1
+        editorial=proposal["days_detail"][index] if proposal and row["stage"]==ITALY_STAGE else None
+        transfer=editorial is not None and index in transfer_indices
         result.append({
             **row,"occupied_by":occupied,
             "workday":is_work,"setup":is_setup,
-            "open_full_day":not occupied and not is_setup and not is_work,
+            "italy_editorial":deepcopy(editorial),
+            "italy_transfer":transfer,
+            "open_full_day":not occupied and not is_setup and not is_work and not transfer,
             "date_status":("Aprovado no roteiro (não reservado)" if occupied
                            else "Dia de trabalho, período noturno a verificar" if is_work
                            else "Instalação, sem passeio de dia inteiro" if is_setup
+                           else "Chegada, saída ou deslocamento; sem passeio automático de dia inteiro" if transfer
                            else "Livre para planejamento"),
             "local_timezone":settings["timezone"],
             "booking_confirmed":False,
@@ -91,6 +105,8 @@ def assess_day(plan:dict,visit:dict,day:str,evidence:dict|None=None,
     row=days[day]
     if row["stage"]!=visit["stage"]:
         return {"allowed":False,"reason":"A visita pertence a outra etapa"}
+    if row.get("italy_transfer") and row["occupied_by"]!=visit["id"]:
+        return {"allowed":False,"reason":"Chegada, saída ou troca de hospedagem: planeje atividade parcial manualmente"}
     if row["setup"] or row["workday"]:
         return {"allowed":False,"reason":(
             "Dia de instalação" if row["setup"] else
