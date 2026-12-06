@@ -71,6 +71,17 @@ def session_comparison_interests(state, document=None):
     return document
 
 
+def guard_comparison_revision_context(state):
+    """Reject out-of-band replacements before any contextual handoff."""
+    marker = state.get(_REVISION_CONTEXT)
+    if marker is None:
+        return
+    document = state.get("ux502_interests")
+    if not isinstance(document, dict) or session_comparison_interests(state, document) is document:
+        from rec03a_session import clear_recommendation_context
+        clear_recommendation_context(state)
+
+
 def record_wishlist_edit(state, document, discovery):
     """Preserve comparison identity only across verified Italian-only edits.
 
@@ -78,6 +89,7 @@ def record_wishlist_edit(state, document, discovery):
     recommendation context. A European change always advances to the actual
     global revision, including changes to discarded priorities.
     """
+    guard_comparison_revision_context(state)
     previous = state.get("ux502_interests")
     effective = session_comparison_interests(state, previous)
     state.pop(_REVISION_CONTEXT, None)
