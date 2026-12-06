@@ -8,12 +8,14 @@ def _leg_reference_label(leg):
     if leg["status"] == "local":
         return "Local · acesso a verificar"
     if leg["minutes"] is None:
-        return "Sem referência nesta análise"
+        return "Evidência localizada, não utilizável" if leg["status"] == "unusable_reference" else "Sem referência nesta análise"
     suffix = " · contexto do corredor" if leg["status"] == "corridor_context" else " · indicativo"
+    if leg["status"] == "recovered_reference":
+        suffix = " · referência recuperada (fora da REC11)"
     return minutes(leg["minutes"], missing="Sem referência nesta análise") + suffix
 
 
-def render_grouped_outing_preview(result, names, selected):
+def render_grouped_outing_preview(result, names, selected, *, lookup=None):
     preview = group_hypotheses(result)
     if not preview["groups"]:
         return
@@ -35,10 +37,10 @@ def render_grouped_outing_preview(result, names, selected):
         if not 1 <= len(bases) <= 5:
             st.info("Selecione até cinco cidades para comparar a entrada e os trechos de cada grupo.")
             return
-        projected = project_grouped_outings(result,bases)
-        groups = {g["id"]:g["title"] for g in projected["groups"]}
+        groups = {g["id"]:g["title"] for g in preview["groups"]}
         group_id = st.selectbox("Qual viagem agrupada quer comparar?", list(groups),
                                 format_func=groups.__getitem__, key="rec03a_rec12c_group")
+        projected = project_grouped_outings(result,bases,recover=True,group_id=group_id,lookup=lookup)
         labels = {**options, **names}
         for row in projected["rows"]:
             if row["group_id"] != group_id:
@@ -52,8 +54,26 @@ def render_grouped_outing_preview(result, names, selected):
                     st.caption("Estações da referência: "+
                                (leg.get("origin_station") or "a confirmar")+" → "+
                                (leg.get("destination_station") or "a confirmar"))
+                if leg.get("checked_at") or leg.get("duration_kind"):
+                    st.caption(" · ".join(str(x) for x in (leg.get("duration_kind"),leg.get("checked_at")) if x))
+                if leg.get("service_date"):
+                    schedule = (f' · {leg["departure_local"]} → {leg["arrival_local"]}'
+                                if leg.get("departure_local") and leg.get("arrival_local") else "")
+                    service = f' · {leg["service_label"]}' if leg.get("service_label") else ""
+                    st.caption(f'Amostra {leg["service_date"]}{schedule}{service}; não confirma 2027.')
                 if leg.get("notes"):
                     st.caption(leg["notes"])
+                context = leg.get("corridor_context")
+                if context:
+                    st.caption("Contexto independente, não qualificado: "+_leg_reference_label(context)
+                               +" · "+context["origin_station"]+" → "+context["destination_station"])
+                    if context.get("service_date"):
+                        st.caption(f'Amostra {context["service_date"]}: {context["departure_local"]} → '
+                                   f'{context["arrival_local"]} · {context["service_label"]}')
+                    st.link_button("Consultar contexto", context["source_url"],
+                                   key=f'rec03a_rec12c_context_{row["base_id"]}_{row["group_id"]}_{index}')
+                if leg.get("diagnostic_flags"):
+                    st.caption("Limitações: "+", ".join(leg["diagnostic_flags"]))
                 if leg["source_url"]:
                     st.link_button("Consultar referência", leg["source_url"],
                                    key=f'rec03a_rec12c_link_{row["base_id"]}_{row["group_id"]}_{index}')
@@ -61,6 +81,9 @@ def render_grouped_outing_preview(result, names, selected):
                 f'{names.get(x["destination_id"],x["destination_id"])}: '+
                 (_leg_reference_label(x["reference"]) if x["reference"] else "sem referência")
                 for x in row["independent_outbound_references"]))
+            st.caption("Retornos individuais · referências direcionais: "+ "; ".join(
+                f'{names.get(x["destination_id"],x["destination_id"])}: '+_leg_reference_label(x["reference"])
+                for x in row["independent_return_references"]))
         st.caption("Sem soma de mínimos, economias ou noites inferidas. "
                    "Conexões, estações, visitas, retorno e horários de 2027 precisam de validação. "
                    "O agrupamento não altera a classificação nem o roteiro; organize viagens reais em Organizar.")

@@ -39,7 +39,7 @@ def _render_monthly_housing_offers(view):
     st.caption(f'{market["covered"]}/{market["total"]} bases com referências documentais · '
                f'{market["qualified_covered"]}/{market["total"]} com anúncios qualificados · '
                f'{market["qualified"]} qualificados e {market["preliminary"]} preliminares · '
-               f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades. '
+               f'{market["with_three_same_scope"]} bases com três anúncios no mesmo grupo de utilidades e faixa de dormitórios. '
                f'Entre os preliminares: {market.get("historical_rented", 0)} imóveis já alugados (referência histórica). '
                "Preços anunciados em EUR/mês ou média por 30 dias, sem janela de reserva. "
                "Não são cotações de 60 noites nem custos integrais confirmados.")
@@ -81,6 +81,7 @@ def _render_monthly_housing_offers(view):
             stats = group["stats"]
             summary.append({"Cidade-base": name, "Plataforma": group["platform"],
                             "Unidade": "Média/30 dias" if group["price_basis"] == "advertised_average_per_30_days" else "Mês",
+                            "Dormitórios": "2" if group["records"][0]["bedrooms"] == 2 else "0–1",
                             "Utilidades": utility_label(group["utilities"]), "Amostra": group["count"],
                             "Mínimo": stats["min"], "Média": stats["mean"], "Mediana": stats["median"],
                             "Máximo": stats["max"], "Adicionais sazonais": surcharge_label(group["seasonal_surcharges"])})
@@ -97,7 +98,10 @@ def _render_monthly_housing_offers(view):
                             "Encargos mensais EUR": ref["charges_monthly"],
                             "Caução EUR (separada)": ref["refundable_deposit"],
                             "Limpeza EUR": ref["cleaning_fee"], "Outras taxas EUR": ref["other_fee"],
-                            "Capacidade anunciada": ref["capacity"], "Área m²": ref["size_m2"],
+                            "Capacidade anunciada": ref["capacity"], "Dormitórios": ref["bedrooms"], "Área m²": ref["size_m2"],
+                            "Espaço de trabalho anunciado": (ref.get("remote_work_signal") or {}).get("workspace_advertised"),
+                            "Download anunciado Mbps": (ref.get("remote_work_signal") or {}).get("download_mbps"),
+                            "Upload anunciado Mbps": (ref.get("remote_work_signal") or {}).get("upload_mbps"),
                             "Mínimo meses": ref["min_stay_months"],
                             "Mínimo dias": ref.get("min_stay_days"),
                             "Alugado desde": ref.get("historical_rented_since"),
@@ -113,7 +117,7 @@ def _render_monthly_housing_offers(view):
     with st.expander("Preços mensais por cidade e escopo de utilidades"):
         st.dataframe(summary, hide_index=True, width="stretch")
         st.caption("Somente anúncios qualificados entram nas estatísticas. Utilidades desconhecidas não "
-                   "formam grupos comparáveis. Adicionais sazonais não estão somados ao preço-base anunciado. "
+                   "formam grupos comparáveis. Imóveis de dois dormitórios têm grupo separado. Adicionais sazonais não estão somados ao preço-base anunciado. "
                    "Valores nulos são desconhecidos, não zero; amostras pequenas não representam o mercado. "
                    "Qualificação documental não confirma disponibilidade ou preço em 2027.")
         st.dataframe(details, hide_index=True, width="stretch",
