@@ -236,19 +236,7 @@
       ],
       "calendar_note": "Reviewed Thursday 3 December only; timetable columns and calendar/amenity footnotes checked. Matching IC61 number across Bern; no claim for other dates.",
       "operation_context": "BLS works 19 October–12 December 2026: trains terminate at Interlaken West; published times may be adjusted. No continuation to Ost or operation guarantee.",
-      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
-      "additional_date_reviews": {
-        "2026-12-07": {
-          "calendar": {
-            "valid_from": "2025-12-14",
-            "valid_until": "2026-12-12",
-            "reviewed_service_date": "2026-12-07",
-            "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
-            "weekday": 0
-          },
-          "calendar_note": "Reviewed Monday 7 December 2026 separately against tables 500 p.5 and 310 p.4, calendar legends 500 pp.17–18 and 310 pp.12–13. No operating-day restriction on IC61 627 clocks; notes 20 and 17 refer to bicycle reservations. Annual schedule only; BLS works truncate at West."
-        }
-      }
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
     }
   }
 }
