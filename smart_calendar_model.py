@@ -10,7 +10,7 @@ from copy import deepcopy
 from datetime import date,datetime,timedelta
 from zoneinfo import ZoneInfo
 
-from calendar_model import calendar_plan
+from calendar_model import calendar_plan,italy_transfer_days
 from calendar_assignment_validation import validate_new_assignments
 from itinerary_flow_model import selected_rows,ITALY_STAGE,FRANCE_STAGE
 from planning_store import change_plan
@@ -67,11 +67,7 @@ def availability_matrix(plan:dict,work_preferences:dict|None=None)->list[dict]:
     proposal=plan.get("italy_proposal")
     if proposal and proposal["days"]!=plan["italy_days"]:
         proposal=None  # mismatched legacy snapshot remains readable, not projected
-    transfer_indices=set()
-    if proposal:
-        transfer_indices={0,proposal["rome_nights"],proposal["days"]-1}
-        if proposal["naples_nights"]:
-            transfer_indices.add(proposal["rome_nights"]+proposal["coast_nights"])
+    transfers=italy_transfer_days(plan)
     result=[]
     for row in days:
         occupied=(italy_occupied if row["stage"]==ITALY_STAGE
@@ -80,7 +76,7 @@ def availability_matrix(plan:dict,work_preferences:dict|None=None)->list[dict]:
         is_setup=row["activity"]=="Instalação"
         index=row["day"]-1
         editorial=proposal["days_detail"][index] if proposal and row["stage"]==ITALY_STAGE else None
-        transfer=editorial is not None and index in transfer_indices
+        transfer=row["date"] in transfers
         result.append({
             **row,"occupied_by":occupied,
             "workday":is_work,"setup":is_setup,
