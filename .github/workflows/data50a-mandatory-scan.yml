@@ -1,0 +1,50 @@
+name: DATA50A mandatory route research (advisory)
+on:
+  push:
+    branches: [data50a-unbiased-base-screening]
+    paths:
+      - 'tools/data50a_mandatory_scan.py'
+      - '.github/workflows/data50a-mandatory-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read reviewed dated archive
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data50a_mandatory_scan --feed "$FEED" --output "data50a-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50a-segments-${{ matrix.feed }}
+          path: data50a-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data50a-segments-*
+          path: inputs
+      - run: python -m tools.data50a_mandatory_scan --inputs inputs --output mandatory-candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50a-mandatory-candidates
+          path: mandatory-candidates.json
+          if-no-files-found: error
