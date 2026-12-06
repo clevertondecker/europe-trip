@@ -16,7 +16,7 @@ ACTIVITIES = (SUGGESTED,)
 # MANUAL is retained solely as a historical session compatibility token.
 
 
-def clear_recommendation_context(state):
+def clear_recommendation_context(state, *, clear_finance=False):
     """Only ephemeral REC03A state, never a persisted planning document."""
     # An identity change must also discard any UX34 inputs borrowed by a
     # contextual UX114 review, rather than leaking the previous account's
@@ -31,11 +31,13 @@ def clear_recommendation_context(state):
     for key in list(state.keys()):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
-            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_", "fin03b_"))
+            or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_"))
+            or (clear_finance and key.startswith("fin03b_"))
         ):
             state.pop(key, None)
     # FIN03B (including ITA03) contains session-only cost inputs, copies and consent.
     # Restore or account change must not resurrect those even for the same plan ID.
+    # Importing only the wishlist does not invalidate the independent financial draft.
     # Never migrate another account's legacy comparison filters.
     for key in ("ux503_bases", "ux504_bases_shadow", "ux503_visible_destinations",
                 "ux504_visible_destinations_shadow", "ux503_detail_destination",
@@ -59,7 +61,7 @@ def identity_token(account_state, user=None):
 
 def sync_identity(state, token):
     if state.get(IDENTITY) != token:
-        clear_recommendation_context(state)
+        clear_recommendation_context(state,clear_finance=True)
         state[IDENTITY] = token
 
 

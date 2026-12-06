@@ -54,6 +54,9 @@ class SessionTests(unittest.TestCase):
                      fin03b_scope_balanced_ita03_copied_scope="hash",
                      fin03b_scope_balanced_coast_hotel_night=120,
                      fin03b_apply_test=True)
+        finance={k:deepcopy(v) for k,v in state.items() if k.startswith("fin03b_")}
+        clear_recommendation_context(state)  # wishlist replacement
+        self.assertEqual({k:v for k,v in state.items() if k.startswith("fin03b_")},finance)
         sync_identity(state,"two")
         self.assertFalse(any(k.startswith("fin03b_") for k in state))
         self.assertNotIn(SCOPE,state)

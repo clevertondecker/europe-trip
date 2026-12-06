@@ -109,6 +109,21 @@ class ItalyHousingTests(unittest.TestCase):
         p=next(p for p in self.research["properties"] if p["id"]=="salerno_centro")
         self.assertEqual(stay_reference(p,p["offers"][0],8)["room_reference_range_eur"],[880,920])
 
+    def test_airport_attribution_cannot_differ_between_alternatives(self):
+        snap=self.snapshot()
+        values=prepare_fin03b_inputs(snap,self.stays(),self.food,breakfasts_covered=0,
+                                      extra_local_transport=0,additional_admissions=0)
+        a={"label":"A","snapshot":snap,"values":values,"remaining_allowance_eur":0,
+           "airport_allocations":{"fco_termini":"airfare","naples_alibus":"italy"}}
+        b=deepcopy(a)
+        b["label"]="B"
+        b["airport_allocations"]["fco_termini"]="italy"
+        with self.assertRaisesRegex(ValueError,"Atribuição de traslado divergente"):
+            compare_fin03b_hypotheses(self.italy,[a,b],[],6.3)
+        b["airport_allocations"]["fco_termini"]="airfare"
+        rows=compare_fin03b_hypotheses(self.italy,[a,b],[],6.3)
+        self.assertEqual(rows[0]["preview"]["replacement_brl"],rows[1]["preview"]["replacement_brl"])
+
     def test_calendar_conflicts_block_comparison_not_plan(self):
         snap=self.snapshot(4,4,1)
         visits=[{"destination_id":"italy_rome","attractions":[],"period":"Durante Roma",
@@ -218,7 +233,7 @@ class ItalyHousingAppTests(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         app=AppTest.from_string("""
 import streamlit as st
-from italy_housing_ui import render_housing_inputs, render_base_comparison, render_duration_comparison, render_exit_comparison
+from italy_housing_ui import render_housing_inputs, render_base_comparison, render_duration_comparison, render_exit_comparison, render_comparison_airports
 from italy_honeymoon_model import load_honeymoon
 from trip_plan_model import new_plan
 from data_model import load_data,get_scenario
@@ -230,9 +245,11 @@ distribution={"days":10,"rome_nights":4,"coast_nights":4,"naples_nights":1,
               "coast_base_proposed":"maiori"}
 render_housing_inputs(plan,distribution,"test_",["rome_hotel_night","coast_hotel_night",
                       "naples_hotel_night","food_couple_per_day"])
-render_base_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_")
+payload=load_honeymoon()
+allocations=render_comparison_airports(payload,{}, "test_")
+render_base_comparison(payload,"balanced",distribution,{},None,allocations,[],6.3,"test_")
 scenario=get_scenario(load_data(),"70k")
-render_duration_comparison(load_honeymoon(),"balanced",distribution,{},None,{},[],6.3,"test_",plan,scenario,resolve_french_budget(scenario,False))
+render_duration_comparison(payload,"balanced",distribution,{},None,allocations,[],6.3,"test_",plan,scenario,resolve_french_budget(scenario,False))
 render_exit_comparison(distribution,"test_")
 """,default_timeout=100).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -251,8 +268,10 @@ render_exit_comparison(distribution,"test_")
                             ("extra_local_transport",150.)):
             app.number_input(key="test_ita03_duration_10_"+field+"_amount").set_value(value)
         app.number_input(key="test_ita03_duration_10_provision").set_value(100.)
-        app.radio(key="test_ita03_duration_10_airport_fco_termini").set_value("airfare")
-        app.radio(key="test_ita03_duration_10_airport_naples_alibus").set_value("italy")
+        app.radio(key="test_ita03_shared_airport_fco_termini").set_value("airfare")
+        app.radio(key="test_ita03_shared_airport_naples_alibus").set_value("italy")
+        self.assertEqual(sum(w.key.endswith("airport_fco_termini") for w in app.radio if w.key),1)
+        self.assertEqual(sum(w.key.endswith("airport_naples_alibus") for w in app.radio if w.key),1)
         app.run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         global_table=next(df.value for df in app.dataframe if "Total viagem" in df.value.columns)
@@ -260,6 +279,16 @@ render_exit_comparison(distribution,"test_")
         self.assertIn("R$",ten["Total viagem"])
         fifteen=global_table[(global_table["Itália"]==15)&(global_table["França"]==60)].iloc[0]
         self.assertEqual(fifteen["Total viagem"],"—")
+        app.number_input(key="test_ita03_duration_10_rome").set_value(5).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        for field in ("rome_hotel_night","coast_hotel_night","naples_hotel_night",
+                      "food_couple_per_day","extra_local_transport"):
+            self.assertIsNone(app.number_input(key="test_ita03_duration_10_"+field+"_amount").value)
+        self.assertIsNone(app.number_input(key="test_ita03_duration_10_provision").value)
+        self.assertEqual(app.number_input(key="test_ita03_duration_admissions").value,0.)
+        self.assertEqual(app.radio(key="test_ita03_shared_airport_fco_termini").value,"airfare")
+        global_table=next(df.value for df in app.dataframe if "Total viagem" in df.value.columns)
+        self.assertEqual(global_table[(global_table["Itália"]==10)&(global_table["França"]==60)].iloc[0]["Total viagem"],"—")
         app.checkbox(key="test_ita03_exit").check().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(before,app.session_state["test_plan"])

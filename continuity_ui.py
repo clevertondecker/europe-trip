@@ -91,7 +91,7 @@ def apply_pending_restore(catalog:dict)->None:
         state["ux41_favorites"]=list(pending["archive"].get("city_favorites",[]))
         state["ux502_interests"]=deepcopy(pending["archive"].get("destination_interests",empty_interests()))
         from rec03a_session import clear_recommendation_context
-        clear_recommendation_context(state)
+        clear_recommendation_context(state,clear_finance=True)
         from ux_planning_journey_model import clear_planning_context
         clear_planning_context(state)
         state["ux502_private_saved_revision"]=None
@@ -205,7 +205,7 @@ def restore_private_on_start(catalog):
         state["ux41_favorites"] = list(archive.get("city_favorites",[]))
         state["ux502_interests"] = deepcopy(archive.get("destination_interests",empty_interests()))
         from rec03a_session import clear_recommendation_context
-        clear_recommendation_context(state)
+        clear_recommendation_context(state,clear_finance=True)
         from ux_planning_journey_model import clear_planning_context
         clear_planning_context(state)
         state["ux502_private_saved_revision"] = state["ux502_interests"]["revision"]

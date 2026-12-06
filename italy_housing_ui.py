@@ -156,6 +156,32 @@ def render_housing_inputs(plan,distribution,key,fields):
         return dirty
 
 
+def render_comparison_airports(payload,allocations,key):
+    """One attribution per documented airport leg for both comparison panels."""
+    from italy_honeymoon_model import AIRPORT_TICKET_IDS
+    shared=dict(allocations)
+    if not any(st.session_state.get(key+suffix) for suffix in ("ita03_compare_bases","ita03_duration")):
+        return shared
+    st.caption("Traslados de aeroporto: a mesma atribuição vale para todas as alternativas em que o trecho aparece. "
+               "A verba de Passagens permanece fixa.")
+    duration_open=st.session_state.get(key+"ita03_duration",False)
+    for ref in payload["prices"]:
+        aid=ref["id"]
+        if aid not in AIRPORT_TICKET_IDS:
+            continue
+        if aid in allocations:
+            if allocations[aid] is None:
+                st.caption("Defina a atribuição de "+ref["name"]+" no FIN03B acima.")
+            continue
+        if aid=="naples_alibus" and not duration_open:
+            # A base comparison never introduces a new Naples overnight.
+            continue
+        shared[aid]=st.radio(ref["name"]+" · atribuição comum às comparações",("italy","airfare"),
+            index=None,format_func=lambda x:"Itália" if x=="italy" else "Passagens",
+            key=key+"ita03_shared_airport_"+aid)
+    return shared
+
+
 def render_base_comparison(payload,variant,distribution,values,remaining,allocations,visits,fx,key):
     """Same duration and activities; every alternative declares its own local costs.
 
@@ -201,10 +227,6 @@ def render_base_comparison(payload,variant,distribution,values,remaining,allocat
             else:
                 inputs[field]=st.number_input(label,min_value=0.,max_value=100000.,value=None,
                     step=10.,placeholder="Desconhecido",key=sub+"_"+field)
-        for aid in scope:
-            if scope[aid] is None:
-                scope[aid]=st.radio("Traslado "+aid+" · contabilizar em",("italy","airfare"),index=None,
-                    format_func=lambda x:"Itália" if x=="italy" else "Passagens",key=sub+"_airport_"+aid)
         provision=st.number_input("Provisão complementar própria (€ casal)",min_value=0.,
             max_value=100000.,value=None,step=10.,placeholder="Desconhecido",key=sub+"_remaining")
         variants.append({"label":base["label"]+(" (atual)" if current else ""),
@@ -238,15 +260,31 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
                "transportes de cada alternativa. Nenhum resultado é adotado aqui.")
     common_admissions=st.number_input("Ingressos e experiências adicionais comuns aos três cenários (€ casal)",
         min_value=0.,max_value=100000.,value=None,step=10.,placeholder="Desconhecido",key=key+"ita03_duration_admissions")
-    reuse=st.checkbox("Reutilizar diárias e alimentação atuais, se taxas e cafés forem equivalentes",
-                      key=key+"ita03_duration_reuse")
     variants=[]
     for days,default_rome in ((10,4),(12,4),(15,5)):
         sub=key+"ita03_duration_"+str(days)
         st.markdown("**"+str(days)+" dias na Itália**")
         rome=st.number_input("Noites Roma",min_value=1,max_value=days-2,value=default_rome,step=1,key=sub+"_rome")
-        naples=st.number_input("Noites Nápoles",min_value=0,max_value=days-2-rome,value=min(1,days-2-rome),step=1,key=sub+"_naples")
+        naples_key=sub+"_naples"
+        max_naples=days-2-rome
+        if st.session_state.get(naples_key,0)>max_naples:
+            st.session_state[naples_key]=max_naples
+        naples=st.number_input("Noites Nápoles",min_value=0,max_value=max_naples,value=min(1,max_naples),step=1,key=naples_key)
         coast=days-1-rome-naples
+        # Costs belong to the exact distribution, not simply to its total days.
+        cost_scope=(rome,coast,naples)
+        scope_key=sub+"_cost_scope"
+        previous=st.session_state.get(scope_key)
+        if previous is not None and previous!=cost_scope:
+            for field in ("rome_hotel_night","coast_hotel_night","naples_hotel_night",
+                          "food_couple_per_day","extra_local_transport"):
+                st.session_state.pop(sub+"_"+field+"_amount",None)
+            st.session_state.pop(sub+"_provision",None)
+            st.session_state.pop(sub+"_reuse",None)
+            st.info("Distribuição alterada: revise diárias, alimentação, transporte e provisão desta alternativa.")
+        st.session_state[scope_key]=cost_scope
+        reuse=st.checkbox("Reutilizar diárias e alimentação atuais, se taxas e cafés forem equivalentes",
+                          key=sub+"_reuse")
         st.caption(f"{rome} Roma · {coast} {distribution['coast_base_proposed'].title()} · {naples} Nápoles")
         snapshot=flexible_proposal_snapshot(payload,variant,rome_nights=rome,coast_nights=coast,
             naples_nights=naples,coast_base=distribution["coast_base_proposed"],reset_editorial=True)
@@ -271,10 +309,6 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
             else:
                 inputs[field]=st.number_input(label+" (€ casal)",min_value=0.,max_value=100000.,
                     value=None,step=10.,placeholder="Desconhecido",key=sub+"_"+field+"_amount")
-        for aid in scope:
-            if scope[aid] is None:
-                scope[aid]=st.radio("Traslado "+aid+" · contabilizar em",("italy","airfare"),index=None,
-                    format_func=lambda x:"Itália" if x=="italy" else "Passagens",key=sub+"_airport_"+aid)
         provision=st.number_input("Provisão própria (€ casal)",min_value=0.,max_value=100000.,value=None,
             step=10.,placeholder="Desconhecido",key=sub+"_provision")
         variants.append({"label":str(days)+" dias","snapshot":snapshot,"values":inputs,

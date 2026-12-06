@@ -153,7 +153,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         _copy_support_inputs(scope,variant,key,fields)
         try:
             from italy_housing_ui import (render_housing_inputs,render_base_comparison,
-                                          render_duration_comparison,render_exit_comparison)
+                                          render_duration_comparison,render_exit_comparison,
+                                          render_comparison_airports)
         except (ImportError,ValueError,OSError) as exc:
             st.warning("Apoio ITA03 indisponível; continue com os valores manuais FIN03B: "+str(exc))
             render_housing_inputs=render_base_comparison=render_duration_comparison=render_exit_comparison=None
@@ -175,8 +176,9 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                                      remaining_allowance_eur=remaining,airport_allocations=allocations,
                                      snapshot=snapshot,visits=visits)
         if render_base_comparison:
-            render_base_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key)
-            render_duration_comparison(data,variant,distribution,values,remaining,allocations,visits,fx,key,plan,scenario,french_budget)
+            comparison_allocations=render_comparison_airports(data,allocations,key)
+            render_base_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key)
+            render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget)
             render_exit_comparison(distribution,key)
         labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}

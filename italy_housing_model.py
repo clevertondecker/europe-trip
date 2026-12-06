@@ -266,7 +266,17 @@ def compare_fin03b_hypotheses(payload,variants,visits,eurfx):
     Delegate all money, duration and ticket calculations to FIN03B.
     No alternative is adopted; incomplete estimates remain incomplete.
     """
-    from italy_honeymoon_model import italy_budget_preview
+    from italy_honeymoon_model import italy_budget_preview, AIRPORT_TICKET_IDS
+    # Defensive contract: the same documented airport leg cannot move between
+    # fixed Passagens and Italy depending on which alternative is evaluated.
+    shared={}
+    for variant in variants:
+        for aid,allocation in (variant.get("airport_allocations") or {}).items():
+            if aid not in AIRPORT_TICKET_IDS or allocation is None:
+                continue
+            if aid in shared and shared[aid]!=allocation:
+                raise ValueError("Atribuição de traslado divergente entre alternativas: "+aid)
+            shared[aid]=allocation
     result=[]
     for variant in variants:
         snapshot=variant["snapshot"]
