@@ -28,7 +28,9 @@ def _mark_exported(revision):
     st.session_state["ux502_status"] = "Arquivo local exportado; nuvem não confirmada"
 
 
-def _change(document):
+def _change(document, discovery):
+    from comparison_destinations_model import record_wishlist_edit
+    record_wishlist_edit(st.session_state, document, discovery)
     st.session_state["ux502_interests"] = document
     st.session_state["ux36_cloud_dirty"] = True
     st.session_state["ux502_local_exported_revision"] = None
@@ -38,20 +40,20 @@ def _change(document):
 def add_destination(destination_id, discovery):
     current = _current(discovery)
     if current is not None:
-        _change(set_interest(current, destination_id, "interested", discovery))
+        _change(set_interest(current, destination_id, "interested", discovery), discovery)
 
 
 def _set_priority(destination_id, widget_key, discovery):
     current = _current(discovery)
     if current is not None:
         _change(set_interest(current, destination_id,
-                             st.session_state[widget_key], discovery))
+                             st.session_state[widget_key], discovery), discovery)
 
 
 def _remove(destination_id, discovery):
     current = _current(discovery)
     if current is not None:
-        _change(remove_interest(current, destination_id, discovery))
+        _change(remove_interest(current, destination_id, discovery), discovery)
 
 
 def _recover_previous_session_interests(state) -> None:
@@ -140,7 +142,7 @@ def render_wishlist(discovery, *, stage=None) -> bool:
             new = current
             for destination in pending:
                 new = set_interest(new, destination, "interested", discovery)
-            _change(new)
+            _change(new, discovery)
             st.rerun()
 
     if current["revision"] == st.session_state.get("ux502_private_saved_revision") and not st.session_state.get("ux36_cloud_dirty"):
@@ -297,7 +299,7 @@ def render_wishlist(discovery, *, stage=None) -> bool:
                     # A replaced document is still a local revision, not a remote save.
                     restored = validate_interests(pending_import, discovery)
                     restored["revision"] = max(current["revision"], restored["revision"]) + 1
-                    _change(restored)
+                    _change(restored, discovery)
                     from rec03a_session import clear_recommendation_context
                     clear_recommendation_context(st.session_state)
                     from ux_planning_journey_model import clear_planning_context
