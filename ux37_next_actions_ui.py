@@ -26,7 +26,8 @@ def render_next_actions(plan: dict, catalog: dict) -> None:
                "não são reservas nem confirmação de preços para 2027.")
     try:
         evidence = load_outing_evidence(catalog=catalog)
-        actions = next_actions(plan, catalog, evidence, limit=4)
+        actions = next_actions(plan, catalog, evidence, limit=4,
+                               weekend_groups=st.session_state.get("ux48_weekend_groups"))
     except (OSError, ValueError, KeyError, TypeError):
         st.warning("Não foi possível conferir as pesquisas agora. "
                    "Seu planejamento não foi alterado.")

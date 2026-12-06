@@ -67,7 +67,7 @@ def render_rail_coverage(*, view):
                  key="ux132_coverage_table_" + section)
     st.markdown("#### Detalhamento da cidade")
     detail_key = "ux132_detail_" + section
-    names = {canonical_place(r["id"]): r["name"] for r in rows}
+    names = {r["id"]: r["name"] for r in rows}
     # A stable-ID selectbox supports keyboard access, restores state across pages
     # and avoids coupling the detail to ephemeral dataframe row positions.
     selected = st.selectbox("Escolha uma cidade para detalhar", list(names),

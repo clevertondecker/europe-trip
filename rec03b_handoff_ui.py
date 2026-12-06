@@ -402,8 +402,10 @@ def render_contextual_map(plan, *, map_data=None):
             st.caption("Sem coordenada no catálogo: "+", ".join(missing))
         st.caption("Marcadores de cidades, não rotas ferroviárias. Nenhum trajeto foi inferido.")
         from comparison_destinations_model import from_state
+        from rec06_base_research_model import current_projection_options
         result=recommend_bases(from_state(st.session_state,discovery),
-                               context["scope"],discovery=discovery,research=research)
+                               context["scope"],discovery=discovery,research=research,
+                               projection_options=current_projection_options())
         candidate=next(c for c in result["candidates"] if c["base_id"]==context["base_ids"][0])
         names={x["id"]:x["name"] for x in result["destinations"]}
         st.dataframe([{"Destino":names[d],"Referência de ida":cell["label"]}
