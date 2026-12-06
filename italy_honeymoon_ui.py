@@ -238,6 +238,12 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     token=source_scope+"_"+chosen
     key="ita01_"+token+"_"
     initial_days=initial["rome_nights"]+initial["coast_nights"]+initial["naples_nights"]+1
+    if working is None and not (adopted and adopted["variant"]==chosen):
+        prior=drafts.get(labels[active_style])
+        if prior is not None:
+            initial_days=prior["days"]
+        elif adopted:
+            initial_days=adopted["days"]
     duration=st.slider("Duração da lua de mel",10,15,initial_days,key=key+"days")
     nights=duration-1
     for suffix,value in (("rome",initial["rome_nights"]),("naples",initial["naples_nights"])):
@@ -346,6 +352,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # this rerun. Review the exact editorial text that will be replaced.
     editorial=deepcopy(editorial)
     for number,row in enumerate(editorial["days_detail"],1):
+        if applied and applied.get("layout")==suggestion_layout(editorial):
+            continue
         for index,suffix in ((0,"title"),(2,"activities")):
             widget=f"ita01_editor_{editor_key}_{number}_{suffix}"
             if widget in st.session_state:
@@ -463,7 +471,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 ". Altere a prioridade na Minha lista para voltar a incluí-los.")
     new_visits=partition["allocated"]+pending
     new_activities=(new_visit_activity_choices(drafts[chosen],applied,plan.get("flexible_visits",[]),
-                         plan["departure_date"],new_visits) if applied else None)
+                         plan["departure_date"],new_visits,
+                         discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"}) if applied else None)
     if new_activities is not None and any(len(ids)>5 for ids in new_activities.values()):
         st.warning("Revise as experiências: cada destino admite até cinco atrações no roteiro.")
         return

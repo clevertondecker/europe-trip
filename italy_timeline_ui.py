@@ -8,7 +8,7 @@ import streamlit as st
 from itinerary_flow_model import ITALY_STAGE, UNASSIGNED, get_choice, selected_rows_for_stage
 
 
-def project_italy_timeline(snapshot, plan, catalog):
+def project_italy_timeline(snapshot, plan, catalog, *, suggestion=None, discarded_ids=()):
     """Group relative days by nights; never derive visit IDs from editorial text.
 
     Exact dates belong to selected_rows_for_stage. Only associate them with
@@ -24,6 +24,10 @@ def project_italy_timeline(snapshot, plan, catalog):
     if total + 1 != snapshot["days"] or len(snapshot["days_detail"]) != total + 1:
         raise ValueError("Distribuição e programa italiano incompatíveis")
     adopted = snapshot == plan.get("italy_proposal") and snapshot["days"] == plan["italy_days"]
+    from italy_personalization_model import project_structured_program
+    program,assignments=project_structured_program(snapshot,suggestion,catalog,plan.get("flexible_visits",[]),
+                                                  plan["departure_date"],discarded_ids=discarded_ids)
+    by_day={a["day"]:a for a in assignments}
     departure = date.fromisoformat(plan["departure_date"])
     visits_by_day = {}
     other_visits = []
@@ -38,11 +42,11 @@ def project_italy_timeline(snapshot, plan, catalog):
         other_visits.append(row)
 
     def day_row(number, kind, overnight):
-        title, place, activities, intensity, mode, attention = snapshot["days_detail"][number-1]
+        title, place, activities, intensity, mode, attention = program[number-1]
         return {"number": number, "kind": kind, "overnight": overnight,
                 "title": title, "editorial_place": place, "activities": activities,
                 "intensity": intensity, "mode": mode, "attention": attention,
-                "official_visits": visits_by_day.get(number, [])}
+                "official_visits": visits_by_day.get(number, []), "suggestion":by_day.get(number)}
 
     groups = []
     number = 1
@@ -50,7 +54,7 @@ def project_italy_timeline(snapshot, plan, catalog):
     for key, nights in stays:
         rows = []
         for offset in range(nights):
-            title = snapshot["days_detail"][number-1][0]
+            title = program[number-1][0]
             kind = ("arrival" if number == 1 else
                     "transfer" if offset == 0 else
                     "free" if title == "Dia livre" else "visit")
@@ -62,7 +66,8 @@ def project_italy_timeline(snapshot, plan, catalog):
         groups.append({"id": key, "name": names[key], "nights": nights, "days": rows})
         previous = names[key]
     return {"adopted": adopted, "groups": groups, "departure": day_row(number, "departure", None),
-            "other_visits": other_visits, "days": snapshot["days"], "nights": total}
+            "other_visits": other_visits, "days": snapshot["days"], "nights": total,
+            "program":program}
 
 
 INTENSITY = {"low": "leve", "medium": "moderado", "high": "alto"}
@@ -113,9 +118,9 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     Existing saved visits are edited in the organizer. A changed outing
     invalidates its old logistic evidence and has to be reviewed anew.
     """
-    from italy_personalization_model import edit_suggested_day,_assignment_activities
+    from italy_personalization_model import edit_suggested_day,_assignment_activities,personal_note,with_personal_note
     number=row["number"]
-    current=next((a for a in suggestion["assignments"] if a["day"]==number),None)
+    current=row["suggestion"]
     official={v["destination_id"] for v in plan.get("flexible_visits",[]) if v["stage"]==ITALY_STAGE}
     start=date.fromisoformat(plan["departure_date"])
     occupied=any(v["stage"]==ITALY_STAGE and v.get("exact_date") and
@@ -170,9 +175,9 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
                  "medium","a definir","logistics"]
     # Keep a manually written note when editing structured choices.
     # A previous note may refer to an old destination; mark it for review.
-    prior=suggestion["days_detail"][number-1][2]
-    if original[2]!=prior and original[2]:
-        updated[2]=(updated[2]+" | Observação anterior (revise): "+original[2])[:550]
+    note=personal_note(original,suggestion["days_detail"][number-1])
+    if note:
+        updated[2]=with_personal_note(updated[2],note)
     proposed=edit_suggested_day(suggestion,number,updated,selected,chosen)
     for key in selected:
         combined={a for item in proposed["assignments"] for a in _assignment_activities(item).get(key,[])}
@@ -201,13 +206,14 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
     from ux501_destination_discovery_ui import _render_destination_media
 
     working = deepcopy(snapshot)
-    if editor_key is not None:
+    if editor_key is not None and suggestion is None:
         for number, row in enumerate(working["days_detail"], 1):
             for index, suffix in ((0, "title"), (2, "activities")):
                 key = f"ita01_editor_{editor_key}_{number}_{suffix}"
                 if key in st.session_state:
                     row[index] = st.session_state[key]
-    view = project_italy_timeline(working, plan, catalog)
+    view = project_italy_timeline(working, plan, catalog,suggestion=suggestion,discarded_ids=discarded_ids)
+    working["days_detail"]=view["program"]
     st.markdown("#### Nossa lua de mel · roteiro diário")
     st.caption("Distribuição e programa adotados" if view["adopted"] else "Rascunho de proposta — não adotado")
     st.caption("Programa sugerido, não agenda. Datas oficiais têm prioridade; chegada do voo a confirmar.")
@@ -243,22 +249,16 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             if kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
             st.markdown(f"**Dia {number:02d} · {symbol} {title}**")
-            item=next((a for a in suggestion["assignments"] if a["day"]==number),None) if suggestion else None
-            if item:
-                from italy_personalization_model import _assignment_activities
-                names=[]
-                mapping=_assignment_activities(item)
-                for dest in item["destination_ids"]:
-                    names.extend(a["name"] for a in get_choice(catalog,dest)["attractions"]
-                                 if a["id"] in mapping.get(dest,[]))
-                if names:
-                    st.caption(" · ".join(names))
-            parts=[row["activities"]] if row["activities"] else []
+            from italy_personalization_model import NOTE_LABEL
+            program,_,note=row["activities"].partition(NOTE_LABEL)
+            parts=[program] if program else []
             if kind=="transfer" or row["attention"] in ("weather","flight"):
                 parts.extend([MODES.get(row["mode"],"Transporte a verificar"),
                               ATTENTION.get(row["attention"],"Condições a verificar")])
             if parts:
                 st.caption(" · ".join(parts))
+            if note:
+                st.caption("Observações pessoais: "+note)
             for visit in row["official_visits"]:
                 _official_visit(visit)
         with right:
@@ -276,12 +276,22 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                         original=updated
                 elif kind in ("visit","free"):
                     st.caption("Gere uma sugestão para escolher experiências por dia. Visitas salvas são editadas no organizador.")
-                title=st.text_input("Título do dia",value=original[0],max_chars=550,
-                                    key=f"ita01_editor_{editor_key}_{number}_title")
-                activities=st.text_area("Observações e programa do dia",value=original[2],max_chars=550,
-                                        key=f"ita01_editor_{editor_key}_{number}_activities")
-                working["days_detail"][number-1][0]=title
-                working["days_detail"][number-1][2]=activities
+                if suggestion is not None:
+                    from italy_personalization_model import NOTE_LABEL,personal_note,with_personal_note
+                    baseline=suggestion["days_detail"][number-1]
+                    note=personal_note(original,baseline)
+                    note_key=f"ita01_editor_{editor_key}_{number}_note"
+                    note=st.text_area("Observações pessoais",value=note,max_chars=550-len(NOTE_LABEL),key=note_key)
+                    program=original[2].split(NOTE_LABEL,1)[0]
+                    working["days_detail"][number-1][2]=with_personal_note(program,note)
+                    st.caption("Título e experiências são definidos pelas escolhas do passeio.")
+                else:
+                    title=st.text_input("Título do dia",value=original[0],max_chars=550,
+                                        key=f"ita01_editor_{editor_key}_{number}_title")
+                    activities=st.text_area("Observações e programa do dia",value=original[2],max_chars=550,
+                                            key=f"ita01_editor_{editor_key}_{number}_activities")
+                    working["days_detail"][number-1][0]=title
+                    working["days_detail"][number-1][2]=activities
                 st.caption("Esforço "+INTENSITY.get(row["intensity"],"a verificar")
                            +" · "+MODES.get(row["mode"],"Transporte a verificar")
                            +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
@@ -318,7 +328,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             st.caption(f"Dia {row['number']:02d} · "+INTENSITY.get(row["intensity"],"a verificar")
                        +" · "+MODES.get(row["mode"],"Transporte a verificar")
                        +" · "+ATTENTION.get(row["attention"],"Condições a verificar"))
-            item=next((a for a in suggestion["assignments"] if a["day"]==row["number"]),None) if suggestion else None
+            item=row["suggestion"]
             if item:
                 if item.get("visit_minutes_range"):
                     lo,hi=item["visit_minutes_range"]
