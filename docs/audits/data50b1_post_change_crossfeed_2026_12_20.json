@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "run_id": 47684124242,
+  "job_id": 146191976626,
+  "report": {
+    "service_date": "2026-12-20",
+    "scope": [
+      [
+        "aachen",
+        "obernai"
+      ],
+      [
+        "arlon",
+        "interlaken"
+      ],
+      [
+        "arras",
+        "interlaken"
+      ],
+      [
+        "baden_baden",
+        "interlaken"
+      ],
+      [
+        "dijon",
+        "interlaken"
+      ],
+      [
+        "esch",
+        "interlaken"
+      ],
+      [
+        "esch",
+        "obernai"
+      ],
+      [
+        "liege",
+        "interlaken"
+      ],
+      [
+        "namur",
+        "interlaken"
+      ],
+      [
+        "namur",
+        "obernai"
+      ],
+      [
+        "trier",
+        "interlaken"
+      ]
+    ],
+    "feeds": [
+      {
+        "feed": "sncf",
+        "service_date": "2026-12-20",
+        "utc_offset_seconds": 3600,
+        "transfer_min_seconds": {
+          "belfort": 1200,
+          "colmar": 1200,
+          "strasbourg": 1200,
+          "angers": 1200,
+          "basel": 1200,
+          "mulhouse": 1200
+        },
+        "calendar": {
+          "calendar_start": "2026-12-04",
+          "calendar_end": "2027-05-31",
+          "date_covered": true,
+          "active_services": 1851,
+          "feed_info": [
+            {
+              "start": "20261204",
+              "end": "20270531",
+              "version": "2026-12-04"
+            }
+          ]
+        },
+        "active_trips": 5199,
+        "matched_stop_counts": {
+          "aachen": 0,
+          "angers": 5,
+          "arlon": 0,
+          "arras": 4,
+          "baden_baden": 2,
+          "basel": 4,
+          "belfort": 3,
+          "colmar": 5,
+          "dijon": 7,
+          "esch": 0,
+          "interlaken": 0,
+          "liege": 0,
+          "mulhouse": 7,
+          "namur": 0,
+          "obernai": 2,
+          "strasbourg": 6,
+          "trier": 0
+        },
+        "scan_status": "sample_read",
+        "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+        "archive_url": "https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83582/83582.20261205.003351.187084.zip",
+        "download_url": "https://transport-data-gouv-fr-resource-history-prod.cellar-c2.services.clever-cloud.com/83582/83582.20261205.003351.187084.zip",
+        "sha256": "f300665a0cba5a1e88ca6fc11a48d7117ba4230579141d9323f8e3b07a161350"
+      },
+      {
+        "feed": "swiss",
+        "service_date": "2026-12-20",
+        "utc_offset_seconds": 3600,
+        "transfer_min_seconds": {
+          "colmar": 1200,
+          "angers": 1200,
+          "strasbourg": 1200,
+          "belfort": 1200,
+          "basel": 1200,
+          "mulhouse": 1200
+        },
+        "calendar": {
+          "calendar_start": "2026-12-13",
+          "calendar_end": "2027-12-11",
+          "date_covered": true,
+          "active_services": 3643,
+          "feed_info": [
+            {
+              "start": "20261213",
+              "end": "20271211",
+              "version": "20261202"
+            }
+          ]
+        },
+        "active_trips": 16112,
+        "matched_stop_counts": {
+          "aachen": 0,
+          "angers": 2,
+          "arlon": 0,
+          "arras": 2,
+          "baden_baden": 5,
+          "basel": 34,
+          "belfort": 2,
+          "colmar": 2,
+          "dijon": 2,
+          "esch": 0,
+          "interlaken": 13,
+          "liege": 0,
+          "mulhouse": 2,
+          "namur": 0,
+          "obernai": 2,
+          "strasbourg": 2,
+          "trier": 0
+        },
+        "scan_status": "sample_read",
+        "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+        "archive_url": "https://data.opentransportdata.swiss/dataset/10155d9d-5625-43a4-988c-88a69b3874ac/resource/e93d2bc1-9f11-44dc-a159-fe303112879d/download/gtfs_fp2027_20261202.zip",
+        "download_url": "https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com/dx-omd-prod/resources/e93d2bc1-9f11-44dc-a159-fe303112879d/gtfs_fp2027_20261202.zip",
+        "sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736"
+      }
+    ],
+    "candidates": [
+      {
+        "base_id": "dijon",
+        "destination_id": "interlaken",
+        "service_date": "2026-12-20",
+        "duration_seconds": 14280,
+        "legs": [
+          {
+            "trip_id": "OCESN9213F1187_F:LYR:FR:Line::68841c81-3ddf-4568-b525-6e7110d66727::87686006:85030007:5:1626:20270303",
+            "route_id": "FR:Line::68841c81-3ddf-4568-b525-6e7110d66727:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCELyria-87713040",
+            "origin_stop": "Dijon",
+            "destination_stop_id": "StopPoint:OCELyria-85000109",
+            "destination_stop": "Basel SBB",
+            "departure_seconds": 50460,
+            "arrival_seconds": 55560,
+            "reviewed_hub_path": [
+              "mulhouse",
+              "basel"
+            ],
+            "service_id": "010920",
+            "trip_short_name": null,
+            "route_short_name": "612B",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 3,
+            "feed": "sncf",
+            "base_id": "dijon",
+            "destination_id": "basel",
+            "origin_hub": null,
+            "destination_hub": "basel",
+            "commercial_number": {
+              "number": "9213",
+              "origin": "sncf_trip_id_pattern_unverified"
+            }
+          },
+          {
+            "trip_id": ".ojp-91-61-A.1.TA.126.j27",
+            "route_id": "91-61-A-j27-1",
+            "route_type": "102",
+            "origin_stop_id": "ch:1:sloid:10:3:6",
+            "origin_stop": "Basel SBB",
+            "destination_stop_id": "ch:1:sloid:7492:0:460848",
+            "destination_stop": "Interlaken Ost",
+            "departure_seconds": 57480,
+            "arrival_seconds": 64740,
+            "reviewed_hub_path": [
+              "basel"
+            ],
+            "service_id": "TA+tE",
+            "trip_short_name": "977",
+            "route_short_name": "IC61",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 9,
+            "feed": "swiss",
+            "base_id": "basel",
+            "destination_id": "interlaken",
+            "origin_hub": "basel",
+            "destination_hub": null,
+            "commercial_number": {
+              "number": "977",
+              "origin": "trip_short_name"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "hub": "basel",
+            "from_feed": "sncf",
+            "to_feed": "swiss",
+            "from_stop_id": "StopPoint:OCELyria-85000109",
+            "to_stop_id": "ch:1:sloid:10:3:6",
+            "wait_seconds": 1920,
+            "minimum_seconds": 1200,
+            "identity_source": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/bale-sbb-85000109",
+            "status": "hypothetical_transfer"
+          }
+        ],
+        "transfers": 1,
+        "source_feeds": [
+          "sncf",
+          "swiss"
+        ],
+        "status": "candidate_only",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "promoted": false,
+        "single_network_alternative": {
+          "base_id": "dijon",
+          "destination_id": "interlaken",
+          "service_date": "2026-12-20",
+          "duration_seconds": 14340,
+          "legs": [
+            {
+              "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+              "route_id": "91-2N-Y-j27-1",
+              "route_type": "101",
+              "origin_stop_id": "8771304",
+              "origin_stop": "Dijon",
+              "destination_stop_id": "ch:1:sloid:10:5:9",
+              "destination_stop": "Basel SBB",
+              "departure_seconds": 43200,
+              "arrival_seconds": 48360,
+              "reviewed_hub_path": [
+                "mulhouse",
+                "basel"
+              ],
+              "service_id": "TA+m9500",
+              "trip_short_name": "9211",
+              "route_short_name": "TGV",
+              "origin_stop_sequence": 2,
+              "destination_stop_sequence": 4,
+              "feed": "swiss",
+              "base_id": "dijon",
+              "destination_id": "basel",
+              "origin_hub": null,
+              "destination_hub": "basel",
+              "commercial_number": {
+                "number": "9211",
+                "origin": "trip_short_name"
+              }
+            },
+            {
+              "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+              "route_id": "91-3-Y-j27-1",
+              "route_type": "102",
+              "origin_stop_id": "ch:1:sloid:10:2:4",
+              "origin_stop": "Basel SBB",
+              "destination_stop_id": "ch:1:sloid:7492:0:581416",
+              "destination_stop": "Interlaken Ost",
+              "departure_seconds": 50280,
+              "arrival_seconds": 57540,
+              "reviewed_hub_path": [
+                "basel"
+              ],
+              "service_id": "TA+w6",
+              "trip_short_name": "279",
+              "route_short_name": "ICE",
+              "origin_stop_sequence": 2,
+              "destination_stop_sequence": 10,
+              "feed": "swiss",
+              "base_id": "basel",
+              "destination_id": "interlaken",
+              "origin_hub": "basel",
+              "destination_hub": null,
+              "commercial_number": {
+                "number": "279",
+                "origin": "trip_short_name"
+              }
+            }
+          ],
+          "connections": [
+            {
+              "hub": "basel",
+              "from_feed": "swiss",
+              "to_feed": "swiss",
+              "from_stop_id": "ch:1:sloid:10:5:9",
+              "to_stop_id": "ch:1:sloid:10:2:4",
+              "wait_seconds": 1920,
+              "minimum_seconds": 1200,
+              "identity_source": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/bale-sbb-85000109",
+              "status": "hypothetical_transfer"
+            }
+          ],
+          "transfers": 1,
+          "source_feeds": [
+            "swiss"
+          ],
+          "status": "candidate_only",
+          "valid_for_2027": false,
+          "return_verified": false,
+          "promoted": false
+        },
+        "quality_flags": [],
+        "selection_status": "cross_network_sample_retained"
+      },
+      {
+        "base_id": "dijon",
+        "destination_id": "interlaken",
+        "service_date": "2026-12-20",
+        "duration_seconds": 13920,
+        "legs": [
+          {
+            "trip_id": "OCESN9213F1187_F:LYR:FR:Line::68841c81-3ddf-4568-b525-6e7110d66727::87686006:85030007:5:1626:20270303",
+            "route_id": "FR:Line::68841c81-3ddf-4568-b525-6e7110d66727:",
+            "route_type": "2",
+            "origin_stop_id": "StopPoint:OCELyria-87713040",
+            "origin_stop": "Dijon",
+            "destination_stop_id": "StopPoint:OCELyria-85000109",
+            "destination_stop": "Basel SBB",
+            "departure_seconds": 50460,
+            "arrival_seconds": 55560,
+            "reviewed_hub_path": [
+              "mulhouse",
+              "basel"
+            ],
+            "service_id": "010920",
+            "trip_short_name": null,
+            "route_short_name": "612B",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 3,
+            "feed": "sncf",
+            "base_id": "dijon",
+            "destination_id": "basel",
+            "origin_hub": null,
+            "destination_hub": "basel",
+            "commercial_number": {
+              "number": "9213",
+              "origin": "sncf_trip_id_pattern_unverified"
+            }
+          },
+          {
+            "trip_id": ".ojp-91-61-A.1.TA.126.j27",
+            "route_id": "91-61-A-j27-1",
+            "route_type": "102",
+            "origin_stop_id": "ch:1:sloid:10:3:6",
+            "origin_stop": "Basel SBB",
+            "destination_stop_id": "ch:1:sloid:7493:0:470772",
+            "destination_stop": "Interlaken West",
+            "departure_seconds": 57480,
+            "arrival_seconds": 64380,
+            "reviewed_hub_path": [
+              "basel"
+            ],
+            "service_id": "TA+tE",
+            "trip_short_name": "977",
+            "route_short_name": "IC61",
+            "origin_stop_sequence": 1,
+            "destination_stop_sequence": 8,
+            "feed": "swiss",
+            "base_id": "basel",
+            "destination_id": "interlaken",
+            "origin_hub": "basel",
+            "destination_hub": null,
+            "commercial_number": {
+              "number": "977",
+              "origin": "trip_short_name"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "hub": "basel",
+            "from_feed": "sncf",
+            "to_feed": "swiss",
+            "from_stop_id": "StopPoint:OCELyria-85000109",
+            "to_stop_id": "ch:1:sloid:10:3:6",
+            "wait_seconds": 1920,
+            "minimum_seconds": 1200,
+            "identity_source": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/bale-sbb-85000109",
+            "status": "hypothetical_transfer"
+          }
+        ],
+        "transfers": 1,
+        "source_feeds": [
+          "sncf",
+          "swiss"
+        ],
+        "status": "candidate_only",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "promoted": false,
+        "single_network_alternative": {
+          "base_id": "dijon",
+          "destination_id": "interlaken",
+          "service_date": "2026-12-20",
+          "duration_seconds": 13980,
+          "legs": [
+            {
+              "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+              "route_id": "91-2N-Y-j27-1",
+              "route_type": "101",
+              "origin_stop_id": "8771304",
+              "origin_stop": "Dijon",
+              "destination_stop_id": "ch:1:sloid:10:5:9",
+              "destination_stop": "Basel SBB",
+              "departure_seconds": 43200,
+              "arrival_seconds": 48360,
+              "reviewed_hub_path": [
+                "mulhouse",
+                "basel"
+              ],
+              "service_id": "TA+m9500",
+              "trip_short_name": "9211",
+              "route_short_name": "TGV",
+              "origin_stop_sequence": 2,
+              "destination_stop_sequence": 4,
+              "feed": "swiss",
+              "base_id": "dijon",
+              "destination_id": "basel",
+              "origin_hub": null,
+              "destination_hub": "basel",
+              "commercial_number": {
+                "number": "9211",
+                "origin": "trip_short_name"
+              }
+            },
+            {
+              "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+              "route_id": "91-3-Y-j27-1",
+              "route_type": "102",
+              "origin_stop_id": "ch:1:sloid:10:2:4",
+              "origin_stop": "Basel SBB",
+              "destination_stop_id": "ch:1:sloid:7493:0:470772",
+              "destination_stop": "Interlaken West",
+              "departure_seconds": 50280,
+              "arrival_seconds": 57180,
+              "reviewed_hub_path": [
+                "basel"
+              ],
+              "service_id": "TA+w6",
+              "trip_short_name": "279",
+              "route_short_name": "ICE",
+              "origin_stop_sequence": 2,
+              "destination_stop_sequence": 9,
+              "feed": "swiss",
+              "base_id": "basel",
+              "destination_id": "interlaken",
+              "origin_hub": "basel",
+              "destination_hub": null,
+              "commercial_number": {
+                "number": "279",
+                "origin": "trip_short_name"
+              }
+            }
+          ],
+          "connections": [
+            {
+              "hub": "basel",
+              "from_feed": "swiss",
+              "to_feed": "swiss",
+              "from_stop_id": "ch:1:sloid:10:5:9",
+              "to_stop_id": "ch:1:sloid:10:2:4",
+              "wait_seconds": 1920,
+              "minimum_seconds": 1200,
+              "identity_source": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/bale-sbb-85000109",
+              "status": "hypothetical_transfer"
+            }
+          ],
+          "transfers": 1,
+          "source_feeds": [
+            "swiss"
+          ],
+          "status": "candidate_only",
+          "valid_for_2027": false,
+          "return_verified": false,
+          "promoted": false
+        },
+        "quality_flags": [],
+        "selection_status": "cross_network_sample_retained"
+      }
+    ],
+    "candidate_pairs": [
+      [
+        "dijon",
+        "interlaken"
+      ]
+    ],
+    "unresolved_pairs": [
+      [
+        "aachen",
+        "obernai"
+      ],
+      [
+        "arlon",
+        "interlaken"
+      ],
+      [
+        "arras",
+        "interlaken"
+      ],
+      [
+        "baden_baden",
+        "interlaken"
+      ],
+      [
+        "esch",
+        "interlaken"
+      ],
+      [
+        "esch",
+        "obernai"
+      ],
+      [
+        "liege",
+        "interlaken"
+      ],
+      [
+        "namur",
+        "interlaken"
+      ],
+      [
+        "namur",
+        "obernai"
+      ],
+      [
+        "trier",
+        "interlaken"
+      ]
+    ],
+    "promotion_count": 0,
+    "limitations": [
+      "Reviewed hubs only, hypothetical connection waits",
+      "No independent confirmation, fares, return or 2027 trip guarantee"
+    ]
+  }
+}
