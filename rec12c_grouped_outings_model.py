@@ -21,127 +21,153 @@ GROUPS = (
 _TOURISM = "https://wengen.swiss/en/service/latest-news/timetable.html"
 _OPERATOR = "https://www.jungfrau.ch/en-gb/corporate/jungfrau-railways/jungfraubahn-holding-ag/wengernalpbahn-ag/"
 CORRIDOR_REFERENCES = {
-    ("obernai", "saverne"): (
-        74, "https://www.sncf-connect.com/train/horaires/obernai/nancy",
-        "Obernai", "Saverne",
-        "Trecho inicial de itinerário publicado para Nancy; parada Saverne às 19:13, troca de 18 min em Strasbourg. Domingo histórico, não cotação direta ou horário de 2027."),
-    ("obernai", "saint_louis"): (
-        94, "https://www.sncf-connect.com/train/horaires/obernai/bale",
-        "Obernai", "Saint-Louis",
-        "Trecho inicial de itinerário publicado para Basel SBB; parada Saint-Louis (não La Chaussée), troca de 11 min em Sélestat. Quinta-feira histórica, não horário de fim de semana ou de 2027."),
-    ("interlaken", "mulhouse"): (
-        159, "https://www.thetrainline.com/en/train-times/interlaken-ost-to-mulhouse",
-        "Interlaken Ost", "Mulhouse",
-        "Tabela datada de terça-feira, uma troca, sem identificação dos serviços ou estação de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
-    ("lauterbrunnen", "mulhouse"): (
-        188, "https://www.thetrainline.com/en/train-times/lauterbrunnen-to-mulhouse",
-        "Lauterbrunnen", "Mulhouse",
-        "Tabela datada de terça-feira, duas trocas, sem identificação dos serviços ou estações de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
-    ("obernai", "selestat"): (
-        33, "https://www.sncf-connect.com/train/horaires/obernai/selestat",
-        "Obernai", "Sélestat",
-        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
-        "Direto. Não confirma operação em 2027."),
-    ("obernai", "colmar"): (
-        50, "https://www.sncf-connect.com/train/horaires/obernai/colmar",
-        "Obernai", "Colmar",
-        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
-        "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
-    ("obernai", "mulhouse"): (
-        73, "https://www.sncf-connect.com/train/horaires/obernai/mulhouse",
-        "Obernai", "Mulhouse",
-        "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
-        "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
-    ("interlaken", "lauterbrunnen"): (
-        20, _TOURISM, "Interlaken Ost", "Lauterbrunnen",
-        "Duração aproximada publicada pelo turismo de Wengen."),
-    ("lauterbrunnen", "wengen"): (
-        12, _OPERATOR, "Lauterbrunnen", "Wengen",
-        "Duração publicada pela operadora; turismo de Wengen indica cerca de 15 min."),
-    ("obernai", "strasbourg"): (
-        30, "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
-        "Obernai", "Strasbourg",
-        "Amostra TER 31771 publicada para 06/12/2026; não é horário confirmado de 2027."),
-    ("riquewihr", "colmar"): (
-        32, "https://services.fluo.grandest.fr/fr/schedules/line/30671",
-        "RIQUEWIHR - Poste", "COLMAR - Gare SNCF",
-        "Linha 816: amostra de 05/12/2026; parada Place Scheurer Kestner tem duração diferente. "
-        "Serviço sob alterações dos mercados de Natal; página dinâmica pode abrir na direção oposta. "
-        "Conferir sentido Colmar; não generalizar para 2027."),
-    ("lauterbrunnen", "interlaken"): (
-        23, "https://schilthorn.swiss/cmsfiles/fahrplan_ab_juni_2026.pdf",
-        "Lauterbrunnen", "Interlaken Ost",
-        "Amostra de tabela da operadora vigente de 02/04 a 12/12/2026; "
-        "não é Interlaken West nem confirma operação efetiva ou retorno de 2027."),
-    ("riquewihr", "selestat"): (
-        40, "https://ter-fiches-horaires.sncf.fr/publish/A23%20S%C3%83%C2%A9lestat%20Ribeauvill%C3%83%C2%A9%20%28Riquewihr%29%20cars%20%28du%204%20juillet%20au%2012%20d%C3%83%C2%A9cembre%202026%29%20mod1206.pdf",
-        "Riquewihr (Poste)", "Sélestat",
-        "Car Fluo 44036: tabela dominical vigente em 06/12/2026 e partida corroborada pela SNCF; "
-        "não generalizar para sábados ou 2027."),
-}
-# Documentary samples for exact directed corridors only. They are contextual
-# evidence, never a replacement for a qualified projection or a route chain.
-CORRIDOR_SAMPLES = {
     ("obernai", "saverne"): {
-        "mode": "rail", "service_date": "2026-09-20", "departure_local": "17:59",
-        "arrival_local": "19:13", "service_label": "TER 31783 / 30328",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 74, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/nancy",
+        "origin_station": "Obernai", "destination_station": "Saverne",
+        "notes": (
+            "Trecho inicial de itinerário publicado para Nancy; parada Saverne às 19:13, troca de 18 min em Strasbourg. Domingo histórico, não cotação direta ou horário de 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-09-20", "departure_local": "17:59",
+            "arrival_local": "19:13", "service_label": "TER 31783 / 30328",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
     },
     ("obernai", "saint_louis"): {
-        "mode": "rail", "service_date": "2026-11-05", "departure_local": "19:26",
-        "arrival_local": "21:00", "service_label": "TER 31720 / 96239",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 94, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/bale",
+        "origin_station": "Obernai", "destination_station": "Saint-Louis",
+        "notes": (
+            "Trecho inicial de itinerário publicado para Basel SBB; parada Saint-Louis (não La Chaussée), troca de 11 min em Sélestat. Quinta-feira histórica, não horário de fim de semana ou de 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-11-05", "departure_local": "19:26",
+            "arrival_local": "21:00", "service_label": "TER 31720 / 96239",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
     },
     ("interlaken", "mulhouse"): {
-        "mode": "rail", "service_date": "2026-10-27", "departure_local": "16:04",
-        "arrival_local": "18:43", "service_label": "Amostra Trainline (1 troca)",
-        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+        "minutes": 159, "source_url": "https://www.thetrainline.com/en/train-times/interlaken-ost-to-mulhouse",
+        "origin_station": "Interlaken Ost", "destination_station": "Mulhouse",
+        "notes": (
+            "Tabela datada de terça-feira, uma troca, sem identificação dos serviços ou estação de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-10-27", "departure_local": "16:04",
+            "arrival_local": "18:43", "service_label": "Amostra Trainline (1 troca)",
+            "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+        },
     },
     ("lauterbrunnen", "mulhouse"): {
-        "mode": "rail", "service_date": "2026-09-08", "departure_local": "15:01",
-        "arrival_local": "18:09", "service_label": "Amostra Trainline (2 trocas)",
-        "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+        "minutes": 188, "source_url": "https://www.thetrainline.com/en/train-times/lauterbrunnen-to-mulhouse",
+        "origin_station": "Lauterbrunnen", "destination_station": "Mulhouse",
+        "notes": (
+            "Tabela datada de terça-feira, duas trocas, sem identificação dos serviços ou estações de troca. Fonte secundária; não confirma operação, estação Mulhouse Ville específica, retorno noturno ou 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-09-08", "departure_local": "15:01",
+            "arrival_local": "18:09", "service_label": "Amostra Trainline (2 trocas)",
+            "duration_kind": "dated_service", "source_kind": "secondary_timetable",
+        },
     },
     ("obernai", "selestat"): {
-        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
-        "arrival_local": "20:04", "service_label": "TER 31786",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 33, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/selestat",
+        "origin_station": "Obernai", "destination_station": "Sélestat",
+        "notes": (
+            "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+            "Direto. Não confirma operação em 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+            "arrival_local": "20:04", "service_label": "TER 31786",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
     },
     ("obernai", "colmar"): {
-        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
-        "arrival_local": "20:21", "service_label": "TER 31786 / 96239",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 50, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/colmar",
+        "origin_station": "Obernai", "destination_station": "Colmar",
+        "notes": (
+            "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+            "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+            "arrival_local": "20:21", "service_label": "TER 31786 / 96239",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
     },
     ("obernai", "mulhouse"): {
-        "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
-        "arrival_local": "20:44", "service_label": "TER 31786 / 96239",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 73, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/mulhouse",
+        "origin_station": "Obernai", "destination_station": "Mulhouse",
+        "notes": (
+            "Amostra SNCF publicada para domingo 06/12/2026, às 19:31. "
+            "Troca publicada de 7 min em Sélestat, incluída na duração. Não confirma operação em 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-12-06", "departure_local": "19:31",
+            "arrival_local": "20:44", "service_label": "TER 31786 / 96239",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
+    },
+    ("interlaken", "lauterbrunnen"): {
+        "minutes": 20, "source_url": _TOURISM,
+        "origin_station": "Interlaken Ost", "destination_station": "Lauterbrunnen",
+        "notes": (
+            "Duração aproximada publicada pelo turismo de Wengen."),
+    },
+    ("lauterbrunnen", "wengen"): {
+        "minutes": 12, "source_url": _OPERATOR,
+        "origin_station": "Lauterbrunnen", "destination_station": "Wengen",
+        "notes": (
+            "Duração publicada pela operadora; turismo de Wengen indica cerca de 15 min."),
     },
     ("obernai", "strasbourg"): {
-        "mode": "rail", "service_date": "2026-12-06", "departure_local": "07:54",
-        "arrival_local": "08:24", "service_label": "TER 31771",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        "minutes": 30, "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "origin_station": "Obernai", "destination_station": "Strasbourg",
+        "notes": (
+            "Amostra TER 31771 publicada para 06/12/2026; não é horário confirmado de 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-12-06", "departure_local": "07:54",
+            "arrival_local": "08:24", "service_label": "TER 31771",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+        },
     },
     ("riquewihr", "colmar"): {
-        "mode": "bus", "service_date": "2026-12-05", "departure_local": "15:19",
-        "arrival_local": "15:51", "service_label": "816",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
-        "context_url": "https://transport.data.gouv.fr/resources/83713?locale=fr",
-        "supporting_url": "https://busmaps.com/en/france/public_transit-line-816-161491488-3100151043",
+        "minutes": 32, "source_url": "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "origin_station": "RIQUEWIHR - Poste", "destination_station": "COLMAR - Gare SNCF",
+        "notes": (
+            "Linha 816: amostra de 05/12/2026; parada Place Scheurer Kestner tem duração diferente. "
+            "Serviço sob alterações dos mercados de Natal; página dinâmica pode abrir na direção oposta. "
+            "Conferir sentido Colmar; não generalizar para 2027."),
+        "sample": {
+            "mode": "bus", "service_date": "2026-12-05", "departure_local": "15:19",
+            "arrival_local": "15:51", "service_label": "816",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+            "context_url": "https://transport.data.gouv.fr/resources/83713?locale=fr",
+            "supporting_url": "https://busmaps.com/en/france/public_transit-line-816-161491488-3100151043",
+        },
     },
     ("lauterbrunnen", "interlaken"): {
-        "mode": "rail", "service_date": "2026-12-05", "departure_local": "17:31",
-        "arrival_local": "17:54", "service_label": "BOB",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
-        "context_url": "https://widgets.oev-info.ch/publikation/entwurfsfpl/311.pdf",
+        "minutes": 23, "source_url": "https://schilthorn.swiss/cmsfiles/fahrplan_ab_juni_2026.pdf",
+        "origin_station": "Lauterbrunnen", "destination_station": "Interlaken Ost",
+        "notes": (
+            "Amostra de tabela da operadora vigente de 02/04 a 12/12/2026; "
+            "não é Interlaken West nem confirma operação efetiva ou retorno de 2027."),
+        "sample": {
+            "mode": "rail", "service_date": "2026-12-05", "departure_local": "17:31",
+            "arrival_local": "17:54", "service_label": "BOB",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+            "context_url": "https://widgets.oev-info.ch/publikation/entwurfsfpl/311.pdf",
+        },
     },
     ("riquewihr", "selestat"): {
-        "mode": "bus", "service_date": "2026-12-06", "departure_local": "16:23",
-        "arrival_local": "17:03", "service_label": "Car Fluo 44036",
-        "duration_kind": "dated_service", "source_kind": "operator_timetable",
-        "supporting_url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/riquewihr-poste-87702076",
+        "minutes": 40, "source_url": "https://ter-fiches-horaires.sncf.fr/publish/A23%20S%C3%83%C2%A9lestat%20Ribeauvill%C3%83%C2%A9%20%28Riquewihr%29%20cars%20%28du%204%20juillet%20au%2012%20d%C3%83%C2%A9cembre%202026%29%20mod1206.pdf",
+        "origin_station": "Riquewihr (Poste)", "destination_station": "Sélestat",
+        "notes": (
+            "Car Fluo 44036: tabela dominical vigente em 06/12/2026 e partida corroborada pela SNCF; "
+            "não generalizar para sábados ou 2027."),
+        "sample": {
+            "mode": "bus", "service_date": "2026-12-06", "departure_local": "16:23",
+            "arrival_local": "17:03", "service_label": "Car Fluo 44036",
+            "duration_kind": "dated_service", "source_kind": "operator_timetable",
+            "supporting_url": "https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/riquewihr-poste-87702076",
+        },
     },
 }
+# Derived diagnostic view; the observation has one source of truth.
+CORRIDOR_SAMPLES = {pair: ref['sample'] for pair, ref in CORRIDOR_REFERENCES.items() if 'sample' in ref}
 CORRIDOR_CHECKED_AT = "2026-12-05"
 
 
@@ -222,8 +248,14 @@ def recover_directed_references(pairs, *, rail=None, exploration=None, projectio
         return {}
     rail = load_rail_evidence() if rail is None else rail
     exploration = load_exploration() if exploration is None else exploration
-    rows = [pair_projection_row(a,b,get_rail_evidence(a,b,rail=rail,exploration=exploration))
-            for a,b in keys]
+    rows = []
+    for a,b in keys:
+        evidence = get_rail_evidence(a,b,rail=rail,exploration=exploration)
+        # Source-key aliases are allowed, not a different place or reversal.
+        if (canonical_destination_id(evidence["origin_id"]),
+                canonical_destination_id(evidence["destination_id"])) != (a,b):
+            raise ValueError("Evidência direcional incompatível com o par solicitado")
+        rows.append(pair_projection_row(a,b,evidence))
     options = dict(current_projection_options() if projection_options is None else projection_options)
     options["include_selected_duration"] = True
     # selected_duration is only emitted by the contemporary projection.
@@ -300,11 +332,11 @@ def _corridor_context(left,right,allow_corridor):
     if (left,right) not in CORRIDOR_REFERENCES or (
             not allow_corridor and (left,right) not in CORRIDOR_SAMPLES):
         return None
-    duration,source,first,last,note = CORRIDOR_REFERENCES[left,right]
-    return {"status":"corridor_context","minutes":duration,"source_url":source,
-            "origin_station":first,"destination_station":last,"notes":note,
+    ref = CORRIDOR_REFERENCES[left,right]
+    return {"status":"corridor_context",
+            **{k: v for k, v in ref.items() if k != "sample"},
             "checked_at":CORRIDOR_CHECKED_AT,"valid_for_2027":False,"return_verified":False,
-            **CORRIDOR_SAMPLES.get((left,right), {})}
+            **ref.get("sample", {})}
 
 
 def _directed_reference(origin, destination, candidates, scope, *, allow_corridor, recovered=None,
