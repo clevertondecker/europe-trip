@@ -110,3 +110,44 @@ class FlexibleItalyProposalTests(unittest.TestCase):
             adopt_italy_starter(plan,catalog,"balanced",configuration=config,confirmed=True)
         self.assertEqual(plan["assignments"],{"2027-09-23":"paris"})
         self.assertEqual(plan["italy_days"],10)
+
+    def test_fin03b_uses_actual_nights_and_selected_activities(self):
+        from italy_honeymoon_model import italy_budget_preview,ticket_sample
+        snapshot=self.make(5,9,0,"maiori")
+        visits=[{"destination_id":"italy_rome","attractions":["italy_rome__1"]}]
+        sample=ticket_sample(self.data,"balanced",snapshot=snapshot,visits=visits)
+        ids={row["id"] for row in sample["items"]}
+        self.assertIn("colosseum_forum",ids)
+        self.assertNotIn("vatican_online",ids)
+        self.assertNotIn("capri_landing",ids)
+        self.assertNotIn("naples_alibus",ids)
+        values={"rome_hotel_night":100,"coast_hotel_night":150,
+                "food_couple_per_day":50,"extra_local_transport":0,"additional_admissions":0}
+        preview=italy_budget_preview(self.data,"balanced",values,6.3,italy_days=15,
+                                     snapshot=snapshot,visits=visits,
+                                     remaining_allowance_eur=100,
+                                     airport_allocations={"fco_termini":"airfare"})
+        self.assertTrue(preview["eligible"])
+        self.assertEqual(preview["components_eur"]["rome_hotel_night"],500)
+        self.assertEqual(preview["components_eur"]["coast_hotel_night"],1350)
+        self.assertEqual(preview["components_eur"]["food_couple_per_day"],750)
+        self.assertNotIn("naples_hotel_night",preview["components_eur"])
+        missing=italy_budget_preview(self.data,"balanced",{},6.3,italy_days=15,
+                                     snapshot=snapshot,visits=visits)
+        self.assertFalse(missing["eligible"])
+        self.assertIsNone(missing["components_eur"]["coast_hotel_night"])
+        self.assertIsNone(missing["replacement_brl"])
+        visits.append({"destination_id":"italy_capri","attractions":["italy_capri__1"]})
+        selected=ticket_sample(self.data,"balanced",snapshot=snapshot,visits=visits)
+        self.assertIn("capri_landing",{row["id"] for row in selected["items"]})
+
+    def test_cost_reference_changes_with_coastal_base(self):
+        from italy_honeymoon_model import ticket_sample
+        snapshot=self.make(5,9,0,"minori")
+        visits=[{"destination_id":"italy_amalfi","attractions":["italy_amalfi__1"]}]
+        sample=ticket_sample(self.data,"balanced",snapshot=snapshot,visits=visits)
+        ids={row["id"] for row in sample["items"]}
+        self.assertIn("salerno_minori",ids)
+        self.assertIn("minori_amalfi_rt",ids)
+        self.assertNotIn("salerno_maiori",ids)
+        self.assertNotIn("maiori_amalfi_rt",ids)
