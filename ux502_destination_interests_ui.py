@@ -89,7 +89,8 @@ def render_wishlist(discovery, *, stage=None) -> bool:
         # Streamlit removes keys for controls not mounted in the alternate view.
         # Only recover pre-UX126B widget state. New filter callbacks already
         # own the snapshot, including explicit navigation handoffs.
-        if "ux502_discovery_filters" not in st.session_state:
+        if (st.session_state.get("ux501_active_stage") != ITALY_STAGE
+                and "ux502_discovery_filters" not in st.session_state):
             snapshot = {key: st.session_state[key] for key in keys if key in st.session_state}
             if snapshot:
                 st.session_state["ux502_discovery_filters"] = snapshot
