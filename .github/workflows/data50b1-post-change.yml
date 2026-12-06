@@ -1,0 +1,72 @@
+name: DATA50B1 post-change rail research (advisory)
+on:
+  push:
+    branches: [data50b1-directed-rail-qualification]
+    paths:
+      - 'tools/data50b1_post_change_scan.py'
+      - '.github/workflows/data50b1-post-change.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [swiss, germany_long]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Sample railway archive after timetable change
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data50b1_post_change_scan --feed "$FEED" --output "data50b1-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50b1-post-change-${{ matrix.feed }}
+          path: data50b1-${{ matrix.feed }}.json
+          if-no-files-found: error
+
+  segments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, swiss]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect reviewed hub segments
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data50b1_post_change_scan --feed "$FEED" --segments-only --output "segments-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50b1-segments-${{ matrix.feed }}
+          path: segments-${{ matrix.feed }}.json
+          if-no-files-found: error
+  join:
+    needs: segments
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data50b1-segments-*
+          path: inputs
+      - run: python -m tools.data50b1_post_change_scan --inputs inputs --output crossfeed.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data50b1-crossfeed
+          path: crossfeed.json
+          if-no-files-found: error

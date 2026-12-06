@@ -1,0 +1,884 @@
+{
+  "schema_version": 1,
+  "run_id": 47683723010,
+  "service_date": "2026-12-20",
+  "promotion_count": 0,
+  "runs": [
+    {
+      "job_id": 146190426078,
+      "report": {
+        "feed": "swiss",
+        "service_date": "2026-12-20",
+        "scope": [
+          [
+            "aachen",
+            "obernai"
+          ],
+          [
+            "arlon",
+            "interlaken"
+          ],
+          [
+            "arras",
+            "interlaken"
+          ],
+          [
+            "baden_baden",
+            "interlaken"
+          ],
+          [
+            "dijon",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "obernai"
+          ],
+          [
+            "liege",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "obernai"
+          ],
+          [
+            "trier",
+            "interlaken"
+          ]
+        ],
+        "source_url": "https://data.opentransportdata.swiss/en/dataset/timetable-2027-gtfs2020",
+        "archive_url": "https://data.opentransportdata.swiss/dataset/10155d9d-5625-43a4-988c-88a69b3874ac/resource/e93d2bc1-9f11-44dc-a159-fe303112879d/download/gtfs_fp2027_20261202.zip",
+        "download_url": "https://83025b28472d6aa2bf5ae59f3724aa78.eu.r2.cloudflarestorage.com/dx-omd-prod/resources/e93d2bc1-9f11-44dc-a159-fe303112879d/gtfs_fp2027_20261202.zip",
+        "sha256": "dfb40cbdda78525aafb423cbcd2a10ea093cc8cfb3f0b3c5922ec0316d0d3736",
+        "calendar": {
+          "calendar_start": "2026-12-13",
+          "calendar_end": "2027-12-11",
+          "date_covered": true,
+          "active_services": 3643,
+          "feed_info": [
+            {
+              "start": "20261213",
+              "end": "20271211",
+              "version": "20261202"
+            }
+          ]
+        },
+        "diagnostics": {
+          "Interlaken Ost": {
+            "active_trips": 16112,
+            "matched_stop_counts": {
+              "arlon": 0,
+              "arras": 1,
+              "baden_baden": 4,
+              "dijon": 1,
+              "esch": 0,
+              "interlaken": 9,
+              "liege": 0,
+              "namur": 0,
+              "trier": 0
+            }
+          },
+          "Interlaken West": {
+            "active_trips": 16112,
+            "matched_stop_counts": {
+              "arlon": 0,
+              "arras": 1,
+              "baden_baden": 4,
+              "dijon": 1,
+              "esch": 0,
+              "interlaken": 2,
+              "liege": 0,
+              "namur": 0,
+              "trier": 0
+            }
+          },
+          "Obernai": {
+            "active_trips": 16112,
+            "matched_stop_counts": {
+              "aachen": 0,
+              "esch": 0,
+              "namur": 0,
+              "obernai": 1
+            }
+          }
+        },
+        "candidates": [
+          {
+            "base_id": "baden_baden",
+            "destination_id": "interlaken",
+            "duration_seconds": 21720,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+                "route_id": "91-7-J-j27-1",
+                "route_type": "106",
+                "origin_stop_id": "8014277_gen:missingSLOID_pf:3",
+                "origin_stop": "Baden-Baden",
+                "destination_stop_id": "ch:1:sloid:90",
+                "destination_stop": "Basel Bad Bf",
+                "departure_seconds": 35820,
+                "arrival_seconds": 43260,
+                "reviewed_hub_path": [],
+                "service_id": "TA+nom00",
+                "trip_short_name": "5335",
+                "route_short_name": "RE7",
+                "origin_stop_sequence": 3,
+                "destination_stop_sequence": 20
+              },
+              {
+                "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+                "route_id": "91-3-Y-j27-1",
+                "route_type": "102",
+                "origin_stop_id": "ch:1:sloid:90",
+                "origin_stop": "Basel Bad Bf",
+                "destination_stop_id": "ch:1:sloid:7492:0:581416",
+                "destination_stop": "Interlaken Ost",
+                "departure_seconds": 49260,
+                "arrival_seconds": 57540,
+                "reviewed_hub_path": [],
+                "service_id": "TA+w6",
+                "trip_short_name": "279",
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 1,
+                "destination_stop_sequence": 10
+              }
+            ],
+            "transfers": 1,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "ch:1:sloid:90",
+                "to_stop_id": "ch:1:sloid:90",
+                "wait_seconds": 6000,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "dijon",
+            "destination_id": "interlaken",
+            "duration_seconds": 19680,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+                "route_id": "91-2N-Y-j27-1",
+                "route_type": "101",
+                "origin_stop_id": "8771304",
+                "origin_stop": "Dijon",
+                "destination_stop_id": "ch:1:sloid:10:5:9",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 43200,
+                "arrival_seconds": 48360,
+                "reviewed_hub_path": [],
+                "service_id": "TA+m9500",
+                "trip_short_name": "9211",
+                "route_short_name": "TGV",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 4
+              },
+              {
+                "trip_id": ".ojp-91-26-C.1.TA.329.j27",
+                "route_id": "91-26-C-j27-1",
+                "route_type": "103",
+                "origin_stop_id": "ch:1:sloid:10:5:9",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "ch:1:sloid:218:7:12",
+                "destination_stop": "Olten",
+                "departure_seconds": 50640,
+                "arrival_seconds": 52080,
+                "reviewed_hub_path": [],
+                "service_id": "TA+7z300",
+                "trip_short_name": "2327",
+                "route_short_name": "IR26",
+                "origin_stop_sequence": 1,
+                "destination_stop_sequence": 2
+              },
+              {
+                "trip_id": ".ojp-91-61-A.1.TA.45.j27",
+                "route_id": "91-61-A-j27-1",
+                "route_type": "102",
+                "origin_stop_id": "ch:1:sloid:218:7:12",
+                "origin_stop": "Olten",
+                "destination_stop_id": "ch:1:sloid:7492:0:581416",
+                "destination_stop": "Interlaken Ost",
+                "departure_seconds": 57480,
+                "arrival_seconds": 62880,
+                "reviewed_hub_path": [],
+                "service_id": "TA+hl",
+                "trip_short_name": "627",
+                "route_short_name": "IC61",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 8
+              }
+            ],
+            "transfers": 2,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "ch:1:sloid:10:5:9",
+                "to_stop_id": "ch:1:sloid:10:5:9",
+                "wait_seconds": 2280,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              },
+              {
+                "from_stop_id": "ch:1:sloid:218:7:12",
+                "to_stop_id": "ch:1:sloid:218:7:12",
+                "wait_seconds": 5400,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "baden_baden",
+            "destination_id": "interlaken",
+            "duration_seconds": 21360,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": ".ojp-91-7-J.1.TA.57.j27",
+                "route_id": "91-7-J-j27-1",
+                "route_type": "106",
+                "origin_stop_id": "8014277_gen:missingSLOID_pf:3",
+                "origin_stop": "Baden-Baden",
+                "destination_stop_id": "ch:1:sloid:90",
+                "destination_stop": "Basel Bad Bf",
+                "departure_seconds": 35820,
+                "arrival_seconds": 43260,
+                "reviewed_hub_path": [],
+                "service_id": "TA+nom00",
+                "trip_short_name": "5335",
+                "route_short_name": "RE7",
+                "origin_stop_sequence": 3,
+                "destination_stop_sequence": 20
+              },
+              {
+                "trip_id": ".ojp-91-3-Y.1.TA.8.j27",
+                "route_id": "91-3-Y-j27-1",
+                "route_type": "102",
+                "origin_stop_id": "ch:1:sloid:90",
+                "origin_stop": "Basel Bad Bf",
+                "destination_stop_id": "ch:1:sloid:7493:0:470772",
+                "destination_stop": "Interlaken West",
+                "departure_seconds": 49260,
+                "arrival_seconds": 57180,
+                "reviewed_hub_path": [],
+                "service_id": "TA+w6",
+                "trip_short_name": "279",
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 1,
+                "destination_stop_sequence": 9
+              }
+            ],
+            "transfers": 1,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "ch:1:sloid:90",
+                "to_stop_id": "ch:1:sloid:90",
+                "wait_seconds": 6000,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "dijon",
+            "destination_id": "interlaken",
+            "duration_seconds": 19320,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": ".ojp-91-2N-Y.1.TA.161.j27",
+                "route_id": "91-2N-Y-j27-1",
+                "route_type": "101",
+                "origin_stop_id": "8771304",
+                "origin_stop": "Dijon",
+                "destination_stop_id": "ch:1:sloid:10:5:9",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 43200,
+                "arrival_seconds": 48360,
+                "reviewed_hub_path": [],
+                "service_id": "TA+m9500",
+                "trip_short_name": "9211",
+                "route_short_name": "TGV",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 4
+              },
+              {
+                "trip_id": ".ojp-91-26-C.1.TA.329.j27",
+                "route_id": "91-26-C-j27-1",
+                "route_type": "103",
+                "origin_stop_id": "ch:1:sloid:10:5:9",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "ch:1:sloid:218:7:12",
+                "destination_stop": "Olten",
+                "departure_seconds": 50640,
+                "arrival_seconds": 52080,
+                "reviewed_hub_path": [],
+                "service_id": "TA+7z300",
+                "trip_short_name": "2327",
+                "route_short_name": "IR26",
+                "origin_stop_sequence": 1,
+                "destination_stop_sequence": 2
+              },
+              {
+                "trip_id": ".ojp-91-61-A.1.TA.45.j27",
+                "route_id": "91-61-A-j27-1",
+                "route_type": "102",
+                "origin_stop_id": "ch:1:sloid:218:7:12",
+                "origin_stop": "Olten",
+                "destination_stop_id": "ch:1:sloid:7493:0:470772",
+                "destination_stop": "Interlaken West",
+                "departure_seconds": 57480,
+                "arrival_seconds": 62520,
+                "reviewed_hub_path": [],
+                "service_id": "TA+hl",
+                "trip_short_name": "627",
+                "route_short_name": "IC61",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 7
+              }
+            ],
+            "transfers": 2,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "ch:1:sloid:10:5:9",
+                "to_stop_id": "ch:1:sloid:10:5:9",
+                "wait_seconds": 2280,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              },
+              {
+                "from_stop_id": "ch:1:sloid:218:7:12",
+                "to_stop_id": "ch:1:sloid:218:7:12",
+                "wait_seconds": 5400,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          }
+        ],
+        "candidate_pairs": [
+          [
+            "baden_baden",
+            "interlaken"
+          ],
+          [
+            "dijon",
+            "interlaken"
+          ]
+        ],
+        "unresolved_pairs": [
+          [
+            "aachen",
+            "obernai"
+          ],
+          [
+            "arlon",
+            "interlaken"
+          ],
+          [
+            "arras",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "obernai"
+          ],
+          [
+            "liege",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "obernai"
+          ],
+          [
+            "trier",
+            "interlaken"
+          ]
+        ],
+        "promotion_count": 0,
+        "limitations": [
+          "Bounded single-feed same-stop search, up to two transfers",
+          "New Swiss archive digest observed, not yet independently pinned",
+          "No mixed-feed interchange, fares, return or 2027 trip confirmation",
+          "No candidate does not imply no transport"
+        ]
+      }
+    },
+    {
+      "job_id": 146190426304,
+      "report": {
+        "feed": "germany_long",
+        "service_date": "2026-12-20",
+        "scope": [
+          [
+            "aachen",
+            "obernai"
+          ],
+          [
+            "arlon",
+            "interlaken"
+          ],
+          [
+            "arras",
+            "interlaken"
+          ],
+          [
+            "baden_baden",
+            "interlaken"
+          ],
+          [
+            "dijon",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "obernai"
+          ],
+          [
+            "liege",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "obernai"
+          ],
+          [
+            "trier",
+            "interlaken"
+          ]
+        ],
+        "source_url": "https://mobilitydatabase.org/feeds/gtfs/mdb-768",
+        "archive_url": "https://files.mobilitydatabase.org/mdb-768/mdb-768-202611290002/mdb-768-202611290002.zip",
+        "download_url": "https://files.mobilitydatabase.org/mdb-768/mdb-768-202611290002/mdb-768-202611290002.zip",
+        "sha256": "ef1b5fdaea08cc51e0cba4cc1237dc384d32750572345f1d9e89f8ead6150256",
+        "calendar": {
+          "calendar_start": "2026-11-28",
+          "calendar_end": "2026-12-28",
+          "date_covered": true,
+          "active_services": 171,
+          "feed_info": [
+            {
+              "start": null,
+              "end": null,
+              "version": "latest-fv-free"
+            }
+          ]
+        },
+        "diagnostics": {
+          "Interlaken Ost": {
+            "active_trips": 1118,
+            "matched_stop_counts": {
+              "arlon": 0,
+              "arras": 0,
+              "baden_baden": 1,
+              "dijon": 0,
+              "esch": 0,
+              "interlaken": 1,
+              "liege": 1,
+              "namur": 0,
+              "trier": 0
+            }
+          },
+          "Interlaken West": {
+            "active_trips": 1118,
+            "matched_stop_counts": {
+              "arlon": 0,
+              "arras": 0,
+              "baden_baden": 1,
+              "dijon": 0,
+              "esch": 0,
+              "interlaken": 1,
+              "liege": 1,
+              "namur": 0,
+              "trier": 0
+            }
+          },
+          "Obernai": {
+            "active_trips": 1118,
+            "matched_stop_counts": {
+              "aachen": 1,
+              "esch": 0,
+              "namur": 0,
+              "obernai": 0
+            }
+          }
+        },
+        "candidates": [
+          {
+            "base_id": "baden_baden",
+            "destination_id": "interlaken",
+            "duration_seconds": 16980,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": "zkzq",
+                "route_id": "35",
+                "route_type": "2",
+                "origin_stop_id": "9fej",
+                "origin_stop": "Baden-Baden",
+                "destination_stop_id": "dn0x",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 40560,
+                "arrival_seconds": 46020,
+                "reviewed_hub_path": [
+                  "freiburg"
+                ],
+                "service_id": "ia",
+                "trip_short_name": null,
+                "route_short_name": "ICE 43",
+                "origin_stop_sequence": 16,
+                "destination_stop_sequence": 20
+              },
+              {
+                "trip_id": "13176",
+                "route_id": "1x",
+                "route_type": "2",
+                "origin_stop_id": "dn0x",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "efg",
+                "destination_stop": "Interlaken Ost",
+                "departure_seconds": 50280,
+                "arrival_seconds": 57540,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 0,
+                "destination_stop_sequence": 7
+              }
+            ],
+            "transfers": 1,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "dn0x",
+                "to_stop_id": "dn0x",
+                "wait_seconds": 4260,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "liege",
+            "destination_id": "interlaken",
+            "duration_seconds": 31620,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": "uo4q",
+                "route_id": "1p",
+                "route_type": "2",
+                "origin_stop_id": "43oq",
+                "origin_stop": "Liège-Guillemins",
+                "destination_stop_id": "1h59",
+                "destination_stop": "Frankfurt(Main)Hbf",
+                "departure_seconds": 47580,
+                "arrival_seconds": 55620,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE 79",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 7
+              },
+              {
+                "trip_id": "t55w",
+                "route_id": "15",
+                "route_type": "2",
+                "origin_stop_id": "1h59",
+                "origin_stop": "Frankfurt(Main)Hbf",
+                "destination_stop_id": "dn0x",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 58800,
+                "arrival_seconds": 69600,
+                "reviewed_hub_path": [
+                  "freiburg"
+                ],
+                "service_id": "14",
+                "trip_short_name": null,
+                "route_short_name": "ICE 20",
+                "origin_stop_sequence": 6,
+                "destination_stop_sequence": 11
+              },
+              {
+                "trip_id": "tucx",
+                "route_id": "1x",
+                "route_type": "2",
+                "origin_stop_id": "dn0x",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "efg",
+                "destination_stop": "Interlaken Ost",
+                "departure_seconds": 71880,
+                "arrival_seconds": 79200,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 0,
+                "destination_stop_sequence": 7
+              }
+            ],
+            "transfers": 2,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "1h59",
+                "to_stop_id": "1h59",
+                "wait_seconds": 3180,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              },
+              {
+                "from_stop_id": "dn0x",
+                "to_stop_id": "dn0x",
+                "wait_seconds": 2280,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "baden_baden",
+            "destination_id": "interlaken",
+            "duration_seconds": 16620,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": "zkzq",
+                "route_id": "35",
+                "route_type": "2",
+                "origin_stop_id": "9fej",
+                "origin_stop": "Baden-Baden",
+                "destination_stop_id": "dn0x",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 40560,
+                "arrival_seconds": 46020,
+                "reviewed_hub_path": [
+                  "freiburg"
+                ],
+                "service_id": "ia",
+                "trip_short_name": null,
+                "route_short_name": "ICE 43",
+                "origin_stop_sequence": 16,
+                "destination_stop_sequence": 20
+              },
+              {
+                "trip_id": "13176",
+                "route_id": "1x",
+                "route_type": "2",
+                "origin_stop_id": "dn0x",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "8jpr",
+                "destination_stop": "Interlaken West",
+                "departure_seconds": 50280,
+                "arrival_seconds": 57180,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 0,
+                "destination_stop_sequence": 6
+              }
+            ],
+            "transfers": 1,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "dn0x",
+                "to_stop_id": "dn0x",
+                "wait_seconds": 4260,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          },
+          {
+            "base_id": "liege",
+            "destination_id": "interlaken",
+            "duration_seconds": 31260,
+            "service_date": "2026-12-20",
+            "legs": [
+              {
+                "trip_id": "uo4q",
+                "route_id": "1p",
+                "route_type": "2",
+                "origin_stop_id": "43oq",
+                "origin_stop": "Liège-Guillemins",
+                "destination_stop_id": "1h59",
+                "destination_stop": "Frankfurt(Main)Hbf",
+                "departure_seconds": 47580,
+                "arrival_seconds": 55620,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE 79",
+                "origin_stop_sequence": 2,
+                "destination_stop_sequence": 7
+              },
+              {
+                "trip_id": "t55w",
+                "route_id": "15",
+                "route_type": "2",
+                "origin_stop_id": "1h59",
+                "origin_stop": "Frankfurt(Main)Hbf",
+                "destination_stop_id": "dn0x",
+                "destination_stop": "Basel SBB",
+                "departure_seconds": 58800,
+                "arrival_seconds": 69600,
+                "reviewed_hub_path": [
+                  "freiburg"
+                ],
+                "service_id": "14",
+                "trip_short_name": null,
+                "route_short_name": "ICE 20",
+                "origin_stop_sequence": 6,
+                "destination_stop_sequence": 11
+              },
+              {
+                "trip_id": "tucx",
+                "route_id": "1x",
+                "route_type": "2",
+                "origin_stop_id": "dn0x",
+                "origin_stop": "Basel SBB",
+                "destination_stop_id": "8jpr",
+                "destination_stop": "Interlaken West",
+                "departure_seconds": 71880,
+                "arrival_seconds": 78840,
+                "reviewed_hub_path": [],
+                "service_id": "3n",
+                "trip_short_name": null,
+                "route_short_name": "ICE",
+                "origin_stop_sequence": 0,
+                "destination_stop_sequence": 6
+              }
+            ],
+            "transfers": 2,
+            "status": "candidate_only",
+            "valid_for_2027": false,
+            "return_verified": false,
+            "connections": [
+              {
+                "from_stop_id": "1h59",
+                "to_stop_id": "1h59",
+                "wait_seconds": 3180,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              },
+              {
+                "from_stop_id": "dn0x",
+                "to_stop_id": "dn0x",
+                "wait_seconds": 2280,
+                "minimum_seconds": 1200,
+                "status": "same_stop_hypothesis"
+              }
+            ]
+          }
+        ],
+        "candidate_pairs": [
+          [
+            "baden_baden",
+            "interlaken"
+          ],
+          [
+            "liege",
+            "interlaken"
+          ]
+        ],
+        "unresolved_pairs": [
+          [
+            "aachen",
+            "obernai"
+          ],
+          [
+            "arlon",
+            "interlaken"
+          ],
+          [
+            "arras",
+            "interlaken"
+          ],
+          [
+            "dijon",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "interlaken"
+          ],
+          [
+            "esch",
+            "obernai"
+          ],
+          [
+            "namur",
+            "interlaken"
+          ],
+          [
+            "namur",
+            "obernai"
+          ],
+          [
+            "trier",
+            "interlaken"
+          ]
+        ],
+        "promotion_count": 0,
+        "limitations": [
+          "Bounded single-feed same-stop search, up to two transfers",
+          "New Swiss archive digest observed, not yet independently pinned",
+          "No mixed-feed interchange, fares, return or 2027 trip confirmation",
+          "No candidate does not imply no transport"
+        ]
+      }
+    }
+  ]
+}
