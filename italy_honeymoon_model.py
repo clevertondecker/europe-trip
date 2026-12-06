@@ -257,7 +257,7 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
 def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                                coast_nights:int,naples_nights:int,coast_base:str,
                                itinerary_place_ids:list[str]|None=None,
-                               days_detail:list[list[str]]|None=None)->dict:
+                               days_detail:list[list[str]]|None=None,reset_editorial:bool=False)->dict:
     """Build an editable hypothesis in the existing snapshot format.
 
     The original research remains immutable. No dates, bookings, ticket prices
@@ -303,7 +303,7 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
         raise ValueError("Destinos incompatíveis com as hospedagens ou o catálogo")
     nights=sum(counts)
     if days_detail is None:
-        if same_distribution and ids==original["itinerary_place_ids"]:
+        if same_distribution and ids==original["itinerary_place_ids"] and not reset_editorial:
             program=original["days_detail"]
         else:
             def free(place):
@@ -321,12 +321,16 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
             old_coast=original["coast_nights"]
             old_rows=original["days_detail"]
             coast=places["italy_"+coast_base]
-            program=fit(old_rows[:old_rome],rome_nights,"Roma")
+            if reset_editorial:
+                program=[transfer("Chegada","Roma","Chegada, instalação e descanso.")]
+                program.extend(free("Roma") for _ in range(rome_nights-1))
+            else:
+                program=fit(old_rows[:old_rome],rome_nights,"Roma")
             # Only reuse coastal transport descriptions when the departure
             # base and destination choices are unchanged.
             same_coast=(coast_base==original["coast_base_proposed"] and
                         set(ids)-{"italy_naples"}==set(original["itinerary_place_ids"])-{"italy_naples"})
-            if same_coast:
+            if same_coast and not reset_editorial:
                 coastal=deepcopy(old_rows[old_rome:old_rome+old_coast])
                 # Flexible/rest days may be removed first when shortening.
                 while len(coastal)>coast_nights and len(coastal)>1 and coastal[-1][5]=="flex":
