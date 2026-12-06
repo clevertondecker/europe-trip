@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "admissions": [
+    {
+      "original": {
+        "base_id": "liege",
+        "destination_id": "obernai",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 417,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Obernai",
+        "origin_station": "Liège Guillemins",
+        "destination_station": "Freppel - Gare",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44C revisão: opção integral publicada de ônibus, 417 min incluindo conexões. Previous 414-min published bus changed to 417 min, same named endpoint chain. 379-min rail alternative not qualified as minimum or exact dated service; both options exceed 240 min. Preserve original observation. Fonte reaberta 02/12/2026. Contexto oficial: https://services.fluo.grandest.fr/fr/schedules/line/16544. Não é mínimo, confirmação independente, operação, retorno ou validade 2027."
+      },
+      "record": {
+        "base_id": "liege",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 347,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Liège-Guillemins",
+        "destination_station": "Obernai",
+        "composition_id": "liege-obernai-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "08:07",
+          "arrival_local": "13:54",
+          "duration_min": 347,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/SNCF. IC 5308, espera de 29 min em Luxembourg. Opção integral anterior preservada no manifesto. Não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-lie-lux-5308",
+        "data50b2-lux-str-9879",
+        "data50b2-str-ob-31712"
+      ],
+      "wait_minutes": [
+        29,
+        17
+      ]
+    },
+    {
+      "original": {
+        "base_id": "liege",
+        "destination_id": "belfort",
+        "mode": "multimodal",
+        "kind": "secondary_complete_option",
+        "duration_kind": "published_option_duration",
+        "duration_min": 510,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/s/Li%C3%A8ge/Belfort",
+        "origin_station": "Liège Guillemins",
+        "destination_station": "Belfort",
+        "service_date": null,
+        "checked_at": "2026-12-02",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "service_sample": null,
+        "notes": "DATA44C: opção integral publicada de ônibus, 510 min incluindo conexões. Belfort France, city-level bus endpoint, not TGV. Separate rail option 429 min not admitted as minimum. Captura aberta: today. Contexto do corredor final: https://global.flixbus.com/bus-routes/bus-colmar-belfort. Não é mínimo, horário operacional, confirmação independente, retorno ou validade 2027."
+      },
+      "record": {
+        "base_id": "liege",
+        "destination_id": "belfort",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 409,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Liège-Guillemins",
+        "destination_station": "Belfort-Ville",
+        "composition_id": "liege-belfort-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "08:07",
+          "arrival_local": "14:56",
+          "duration_min": 409,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/SNCF; estação central Belfort-Ville. IC 5308, espera de 29 min em Luxembourg. Opção integral anterior preservada no manifesto. Não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-lie-lux-5308",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bel-30420"
+      ],
+      "wait_minutes": [
+        29,
+        29
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "liege",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 555,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Liège-Guillemins",
+        "destination_station": "Interlaken West",
+        "composition_id": "liege-interlaken-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "08:07",
+          "arrival_local": "17:22",
+          "duration_min": 555,
+          "transfers": 3
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/SNCF/SBB; obras BLS, termina em West, não Ost. IC 5308, espera de 29 min em Luxembourg. Não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-lie-lux-5308",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bas-96123",
+        "data50b1-ic61-627-monday"
+      ],
+      "wait_minutes": [
+        29,
+        25,
+        40
+      ]
+    }
+  ],
+  "limitations": [
+    "Published SNCB IC 5308 weekday timetable; not an independently confirmed whole itinerary.",
+    "Belfort/Obernai replace integral bus alternatives; Interlaken adds new REC06 reference.",
+    "Not minimum, confirmed operation, return or 2027 schedule."
+  ]
+}

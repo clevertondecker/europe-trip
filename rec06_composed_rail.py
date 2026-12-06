@@ -20,6 +20,8 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Liège-Guillemins": ["be:liege-guillemins", "liege", "BE", "liege-guillemins",
+            "https://www.belgiantrain.be/en/station-information/liege/liege-guillemins"],
   "Arlon": ["be:arlon-central", "arlon", "BE", "arlon",
             "https://www.belgiantrain.be/en/station-information/luxembourg/arlon"],
   "Namur": ["be:namur-central", "namur", "BE", "namur",
@@ -334,6 +336,30 @@ def _sncb_annual_reference(origin="Namur"):
     return reference
 
 
+# Line 42/43 has its own retained timetable and reviewed service.
+_SNCB_LIEGE_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_liege_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _sncb_liege_annual_reference():
+    reference = json.loads(_SNCB_LIEGE_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"IC 5308"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l43-dec2025-fr.ashx",
+    })
+    reviewed = reference["services"]["IC 5308"]
+    require(reviewed["origin"] == "Liège-Guillemins" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [5]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [1, 2, 3, 5]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
 def _validate_annual_reference(reference):
     """Validate the independently reviewed source registry before using any entry."""
     try:
@@ -389,6 +415,7 @@ def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
     reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
                  else _sncb_annual_reference(capture.get("page_origin")) if capture.get("service") == "IC 2107"
+                 else _sncb_liege_annual_reference() if capture.get("service") == "IC 5308"
                  else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]
