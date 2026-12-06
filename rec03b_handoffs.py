@@ -75,7 +75,8 @@ def planning_handoff_projection(context, plan, interests, discovery, catalog):
     """Use #195 eligibility, limited to the confirmed REC02 stage and scope."""
     from itinerary_flow_model import FRANCE_STAGE
     from ux_planning_journey_model import project_planning
-    view=project_planning(plan,interests,discovery,catalog)
+    from ux502_destination_interests_model import comparison_document
+    view=project_planning(plan,comparison_document(interests,discovery),discovery,catalog)
     wanted=set(context["scope"]["destination_ids"])
     eligible=[r["id"] for r in view["batches"][FRANCE_STAGE]["eligible"] if r["id"] in wanted]
     unsupported=[r["id"] for r in view["unsupported"] if r["id"] in wanted]
