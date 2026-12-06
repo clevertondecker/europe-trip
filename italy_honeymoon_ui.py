@@ -46,6 +46,11 @@ def _logistics()->None:
                 st.caption(leg["fare_note"]+" · Bagagens: "+leg["luggage"])
                 st.caption("Risco: "+leg["risks"]+" · Plano B: "+leg["backup"])
                 st.markdown("[Operadora / fonte de referência]("+leg["source_url"]+")")
+                for observation in leg.get("observations",[]):
+                    st.caption(observation["period"]+" · "+observation["detail"]+
+                               " · consultado "+observation["checked_at"]+
+                               " · referência histórica, não disponibilidade 2027")
+                    st.markdown("[Tabela / aviso do operador]("+observation["source_url"]+")")
 
 
 def _map_places()->None:
@@ -313,6 +318,7 @@ def render_italy_honeymoon()->None:
             st.write(activities)
             st.caption("Intensidade: "+intensity+" · Transporte: "+mode+
                        " · Prioridade de revisão: "+attention)
+    render_italy_experiences(d)
     st.markdown("#### Base na Costa Amalfitana: custos e experiência")
     for b in d["coast_bases"]:
         with st.expander(b["label"]+(" · nesta proposta" if
@@ -321,7 +327,13 @@ def render_italy_honeymoon()->None:
             st.write("**Lua de mel:** "+b["romance"])
             st.write("**Acessos:** "+b["access"])
             st.caption("Malas: "+b["luggage"]+" · Riscos: "+b["risk"])
-            st.warning("Hotel por 5 noites para 2027: não cotado.")
+            comparison=b.get("logistics_comparison")
+            if comparison:
+                st.caption("Comparação qualitativa: "+comparison["summary"])
+                st.caption("Pesquisa consultada em "+comparison["checked_at"])
+                for url in comparison["source_urls"]:
+                    st.markdown("[Referência logística]("+url+")")
+            st.warning("Hospedagem para as noites escolhidas em 2027: não cotada.")
 
     st.markdown("#### Bilhetes pesquisados — apenas parte dos gastos")
     visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
@@ -398,3 +410,60 @@ def render_italy_honeymoon()->None:
         st.warning("Saída Itália → França e voos internacionais seguem fora "
                    "deste simulador, pois dependem do aeroporto da próxima base. "
                    "Preços introduzidos manualmente não são cotações.")
+
+
+EFFORT_LABELS={"low":"Leve","medium":"Moderado","high":"Intenso"}
+
+
+def render_italy_activity_details(activities,prices):
+    """Shared compact detail view; never adds selections or prices to a plan."""
+    refs={r["id"]:r for r in prices}
+    for activity in activities:
+        info=activity.get("details")
+        if not info:
+            continue
+        low,high=info["visit_minutes_range"]
+        st.markdown("**"+activity["name"]+"** · "+info["category"])
+        st.caption(f"{low}–{high} min de visita (estimativa editorial, sem deslocamento) · "
+                   +EFFORT_LABELS[info["effort"]])
+        st.write(info["description"])
+        st.caption(info["planning"])
+        if info.get("published"):
+            st.caption("Informação publicada: "+info["published"])
+        if info.get("price_ref") in refs:
+            ref=refs[info["price_ref"]]
+            st.caption("Ingresso de referência: "+_eur(ref["eur_per_person"])+
+                       " por pessoa · "+ref["status"]+" · não confirmado para 2027.")
+        if info.get("advertised_eur"):
+            q=info["advertised_eur"]
+            unit={"person":"pessoa","couple":"casal","boat":"barco"}[q["unit"]]
+            st.caption("Preço anunciado: "+("desde " if q["from"] else "")+
+                       _eur(q["amount"])+" / "+unit+
+                       " · confirmar data, condições e inclusões; não entra automaticamente no orçamento.")
+        st.markdown("[Fonte]("+info["source_url"]+") · consulta "+info["checked_at"]+
+                    " · "+{"operator":"Operador","official_tourism":"Turismo oficial",
+                          "local_guide":"Guia local / referência secundária"}[info["source_kind"]])
+
+
+def render_italy_experiences(data):
+    st.markdown("#### Experiências opcionais e dias tranquilos")
+    st.caption("Explore sem adicionar ao roteiro. Duração e esforço são editoriais; "
+               "os minutos não incluem espera, refeições ou deslocamentos entre cidades.")
+    lookup={p["id"]:p for p in data["itinerary_places"]}
+    with st.expander("O que fazer em cada destino"):
+        place=st.selectbox("Destino para pesquisar experiências",list(lookup),
+                          format_func=lambda x:lookup[x]["name"],key="ita02_research_place")
+        render_italy_activity_details(lookup[place]["attractions"],data["prices"])
+    with st.expander("Sugestões de passeios combinados"):
+        for group in data.get("optional_groups",[]):
+            low,high=group["visit_minutes_range"]
+            st.markdown("**"+group["name"]+"**")
+            st.caption(f"{low}–{high} min de visita · "+EFFORT_LABELS[group["effort"]])
+            st.write(group["note"])
+    with st.expander("Vilarejos complementares avaliados"):
+        for row in data.get("complementary_destinations",[]):
+            st.markdown("**"+row["name"]+"** · "+
+                        ("Extensão opcional" if row["decision"]=="extension" else "Considerar se houver interesse"))
+            st.write(row["reason"])
+            st.caption(row["access"]+" · "+row["cost_note"])
+            st.markdown("[Fonte]("+row["source_url"]+") · consulta "+row["checked_at"])
