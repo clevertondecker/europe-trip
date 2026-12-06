@@ -1,0 +1,31 @@
+name: DATA49B archived GTFS pilot (advisory)
+on:
+  push:
+    branches: [data49b-comparable-corridors]
+    paths:
+      - 'tools/data49b_gtfs_pilot.py'
+      - '.github/workflows/data49b-gtfs-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Scan fixed official archive
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data49b_gtfs_pilot --feed "$FEED" --output candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data49b-gtfs-${{ matrix.feed }}
+          path: candidates.json
+          if-no-files-found: error
