@@ -5,7 +5,7 @@ import streamlit as st
 from formatting import eur, brl, REQUIRED
 from italy_honeymoon_model import (load_honeymoon, italy_budget_preview, ticket_sample,
                                   ITALY_COST_INPUTS, AIRPORT_TICKET_IDS,
-                                  italy_confirmation_fingerprint)
+                                  italy_confirmation_fingerprint,priced_visit_scope)
 from unified_budget import italy_reference_amount
 
 REMAINING_LABEL="Provisão para despesas italianas ainda não cobertas (€ total casal)"
@@ -27,17 +27,13 @@ def offer_support_draft(plan,variant,values,preview):
     adopted=plan.get("italy_proposal")
     compatible=plan["italy_days"]==preview["window"]["calendar_days"]
     if adopted is not None:
-        compatible=compatible and snapshot==adopted
+        actual=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
+        compatible=compatible and snapshot==adopted and (
+            preview.get("priced_visit_scope")==priced_visit_scope(actual))
     elif snapshot is not None:
-        # Preserve the legacy support-copy workflow only when manual amounts
-        # correspond to its original base and exact distribution.
-        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]==variant)
-        extra=plan["italy_days"]==11
-        compatible=compatible and plan["italy_days"] in (10,11) and (
-            snapshot["coast_base_proposed"]==scenario["coast_base"] and
-            snapshot["rome_nights"]==scenario["rome_nights"] and
-            snapshot["coast_nights"]==scenario["coast_nights"]+int(extra) and
-            snapshot["naples_nights"]==scenario["naples_nights"])
+        # Flexible previews may select different activities even with the
+        # original lodging counts. Adopt the exact scope before transferring.
+        compatible=False
     if not compatible:
         st.caption("Adote a configuração italiana correspondente antes de transferir os valores.")
         return
@@ -116,6 +112,13 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False):
             coast_base=snapshot["coast_base_proposed"]
             st.caption("Configuração adotada no roteiro: "+snapshot["label"])
         visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
+        if snapshot is not None:
+            outside=[v["destination_id"] for v in visits
+                     if v["destination_id"] not in snapshot["itinerary_place_ids"]]
+            if outside:
+                names={p["id"]:p["name"] for p in data["itinerary_places"]}
+                st.caption("Visitas mantidas no roteiro, também consideradas nos custos: "+
+                           ", ".join(names.get(x,x) for x in outside)+".")
         key="fin03b_"+scope+"_"+variant+"_"
         st.caption(f"{days} dias / {nights} noites · Roma {selected['rome_nights']} · "
                    f"Costa {coast_nights} ({coast_base.title()}) · "
