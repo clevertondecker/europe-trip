@@ -124,8 +124,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    f"Costa {coast_nights} ({coast_base.title()}) · "
                    f"Nápoles {selected['naples_nights']}. Hipótese, sem validar reservas.")
         sample=ticket_sample(data,variant,snapshot=snapshot,visits=visits)
-        st.write("Bilhetes históricos selecionados: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
-                 +" para dois. Tarifas 2026, algumas promocionais, sem garantia para 2027.")
+        st.write("Referências de bilhetes selecionadas: "+eur(sample["known_sample_subtotal_eur"],missing=REQUIRED)
+                 +" para dois. Tarifas históricas e grades publicadas para 2027, algumas promocionais, sem garantia para a data.")
         for title,is_activity in (("Transporte terrestre e ferries",False),("Ingressos e atividades",True)):
             st.markdown("**"+title+"**")
             for row in sample["items"]:
@@ -180,7 +180,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             render_base_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key)
             render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget)
             render_exit_comparison(distribution,key)
-        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (2026)",
+        labels={**ITALY_COST_INPUTS,"known_tickets":"Bilhetes atribuídos à Itália (referências publicadas)",
                 "remaining_allowance":"Provisão restante","airport_scope":"atribuição dos traslados de aeroporto"}
         labels.update(rome_hotel_night="Hospedagem Roma · estadia",
                       coast_hotel_night="Hospedagem Costa · estadia",
