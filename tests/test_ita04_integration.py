@@ -1,0 +1,102 @@
+"""Integration regressions for the global wishlist and European research scope."""
+import unittest
+from copy import deepcopy
+from unittest.mock import Mock, patch
+
+from attractions_model import load_attractions
+from base_recommendation_model import recommend_bases
+from base_research_expanded_model import load_research
+from comparison_destinations_model import project_comparison_destinations, active_ids
+from continuity_archive_model import make_archive, export_archive, import_archive
+from itinerary_flow_model import add_undated_choices, ITALY_STAGE
+from recommendation_scope_model import confirm_scope
+from rec08_economic_comparison_model import project_economics
+from trip01_supplemental_discovery import build_exploration_discovery, build_trip_discovery
+from trip_plan_model import new_plan
+from ux502_destination_interests_model import (
+    empty_interests, set_interest, remove_interest, validate_interests,
+    export_interests, import_interests,
+)
+from ux61_destination_board_model import organizer_wishlist_candidates
+
+
+class ItalianIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.europe = build_exploration_discovery()
+        cls.global_discovery = build_trip_discovery(european=cls.europe)
+        cls.catalog = load_attractions()
+
+    def wishes(self):
+        european = empty_interests()
+        for key, priority in (("interlaken", "must_visit"), ("strasbourg", "interested"),
+                              ("freiburg", "interested")):
+            european = set_interest(european, key, priority, self.global_discovery)
+        mixed = set_interest(european, "italy_rome", "must_visit", self.global_discovery)
+        mixed = set_interest(mixed, "italy_maiori", "must_visit", self.global_discovery)
+        return european, mixed
+
+    def test_real_recommendation_and_economics_unchanged(self):
+        european, mixed = self.wishes()
+        research = load_research(include_candidates=True)
+        self.assertEqual(len(research["cities"]), 34)
+        plan = new_plan()
+        baseline = project_comparison_destinations(european, plan, self.europe, self.catalog)
+        expected = active_ids(baseline, self.europe)
+        self.assertEqual(set(expected), {"interlaken", "strasbourg", "freiburg"})
+        scope = confirm_scope(baseline, expected, self.europe)
+        original = recommend_bases(baseline, scope, discovery=self.europe, research=research)
+        self.assertEqual(len(original["candidates"]), 34)
+        base_ids = [city["id"] for city in research["cities"]]
+        economics = project_economics(base_ids, expected, research=research, plan=plan)
+        changed_plan = add_undated_choices(plan, self.catalog, ["italy_rome"], ITALY_STAGE)
+        for document in (mixed, set_interest(mixed, "italy_rome", "discarded", self.global_discovery),
+                         remove_interest(mixed, "italy_maiori", self.global_discovery)):
+            projected = project_comparison_destinations(document, changed_plan, self.europe, self.catalog)
+            self.assertEqual(projected.entries, baseline.entries)
+            actual = recommend_bases(projected, scope, discovery=self.europe, research=research)
+            self.assertEqual({k:v for k,v in actual.items() if k != "scope"},
+                             {k:v for k,v in original.items() if k != "scope"})
+            self.assertEqual(project_economics(base_ids, active_ids(projected, self.europe),
+                                               research=research, plan=plan), economics)
+        self.assertNotIn("italy_rome", {d["id"] for d in self.europe["destinations"]})
+
+    def test_default_validation_and_private_archive_roundtrip(self):
+        european, mixed = self.wishes()
+        self.assertEqual(validate_interests(mixed), mixed)
+        self.assertEqual(import_interests(export_interests(mixed)), mixed)
+        plan = new_plan()
+        archive = make_archive(plan, self.catalog, destination_interests=mixed)
+        loaded = import_archive(export_archive(archive, self.catalog), self.catalog)
+        self.assertEqual(loaded["destination_interests"], mixed)
+        self.assertEqual(loaded["plan"], plan)
+        old = make_archive(plan, self.catalog, destination_interests=european)
+        self.assertEqual(import_archive(export_archive(old, self.catalog), self.catalog)["destination_interests"],
+                         european)
+        candidates = organizer_wishlist_candidates(mixed, plan, self.global_discovery,
+                                                  self.catalog, ITALY_STAGE)
+        self.assertEqual({r["id"] for r in candidates["eligible"]}, {"italy_rome", "italy_maiori"})
+
+    def test_private_save_and_failure_keep_both_stages(self):
+        import continuity_ui
+        from private_continuity_store import StorageConflict
+        _, mixed = self.wishes()
+        plan = new_plan()
+        state = {"advisor_plan": deepcopy(plan), "ux502_interests": deepcopy(mixed),
+                 "ux36_cloud_generation": 7, "ux36_cloud_dirty": True}
+        storage = Mock()
+        storage.save.side_effect = StorageConflict("stale")
+        with patch.object(continuity_ui.st, "session_state", state), patch.object(
+                continuity_ui, "_private_store", return_value=storage):
+            with self.assertRaises(StorageConflict):
+                continuity_ui.save_private_now(plan, self.catalog)
+            self.assertTrue(state["ux36_cloud_dirty"])
+            self.assertEqual(state["ux502_interests"], mixed)
+            self.assertNotIn("ux502_private_saved_revision", state)
+            storage.save.side_effect = None
+            storage.save.return_value = 8
+            continuity_ui.save_private_now(plan, self.catalog)
+        archived = import_archive(storage.save.call_args.args[0], self.catalog)
+        self.assertEqual(archived["destination_interests"], mixed)
+        self.assertEqual(archived["plan"], plan)
+        self.assertEqual(state["ux502_private_saved_revision"], mixed["revision"])
