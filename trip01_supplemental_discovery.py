@@ -71,7 +71,7 @@ def append_trip01_candidates(discovery: dict, path: Path = DATA) -> dict:
 
 
 def build_exploration_discovery(*, catalog=None) -> dict:
-    """Shared read-only catalog for both destination browsing and comparison.
+    """European-season discovery and research inventory; excludes honeymoon.
 
     The historical core inventory remains unchanged; supplemental entries
     belong only to this user-facing exploratory projection.
@@ -82,4 +82,31 @@ def build_exploration_discovery(*, catalog=None) -> dict:
     output = append_data23_destinations(append_trip01_candidates(build_destination_discovery(catalog=catalog)))
     for row in output["destinations"]:
         row["id"] = canonical_destination_id(row["id"])
+    return output
+
+def build_trip_discovery(*, european=None) -> dict:
+    """Global discovery projection; never use it as a rail research universe."""
+    from itinerary_flow_model import FRANCE_STAGE, ITALY_STAGE
+    from ux501_destination_discovery_model import build_italy_discovery
+    from destination_identity import outing_destination_id
+
+    output = deepcopy(european if european is not None else build_exploration_discovery())
+    rows = output["destinations"]
+    identities = {outing_destination_id(row["id"]) for row in rows}
+    for row in rows:
+        row.setdefault("stage", FRANCE_STAGE)
+    for row in build_italy_discovery()["destinations"]:
+        identity = outing_destination_id(row["id"])
+        if identity in identities:
+            existing = next(r for r in rows if outing_destination_id(r["id"]) == identity)
+            if existing.get("stage") != ITALY_STAGE:
+                raise ValueError("Identidade de destino conflitante entre etapas")
+            continue
+        rows.append(row)
+        identities.add(identity)
+    output["destinations"] = sorted(rows, key=lambda r: (r["country"], r["name"], r["id"]))
+    output["destination_count"] = len(rows)
+    output["unique_attractions_count"] = sum(r["attraction_count"] for r in rows)
+    output["countries"] = sorted({r["country"] for r in rows})
+    output["categories"] = sorted({c for r in rows for c in r["categories"]})
     return output
