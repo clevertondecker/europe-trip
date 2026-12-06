@@ -113,11 +113,11 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
     st.caption("Distribuição e programa adotados" if view["adopted"] else "Rascunho de proposta — não adotado")
     st.caption("Programa sugerido, não agenda. Datas oficiais têm prioridade; chegada do voo a confirmar.")
     st.write(f"**{view['days']} dias · {view['nights']} noites · {len(view['groups'])} hospedagens**")
-    cols=st.columns([g["nights"] for g in view["groups"]],gap="small")
+    cols=st.columns(len(view["groups"]),gap="small")
     for col,stay in zip(cols,view["groups"]):
         with col.container(border=True):
             st.markdown("**"+stay["name"]+"**")
-            st.caption(f"{stay['nights']} noites")
+            st.caption(f"{stay['nights']} noites · {stay['nights']/view['nights']:.0%} das noites")
     if any(v for g in view["groups"] for d in g["days"] for v in d["official_visits"]) or view["other_visits"] or view["departure"]["official_visits"]:
         st.button("Organizar visitas no roteiro", key="ita05d_open_organize",
                   on_click=request_planning, args=(st.session_state, "organize", ITALY_STAGE))
@@ -185,7 +185,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None):
     with st.container(border=True):
         render_day(view["departure"])
     if view["other_visits"]:
-        with st.expander("Visitas já incluídas no roteiro ("+str(len(view["other_visits"]))+")",expanded=True):
+        with st.expander("Visitas já incluídas no roteiro ("+str(len(view["other_visits"]))+")",expanded=False):
             st.caption("Estas escolhas não são agendadas pelo programa editorial. "
                        "Datas e períodos continuam válidos até revisão explícita.")
             for visit in view["other_visits"]:

@@ -11,21 +11,82 @@ RANK={"must_visit":0,"interested":1,"maybe":2,"discarded":4}
 ITALY="Itália"
 
 
-def wishlist_coverage(wishes, snapshot, visits, suggestion=None):
-    """Independent composition, official-visit and proposed-day states."""
+def suggestion_layout(snapshot):
+    """Identity of the layout and composition, independent of editorial edits."""
+    return [snapshot[k] for k in ("variant","rome_nights","coast_nights",
+                                  "naples_nights","coast_base_proposed",
+                                  "itinerary_place_ids")]
+
+
+def matching_assignments(snapshot, suggestion, visits=(), departure_date=None):
+    """Only an explicitly applied structured suggestion can establish a link."""
+    if not suggestion or suggestion.get("layout")!=suggestion_layout(snapshot):
+        return []
+    dated={v["destination_id"]:v for v in visits if v["stage"]==ITALY and v.get("exact_date")}
+    occupied={}
+    if departure_date:
+        start=date.fromisoformat(departure_date)
+        for key,v in dated.items():
+            day=(date.fromisoformat(v["exact_date"])-start).days+1
+            occupied.setdefault(day,set()).add(key)
+    result=[]
+    for item in suggestion["assignments"]:
+        index=item["day"]-1
+        if not 0<=index<len(snapshot["days_detail"]):
+            continue
+        if snapshot["days_detail"][index]!=suggestion["days_detail"][index]:
+            continue
+        if item["day"] in occupied:
+            continue
+        ids=[k for k in item["destination_ids"] if k not in dated or
+             (k=="italy_rome" and item.get("activity_ids") and
+              not set(item["activity_ids"]) & set(dated[k]["attractions"]))]
+        if ids:
+            result.append({**item,"destination_ids":ids})
+    return result
+
+
+def wishlist_coverage(wishes, snapshot, visits, suggestion=None, departure_date=None):
+    """Independent composition, official-visit and explicitly applied day states."""
     selected=set(snapshot["itinerary_place_ids"])
     official={v["destination_id"]:v for v in visits if v["stage"]==ITALY}
     days={}
-    if suggestion and snapshot["days_detail"]==suggestion["days_detail"]:
-        for item in suggestion["assignments"]:
-            for key in item["destination_ids"]:
-                days.setdefault(key,[]).append(item["day"])
+    for item in matching_assignments(snapshot,suggestion,visits,departure_date):
+        for key in item["destination_ids"]:
+            days.setdefault(key,[]).append(item["day"])
     return [{"destination_id":w["destination_id"],"priority":w["priority"],
              "selected":w["destination_id"] in selected,
              "official":w["destination_id"] in official,
              "exact_date":official.get(w["destination_id"],{}).get("exact_date"),
              "suggested_days":days.get(w["destination_id"],[])}
             for w in wishes]
+
+
+def adoption_choices(snapshot, visits, wishes, suggestion=None, departure_date=None, adopted=None):
+    """Partition new additions; existing official visits are never removed here.
+
+    Legacy templates retain their original behavior. For a personalized
+    program (or a previously adopted composition), a new unallocated visit
+    must be explicitly selected as an undated pending visit.
+    """
+    selected=snapshot["itinerary_place_ids"]
+    existing={v["destination_id"] for v in visits if v["stage"]==ITALY}
+    discarded={w["destination_id"] for w in wishes if w["priority"]=="discarded"}
+    assigned={key for item in matching_assignments(snapshot,suggestion,visits,departure_date)
+              for key in item["destination_ids"]}
+    personalized=bool(suggestion)
+    prior=set(adopted["itinerary_place_ids"]) if adopted else set()
+    result={"allocated":[],"pending":[],"discarded":[],"existing":[]}
+    for key in selected:
+        if key in existing:
+            result["existing"].append(key)
+        elif key in discarded:
+            result["discarded"].append(key)
+        elif key in assigned or (not personalized and key not in prior):
+            result["allocated"].append(key)
+        else:
+            result["pending"].append(key)
+    return result
 
 
 def suggest_program(data, transfers, snapshot, wishes, plan):
@@ -56,7 +117,9 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             occupied.setdefault(day,[]).append(v["destination_id"])
     dated={v["destination_id"] for v in plan.get("flexible_visits",[])
            if v["stage"]==ITALY and v.get("exact_date")}
-    available-=dated
+    available-=dated-{"italy_rome"}
+    dated_rome=next((v for v in plan.get("flexible_visits",[]) if v["stage"]==ITALY and
+                     v["destination_id"]=="italy_rome" and v.get("exact_date")),None)
     rows=[]
     assignments=[]
     reasons={key:"Visita oficial com data preservada; consulte o organizador."
@@ -66,12 +129,12 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
     def free(place):
         return ["Dia livre",place,"Descanso, praia ou experiências à escolha.","low","a definir","flex"]
     def protected(place):
-        return ["Visita oficial existente",place,"Consulte o organizador para a data e as atrações escolhidas.",
+        return ["Dia flexível",place,"Tempo disponível para compromissos, descanso ou experiências à escolha.",
                 "low","a definir","flex"]
-    def item(ids,title,description,effort,mode,attention,*,group=None,leg_ids=()):
+    def item(ids,title,description,effort,mode,attention,*,group=None,leg_ids=(),activity_ids=()):
         reference=groups.get(group)
         refs=[legs[key] for key in leg_ids if key in legs and base in legs[key].get("base_ids",[])]
-        return {"destination_ids":ids,"title":title,"description":description,"effort":effort,
+        return {"destination_ids":ids,"activity_ids":list(activity_ids),"title":title,"description":description,"effort":effort,
                 "mode":mode,"attention":attention,"visit_minutes_range":reference["visit_minutes_range"] if reference else None,
                 "group_note":reference["note"] if reference else None,
                 "legs":[{"label":l["label"],"mode":l["mode"],"operator_minutes":l["operator_minutes"],
@@ -82,10 +145,15 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
         assignments.append({**candidate,"day":len(rows)})
     append(["Chegada","Roma","Instalação, caminhada leve e jantar; horário depende do voo.","low","leonardo","flex"])
     roman=[
-        item(["italy_rome"],"Roma antiga","Coliseu e Fórum Romano, com pausas.","high","walk","reservation",group="rome_ancient"),
-        item(["italy_rome"],"Vaticano","Museus e São Pedro conforme ingressos e disposição.","high","metro_walk","reservation"),
-        item(["italy_rome"],"Centro histórico","Panteão, Trevi e tempo livre para gastronomia.","medium","walk","flex",group="rome_centre"),
+        item(["italy_rome"],"Roma antiga","Coliseu e Fórum Romano, com pausas.","high","walk","reservation",group="rome_ancient",activity_ids=("italy_rome__1",)),
+        item(["italy_rome"],"Vaticano","Museus e São Pedro conforme ingressos e disposição.","high","metro_walk","reservation",activity_ids=("italy_rome__2",)),
+        item(["italy_rome"],"Centro histórico","Panteão, Trevi e tempo livre para gastronomia.","medium","walk","flex",group="rome_centre",activity_ids=("italy_rome__3",)),
     ] if "italy_rome" in available else []
+    if dated_rome:
+        chosen=set(dated_rome["attractions"])
+        roman=[c for c in roman if not chosen.intersection(c["activity_ids"])]
+        for candidate in roman:
+            candidate["description"]="Alternativa editorial não agendada: "+candidate["description"]
     for day in range(2,rome+1):
         if day in occupied:
             append(protected("Roma"))
@@ -106,11 +174,11 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             candidates.append(item(ids,title,desc,effort,mode,attention,**kwargs))
     if {"italy_maiori","italy_minori"}<=available:
         add(["maiori","minori"],"Maiori e Minori","Orla, gastronomia e caminho dos limões se adequado; planeje a volta.",
-            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori","salerno_maiori","salerno_minori"))
+            "medium","walk_or_optional_ferry","weather",group="maiori_minori",leg_ids=("maiori_minori",))
     else:
         for name in ("maiori","minori"):
             add([name],places["italy_"+name],"Praia, orla e gastronomia; acesso e retorno a confirmar.",
-                "low","ferry_or_bus","weather",leg_ids=("maiori_minori","salerno_"+name))
+                "low","ferry_or_bus","weather",leg_ids=("maiori_minori",) if base in ("maiori","minori") and base!=name else ())
     if {"italy_amalfi","italy_ravello"}<=available:
         add(["amalfi","ravello"],"Amalfi e Ravello","Centro de Amalfi e jardins de Ravello; separar se a subida ou o retorno apertarem.",
             "high","ferry_bus","weather",group="amalfi_ravello",leg_ids=("base_amalfi","base_ravello"))
@@ -155,7 +223,7 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
                 previous_high=candidate["effort"]=="high"
     for candidate in candidates:
         for key in candidate["destination_ids"]:
-            reasons[key]="Sem dia livre suficiente nesta distribuição; priorize, amplie a estadia ou substitua um passeio."
+            reasons[key]="Sem dia alocado: capacidade, descanso protegido e alternância de esforço limitam esta distribuição; revise prioridades ou noites."
     if naples:
         append(["Troca de hospedagem","Nápoles","Transfer terrestre, malas, check-in e jantar; horário a confirmar.","low","road_or_bus","logistics"])
         for day in range(rome+coast+2,rome+coast+naples+1):
@@ -175,6 +243,6 @@ def suggest_program(data, transfers, snapshot, wishes, plan):
             reason=("Marcado como descartado; não sugerido." if priority.get(key)=="discarded"
                     else reasons.get(key,"Hospedagem ou passagem não equivale a passeio; sem dia dedicado nesta proposta."))
             unallocated.append({"destination_id":key,"reason":reason})
-    return {"days_detail":deepcopy(rows),"assignments":assignments,"unallocated":unallocated,
+    return {"layout":suggestion_layout(snapshot),"days_detail":deepcopy(rows),"assignments":assignments,"unallocated":unallocated,
             "partial_notes":[{"destination_id":k,"reason":v} for k,v in reasons.items() if k in assigned],
             "protected_days":sorted(occupied),"rest_days":[i for i,row in enumerate(rows,1) if row[0]=="Dia livre"]}
