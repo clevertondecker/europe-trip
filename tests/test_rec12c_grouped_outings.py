@@ -193,7 +193,7 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
     def test_dated_corridor_samples_are_exact_and_context_only(self):
         from datetime import time
         from rec12c_grouped_outings_model import _directed_reference, CORRIDOR_SAMPLES
-        self.assertEqual(len(CORRIDOR_SAMPLES),4)
+        self.assertEqual(len(CORRIDOR_SAMPLES),11)
         self.assertEqual(_directed_reference("obernai","strasbourg",{}, {},allow_corridor=True,
                                             include_dated_context=False)["status"],"unknown")
         for (a,b),sample in CORRIDOR_SAMPLES.items():
@@ -218,5 +218,31 @@ render_grouped_outing_preview(r,{d["id"]:d["name"] for d in r["destinations"]},
         swiss = _directed_reference("lauterbrunnen","interlaken",{}, {},allow_corridor=True)
         self.assertEqual(swiss["minutes"],23)
         self.assertEqual(swiss["source_kind"],"operator_timetable")
-        self.assertEqual(_directed_reference("obernai","colmar",{}, {},
+        for dest, duration, arrival in (("selestat",33,"20:04"), ("colmar",50,"20:21"),
+                                        ("mulhouse",73,"20:44")):
+            with self.subTest(return_destination=dest):
+                ref = _directed_reference("obernai",dest,{}, {},allow_corridor=False)
+                self.assertEqual(ref["status"],"corridor_context")
+                self.assertEqual(ref["minutes"],duration)
+                self.assertEqual(ref["arrival_local"],arrival)
+                self.assertEqual(ref["service_date"],"2026-12-06")
+                self.assertFalse(ref["return_verified"])
+                self.assertEqual(_directed_reference(dest,"obernai",{}, {},
+                    allow_corridor=True)["status"],"unknown")
+        for origin, dest, duration, source_kind in (
+            ("obernai","saverne",74,"operator_timetable"),
+            ("obernai","saint_louis",94,"operator_timetable"),
+            ("interlaken","mulhouse",159,"secondary_timetable"),
+            ("lauterbrunnen","mulhouse",188,"secondary_timetable"),
+        ):
+            with self.subTest(origin=origin,dest=dest):
+                ref = _directed_reference(origin,dest,{}, {},allow_corridor=False)
+                self.assertEqual(ref["status"],"corridor_context")
+                self.assertEqual(ref["minutes"],duration)
+                self.assertEqual(ref["source_kind"],source_kind)
+                self.assertFalse(ref["return_verified"])
+                self.assertFalse(ref["valid_for_2027"])
+                self.assertEqual(_directed_reference(dest,origin,{}, {},
+                    allow_corridor=True)["status"],"unknown")
+        self.assertEqual(_directed_reference("obernai","nancy",{}, {},
             allow_corridor=True)["status"],"unknown")
