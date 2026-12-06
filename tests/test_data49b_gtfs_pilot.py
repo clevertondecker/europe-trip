@@ -29,6 +29,32 @@ class Data49bPilotTest(unittest.TestCase):
         result = compare_pilot(self.data)
         self.assertIsNone(result["rows"][0]["strategies"]["reverse"]["sample_sum_min"])
 
+    def test_reject_changed_archive_provenance_and_repeated_trip(self):
+        wrong = deepcopy(self.data)
+        wrong["sha256"] = "0"*64
+        with self.assertRaisesRegex(ValueError,"incompatible pilot source/date"):
+            compare_pilot(wrong)
+        wrong = deepcopy(self.data)
+        wrong["source_url"] = "https://example.test/other"
+        with self.assertRaises(ValueError):
+            compare_pilot(wrong)
+        wrong = deepcopy(self.data)
+        obs = next(o for o in wrong["observations"] if o["connections"])
+        obs["legs"][1]["trip_id"] = obs["legs"][0]["trip_id"]
+        with self.assertRaises(ValueError):
+            compare_pilot(wrong)
+
+    def test_reject_consistent_but_unreviewed_transfer_station(self):
+        wrong = deepcopy(self.data)
+        obs = next(o for o in wrong["observations"] if o["connections"])
+        other = "StopPoint:OCETrain TER-unknown"
+        obs["legs"][0]["destination_stop_id"] = other
+        obs["legs"][1]["origin_stop_id"] = other
+        obs["connections"][0]["from_stop_id"] = other
+        obs["connections"][0]["to_stop_id"] = other
+        with self.assertRaisesRegex(ValueError,"incompatible transfer"):
+            compare_pilot(wrong)
+
     def test_reject_mixed_endpoint_and_transfer(self):
         wrong = deepcopy(self.data)
         wrong["observations"][0]["legs"][0]["destination_stop_id"] = "other"
