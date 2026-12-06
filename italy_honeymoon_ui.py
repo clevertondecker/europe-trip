@@ -114,6 +114,8 @@ def render_italy_honeymoon()->None:
                       format_func=lambda x:x.title(),key=key+"base")
     st.caption(f"{rome+coast+naples} noites · {rome+coast+naples+1} dias de calendário.")
     config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
+    if adopted and adopted["variant"]==chosen:
+        config["previous_snapshot"]=adopted
     if not 9<=rome+coast+naples<=14:
         st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
         return
@@ -135,26 +137,61 @@ def render_italy_honeymoon()->None:
     selected_initial=adopted["itinerary_place_ids"] if compatible_initial else seed["itinerary_place_ids"]
     selection=st.multiselect("Outros destinos a incluir (opcionais)",optional,
                              default=[x for x in selected_initial if x in optional],
-                             format_func=lambda x:lookup[x],key=key+"dest_"+base+"_"+str(bool(naples)))
+                             format_func=lambda x:lookup[x],key=key+"dest_"+base+"_"+str(bool(naples)),
+                             placeholder="Escolha destinos adicionais")
     # A base is not an obligation to do every optional attraction.
     selected_set=set(required+selection)
     ordered=[x for x in selected_initial if x in selected_set]
     ordered.extend(x for x in required+selection if x not in ordered)
     config["itinerary_place_ids"]=ordered
-    if compatible_initial and ordered==adopted["itinerary_place_ids"]:
-        config["days_detail"]=adopted["days_detail"]
     try:
-        preview=italy_starter_preview(plan,load_attractions(),chosen,configuration=config)
+        editorial=flexible_proposal_snapshot(d,chosen,**config)
     except ValueError as exc:
         st.warning(str(exc))
-        return
+        if not st.checkbox("Reorganizar o programa após mudar os destinos",key=key+"reset_dest"):
+            return
+        config["reset_editorial"]=True
+        editorial=flexible_proposal_snapshot(d,chosen,**config)
+    # Scope editor widgets to the exact starting program, not an unrelated plan.
+    editor_key=sha256(json.dumps([plan["plan_id"],editorial],sort_keys=True,
+                                 ensure_ascii=False).encode()).hexdigest()[:16]
+    with st.expander("Personalizar programa diário"):
+        st.caption("Edite o título e as experiências sugeridas. Dias livres são válidos; não são reservas.")
+        edited=[]
+        for index,row in enumerate(editorial["days_detail"],1):
+            title,place,activities,*rest=row
+            st.markdown(f"**Dia {index} · {place}**")
+            title=st.text_input("Título do dia",value=title,max_chars=550,
+                                key=f"ita01_editor_{editor_key}_{index}_title")
+            activities=st.text_area("Experiências e descanso",value=activities,max_chars=550,
+                                    key=f"ita01_editor_{editor_key}_{index}_activities")
+            edited.append([title,place,activities,*rest])
+        config["days_detail"]=edited
+    catalog=load_attractions()
+    preview=italy_starter_preview(plan,catalog,chosen,configuration=config)
     snapshot=preview["snapshot"]
+    groups=st.session_state.get("ux48_weekend_groups")
+    if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
+        from itinerary_flow_model import adopt_italy_starter
+        from ux48_weekend_groups_model import validate_groups
+        try:
+            candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config)
+            validate_groups(groups,candidate,catalog)
+        except ValueError as exc:
+            preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
     nights=preview_nights(snapshot)
     st.caption("Adotar salva a distribuição e o programa exibidos. "
                "A aprovação de hotel, transporte e reservas continua separada.")
     delta=preview["italy_days_delta"]
     if delta:
+        from datetime import date,timedelta
+        departure=date.fromisoformat(plan["departure_date"])
+        before=departure+timedelta(days=plan["italy_days"])
+        after=departure+timedelta(days=snapshot["days"])
+        setup_end=after+timedelta(days=plan["setup_days"])
         st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
+                f"Transição de {before:%d/%m/%Y} para {after:%d/%m/%Y}; instalação até {setup_end:%d/%m/%Y} (fim exclusivo). "
+                f"Férias disponíveis após instalação: {plan['vacation_days']-snapshot['days']-plan['setup_days']} dias. "
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
