@@ -79,6 +79,17 @@ class Data44cAdmissionsTest(unittest.TestCase):
             self.assertEqual((entry["original"]["base_id"], entry["original"]["destination_id"]), key)
             self.assertEqual(entry["original"]["kind"], "secondary_complete_option")
             live["by_pair"][key] = entry["original"]
+        entries = json.loads((Path(__file__).resolve().parents[1] /
+            "docs/audits/data50b2_trier_admissions_2026_12.json").read_text())["admissions"]
+        self.assertEqual(len(entries), 3)
+        self.assertEqual({(entry["record"]["base_id"], entry["record"]["destination_id"]) for entry in entries},
+                         {("trier", "belfort"), ("trier", "obernai"), ("trier", "colmar")})
+        for entry in entries:
+            key = (entry["record"]["base_id"], entry["record"]["destination_id"])
+            self.assertEqual(live["by_pair"][key], entry["record"])
+            self.assertEqual((entry["original"]["base_id"], entry["original"]["destination_id"]), key)
+            self.assertEqual(entry["original"]["kind"], "secondary_complete_option")
+            live["by_pair"][key] = entry["original"]
         return live
 
     def test_priority_delta_and_preservation(self):

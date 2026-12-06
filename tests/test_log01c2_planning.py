@@ -75,11 +75,12 @@ class ResearchPlanningTests(unittest.TestCase):
         # Namur adds Basel (ordinary, replaces integral) and Interlaken (overnight).
         # Arlon–Interlaken adds one overnight reference.
         # Liège–Interlaken adds one overnight reference.
-        self.assertEqual(counts["recovered_rail_filter"],280)
-        self.assertEqual(counts["integral_not_admitted_as_rail"],79)
+        # Trier–Colmar replaces one ordinary core integral option.
+        self.assertEqual(counts["recovered_rail_filter"],281)
+        self.assertEqual(counts["integral_not_admitted_as_rail"],78)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
-        self.assertLessEqual(counts["provisional_ordinary_rail"],193)
-        self.assertEqual(counts["ordinary_rail_candidates"],193)
+        self.assertLessEqual(counts["provisional_ordinary_rail"],194)
+        self.assertEqual(counts["ordinary_rail_candidates"],194)
         self.assertEqual(counts["pairs_exercised"],612)
         self.assertEqual(counts["calendar_admitted"],counts["provisional_ordinary_rail"])
         self.assertEqual(counts["optimizer_admitted"],counts["provisional_ordinary_rail"])

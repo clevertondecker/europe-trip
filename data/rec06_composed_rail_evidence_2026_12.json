@@ -342,6 +342,16 @@
       "station_id": "be:liege-guillemins",
       "country": "BE",
       "route_slug": "liege-guillemins"
+    },
+    {
+      "station": "Trier Hbf",
+      "place_id": "trier",
+      "source_url": "https://www.bahnhof.de/trier-hbf",
+      "locator": "Official DB named Trier Hbf, Bahnhofsplatz 1; CFL table spells Trier-Hbf, same named central station.",
+      "review_status": "reviewed_station_binding",
+      "station_id": "de:trier-hbf",
+      "country": "DE",
+      "route_slug": "treves"
     }
   ],
   "captures": [
@@ -5318,6 +5328,71 @@
       ],
       "calendar_note": "SNCB lines 42/43, edition 14.12.2025, weekday table p.5; IC 5308 has no individual date restriction, 7 December is a Monday within the 2026 annual timetable and not a listed holiday. Pages 1–3 cover edition, calendar and InterCity mode.",
       "operation_context": "Published annual timetable; SNCB journey planner and works notices can supersede it. No live operation or independent complete journey confirmation."
+    },
+    {
+      "id": "data50b2-tri-lux-5104",
+      "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+      "checked_at": "2026-12-06",
+      "service_date": "2026-12-07",
+      "service": "RE 5104",
+      "stops": [
+        {
+          "clock": "09:37",
+          "station": "Trier Hbf",
+          "role": "published_departure",
+          "service": "RE 5104"
+        },
+        {
+          "clock": "10:23",
+          "station": "Luxembourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Trier Hbf",
+      "page_destination": "Luxembourg",
+      "passenger_option": "published_direct_passenger_option",
+      "direct_option": {
+        "departure": "09:37",
+        "arrival": "10:23",
+        "service": "RE 5104",
+        "transfers": 0,
+        "duration_min": 46
+      },
+      "kind": "retained_official_annual_rail_rows",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "locator": "Visual review CFL line 30 p.3 second block RE 5104 column, p.4 legend/calendar.",
+      "access_method": "official_annual_timetable",
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07",
+        "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120"
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3,
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "to": "Luxembourg",
+          "departure": "09:37",
+          "arrival": "10:23"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 3
+        },
+        {
+          "source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+          "page": 4
+        }
+      ],
+      "calendar_note": "CFL line 30, p.3 second block, RE 5104 column: Trier-Hbf 09:37, Luxembourg 10:23; no individual weekday restriction in column. Page 4 legend and holidays: Monday 7 December is within 14.12.2025–12.12.2026. Published indicative timetable only.",
+      "operation_context": "Published CFL annual timetable, not live operation. Dynamic CFL works page does not independently establish service operation on this date; no guarantee of transfer."
     }
   ],
   "journeys": [
@@ -8745,6 +8820,183 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "trier-obernai-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "obernai",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-ob-31712",
+          "service": "TER 31712",
+          "from": "Strasbourg",
+          "departure": "13:15",
+          "to": "Obernai",
+          "arrival": "13:54",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:obernai-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "trier-belfort-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "belfort",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-mul-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Mulhouse",
+          "arrival": "13:54",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data50b2-mul-bel-30420",
+          "service": "TER 30420",
+          "from": "Mulhouse",
+          "departure": "14:23",
+          "to": "Belfort-Ville",
+          "arrival": "14:56",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "trier-colmar-2026-12-07",
+      "base_id": "trier",
+      "destination_id": "colmar",
+      "service_date": "2026-12-07",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data50b2-tri-lux-5104",
+          "service": "RE 5104",
+          "from": "Trier Hbf",
+          "departure": "09:37",
+          "to": "Luxembourg",
+          "arrival": "10:23",
+          "from_station_id": "de:trier-hbf",
+          "to_station_id": "lu:luxembourg-central"
+        },
+        {
+          "capture_id": "data50b2-lux-str-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Luxembourg",
+          "departure": "11:15",
+          "to": "Strasbourg",
+          "arrival": "12:58",
+          "from_station_id": "lu:luxembourg-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data50b2-str-col-96253",
+          "service": "TER 96253",
+          "from": "Strasbourg",
+          "departure": "13:21",
+          "to": "Colmar",
+          "arrival": "13:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Luxembourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "lu:luxembourg-central"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
         }
       ]
     }

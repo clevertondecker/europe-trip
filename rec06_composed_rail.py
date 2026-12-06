@@ -20,6 +20,8 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Trier Hbf": ["de:trier-hbf", "trier", "DE", "treves",
+            "https://www.bahnhof.de/trier-hbf"],
   "Liège-Guillemins": ["be:liege-guillemins", "liege", "BE", "liege-guillemins",
             "https://www.belgiantrain.be/en/station-information/liege/liege-guillemins"],
   "Arlon": ["be:arlon-central", "arlon", "BE", "arlon",
@@ -360,6 +362,30 @@ def _sncb_liege_annual_reference():
     return reference
 
 
+# Separate CFL line 30 calendar and specifically reviewed feeder.
+_CFL_TRIER_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_cfl_trier_rail_2026_12.json")
+
+
+@lru_cache(maxsize=1)
+def _cfl_trier_annual_reference():
+    reference = json.loads(_CFL_TRIER_REFERENCE.read_text(encoding="utf-8"))
+    _validate_annual_reference(reference)
+    require(set(reference["services"]) == {"RE 5104"})
+    require(reference["calendar"] == {
+        "valid_from": "2025-12-14", "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-07", "weekday": 0,
+        "calendar_source_url": "https://www.mobiliteit.lu/wp-content/uploads/horaires-new/cfl/2025-12-14/30.pdf?v=20251120",
+    })
+    reviewed = reference["services"]["RE 5104"]
+    require(reviewed["origin"] == "Trier Hbf" and reviewed["destination"] == "Luxembourg"
+            and not reviewed.get("additional_date_reviews")
+            and [p["page"] for p in reviewed["sections"]] == [3]
+            and [p["page"] for p in reviewed["calendar_pages"]] == [3, 4]
+            and all(p["source_url"] == reference["calendar"]["calendar_source_url"]
+                    for p in reviewed["sections"] + reviewed["calendar_pages"]))
+    return reference
+
+
 def _validate_annual_reference(reference):
     """Validate the independently reviewed source registry before using any entry."""
     try:
@@ -416,6 +442,7 @@ def _validate_annual_capture(capture, day, checked_at):
     reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
                  else _sncb_annual_reference(capture.get("page_origin")) if capture.get("service") == "IC 2107"
                  else _sncb_liege_annual_reference() if capture.get("service") == "IC 5308"
+                 else _cfl_trier_annual_reference() if capture.get("service") == "RE 5104"
                  else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]
