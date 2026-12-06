@@ -172,16 +172,20 @@
     },
     {
       "id": "amalfi_capri_rt",
-      "name": "Amalfi ↔ Capri, NLG 2026",
+      "name": "Amalfi ↔ Capri, NLG temporada 2027",
       "eur_per_person": 48,
       "unit": "person_roundtrip",
       "category": "ferry",
       "operator_minutes": null,
-      "status": "operator_published_2026",
-      "source_url": "https://www.nlg.it/en/routes/line-amalfi-capri/",
-      "retrieved_at": "2026-11-15",
+      "status": "operator_published_2027_schedule",
+      "source_url": "https://www.nlg.it/tratte/linea-amalfi-capri/",
+      "retrieved_at": "2026-12-06",
       "valid_for_2027": false,
-      "notes": "€48 por adulto ida+volta + contribuição de desembarque €5/pessoa de abril a outubro; horários publicados 01/04–03/11/2026."
+      "notes": "€48 por adulto ida e volta; taxa sazonal de desembarque separada. Grade publicada 01/04–03/11/2027; sem cotação/reserva para data específica.",
+      "published_period": {
+        "start": "2027-04-01",
+        "end": "2027-11-03"
+      }
     },
     {
       "id": "maiori_capri_rt",
@@ -203,11 +207,15 @@
       "unit": "person_ticket",
       "category": "tax",
       "operator_minutes": null,
-      "status": "operator_published_2026",
-      "source_url": "https://www.nlg.it/en/routes/line-amalfi-capri/",
-      "retrieved_at": "2026-11-15",
+      "status": "operator_published_2027_schedule",
+      "source_url": "https://www.nlg.it/en/routes/salernomolo-manfredi-capri/",
+      "retrieved_at": "2026-12-06",
       "valid_for_2027": false,
-      "notes": "Depende da época e vigência, €5 por pessoa entre abril e outubro de 2026."
+      "notes": "Tabela da temporada 2027 anuncia €5 por pessoa de abril a outubro, conforme deliberações municipais citadas. Revalidar antes da viagem.",
+      "published_period": {
+        "start": "2027-04-01",
+        "end": "2027-10-31"
+      }
     },
     {
       "id": "pompeii_express",
@@ -228,12 +236,12 @@
       "eur_per_person": 5,
       "unit": "person_oneway",
       "category": "bus",
-      "operator_minutes": 15,
+      "operator_minutes": null,
       "status": "operator_published_2026",
-      "source_url": "https://www.anm.it/s/alibus?language=it",
-      "retrieved_at": "2026-11-15",
+      "source_url": "https://www2.anm.it/index.php?Itemid=373&id=1314&option=com_content&task=view",
+      "retrieved_at": "2026-12-06",
       "valid_for_2027": false,
-      "notes": "€5/pessoa; 15 min aeroporto–estação indicados pela ANM, trânsito pode variar."
+      "notes": "€5/pessoa por viagem, revalidado em 06/12/2026. Horários e duração atuais/2027 não confirmados; serviço sujeito a alterações."
     },
     {
       "id": "salerno_minori",
@@ -312,6 +320,23 @@
       "retrieved_at": "2026-12-06",
       "valid_for_2027": false,
       "notes": "24/06–30/09/2026, troca em Amalfi; taxa de desembarque separada."
+    },
+    {
+      "id": "salerno_capri_rt",
+      "name": "Salerno Molo Manfredi ↔ Capri, NLG temporada 2027",
+      "eur_per_person": 56.5,
+      "unit": "person_roundtrip",
+      "category": "ferry",
+      "operator_minutes": null,
+      "status": "operator_published_2027_schedule",
+      "source_url": "https://www.nlg.it/en/routes/salernomolo-manfredi-capri/",
+      "retrieved_at": "2026-12-06",
+      "valid_for_2027": false,
+      "published_period": {
+        "start": "2027-04-01",
+        "end": "2027-11-03"
+      },
+      "notes": "€56,50 ida e volta por adulto; inclui adicional portuário de Salerno, não inclui contribuição de desembarque Capri. Grade publicada 01/04–03/11/2027; disponibilidade e tarifa da data não consultadas."
     }
   ],
   "scenarios": [
@@ -688,10 +713,12 @@
           "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
           "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
           "https://www.nlg.it/tratte/capri-maiori/",
-          "https://www.nlg.it/tratte/capri-minori/"
+          "https://www.nlg.it/tratte/capri-minori/",
+          "https://www.nlg.it/en/routes/salernomolo-manfredi-capri/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison"
+        "status": "editorial_comparison",
+        "capri": "€123/casal · grade 2027 Molo Manfredi, 08h25 e 17h15"
       }
     },
     {
@@ -712,7 +739,8 @@
           "https://www.nlg.it/tratte/capri-minori/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison"
+        "status": "editorial_comparison",
+        "capri": "€122/casal · grade 2026, troca em Amalfi"
       }
     },
     {
@@ -733,7 +761,8 @@
           "https://www.nlg.it/tratte/capri-minori/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison"
+        "status": "editorial_comparison",
+        "capri": "€122/casal · grade 2026, troca em Amalfi"
       }
     },
     {
@@ -751,10 +780,12 @@
           "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
           "https://sitasudtrasporti.it/campania/wp-content/uploads/sites/3/2026/09/ORARI-COSTIERA_AUTUNNO.pdf",
           "https://www.nlg.it/tratte/capri-maiori/",
-          "https://www.nlg.it/tratte/capri-minori/"
+          "https://www.nlg.it/tratte/capri-minori/",
+          "https://www.nlg.it/tratte/linea-amalfi-capri/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison"
+        "status": "editorial_comparison",
+        "capri": "€106/casal · grade 2027, ida 08h54/10h30/17h00; volta 15h45/17h15"
       }
     }
   ],
@@ -796,7 +827,8 @@
             "published": "Fórum e Palatino na janela de 24 horas antes ou depois do horário reservado no Coliseu.",
             "advertised_eur": null,
             "price_ref": "colosseum_forum",
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         },
         {
@@ -818,7 +850,8 @@
             "published": "Museus seg–sáb 08:00–20:00, última entrada 18:00; domingo normalmente fechado, exceção do último domingo. Revalidar calendário 2027.",
             "advertised_eur": null,
             "price_ref": "vatican_online",
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         },
         {
@@ -840,7 +873,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": "pantheon",
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         },
         {
@@ -862,7 +896,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -884,7 +919,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
@@ -906,7 +942,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
@@ -928,7 +965,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         }
       ],
@@ -957,7 +995,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -979,7 +1018,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1001,7 +1041,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
@@ -1023,7 +1064,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1045,7 +1087,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1055,23 +1098,28 @@
             "category": "Gastronomia",
             "description": "Cultivo e preparo de refeição tradicional em grupo.",
             "visit_minutes_range": [
-              180,
-              300
+              240,
+              240
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Agendar; degraus íngremes e terreno irregular. Duração editorial.",
+            "planning": "Reservar; acesso à fazenda Via delle Cartiere 59 exclusivamente a pé, com escadas íngremes e terreno irregular. Não duplicar almoço no orçamento.",
             "source_url": "https://www.amalfilemonexperience.it/tour/lemon-tour-classic-cooking-class/",
             "source_kind": "operator",
             "checked_at": "2026-12-06",
-            "published": "Experiência compartilhada.",
+            "published": "Operador anuncia cerca de 4 h, início por volta de 10h15; grupo de 2–15, almoço incluído. Experiências março–outubro; pico dos limões fevereiro–agosto, em setembro podem estar verdes.",
             "advertised_eur": {
               "amount": 200,
               "unit": "person",
               "from": false
             },
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "published_minutes_range": [
+              240,
+              240
+            ],
+            "cost_kind": "published"
           }
         },
         {
@@ -1093,7 +1141,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         }
       ],
@@ -1116,13 +1165,18 @@
             "duration_status": "editorial_assumption",
             "effort": "medium",
             "planning": "Acesso terrestre a Ravello e caminhada até o jardim.",
-            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
-            "source_kind": "official_tourism",
+            "source_url": "https://www.hotelvillacimbrone.com/villa-cimbrone/",
+            "source_kind": "operator",
             "checked_at": "2026-12-06",
-            "published": null,
-            "advertised_eur": null,
+            "published": "Jardins abertos ao público diariamente; ingresso adulto anunciado €10, horários específicos a confirmar.",
+            "advertised_eur": {
+              "amount": 10,
+              "unit": "person",
+              "from": false
+            },
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         },
         {
@@ -1144,7 +1198,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1170,7 +1225,8 @@
               "from": false
             },
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         }
       ],
@@ -1199,7 +1255,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1221,7 +1278,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1243,7 +1301,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         }
       ],
@@ -1272,7 +1331,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1294,7 +1354,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1310,13 +1371,14 @@
             "duration_status": "editorial_assumption",
             "effort": "high",
             "planning": "Ônibus e filas; confirme equipamento, preço e última volta.",
-            "source_url": "https://www.capri.com/en/e/getting-around",
+            "source_url": "https://www.capri.com/en/e/monte-solaro-high-drama",
             "source_kind": "local_guide",
             "checked_at": "2026-12-06",
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1338,7 +1400,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         }
       ],
@@ -1367,7 +1430,8 @@
             "published": "Serviços e restrições de bagagem publicados pelo parque; horário e ingresso em https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
             "advertised_eur": null,
             "price_ref": "pompeii_express",
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "published"
           }
         }
       ],
@@ -1396,7 +1460,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
@@ -1418,7 +1483,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1440,7 +1506,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         }
       ],
@@ -1469,7 +1536,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1491,7 +1559,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1513,7 +1582,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1535,7 +1605,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         },
         {
@@ -1561,7 +1632,12 @@
               "from": true
             },
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "published_minutes_range": [
+              45,
+              45
+            ],
+            "cost_kind": "published"
           }
         }
       ],
@@ -1590,7 +1666,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1612,33 +1689,67 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
           "id": "italy_salerno__3",
-          "name": "Passeio de barco ao pôr do sol — saída de Salerno",
+          "name": "Passeio de barco ao pôr do sol — Costa Amalfitana",
           "details": {
             "category": "Paisagem",
-            "description": "Passeio marítimo compartilhado ou privado com aperitivo.",
+            "description": "Passeio ao Fiordo di Furore, com aperitivo e banho conforme condições do mar.",
             "visit_minutes_range": [
-              150,
+              120,
               180
             ],
             "duration_status": "editorial_assumption",
             "effort": "medium",
-            "planning": "Agendar e verificar clima e porto; não pressupor retorno a outra base após o passeio.",
-            "source_url": "https://noleggiobarchesalerno.it/en/",
+            "planning": "Confirmar local de embarque E desembarque, clima, tarifa e reserva. Não pressupor ferry de volta à base após pôr do sol. Compartilhado pode ser cancelado por falta de participantes.",
+            "source_url": "https://noleggiobarchesalerno.it/amalfi-coast-sunset-boat-tour/",
             "source_kind": "operator",
             "checked_at": "2026-12-06",
-            "published": "Duração anunciada de 2,5–3 h para opção privada; compartilhada tem preço próprio.",
+            "published": "Compartilhado: 2–3 h, mínimo 4 passageiros e máximo 12. Privativo: 2,5–3 h; temporada 15/04–31/10. Embarques anunciados em Salerno, Vietri, Cetara, Maiori e Amalfi; confirmar também desembarque, pois o roteiro descrito termina em Salerno.",
             "advertised_eur": {
               "amount": 89,
               "unit": "person",
-              "from": true
+              "from": true,
+              "conditions": "Compartilhado, mínimo 4 pessoas, preço direto anunciado para abril–14/06 e setembro–outubro; taxa online pode ser extra."
             },
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "published_minutes_range": [
+              120,
+              180
+            ],
+            "boarding_places": [
+              "Salerno",
+              "Vietri sul Mare",
+              "Cetara",
+              "Maiori",
+              "Amalfi"
+            ],
+            "related_place_ids": [
+              "italy_maiori",
+              "italy_amalfi"
+            ],
+            "alternative_offers": [
+              {
+                "label": "Privativo ao pôr do sol",
+                "amount": 400,
+                "unit": "boat",
+                "from": false,
+                "conditions": "Tabela 2027: até 2 ou 4 pessoas, setembro–outubro, 2,5–3 h; confirmar disponibilidade e desembarque."
+              },
+              {
+                "label": "Tarde e pôr do sol privativos",
+                "amount": 450,
+                "unit": "boat",
+                "from": false,
+                "conditions": "Tabela 2027: até 2 pessoas, 15/04–31/10; duração a confirmar."
+              }
+            ],
+            "cost_kind": "published"
           }
         }
       ],
@@ -1667,7 +1778,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "unknown"
           }
         },
         {
@@ -1689,7 +1801,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "free_public_space"
           }
         },
         {
@@ -1711,7 +1824,8 @@
             "published": null,
             "advertised_eur": null,
             "price_ref": null,
-            "valid_for_2027": false
+            "valid_for_2027": false,
+            "cost_kind": "variable_consumption"
           }
         }
       ],

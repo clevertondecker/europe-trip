@@ -6,7 +6,8 @@ from pathlib import Path
 
 from italy_honeymoon_model import (
     load_honeymoon,validate_italy_details,flexible_proposal_snapshot,
-    ticket_sample,italy_budget_preview,proposal_snapshot,
+    ticket_sample,italy_budget_preview,proposal_snapshot,load_italy_transfers,
+    related_italy_experiences,
 )
 from itinerary_flow_model import destinations,adopt_italy_starter,upsert_choice
 from attractions_model import load_attractions
@@ -65,6 +66,10 @@ class ItalyExperienceTests(unittest.TestCase):
         self.assertEqual(b["salerno_amalfi"],24)
         self.assertEqual(b["amalfi_positano_rt"],40)
         self.assertNotIn("salerno_amalfi_rt",b)
+        c=sample("salerno",[capri])
+        self.assertEqual(c["salerno_capri_rt"],113)
+        self.assertEqual(c["capri_landing"],10)
+        self.assertNotIn("salerno_capri_rt",sample("salerno",[]))
 
     def test_commercial_price_is_not_automatically_added(self):
         snapshot=proposal_snapshot(self.data,"balanced")
@@ -77,6 +82,9 @@ class ItalyExperienceTests(unittest.TestCase):
         self.assertFalse(preview["eligible"])
         self.assertIsNone(preview["components_eur"]["additional_admissions"])
         self.assertTrue(any("Amalfi Lemon Experience" in s for s in preview["coverage_items"]))
+        legacy=italy_budget_preview(self.data,"balanced",{},6.3,italy_days=10,visits=visits)
+        self.assertTrue(any("Amalfi Lemon Experience" in s for s in legacy["coverage_items"]))
+        self.assertIsNone(legacy["components_eur"]["additional_admissions"])
         self.assertEqual(self.data,before)
 
     def test_catalog_exposes_new_ids_without_auto_selecting_them(self):
@@ -94,7 +102,7 @@ class ItalyExperienceTests(unittest.TestCase):
         self.assertEqual(updated["packages"],adopted["packages"])
 
     def test_transport_observations_are_historical_and_unique(self):
-        data=json.loads((ROOT/"data"/"italy_transfer_risks_2027.json").read_text(encoding="utf-8"))
+        data=load_italy_transfers()
         legs={l["id"]:l for l in data["legs"]}
         self.assertEqual(len(legs),len(data["legs"]))
         self.assertTrue({"salerno_minori","maiori_minori","base_pompeii"}<=set(legs))
@@ -106,6 +114,15 @@ class ItalyExperienceTests(unittest.TestCase):
                 self.assertFalse(o["valid_for_2027"])
                 self.assertTrue(o["source_url"].startswith("https://"))
                 self.assertTrue(o["period"])
+
+
+    def test_shared_sunset_and_published_duration(self):
+        related=related_italy_experiences(self.data,"italy_maiori")
+        self.assertEqual([a["id"] for a in related],["italy_salerno__3"])
+        self.assertEqual(related[0]["details"]["alternative_offers"][0]["amount"],400)
+        cooking=next(a for p in self.data["itinerary_places"] for a in p["attractions"]
+                     if a["id"]=="italy_amalfi__6")
+        self.assertEqual(cooking["details"]["published_minutes_range"],[240,240])
 
 
 class ItalyExperienceAppTests(unittest.TestCase):

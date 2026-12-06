@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_at": "2026-11-15",
-  "note": "Custo conhecido é somente parte da rota. 2027 sem confirmação, sem inventar tempo porta a porta.",
+  "note": "Referências consultadas em 2026, inclusive algumas grades publicadas para 2027; nenhuma reserva ou disponibilidade de data confirmada. Custo conhecido é somente parte da rota.",
   "legs": [
     {
       "id": "fco_rome",
@@ -27,6 +27,12 @@
           "detail": "FCO → Termini sem paradas: 32 min; €14 por pessoa, frequência usual 15 min (algumas faixas 30 min). Estação interna do aeroporto; malas grandes sem suplemento no trem.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -53,6 +59,12 @@
           "detail": "Operador anuncia 1h39 e 10 trens diários; preço desde €14,90. Na classe Smart, volume máximo 75×53×30 cm; verificar classe e tarifa para o dia.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -93,6 +105,9 @@
           "detail": "Travelmar admite uma mala de 45×35×20 cm por passageiro; excedente pago. Passageiro cuida do embarque e desembarque. Apresentar-se 15 min antes e reservar horário de retorno com antecedência conforme regras.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori"
       ]
     },
     {
@@ -126,6 +141,12 @@
           "detail": "Alternativa terrestre entre Amalfi e Salerno via Maiori/Minori; ponto de ônibus não equivale ao porto.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -159,6 +180,12 @@
           "detail": "Ônibus Amalfi–Positano–Sorrento em ambos sentidos; distinguir dias úteis e domingos. Trânsito e filas podem comprometer conexões.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -185,15 +212,21 @@
           "detail": "Quadro XV inclui Scala–Ravello–Amalfi em ambos sentidos. Horários variam por dia; acesso ao jardim e espera não incluídos. Tarifa não verificada.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
       "id": "base_capri",
       "label": "Base costeira → Capri",
-      "mode": "NLG via Amalfi, sazonal",
+      "mode": "NLG direto ou com troca em Amalfi conforme base",
       "operator_minutes": null,
       "known_couple_sample_eur": null,
-      "fare_note": "Amalfi €48 ida e volta por pessoa + €5 desembarque abril–outubro; Maiori €56 ida e volta por pessoa + mesma taxa em 2026",
+      "fare_note": "Referências por adulto: Amalfi €48 e Salerno €56,50 (grade 2027); Maiori e Minori €56 (grade 2026). Taxa Capri €5/pessoa abr–out; não é cotação da data.",
       "source_url": "https://www.nlg.it/en/routes/line-amalfi-capri/",
       "luggage": "Amalfi–Capri publicado para 01/04–03/11/2026; Maiori–Capri somente 25/06–30/09/2026, podendo trocar barco",
       "risks": "Mar agitado e conexões, risco de perder retorno",
@@ -224,7 +257,29 @@
           "period": "Condições consultadas 06/12/2026",
           "detail": "NLG inclui um volume até 50×30×15 cm e 5 kg; excedentes pagos. Passageiro responsável por movimentar bagagem. Não assumir mesma franquia Travelmar.",
           "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www.nlg.it/en/routes/salernomolo-manfredi-capri/",
+          "checked_at": "2026-12-06",
+          "period": "01/04–03/11/2027",
+          "detail": "Salerno Molo Manfredi → Capri 08:25; retorno 17:15, ambos diariamente na grade publicada. €56,50 por adulto ida e volta mais taxa de desembarque sazonal. Não consultar como disponibilidade confirmada.",
+          "valid_for_2027": false,
+          "publication_kind": "published_2027_schedule"
+        },
+        {
+          "source_url": "https://www.nlg.it/tratte/linea-amalfi-capri/",
+          "checked_at": "2026-12-06",
+          "period": "01/04–03/11/2027",
+          "detail": "Amalfi → Capri 08:54, 10:30, 17:00; Capri → Amalfi 15:45, 17:15. €48 por adulto ida e volta mais taxa de desembarque sazonal. Não confirmar operação de um dia específico.",
+          "valid_for_2027": false,
+          "publication_kind": "published_2027_schedule"
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -233,7 +288,7 @@
       "mode": "Ônibus para Nápoles / transfer terrestre; Alibus em Nápoles",
       "operator_minutes": null,
       "known_couple_sample_eur": null,
-      "fare_note": "Referência original de €5/pessoa no Alibus (novembro de 2026), não revalidada nesta rodada; transfer costa–Nápoles pendente.",
+      "fare_note": "Alibus €5/pessoa por viagem, revalidado em 06/12/2026; transfer costa–Nápoles pendente.",
       "source_url": "https://www.anm.it/s/alibus?language=it",
       "luggage": "Saindo de Maiori/Minori exige transporte terrestre e margem de check-in; sem tempo exato de porta-a-porta",
       "risks": "Trânsito e voo cedo; ferry não é meio confiável no dia do voo",
@@ -257,7 +312,21 @@
           "period": "25/06–30/09/2026",
           "detail": "Maiori → Napoli Beverello: quatro saídas listadas, 08:25, 09:45, 13:40 e 15:45, com troca em Amalfi. Não usar como plano principal para voo no mesmo dia.",
           "valid_for_2027": false
+        },
+        {
+          "source_url": "https://www2.anm.it/index.php?Itemid=373&id=1314&option=com_content&task=view",
+          "checked_at": "2026-12-06",
+          "period": "Consulta 06/12/2026",
+          "detail": "ANM anuncia bilhete unitário de €5. Horários da operação e eventuais alterações temporárias devem ser verificados perto da viagem; não presumir frequência regular.",
+          "valid_for_2027": false,
+          "publication_kind": "historical"
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     },
     {
@@ -275,7 +344,13 @@
       "actual_2027_total_couple_eur": null,
       "return_time_2027_confirmed": false,
       "source_status": "published_2026_or_logistics_research",
-      "checked_at": "2026-11-15"
+      "checked_at": "2026-11-15",
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
+      ]
     },
     {
       "id": "salerno_minori",
@@ -308,6 +383,9 @@
           "detail": "Bagagem adicional sujeita a tarifa; acesso e manuseio das malas são responsabilidade do passageiro.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "minori"
       ]
     },
     {
@@ -334,6 +412,10 @@
           "detail": "Maiori → Minori 8 saídas 08:25–18:40; Minori → Maiori 7 saídas 09:15–19:25.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori"
       ]
     },
     {
@@ -360,6 +442,12 @@
           "detail": "Venda integrada trem + ônibus não elimina a existência de contratos de transporte distintos. Conferir parada e entrada do parque.",
           "valid_for_2027": false
         }
+      ],
+      "base_ids": [
+        "maiori",
+        "minori",
+        "amalfi",
+        "salerno"
       ]
     }
   ]
