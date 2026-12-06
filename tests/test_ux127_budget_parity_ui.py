@@ -21,6 +21,14 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assertTrue(any(label in x.value and amount in x.value
                             for x in app.markdown), (label, amount))
 
+    def assert_overview_budget(self, app, total, margin):
+        # The visual overview separates official projection and nominal margin.
+        # Assert the exact canonical amounts, not the former combined caption.
+        self.assertTrue(any(x.value == "## " + total for x in app.markdown), total)
+        self.assertTrue(any(x.value == "**" + margin + "**" for x in app.markdown), margin)
+        self.assertTrue(any(x.value == "Projeção do casal" for x in app.caption))
+        self.assertTrue(any(x.value == "Margem nominal" for x in app.caption))
+
     def assert_money_tables(self, app):
         for table in app.dataframe:
             frame = table.value
@@ -55,8 +63,7 @@ class BudgetParityAppTests(unittest.TestCase):
 
         def check_planning():
             self.assert_clean(app)
-            self.assertTrue(any(total in x.value and margin in x.value
-                                for x in app.caption), (total, margin))
+            self.assert_overview_budget(app, total, margin)
             self.assertEqual(app.session_state["advisor_plan"], plan)
 
         app.button(key="ux64_sidebar_nav_1").click().run()
@@ -141,7 +148,7 @@ class BudgetParityAppTests(unittest.TestCase):
             app.button(key="ux64_sidebar_nav_1").click().run()
             app.segmented_control(key="ux64_public_task").set_value("Visão geral").run()
             self.assert_clean(app)
-            self.assertTrue(any(total in x.value and margin in x.value for x in app.caption))
+            self.assert_overview_budget(app, total, margin)
             app.button(key="ux64_sidebar_nav_2").click().run()
             app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
             self.assert_clean(app)

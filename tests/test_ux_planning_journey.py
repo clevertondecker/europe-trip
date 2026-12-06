@@ -3,7 +3,7 @@ import unittest
 from copy import deepcopy
 from ux_planning_journey_model import project_planning
 from ux502_destination_interests_model import empty_interests,set_interest
-from trip01_supplemental_discovery import build_exploration_discovery
+from trip01_supplemental_discovery import build_exploration_discovery, build_trip_discovery
 from trip_plan_model import new_plan
 from attractions_model import load_attractions
 from itinerary_flow_model import add_undated_choices,FRANCE_STAGE,ITALY_STAGE
@@ -11,7 +11,7 @@ from itinerary_flow_model import add_undated_choices,FRANCE_STAGE,ITALY_STAGE
 class PlanningJourneyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.discovery=build_exploration_discovery()
+        cls.discovery=build_trip_discovery()
         cls.catalog=load_attractions()
 
     def test_filled_wishlist_prioritizes_build_not_compare(self):
@@ -374,7 +374,7 @@ class PlanningUx83NavigationTests(unittest.TestCase):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest
         from itinerary_flow_model import schedule_italy_day
-        discovery=build_exploration_discovery()
+        discovery=build_trip_discovery()
         catalog=load_attractions()
         app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),
                               default_timeout=120).run()
