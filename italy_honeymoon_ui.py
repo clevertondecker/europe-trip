@@ -1,4 +1,4 @@
-"""Read-only Italian honeymoon study with evidence-based daily logistics."""
+"""Italian honeymoon configuration and documentary proposal, with explicit adoption."""
 from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
@@ -81,10 +81,19 @@ def render_italy_honeymoon()->None:
     plan=active_plan()
     if st.session_state.pop("ita01_reset_extra_after_adoption",False):
         st.session_state.pop("italy_honeymoon_extra_night",None)
-    st.markdown("### Nossa Itália: 10 a 15 dias, sem correr entre cidades")
-    st.info("Roma e Costa Amalfitana são destinos obrigatórios. O restante "
-            "continua como **proposta exploratória**, não altera o roteiro oficial "
-            "ou a planilha de orçamento do casal.")
+    st.markdown("### Configurar lua de mel · Itália")
+    st.caption("Defina a distribuição de noites, a base costeira e uma proposta de partida. "
+               "Os destinos, atrações e datas efetivos são editados nas telas compartilhadas.")
+    from ita04_stage_navigation import open_italian_task
+    nav = st.columns(3)
+    nav[0].button("Descobrir destinos", key="ita04_italy_discover",
+                  on_click=open_italian_task, args=(st.session_state, "Descobrir"))
+    nav[1].button("Minha lista", key="ita04_italy_wishlist",
+                  on_click=open_italian_task, args=(st.session_state, "Minha lista"))
+    nav[2].button("Meu roteiro", key="ita04_italy_plan",
+                  on_click=open_italian_task, args=(st.session_state, "Meus destinos"))
+    st.info("Roma e Costa Amalfitana são obrigatórias na proposta. "
+            "As demais escolhas são opcionais; nada entra no roteiro sem confirmação.")
     with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
         _map_places()
     st.caption("Escolha as noites de hospedagem. A chegada e a saída são dias de calendário, "
@@ -95,6 +104,7 @@ def render_italy_honeymoon()->None:
     adopted=plan.get("italy_proposal")
     default=next((label for label,key in labels.items()
                   if adopted and key==adopted["variant"]),"Equilibrado")
+    st.markdown("#### 1. Estilo, hospedagem e duração")
     choice=st.segmented_control("Comparar estilos",list(labels),
                                 default=default,key="italy_honeymoon_variant")
     chosen=labels.get(choice,"balanced")
@@ -158,7 +168,10 @@ def render_italy_honeymoon()->None:
     required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
     optional=[x for x in lookup if x not in required]
     selected_initial=seed["itinerary_place_ids"]
-    selection=st.multiselect("Outros destinos a incluir (opcionais)",optional,
+    st.markdown("#### 2. Composição da proposta de partida")
+    st.caption("Esta seleção pertence somente à proposta. Para pesquisar, priorizar ou editar "
+               "visitas individuais, use Descobrir, Minha lista ou Meu roteiro.")
+    selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
                              default=[x for x in selected_initial if x in optional],
                              format_func=lambda x:lookup[x],key=key+"dest_"+base+"_"+str(bool(naples)),
                              placeholder="Escolha destinos adicionais")
@@ -230,6 +243,7 @@ def render_italy_honeymoon()->None:
         except ValueError as exc:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
     nights=preview_nights(snapshot)
+    st.markdown("#### 3. Revisar e adotar")
     st.caption("Adotar salva a distribuição e o programa exibidos. "
                "A aprovação de hotel, transporte e reservas continua separada.")
     delta=preview["italy_days_delta"]
@@ -300,20 +314,19 @@ def render_italy_honeymoon()->None:
                     st.rerun()
 
     with st.expander("Por que esta proposta funciona (e quais os custos de esforço)",
-                     expanded=True):
+                     expanded=False):
         st.markdown("**Vantagens**")
         for x in s["pros"]:st.caption("• "+x)
         st.markdown("**Desvantagens e riscos**")
         for x in s["cons"]:st.caption("• "+x)
-    st.markdown("#### Onde dormir e o que fazer em cada dia")
-    st.caption("O primeiro dia é chegada; o último é saída. Nenhum horário, reserva ou voo foi inventado.")
-    for n,(title,place,activities,intensity,mode,attention) in enumerate(snapshot["days_detail"],1):
-        with st.container(border=True):
+    with st.expander("Consultar programa diário sugerido"):
+        st.caption("Referência editorial, não calendário oficial. Organize visitas em Meu roteiro.")
+        for n,(title,place,activities,intensity,mode,attention) in enumerate(snapshot["days_detail"],1):
             st.markdown("**Dia "+str(n)+" · "+title+"** — "+place)
-            st.write(activities)
-            st.caption("Intensidade: "+intensity+" · Transporte: "+mode+
+            st.caption(activities+" · Intensidade: "+intensity+" · Transporte: "+mode+
                        " · Prioridade de revisão: "+attention)
-    st.markdown("#### Base na Costa Amalfitana: custos e experiência")
+    st.markdown("#### 4. Hospedagem, deslocamentos e custos de referência")
+    st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
     for b in d["coast_bases"]:
         with st.expander(b["label"]+(" · nesta proposta" if
                                     base==b["id"] else "")):
@@ -323,29 +336,29 @@ def render_italy_honeymoon()->None:
             st.caption("Malas: "+b["luggage"]+" · Riscos: "+b["risk"])
             st.warning("Hotel por 5 noites para 2027: não cotado.")
 
-    st.markdown("#### Bilhetes pesquisados — apenas parte dos gastos")
     visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
-    for row in sample["items"]:
-        st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
-                    " / casal** ([fonte]("+row["url"]+"))")
-    st.metric("Subtotal de bilhetes selecionados (2026, parcialmente promocionais)",
-              _eur(sample["known_sample_subtotal_eur"]))
-    st.warning("Não é custo total do casal. Tarifas 'desde' e ferries de 2026 "
-               "dependem de disponibilidade. Não adicionamos essa soma ao orçamento "
-               "global porque a Itália e os voos já possuem verbas agregadas.")
-
-    st.markdown("#### Capri versus Pompeia: escolhas opcionais")
-    st.caption("Referências de ingressos/ferry; não incluem refeições, transporte "
-               "terrestre, transfers, clima, hospedagem e guias.")
-    for option in optional_comparison(d):
-        st.write("• **"+option["title"]+"** · "+
-                 _eur(option["known_ticket_reference_eur"])+
-                 " para 2 pessoas · falta: "+option["extra_needed"])
-    st.caption("Capri é mais associado a mar e paisagens, mas envolve travessia "
-               "sujeita a cancelamento. Pompeia favorece arqueologia e pode "
-               "ser planejada num dia alternativo; não tentar incluir ambos "
-               "obrigatoriamente em dez dias.")
+    with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
+        for row in sample["items"]:
+            st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
+                        " / casal** ([fonte]("+row["url"]+"))")
+        st.metric("Subtotal de bilhetes selecionados (2026, parcialmente promocionais)",
+                  _eur(sample["known_sample_subtotal_eur"]))
+        st.warning("Não é custo total do casal. Tarifas 'desde' e ferries de 2026 "
+                   "dependem de disponibilidade. Não adicionamos essa soma ao orçamento "
+                   "global porque a Itália e os voos já possuem verbas agregadas.")
+    
+    with st.expander("Capri versus Pompeia: escolhas opcionais"):
+        st.caption("Referências de ingressos/ferry; não incluem refeições, transporte "
+                   "terrestre, transfers, clima, hospedagem e guias.")
+        for option in optional_comparison(d):
+            st.write("• **"+option["title"]+"** · "+
+                     _eur(option["known_ticket_reference_eur"])+
+                     " para 2 pessoas · falta: "+option["extra_needed"])
+        st.caption("Capri é mais associado a mar e paisagens, mas envolve travessia "
+                   "sujeita a cancelamento. Pompeia favorece arqueologia e pode "
+                   "ser planejada num dia alternativo; não tentar incluir ambos "
+                   "obrigatoriamente em dez dias.")
     _logistics()
 
     with st.expander("Quanto custaria? Simulação manual separada do orçamento"):
