@@ -116,6 +116,16 @@ class ItalyExperienceTests(unittest.TestCase):
                 self.assertTrue(o["period"])
 
 
+    def test_logistics_rejects_future_confirmation(self):
+        import tempfile
+        data=load_italy_transfers()
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"risks.json"
+            data["legs"][0]["return_time_2027_confirmed"]=True
+            path.write_text(json.dumps(data),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_italy_transfers(path)
+
     def test_shared_sunset_and_published_duration(self):
         related=related_italy_experiences(self.data,"italy_maiori")
         self.assertEqual([a["id"] for a in related],["italy_salerno__3"])
@@ -141,4 +151,9 @@ render_italy_experiences(load_honeymoon())
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Sotto i Limoni" in row.value for row in app.markdown))
         self.assertTrue(any("Preço anunciado" in row.value for row in app.caption))
+        self.assertEqual(app.session_state["advisor_plan"],before)
+        app.selectbox(key="ita02_research_place").set_value("italy_amalfi").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("duração publicada pelo operador" in row.value for row in app.caption))
+        self.assertTrue(any("Privativo ao pôr do sol" in row.value for row in app.caption))
         self.assertEqual(app.session_state["advisor_plan"],before)

@@ -132,7 +132,8 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
         items.append({"id":p["id"],"name":p["name"],
                       "couple_sample_eur":float(subtotal),
                       "status":p["status"],"url":p["source_url"],
-                      "notes":p["notes"],"unit":p["unit"]})
+                      "notes":p["notes"],"unit":p["unit"],
+                      **({"published_period":p["published_period"]} if "published_period" in p else {})})
     total=sum(Decimal(str(x["couple_sample_eur"])) for x in items)
     return {"scenario_id":scenario_id,"known_sample_subtotal_eur":float(total),
             "items":items,"is_complete_cost":False,
@@ -155,7 +156,7 @@ def optional_comparison(payload:dict)->list[dict]:
     return [
         {"id":"capri_from_amalfi","title":"Capri via Amalfi, NLG, ida+volta",
          "known_ticket_reference_eur":total("amalfi_capri_rt")+total("capri_landing"),
-         "extra_needed":"Transfer até Amalfi, passeio terrestre em Capri, alimentação, mar calmo, último retorno e 2027"},
+         "extra_needed":"Grade publicada 01/04–03/11/2027; acesso a Amalfi, passeio terrestre, alimentação, clima e confirmação da data"},
         {"id":"capri_from_maiori","title":"Capri via Maiori, NLG, ida+volta",
          "known_ticket_reference_eur":total("maiori_capri_rt")+total("capri_landing"),
          "extra_needed":"Viagem de 2026 até 30/09; troca em Amalfi, passeio terrestre, 2027 e clima"},
@@ -507,6 +508,7 @@ def validate_italy_details(payload:dict)->None:
     from math import isfinite
     activities={a["id"]:a for p in payload["itinerary_places"] for a in p["attractions"]}
     refs={p["id"] for p in payload["prices"]}
+    places={p["id"] for p in payload["itinerary_places"]}
     def source(row):
         if not row["source_url"].startswith("https://"):
             raise ValueError("Fonte turística inválida")
@@ -537,7 +539,6 @@ def validate_italy_details(payload:dict)->None:
             duration({**r,"visit_minutes_range":r["published_minutes_range"]})
             if r["source_kind"]!="operator" or not r.get("published"):
                 raise ValueError("Duração publicada sem evidência")
-        places={p["id"] for p in payload["itinerary_places"]}
         if not set(r.get("related_place_ids",[]))<=places:
             raise ValueError("Destino de referência inexistente")
         quote=r.get("advertised_eur")

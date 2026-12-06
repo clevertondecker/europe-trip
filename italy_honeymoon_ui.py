@@ -6,7 +6,6 @@ from hashlib import sha256
 from formatting import eur, brl, REQUIRED
 import json
 import logging
-from pathlib import Path
 
 import streamlit as st
 import pydeck as pdk
@@ -19,8 +18,6 @@ from italy_honeymoon_model import (
     flexible_proposal_snapshot,
     ticket_sample, load_italy_transfers, related_italy_experiences, ITALY_COST_INPUTS as INPUTS,
 )
-
-TRANSFER_PATH=Path(__file__).resolve().parent/"data"/"italy_transfer_risks_2027.json"
 
 
 def _eur(value:float)->str:
@@ -355,6 +352,9 @@ def render_italy_honeymoon()->None:
     for row in sample["items"]:
         st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
                     " / casal** ([fonte]("+row["url"]+"))")
+        if row.get("published_period"):
+            st.caption("Temporada publicada: "+row["published_period"]["start"]+" a "+
+                       row["published_period"]["end"]+" · não é disponibilidade confirmada.")
     st.metric("Subtotal de referências selecionadas (2026 e grades 2027, parcialmente promocionais)",
               _eur(sample["known_sample_subtotal_eur"]))
     st.warning("Não é custo total do casal. Tarifas 'desde' e horários publicados "
@@ -481,8 +481,8 @@ def render_italy_activity_details(activities,prices):
 
 def render_italy_experiences(data):
     st.markdown("#### Experiências opcionais e dias tranquilos")
-    st.caption("Explore sem adicionar ao roteiro. Duração e esforço são editoriais; "
-               "os minutos não incluem espera, refeições ou deslocamentos entre cidades.")
+    st.caption("Explore sem adicionar ao roteiro. Esforço é editorial; duração publicada é identificada, "
+               "as demais são estimativas. Não incluem deslocamentos externos, espera ou refeições avulsas.")
     lookup={p["id"]:p for p in data["itinerary_places"]}
     with st.expander("O que fazer em cada destino"):
         place=st.selectbox("Destino para pesquisar experiências",list(lookup),
