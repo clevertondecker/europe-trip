@@ -91,7 +91,11 @@ class ItalianPersonalizationTests(unittest.TestCase):
         self.assertEqual(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"],row["suggested_days"])
         snap["days_detail"][row["suggested_days"][0]-1][2]="Outro programa"
         self.assertEqual(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"],row["suggested_days"])
-        snap["days_detail"][row["suggested_days"][0]-1][0]="Dia livre"
+        number=row["suggested_days"][0]
+        snap["days_detail"][number-1][0]="Dia livre"
+        self.assertEqual(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"],row["suggested_days"])
+        from italy_personalization_model import edit_suggested_day
+        result=edit_suggested_day(result,number,snap["days_detail"][number-1],[],{})
         self.assertFalse(wishlist_coverage(wishes,snap,[],result)[0]["suggested_days"])
 
     def test_app_suggestion_explicit_and_editor_switch_preserves_text(self):
@@ -318,8 +322,8 @@ render_italy_honeymoon()
         app.button(key="ita05c_apply_program").click().run()
         clean()
         app.button(key="ita05c_edit_day_2").click().run()
-        next(w for w in app.radio if w.key and w.key.endswith("_2_structure_kind")).set_value("Dia livre").run()
-        next(w for w in app.button if w.key and w.key.endswith("_2_structure_save")).click().run()
+        next(w for w in app.radio if w.key and "_2_" in w.key and w.key.endswith("_structure_kind")).set_value("Dia livre").run()
+        next(w for w in app.button if w.key and "_2_" in w.key and w.key.endswith("_structure_save")).click().run()
         clean()
         self.assertTrue(any("Dia 02" in w.value and "Dia livre" in w.value for w in app.markdown))
         self.assertEqual(app.session_state["advisor_plan"],before)
@@ -349,3 +353,105 @@ render_italy_honeymoon()
         self.assertEqual(new_visit_activity_choices(expanded,carried,[],plan["departure_date"],
                                                      ["italy_ravello"])["italy_ravello"],["italy_ravello__1"])
         self.assertEqual(expanded["days_detail"][day][2],"Meu jantar")
+
+
+    def test_projection_filters_discarded_and_moved_visits_for_all_consumers(self):
+        from italy_personalization_model import (matching_assignments,project_structured_program,
+            edit_suggested_day,new_visit_activity_choices,adoption_choices,personal_note)
+        from italy_timeline_ui import project_italy_timeline
+        from datetime import timedelta
+        snap=self.proposal(5,9,0,extras=("italy_amalfi","italy_ravello","italy_positano","italy_capri"))
+        plan=new_plan()
+        suggestion=suggest_program(self.data,self.transfers,snap,[],plan)
+        suggestion["applied"]=True
+        snap["days_detail"]=deepcopy(suggestion["days_detail"])
+        number=next(a["day"] for a in suggestion["assignments"] if "italy_ravello" in a["destination_ids"])
+        # Old inconsistent text cannot override the selected IDs.
+        snap["days_detail"][number-1][0]="Positano"
+        snap["days_detail"][number-1][2]="Meu jantar"
+        discarded={"italy_amalfi"}
+        wishes=[{"destination_id":"italy_amalfi","priority":"discarded"},
+                {"destination_id":"italy_ravello","priority":"must_visit"}]
+        rows,valid=project_structured_program(snap,suggestion,self.catalog,[],plan["departure_date"],discarded_ids=discarded)
+        self.assertEqual(rows[number-1][0],"Ravello")
+        self.assertIn("Villa Cimbrone",rows[number-1][2])
+        self.assertEqual(personal_note(rows[number-1],suggestion["days_detail"][number-1]),"Meu jantar")
+        item=next(a for a in valid if a["day"]==number)
+        self.assertEqual(item["destination_ids"],["italy_ravello"])
+        self.assertEqual(item["legs"],[])
+        self.assertIsNone(item["visit_minutes_range"])
+        self.assertEqual(valid,matching_assignments(snap,suggestion,[],plan["departure_date"],discarded_ids=discarded))
+        coverage=wishlist_coverage(wishes,snap,[],suggestion,plan["departure_date"])
+        self.assertEqual(coverage[0]["suggested_days"],[])
+        self.assertEqual(coverage[1]["suggested_days"],[number])
+        part=adoption_choices(snap,[],wishes,suggestion,plan["departure_date"])
+        self.assertIn("italy_ravello",part["allocated"])
+        self.assertIn("italy_amalfi",part["discarded"])
+        self.assertEqual(new_visit_activity_choices(snap,suggestion,[],plan["departure_date"],
+                         ["italy_ravello"],discarded_ids=discarded),{"italy_ravello":["italy_ravello__1"]})
+        view=project_italy_timeline(snap,plan,self.catalog,suggestion=suggestion,discarded_ids=discarded)
+        day=next(d for g in view["groups"] for d in g["days"] if d["number"]==number)
+        self.assertEqual(day["suggestion"],item)
+        self.assertEqual(day["title"],"Ravello")
+        # Another day receives the official visit. The old suggestion and
+        # its duration/evidence must disappear, but the note is retained.
+        plan["flexible_visits"]=[{"destination_id":"italy_ravello","stage":"Itália",
+              "attractions":["italy_ravello__1"],"period":"Durante a costa",
+              "exact_date":(date.fromisoformat(plan["departure_date"])+timedelta(days=number)).isoformat()}]
+        rows,valid=project_structured_program(snap,suggestion,self.catalog,plan["flexible_visits"],
+                                            plan["departure_date"],discarded_ids=discarded)
+        self.assertEqual(rows[number-1][0],"Dia flexível")
+        self.assertNotIn("Villa Cimbrone",rows[number-1][2])
+        self.assertIn("Meu jantar",rows[number-1][2])
+        self.assertFalse(any(a["day"]==number for a in valid))
+        coverage=wishlist_coverage(wishes,snap,plan["flexible_visits"],suggestion,plan["departure_date"])
+        self.assertTrue(coverage[1]["official"])
+        self.assertEqual(coverage[1]["suggested_days"],[])
+        self.assertIn("italy_ravello",adoption_choices(snap,plan["flexible_visits"],wishes,
+                      suggestion,plan["departure_date"])["existing"])
+
+    def test_new_style_inherits_duration_but_existing_style_retains_its_draft(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        def clean():
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+        def duration():
+            return next(w for w in app.slider if w.key and w.key.startswith("ita01_") and w.key.endswith("_days"))
+        clean()
+        duration().set_value(15).run()
+        clean()
+        app.segmented_control(key="italy_honeymoon_variant").set_value("Lua de mel e experiência").run()
+        clean()
+        self.assertEqual(duration().value,15)
+        duration().set_value(12).run()
+        clean()
+        app.segmented_control(key="italy_honeymoon_variant").set_value("Equilibrado").run()
+        clean()
+        self.assertEqual(duration().value,15)
+        app.segmented_control(key="italy_honeymoon_variant").set_value("Lua de mel e experiência").run()
+        clean()
+        self.assertEqual(duration().value,12)
+
+    def test_structured_editor_only_allows_personal_notes_and_free_day_control(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from italy_honeymoon_ui import render_italy_honeymoon
+render_italy_honeymoon()
+""",default_timeout=120).run()
+        app.button(key="ita05c_apply_program").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.button(key="ita05c_edit_day_2").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(any(w.label=="Título do dia" for w in app.text_input))
+        note=next(w for w in app.text_area if w.label=="Observações pessoais")
+        note.set_value("Talvez Positano em outra viagem").run()
+        app.button(key="ita05c_edit_day_3").click().run()
+        app.button(key="ita05c_edit_day_2").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(next(w for w in app.text_area if w.label=="Observações pessoais").value,
+                         "Talvez Positano em outra viagem")
+        self.assertTrue(any("Dia 02" in w.value and "Roma" in w.value for w in app.markdown))
+        self.assertFalse(any("Dia 02" in w.value and "Positano" in w.value for w in app.markdown))

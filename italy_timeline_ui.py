@@ -141,7 +141,10 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     allowed=[key for key in allowed if key not in dated]
     ids=[key for key in (current["destination_ids"] if current else []) if key in allowed]
     activity_map=_assignment_activities(current) if current else {}
-    prefix=f"ita01_editor_{editor_key}_{number}_structure_"
+    from hashlib import sha256
+    import json
+    scope=sha256(json.dumps([allowed,ids,activity_map],sort_keys=True).encode()).hexdigest()[:10]
+    prefix=f"ita01_editor_{editor_key}_{number}_{scope}_structure_"
     # Key scopes to the structural choice, not the text of personal notes.
     kind=st.radio("Tipo de dia",["Passeio","Dia livre"],index=0 if ids else 1,
                   horizontal=True,key=prefix+"kind")
@@ -150,14 +153,15 @@ def _edit_day_structure(row, snapshot, plan, catalog, suggestion, editor_key, di
     if kind=="Passeio":
         labels={key:get_choice(catalog,key)["name"] for key in allowed}
         selected=st.multiselect("Destinos do dia",allowed,default=ids,
-                                format_func=lambda x:labels[x],key=prefix+"destinations")
+                                format_func=lambda x:labels[x],key=prefix+"destinations",placeholder="Escolha os destinos")
         for key in selected:
             attractions={a["id"]:a["name"] for a in get_choice(catalog,key)["attractions"]}
             if key in official:
                 st.caption(labels[key]+": altere as atrações salvas em Meu roteiro. Este ajuste é apenas uma sugestão.")
             selected_activities=st.multiselect("Experiências · "+labels[key],list(attractions),
                                 default=[a for a in activity_map.get(key,[]) if a in attractions],
-                                format_func=lambda x:attractions[x],max_selections=5,key=prefix+key)
+                                format_func=lambda x:attractions[x],max_selections=5,key=prefix+key,
+                                placeholder="Escolha as experiências")
             chosen[key]=selected_activities
     if not st.button("Concluir edição do passeio",key=prefix+"save",
                      disabled=kind=="Passeio" and not selected):
@@ -251,6 +255,12 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             st.markdown(f"**Dia {number:02d} · {symbol} {title}**")
             from italy_personalization_model import NOTE_LABEL
             program,_,note=row["activities"].partition(NOTE_LABEL)
+            item=row["suggestion"]
+            if item:
+                mapping=item["activities_by_destination"]
+                names=[a["name"] for dest in item["destination_ids"]
+                       for a in get_choice(catalog,dest)["attractions"] if a["id"] in mapping.get(dest,[])]
+                program="Experiências: "+(" · ".join(names) or "A escolher")
             parts=[program] if program else []
             if kind=="transfer" or row["attention"] in ("weather","flight"):
                 parts.extend([MODES.get(row["mode"],"Transporte a verificar"),
