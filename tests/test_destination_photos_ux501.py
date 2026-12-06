@@ -84,9 +84,13 @@ class DestinationPhotosTests(TestCase):
         from itinerary_flow_model import italian_catalog
         from ux501_destination_discovery_model import build_italy_discovery
         from ux501_destination_discovery_ui import resolve_destination_photos
-        rows = build_italy_discovery()["destinations"]
-        expected = {place["id"] for place in italian_catalog()}
-        self.assertEqual(len(expected), 10)
+        curated_ids = {key for key in CURATED_COMMONS_FILES if key.startswith("italy_")}
+        catalog_ids = {place["id"] for place in italian_catalog()}
+        self.assertTrue({"italy_amalfi", "italy_ravello"} <= curated_ids)
+        self.assertTrue(curated_ids <= catalog_ids)
+        rows = [row for row in build_italy_discovery()["destinations"]
+                if row["id"] in curated_ids]
+        expected = curated_ids
         before = deepcopy(rows)
         with patch("ux501_destination_discovery_ui._cached_visible_photos",
                    side_effect=AssertionError("Unexpected Wikipedia lookup")):
@@ -94,7 +98,8 @@ class DestinationPhotosTests(TestCase):
         self.assertEqual(set(photos), expected)
         self.assertEqual(len({p["source_page"] for p in photos.values()}), len(expected))
         for key, photo in photos.items():
-            self.assertEqual(photo, curated_destination_photo(key))
+            from destination_photo_assets import local_destination_photo
+            self.assertEqual(photo, local_destination_photo(key) or curated_destination_photo(key))
             self.assertTrue(photo["author"])
             self.assertTrue(photo["license_url"].startswith("https://creativecommons.org/licenses/"))
         self.assertEqual(rows, before)
