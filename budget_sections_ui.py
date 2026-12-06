@@ -12,13 +12,12 @@ from ux64_navigation_model import select_public_task
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     st.markdown(page_header(
         "Visão financeira", "NOSSA EUROPA 2027 · ORÇAMENTO",
-        "Veja os custos considerados para o roteiro e as pendências antes de comparar a meta.",
+        "Veja as despesas consideradas para o roteiro e o que ainda precisa ser pesquisado.",
         tag="Estimativa do roteiro", variant="compact",
     ),unsafe_allow_html=True)
     official=official_budget_for_plan(data,finance_live,plan)
-    scenario=official["scenario"]
     from route_budget_ui import render_route_budget
-    render_route_budget(data, finance_live, plan, target=scenario["cap_brl"])
+    render_route_budget(data, finance_live, plan)
     with st.expander("Consultar referência histórica oficial"):
         _render_historical_summary(official, finance_live)
     render_quotes_summary(data,plan,finance_live)
@@ -37,7 +36,7 @@ def _render_historical_summary(official, finance_live):
     scenario=official["scenario"]
     cards=kpi_cards([
         {"name":"Teto planejado","value":money_brl(scenario["cap_brl"]),
-         "hint":"Cenário oficial · não é gasto","icon":"◎","highlight":True},
+         "hint":"Cenário oficial · não é gasto","icon":"◎"},
         {"name":"Total oficial estimado","value":money_brl(official["total"]),
          "hint":"Referência + excedente conhecido de passeios" if official["outings_available"] else "Planilha · sem recálculo de passeios","icon":"▤"},
         {"name":"Margem oficial","value":money_brl(official["margin"]),
