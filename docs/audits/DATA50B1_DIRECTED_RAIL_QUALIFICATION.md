@@ -1,0 +1,32 @@
+# DATA50B1 — Rodada 1 — 2026-12-06
+
+Base: DATA50A #373 mergeado em e11423c9814676ad45661a68e4a250f090c24ad7. Baseline confirmada DATA50A: 270/340 requisitos, 202/238 pares essenciais, 14 pares imperdíveis pendentes, 70 tarefas. Não houve nova admissão nesta rodada. A nova CI deverá confirmar a paridade.
+
+## Recuperação e revisão
+
+O arquivo data50b1_rail_candidate_review_2026_12_06.json conserva o resultado JSON integral dos logs dos jobs 146181513438 (run 47680277158) e 146180529503, 146180529468, 146180529384, 146180529509 (run 47680610459). São seis feeds, cinco relatórios, seis amostras candidatas em cinco pares distintos; 9/14 pares sem candidato na busca limitada. Todos os calendários cobrem 06/12. Os hashes foram recuperados do log, não recalculados a partir dos arquivos nesta rodada. Os testes verificam estrutura e aritmética, não independência, operação ou segurança da conexão.
+
+| Par | Amostra(s) em minutos | Decisão inicial |
+|---|---:|---|
+| Reims → Obernai | 173 (Swiss) | Mesmo dia, duas conexões 41/20 min. Primeiro TER corroborado; falta confirmação completa dos serviços e da data para os outros dois trechos, sem substituir mínimo anterior de 138 min. |
+| Baden-Baden → Interlaken West | 242 (Germany long), 287 (SNCF/Swiss) | A opção mais curta via Basel tem espera 42 min e segundo serviço sem número comercial inequívoco. Não equivalem ao mínimo histórico pendente 197 min. |
+| Kehl → Interlaken West | 268 | Registro pendente existente termina em Ost, 210 min; estações diferentes, sem substituir. |
+| Dijon → Interlaken West | 315 | Espera de 82 min em Basel; mínimo anterior 201 min, não corroborado pelo candidato. Evitar admitir amostra mais lenta como representação única da rota. |
+| Nancy → Interlaken West | 368 | Via Strasbourg e Basel, partida 14:14 e chegada 20:22, não é validação de viabilidade de passeio. Corroborar horários e opções mais representativas. |
+
+As amostras são unidirecionais, hipotéticas, sem tarifa e sem validade operacional para 2027. Nenhuma promoção REC06/REC11. Os nove pares sem candidato permanecem explicitamente no JSON; Alemanha regional, Luxemburgo e Bélgica não retornaram candidatos nesta execução. A abrangência de feeds não demonstra ausência de transporte internacional.
+
+## Revalidação independente de contexto
+- BLS: https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost, consulta em 06/12/2026, seção Aktuelles, L18–20 e Auswirkungen für Reisende L116–125. Trens terminam em West na interdição 19/10–12/12/2026; ônibus substitutivos. O cronograma também anuncia substituição Spiez–Ost de 30/03 a 15/05/2027. Não inferir inexistência de serviço a Ost em setembro/novembro de 2027; usar data sem interdição e edição correta, separando modo e estação. A fonte confirma a obra, não os itinerários completos.
+- Reims → Champagne-Ardenne TGV: https://www.sncf-connect.com/train/horaires/reims/champagne-ardenne-tgv, cabeçalho domingo 06/12, L21–23, L37–42; TER 39726, 12:36–12:48, mesmo relógio que a amostra Swiss cujo trip_short_name é 839726. Não presumir equivalência de IDs comerciais além da corroboração dos horários e extremos.
+- Champagne-Ardenne TGV → Strasbourg: URL oficial https://www.sncf-connect.com/train/horaires/bezannes/strasbourg abriu segunda 07/12, TGV 2421 às 13:54–15:05 (L21–23, L56–59), não o candidato dominical 13:29–14:40. Índice da estação TER indica partida 13:29, mas página aberta não reproduziu data/linha. https://tchou-tchou.com/train/2421?date=2026-12-06 indica chegada a Strasbourg 14:40 e passagem 13:26 na origem intermediária; fonte derivada de GTFS SNCF, não independente; passagem não é partida. Não misturar datas nem inferir evento.
+- Strasbourg → Obernai: https://www.sncf-connect.com/train/horaires/strasbourg/obernai abriu segunda 07/12, não domingo. Índice https://www.sncf-connect.com/train/horaires/mulhouse/obernai indicava domingo e TER 31676 15:00–15:29, mas abertura não reproduziu a linha. Conservar a evidência Swiss como candidato.
+- Alternativa histórica já retida: data44c-rei-tgv-39708 e data44c-tgv-str-2407, 03/12, 08:05–08:17 e 08:41–09:59; data44b-str-ob, 11:11–11:44. Composição possível de 219 min, espera 72 min Strasbourg. Não admitir apenas para fechar lacuna: existe amostra candidata dominical de 173 min e mínimo pendente ainda menor, com semântica distinta. Buscar alternativa mais representativa e revisar contrato, sem copiar capturas.
+
+## Próximos lotes
+1. Kehl/Baden-Baden/Dijon/Nancy: obter itinerários completos e equivalentes, preferencialmente após reabertura e em fim de semana, usando calendário e arquivo próprios; confirmar conexões sem inventar duração Ost a partir de West.
+2. Reims: recuperar horários oficiais de mesma data dos dois serviços não corroborados; se não for possível, procurar composição datada representativa com o contrato REC06 atual.
+3. Nove pares restantes: priorizar vias internacionais compatíveis (Belgium/Luxembourg/Germany → hubs revisados), consultar itinerários de operadoras e alternativas de data. Não repetir busca idêntica nos seis feeds.
+4. Recalcular auditoria somente após admissões; 70 tarefas não mudaram nesta rodada. A cobertura de grupos continua distinta da cobertura de pares e o gate de REC12D2 segue condicionado à prova de benefício conforme DATA49B_PILOT_DECISION.
+
+Sem alterações em dados produtivos, regras, orçamento ou UI. Nenhuma alegação de nova cobertura qualificada. Testes novos pendentes de CI.
