@@ -14,6 +14,7 @@ from planning_session import active_plan,accept_italy_starter
 from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
+    flexible_proposal_snapshot,
     ticket_sample, ITALY_COST_INPUTS as INPUTS,
 )
 
@@ -75,90 +76,124 @@ def _map_places()->None:
 def render_italy_honeymoon()->None:
     d=load_honeymoon()
     by_id={s["id"]:s for s in d["scenarios"]}
-    st.markdown("### Nossa Itália: 10 dias, sem correr entre cidades")
+    plan=active_plan()
+    st.markdown("### Nossa Itália: 10 a 15 dias, sem correr entre cidades")
     st.info("Roma e Costa Amalfitana são destinos obrigatórios. O restante "
             "continua como **proposta exploratória**, não altera o roteiro oficial "
             "ou a planilha de orçamento do casal.")
     with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
         _map_places()
-    st.caption("4 noites Roma + 5 noites na costa = 9 noites / 10 dias de calendário. "
-               "10 noites completas normalmente exigem 11 dias. Sem hora real "
-               "do voo, a distribuição é editorial, não uma agenda reservada.")
-
-    choice=st.segmented_control("Comparar estilos",
-                                ["Equilibrado","Econômico e logístico",
-                                 "Lua de mel e experiência"],
-                                default="Equilibrado",key="italy_honeymoon_variant")
-    chosen={"Equilibrado":"balanced","Econômico e logístico":"economy",
-            "Lua de mel e experiência":"experience"}.get(choice,"balanced")
+    st.caption("Escolha as noites de hospedagem. A chegada e a saída são dias de calendário, "
+               "não necessariamente dias inteiros de turismo.")
+    labels={"Equilibrado":"balanced","Econômico e logístico":"economy",
+            "Lua de mel e experiência":"experience"}
+    adopted=plan.get("italy_proposal")
+    default=next((label for label,key in labels.items()
+                  if adopted and key==adopted["variant"]),"Equilibrado")
+    choice=st.segmented_control("Comparar estilos",list(labels),
+                                default=default,key="italy_honeymoon_variant")
+    chosen=labels.get(choice,"balanced")
     s=by_id[chosen]
-    extra=st.checkbox("Comparar com 10 noites completas (+1 noite na costa)",
+    initial=adopted if adopted and adopted["variant"]==chosen else s
+    extra=st.checkbox("Comparar com uma noite adicional na costa",
                       value=False,key="italy_honeymoon_extra_night")
-    nights=preview_nights(s,extra)
-    col1,col2,col3=st.columns(3)
-    col1.metric("Roma",str(nights["rome"])+" noites")
-    col2.metric("Costa",str(nights["coast"])+" noites")
-    col3.metric("Nápoles",str(nights["naples"])+" noites")
-    st.caption(str(nights["nights"])+" noites e "+
-               str(nights["calendar_days"])+" dias de calendário.")
-    # Preview the full scenario, preserving its day-by-day research and
-    # different overnight distribution, without creating actual bookings.
-    preview=italy_starter_preview(active_plan(),load_attractions(),chosen)
+    from hashlib import sha256
+    token=sha256(json.dumps([plan["plan_id"],adopted,chosen,extra],
+                           sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
+    key="ita01_"+token+"_"
+    a,b,c=st.columns(3)
+    rome=a.number_input("Noites em Roma",min_value=1,max_value=13,
+                        value=initial["rome_nights"],key=key+"rome")
+    coast=b.number_input("Noites na costa",min_value=1,max_value=13,
+                         value=min(13,initial["coast_nights"]+int(extra)),key=key+"coast")
+    naples=c.number_input("Noites em Nápoles",min_value=0,max_value=12,
+                          value=initial["naples_nights"],key=key+"naples")
+    bases=[item["id"] for item in d["coast_bases"]]
+    initial_base=initial.get("coast_base_proposed",initial.get("coast_base"))
+    base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
+                      format_func=lambda x:x.title(),key=key+"base")
+    st.caption(f"{rome+coast+naples} noites · {rome+coast+naples+1} dias de calendário.")
+    config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
+    if not 9<=rome+coast+naples<=14:
+        st.warning("Ajuste a distribuição para totalizar 9 a 14 noites (10 a 15 dias).")
+        return
+    try:
+        seed=flexible_proposal_snapshot(d,chosen,**config)
+    except ValueError as exc:
+        st.warning(str(exc))
+        if not st.checkbox("Reorganizar o programa editorial com dias livres, sem apagar visitas já escolhidas",
+                           key=key+"reset"):
+            return
+        config["reset_editorial"]=True
+        seed=flexible_proposal_snapshot(d,chosen,**config)
+    lookup={item["id"]:item["name"] for item in d["itinerary_places"]}
+    required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
+    optional=[x for x in lookup if x not in required]
+    compatible_initial=(adopted and adopted["variant"]==chosen and
+                        all(adopted[k]==config[k] for k in ("rome_nights","coast_nights","naples_nights"))
+                        and adopted["coast_base_proposed"]==base)
+    selected_initial=adopted["itinerary_place_ids"] if compatible_initial else seed["itinerary_place_ids"]
+    selection=st.multiselect("Outros destinos a incluir (opcionais)",optional,
+                             default=[x for x in selected_initial if x in optional],
+                             format_func=lambda x:lookup[x],key=key+"dest_"+base+"_"+str(bool(naples)))
+    # A base is not an obligation to do every optional attraction.
+    selected_set=set(required+selection)
+    ordered=[x for x in selected_initial if x in selected_set]
+    ordered.extend(x for x in required+selection if x not in ordered)
+    config["itinerary_place_ids"]=ordered
+    if compatible_initial and ordered==adopted["itinerary_place_ids"]:
+        config["days_detail"]=adopted["days_detail"]
+    try:
+        preview=italy_starter_preview(plan,load_attractions(),chosen,configuration=config)
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
     snapshot=preview["snapshot"]
-    st.caption("Adotar salva o planejamento editorial completo: "+snapshot["label"]+
-               " · "+str(snapshot["nights"])+" noites em "+str(snapshot["days"])+
-               " dias · Base costeira proposta: "+snapshot["coast_base_proposed"].title()+
-               ". A aprovação de hotel, transporte e reservas continua separada.")
-    if extra:
-        st.info("A comparação com uma noite extra é apenas exploratória. "
-                "A adoção abaixo usa os 10 dias / 9 noites da proposta original.")
+    nights=preview_nights(snapshot)
+    st.caption("Adotar salva a distribuição e o programa exibidos. "
+               "A aprovação de hotel, transporte e reservas continua separada.")
+    delta=preview["italy_days_delta"]
+    if delta:
+        st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
+                "A duração total e as férias permanecem iguais.")
+    if preview["conflict"]:
+        st.error(preview["conflict"])
+    review_token=sha256(json.dumps([plan["plan_id"],plan["revision"],snapshot],
+                                  sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if st.button("Usar esta proposta como ponto de partida",
-                 key="italy_starter_open"):
-        st.session_state["italy_starter_pending"]=chosen
-    if st.session_state.get("italy_starter_pending")==chosen:
+                 key="italy_starter_open",disabled=bool(preview["conflict"])):
+        st.session_state["italy_starter_pending"]=review_token
+    if st.session_state.get("italy_starter_pending")==review_token:
         with st.container(border=True):
             st.markdown("**Revisar a proposta antes de incluir**")
-            a,b,c=st.columns(3)
-            a.metric("Roma",str(snapshot["rome_nights"])+" noites")
-            b.metric("Costa",str(snapshot["coast_nights"])+" noites")
-            c.metric("Nápoles",str(snapshot["naples_nights"])+" noites")
-            st.caption("Base costeira apenas proposta: "+
-                       snapshot["coast_base_proposed"].title()+
-                       " · Fonte: pesquisa "+snapshot["source_retrieved_at"])
+            st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
             st.markdown("**Programa planejado por dia (sem datas reservadas)**")
             for index,detail in enumerate(snapshot["days_detail"],1):
                 title,place,activities,*_=detail
-                st.caption("Dia "+str(index)+" · "+place+" — "+title+": "+activities)
-            by_id={x["id"]:x["name"] for x in
-                   itinerary_destinations(load_attractions())}
+                st.caption(f"Dia {index} · {place} — {title}: {activities}")
             st.markdown("**Lugares que serão acrescentados**")
             for dest_id,_,period in preview["to_add"]:
-                st.caption("• "+by_id[dest_id]+" · "+period)
+                st.caption("• "+lookup[dest_id]+" · "+period)
             if preview["unchanged"]:
-                st.caption("Já escolhidos e mantidos: "+
-                           ", ".join(by_id[x] for x in preview["unchanged"]))
-            st.warning("Os dias e hotéis são **propostas**, não reservas. "
-                       "Você continuará podendo ajustar lugares e períodos. "
-                       "Nenhuma seleção anterior será apagada.")
+                st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
+            st.warning("Nenhuma seleção anterior será apagada. Se um destino já escolhido deixar de fazer "
+                       "parte da proposta, remova-o explicitamente no roteiro se desejar.")
             a,b=st.columns(2)
             with a:
-                if st.button("Confirmar inclusão",key="italy_starter_confirm",
-                             type="primary"):
-                    accept_italy_starter(chosen,confirmed=True)
-                    st.session_state.pop("italy_starter_pending",None)
-                    st.session_state["flow_notice"]=(
-                        "Proposta "+snapshot["label"]+
-                        " incluída, com distribuição de noites e programa por dia.")
-                    st.rerun()
+                if st.button("Confirmar inclusão",key="italy_starter_confirm",type="primary",
+                             disabled=bool(preview["conflict"])):
+                    try:
+                        accept_italy_starter(chosen,confirmed=True,configuration=config)
+                    except ValueError as exc:
+                        st.error(str(exc))
+                    else:
+                        st.session_state.pop("italy_starter_pending",None)
+                        st.session_state["flow_notice"]="Proposta "+snapshot["label"]+" incluída."
+                        st.rerun()
             with b:
                 if st.button("Cancelar",key="italy_starter_cancel"):
                     st.session_state.pop("italy_starter_pending",None)
                     st.rerun()
-    if extra:
-        st.warning("A noite adicional é somente uma comparação de experiência. "
-                   "Ela **não cabe** automaticamente nos 10 dias da etapa italiana "
-                   "do planejamento atual; seria necessário mudar esse parâmetro "
-                   "após aprovar datas, voo e hospedagem.")
 
     with st.expander("Por que esta proposta funciona (e quais os custos de esforço)",
                      expanded=True):
@@ -167,9 +202,8 @@ def render_italy_honeymoon()->None:
         st.markdown("**Desvantagens e riscos**")
         for x in s["cons"]:st.caption("• "+x)
     st.markdown("#### Onde dormir e o que fazer em cada dia")
-    st.caption("Dia 1 é chegada; dia 10 é saída. Nenhum horário de check-in, "
-               "reserva de atração ou voo foi inventado.")
-    for n,(title,place,activities,intensity,mode,attention) in enumerate(s["days_detail"],1):
+    st.caption("O primeiro dia é chegada; o último é saída. Nenhum horário, reserva ou voo foi inventado.")
+    for n,(title,place,activities,intensity,mode,attention) in enumerate(snapshot["days_detail"],1):
         with st.container(border=True):
             st.markdown("**Dia "+str(n)+" · "+title+"** — "+place)
             st.write(activities)
@@ -178,7 +212,7 @@ def render_italy_honeymoon()->None:
     st.markdown("#### Base na Costa Amalfitana: custos e experiência")
     for b in d["coast_bases"]:
         with st.expander(b["label"]+(" · nesta proposta" if
-                                    s["coast_base"]==b["id"] else "")):
+                                    base==b["id"] else "")):
             st.write("**Praia:** "+b["beach"])
             st.write("**Lua de mel:** "+b["romance"])
             st.write("**Acessos:** "+b["access"])
@@ -186,7 +220,9 @@ def render_italy_honeymoon()->None:
             st.warning("Hotel por 5 noites para 2027: não cotado.")
 
     st.markdown("#### Bilhetes pesquisados — apenas parte dos gastos")
-    sample=ticket_sample(d,chosen)
+    visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
+    visits.extend({"destination_id":dest_id,"attractions":ids} for dest_id,ids,_ in preview["to_add"])
+    sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
     for row in sample["items"]:
         st.markdown("• "+row["name"]+" — **"+_eur(row["couple_sample_eur"])+
                     " / casal** ([fonte]("+row["url"]+"))")
@@ -216,7 +252,7 @@ def render_italy_honeymoon()->None:
                    "é **desconhecido**.")
         vals={}
         for key,label in INPUTS.items():
-            if key=="naples_hotel_night" and s["naples_nights"]==0:continue
+            if key=="naples_hotel_night" and snapshot["naples_nights"]==0:continue
             raw=st.text_input(label,value="",key="italy_budget_"+key)
             if not raw.strip():
                 vals[key]=None
@@ -228,7 +264,7 @@ def render_italy_honeymoon()->None:
         fx=st.number_input("Câmbio hipotético R$/€",min_value=0.01,
                            value=6.3,step=0.1,key="italy_budget_fx")
         try:
-            preview=manual_italy_cost(d,chosen,vals,fx,extra_night=extra)
+            preview=manual_italy_cost(d,chosen,vals,fx,snapshot=snapshot,visits=visits)
         except ValueError as e:
             st.error(str(e))
             return
