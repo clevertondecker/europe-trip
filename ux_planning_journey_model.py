@@ -81,5 +81,6 @@ def project_planning(plan, interests, discovery, catalog, *, private_saved=False
 def clear_planning_context(state):
     """Discard ephemeral planning UI state after a restore or identity change."""
     for key in list(state.keys()):
-        if isinstance(key,str) and key.startswith("flow_journey_"):
+        if isinstance(key,str) and (key.startswith(("flow_journey_","ita01_","ita05c_","italy_honeymoon_"))
+                                    or key=="italy_starter_pending"):
             state.pop(key,None)
