@@ -19,14 +19,14 @@ from base_scenario_model import base_country
 from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
 from ux62_supplemental_outings import supplemental_attractions
 from destination_identity import outing_destination_id
+from money_units import amount, money_delta, known_brl as convert_known_brl
 
 CENT = Decimal("0.01")
 
 
-def _money(value):
-    if type(value) not in (int, float, Decimal) or not isfinite(value) or value < 0:
-        raise ValueError("Valor inválido para a estimativa do roteiro")
-    return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+def _nonnegative_cents(value):
+    """Validate with the shared money model, then quantize for reconciliation."""
+    return amount(value).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
 def itinerary_cost_basis(data, source_live, plan):
@@ -94,22 +94,19 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     costs = planned_outing_costs(plan, catalog, routes)
     available = costs.get("available", True)
     known = costs["known_by_currency"]
-    known_brl = (_money(known["EUR"]) * Decimal(str(eur_fx)) +
-                 _money(known["CHF"]) * Decimal(str(chf_fx))).quantize(CENT, rounding=ROUND_HALF_UP)
-    original_outings = _money(result["new_components"]["excursions"])
-    if type(manual_outing_delta) not in (int, float, Decimal) or not isfinite(manual_outing_delta):
-        raise ValueError("Ajuste manual inválido")
-    manual = Decimal(str(manual_outing_delta)).quantize(CENT, rounding=ROUND_HALF_UP)
-    excess = _money(catalog_excess)
+    known_brl = _nonnegative_cents(convert_known_brl(known, eur_fx, chf_fx))
+    original_outings = _nonnegative_cents(result["new_components"]["excursions"])
+    manual = money_delta(manual_outing_delta).quantize(CENT, rounding=ROUND_HALF_UP)
+    excess = _nonnegative_cents(catalog_excess)
     inherited = original_outings - manual - excess
     if inherited < 0:
         raise ValueError("Rubrica de passeios incompatível")
     if result["days"] != plan["total_days"] - plan["italy_days"]:
         raise ValueError("Duração do cálculo não corresponde ao roteiro simulado")
-    non_outing_total = _money(result["total"]) - original_outings
+    non_outing_total = _nonnegative_cents(result["total"]) - original_outings
     if non_outing_total < 0:
         raise ValueError("Composição financeira incompatível")
-    reserve = _money(result["reserve_already_in_total"])
+    reserve = _nonnegative_cents(result["reserve_already_in_total"])
     if reserve > non_outing_total:
         raise ValueError("Reserva incompatível com a composição")
     ids = tuple(costs.get("destination_ids", ()))
@@ -154,7 +151,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         rows = composition["rows"]
         outing_rows = [row for row in rows if row["key"] == "excursions"]
         if (not composition["composition_reconciled"]
-                or composition["total_brl"] != _money(result["total"])
+                or composition["total_brl"] != _nonnegative_cents(result["total"])
                 or len(outing_rows) != 1 or outing_rows[0]["amount_brl"] != original_outings):
             raise ValueError("Composição FIN03A não reconciliada; revise a referência")
         ledger = [{**row} for row in rows if row["key"] != "excursions"]
@@ -173,12 +170,12 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             raise ValueError("Provisão adicional exige roteiro disponível com passeios pendentes")
         if len(pending_range) != 2:
             raise ValueError("Informe os dois extremos da hipótese")
-        low, high = map(_money, pending_range)
+        low, high = map(_nonnegative_cents, pending_range)
         if low > high:
             raise ValueError("A provisão mínima não pode exceder a máxima")
         interval = (partial + low, partial + high)
     if target is not None:
-        target = _money(target)
+        target = _nonnegative_cents(target)
         if target <= 0:
             raise ValueError("Meta inválida")
     return {
