@@ -196,48 +196,55 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         active_style=default
     if "italy_honeymoon_variant" not in st.session_state:
         st.session_state["italy_honeymoon_variant"]=active_style
-    st.markdown("#### 1. Estilo, hospedagem e duração")
-    styles=st.columns(3,gap="small")
-    for col,(label,variant) in zip(styles,labels.items()):
-        scenario=by_id[variant]
-        with col.container(border=True):
-            st.markdown("**"+label+"**"+(" · Selecionado" if label==st.session_state.get("italy_honeymoon_variant") else ""))
-            nights=f"Roma {scenario['rome_nights']} · {scenario['coast_base'].title()} {scenario['coast_nights']}"
-            if scenario["naples_nights"]:
-                nights+=f" · Nápoles {scenario['naples_nights']}"
-            st.caption(nights+" noites (modelo inicial)")
-            st.caption(scenario["pros"][0])
-            st.caption("Atenção: "+scenario["cons"][0])
-
+    st.markdown("#### Preferências da viagem")
+    st.caption(" · ".join(places[w["destination_id"]] for w in active) or "Escolha destinos na Minha lista ou comece com um modelo.")
     choice=st.segmented_control("Comparar estilos",list(labels),
                                 key="italy_honeymoon_variant")
     choice=choice if choice in labels else active_style
     st.session_state["ita01_active_variant"]=choice
     chosen=labels[choice]
+    with st.expander("Conhecer os três estilos de viagem"):
+        styles=st.columns(3,gap="small")
+        for col,(label,variant) in zip(styles,labels.items()):
+            scenario=by_id[variant]
+            with col.container(border=True):
+                st.markdown("**"+label+"**"+(" · Selecionado" if label==st.session_state.get("italy_honeymoon_variant") else ""))
+                nights=f"Roma {scenario['rome_nights']} · {scenario['coast_base'].title()} {scenario['coast_nights']}"
+                if scenario["naples_nights"]:
+                    nights+=f" · Nápoles {scenario['naples_nights']}"
+                st.caption(nights+" noites (modelo inicial)")
+                st.caption(scenario["pros"][0])
+                st.caption("Atenção: "+scenario["cons"][0])
     s=by_id[chosen]
     drafts=st.session_state["ita01_drafts"]
     working=drafts.get(chosen)
     initial=working or (adopted if adopted and adopted["variant"]==chosen else s)
     token=source_scope+"_"+chosen
     key="ita01_"+token+"_"
-    def adjust_extra():
-        old=st.session_state.get(key+"coast",initial["coast_nights"])
-        delta=1 if st.session_state["italy_honeymoon_extra_night"] else -1
-        st.session_state[key+"coast"]=max(1,min(13,old+delta))
-    st.checkbox("Comparar com uma noite adicional na costa",
-                value=False,key="italy_honeymoon_extra_night",on_change=adjust_extra)
-    a,b,c=st.columns(3)
-    rome=a.number_input("Noites em Roma",min_value=1,max_value=13,
-                        value=initial["rome_nights"],key=key+"rome")
-    coast=b.number_input("Noites na costa",min_value=1,max_value=13,
-                         value=initial["coast_nights"],key=key+"coast")
-    naples=c.number_input("Noites em Nápoles",min_value=0,max_value=12,
-                          value=initial["naples_nights"],key=key+"naples")
+    initial_days=initial["rome_nights"]+initial["coast_nights"]+initial["naples_nights"]+1
+    duration=st.slider("Duração da lua de mel",10,15,initial_days,key=key+"days")
+    nights=duration-1
+    for suffix,value in (("rome",initial["rome_nights"]),("naples",initial["naples_nights"])):
+        if key+suffix not in st.session_state:
+            st.session_state[key+suffix]=value
+    st.session_state[key+"rome"]=max(1,min(nights-1,st.session_state[key+"rome"]))
+    st.session_state[key+"naples"]=max(0,min(nights-st.session_state[key+"rome"]-1,
+                                             st.session_state[key+"naples"]))
     bases=[item["id"] for item in d["coast_bases"]]
     initial_base=initial.get("coast_base_proposed",initial.get("coast_base"))
-    base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
-                      format_func=lambda x:x.title(),key=key+"base")
-    st.caption(f"{rome+coast+naples} noites · {rome+coast+naples+1} dias de calendário.")
+    with st.expander("Editar distribuição e hospedagem"):
+        rome=st.number_input("Noites em Roma",min_value=1,max_value=nights-1,
+                            key=key+"rome")
+        naples=st.number_input("Noites em Nápoles (opcional)",min_value=0,
+                              max_value=nights-rome-1,key=key+"naples")
+        base=st.selectbox("Base costeira",bases,index=bases.index(initial_base),
+                          format_func=lambda x:x.title(),key=key+"base")
+        st.caption("As noites restantes ficam na costa. Nenhuma reserva é feita.")
+    coast=nights-rome-naples
+    from italy_timeline_ui import render_stay_strip
+    render_stay_strip([("Roma",rome),(places["italy_"+base],coast)]+
+                      ([("Nápoles",naples)] if naples else []))
+    st.caption(f"{duration} dias · {nights} noites · chegada e saída dependem dos voos.")
     config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
     # Use the unsaved edited snapshot as the source of the next layout.
     # The canonical adoption still checks the actual adopted snapshot.
@@ -266,7 +273,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
     optional=[x for x in lookup if x not in required]
     selected_initial=seed["itinerary_place_ids"]
-    st.markdown("#### 2. Composição da proposta de partida")
+    st.markdown("#### Destinos da viagem")
     st.caption("Escolhas do rascunho. Visitas oficiais são confirmadas depois.")
     selection_key=key+"dest_"+base+"_"+str(bool(naples))
     initial_optional=[x for x in selected_initial if x in optional]
@@ -275,14 +282,15 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     def import_wishes():
         current=st.session_state.get(selection_key,initial_optional)
         st.session_state[selection_key]=list(dict.fromkeys([*current,*to_import]))
-    st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
-              disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
-              on_click=import_wishes)
-    st.caption("Importa escolhas sem alterar o programa diário ou o plano. Destinos ‘Talvez’ são manuais.")
-    selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
-                             default=initial_optional if selection_key not in st.session_state else None,
-                             format_func=lambda x:lookup[x],key=selection_key,
-                             placeholder="Escolha destinos adicionais")
+    with st.expander("Personalizar destinos"):
+        st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
+                  disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
+                  on_click=import_wishes)
+        st.caption("Importa escolhas sem alterar o programa diário ou o plano. Destinos ‘Talvez’ são manuais.")
+        selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
+                                 default=initial_optional if selection_key not in st.session_state else None,
+                                 format_func=lambda x:lookup[x],key=selection_key,
+                                 placeholder="Escolha destinos adicionais")
     # A base is not an obligation to do every optional attraction.
     selected_set=set(required+selection)
     ordered=[x for x in selected_initial if x in selected_set]
@@ -307,11 +315,12 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     # widget identity. Scope includes identity, plan and adopted snapshot.
     editor_key=sha256(json.dumps([token,rome,coast,naples,base,ordered],
                                  ensure_ascii=False).encode()).hexdigest()[:16]
-    from italy_personalization_model import suggest_program,wishlist_coverage,adoption_choices
+    from italy_personalization_model import suggest_program,wishlist_coverage,adoption_choices,new_visit_activity_choices,suggestion_layout
     # Session-only explicit associations, scoped to account, plan and style.
     applied_key="ita01_personalized_"+sha256(json.dumps(
         [identity,plan["plan_id"],chosen],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
     applied=st.session_state.get(applied_key)
+    dirty_key=key+"manual_edits"
     suggestion=suggest_program(d,load_italy_transfers(),editorial,wishes,plan)
     # Widget values may be newer than the persisted in-session draft on
     # this rerun. Review the exact editorial text that will be replaced.
@@ -320,49 +329,47 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         for index,suffix in ((0,"title"),(2,"activities")):
             widget=f"ita01_editor_{editor_key}_{number}_{suffix}"
             if widget in st.session_state:
+                if row[index]!=st.session_state[widget]:
+                    st.session_state[dirty_key]=True
                 row[index]=st.session_state[widget]
     missing=[places[w["destination_id"]] for w in wishes
              if w["priority"] in ("must_visit","interested") and w["destination_id"] not in selected_set]
     if missing:
-        st.warning("Desejos ainda fora da composição: "+", ".join(missing))
-    with st.expander("Sugerir programa a partir dos destinos escolhidos",expanded=False):
-        st.caption("Uma alternativa editorial, priorizando desejos, descanso e poucas trocas. Não é otimização nem agenda.")
-        if suggestion["protected_days"]:
-            st.info("Datas oficiais preservadas; dias de referência ocupados: "+", ".join(map(str,suggestion["protected_days"])))
-        for item in suggestion["assignments"]:
-            st.markdown(f"**Sugestão · Dia {item['day']:02d} · {item['title']}**")
-            st.caption(item["description"])
-            if item["visit_minutes_range"]:
-                lo,hi=item["visit_minutes_range"]
-                st.caption(f"Visita estimada: {lo}–{hi} min, sem deslocamentos, filas ou retorno.")
-            if item["group_note"]:
-                st.caption(item["group_note"])
-            for leg in item["legs"]:
-                minutes=(f" · {leg['operator_minutes']} min de referência do operador (não porta a porta)"
-                         if leg["operator_minutes"] is not None else " · duração não verificada")
-                st.caption("Trecho de referência (não ida e volta completa): "+leg["label"]+": "+leg["mode"]+minutes+" · "+leg["risks"])
-                st.markdown("[Fonte logística]("+leg["source_url"]+") · consulta "+leg["checked_at"])
-            if not item["legs"] and item["attention"] in ("weather","logistics"):
-                st.caption("Acesso e retorno ainda não qualificados para esta base.")
-        for item in suggestion["unallocated"]+suggestion["partial_notes"]:
-            st.caption(places[item["destination_id"]]+": "+item["reason"])
-        if missing:
-            st.caption("Importe os desejos pendentes antes de sugerir sua distribuição.")
-        review_suggestion=sha256(json.dumps([source_scope,editorial,suggestion,wishes],
+        st.caption("Ainda fora da proposta: "+", ".join(missing))
+    use_wishes=st.checkbox("Considerar imperdíveis e desejos da Minha lista",value=True,
+                           key=key+"use_wishes")
+    needs_consent=bool(applied or adopted or st.session_state.get(dirty_key))
+    if needs_consent:
+        review_suggestion=sha256(json.dumps([source_scope,editorial,wishes,plan["revision"]],
                                            sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-        accepted=st.checkbox("Entendo que aplicar substitui o programa editorial atual, não as visitas ou datas oficiais.",
+        accepted=st.checkbox("Substituir meu rascunho atual por uma nova sugestão",
                              key=key+"personalize_"+review_suggestion)
-        if st.button("Aplicar programa sugerido",key="ita05c_apply_program",disabled=not accepted) and accepted:
-            for widget in list(st.session_state):
-                if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
-                    st.session_state.pop(widget,None)
-            editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
-            applied=deepcopy(suggestion)
-            st.session_state[applied_key]=applied
-            st.session_state.pop("italy_starter_pending",None)
-            st.success("Programa do rascunho atualizado. Revise antes de adotar.")
+    else:
+        accepted=True
+    request_key=key+"generate_request"
+    def request_suggestion():
+        if use_wishes:
+            import_wishes()
+        st.session_state[request_key]=True
+    st.button("Montar sugestão de roteiro" if not applied else "Gerar nova sugestão",
+              key="ita05c_apply_program",type="primary",disabled=not accepted,
+              on_click=request_suggestion)
+    if st.session_state.pop(request_key,False):
+        for widget in list(st.session_state):
+            if isinstance(widget,str) and widget.startswith("ita01_editor_"+editor_key+"_"):
+                st.session_state.pop(widget,None)
+        editorial={**editorial,"days_detail":deepcopy(suggestion["days_detail"])}
+        applied=deepcopy(suggestion)
+        st.session_state[applied_key]=applied
+        st.session_state[dirty_key]=False
+        st.session_state.pop("italy_starter_pending",None)
+        st.success("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
+    if applied:
+        st.caption("Sugestão personalizada · você pode editar dias e experiências antes de confirmar.")
+    else:
+        st.caption("Modelo inicial · personalize com os lugares que deseja conhecer.")
     coverage=wishlist_coverage(wishes,editorial,plan.get("flexible_visits",[]),applied,plan["departure_date"])
-    with st.expander(f"Minha lista · {sum(row['selected'] for row in coverage if row['priority']!='discarded')}/{len(active)} desejos na composição",
+    with st.expander(f"Minha lista · {sum(row['selected'] for row in coverage if row['priority']!='discarded')}/{len(active)} desejos na proposta",
                      expanded=False):
         from destination_photo_assets import preferred_destination_photo
         from ux501_destination_photo_service import curated_destination_photo
@@ -377,39 +384,60 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                     if photo:
                         _render_destination_media({"name":places[dest]},photo)
                     st.markdown("**"+places[dest]+"** · "+LABELS[row["priority"]])
-                    states=["Na composição" if row["selected"] else "Fora da composição",
-                            "Visita adotada" if row["official"] else "Não adotada"]
+                    states=["Na proposta" if row["selected"] else "Ainda não incluído",
+                            "No meu roteiro" if row["official"] else "Apenas sugestão"]
                     if row["exact_date"]:
                         states.append("Data oficial "+row["exact_date"])
                     if row["suggested_days"]:
                         states.append("Sugestão: dias "+", ".join(map(str,row["suggested_days"])))
                     else:
-                        states.append("Dia editorial não associado")
+                        states.append("Dia a definir")
                     st.caption(" · ".join(states))
         if not coverage:
             st.caption("Sua lista italiana está vazia; os modelos iniciais continuam disponíveis.")
-        st.caption("Visitas oficiais incluídas: "+(", ".join(places.get(x,x) for x in included) or "Nenhuma"))
+        st.caption("Destinos no meu roteiro: "+(", ".join(places.get(x,x) for x in included) or "Nenhuma"))
     catalog=load_attractions()
     from italy_timeline_ui import render_italy_timeline
-    edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key)
+    structured=applied if applied and applied.get("layout")==suggestion_layout(editorial) else None
+    edited=render_italy_timeline(editorial,plan,catalog,editor_key=editor_key,suggestion=structured,
+                                discarded_ids={w["destination_id"] for w in wishes if w["priority"]=="discarded"})
+    if edited!=editorial["days_detail"]:
+        st.session_state[dirty_key]=True
+    if structured is not None:
+        st.session_state[applied_key]=structured
+        applied=structured
     config["days_detail"]=edited
     drafts[chosen]={**editorial,"days_detail":deepcopy(edited)}
     st.session_state["ita01_drafts"]=drafts
     partition=adoption_choices(drafts[chosen],plan.get("flexible_visits",[]),wishes,
                                applied,plan["departure_date"],adopted)
     if partition["pending"]:
-        st.warning("Sem associação a um dia sugerido: "+", ".join(lookup[x] for x in partition["pending"])+
-                   ". Continuam na composição, mas só entram nas novas visitas e bilhetes se você escolher abaixo.")
-    pending_key=key+"pending_"+sha256(json.dumps([drafts[chosen],partition],sort_keys=True,
-                                             ensure_ascii=False).encode()).hexdigest()[:16]
+        st.warning("Ainda sem dia sugerido: "+", ".join(lookup[x] for x in partition["pending"])+
+                   ". Continuam na proposta, mas só entram nas novas visitas e bilhetes se você escolher abaixo.")
+    pending_store=key+"pending_saved"
+    pending_key=key+"pending_widget"
+    saved=st.session_state.get(pending_store,[])
+    valid=[x for x in saved if x in partition["pending"]]
+    if pending_key not in st.session_state or st.session_state[pending_key]!=valid:
+        st.session_state[pending_key]=valid
+    def remember_pending():
+        st.session_state[pending_store]=list(st.session_state[pending_key])
     pending=st.multiselect("Incluir também como visitas pendentes, sem data",
                            partition["pending"],format_func=lambda x:lookup[x],
-                           key=pending_key,placeholder="Nenhuma inclusão pendente") if partition["pending"] else []
+                           key=pending_key,on_change=remember_pending,
+                           placeholder="Nenhuma inclusão pendente") if partition["pending"] else []
+    st.session_state[pending_store]=list(pending)
     if partition["discarded"]:
         st.info("Descartados não serão acrescentados: "+", ".join(lookup[x] for x in partition["discarded"])+
                 ". Altere a prioridade na Minha lista para voltar a incluí-los.")
     new_visits=partition["allocated"]+pending
-    preview=italy_starter_preview(plan,catalog,chosen,configuration=config,new_visit_destinations=new_visits)
+    new_activities=(new_visit_activity_choices(drafts[chosen],applied,plan.get("flexible_visits",[]),
+                         plan["departure_date"],new_visits) if applied else None)
+    if new_activities is not None and any(len(ids)>5 for ids in new_activities.values()):
+        st.warning("Revise as experiências: cada destino admite até cinco atrações no roteiro.")
+        return
+    preview=italy_starter_preview(plan,catalog,chosen,configuration=config,new_visit_destinations=new_visits,
+                                 new_visit_attractions=new_activities)
     outside=preview["retained_outside"]
     removals=[]
     if outside:
@@ -425,7 +453,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                                placeholder="Nenhuma remoção automática")
         if removals:
             preview=italy_starter_preview(plan,catalog,chosen,configuration=config,
-                                          remove_destinations=removals,new_visit_destinations=new_visits)
+                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
     snapshot=preview["snapshot"]
     groups=st.session_state.get("ux48_weekend_groups")
     if not preview["conflict"] and groups is not None and preview["italy_days_delta"]:
@@ -433,7 +461,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         from ux48_weekend_groups_model import validate_groups
         try:
             candidate=adopt_italy_starter(plan,catalog,chosen,confirmed=True,configuration=config,
-                                          remove_destinations=removals,new_visit_destinations=new_visits)
+                                          remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
             validate_groups(groups,candidate,catalog)
         except ValueError as exc:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
@@ -448,7 +476,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     discarded=[places[row["destination_id"]] for row in wishes
                if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
     if discarded:
-        st.warning("A proposta existente contém destinos marcados para descartar: "+", ".join(discarded)+
+        st.warning("A proposta contém destinos marcados para descartar: "+", ".join(discarded)+
                    ". Revise a seleção ou hospedagem; nada será removido automaticamente.")
     st.caption("Adotar salva a distribuição e o programa exibidos; não confirma hotel, datas ou reservas.")
     review_visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
@@ -468,9 +496,9 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
-    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits],
+    review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    if st.button("Usar esta proposta como ponto de partida",
+    if st.button("Revisar roteiro",
                  key="italy_starter_open",type="primary",disabled=bool(preview["conflict"])):
         st.session_state["italy_starter_pending"]=review_token
     if st.session_state.get("italy_starter_pending")==review_token:
@@ -479,12 +507,18 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             st.caption(f"{snapshot['days']} dias · Roma {rome} · Costa {coast} ({base.title()}) · Nápoles {naples} noites.")
             st.caption("O programa editorial completo está na timeline acima; datas oficiais permanecem separadas.")
             st.markdown("**Lugares que serão acrescentados**")
-            for dest_id,_,period in preview["to_add"]:
+            from itinerary_flow_model import get_choice
+            for dest_id,ids,period in preview["to_add"]:
                 st.caption("• "+lookup[dest_id]+" · "+("pendente, sem data · " if dest_id in pending else "")+period)
+                names={a["id"]:a["name"] for a in get_choice(catalog,dest_id)["attractions"]}
+                st.caption(("Experiências: "+", ".join(names[x] for x in ids)) if ids else
+                           "Experiências a escolher; nenhuma atração foi adicionada automaticamente.")
+            if new_activities is None:
+                st.caption("Modelo inicial: novas visitas usam as atrações padrão do catálogo; personalize para escolher experiências.")
             if partition["pending"] or partition["discarded"]:
                 excluded=[x for x in partition["pending"]+partition["discarded"] if x not in new_visits]
                 if excluded:
-                    st.caption("Apenas na composição, sem nova visita nem bilhete de passeio: "+", ".join(lookup[x] for x in excluded))
+                    st.caption("Apenas na proposta, sem nova visita nem bilhete de passeio: "+", ".join(lookup[x] for x in excluded))
             if preview["unchanged"]:
                 st.caption("Já escolhidos e mantidos: "+", ".join(lookup[x] for x in preview["unchanged"]))
             if preview["retained_outside"]:
@@ -506,11 +540,11 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                            ". Outros custos permanecem a revisar.")
             a,b=st.columns(2)
             with a:
-                if st.button("Confirmar inclusão",key="italy_starter_confirm",type="primary",
+                if st.button("Confirmar roteiro",key="italy_starter_confirm",type="primary",
                              disabled=bool(preview["conflict"])):
                     try:
                         accept_italy_starter(chosen,confirmed=True,configuration=config,
-                                             remove_destinations=removals,new_visit_destinations=new_visits)
+                                             remove_destinations=removals,new_visit_destinations=new_visits,new_visit_attractions=new_activities)
                     except ValueError as exc:
                         st.error(str(exc))
                     else:
