@@ -9,3 +9,6 @@ Objetivo: Esch-sur-Alzette, Namur, Arlon, Liège e Trier. A captura de tela apre
 5. Meta de 57,1% é alvo de pesquisa, não gate que autoriza fabricação. Parar por rendimento decrescente documentado. CI e revisão antes de merge; não declarar ganho antes de validação.
 
 Comando: python -m tools.data50b2_coverage_audit (catálogo e exemplo REC12); opcional --destinations ID1 ID2 ... para reproduzir recorte explícito. Saída DATA50B2_BASELINE na CI. Não escreve arquivos privados nem consulta rede.
+
+
+Review: manter URL selecionada, URL REC06 anexada e fonte integral em campos separados; marcar disputa e estado canônico de pendência mesmo quando houver tempo documental. Denominador zero é N/A. Recorte explícito somente em execução local, não em logs públicos; relatório falha se matriz incompleta. Testar esses casos sem modificar dados reais.
