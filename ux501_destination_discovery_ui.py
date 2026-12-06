@@ -323,6 +323,9 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
         subset = matches[(page-1)*page_size:page*page_size]
     plan = active_plan()
     photos = resolve_destination_photos(subset)
+    if stage == ITALY_STAGE:
+        from italy_honeymoon_model import load_honeymoon
+        italy_prices = load_honeymoon()["prices"]
     for row_index, row_items in enumerate(_destination_rows(subset)):
         with st.container(key=f"ux53_row_destinations_{row_index * 3}"):
             # Avoid empty bordered cards for searches returning 1 or 2 places.
@@ -355,7 +358,14 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                         with st.expander("Ver atrações e fontes · detalhes", expanded=focused is not None):
                             if photo and photo.get("subject"):
                                 st.caption("Na foto: "+photo["subject"])
-                            if item["attractions"]:
+                            if item["attractions"] and stage == ITALY_STAGE:
+                                from italy_honeymoon_ui import render_italy_activity_details
+                                records = [a["documentary_record"] for a in item["attractions"]]
+                                render_italy_activity_details(records, italy_prices)
+                                for record in records:
+                                    if not record.get("details"):
+                                        st.markdown("- "+record["name"])
+                            elif item["attractions"]:
                                 for attraction in item["attractions"]:
                                     label = attraction["name"]
                                     if attraction.get("source_url"):
