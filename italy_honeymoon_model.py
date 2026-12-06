@@ -247,14 +247,18 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                                 original["naples_nights"]) and
                        coast_base==original["coast_base_proposed"])
     if itinerary_place_ids is None:
-        if same_distribution:
-            ids=original["itinerary_place_ids"]
-        else:
-            # A changed distribution is not permission to book every stop
-            # in the old template. Start with the lodging bases.
-            ids=["italy_rome","italy_"+coast_base]
-            if naples_nights:
-                ids.append("italy_naples")
+        # Keep existing selected stops when changing duration; only remove
+        # the former overnight base and the overnight-only Naples stop.
+        ids=list(original["itinerary_place_ids"])
+        if coast_base!=original["coast_base_proposed"]:
+            previous="italy_"+original["coast_base_proposed"]
+            ids=[x for x in ids if x!=previous]
+            if "italy_"+coast_base not in ids:
+                ids.insert(1,"italy_"+coast_base)
+        if naples_nights and "italy_naples" not in ids:
+            ids.append("italy_naples")
+        elif not naples_nights:
+            ids=[x for x in ids if x!="italy_naples"]
     else:
         ids=deepcopy(itinerary_place_ids)
     required={"italy_rome","italy_"+coast_base}
@@ -274,11 +278,30 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                         "low","a definir","flex"]
             def transfer(title,place,description):
                 return [title,place,description,"low","a definir","logistics"]
+            def fit(rows,capacity,place):
+                # Do not silently discard a template activity on shortening.
+                if len(rows)>capacity:
+                    raise ValueError("Menos noites em "+place+
+                                     ": revise o programa editorial antes de aplicar")
+                return deepcopy(rows)+[free(place) for _ in range(capacity-len(rows))]
+            old_rome=original["rome_nights"]
+            old_coast=original["coast_nights"]
+            old_rows=original["days_detail"]
             coast=places["italy_"+coast_base]
-            program=[transfer("Chegada","Roma","Chegada, instalação e descanso.")]
-            program.extend(free("Roma") for _ in range(rome_nights-1))
-            program.append(transfer("Troca de base",coast,"Deslocamento e instalação; não é dia inteiro de turismo."))
-            program.extend(free(coast) for _ in range(coast_nights-1))
+            program=fit(old_rows[:old_rome],rome_nights,"Roma")
+            # Only reuse coastal transport descriptions when the departure
+            # base and destination choices are unchanged.
+            same_coast=(coast_base==original["coast_base_proposed"] and
+                        set(ids)-{"italy_naples"}==set(original["itinerary_place_ids"])-{"italy_naples"})
+            if same_coast:
+                coastal=deepcopy(old_rows[old_rome:old_rome+old_coast])
+                # Flexible/rest days may be removed first when shortening.
+                while len(coastal)>coast_nights and len(coastal)>1 and coastal[-1][5]=="flex":
+                    coastal.pop()
+                program.extend(fit(coastal,coast_nights,coast))
+            else:
+                program.append(transfer("Troca de base",coast,"Deslocamento e instalação; não é dia inteiro de turismo."))
+                program.extend(free(coast) for _ in range(coast_nights-1))
             if naples_nights:
                 program.append(transfer("Troca de base","Nápoles","Deslocamento e instalação."))
                 program.extend(free("Nápoles") for _ in range(naples_nights-1))
