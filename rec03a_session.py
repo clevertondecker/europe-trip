@@ -35,6 +35,9 @@ def clear_recommendation_context(state, *, clear_finance=False):
             or (clear_finance and key.startswith(("fin03b_", "fin04a_")))
         ):
             state.pop(key, None)
+    if clear_finance:
+        from ux_planning_journey_model import clear_workflow_context
+        clear_workflow_context(state)
     # FIN03B (including ITA03) and FIN04A contain session-only financial hypotheses.
     # Restore or account change must not resurrect those even for the same plan ID.
     # Importing only the wishlist does not invalidate the independent financial draft.

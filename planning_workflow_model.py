@@ -104,6 +104,18 @@ def preference_options(plan, discovery):
     return {key: name for key, name in names.values()}
 
 
+def preference_review(plan, destination_ids, *, scope_ids=None):
+    """Explicit intent conflicts, not automatic adoption or exclusions."""
+    from destination_identity import outing_destination_id
+    included={outing_destination_id(key) for key in destination_ids}
+    scope=None if scope_ids is None else {outing_destination_id(key) for key in scope_ids}
+    def relevant(field):
+        return {outing_destination_id(key) for key in plan.get(field,[])
+                if scope is None or outing_destination_id(key) in scope}
+    return {"avoided_included": sorted(included & relevant("excluded_destinations")),
+            "priorities_missing": sorted(relevant("mandatory_destinations") - included)}
+
+
 def approve_settings(plan:dict,preview:dict,*,confirmed:bool=False)->dict:
     if not confirmed:return deepcopy(plan)
     changes=reviewed_changes(plan,preview)

@@ -91,12 +91,15 @@ def recommendations(plan,attractions,routes,risks):
         base=plan["base_city"]
         from destination_identity import outing_destination_id
         unavailable={outing_destination_id(d) for d in
-                     [base,*plan["packages"],*plan.get("excluded_destinations",[])]}
+                     [base,*plan["packages"],*plan.get("excluded_destinations",[]),
+                      *(v["destination_id"] for v in plan.get("flexible_visits",[]))]}
+        priorities={outing_destination_id(d) for d in plan.get("mandatory_destinations",[])}
         if attractions is None:
             from attractions_model import load_attractions
             attractions=load_attractions()
         candidates=[d["id"] for d in attractions["destinations"]
                     if d["kind"]!="overnight" and outing_destination_id(d["id"]) not in unavailable]
+        candidates.sort(key=lambda d: outing_destination_id(d) not in priorities)
         references=planning_route_references(base,candidates)
         for dest in candidates:
             # Alternatives need only the qualified live selection, not the

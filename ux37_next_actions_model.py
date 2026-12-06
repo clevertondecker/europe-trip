@@ -11,7 +11,7 @@ from trip_plan_model import BASES
 from destination_identity import canonical_destination_id
 
 ACTIONS = {
-    "housing": ("Comparar hospedagem para a estadia", "Explorar", "Comparar"),
+    "housing": ("Pesquisar hospedagem da cidade-base", "Explorar", "Cidades-base"),
     "return": ("Verificar trem de volta", "Explorar", "Passeios"),
     "cost": ("Conferir custos pendentes", "Orçamento", "Detalhamento"),
     "organize": ("Organizar passeio sem período ou data", "Meu roteiro", "Organizar viagem"),
@@ -65,7 +65,7 @@ def next_actions(plan: dict, catalog: dict, evidence: dict, *, limit: int = 4, w
                 "detail": "Conferir horários de retorno, conexões e último trecho para a data escolhida. "
                           "A ausência de pesquisa não significa que o trajeto é inviável.",
                 "why": "O retorno é necessário para avaliar um bate-volta.",
-                "area": "Explorar", "section": "Passeios",
+                "area": "Explorar", "section": "Cidades-base",
                 "destination_id": destination, "source": returning.get("source_url"),
                 "status": "Pesquisa incompleta",
             })
@@ -90,7 +90,7 @@ def next_actions(plan: dict, catalog: dict, evidence: dict, *, limit: int = 4, w
                 "detail": "Escolha um período quando fizer sentido; não é necessário reservar uma data.",
                 "why": "O passeio já está no roteiro, mas ainda não foi organizado.",
                 "area": "Meu roteiro", "section": "Organizar viagem",
-                "destination_id": row["id"], "source": None,
+                "destination_id": row["id"], "stage": row["stage"], "source": None,
                 "status": "Decisão do viajante",
             })
     # Stable explicit decision order; no quality score or arbitrary weight.

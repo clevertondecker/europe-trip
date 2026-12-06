@@ -133,6 +133,10 @@ def _form_settings(plan:dict)->None:
             from trip01_supplemental_discovery import build_trip_discovery
             named=preference_options(plan,build_trip_discovery())
             with st.expander("Preferências principais"):
+                st.caption("Intenções do planejamento, distintas de Minha lista. "
+                           "O consultor europeu considera exclusões nas alternativas pesquisadas; "
+                           "as demais preferências orientam a revisão manual. "
+                           "Não filtram automaticamente as sugestões de bases nem substituem o roteiro.")
                 must=st.multiselect("Destinos que quero priorizar",list(named),
                     default=plan.get("mandatory_destinations",[]),
                     format_func=lambda key:named[key],key="workflow_priority_destinations", placeholder="Escolha uma ou mais opções")

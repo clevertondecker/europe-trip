@@ -246,7 +246,14 @@ def _logistics(v):
             st.caption("Tempo médio/típico ainda não documentado neste recorte.")
         elif any(r.get("Tempo médio/típico")=="—" for r in table):
             st.caption("— = tempo médio/típico não documentado.")
-        with st.expander("Fontes, estações e divergências por destino"):
+        focus=st.session_state.get("ux37_return_research")
+        focused=(isinstance(focus,dict) and focus.get("base")==v["city"]["id"]
+                 and focus.get("destination") in {r["destination_id"] for r in rows})
+        if focused:
+            st.caption("Pesquisa de retorno: confira a conexão de "+next(
+                r["name"] for r in rows if r["destination_id"]==focus["destination"])
+                +". As referências abaixo são de ida, não comprovam o retorno.")
+        with st.expander("Fontes, estações e divergências por destino",expanded=focused):
             chosen=st.selectbox("Detalhar destino", [r["destination_id"] for r in rows],
                                 format_func=lambda k:next(destination_name(r) for r in rows if r["destination_id"]==k),
                                 key=v["widget_prefix"]+"_route_detail_"+v["city"]["id"]+"_"+str(ROUTE_SCOPES.index(scope)))
