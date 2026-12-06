@@ -97,11 +97,17 @@ def _form_settings(plan:dict)->None:
         st.caption("Suas escolhas atuais são a referência. Alterações são revisadas "
                    "e confirmadas antes de atualizar o plano.")
         with st.form("workflow_trip_settings",clear_on_submit=False):
+            from datetime import date
+            depart=st.date_input("Data de partida",value=date.fromisoformat(plan["departure_date"]),
+                                 min_value=date(2027,9,5),key="workflow_departure_date")
+            st.caption("A data de chegada dependerá do voo; o calendário usa a partida como referência ilustrativa.")
             a,b,c=st.columns(3)
             total=a.number_input("Duração total (dias)",min_value=65,max_value=75,
                                  value=plan["total_days"],step=1)
-            italy=b.number_input("Dias na Itália",min_value=8,max_value=12,
-                                 value=plan["italy_days"],step=1)
+            italy=b.number_input("Dias na Itália",min_value=min(10,plan["italy_days"]),max_value=15,
+                                 value=plan["italy_days"],step=1,disabled=bool(plan.get("italy_proposal")))
+            if plan.get("italy_proposal"):
+                st.caption("Ajuste a duração e as noites juntas na etapa Itália.")
             c.metric("Temporada europeia",str(int(total)-int(italy))+" dias")
             with st.expander("Detalhes de férias e instalação"):
                 x,y=st.columns(2)
@@ -142,14 +148,17 @@ def _form_settings(plan:dict)->None:
                     "Preferências específicas continuam editáveis ao escolher passeios.")
             submitted=st.form_submit_button("Revisar as mudanças",type="primary")
         if submitted:
-            candidate=dict(total_days=int(total),italy_days=int(italy),
+            candidate=dict(departure_date=depart.isoformat(),total_days=int(total),italy_days=int(italy),
                            vacation_days=int(vacation),setup_days=int(setup),
                            base_city=city,profile=profile,budget_scenario=budget,
                            mandatory_destinations=list(must),
                            excluded_destinations=list(avoid))
             try:
-                st.session_state["workflow_settings_preview"]=preview_settings(
-                    active_plan(),candidate)
+                review=preview_settings(active_plan(),candidate)
+                if {"departure_date","total_days","italy_days","vacation_days","setup_days"} & review["changes"].keys():
+                    from planning_session import validate_timing_groups
+                    validate_timing_groups(active_plan(),review["proposed_plan"])
+                st.session_state["workflow_settings_preview"]=review
             except (ValueError,TypeError,KeyError) as exc:
                 st.session_state.pop("workflow_settings_preview",None)
                 st.error("Revise suas premissas: "+str(exc))
@@ -162,7 +171,7 @@ def _form_settings(plan:dict)->None:
                 st.info("As configurações já são iguais às do plano.")
             else:
                 st.markdown("**Antes de aplicar**")
-                labels={"total_days":"Duração total","italy_days":"Dias na Itália",
+                labels={"departure_date":"Data de partida","total_days":"Duração total","italy_days":"Dias na Itália",
                         "vacation_days":"Férias iniciais","setup_days":"Instalação",
                         "base_city":"Base","profile":"Estilo","budget_scenario":"Orçamento",
                         "mandatory_destinations":"Destinos prioritários",
@@ -219,7 +228,7 @@ def _form_alternative(plan:dict)->None:
                              value=plan["total_days"],step=1,
                              key="workflow_alt_total_days")
         c,d=st.columns(2)
-        italy=c.number_input("Dias na Itália (alternativa)",min_value=8,max_value=12,
+        italy=c.number_input("Dias na Itália (alternativa)",min_value=min(10,plan["italy_days"]),max_value=15,
                              value=plan["italy_days"],step=1,key="workflow_alt_italy_days")
         budget=d.selectbox("Orçamento da alternativa",list(BUDGET_LABELS),
                            index=list(BUDGET_LABELS).index(plan["budget_scenario"]),
@@ -256,7 +265,9 @@ def _form_alternative(plan:dict)->None:
                 st.button("Ver impactos em passeios, rotas e custos",
                           key="workflow_alt_detailed_impact",
                           on_click=open_detailed_impact)
-            if not comparison["can_apply_official"]:
+            if comparison.get("requires_italy_review"):
+                st.info("Para adotar outra duração, revise a distribuição de noites na etapa Itália.")
+            elif not comparison["can_apply_official"]:
                 st.info("A candidata tem pesquisa exploratória, mas ainda não integra "
                         "as quatro bases validadas no modelo oficial. Não pode ser "
                         "promovida sem revisão de rotas, custos e regras.")
@@ -265,8 +276,11 @@ def _form_alternative(plan:dict)->None:
                              key="workflow_alt_review"):
                     changes={key:after for key,(_,after) in
                              comparison["differences"].items()}
-                    st.session_state["workflow_alt_preview"]=preview_settings(
-                        plan,changes)
+                    try:
+                        st.session_state["workflow_alt_preview"]=preview_settings(plan,changes)
+                    except (ValueError,KeyError,TypeError) as exc:
+                        st.session_state.pop("workflow_alt_preview",None)
+                        st.error(str(exc))
                 approved=st.session_state.get("workflow_alt_preview")
                 if approved:
                     if approved["original_revision"]!=plan["revision"]:

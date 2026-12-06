@@ -213,41 +213,74 @@ def schedule_italy_day(plan:dict,catalog:dict,dest_id:str,
     return change_plan(plan,{"flexible_visits":visits})
 
 
-def italy_starter_preview(plan:dict,catalog:dict,variant:str)->dict:
-    """Preview a *complete, distinct* proposal before a single atomic adoption."""
+def italy_starter_preview(plan:dict,catalog:dict,variant:str,*,configuration:dict|None=None,
+                          remove_destinations:list[str]|None=None)->dict:
+    """Preview the exact candidate and its calendar impacts without mutation."""
+    from italy_honeymoon_model import flexible_proposal_snapshot
     data=load_honeymoon()
-    snapshot=proposal_snapshot(data,variant)
+    if configuration is None:
+        snapshot=proposal_snapshot(data,variant)
+    else:
+        configuration=deepcopy(configuration)
+        previous=plan.get("italy_proposal")
+        if previous is not None and previous["variant"]==variant:
+            if configuration.get("previous_snapshot",previous)!=previous:
+                raise ValueError("O programa italiano foi alterado; revise a configuração")
+            configuration["previous_snapshot"]=previous
+        elif configuration.get("previous_snapshot") is not None:
+            raise ValueError("Programa italiano anterior incompatível com o plano")
+        snapshot=flexible_proposal_snapshot(data,variant,**configuration)
     lookup={d["id"]:d for d in destinations(catalog)}
     starter=[]
     for dest_id in snapshot["itinerary_place_ids"]:
         available=lookup[dest_id]["attractions"]
-        # Rome's three major research clusters and Amalfi's first two,
-        # plus at least one attraction per other research-backed stop.
         count=3 if dest_id=="italy_rome" else 2 if dest_id=="italy_amalfi" else 1
         chosen=[a["id"] for a in available[:count]]
         period=("Durante Roma" if dest_id=="italy_rome"
-                else "Última noite em Nápoles" if dest_id=="italy_naples"
+                else "Última noite em Nápoles" if dest_id=="italy_naples" and snapshot["naples_nights"]
                 else "Durante a Costa Amalfitana")
         starter.append((dest_id,chosen,period))
     added=[x for x in starter if not is_selected(plan,x[0])]
     unchanged=[x[0] for x in starter if is_selected(plan,x[0])]
+    selected=set(snapshot["itinerary_place_ids"])
+    outside=[deepcopy(v) for v in plan.get("flexible_visits",[])
+             if v["stage"]==ITALY_STAGE and v["destination_id"] not in selected]
+    removable={v["destination_id"] for v in outside}
+    remove=[] if remove_destinations is None else remove_destinations
+    if (not isinstance(remove,list) or any(not isinstance(x,str) for x in remove)
+            or len(set(remove))!=len(remove) or not set(remove)<=removable):
+        raise ValueError("Remova somente visitas italianas existentes fora da nova proposta")
+    removed=[v for v in outside if v["destination_id"] in remove]
+    retained=[v for v in outside if v["destination_id"] not in remove]
+    visits=[deepcopy(v) for v in plan.get("flexible_visits",[])
+            if not (v["stage"]==ITALY_STAGE and v["destination_id"] in remove)]
+    for dest_id,ids,period in added:
+        visits.append(_validated_choice(catalog,dest_id,ids,period))
+    changes={"flexible_visits":visits,"italy_proposal":snapshot,"italy_days":snapshot["days"]}
+    error=None
+    try:
+        change_plan(plan,changes)
+    except ValueError as exc:
+        error=str(exc)
     return {"variant":variant,"snapshot":snapshot,"to_add":added,
-            "unchanged":unchanged,"requires_confirmation":True,
+            "unchanged":unchanged,"retained_outside":retained,"removed":removed,
+            "candidate_visits":visits,"requires_confirmation":True,
             "does_not_set_dates":True,"hotel_base_approved":False,
-            "reservations":False}
+            "reservations":False,"conflict":error,
+            "italy_days_delta":snapshot["days"]-plan["italy_days"]}
 
 
 def adopt_italy_starter(plan:dict,catalog:dict,variant:str,
-                        *,confirmed:bool=False)->dict:
+                        *,confirmed:bool=False,configuration:dict|None=None,
+                        remove_destinations:list[str]|None=None)->dict:
     if not confirmed:return deepcopy(plan)
-    preview=italy_starter_preview(plan,catalog,variant)
-    visits=deepcopy(plan.get("flexible_visits",[]))
-    for dest_id,ids,period in preview["to_add"]:
-        visits.append(_validated_choice(catalog,dest_id,ids,period))
-    # A single revision contains the full proposal (day by day, coast base,
-    # and 4/4/1 vs. 4/5/0 nights), preserving existing individual selections.
-    return change_plan(plan,{"flexible_visits":visits,
-                             "italy_proposal":preview["snapshot"]})
+    preview=italy_starter_preview(plan,catalog,variant,configuration=configuration,
+                                  remove_destinations=remove_destinations)
+    if preview["conflict"]:
+        raise ValueError(preview["conflict"])
+    return change_plan(plan,{"flexible_visits":preview["candidate_visits"],
+                             "italy_proposal":preview["snapshot"],
+                             "italy_days":preview["snapshot"]["days"]})
 
 
 def validate_flow_backup(plan:dict,catalog:dict)->None:
@@ -263,6 +296,11 @@ def validate_flow_backup(plan:dict,catalog:dict)->None:
             raise ValueError("Formato da proposta italiana não reconhecido")
         if stored["status"]!="proposta exploratória" or stored["reserved"] or stored["hotel_confirmed"]:
             raise ValueError("Backup não pode afirmar reserva italiana")
+        from italy_honeymoon_model import flexible_proposal_snapshot
+        flexible_proposal_snapshot(load_honeymoon(),stored["variant"],
+            rome_nights=stored["rome_nights"],coast_nights=stored["coast_nights"],
+            naples_nights=stored["naples_nights"],coast_base=stored["coast_base_proposed"],
+            itinerary_place_ids=stored["itinerary_place_ids"],days_detail=stored["days_detail"])
     for row in plan.get("flexible_visits",[]):
         clean=_validated_choice(catalog,row["destination_id"],
                                 row["attractions"],row["period"])

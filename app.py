@@ -1307,22 +1307,22 @@ elif page == "Roteiro":
                     unsafe_allow_html=True)
         st.caption("As etapas são projeções, não compromissos nem bilhetes. "
                    "Altere as premissas para identificar dias disponíveis aos passeios.")
+        current=active_plan()
         col1,col2,col3 = st.columns(3,gap="medium")
         with col1:
-            depart=st.date_input("Saída candidata",value=date.fromisoformat(data["departure_candidate"]),
+            depart=st.date_input("Saída candidata",value=date.fromisoformat(current["departure_date"]),
                                  min_value=date(2027,9,5),key="itinerary_departure")
         with col2:
-            total_days=st.slider("Duração total (dias)",65,75,70,key="itinerary_total_days")
+            total_days=st.slider("Duração total (dias)",65,75,current["total_days"],key="itinerary_total_days")
         with col3:
-            vacation_days=st.slider("Férias iniciais (dias)",20,30,25,key="itinerary_vacation_days")
-        italy_days=st.slider("Etapa italiana (dias)",8,12,int(data["italy_days_approx"]),
+            vacation_days=st.slider("Férias iniciais (dias)",20,30,current["vacation_days"],key="itinerary_vacation_days")
+        italy_days=st.slider("Etapa italiana (dias)",min(10,current["italy_days"]),15,current["italy_days"],
                              key="itinerary_italy_days")
-        setup_days=st.slider("Instalação na cidade-base (dias)",3,5,4,key="itinerary_setup_days")
-        fields={"departure_date":depart.isoformat(),"total_days":total_days,
-                "italy_days":italy_days,"vacation_days":vacation_days,
-                "setup_days":setup_days}
-        if any(active_plan()[k]!=v for k,v in fields.items()):
-            update_fields(**fields)
+        setup_days=st.slider("Instalação na cidade-base (dias)",1,5,current["setup_days"],key="itinerary_setup_days")
+        st.caption("Simulação ilustrativa: não altera o plano. Para adotar datas ou duração, use as configurações do roteiro e da Itália.")
+        if vacation_days<=italy_days+setup_days:
+            st.warning("Férias insuficientes para Itália e instalação.")
+            st.stop()
         schedule=calendar_plan(depart,total_days,italy_days,vacation_days,setup_days)
         explore_calendar=active_plan()["assignments"]
         destination_names={dest["id"]:dest["name"] for dest in load_attractions()["destinations"]}

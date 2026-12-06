@@ -84,14 +84,41 @@ def preview_nights(scenario:dict,extra_night:bool=False)->dict:
             "requires_official_italy_days_change":bool(extra_night)}
 
 
-def ticket_sample(payload:dict,scenario_id:str,travelers:int=2)->dict:
+def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,visits=None)->dict:
     """Selected distinct *2026 ticket samples*, not all costs of the holiday."""
     if type(travelers) is not int or travelers<1:raise ValueError("Invalid party size")
     s=next((x for x in payload["scenarios"] if x["id"]==scenario_id),None)
     if s is None:raise ValueError("Cenário desconhecido")
     prices={x["id"]:x for x in payload["prices"]}
     items=[]
-    for key in s["key_paid_refs"]:
+    keys=s["key_paid_refs"]
+    if snapshot is not None:
+        if snapshot["variant"]!=scenario_id:
+            raise ValueError("Proposta e variante incompatíveis")
+        # Only historical references matching the actual base and selected
+        # experiences; unresearched legs remain in the manual/remaining costs.
+        base=snapshot["coast_base_proposed"]
+        selected={v["destination_id"] for v in (visits or [])}
+        activities={a for v in (visits or []) for a in v["attractions"]}
+        keys=["fco_termini","rome_salerno"]
+        transfers={"maiori":"salerno_maiori","minori":"salerno_minori"}
+        if base in transfers:
+            keys.append(transfers[base])
+        if snapshot["naples_nights"]:
+            keys.append("naples_alibus")
+        for activity,ref in (("italy_rome__1","colosseum_forum"),
+                             ("italy_rome__2","vatican_online"),
+                             ("italy_rome__3","pantheon"),
+                             ("italy_pompeii__1","pompeii_express")):
+            if activity in activities:
+                keys.append(ref)
+        for destination in ("amalfi","positano"):
+            key=base+"_"+destination+"_rt"
+            if "italy_"+destination in selected and key in prices:
+                keys.append(key)
+        if "italy_capri" in selected and base in {"maiori","amalfi"}:
+            keys.extend([base+"_capri_rt","capri_landing"])
+    for key in keys:
         p=prices[key]
         subtotal=Decimal(str(p["eur_per_person"]))*UNITS[p["unit"]]*travelers
         items.append({"id":p["id"],"name":p["name"],
@@ -130,9 +157,14 @@ def optional_comparison(payload:dict)->list[dict]:
     ]
 
 
+def priced_visit_scope(visits)->list:
+    """Canonical selection only: dates/editorial text do not determine ticket prices."""
+    return sorted((v["destination_id"],sorted(v["attractions"])) for v in (visits or []))
+
+
 def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
                       eurfx:float,extra_night:bool=False,*,remaining_allowance_eur=None,
-                      airfare_covered_ticket_ids=())->dict:
+                      airfare_covered_ticket_ids=(),snapshot=None,visits=None)->dict:
     """Only for a user-supplied Italian-period sensitivity; not global total."""
     try:
         rate=Decimal(str(eurfx))
@@ -141,7 +173,11 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
         raise ValueError("Câmbio inválido")
     scenario=next((x for x in payload["scenarios"] if x["id"]==scenario_id),None)
     if not scenario:raise ValueError("Cenário inválido")
-    sample=ticket_sample(payload,scenario_id)
+    if snapshot is not None:
+        if extra_night or snapshot["variant"]!=scenario_id:
+            raise ValueError("Use a distribuição da proposta sem noite adicional duplicada")
+        scenario=snapshot
+    sample=ticket_sample(payload,scenario_id,snapshot=snapshot,visits=visits)
     excluded=set(airfare_covered_ticket_ids)
     available={r["id"] for r in sample["items"]}&AIRPORT_TICKET_IDS
     if not excluded<=available:
@@ -192,7 +228,10 @@ def manual_italy_cost(payload:dict,scenario_id:str,values:dict,
             "flight_double_count_prevented":True,
             "complete_2027_quote":False,
             "extra_night_included":bool(extra_night),
-            "other_missing":sample["missing"]}
+            "window":preview_nights(scenario,extra_night),
+            "snapshot":snapshot,
+             "priced_visit_scope":priced_visit_scope(visits) if snapshot is not None else None,
+             "other_missing":sample["missing"]}
 
 
 def italy_itinerary_places(payload:dict|None=None)->list[dict]:
@@ -220,21 +259,151 @@ def proposal_snapshot(payload:dict,scenario_id:str)->dict:
     }
 
 
+
+def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
+                               coast_nights:int,naples_nights:int,coast_base:str,
+                               itinerary_place_ids:list[str]|None=None,
+                               days_detail:list[list[str]]|None=None,reset_editorial:bool=False,
+                               previous_snapshot:dict|None=None)->dict:
+    """Build an editable hypothesis in the existing snapshot format.
+
+    The original research remains immutable. No dates, bookings, ticket prices
+    or attendance are inferred from a changed distribution. Free days are
+    explicit editorial rows rather than unscheduled obligations.
+    """
+    from copy import deepcopy
+
+    original=proposal_snapshot(payload,scenario_id)
+    if previous_snapshot is not None:
+        if previous_snapshot["variant"]!=scenario_id:
+            raise ValueError("O programa anterior pertence a outro estilo")
+        original=deepcopy(previous_snapshot)
+    counts=(rome_nights,coast_nights,naples_nights)
+    if (any(type(n) is not int for n in counts) or
+            rome_nights<1 or coast_nights<1 or naples_nights<0 or
+            not 9<=sum(counts)<=14):
+        raise ValueError("Distribua de 9 a 14 noites entre Roma e a costa; Nápoles é opcional")
+    bases={b["id"]:b["label"] for b in payload["coast_bases"]}
+    if coast_base not in bases:
+        raise ValueError("Base costeira não pesquisada")
+    places={p["id"]:p["name"] for p in payload["itinerary_places"]}
+    same_distribution=(counts==(original["rome_nights"],original["coast_nights"],
+                                original["naples_nights"]) and
+                       coast_base==original["coast_base_proposed"])
+    if itinerary_place_ids is None:
+        # Keep existing selected stops when changing duration; only remove
+        # the former overnight base and the overnight-only Naples stop.
+        ids=list(original["itinerary_place_ids"])
+        if coast_base!=original["coast_base_proposed"]:
+            previous="italy_"+original["coast_base_proposed"]
+            ids=[x for x in ids if x!=previous]
+            if "italy_"+coast_base not in ids:
+                ids.insert(1,"italy_"+coast_base)
+        if naples_nights and "italy_naples" not in ids:
+            ids.append("italy_naples")
+        elif not naples_nights and original["naples_nights"]:
+            ids=[x for x in ids if x!="italy_naples"]
+    else:
+        ids=deepcopy(itinerary_place_ids)
+    required={"italy_rome","italy_"+coast_base}
+    if naples_nights:
+        required.add("italy_naples")
+    if (not isinstance(ids,list) or any(not isinstance(x,str) for x in ids) or
+            len(ids)!=len(set(ids)) or not required<=set(ids) or
+            not set(ids)<=set(places)):
+        raise ValueError("Destinos incompatíveis com as hospedagens ou o catálogo")
+    nights=sum(counts)
+    if days_detail is None:
+        if same_distribution and ids==original["itinerary_place_ids"] and not reset_editorial:
+            program=original["days_detail"]
+        else:
+            def free(place):
+                return ["Dia livre",place,"Descanso, praia ou experiências à escolha.",
+                        "low","a definir","flex"]
+            def transfer(title,place,description):
+                return [title,place,description,"low","a definir","logistics"]
+            def fit(rows,capacity,place):
+                # Do not silently discard a template activity on shortening.
+                rows=deepcopy(rows)
+                # Only explicitly free generated rows can be removed automatically.
+                while len(rows)>capacity and len(rows)>1 and rows[-1][0]=="Dia livre" and rows[-1][2]=="Descanso, praia ou experiências à escolha.":
+                    rows.pop()
+                if len(rows)>capacity:
+                    raise ValueError("Menos noites em "+place+
+                                     ": revise o programa editorial antes de aplicar")
+                return deepcopy(rows)+[free(place) for _ in range(capacity-len(rows))]
+            old_rome=original["rome_nights"]
+            old_coast=original["coast_nights"]
+            old_rows=original["days_detail"]
+            coast=places["italy_"+coast_base]
+            if reset_editorial:
+                program=[transfer("Chegada","Roma","Chegada, instalação e descanso.")]
+                program.extend(free("Roma") for _ in range(rome_nights-1))
+            else:
+                program=fit(old_rows[:old_rome],rome_nights,"Roma")
+            # Only reuse coastal transport descriptions when the departure
+            # base and destination choices are unchanged.
+            same_coast=(coast_base==original["coast_base_proposed"] and
+                        (set(original["itinerary_place_ids"])-{"italy_naples"})<=
+                        (set(ids)-{"italy_naples"}))
+            if same_coast and not reset_editorial:
+                coastal=deepcopy(old_rows[old_rome:old_rome+old_coast])
+                # Flexible/rest days may be removed first when shortening.
+                while len(coastal)>coast_nights and len(coastal)>1 and (
+                        coastal[-1][0]=="Dia livre" and coastal[-1][2]=="Descanso, praia ou experiências à escolha."
+                        or previous_snapshot is None and coastal[-1][5]=="flex"):
+                    coastal.pop()
+                program.extend(fit(coastal,coast_nights,coast))
+            else:
+                if previous_snapshot is not None and not reset_editorial:
+                    raise ValueError("Mudança de base ou destinos: revise o programa anterior antes de reorganizar")
+                program.append(transfer("Troca de base",coast,"Deslocamento e instalação; não é dia inteiro de turismo."))
+                program.extend(free(coast) for _ in range(coast_nights-1))
+            old_naples=original["naples_nights"]
+            if old_naples and not reset_editorial:
+                naples_rows=old_rows[old_rome+old_coast:-1]
+                if not naples_nights:
+                    if previous_snapshot is not None:
+                        raise ValueError("Sem noites em Nápoles: revise o programa anterior antes de reorganizar")
+                else:
+                    program.extend(fit(naples_rows,naples_nights,"Nápoles"))
+            elif naples_nights:
+                program.append(transfer("Troca de base","Nápoles","Deslocamento e instalação."))
+                program.extend(free("Nápoles") for _ in range(naples_nights-1))
+            if same_coast and bool(old_naples)==bool(naples_nights) and not reset_editorial:
+                program.append(deepcopy(old_rows[-1]))
+            else:
+                program.append(transfer("Saída da Itália","A definir","Transição para a França; logística a confirmar."))
+    else:
+        program=deepcopy(days_detail)
+    if (not isinstance(program,list) or len(program)!=nights+1 or
+            any(not isinstance(row,list) or len(row)!=6 or
+                any(not isinstance(value,str) or len(value)>550 for value in row)
+                for row in program)):
+        raise ValueError("O programa deve conter uma linha editorial para cada dia")
+    return {**original,"days":nights+1,"nights":nights,
+            "rome_nights":rome_nights,"coast_nights":coast_nights,
+            "naples_nights":naples_nights,"coast_base_proposed":coast_base,
+            "itinerary_place_ids":deepcopy(ids),"days_detail":deepcopy(program)}
+
+
 def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_allowance_eur=None,
-                         airport_allocations=None):
+                         airport_allocations=None,snapshot=None,visits=None):
     """FIN03B: a compatible, explicitly scoped hypothesis; no plan mutation.
 
     The 11-day option is the existing +1 coast night preview, not an automatic
     extension of TripPlan. Other durations require new research/distributions.
     Unknown remaining costs block adoption even if all six manual inputs exist.
     """
-    if type(italy_days) is not int or italy_days not in (10,11):
+    if type(italy_days) is not int or (snapshot is None and italy_days not in (10,11)):
         raise ValueError("A pesquisa italiana cobre 10 dias ou 11 dias com uma noite adicional.")
     scenario=next((s for s in payload["scenarios"] if s["id"]==variant),None)
     if scenario is None:
         raise ValueError("Proposta italiana desconhecida")
-    extra=italy_days==11
-    sample=ticket_sample(payload,variant)
+    if snapshot is not None and (snapshot["days"]!=italy_days or snapshot["variant"]!=variant):
+        raise ValueError("Distribuição incompatível com a etapa italiana")
+    extra=snapshot is None and italy_days==11
+    sample=ticket_sample(payload,variant,snapshot=snapshot,visits=visits)
     airport_ids={r["id"] for r in sample["items"]}&AIRPORT_TICKET_IDS
     allocations=airport_allocations or {}
     if set(allocations)-airport_ids or any(v not in (*AIRPORT_ALLOCATIONS,None) for v in allocations.values()):
@@ -242,7 +411,7 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
     excluded=[key for key,value in allocations.items() if value=="airfare"]
     preview=manual_italy_cost(payload,variant,values,eurfx,extra_night=extra,
                               remaining_allowance_eur=remaining_allowance_eur,
-                              airfare_covered_ticket_ids=excluded)
+                              airfare_covered_ticket_ids=excluded,snapshot=snapshot,visits=visits)
     # Missing allocation is NOT permission to assume a cost belongs to Italy.
     # Its sample is visible for illustration but cannot be adopted.
     missing=list(preview["missing_manual_inputs"])
@@ -251,10 +420,15 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
     if any(allocations.get(k) is None for k in airport_ids):
         missing.append("airport_scope")
     preview["components_eur"].setdefault("remaining_allowance",None)
-    return {**preview,"variant":variant,"label":scenario["label"],"coast_base":scenario["coast_base"],
-            "window":preview_nights(scenario,extra),"fx":eurfx,"source_date":payload["retrieved_at"],
+    return {**preview,"variant":variant,"label":scenario["label"],
+            "coast_base":snapshot["coast_base_proposed"] if snapshot is not None else scenario["coast_base"],
+            "window":preview["window"],"fx":eurfx,"source_date":payload["retrieved_at"],
             "airport_allocations":{k:allocations.get(k) for k in sorted(airport_ids)},
-            "coverage_items":italy_coverage_items(variant),
+            "coverage_items":italy_coverage_items(variant) if snapshot is None else [
+                "Hospedagem, taxas e alimentação da distribuição escolhida.",
+                "Revisar deslocamentos entre bases, alternativas terrestres, bagagens, transporte local e saída ao aeroporto.",
+                "Cobrir atividades escolhidas sem referência e diferenças entre tarifas históricas e 2027; excluir opcionais não escolhidas.",
+            ],
             "missing_inputs":missing,"eligible":not missing,
             "replacement_brl":preview["illustrative_italy_total_brl"] if not missing else None}
 
@@ -289,5 +463,5 @@ def italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,pre
     payload=[scope,scenario["id"],reference,values,remaining,
              preview["variant"],preview["coast_base"],preview["window"],preview["fx"],
              preview["source_date"],preview["replacement_brl"],preview["components_eur"],
-             preview["airport_allocations"],preview["coverage_items"],sample["items"]]
+             preview["airport_allocations"],preview["coverage_items"],sample["items"],preview.get("snapshot")]
     return sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:24]

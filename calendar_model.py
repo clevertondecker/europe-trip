@@ -31,3 +31,18 @@ def calendar_plan(departure: date, total_days: int, italy_days: int,
         result.append({"day":index+1,"date":day.isoformat(),"weekday":day.strftime("%a"),
                        "stage":stage,"activity":kind,"confirmed":False})
     return result
+
+
+def italy_transfer_days(plan:dict)->set[str]:
+    """Calendar dates reserved for arrival, departure or a change of lodging.
+
+    A mismatched legacy proposal is not a reliable source of transfer dates.
+    """
+    proposal=plan.get("italy_proposal")
+    if not proposal or proposal["days"]!=plan["italy_days"]:
+        return set()
+    indices={0,proposal["rome_nights"],proposal["days"]-1}
+    if proposal["naples_nights"]:
+        indices.add(proposal["rome_nights"]+proposal["coast_nights"])
+    departure=date.fromisoformat(plan["departure_date"])
+    return {(departure+timedelta(days=i)).isoformat() for i in indices}

@@ -82,8 +82,21 @@ def accept_approved_plan(next_plan:dict)->dict:
     """Adopt a reviewed optimizer proposal; may queue opt-in persistence."""
     return _commit(next_plan)
 
+def validate_timing_groups(before:dict,candidate:dict)->None:
+    timing=("departure_date","total_days","italy_days","vacation_days","setup_days")
+    if not any(before[key]!=candidate[key] for key in timing):
+        return
+    groups=st.session_state.get("ux48_weekend_groups")
+    if groups is not None:
+        from ux48_weekend_groups_model import validate_groups
+        validate_groups(groups,candidate,load_attractions())
+
+
 def update_fields(**changes)->dict:
-    return _commit(change_plan(bootstrap(),changes))
+    before=bootstrap()
+    candidate=change_plan(before,changes)
+    validate_timing_groups(before,candidate)
+    return _commit(candidate)
 
 def select_package(destination:str,items:list[str])->dict:
     # Enforce catalog membership at the canonical UI mutation boundary.
@@ -131,10 +144,15 @@ def schedule_italy_visit(destination:str,day:str|None)->dict:
                                       destination,day))
 
 
-def accept_italy_starter(variant:str,*,confirmed:bool=False)->dict:
+def accept_italy_starter(variant:str,*,confirmed:bool=False,configuration:dict|None=None,
+                         remove_destinations:list[str]|None=None)->dict:
     from itinerary_flow_model import adopt_italy_starter
-    return _commit(adopt_italy_starter(bootstrap(),load_attractions(),
-                                      variant,confirmed=confirmed))
+    before=bootstrap()
+    candidate=adopt_italy_starter(before,load_attractions(),variant,
+                                  confirmed=confirmed,configuration=configuration,
+                                  remove_destinations=remove_destinations)
+    validate_timing_groups(before,candidate)
+    return _commit(candidate)
 
 
 def schedule_package(day:str,destination:str)->dict:

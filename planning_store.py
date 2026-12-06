@@ -40,6 +40,36 @@ def change_plan(plan:dict,changes:dict)->dict:
     if not changes or not set(changes)<=permitted:
         raise ValueError("Unsupported plan change")
     delta={k:deepcopy(v) for k,v in changes.items() if plan.get(k)!=v}
+    candidate={**plan,**delta}
+    timing={"departure_date","total_days","italy_days","vacation_days","setup_days"}
+    proposal=candidate.get("italy_proposal")
+    if proposal is not None and ("italy_proposal" in delta or "italy_days" in delta):
+        if proposal["days"]!=candidate["italy_days"]:
+            raise ValueError("Revise a proposta italiana junto com a duração da etapa")
+    if timing & delta.keys():
+        # Compare old and new eligibility, preserving legacy invalid dates
+        # without allowing a previously valid visit to become incompatible.
+        from calendar_model import calendar_plan
+        def eligible(p):
+            return {row["date"] for row in calendar_plan(
+                date.fromisoformat(p["departure_date"]),p["total_days"],
+                p["italy_days"],p["vacation_days"],p["setup_days"])
+                if row["stage"]=="França" and row["activity"]!="Instalação"
+                and "Trabalho remoto" not in row["activity"]}
+        conflicts=sorted(set(candidate["assignments"]) & (eligible(plan)-eligible(candidate)))
+        if conflicts:
+            raise ValueError("Mudança conflita com passeios já agendados: "+", ".join(conflicts))
+    if timing & delta.keys() or "italy_proposal" in delta:
+        # Do not silently move an existing visit onto a new transfer day.
+        # A previously planned partial activity on an unchanged transfer day
+        # remains valid; removal or rescheduling is an explicit decision.
+        from calendar_model import italy_transfer_days
+        new_transfers=italy_transfer_days(candidate)-italy_transfer_days(plan)
+        conflicts=[v for v in candidate.get("flexible_visits",[])
+                   if v.get("stage")=="Itália" and v.get("exact_date") in new_transfers]
+        if conflicts:
+            detail=", ".join(v["destination_id"]+" ("+v["exact_date"]+")" for v in conflicts)
+            raise ValueError("Mudança cria conflito com deslocamento na Itália: "+detail)
     if "assignments" in delta:
         candidate={**plan,**delta}
         validate_new_assignments(candidate,candidate["assignments"],

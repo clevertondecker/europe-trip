@@ -107,6 +107,8 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                    "Data":date.fromisoformat(r["date"]).strftime("%d/%m/%Y"),
                    "Etapa":("Itália" if r["stage"]==ITALY_STAGE else "Temporada europeia"),
                    "Contexto":r["activity"],
+                   **({"Programa sugerido":r["italy_editorial"][0]+" · "+r["italy_editorial"][1]+" — "+r["italy_editorial"][2]
+                       if r.get("italy_editorial") else "Sem programa editorial"} if stage==ITALY_STAGE else {}),
                    "Passeio":names.get(r["occupied_by"],"Sem data aprovada")
                                if r["occupied_by"] else "Livre/sem passeio",
                    "Viagem/descanso":occupied.get(r["date"],"—"),

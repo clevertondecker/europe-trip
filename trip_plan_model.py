@@ -40,7 +40,7 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
         raise ValueError("Revisão inválida")
     if date.fromisoformat(plan["departure_date"])<=date(2027,9,4):
         raise ValueError("Viagem anterior ao casamento")
-    if not 65<=plan["total_days"]<=75 or not 8<=plan["italy_days"]<=12:
+    if not 65<=plan["total_days"]<=75 or not 8<=plan["italy_days"]<=15:
         raise ValueError("Duração inválida")
     if not 20<=plan["vacation_days"]<=30 or not 1<=plan["setup_days"]<=5:
         raise ValueError("Férias/instalação inválidas")
@@ -123,12 +123,13 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
             proposal["status"]!="proposta exploratória" or
             proposal["reserved"] is not False or
             proposal["hotel_confirmed"] is not False or
-            type(proposal["days"]) is not int or proposal["days"]!=10 or
-            type(proposal["nights"]) is not int or proposal["nights"]!=9 or
-            any(type(proposal[key]) is not int or proposal[key]<0 or proposal[key]>9
+            type(proposal["days"]) is not int or not 10<=proposal["days"]<=15 or
+            type(proposal["nights"]) is not int or proposal["nights"]!=proposal["days"]-1 or
+            any(type(proposal[key]) is not int or proposal[key]<0 or proposal[key]>14
                 for key in ("rome_nights","coast_nights","naples_nights")) or
             sum(proposal[key] for key in
-                ("rome_nights","coast_nights","naples_nights"))!=9 or
+                ("rome_nights","coast_nights","naples_nights"))!=proposal["nights"] or
+            proposal["rome_nights"]<1 or proposal["coast_nights"]<1 or
             not isinstance(proposal["label"],str) or
             len(proposal["label"])>100 or
             not isinstance(proposal["source_retrieved_at"],str) or
@@ -136,13 +137,17 @@ def validate_plan(plan:dict,known_attractions:set[str]|None=None)->None:
             not isinstance(proposal["coast_base_proposed"],str) or
             len(proposal["coast_base_proposed"])>45):
             raise ValueError("Noites/status da proposta italiana inválidos")
+        # Old v1 snapshots were always 10 days, even for a different plan window.
+        # Keep those readable; all new adoption paths enforce exact agreement.
+        if proposal["days"]!=10 and proposal["days"]!=plan["italy_days"]:
+            raise ValueError("Proposta italiana diverge da duração do plano")
         ids=proposal["itinerary_place_ids"]
         if (not isinstance(ids,list) or not 2<=len(ids)<=15 or
             any(not isinstance(x,str) or not x.startswith("italy_") or
                 len(x)>80 for x in ids) or len(set(ids))!=len(ids)):
             raise ValueError("Destinos da proposta inválidos")
         days=proposal["days_detail"]
-        if (not isinstance(days,list) or len(days)!=10 or
+        if (not isinstance(days,list) or len(days)!=proposal["days"] or
             any(not isinstance(day,list) or len(day)!=6 or
                 any(not isinstance(v,str) or len(v)>550 for v in day)
                 for day in days)):
