@@ -14,7 +14,7 @@ from destination_photo_assets import preferred_destination_photo, display_photo_
 from ux501_destination_discovery_model import (
     build_destination_discovery, filter_destinations,
 )
-from trip01_supplemental_discovery import build_exploration_discovery
+from trip01_supplemental_discovery import build_trip_discovery
 from ux502_destination_interests_ui import render_wishlist,add_destination
 from ux_shared_ui_presentation import page_header, section_heading
 from data8_tourism_ui import render_data8_destination_preview
@@ -23,7 +23,7 @@ from data8_tourism_ui import render_data8_destination_preview
 
 @st.cache_data(show_spinner=False)
 def _cached_discovery():
-    return build_exploration_discovery()
+    return build_trip_discovery()
 
 
 
@@ -145,8 +145,8 @@ def _destination_teaser(item: dict) -> str:
 def _destination_wishlist_state(interests: dict | None, destination_id: str) -> str:
     """Read the existing UX502 priority without treating discarded as active."""
     for row in (interests or {}).get("items", []):
-        from destination_identity import canonical_destination_id
-        if canonical_destination_id(row["destination_id"]) == canonical_destination_id(destination_id):
+        from destination_identity import outing_destination_id
+        if outing_destination_id(row["destination_id"]) == outing_destination_id(destination_id):
             return "discarded" if row["priority"] == "discarded" else "saved"
     return "new"
 
@@ -160,24 +160,41 @@ _FILTER_DEFAULTS = {"ux501_country": "Todos os países", "ux501_categories": [],
                     "ux501_search": "", "ux501_page": 1}
 
 
+def _filter_snapshot_key():
+    # Keep the historic European key for compatibility with navigation handoffs.
+    return ("ux502_italy_discovery_filters"
+            if st.session_state.get("ux501_active_stage") == "Itália"
+            else "ux502_discovery_filters")
+
+
+def _change_stage():
+    state = st.session_state
+    previous = state.get("ux501_active_stage")
+    state["ux501_active_stage"] = state["ux501_stage_selector"]
+    if previous == "Itália" and state["ux501_active_stage"] != previous:
+        # First European visit after opening Italy must not bootstrap Italian
+        # widget values into the historical European filter snapshot.
+        state.setdefault("ux502_discovery_filters", {**_FILTER_DEFAULTS, "ux501_categories": []})
+
+
 def _remember_filters():
     state = st.session_state
-    saved=state.get("ux502_discovery_filters", {})
+    saved=state.get(_filter_snapshot_key(), {})
     snapshot = {key:saved.get(key,value) for key,value in _FILTER_DEFAULTS.items()}
     state.pop("ux126_eligibility_filter",None)
     for key in _FILTER_DEFAULTS:
         if key != "ux501_page" and key in state:
             snapshot[key] = state[key]
     snapshot["ux501_page"] = 1
-    state["ux502_discovery_filters"] = snapshot
+    state[_filter_snapshot_key()] = snapshot
     state["ux501_page"] = 1
 
 
 def _turn_page(delta):
     state = st.session_state
-    snapshot = dict(state["ux502_discovery_filters"])
+    snapshot = dict(state[_filter_snapshot_key()])
     snapshot["ux501_page"] += delta
-    state["ux502_discovery_filters"] = snapshot
+    state[_filter_snapshot_key()] = snapshot
     state["ux501_page"] = snapshot["ux501_page"]
 
 
@@ -195,12 +212,12 @@ def _render_pagination(page, pages, *, bottom=False):
 
 def _restore_filters(discovery):
     state = st.session_state
-    saved=state.get("ux502_discovery_filters", {})
+    saved=state.get(_filter_snapshot_key(), {})
     snapshot = {key:saved.get(key,value) for key,value in _FILTER_DEFAULTS.items()}
     state.pop("ux126_eligibility_filter",None)
     # Explicit navigation and filter callbacks update the stable snapshot.
     # Widget keys may be stale after a handoff; bootstrap them only once.
-    if "ux502_discovery_filters" not in state:
+    if _filter_snapshot_key() not in state and _filter_snapshot_key() == "ux502_discovery_filters":
         snapshot.update({key: state[key] for key in _FILTER_DEFAULTS if key in state})
     if snapshot["ux501_country"] not in ["Todos os países", *discovery["countries"]]:
         snapshot["ux501_country"] = "Todos os países"
@@ -209,7 +226,7 @@ def _restore_filters(discovery):
     for key in _FILTER_DEFAULTS:
         if key != "ux501_page":
             state[key] = snapshot[key]
-    state["ux502_discovery_filters"] = snapshot
+    state[_filter_snapshot_key()] = snapshot
     return snapshot
 
 
@@ -217,34 +234,57 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
     discovery = discovery if discovery is not None else _cached_discovery()
     from attractions_model import load_attractions
     from itinerary_eligibility import itinerary_eligibility, eligibility_index, availability_label
-    from destination_identity import canonical_destination_id
+    from destination_identity import outing_destination_id
+    from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE
     from planning_session import active_plan
     catalog = load_attractions()
-    destinations = discovery["destinations"]
+    global_discovery = discovery
+    all_destinations = global_discovery["destinations"]
+    by_identity = {outing_destination_id(item["id"]): item for item in all_destinations}
+    focused = (by_identity.get(outing_destination_id(focused_destination))
+               if isinstance(focused_destination, str) and focused_destination.strip() else None)
+    stage = st.session_state.get("ux501_active_stage", FRANCE_STAGE)
+    if focused is not None:
+        stage = focused.get("stage", FRANCE_STAGE)
+    if not any(item.get("stage") == ITALY_STAGE for item in all_destinations):
+        stage = FRANCE_STAGE
+    else:
+        if stage not in (FRANCE_STAGE, ITALY_STAGE):
+            stage = FRANCE_STAGE
+        st.session_state["ux501_stage_selector"] = stage
+        stage = st.segmented_control(
+            "Etapa da viagem", (FRANCE_STAGE, ITALY_STAGE),
+            format_func=lambda value: "Lua de mel na Itália" if value == ITALY_STAGE else "Temporada europeia",
+            key="ux501_stage_selector", on_change=_change_stage, selection_mode="single",
+        ) or FRANCE_STAGE
+    st.session_state["ux501_active_stage"] = stage
+    destinations = [item for item in all_destinations if item.get("stage", FRANCE_STAGE) == stage]
+    discovery = {**global_discovery, "destinations": destinations,
+                 "countries": sorted({item["country"] for item in destinations}),
+                 "categories": sorted({category for item in destinations for category in item["categories"]})}
     index = eligibility_index(catalog)
-    eligibility = {item["id"]: itinerary_eligibility(item["id"], catalog, index=index) for item in destinations}
+    eligibility = {item["id"]: itinerary_eligibility(item["id"], catalog, stage, index=index) for item in destinations}
     by_id = {item["id"]: item for item in destinations}
-    focused = by_id.get(canonical_destination_id(focused_destination)) if isinstance(focused_destination, str) and focused_destination.strip() else None
     # Keep the page header ahead of filters and wishlist save tools.
     if st.session_state.get("ux502_view","Descobrir lugares")!="Minha lista":
         st.markdown(page_header(
             "Descobrir destinos", "NOSSA EUROPA 2027 · EXPLORAR",
+            "Descubra lugares e experiências para a lua de mel." if stage == ITALY_STAGE else
             "Explore lugares e experiências antes de decidir a cidade-base da viagem.",
             tag="Pesquisar e escolher", variant="compact",
         ),unsafe_allow_html=True)
-    show_list = render_wishlist(discovery)
+    show_list = render_wishlist(global_discovery, stage=stage)
     if show_list:
         return
     # Keep existing transient interests recoverable, without putting their
     # old editor ahead of the destination gallery.
     selected = [key for key in st.session_state.get("ux501_interest_session", [])
                 if key in by_id]
-    if "ux501_interest_session" not in st.session_state or (
-            st.session_state["ux501_interest_session"] != selected):
-        st.session_state["ux501_interest_session"] = selected
+    # The legacy transient basket remains global; filtering never removes entries.
 
     if focused is not None:
-        st.caption("Destino escolhido na ficha da cidade-base: "+focused["name"])
+        st.caption(("Destino escolhido na ficha da cidade-base: " if stage == FRANCE_STAGE else
+                    "Destino em foco: ")+focused["name"])
         subset = [focused]
     else:
         snapshot = _restore_filters(discovery)
@@ -262,7 +302,7 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                 key="ux501_categories", placeholder="Escolha uma ou mais experiências", on_change=_remember_filters)
         with col3:
             query = st.text_input(
-                "Buscar cidade ou atração", placeholder="Ex.: Colmar, museu, catedral",
+                "Buscar cidade ou atração", placeholder="Ex.: Roma, Vaticano, praia" if stage == ITALY_STAGE else "Ex.: Colmar, museu, catedral",
                 key="ux501_search", on_change=_remember_filters)
         matches = filter_destinations(
             discovery,
@@ -272,14 +312,15 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
             selected=selected,
         )
         st.caption(_result_caption(matches))
-        st.caption("Resultados do catálogo; não é uma lista de viagens ferroviárias confirmadas.")
+        st.caption("Atividades de referência; horários e preços de 2027 ainda não confirmados." if stage == ITALY_STAGE else
+                   "Resultados do catálogo; não é uma lista de viagens ferroviárias confirmadas.")
         page_size = 12
         pages = max(1, (len(matches)+page_size-1)//page_size)
         page = snapshot["ux501_page"]
         if not isinstance(page, int) or not 1 <= page <= pages:
             page = 1
         snapshot["ux501_page"] = page
-        st.session_state["ux502_discovery_filters"] = snapshot
+        st.session_state[_filter_snapshot_key()] = snapshot
         st.session_state["ux501_page"] = page
         if not matches:
             st.info("Nenhum destino corresponde aos filtros. Experimente outra busca.")
@@ -288,6 +329,9 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
         subset = matches[(page-1)*page_size:page*page_size]
     plan = active_plan()
     photos = resolve_destination_photos(subset)
+    if stage == ITALY_STAGE:
+        from italy_honeymoon_model import load_honeymoon
+        italy_prices = load_honeymoon()["prices"]
     for row_index, row_items in enumerate(_destination_rows(subset)):
         with st.container(key=f"ux53_row_destinations_{row_index * 3}"):
             # Avoid empty bordered cards for searches returning 1 or 2 places.
@@ -310,29 +354,43 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
                         st.button("Reconsiderar destino",
                                   key="ux502_restore_"+item["id"], type="primary",
                                   width="stretch",
-                                  on_click=add_destination, args=(item["id"], discovery))
+                                  on_click=add_destination, args=(item["id"], global_discovery))
                     else:
                         st.button("Quero conhecer",
                                   key="ux502_add_"+item["id"], type="primary",
                                   width="stretch",
-                                  on_click=add_destination, args=(item["id"], discovery))
+                                  on_click=add_destination, args=(item["id"], global_discovery))
                     with st.container(key=f"ux53_footer_destination_{item['id']}"):
                         with st.expander("Ver atrações e fontes · detalhes", expanded=focused is not None):
                             if photo and photo.get("subject"):
                                 st.caption("Na foto: "+photo["subject"])
-                            if item["attractions"]:
+                            if item["attractions"] and stage == ITALY_STAGE:
+                                from italy_honeymoon_ui import render_italy_activity_details
+                                records = [a["documentary_record"] for a in item["attractions"]]
+                                render_italy_activity_details(records, italy_prices)
+                                for record in records:
+                                    if not record.get("details"):
+                                        st.markdown("- "+record["name"])
+                            elif item["attractions"]:
                                 for attraction in item["attractions"]:
-                                    st.markdown("- ["+attraction["name"]+"]("+
-                                                attraction["source_url"]+") · "+
-                                                attraction["category"])
+                                    label = attraction["name"]
+                                    if attraction.get("source_url"):
+                                        label = "[" + label + "](" + attraction["source_url"] + ")"
+                                    if attraction.get("category"):
+                                        label += " · " + attraction["category"]
+                                    st.markdown("- " + label)
                             else:
                                 st.caption("Atrações individuais ainda não cadastradas.")
                             if item.get("source_url"):
                                 st.link_button("Consultar fonte turística",item["source_url"])
-                            from destination_village_research_ui import render_village_research
-                            render_village_research(item["id"])
-                            render_data8_destination_preview(
-                                item["id"], attraction_names={
-                                    a["id"]:a["name"] for a in item["attractions"]})
+                            if item.get("stage") == "Itália":
+                                for source in item.get("sources", []):
+                                    st.caption(source)
+                            else:
+                                from destination_village_research_ui import render_village_research
+                                render_village_research(item["id"])
+                                render_data8_destination_preview(
+                                    item["id"], attraction_names={
+                                        a["id"]:a["name"] for a in item["attractions"]})
     if focused is None:
         _render_pagination(page, pages, bottom=True)

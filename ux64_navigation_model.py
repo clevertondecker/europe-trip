@@ -54,6 +54,7 @@ def select_public_task(state, area, task):
     state["ux64_public_task"] = task
     from ux_navigation import set_task
     if (area=="Explorar" and task in ("Descobrir","Minha lista")
+            and state.get("ux501_active_stage") != "Itália"
             and "ux502_discovery_filters" not in state):
         filters=dict(state.get("ux502_discovery_filters",{}))
         filters.update({key:state[key] for key in

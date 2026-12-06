@@ -1,14 +1,43 @@
-"""UX 4.7 presentation adapter for a chosen France-stage destination.
+"""UX 4.7 presentation adapter for a chosen itinerary destination.
 
 Read-only. Data comes from the existing TripPlan/catalog/rail guide; missing
 costs and unverified return services must never become confirmed status.
 """
 from __future__ import annotations
 from outing_guide_model import build_outing_guide
-from itinerary_flow_model import UNASSIGNED
+from itinerary_flow_model import UNASSIGNED, ITALY_STAGE
 from ux62_supplemental_outings import supplemental_destination
 
+def _italian_card_view(catalog, row):
+    """Use the authoritative Italian activities, never the French fare matrix."""
+    from itinerary_flow_model import get_choice
+    from italy_honeymoon_model import italy_itinerary_places
+
+    choice = get_choice(catalog, row["id"])
+    if choice["stage"] != ITALY_STAGE:
+        raise ValueError("Destino italiano incompatível com a etapa")
+    place = next(p for p in italy_itinerary_places() if p["id"] == choice["id"])
+    lookup = {a["id"]: a for a in place["attractions"]}
+    picked = [lookup[a] for a in row["attractions"]]
+    return {
+        "id": row["id"], "name": choice["name"], "country": "Itália",
+        "photo": place.get("photo"), "attractions": [a["name"] for a in picked],
+        "attraction_count": len(picked),
+        "period": row["period"] if row["period"] != UNASSIGNED else None,
+        "dates": list(row["exact_dates"]),
+        "organized": bool(row["exact_dates"]) or row["period"] != UNASSIGNED,
+        "transport": "Deslocamento depende da hospedagem e do período escolhido; conferir na proposta italiana",
+        "cost": "Consultar referências da Itália; custo total e tarifas de 2027 não confirmados",
+        "cost_complete": False, "reservation_confirmed": False,
+        "data_basis": "Pesquisa italiana; referências históricas e atividades sugeridas não são reservas",
+        "activity_details": [{"name": a["name"], "details": a.get("details") or {}}
+                             for a in picked],
+    }
+
+
 def destination_card_view(plan:dict,catalog:dict,routes:dict,row:dict)->dict:
+    if row.get("stage") == ITALY_STAGE:
+        return _italian_card_view(catalog, row)
     place=next((d for d in catalog["destinations"] if d["id"]==row["id"]),None)
     supplemental=False
     if place is None:

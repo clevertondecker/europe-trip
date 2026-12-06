@@ -79,6 +79,8 @@ sync_identity(st.session_state, identity_token(account_view_state(_rec_config, _
 # Manual recovery is committed before nav/widgets; no automatic cloud writes.
 apply_pending_restore(load_attractions())
 restore_private_on_start(load_attractions())
+from comparison_destinations_model import guard_comparison_revision_context
+guard_comparison_revision_context(st.session_state)
 restored_mode=st.session_state.pop("ux_pending_mode",None)
 if restored_mode in ("Oficial","Simulação"):
     st.session_state["ux_mode"]=restored_mode

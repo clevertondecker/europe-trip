@@ -10,6 +10,7 @@ def request_step(step_id: str) -> None:
     # Preserve ephemeral discovery inputs before their widgets unmount.
     # Streamlit removes widget-owned session keys when switching pages.
     if (st.session_state.get("ux502_view") == "Descobrir lugares"
+            and st.session_state.get("ux501_active_stage") != "Itália"
             and "ux502_discovery_filters" not in st.session_state):
         keys = ("ux501_country","ux501_categories","ux501_search","ux501_page")
         snapshot = dict(st.session_state.get("ux502_discovery_filters", {}))

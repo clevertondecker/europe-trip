@@ -14,6 +14,16 @@ WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
 # Article titles are identifiers, not an image search query: this prevents
 # displaying pictures of unrelated places with similar names.
 ARTICLE_TITLES = {
+    "italy_rome": "Rome",
+    "italy_amalfi": "Amalfi",
+    "italy_ravello": "Ravello",
+    "italy_positano": "Positano",
+    "italy_capri": "Capri",
+    "italy_pompeii": "Pompeii",
+    "italy_maiori": "Maiori",
+    "italy_minori": "Minori, Campania",
+    "italy_salerno": "Salerno",
+    "italy_naples": "Naples",
     "brussels": "Brussels",
     "bruxelles": "Brussels",
     "cologne": "Cologne",
@@ -122,6 +132,8 @@ def lookup_destination_photos(destinations: list[dict], fetch_json=None) -> dict
         if reviewed:
             known[destination["id"]] = reviewed
             continue
+        if destination["id"].startswith("italy_") and destination["id"] not in ARTICLE_TITLES:
+            continue  # An unmapped honeymoon place gets the honest fallback.
         article = (ARTICLE_TITLES.get(destination["id"]) or
                    TRANSLATED_TITLES.get(destination["name"]) or destination["name"])
         if article:
