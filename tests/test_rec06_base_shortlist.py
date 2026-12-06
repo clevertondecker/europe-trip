@@ -171,7 +171,9 @@ class Rec06Tests(unittest.TestCase):
         for ident in ids:
             interests=set_interest(interests,ident,"interested",discovery)
         scope=confirm_scope(interests,ids,discovery)
+        from composed_admission_assertions import data50b2_arlon_historical_pairs
         overlay=load_rec06()
+        overlay["by_pair"] = data50b2_arlon_historical_pairs(self, overlay["by_pair"])
         before=deepcopy((interests,scope,overlay))
         old=deepcopy(overlay)
         old["by_pair"]={k:v for k,v in old["by_pair"].items() if v["checked_at"]!="2026-11-29"}

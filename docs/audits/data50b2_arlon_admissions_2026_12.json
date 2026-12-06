@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "admissions": [
+    {
+      "original": {
+        "base_id": "arlon",
+        "destination_id": "obernai",
+        "mode": "multimodal",
+        "duration_min": 266,
+        "average_min": null,
+        "source_url": "https://www.rome2rio.com/fr/s/Arlon/Obernai",
+        "origin_station": "Arlon Gare",
+        "destination_station": "Obernai",
+        "service_date": null,
+        "kind": "secondary_complete_option",
+        "notes": "Ônibus até Thionville + TGV até Strasbourg + TER até Obernai; opção integral 266 min.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_option_duration",
+        "service_sample": null
+      },
+      "record": {
+        "base_id": "arlon",
+        "destination_id": "obernai",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 205,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Arlon",
+        "destination_station": "Obernai",
+        "composition_id": "arlon-obernai-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:29",
+          "arrival_local": "13:54",
+          "duration_min": 205,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/CFL/SNCF. IC 2107 embarque Arlon 10:29 confirmado em duas tabelas. Referência anterior preservada no manifesto; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-arl-lux-2107",
+        "data50b2-lux-str-9879",
+        "data50b2-str-ob-31712"
+      ],
+      "wait_minutes": [
+        26,
+        17
+      ]
+    },
+    {
+      "original": {
+        "base_id": "arlon",
+        "destination_id": "belfort",
+        "mode": "noncomparable",
+        "duration_min": 282,
+        "average_min": 501,
+        "source_url": "https://www.thetrainline.com/en/train-times/arlon-to-belfort-montbeliard-tgv",
+        "origin_station": "Arlon",
+        "destination_station": "Belfort–Montbéliard TGV",
+        "service_date": null,
+        "kind": "secondary_route_summary",
+        "notes": "Página aberta indica mínimo 282 min e média 501 min até estação TGV, não Belfort-Ville; lista também Flixbus. Captura indexada mais recente diverge (222 min). Não promover à comparação ferroviária.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "inconclusive_summary",
+        "service_sample": null
+      },
+      "record": {
+        "base_id": "arlon",
+        "destination_id": "belfort",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 267,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Arlon",
+        "destination_station": "Belfort-Ville",
+        "composition_id": "arlon-belfort-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:29",
+          "arrival_local": "14:56",
+          "duration_min": 267,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/CFL/SNCF; estação central Belfort-Ville, não estação TGV. IC 2107 embarque Arlon 10:29 confirmado em duas tabelas. Referência anterior preservada no manifesto; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-arl-lux-2107",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bel-30420"
+      ],
+      "wait_minutes": [
+        26,
+        29
+      ]
+    },
+    {
+      "original": {
+        "base_id": "arlon",
+        "destination_id": "interlaken",
+        "mode": "noncomparable",
+        "duration_min": 437,
+        "average_min": 485,
+        "source_url": "https://www.rome2rio.com/Train/Arlon/Interlaken",
+        "origin_station": "Arlon",
+        "destination_station": "Interlaken (estação não reconciliada)",
+        "service_date": null,
+        "kind": "secondary_route_summary",
+        "notes": "Resumo aberto de trem: mínimo 437 min e média 485 min. Snapshot indexado posterior diverge; estação Ost/West e serviço específico não reconciliados.",
+        "checked_at": "2026-11-29",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "inconclusive_summary",
+        "service_sample": null
+      },
+      "record": {
+        "base_id": "arlon",
+        "destination_id": "interlaken",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 413,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
+        "checked_at": "2026-12-06",
+        "service_date": "2026-12-07",
+        "origin_station": "Arlon",
+        "destination_station": "Interlaken West",
+        "composition_id": "arlon-interlaken-2026-12-07",
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "10:29",
+          "arrival_local": "17:22",
+          "duration_min": 413,
+          "transfers": 3
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA50B2: composição oficial SNCB/CFL/SNCF/SBB; obras BLS, termina em West, não Ost. IC 2107 embarque Arlon 10:29 confirmado em duas tabelas. Referência anterior preservada no manifesto; não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+      },
+      "capture_ids": [
+        "data50b2-arl-lux-2107",
+        "data50b2-lux-mul-9879",
+        "data50b2-mul-bas-96123",
+        "data50b1-ic61-627-monday"
+      ],
+      "wait_minutes": [
+        26,
+        25,
+        40
+      ]
+    }
+  ],
+  "limitations": [
+    "Arlon boarding row on IC 2107 independently reviewed from the same SNCB table and CFL table; no complete independent itinerary or live operation confirmation.",
+    "Obernai replaces integral; Belfort/Interlaken replace inconclusive summaries at different/unreconciled stations.",
+    "All prior records retained; not minimum, return or 2027 operation."
+  ]
+}

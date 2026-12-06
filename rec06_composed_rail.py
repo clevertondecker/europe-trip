@@ -20,6 +20,8 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Arlon": ["be:arlon-central", "arlon", "BE", "arlon",
+            "https://www.belgiantrain.be/en/station-information/luxembourg/arlon"],
   "Namur": ["be:namur-central", "namur", "BE", "namur",
             "https://www.belgiantrain.be/en/station-information/namur/namur"],
   "Esch-sur-Alzette": ["lu:esch-central", "esch", "LU", "esch-sur-alzette",
@@ -305,9 +307,17 @@ _SNCB_ANNUAL_REFERENCE = _ANNUAL_REFERENCE.with_name("rec06_reviewed_sncb_rail_2
 
 
 @lru_cache(maxsize=1)
-def _sncb_annual_reference():
+def _sncb_annual_reference(origin="Namur"):
     reference = json.loads(_SNCB_ANNUAL_REFERENCE.read_text(encoding="utf-8"))
     _validate_annual_reference(reference)
+    require(origin in {"Namur", "Arlon"})
+    additional = reference["additional_origin_reviews"]
+    require(set(additional) == {"Arlon"})
+    if origin == "Arlon":
+        # Retained boarding row on the same numbered service; do not infer
+        # arbitrary intermediate stations from the Namur–Luxembourg record.
+        reference = {**reference, "services": {"IC 2107": additional["Arlon"]}}
+        _validate_annual_reference(reference)
     require(set(reference["services"]) == {"IC 2107"})
     require(reference["calendar"] == {
         "valid_from": "2025-12-14", "valid_until": "2026-12-12",
@@ -315,7 +325,7 @@ def _sncb_annual_reference():
         "calendar_source_url": "https://www.belgiantrain.be/-/media/files/pdf/support/riv/lines-leaflets/fr/l162-dec2025-fr.ashx",
     })
     reviewed = reference["services"]["IC 2107"]
-    require(reviewed["origin"] == "Namur" and reviewed["destination"] == "Luxembourg"
+    require(reviewed["origin"] == origin and reviewed["destination"] == "Luxembourg"
             and not reviewed.get("additional_date_reviews")
             and [p["page"] for p in reviewed["sections"]] == [7]
             and [p["page"] for p in reviewed["calendar_pages"]] == [1, 2, 4, 7]
@@ -378,7 +388,7 @@ def _validate_annual_reference(reference):
 def _validate_annual_capture(capture, day, checked_at):
     """Validate the specific reviewed annual cells, not arbitrary timetable URLs."""
     reference = (_cfl_annual_reference() if capture.get("service") == "RB 6885"
-                 else _sncb_annual_reference() if capture.get("service") == "IC 2107"
+                 else _sncb_annual_reference(capture.get("page_origin")) if capture.get("service") == "IC 2107"
                  else _annual_reference())
     require(capture.get("service") in reference["services"])
     reviewed = reference["services"][capture["service"]]

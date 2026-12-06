@@ -73,7 +73,8 @@ class ResearchPlanningTests(unittest.TestCase):
         # DATA50B2: Esch–Colmar/Basel/Freiburg switch integral to rail (ordinary);
         # Interlaken adds an overnight reference. Obernai/Belfort are supplemental.
         # Namur adds Basel (ordinary, replaces integral) and Interlaken (overnight).
-        self.assertEqual(counts["recovered_rail_filter"],278)
+        # Arlon–Interlaken adds one overnight reference.
+        self.assertEqual(counts["recovered_rail_filter"],279)
         self.assertEqual(counts["integral_not_admitted_as_rail"],79)
         self.assertGreater(counts["provisional_ordinary_rail"],0)
         self.assertLessEqual(counts["provisional_ordinary_rail"],193)

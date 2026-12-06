@@ -240,3 +240,22 @@ def data50b2_historical_pairs(test, live_pairs):
         found.add(key)
     test.assertEqual(found, expected)
     return result
+
+
+def data50b2_arlon_historical_pairs(test, live_pairs):
+    """Restore exactly the three superseded Arlon DATA33 rows."""
+    result = dict(live_pairs)
+    expected = {("arlon", d) for d in ("obernai", "belfort", "interlaken")}
+    found = set()
+    for entry in read("data50b2_arlon_admissions_2026_12.json")["admissions"]:
+        original, record = entry["original"], entry["record"]
+        key = (record["base_id"], record["destination_id"])
+        test.assertIn(key, expected)
+        test.assertNotIn(key, found)
+        test.assertEqual(live_pairs[key], record)
+        test.assertEqual((original["base_id"], original["destination_id"]), key)
+        test.assertEqual(original["kind"], "secondary_complete_option" if key[1] == "obernai" else "secondary_route_summary")
+        result[key] = original
+        found.add(key)
+    test.assertEqual(found, expected)
+    return result

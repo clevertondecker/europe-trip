@@ -126,12 +126,13 @@ class ConsultationTests(unittest.TestCase):
         # DATA50B2: Esch–Colmar/Basel/Freiburg switch integral to rail; Interlaken adds one.
         # Obernai and Belfort are outside the 18 core destinations.
         # Namur–Basel replaces integral; Namur–Interlaken adds core overnight.
-        self.assertEqual(counts["rail_time"], 278)
+        # Arlon–Interlaken adds one core overnight; Obernai/Belfort supplemental.
+        self.assertEqual(counts["rail_time"], 279)
         self.assertEqual(counts["integral"], 79)
         # DATA50B1A also qualifies Nancy–Interlaken (no legacy nested reference).
         self.assertEqual(counts["recovered_legacy"], 44)
-        self.assertEqual(counts["guide"], 357)
-        self.assertEqual(counts["advisor"], 357)
+        self.assertEqual(counts["guide"], 358)
+        self.assertEqual(counts["advisor"], 358)
         self.assertEqual(audit["totals"]["comparison_projection_difference_pairs"], 0)
         self.assertEqual(counts["financial_projections_equal"],34)
         self.assertEqual(counts["guide_finance_equal"],612)
