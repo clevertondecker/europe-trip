@@ -176,6 +176,10 @@ def render_build(plan, catalog, view):
         eligible=view["batches"][stage]["eligible"]
         with st.container(border=True):
             st.markdown("**"+LABELS_STAGE[stage]+"**")
+            if stage==ITALY_STAGE:
+                from ita04_stage_navigation import open_italian_task
+                st.button("Configurar lua de mel",key="ita05a_build_proposal",
+                          on_click=open_italian_task,args=(st.session_state,"Configurar lua de mel"))
             included=[row["name"] for row in view["rows"] if row["stage"]==stage]
             if included:
                 st.caption("Já no roteiro: "+", ".join(included))
@@ -296,12 +300,14 @@ def _workspace_cards(plan,catalog,view):
         st.markdown("##### "+LABELS_STAGE[stage])
         st.caption(f"{days} dias · {len(rows)} incluídos · {organized} organizados"+
                    (" · Base: "+_workspace_base(plan) if stage==FRANCE_STAGE else ""))
+        if stage==ITALY_STAGE:
+            from ita04_stage_navigation import open_italian_task
+            st.button("Revisar proposta italiana" if plan.get("italy_proposal") else "Configurar lua de mel",
+                      key="flow_workspace_italy",on_click=open_italian_task,
+                      args=(st.session_state,"Configurar lua de mel"))
         if not rows:
             st.info("Nenhum destino incluído nesta etapa.")
-            if stage==ITALY_STAGE:
-                st.button("Revisar proposta italiana",key="flow_workspace_italy",
-                          on_click=_navigate,args=("Meu roteiro","Itália"))
-            else:
+            if stage==FRANCE_STAGE:
                 st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
         q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(rows)>8 else ""
         visible=[r for r in rows if q.casefold() in r["name"].casefold()]
@@ -523,6 +529,11 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         if stage not in STAGES:
             stage=ITALY_STAGE
         st.markdown("##### "+("Etapa 1 · Lua de mel na Itália" if stage==ITALY_STAGE else "Etapa 2 · Temporada europeia"))
+        if stage==ITALY_STAGE:
+            from ita04_stage_navigation import open_italian_task
+            st.button("Configurar lua de mel",key="ita05a_organize_proposal",
+                      on_click=open_italian_task,args=(state,"Configurar lua de mel"))
+            st.caption("Consulte a proposta de hospedagens e o programa sugerido antes de organizar datas individuais.")
         if organizer_stage in STAGES and not state.get("flow_edit_target"):
             from ux129_visit_focus import FOCUS,PENDING,DRAFTS,_clear_widgets,request_focus,render_editor
             from ux63_timeline_ui import render_timeline

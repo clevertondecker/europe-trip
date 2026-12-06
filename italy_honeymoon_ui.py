@@ -93,16 +93,45 @@ def render_italy_honeymoon()->None:
     if st.session_state.pop("ita01_reset_extra_after_adoption",False):
         st.session_state.pop("italy_honeymoon_extra_night",None)
     st.markdown("### Configurar lua de mel · Itália")
-    st.caption("Defina a distribuição de noites, a base costeira e uma proposta de partida. "
-               "Os destinos, atrações e datas efetivos são editados nas telas compartilhadas.")
+    st.caption("Monte uma proposta de lua de mel a partir dos lugares desejados, "
+               "distribua as noites e revise antes de adotar. Os três modelos são sugestões editoriais, não roteiros otimizados.")
     from ita04_stage_navigation import open_italian_task
-    nav = st.columns(3)
+    nav = st.columns(4)
     nav[0].button("Descobrir destinos", key="ita04_italy_discover",
                   on_click=open_italian_task, args=(st.session_state, "Descobrir"))
     nav[1].button("Minha lista", key="ita04_italy_wishlist",
                   on_click=open_italian_task, args=(st.session_state, "Minha lista"))
     nav[2].button("Meu roteiro", key="ita04_italy_plan",
                   on_click=open_italian_task, args=(st.session_state, "Meus destinos"))
+    nav[3].button("Organizar visitas", key="ita05a_italy_organize",
+                  on_click=open_italian_task,args=(st.session_state,"Organizar"))
+    from itinerary_flow_model import ITALY_STAGE
+    from ux502_destination_interests_model import empty_interests, ordered_interests, LABELS
+    from ux61_destination_board_ui import _discovery
+    places={item["id"]:item["name"] for item in d["itinerary_places"]}
+    try:
+        wishes=[row for row in ordered_interests(
+            st.session_state.get("ux502_interests",empty_interests()),_discovery())
+            if row["destination_id"] in places]
+    except (ValueError,KeyError,TypeError):
+        wishes=[]
+        st.warning("Sua lista precisa de revisão; nenhuma preferência foi alterada.")
+    included=[v["destination_id"] for v in plan.get("flexible_visits",[])
+              if v["stage"]==ITALY_STAGE]
+    active=[row for row in wishes if row["priority"]!="discarded"]
+    a,b,c=st.columns(3)
+    a.metric("Dias no roteiro",plan["italy_days"])
+    b.metric("Destinos desejados",len(active))
+    c.metric("Destinos incluídos",len(included))
+    st.caption("Proposta adotada" if plan.get("italy_proposal") else "Nenhuma proposta adotada ainda")
+    with st.expander("Minha lista e visitas incluídas",expanded=bool(active)):
+        for priority in ("must_visit","interested","maybe","discarded"):
+            names=[places[row["destination_id"]] for row in wishes if row["priority"]==priority]
+            if names:
+                st.write("**"+LABELS[priority]+":** "+", ".join(names))
+        st.caption("Já no roteiro: "+(", ".join(places.get(x,x) for x in included) or "Nenhum destino"))
+        if not wishes:
+            st.caption("Escolha destinos em Descobrir ou continue com um modelo editorial.")
     st.info("Roma e Costa Amalfitana são obrigatórias na proposta. "
             "As demais escolhas são opcionais; nada entra no roteiro sem confirmação.")
     with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
@@ -115,19 +144,28 @@ def render_italy_honeymoon()->None:
     adopted=plan.get("italy_proposal")
     default=next((label for label,key in labels.items()
                   if adopted and key==adopted["variant"]),"Equilibrado")
-    st.markdown("#### 1. Estilo, hospedagem e duração")
-    choice=st.segmented_control("Comparar estilos",list(labels),
-                                default=default,key="italy_honeymoon_variant")
-    chosen=labels.get(choice,"balanced")
-    s=by_id[chosen]
     identity=st.session_state.get("rec03a_identity")
     source_scope=sha256(json.dumps([identity,plan["plan_id"],adopted],
                                    sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
-    # Bounded session-only drafts, one per style. Recovery of another plan or
-    # adoption of a new snapshot invalidates the old working copies.
+    # Retain the active style across navigation; scope it to the same plan and
+    # adopted snapshot as the existing ITA01 working copies.
     if st.session_state.get("ita01_draft_scope")!=source_scope:
         st.session_state["ita01_draft_scope"]=source_scope
         st.session_state["ita01_drafts"]={}
+        st.session_state["ita01_active_variant"]=default
+        st.session_state["italy_honeymoon_variant"]=default
+    active_style=st.session_state.get("ita01_active_variant",default)
+    if active_style not in labels:
+        active_style=default
+    if "italy_honeymoon_variant" not in st.session_state:
+        st.session_state["italy_honeymoon_variant"]=active_style
+    st.markdown("#### 1. Estilo, hospedagem e duração")
+    choice=st.segmented_control("Comparar estilos",list(labels),
+                                key="italy_honeymoon_variant")
+    choice=choice if choice in labels else active_style
+    st.session_state["ita01_active_variant"]=choice
+    chosen=labels[choice]
+    s=by_id[chosen]
     drafts=st.session_state["ita01_drafts"]
     working=drafts.get(chosen)
     initial=working or (adopted if adopted and adopted["variant"]==chosen else s)
@@ -182,9 +220,22 @@ def render_italy_honeymoon()->None:
     st.markdown("#### 2. Composição da proposta de partida")
     st.caption("Esta seleção pertence somente à proposta. Para pesquisar, priorizar ou editar "
                "visitas individuais, use Descobrir, Minha lista ou Meu roteiro.")
+    selection_key=key+"dest_"+base+"_"+str(bool(naples))
+    initial_optional=[x for x in selected_initial if x in optional]
+    to_import=[row["destination_id"] for row in wishes
+               if row["priority"] in ("must_visit","interested") and row["destination_id"] in optional]
+    def import_wishes():
+        current=st.session_state.get(selection_key,initial_optional)
+        st.session_state[selection_key]=list(dict.fromkeys([*current,*to_import]))
+    st.button("Adicionar imperdíveis e desejos à proposta",key="ita05a_import_wishes",
+              disabled=not any(x not in st.session_state.get(selection_key,initial_optional) for x in to_import),
+              on_click=import_wishes)
+    st.caption("A ação acrescenta destinos à composição do rascunho, sem redistribuir o programa diário, "
+               "remover escolhas anteriores, alterar a lista ou adotar visitas. "
+               "Destinos 'Talvez' podem ser escolhidos manualmente.")
     selection=st.multiselect("Outros destinos da proposta (opcionais)",optional,
-                             default=[x for x in selected_initial if x in optional],
-                             format_func=lambda x:lookup[x],key=key+"dest_"+base+"_"+str(bool(naples)),
+                             default=initial_optional if selection_key not in st.session_state else None,
+                             format_func=lambda x:lookup[x],key=selection_key,
                              placeholder="Escolha destinos adicionais")
     # A base is not an obligation to do every optional attraction.
     selected_set=set(required+selection)
@@ -246,6 +297,19 @@ def render_italy_honeymoon()->None:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
     nights=preview_nights(snapshot)
     st.markdown("#### 3. Revisar e adotar")
+    stays=[("Roma",rome),(lookup["italy_"+base],coast)]
+    if naples:
+        stays.append(("Nápoles",naples))
+    st.markdown("**Hospedagens sugeridas**")
+    st.write(" → ".join(f"{name} · {count} noite(s)" for name,count in stays))
+    st.caption(f"{snapshot['days']} dias · {len(stays)} hospedagens · "
+               f"{sum(row[0]=='Dia livre' for row in snapshot['days_detail'])} dias livres explícitos no programa")
+    st.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
+    discarded=[places[row["destination_id"]] for row in wishes
+               if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
+    if discarded:
+        st.warning("A proposta existente contém destinos marcados para descartar: "+", ".join(discarded)+
+                   ". Revise a seleção ou hospedagem; nada será removido automaticamente.")
     st.caption("Adotar salva a distribuição e o programa exibidos. "
                "A aprovação de hotel, transporte e reservas continua separada.")
     delta=preview["italy_days_delta"]
