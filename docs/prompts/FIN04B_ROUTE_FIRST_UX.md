@@ -20,3 +20,8 @@ O orçamento continua parcial, com provisões herdadas, e não representa cotaç
 - Duração padrão igual à etapa real do roteiro, sem alterar o cálculo histórico preservado.
 - Sem contagem enganosa de pendências; estado vazio separado, alertas locais e custos condicionais preservados.
 - Preparação compartilhada, testes de duração não padrão, paridade no detalhamento e ordem da apresentação.
+
+## Ajustes finais
+- Excedente de bilhetes e seus avisos recolhidos em seção explicitamente histórica; controle manual de variação de passeios identificado como histórico.
+- Faixa hipotética válida exibida junto ao subtotal, sem duplicar a soma; campos vazios, faixa inválida e opção desativada não exibem resultado antigo.
+- Testes cobrem posição, invalidação, restauração e independência do subtotal ao alternar o excedente histórico.

@@ -55,6 +55,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                f'{len(report["destination_ids"])} destinos europeus selecionados.')
     st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
     st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    # Populate only after validating the optional inputs in the details section.
+    # On every rerun this slot starts empty, preventing stale or invalid ranges.
+    range_summary_slot = st.container(key="fin04b_range_summary")
     state = report["price_state"]
     outing_label = ("Nenhum passeio selecionado" if state == "empty" else
                     "Custos a pesquisar" if state == "unknown" else
@@ -175,11 +178,13 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         except ValueError as exc:
                             st.warning(str(exc))
                         else:
-                            a, b = report["conditional_range_brl"]
-                            st.markdown("Com adicionais hipotéticos: **" + money_brl(a) +
-                                        " – " + money_brl(b) + "**.")
-                            st.caption("Somente a hipótese adicional dos passeios foi incluída. Não é previsão probabilística; outras despesas ainda podem variar.")
-        if report["target_brl"] is not None:
+                            st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
+    if report["conditional_range_brl"] is not None:
+        with range_summary_slot:
+            a, b = report["conditional_range_brl"]
+            st.markdown("Com adicionais hipotéticos: **" + money_brl(a) +
+                        " – " + money_brl(b) + "**.")
+            st.caption("Somente os adicionais hipotéticos dos passeios foram somados. Não é previsão probabilística; outras despesas ainda podem variar.")
             if report["range_difference_to_target_brl"] is not None:
                 a, b = report["range_difference_to_target_brl"]
                 st.caption("Diferença da faixa hipotética para a meta: " + money_brl(a) + " a " + money_brl(b) + ".")

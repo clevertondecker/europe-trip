@@ -35,10 +35,26 @@ if st.session_state.get("test_visible", True):
         scope = app.session_state["fin04a_scope"]
         app.checkbox(key="fin04a_range_" + scope).check().run()
         app.number_input(key="fin04a_low_" + scope).set_value(1000.).run()
+        self.assertFalse(any("Com adicionais hipotéticos:" in x.value for x in app.markdown))
         app.number_input(key="fin04a_high_" + scope).set_value(2000.).run()
         self.assertFalse(app.exception, [x.message for x in app.exception])
-        self.assertTrue(any(money_brl(expected["partial_total_brl"] + 1000) in x.value and
-                            money_brl(expected["partial_total_brl"] + 2000) in x.value for x in app.markdown))
+        markdown = [x.value for x in app.markdown]
+        ranges = [i for i, value in enumerate(markdown) if "Com adicionais hipotéticos:" in value]
+        self.assertEqual(len(ranges), 1)
+        self.assertIn(money_brl(expected["partial_total_brl"] + 1000), markdown[ranges[0]])
+        self.assertIn(money_brl(expected["partial_total_brl"] + 2000), markdown[ranges[0]])
+        reserve = next(i for i, value in enumerate(markdown) if value == "**" + money_brl(expected["reserve_brl"]) + "**")
+        self.assertLess(ranges[0], reserve)
+        self.assertEqual(app.metric[0].value, money_brl(expected["partial_total_brl"]))
+        app.number_input(key="fin04a_high_" + scope).set_value(500.).run()
+        self.assertTrue(any("mínima não pode exceder" in x.value for x in app.warning))
+        self.assertFalse(any("Com adicionais hipotéticos:" in x.value for x in app.markdown))
+        app.number_input(key="fin04a_high_" + scope).set_value(2000.).run()
+        app.checkbox(key="fin04a_range_" + scope).uncheck().run()
+        self.assertFalse(any("Com adicionais hipotéticos:" in x.value for x in app.markdown))
+        app.checkbox(key="fin04a_range_" + scope).check().run()
+        app.number_input(key="fin04a_low_" + scope).set_value(1000.).run()
+        app.number_input(key="fin04a_high_" + scope).set_value(2000.).run()
         app.session_state["test_visible"] = False
         app.run()
         self.assertFalse(any(x.key == "fin04a_low_" + scope for x in app.number_input))

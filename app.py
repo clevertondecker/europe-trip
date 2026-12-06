@@ -1604,7 +1604,8 @@ elif page == "Orçamento":
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
                                                  max_value=25000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
                 with extra2:
-                    excursions_delta=st.number_input("Variação em passeios (R$)",
+                    excursions_delta=st.number_input("Variação em passeios históricos (R$)",
+                                                     help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
                                                      min_value=-int(french["amounts"]["excursions"]*ratio),
                                                      max_value=20000,value=0,step=250,key="unified_tour_extra",disabled=not custom)
                 with extra3:
@@ -1641,6 +1642,7 @@ elif page == "Orçamento":
             else:
                 italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
                                                                  french_budget=french)
+        route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
         catalog_extra=0.0
@@ -1656,31 +1658,30 @@ elif page == "Orçamento":
                 "base":current_plan["base_city"],
                 "incomplete":official["has_unknown_outing_costs"],
                 "destinations":official_cities}
-            st.caption("Na projeção histórica, os passeios mantêm a origem oficial. "
-                       "A estimativa baseada no roteiro recalcula as referências para a base hipotética.")
 
         if attraction_ref:
-            st.markdown("<div class='page-section'>Passeios escolhidos no roteiro</div>",
-                        unsafe_allow_html=True)
-            st.info(
-                f"Da base {escape(attraction_ref['base'].capitalize())}: bilhetes conhecidos "
-                f"€{attraction_ref['eur']:.2f} + CHF{attraction_ref['chf']:.2f} para dois. "
-                "A verba de passeios já está incluída no orçamento base; tarifas "
-                "reduzidas e ingressos desconhecidos não estão garantidos para 2027.")
-            use_catalog=st.checkbox(
-                "Considerar apenas eventual excedente dos bilhetes conhecidos sobre a verba de passeios",
-                value=True,key="budget_use_attraction_cost",disabled=not custom)
-            if use_catalog:
-                allocated_tours=french["amounts"]["excursions"]*stay/french["french_days"]+(excursions_delta if custom else 0)
-                catalog_extra=excursions_overage_brl(
-                    attraction_ref["eur"],attraction_ref["chf"],
-                    attraction_ref["fx_eur"],attraction_ref["fx_chf"],allocated_tours)
-                if attraction_ref["incomplete"]:
-                    st.warning("A cesta de passeios tem preços faltantes. A ausência de excedente NÃO "
-                               "significa que todos os passeios caibam na verba disponível.")
-                st.caption(f"Verba de passeios após ajustes: "
-                           f"{money_brl(allocated_tours)}. "
-                           f"Excedente conhecido somado uma vez: {money_brl(catalog_extra)}.")
+            with st.expander("Ajustes de passeios da referência histórica"):
+                st.caption("Estes controles alteram somente a referência histórica. "
+                           "O subtotal do roteiro usa suas próprias referências de passeios para a base selecionada.")
+                st.info(
+                    f"Da base {escape(attraction_ref['base'].capitalize())}: bilhetes conhecidos "
+                    f"€{attraction_ref['eur']:.2f} + CHF{attraction_ref['chf']:.2f} para dois. "
+                    "A verba de passeios já está incluída no orçamento base; tarifas "
+                    "reduzidas e ingressos desconhecidos não estão garantidos para 2027.")
+                use_catalog=st.checkbox(
+                    "Considerar apenas eventual excedente dos bilhetes conhecidos sobre a verba de passeios",
+                    value=True,key="budget_use_attraction_cost",disabled=not custom)
+                if use_catalog:
+                    allocated_tours=french["amounts"]["excursions"]*stay/french["french_days"]+(excursions_delta if custom else 0)
+                    catalog_extra=excursions_overage_brl(
+                        attraction_ref["eur"],attraction_ref["chf"],
+                        attraction_ref["fx_eur"],attraction_ref["fx_chf"],allocated_tours)
+                    if attraction_ref["incomplete"]:
+                        st.warning("A cesta de passeios tem preços faltantes. A ausência de excedente NÃO "
+                                   "significa que todos os passeios caibam na verba disponível.")
+                    st.caption(f"Verba de passeios após ajustes: "
+                               f"{money_brl(allocated_tours)}. "
+                               f"Excedente conhecido somado uma vez: {money_brl(catalog_extra)}.")
         result=scenario_total(
             scenario,french,french_days=stay,outings_weekly=outings,
             outing_couple_eur=spend,fx_brl_per_eur=fx,
@@ -1694,7 +1695,6 @@ elif page == "Orçamento":
             groceries_override_eur_day=grocery_override,rent_override_charge_months=charged_months,
             reserve_override_brl=reserve_override,comparison_cap_brl=target,compare_historical_cap=False,
             italy_override_brl=italy_hypothesis["replacement_brl"] if italy_hypothesis else None) if custom else official_simulation_result(official)
-        route_details_slot = st.container(key="fin04b_route_details")
         with st.expander("Consultar referência histórica do planejamento"):
             st.markdown("#### Referência histórica do planejamento")
             if official["country_budget_notice"]:
