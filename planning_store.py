@@ -40,6 +40,25 @@ def change_plan(plan:dict,changes:dict)->dict:
     if not changes or not set(changes)<=permitted:
         raise ValueError("Unsupported plan change")
     delta={k:deepcopy(v) for k,v in changes.items() if plan.get(k)!=v}
+    candidate={**plan,**delta}
+    timing={"departure_date","total_days","italy_days","vacation_days","setup_days"}
+    proposal=candidate.get("italy_proposal")
+    if proposal is not None and ("italy_proposal" in delta or "italy_days" in delta):
+        if proposal["days"]!=candidate["italy_days"]:
+            raise ValueError("Revise a proposta italiana junto com a duração da etapa")
+    if timing & delta.keys():
+        # Compare old and new eligibility, preserving legacy invalid dates
+        # without allowing a previously valid visit to become incompatible.
+        from calendar_model import calendar_plan
+        def eligible(p):
+            return {row["date"] for row in calendar_plan(
+                date.fromisoformat(p["departure_date"]),p["total_days"],
+                p["italy_days"],p["vacation_days"],p["setup_days"])
+                if row["stage"]=="França" and row["activity"]!="Instalação"
+                and "Trabalho remoto" not in row["activity"]}
+        conflicts=sorted(set(candidate["assignments"]) & (eligible(plan)-eligible(candidate)))
+        if conflicts:
+            raise ValueError("Mudança conflita com passeios já agendados: "+", ".join(conflicts))
     if "assignments" in delta:
         candidate={**plan,**delta}
         validate_new_assignments(candidate,candidate["assignments"],
