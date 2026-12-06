@@ -58,7 +58,7 @@ class ItalianIntegrationTests(unittest.TestCase):
             self.assertEqual({k:v for k,v in actual.items() if k != "scope"},
                              {k:v for k,v in original.items() if k != "scope"})
             self.assertEqual(project_economics(base_ids, active_ids(projected, self.europe),
-                                               research=research, plan=plan), economics)
+                                               research=research, plan=changed_plan), economics)
         self.assertNotIn("italy_rome", {d["id"] for d in self.europe["destinations"]})
 
     def test_rec05_session_uses_same_projected_scope(self):

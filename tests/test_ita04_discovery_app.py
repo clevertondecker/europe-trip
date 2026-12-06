@@ -43,3 +43,24 @@ class ItalianDiscoveryAppTests(unittest.TestCase):
             self.assertEqual(app.session_state["advisor_plan"], original)
             self.assertEqual({r["destination_id"] for r in app.session_state["ux502_interests"]["items"]},
                              {"strasbourg", "italy_rome"})
+
+
+    def test_italy_first_navigation_and_ita02_documentary_details(self):
+        from tests.nav_helpers import open_support
+        with patch("ux501_destination_discovery_ui.resolve_destination_photos", return_value={}):
+            app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120).run()
+            original = deepcopy(app.session_state["advisor_plan"])
+            open_support(app, "Itália")
+            app.button(key="ita04_italy_discover").click().run()
+            self.assertFalse(app.exception, [x.message for x in app.exception])
+            self.assertEqual(app.segmented_control(key="ux501_stage_selector").value, ITALY_STAGE)
+            app.text_input(key="ux501_search").set_value("Sotto i Limoni").run()
+            self.assertFalse(app.exception, [x.message for x in app.exception])
+            self.assertTrue(any("Sotto i Limoni" in row.value for row in app.markdown))
+            self.assertTrue(any("Preço anunciado" in row.value for row in app.caption))
+            app.segmented_control(key="ux501_stage_selector").set_value(FRANCE_STAGE).run()
+            self.assertFalse(app.exception, [x.message for x in app.exception])
+            self.assertEqual(app.text_input(key="ux501_search").value, "")
+            app.segmented_control(key="ux501_stage_selector").set_value(ITALY_STAGE).run()
+            self.assertEqual(app.text_input(key="ux501_search").value, "Sotto i Limoni")
+            self.assertEqual(app.session_state["advisor_plan"], original)
