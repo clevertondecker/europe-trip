@@ -116,7 +116,7 @@
           "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
           "checked_at": "2026-12-06",
           "period": "Tabela desde 06/06/2026",
-          "detail": "Maiori → Amalfi: 15 min, 8 saídas; Minori → Amalfi: 10 min, 8 saídas; Salerno Concordia → Amalfi: 35 min, 11 saídas. Retorno de Amalfi para Maiori/Minori até 19:10; para Salerno Concordia até 20:40.",
+          "detail": "Maiori → Amalfi: 15 min, 8 saídas; Minori → Amalfi: 10 min, 8 saídas; Salerno Concordia → Amalfi: 35 min, 10 saídas. Retorno de Amalfi para Maiori/Minori até 19:10; para Salerno Concordia até 20:40.",
           "valid_for_2027": false
         },
         {
@@ -331,7 +331,7 @@
           "source_url": "https://www.travelmar.it/_download/orari-travelmar-dal-6-giugno-2026.pdf",
           "checked_at": "2026-12-06",
           "period": "Tabela desde 06/06/2026",
-          "detail": "Maiori → Minori 7 saídas 08:25–18:40; Minori → Maiori 7 saídas 09:15–19:25.",
+          "detail": "Maiori → Minori 8 saídas 08:25–18:40; Minori → Maiori 7 saídas 09:15–19:25.",
           "valid_for_2027": false
         }
       ]
