@@ -9,14 +9,22 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
     rows = project_timeline(plan, catalog,
                             st.session_state.get("ux48_weekend_groups"),
                             stage=stage)
+    from itinerary_flow_model import ITALY_STAGE
     stats = timeline_metrics(rows)
-    st.markdown("#### Organização da temporada")
-    a,b,c=st.columns(3)
-    a.metric("Visitas no roteiro",stats["visits"])
-    b.metric("Em viagens agrupadas",stats["grouped"])
-    c.metric("Com período ou data",stats["organized"])
-    st.caption("Você pode deixar uma visita sem data. Pertencer a uma viagem "
-               "sem período definido não significa estar agendada.")
+    italian = stage == ITALY_STAGE
+    st.markdown("#### Organizar a lua de mel" if italian else "#### Organização da temporada")
+    if italian:
+        a,c=st.columns(2)
+        a.metric("Visitas no roteiro",stats["visits"])
+        c.metric("Com período ou data",stats["organized"])
+        st.caption("Escolha atrações, períodos ou datas quando quiser. A proposta diária é apenas uma sugestão.")
+    else:
+        a,b,c=st.columns(3)
+        a.metric("Visitas no roteiro",stats["visits"])
+        b.metric("Em viagens agrupadas",stats["grouped"])
+        c.metric("Com período ou data",stats["organized"])
+        st.caption("Você pode deixar uma visita sem data. Pertencer a uma viagem "
+                   "sem período definido não significa estar agendada.")
     if not rows:
         st.info("Adicione uma cidade ao roteiro antes de organizar seu calendário.")
         return
@@ -27,7 +35,7 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
     from ux97_comparison_visual_ui import destination_country_label
     if render_editor is not None:
         rows=stable_visit_order(rows,st.session_state,stage,focused_id)
-    from itinerary_flow_model import get_choice,selected_rows_for_stage,ITALY_STAGE
+    from itinerary_flow_model import get_choice,selected_rows_for_stage
     from destination_identity import canonical_destination_id
     visits={r["id"]:r for r in selected_rows_for_stage(plan,catalog,stage)}
     visible=visible_visits(rows,limit,focused_id)
@@ -79,6 +87,7 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
             st.button("Mostrar mais visitas",key="ux120_timeline_more_"+stage,
                       on_click=lambda:st.session_state.update({key:limit+14}))
         st.caption(f"Mostrando {len(visible)} de {len(rows)} visitas.")
-    st.info("O calendário atual aceita um passeio francês principal por dia. "
-            "Várias cidades podem compor uma viagem de fim de semana, "
-            "mas não criam várias reservas ou agendamentos no mesmo dia.")
+    if not italian:
+        st.info("O calendário atual aceita um passeio francês principal por dia. "
+                "Várias cidades podem compor uma viagem de fim de semana, "
+                "mas não criam várias reservas ou agendamentos no mesmo dia.")

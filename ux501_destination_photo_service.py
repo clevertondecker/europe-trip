@@ -48,6 +48,18 @@ ARTICLE_TITLES = {
 # live Wikipedia/Commons Action API call at render time. FilePath performs
 # the redirect to the actual hosted image; no local redistribution.
 CURATED_COMMONS_FILES = {
+    # ITA04: exact Commons file pages, subject, authors and licenses checked
+    # 2026-12-06. No dependence on the Wikipedia lead-image selection.
+    "italy_amalfi": ("Amalfi Italia.jpg", "Beatriz Posada Alonso", "CC BY-SA 3.0"),
+    "italy_ravello": ("Ravello Veduta da villa rufolo.jpg", "Luca Aless", "CC BY-SA 4.0"),
+    "italy_maiori": ("Maiori - panoramio.jpg", "Daria", "CC BY 3.0"),
+    "italy_minori": ("Minori.jpg", "Apicellaoslo", "CC BY-SA 3.0"),
+    "italy_rome": ("Exterior of Roman Colosseum.jpg", "Formermanas", "CC BY-SA 4.0"),
+    "italy_capri": ("Capri a beautiful view on faraglioni.jpg", "Vanna06", "CC BY-SA 4.0"),
+    "italy_pompeii": ("Forum (Pompeii) and the Vesuvio.jpg", "Commonists", "CC BY-SA 4.0"),
+    "italy_salerno": ("Panorama of salerno from arechi.jpg", "Cabalist12", "CC BY-SA 4.0"),
+    "italy_naples": ("Napoli 2.jpg", "Damirux", "CC BY-SA 3.0"),
+    "italy_positano": ("Positano panorama.jpg", "Nicola Cerroni", "CC BY-SA 4.0"),
     # UX110 display-only override: the historical source dataset stays frozen.
     "colmar": ("Colmar Petite Venise 01.jpg", "Zairon", "CC BY-SA 4.0"),
     "aachen": ("Cathedral in Aachen.jpg", "Vitold Muratov", "CC BY-SA 4.0"),

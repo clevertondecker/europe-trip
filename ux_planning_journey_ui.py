@@ -36,13 +36,17 @@ def _show(action, *, navigate=True):
         state.pop("flow_edit_target",None)
 
 
-def request_planning(state, action="build", stage=None):
+def request_planning(state, action="build", stage=None, *, destination=None):
     """Session-only intent shared by wishlist and future REC03B handoffs."""
     if action not in ("build","organize","review") or stage not in (None,*STAGES):
         raise ValueError("Encaminhamento inválido")
+    if destination is not None and (action!="organize" or stage!=ITALY_STAGE):
+        raise ValueError("Foco de visita italiana inválido")
     state["flow_journey_intent"]={"action":action,"stage":stage,
                                   "identity":state.get("rec03a_identity"),
                                   "plan_id":state.get("advisor_plan",{}).get("plan_id")}
+    if destination is not None:
+        state["flow_journey_intent"]["destination"]=destination
 
 
 def apply_planning_request(state):
@@ -74,6 +78,14 @@ def apply_planning_request(state):
     if stage is not None:
         state["flow_active_stage"]=stage
         state["flow_stage"]=stage
+    target=intent.get("destination")
+    if (action=="organize" and stage==ITALY_STAGE and isinstance(target,str) and
+            any(row["destination_id"]==target and row["stage"]==ITALY_STAGE
+                for row in state["advisor_plan"].get("flexible_visits",[]))):
+        from ux129_visit_focus import FOCUS,_clear_widgets
+        _clear_widgets(state)
+        state[FOCUS]=(stage,target)
+        state["flow_organize_destination"]=target
 
 
 def _choose():
@@ -164,6 +176,10 @@ def render_build(plan, catalog, view):
         eligible=view["batches"][stage]["eligible"]
         with st.container(border=True):
             st.markdown("**"+LABELS_STAGE[stage]+"**")
+            if stage==ITALY_STAGE:
+                from ita04_stage_navigation import open_italian_task
+                st.button("Configurar lua de mel",key="ita05a_build_proposal",
+                          on_click=open_italian_task,args=(st.session_state,"Configurar lua de mel"))
             included=[row["name"] for row in view["rows"] if row["stage"]==stage]
             if included:
                 st.caption("Já no roteiro: "+", ".join(included))
@@ -284,12 +300,14 @@ def _workspace_cards(plan,catalog,view):
         st.markdown("##### "+LABELS_STAGE[stage])
         st.caption(f"{days} dias · {len(rows)} incluídos · {organized} organizados"+
                    (" · Base: "+_workspace_base(plan) if stage==FRANCE_STAGE else ""))
+        if stage==ITALY_STAGE:
+            from ita04_stage_navigation import open_italian_task
+            st.button("Revisar proposta italiana" if plan.get("italy_proposal") else "Configurar lua de mel",
+                      key="flow_workspace_italy",on_click=open_italian_task,
+                      args=(st.session_state,"Configurar lua de mel"))
         if not rows:
             st.info("Nenhum destino incluído nesta etapa.")
-            if stage==ITALY_STAGE:
-                st.button("Revisar proposta italiana",key="flow_workspace_italy",
-                          on_click=_navigate,args=("Meu roteiro","Itália"))
-            else:
+            if stage==FRANCE_STAGE:
                 st.button("Explorar destinos",key="flow_workspace_empty_france",on_click=_discover)
         q=st.text_input("Buscar destino nesta etapa",key="flow_journey_workspace_search_"+stage) if len(rows)>8 else ""
         visible=[r for r in rows if q.casefold() in r["name"].casefold()]
@@ -511,6 +529,11 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         if stage not in STAGES:
             stage=ITALY_STAGE
         st.markdown("##### "+("Etapa 1 · Lua de mel na Itália" if stage==ITALY_STAGE else "Etapa 2 · Temporada europeia"))
+        if stage==ITALY_STAGE:
+            from ita04_stage_navigation import open_italian_task
+            st.button("Configurar lua de mel",key="ita05a_organize_proposal",
+                      on_click=open_italian_task,args=(state,"Configurar lua de mel"))
+            st.caption("Consulte a proposta de hospedagens e o programa sugerido antes de organizar datas individuais.")
         if organizer_stage in STAGES and not state.get("flow_edit_target"):
             from ux129_visit_focus import FOCUS,PENDING,DRAFTS,_clear_widgets,request_focus,render_editor
             from ux63_timeline_ui import render_timeline
