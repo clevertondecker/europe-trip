@@ -878,7 +878,7 @@
             "duration_status": "editorial_assumption",
             "effort": "low",
             "planning": "Caminhada flexível; aluguel de barco e museu não incluídos.",
-            "source_url": "https://www.turismoroma.it/en/places/villa-borghese",
+            "source_url": "https://www.turismoroma.it/en/itineraries/rome-four-days-four-faces-eternal-city",
             "source_kind": "official_tourism",
             "checked_at": "2026-12-06",
             "published": null,
@@ -1073,6 +1073,28 @@
             "price_ref": null,
             "valid_for_2027": false
           }
+        },
+        {
+          "id": "italy_amalfi__7",
+          "name": "Valle delle Ferriere — caminhada opcional",
+          "details": {
+            "category": "Natureza",
+            "description": "Trilha em vale atrás de Amalfi, com caminhos a partir do centro ou Pontone.",
+            "visit_minutes_range": [
+              180,
+              300
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "high",
+            "planning": "Não é dia leve: confira condições, acesso à reserva e tempo de retorno; evitar calor e chuva.",
+            "source_url": "https://www.visitamalfi.info/en/points-of-interest-in-amalfi/valle-delle-ferriere/",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -1124,6 +1146,32 @@
             "price_ref": null,
             "valid_for_2027": false
           }
+        },
+        {
+          "id": "italy_ravello__3",
+          "name": "Villa Rufolo",
+          "details": {
+            "category": "Paisagem",
+            "description": "Jardins e terraços panorâmicos próximos da Piazza Duomo.",
+            "visit_minutes_range": [
+              60,
+              120
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Escolha Rufolo ou Cimbrone se quiser uma visita leve; subida e retorno a Amalfi continuam necessários.",
+            "source_url": "https://www.fondazioneravello.com/villa-rufolo/orari/",
+            "source_kind": "operator",
+            "checked_at": "2026-12-06",
+            "published": "Desde 03/11/2026: 09:00–17:00, última entrada 16:30; compra no local, sem reserva. Horário de inverno não representa setembro.",
+            "advertised_eur": {
+              "amount": 8,
+              "unit": "person",
+              "from": false
+            },
+            "price_ref": null,
+            "valid_for_2027": false
+          }
         }
       ],
       "source": "Pesquisa Itália 2027 — cenários e logística; atividades editoriais a confirmar"
@@ -1159,7 +1207,7 @@
           "name": "Praia e passeio costeiro",
           "details": {
             "category": "Praia",
-            "description": "Descanso à beira-mar e passeio costeiro.",
+            "description": "Orla central e praia de Positano; Fornillo pode ser escolhido como alternativa.",
             "visit_minutes_range": [
               90,
               180
@@ -1167,7 +1215,29 @@
             "duration_status": "editorial_assumption",
             "effort": "medium",
             "planning": "Planeje subida e volta ao porto ou ponto de ônibus; serviços não cotados.",
-            "source_url": "https://www.italia.it/en/campania/costiera-amalfitana",
+            "source_url": "https://www.italia.it/en/campania/salerno/positano",
+            "source_kind": "official_tourism",
+            "checked_at": "2026-12-06",
+            "published": null,
+            "advertised_eur": null,
+            "price_ref": null,
+            "valid_for_2027": false
+          }
+        },
+        {
+          "id": "italy_positano__3",
+          "name": "Praia de Fornillo",
+          "details": {
+            "category": "Praia",
+            "description": "Enseada de seixos acessível a pé, alternativa ao centro mais movimentado.",
+            "visit_minutes_range": [
+              90,
+              180
+            ],
+            "duration_status": "editorial_assumption",
+            "effort": "medium",
+            "planning": "Acesso a pé e retorno em desnível; serviços e condições do mar não cotados.",
+            "source_url": "https://www.italia.it/en/campania/salerno/positano",
             "source_kind": "official_tourism",
             "checked_at": "2026-12-06",
             "published": null,
@@ -1290,11 +1360,11 @@
             ],
             "duration_status": "editorial_assumption",
             "effort": "high",
-            "planning": "Calor, pavimento irregular e deslocamento; ingresso nominal, guia opcional. Malas maiores que 30×30×15 cm não entram.",
-            "source_url": "https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
+            "planning": "Calor, pavimento irregular e deslocamento; confira ingresso nominal e guia opcional. Malas acima de 30×30×15 cm não entram.",
+            "source_url": "https://pompeiisites.org/en/visiting-info/visitor-services/",
             "source_kind": "operator",
             "checked_at": "2026-12-06",
-            "published": "Consulta complementar: https://pompeiisites.org/en/visiting-info/visitor-services/",
+            "published": "Serviços e restrições de bagagem publicados pelo parque; horário e ingresso em https://pompeiisites.org/en/visiting-info/timetables-and-tickets/",
             "advertised_eur": null,
             "price_ref": "pompeii_express",
             "valid_for_2027": false
