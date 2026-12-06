@@ -43,6 +43,8 @@ class HoneymoonJourneyTests(unittest.TestCase):
             app.button(key="ux121_italy_proposal").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
             self.assertEqual(app.selectbox(key="ux_improve_view").value, "Itália")
+            app.segmented_control(key="italy_honeymoon_variant").set_value("Lua de mel e experiência").run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
             selection = next(w for w in app.multiselect
                              if w.label == "Outros destinos da proposta (opcionais)")
             before = list(selection.value)
@@ -60,6 +62,7 @@ class HoneymoonJourneyTests(unittest.TestCase):
             self.assertEqual(app.segmented_control(key="ux501_stage_selector").value, ITALY_STAGE)
             app.button(key="ita05a_wishlist_proposal").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertEqual(app.segmented_control(key="italy_honeymoon_variant").value, "Lua de mel e experiência")
             self.assertEqual(set(app.multiselect(key=selection_key).value), set(after))
             app.button(key="ita04_italy_plan").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
