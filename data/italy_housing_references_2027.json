@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-06",
+  "currency": "EUR",
+  "note": "Referências para casal. Nenhuma consulta de disponibilidade ou reserva confirmada. Datas de vigência desconhecidas não são setembro de 2027. Características anunciadas pelo operador; conforto e segurança não verificados independentemente.",
+  "properties": [
+    {
+      "id": "acquamarine",
+      "city": "maiori",
+      "name": "Acquamarine B&B",
+      "region": "Via Santa Tecla, próximo do mar",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.acquamarineamalficoast.it/en/rates/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "50 m do mar segundo operador",
+        "café em bar parceiro"
+      ],
+      "offers": [
+        {
+          "id": "acquamarine_double",
+          "room": "Stella Maris / Reginna Major",
+          "nightly_eur_min": 85,
+          "nightly_eur_max": 85,
+          "status": "seasonal_undated",
+          "period": "Julho e setembro; ano não indicado",
+          "breakfast": "extra",
+          "tax": {
+            "per_person_night_eur": 0.5,
+            "max_nights": null
+          },
+          "conditions": "Café adicional €5/pessoa/dia; entrada 14h–22h, sinal de 50%. Confirme vigência da taxa municipal.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Tarifa sazonal, não consulta de disponibilidade; confirmar ruído, escadas e cancelamento.",
+      "extra_sources": [
+        "https://www.acquamarineamalficoast.it/en/rooms/"
+      ]
+    },
+    {
+      "id": "pensione_reale",
+      "city": "maiori",
+      "name": "Pensione Reale",
+      "region": "Lungomare Amendola 13",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.pensionerealemaiori.it/en/services.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "orla",
+        "ar-condicionado",
+        "janelas antirruído",
+        "café no quarto"
+      ],
+      "offers": [
+        {
+          "id": "pensione_reale_double",
+          "room": "Doppia",
+          "nightly_eur_min": 180,
+          "nightly_eur_max": 180,
+          "status": "historical_september",
+          "period": "01/07–04/10/2026",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Tarifa 2026; cancelamento/alteração sem cobrança até 15 dias antes; mínimo de 2 noites em fins de semana.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "pensione_reale_sea",
+          "room": "Vista mar frontal ou lateral",
+          "nightly_eur_min": 190,
+          "nightly_eur_max": 190,
+          "status": "historical_september",
+          "period": "01/07–04/10/2026",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Mesma tabela; taxa turística não identificada.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027.",
+      "extra_sources": [
+        "https://www.pensionerealemaiori.it/en/room.html"
+      ]
+    },
+    {
+      "id": "amalba",
+      "city": "maiori",
+      "name": "Amalba B&B",
+      "region": "próximo do mar, centro",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.bebamalbamaiori.it/en/low-cost-rates-amalfi-coast.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "localização perto do mar anunciada"
+      ],
+      "offers": [
+        {
+          "id": "amalba_double",
+          "room": "Stella Marina / Risacca / Posidonia",
+          "nightly_eur_min": 120,
+          "nightly_eur_max": 120,
+          "status": "seasonal_undated",
+          "period": "Julho–setembro (agosto tem tarifa separada); ano não indicado",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 2,
+            "max_nights": null
+          },
+          "conditions": "Sinal 50%; cancelamento reembolsável até 20 dias; meia pensão opcional €30/pessoa/dia.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "amalba_corallo",
+          "room": "Corallo Blu",
+          "nightly_eur_min": 160,
+          "nightly_eur_max": 160,
+          "status": "seasonal_undated",
+          "period": "Setembro; ano não indicado",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 2,
+            "max_nights": null
+          },
+          "conditions": "Confirmar tarifa para ocupação dupla e banheiro.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Confirmar banheiro privativo, café, taxa vigente e condições.",
+      "extra_sources": []
+    },
+    {
+      "id": "europa",
+      "city": "minori",
+      "name": "Hotel Europa",
+      "region": "Via Strada Nuova 65",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.hoteleuropaminori.it/tariffe.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "quarto duplo",
+        "via principal"
+      ],
+      "offers": [
+        {
+          "id": "europa_double",
+          "room": "Doppia",
+          "nightly_eur_min": 80,
+          "nightly_eur_max": 80,
+          "status": "seasonal_undated",
+          "period": "Junho, julho, setembro, outubro; ano não indicado",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 3,
+            "max_nights": 5
+          },
+          "conditions": "Tabela anuncia taxa €3 por pessoa/noite nos primeiros cinco dias; verificar vigência e café.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Possível ruído de via; confirmar características, cancelamento e condições atuais.",
+      "extra_sources": [
+        "https://www.hoteleuropaminori.it/camere.html"
+      ]
+    },
+    {
+      "id": "santa_lucia",
+      "city": "minori",
+      "name": "Hotel Santa Lucia",
+      "region": "Minori, próximo à praia",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.hotelsantalucia.it/italia/tariffe.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "café buffet incluído",
+        "opção de cancelamento gratuito até 3 dias segundo site"
+      ],
+      "offers": [
+        {
+          "id": "santa_lucia_double",
+          "room": "Duplo a cotar",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "candidate_only",
+          "period": "Sem valor para setembro consultado",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 4,
+            "max_nights": 5
+          },
+          "conditions": "Recepção 14h–20h, check-out até 11h; taxa anunciada €4/pessoa/noite primeiros cinco dias.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Candidato de conforto; não estimar diária sem preço e tipo de quarto confirmado.",
+      "extra_sources": []
+    },
+    {
+      "id": "fontana",
+      "city": "amalfi",
+      "name": "Hotel Fontana",
+      "region": "Piazza Duomo 7",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.hotelfontanaamalfi.it/en/rates/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "centro histórico próximo ao porto",
+        "vista superior opcional"
+      ],
+      "offers": [
+        {
+          "id": "fontana_double",
+          "room": "Double",
+          "nightly_eur_min": 270,
+          "nightly_eur_max": 270,
+          "status": "old_historical",
+          "period": "01/09–30/09/2023",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Tabela explicitamente de 2023; mínimo 2 noites em setembro. Não usar como preço atual.",
+          "min_nights": 2,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "fontana_sea",
+          "room": "Double + suplemento vista mar",
+          "nightly_eur_min": 320,
+          "nightly_eur_max": 320,
+          "status": "old_historical",
+          "period": "Setembro de 2023",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Suplemento publicado €50/noite sobre a tarifa de 2023.",
+          "min_nights": 2,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Somente contexto antigo; precisa cotação atual. Não misturar com preços 2026/2027.",
+      "extra_sources": []
+    },
+    {
+      "id": "bellevue",
+      "city": "amalfi",
+      "name": "Hotel Bellevue Suite",
+      "region": "Amalfi, fora do núcleo do Duomo",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.hotelbellevueamalfi.it/tariffe.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "ar-condicionado",
+        "solarium",
+        "transfer sob consulta"
+      ],
+      "offers": [
+        {
+          "id": "bellevue_standard",
+          "room": "Doppia standard sem vista",
+          "nightly_eur_min": 100,
+          "nightly_eur_max": 390,
+          "status": "generic_undated",
+          "period": "Alta temporada sem datas definidas",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Faixa ampla; site afirma taxas e serviços incluídos, mas taxa turística e vigência precisam confirmação.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "bellevue_sea",
+          "room": "Doppia superior, terraço e vista",
+          "nightly_eur_min": 120,
+          "nightly_eur_max": 450,
+          "status": "generic_undated",
+          "period": "Alta temporada sem datas definidas",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Cancelamento 30 dias sem cobrança; 29–10 dias, duas noites em setembro; menos de 10 dias, total.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Não interpretar como preço de setembro; comparar conforto e localização, cotar datas.",
+      "extra_sources": []
+    },
+    {
+      "id": "baia",
+      "city": "amalfi",
+      "name": "Holidays Baia d'Amalfi",
+      "region": "terceiro andar, 50 degraus",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.holidaysbaiadamalfi.it/en/low-rates-amalfi-coast.html",
+      "checked_at": "2026-12-06",
+      "features": [
+        "assistência com malas sob aviso",
+        "50 degraus até recepção"
+      ],
+      "offers": [
+        {
+          "id": "baia_double",
+          "room": "Double",
+          "nightly_eur_min": 80,
+          "nightly_eur_max": 150,
+          "status": "old_historical",
+          "period": "Maio–setembro de 2015",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Tabela de 2015: não utilizar para simulação atual.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Candidato logístico com ressalva de escadas; dado antigo excluído de estimativas.",
+      "extra_sources": []
+    },
+    {
+      "id": "salerno_centro",
+      "city": "salerno",
+      "name": "Salerno Centro B&B",
+      "region": "centro histórico",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.salernocentro.it/en/rates-booking/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "café incluído",
+        "guarda de bagagens",
+        "check-in 12h–23h"
+      ],
+      "offers": [
+        {
+          "id": "salerno_centro_external",
+          "room": "Double com banheiro privativo externo",
+          "nightly_eur_min": 110,
+          "nightly_eur_max": 110,
+          "status": "published_2027_season",
+          "period": "24/03–dezembro de 2027",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 1,
+            "max_nights": null
+          },
+          "conditions": "Pode exigir estadia mínima; banheiro exclusivo fora do quarto. Cancelamento até 30 dias, exceto não reembolsáveis.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "salerno_centro_ensuite",
+          "room": "Queen com banheiro interno",
+          "nightly_eur_min": 130,
+          "nightly_eur_max": 130,
+          "status": "published_2027_season",
+          "period": "24/03–dezembro de 2027",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 1,
+            "max_nights": null
+          },
+          "conditions": "Tarifa para duas pessoas; taxa publicada de fevereiro a setembro; verificar vigência.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "salerno_centro_terrace",
+          "room": "King com banheiro interno e terraço",
+          "nightly_eur_min": 160,
+          "nightly_eur_max": 160,
+          "status": "published_2027_season",
+          "period": "24/03–dezembro de 2027",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 1,
+            "max_nights": null
+          },
+          "conditions": "Terraço privativo; condições e disponibilidade sob consulta.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Mesmo estabelecimento, três categorias; sem consulta de data.",
+      "extra_sources": []
+    },
+    {
+      "id": "vittoria",
+      "city": "positano",
+      "name": "Hotel Vittoria",
+      "region": "Via Fornillo 19",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.hotelvittoriapositano.com/en/tariffe",
+      "checked_at": "2026-12-06",
+      "features": [
+        "Fornillo",
+        "café e IVA incluídos"
+      ],
+      "offers": [
+        {
+          "id": "vittoria_town",
+          "room": "Standard vista cidade",
+          "nightly_eur_min": 170,
+          "nightly_eur_max": 170,
+          "status": "seasonal_undated",
+          "period": "01/06–30/09; ano não indicado",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Tabela apresenta outra standard vista cidade a €185; confirmar tipologia. Taxa municipal excluída, valor não identificado.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "vittoria_partial",
+          "room": "Standard vista mar parcial",
+          "nightly_eur_min": 200,
+          "nightly_eur_max": 200,
+          "status": "seasonal_undated",
+          "period": "01/06–30/09; ano não indicado",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Confirmar escadas e condições.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "vittoria_sea",
+          "room": "Superior vista mar",
+          "nightly_eur_min": 240,
+          "nightly_eur_max": 240,
+          "status": "seasonal_undated",
+          "period": "01/06–30/09; ano não indicado",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Confirmar escadas, cancelamento e taxa.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Referência premium adicional, não nova base no TripPlan.",
+      "extra_sources": []
+    },
+    {
+      "id": "california",
+      "city": "positano",
+      "name": "Hotel California",
+      "region": "Via C. Colombo 141",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://hotelcaliforniapositano.it/rates/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "terraço em categoria específica"
+      ],
+      "offers": [
+        {
+          "id": "california_basic",
+          "room": "Basic primeiro andar",
+          "nightly_eur_min": 360,
+          "nightly_eur_max": 360,
+          "status": "seasonal_undated",
+          "period": "Junho–setembro; ano não indicado",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 3,
+            "max_nights": null
+          },
+          "conditions": "Tarifa diária; taxa publicada abril–outubro.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "california_terrace",
+          "room": "Double com terraço",
+          "nightly_eur_min": 440,
+          "nightly_eur_max": 440,
+          "status": "seasonal_undated",
+          "period": "Junho–setembro; ano não indicado",
+          "breakfast": "unknown",
+          "tax": {
+            "per_person_night_eur": 3,
+            "max_nights": null
+          },
+          "conditions": "Comparação de conforto dentro do mesmo hotel.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Confirmar café, banheiro, acesso e condições.",
+      "extra_sources": []
+    },
+    {
+      "id": "mamma_rosa",
+      "city": "positano",
+      "name": "Mamma Rosa B&B",
+      "region": "Positano",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://mammarosapositano.com/en/Rates",
+      "checked_at": "2026-12-06",
+      "features": [
+        "café no terraço com vista",
+        "ar-condicionado",
+        "limpeza diária"
+      ],
+      "offers": [
+        {
+          "id": "mamma_rosa_double",
+          "room": "Double para duas pessoas",
+          "nightly_eur_min": 299,
+          "nightly_eur_max": 399,
+          "status": "published_2027_season",
+          "period": "01/06–30/09/2027",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 2.5,
+            "max_nights": null
+          },
+          "conditions": "Mínimo 2 noites; sinal de 50%; taxa de 2% no saldo pago em cartão. Promoções 5/7 noites exigem pré-pagamento integral e não reembolsável; descontos não aplicados automaticamente.",
+          "min_nights": 2,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Confirmar localização exata, banheiro, escadas e disponibilidade.",
+      "extra_sources": []
+    },
+    {
+      "id": "casa_san_giuseppe",
+      "city": "rome",
+      "name": "Casa San Giuseppe",
+      "region": "Trastevere",
+      "type": "casa per ferie",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.casasangiuseppe.it/le-camere",
+      "checked_at": "2026-12-06",
+      "features": [
+        "ar-condicionado",
+        "limpeza diária",
+        "café incluído"
+      ],
+      "offers": [
+        {
+          "id": "casa_san_giuseppe_double",
+          "room": "Doppia",
+          "nightly_eur_min": 130,
+          "nightly_eur_max": 130,
+          "status": "generic_undated",
+          "period": "Sem período definido",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": 10
+          },
+          "conditions": "Taxa publicada €6/pessoa/noite por até 10 noites; confirmar vigência, tarifa para datas e cancelamento.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Referência geral de conforto, não tarifa de setembro.",
+      "extra_sources": []
+    },
+    {
+      "id": "janus",
+      "city": "rome",
+      "name": "Janus B&B",
+      "region": "Trastevere / Gianicolo",
+      "type": "apartamento privativo",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://janusbnb.it/welcome/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "suíte independente com cozinha",
+        "café autônomo incluído"
+      ],
+      "offers": [
+        {
+          "id": "janus_suite",
+          "room": "Saturno, suíte independente",
+          "nightly_eur_min": 90,
+          "nightly_eur_max": null,
+          "status": "generic_undated",
+          "period": "A partir de; varia conforme estação",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Preço inicial; quartos mais baratos têm banheiro compartilhado e foram excluídos.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Confirmar subida, bagagem, cancelamento, impostos e preço em setembro.",
+      "extra_sources": []
+    },
+    {
+      "id": "monti",
+      "city": "rome",
+      "name": "Una Finestra su Monti",
+      "region": "Monti",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.bbromamonti.com/en/rates-stay-bnb-center-rome/",
+      "checked_at": "2026-12-06",
+      "features": [
+        "banheiro interno na superior",
+        "ar-condicionado na superior"
+      ],
+      "offers": [
+        {
+          "id": "monti_superior",
+          "room": "Superior",
+          "nightly_eur_min": 90,
+          "nightly_eur_max": null,
+          "status": "generic_undated",
+          "period": "A partir de; sem datas",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Sinal 25%, cancelamento até 7 dias; taxa antiga anunciada €3,50 não utilizada sem confirmação.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        },
+        {
+          "id": "monti_suite",
+          "room": "Suite Superior",
+          "nightly_eur_min": 120,
+          "nightly_eur_max": null,
+          "status": "generic_undated",
+          "period": "A partir de; sem datas",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Sala e banheiro privativo; confirmar ocupação de dois e condições.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Boa referência de localização e conforto, não diária de setembro.",
+      "extra_sources": []
+    },
+    {
+      "id": "hotel_prati",
+      "city": "rome",
+      "name": "Hotel Prati",
+      "region": "Prati, Via Crescenzio 89",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.hotelprati.com/tariffe/?flag=IT",
+      "checked_at": "2026-12-06",
+      "features": [
+        "metrô Ottaviano a 5 min segundo operador",
+        "café incluído",
+        "ar-condicionado"
+      ],
+      "offers": [
+        {
+          "id": "hotel_prati_double",
+          "room": "Doppia a cotar",
+          "nightly_eur_min": null,
+          "nightly_eur_max": null,
+          "status": "candidate_only",
+          "period": "Sem preço para datas",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 5,
+            "max_nights": 10
+          },
+          "conditions": "Taxa publicada; cama de casal deve ser solicitada.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Cotar estadia de 4–6 noites.",
+      "extra_sources": []
+    },
+    {
+      "id": "termini",
+      "city": "rome",
+      "name": "Termini Guesthouse",
+      "region": "Via Carlo Cattaneo 31",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://terminiguesthouse-roma.com/it/tariffe-beb",
+      "checked_at": "2026-12-06",
+      "features": [
+        "perto da estação",
+        "café incluído",
+        "check-in 24h anunciado"
+      ],
+      "offers": [
+        {
+          "id": "termini_double",
+          "room": "Doppia",
+          "nightly_eur_min": 60,
+          "nightly_eur_max": 100,
+          "status": "generic_undated",
+          "period": "Sem período; duas faixas divergentes no site",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": null
+          },
+          "conditions": "Tabela principal €60–100; texto secundário €55–90. Confirmar a tarifa e cap de taxa.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Não usar como cotação; verificar banheiro, ruído e segurança no trajeto.",
+      "extra_sources": []
+    },
+    {
+      "id": "pantheon",
+      "city": "rome",
+      "name": "Hotel Pantheon",
+      "region": "Centro Storico, Via dei Pastini 131",
+      "type": "hotel",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.hotelpantheon.com/en/offers.htm",
+      "checked_at": "2026-12-06",
+      "features": [
+        "localização central",
+        "oferta café e prosecco"
+      ],
+      "offers": [
+        {
+          "id": "pantheon_offer",
+          "room": "Oferta do site",
+          "nightly_eur_min": 168,
+          "nightly_eur_max": null,
+          "status": "generic_undated",
+          "period": "A partir de; ocupação e datas a confirmar",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "Preço inicial promocional, confirmar quarto de casal, banheiro, impostos e condições.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Referência especial, não cotação de setembro.",
+      "extra_sources": [
+        "https://www.hotelpantheon.com/en/rooms/"
+      ]
+    },
+    {
+      "id": "napoli_beb",
+      "city": "naples",
+      "name": "Napolì B&B",
+      "region": "Piazza del Plebiscito",
+      "type": "guesthouse",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.napolibeb.it/tariffe-e-servizi",
+      "checked_at": "2026-12-06",
+      "features": [
+        "banheiro privativo",
+        "ar-condicionado",
+        "elevador",
+        "limpeza diária"
+      ],
+      "offers": [
+        {
+          "id": "napoli_beb_double",
+          "room": "Camera doppia",
+          "nightly_eur_min": 63,
+          "nightly_eur_max": 85,
+          "status": "generic_undated",
+          "period": "Sem período informado",
+          "breakfast": "unknown",
+          "tax": null,
+          "conditions": "Café pode estar incluído ou ser extra; check-in 14h30–20h30 (horário diferente em fins de semana); chegada fora do horário depende de confirmação e suplemento.",
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false
+        }
+      ],
+      "notes": "Confirmar taxa, horário e transfer para aeroporto; não pressupor noite obrigatória.",
+      "extra_sources": []
+    }
+  ],
+  "food_evidence": [
+    {
+      "city": "rome",
+      "name": "Casetta di Trastevere",
+      "items": [
+        {
+          "name": "Fettuccine alla Bolognese",
+          "eur": 9,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Rigatoni della Casetta",
+          "eur": 12,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Pizza Bismarck",
+          "eur": 10,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://casettaditrastevere.it/en/menu",
+      "checked_at": "2026-12-06",
+      "note": "Cardápio anunciado, não preço de refeição completa; bebidas e taxas a confirmar."
+    },
+    {
+      "city": "maiori",
+      "name": "Al Mare Bistrot",
+      "items": [
+        {
+          "name": "Cacio pepe e limão",
+          "eur": 18,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Pescato do dia",
+          "eur": 30,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Tiramisù",
+          "eur": 8,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://www.al-mare.it/it/restaurant/menu.php",
+      "checked_at": "2026-12-06",
+      "note": "Cardápio anunciado; bebidas e serviço não incluídos na referência."
+    },
+    {
+      "city": "minori",
+      "name": "Giardiniello",
+      "items": [
+        {
+          "name": "Pizza margherita",
+          "eur": 9,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Primeiro prato, média",
+          "eur": 18,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Sobremesa, média",
+          "eur": 8,
+          "unit": "person_dish"
+        }
+      ],
+      "source_url": "https://www.ilgolosario.it/it/giardiniello-ip00086",
+      "checked_at": "2026-12-06",
+      "note": "Guia gastronômico secundário; valores não confirmados pelo restaurante."
+    }
+  ],
+  "food_profiles": [
+    {
+      "id": "economy",
+      "label": "Econômico com conforto",
+      "breakfast_per_couple": 12,
+      "lunch_per_couple": 24,
+      "dinner_per_couple": 30,
+      "snacks_drinks_per_couple": 12
+    },
+    {
+      "id": "balanced",
+      "label": "Equilibrado",
+      "breakfast_per_couple": 16,
+      "lunch_per_couple": 36,
+      "dinner_per_couple": 55,
+      "snacks_drinks_per_couple": 16
+    },
+    {
+      "id": "comfortable",
+      "label": "Lua de mel confortável",
+      "breakfast_per_couple": 22,
+      "lunch_per_couple": 55,
+      "dinner_per_couple": 85,
+      "snacks_drinks_per_couple": 22
+    }
+  ],
+  "food_profile_status": "editorial_assumption_editable_not_city_average"
+}
