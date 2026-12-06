@@ -76,6 +76,33 @@ class PlanningJourneyTests(unittest.TestCase):
                 self.assertEqual((p,w),before)
                 self.assertEqual(view["next"]=="build",count>0)
 
+    def test_stage_metrics_include_wishlist_only_and_preserve_global_counts(self):
+        from itinerary_flow_model import schedule_italy_day
+        from ux_planning_journey_presentation import project_visual_state
+        plan=add_undated_choices(new_plan(),self.catalog,["italy_rome"],ITALY_STAGE)
+        plan=add_undated_choices(plan,self.catalog,["colmar"],FRANCE_STAGE)
+        plan=schedule_italy_day(plan,self.catalog,"italy_rome",plan["departure_date"])
+        wishes=empty_interests()
+        for dest,priority in (("italy_rome","must_visit"),("italy_capri","interested"),
+                              ("italy_amalfi","discarded"),("colmar","interested"),
+                              ("strasbourg","interested"),("angers","maybe")):
+            wishes=set_interest(wishes,dest,priority,self.discovery)
+        before=deepcopy((plan,wishes))
+        view=project_planning(plan,wishes,self.discovery,self.catalog)
+        keys=("wished","planned","organized")
+        def values(counts):
+            return tuple(counts[k] for k in keys)
+        self.assertEqual(values(view["counts"]),(5,2,1))
+        self.assertEqual(values(view["stages"][ITALY_STAGE]),(2,1,1))
+        self.assertEqual(values(view["stages"][FRANCE_STAGE]),(3,1,0))
+        for stage,expected in ((ITALY_STAGE,(2,1,1)),(FRANCE_STAGE,(3,1,0))):
+            visual=project_visual_state(view,"Rascunho",focused="organize",stage=stage)
+            self.assertEqual(tuple(m["value"] for m in visual["metrics"]),expected)
+        self.assertIn("Todos os destinos",project_visual_state(view,"Rascunho",focused="organize",stage=ITALY_STAGE)["headline"])
+        self.assertIn("1 destino",project_visual_state(view,"Rascunho",focused="organize",stage=FRANCE_STAGE)["headline"])
+        self.assertEqual(tuple(m["value"] for m in project_visual_state(view,"Rascunho")["metrics"]),(5,2,1))
+        self.assertEqual((plan,wishes),before)
+
     def test_empty_plan_and_wishlist(self):
         view=project_planning(new_plan(),empty_interests(),self.discovery,self.catalog)
         self.assertEqual(view["next"],"choose")
@@ -342,6 +369,38 @@ class PlanningUx83NavigationTests(unittest.TestCase):
         self.assertNotIn('summary_only=True',branch)
         self.assertIn('summary_only=True',code[code.index('if page == "Visão geral":'):code.index('elif page == "Roteiro":')])
         self.assertIn('st.session_state["flow_journey_view"]="organize"',code)
+
+    def test_organizer_cards_follow_stage_filter_and_do_not_mutate_plan(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        from itinerary_flow_model import schedule_italy_day
+        discovery=build_exploration_discovery()
+        catalog=load_attractions()
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),
+                              default_timeout=120).run()
+        plan=add_undated_choices(app.session_state["advisor_plan"],catalog,["italy_rome"],ITALY_STAGE)
+        plan=add_undated_choices(plan,catalog,["colmar"],FRANCE_STAGE)
+        plan=schedule_italy_day(plan,catalog,"italy_rome",plan["departure_date"])
+        wishes=empty_interests()
+        for dest in ("italy_rome","italy_capri","colmar","strasbourg","angers"):
+            wishes=set_interest(wishes,dest,"interested",discovery)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.session_state["ux502_interests"]=deepcopy(wishes)
+        app.button(key="ux64_sidebar_nav_1").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Organizar").run()
+        def check(stage,expected):
+            app.segmented_control(key="flow_active_stage").set_value(stage).run()
+            app.segmented_control(key="ux120_mode").set_value("Visitas").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            cards=[w.value for w in app.markdown if 'class="journey-stat ui-kpi-card' in w.value]
+            self.assertEqual(len(cards),3)
+            for card,(name,value) in zip(cards,zip(("Desejados","Incluídos","Organizados"),expected)):
+                self.assertIn(f'aria-label="{name}: {value}"',card)
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+            self.assertEqual(app.session_state["ux502_interests"],wishes)
+        check(ITALY_STAGE,(2,1,1))
+        check(FRANCE_STAGE,(3,1,0))
+        check(ITALY_STAGE,(2,1,1))
 
     def test_organizer_header_and_review_are_same_shared_component(self):
         from ux_planning_journey_presentation import header_html
