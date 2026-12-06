@@ -16,7 +16,7 @@ from attractions_model import load_attractions
 from italy_honeymoon_model import (
     load_honeymoon,manual_italy_cost,optional_comparison,preview_nights,
     flexible_proposal_snapshot,
-    ticket_sample, load_italy_transfers, related_italy_experiences, ITALY_COST_INPUTS as INPUTS,
+    ticket_sample, load_italy_transfers, related_italy_experiences, capri_base_reference, ITALY_COST_INPUTS as INPUTS,
 )
 
 
@@ -327,10 +327,14 @@ def render_italy_honeymoon()->None:
     render_italy_experiences(d)
     st.markdown("#### Base na Costa Amalfitana: custos e experiência")
     st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
-    st.dataframe([{"Base":b["label"],"Praia":b["beach"],"Chegada e malas":b["luggage"],
-                   "Capri":b.get("logistics_comparison",{}).get("capri","A confirmar"),
-                   "Acessos":b["access"],"Riscos":b["risk"]} for b in d["coast_bases"]],
-                 hide_index=True,width="stretch")
+    rows=[]
+    for b in d["coast_bases"]:
+        capri=capri_base_reference(d,b["id"])
+        rows.append({"Base":b["label"],"Praia":b["beach"],"Chegada e malas":b["luggage"],
+                     "Capri":_eur(capri["couple_eur"])+"/casal · "+capri["season_label"]+
+                     " · "+capri["connection"],"Acessos":b["access"],"Riscos":b["risk"]})
+    st.dataframe(rows,hide_index=True,width="stretch")
+    st.caption("Capri: ida e volta com taxa sazonal de desembarque; nenhuma cotação da data.")
     for b in d["coast_bases"]:
         with st.expander(b["label"]+(" · nesta proposta" if
                                     base==b["id"] else "")):
@@ -510,6 +514,6 @@ def render_related_experiences(data,place_id):
     related=related_italy_experiences(data,place_id)
     if related:
         st.markdown("**Experiência com embarque anunciado nesta cidade**")
-        st.caption("Referência compartilhada do catálogo de Salerno, sem duplicar a atividade. "
-                   "Escolher o porto com o operador; não implica visita à cidade de Salerno.")
+        st.caption("Experiência selecionável nesta cidade em Meu roteiro. "
+                   "Confirme o porto de saída e retorno com o operador; não implica visita a Salerno.")
         render_italy_activity_details(related,data["prices"])

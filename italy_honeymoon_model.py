@@ -148,6 +148,21 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
             ]}
 
 
+def capri_base_reference(payload:dict,base:str)->dict:
+    """One monetary source for comparison and optional itinerary samples."""
+    refs={r["id"]:r for r in payload["prices"]}
+    fare=refs[base+"_capri_rt"]
+    tax=refs["capri_landing"]
+    amount=sum(Decimal(str(row["eur_per_person"]))*2*UNITS[row["unit"]]
+               for row in (fare,tax))
+    period=fare.get("published_period")
+    return {"couple_eur":float(amount),
+            "season_label":("grade publicada "+period["start"]+" a "+period["end"]
+                            if period else "grade 2026"),
+            "connection":"troca em Amalfi" if base in {"maiori","minori"} else "direto",
+            "tax_note":"Taxa sazonal de desembarque incluída; confirmar condições da data."}
+
+
 def optional_comparison(payload:dict)->list[dict]:
     p={r["id"]:r for r in payload["prices"]}
     def total(x:str,legs:int=1)->float:
@@ -155,16 +170,16 @@ def optional_comparison(payload:dict)->list[dict]:
         return float(Decimal(str(row["eur_per_person"]))*2*UNITS[row["unit"]]*legs)
     return [
         {"id":"capri_from_amalfi","title":"Capri via Amalfi, NLG, ida+volta",
-         "known_ticket_reference_eur":total("amalfi_capri_rt")+total("capri_landing"),
+         "known_ticket_reference_eur":capri_base_reference(payload,"amalfi")["couple_eur"],
          "extra_needed":"Grade publicada 01/04–03/11/2027; acesso a Amalfi, passeio terrestre, alimentação, clima e confirmação da data"},
         {"id":"capri_from_maiori","title":"Capri via Maiori, NLG, ida+volta",
-         "known_ticket_reference_eur":total("maiori_capri_rt")+total("capri_landing"),
+         "known_ticket_reference_eur":capri_base_reference(payload,"maiori")["couple_eur"],
          "extra_needed":"Viagem de 2026 até 30/09; troca em Amalfi, passeio terrestre, 2027 e clima"},
         {"id":"capri_from_minori","title":"Capri via Minori, NLG, ida+volta",
-         "known_ticket_reference_eur":total("minori_capri_rt")+total("capri_landing"),
+         "known_ticket_reference_eur":capri_base_reference(payload,"minori")["couple_eur"],
          "extra_needed":"Grade 2026; troca em Amalfi, transporte na ilha, clima e confirmação 2027"},
         {"id":"capri_from_salerno","title":"Capri via Salerno Molo Manfredi, NLG, ida+volta",
-         "known_ticket_reference_eur":total("salerno_capri_rt")+total("capri_landing"),
+         "known_ticket_reference_eur":capri_base_reference(payload,"salerno")["couple_eur"],
          "extra_needed":"Grade publicada 01/04–03/11/2027; confirmar data, bagagem, acesso ao porto, clima e transporte na ilha"},
         {"id":"pompeii","title":"Pompeia Express para dois",
          "known_ticket_reference_eur":total("pompeii_express"),
@@ -253,7 +268,11 @@ def italy_itinerary_places(payload:dict|None=None)->list[dict]:
     """One reference catalog in the same file as the honeymoon scenarios."""
     from copy import deepcopy
     data=payload if payload is not None else load_honeymoon()
-    return deepcopy(data["itinerary_places"])
+    places=deepcopy(data["itinerary_places"])
+    # Expand only the read model; original documentary records stay unique.
+    for place in places:
+        place["attractions"].extend(deepcopy(related_italy_experiences(data,place["id"])))
+    return places
 
 
 def proposal_snapshot(payload:dict,scenario_id:str)->dict:
@@ -455,7 +474,8 @@ def italy_budget_preview(payload,variant,values,eurfx,*,italy_days,remaining_all
                     ("desde " if quote["from"] else "")+
                     f"€{quote['amount']:g}/{unit} em {info['checked_at']}. "
                     "Não somado; confirmar e incluir em Outros passeios ou provisão sem duplicar alimentação. Fonte: "+
-                    info["source_url"])
+                    info["source_url"]+
+                    (" · Condições: "+quote["conditions"] if quote.get("conditions") else ""))
                 for offer in info.get("alternative_offers",[]):
                     coverage.append("Alternativa (não cumulativa): "+offer["label"]+f" — €{offer['amount']:g}/"+
                         {"person":"pessoa","couple":"casal","boat":"barco"}[offer["unit"]]+". "+offer["conditions"])
@@ -604,5 +624,6 @@ def load_italy_transfers(path:Path=TRANSFER_FILE)->dict:
 
 def related_italy_experiences(payload,place_id):
     """Read-only cross references; the canonical activity ID stays unique."""
-    return [a for p in payload["itinerary_places"] for a in p["attractions"]
+    return [a for p in payload["itinerary_places"] if p["id"]!=place_id
+            for a in p["attractions"]
             if place_id in a.get("details",{}).get("related_place_ids",[])]

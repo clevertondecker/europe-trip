@@ -717,8 +717,7 @@
           "https://www.nlg.it/en/routes/salernomolo-manfredi-capri/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison",
-        "capri": "€123/casal · grade 2027 Molo Manfredi, 08h25 e 17h15"
+        "status": "editorial_comparison"
       }
     },
     {
@@ -739,8 +738,7 @@
           "https://www.nlg.it/tratte/capri-minori/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison",
-        "capri": "€122/casal · grade 2026, troca em Amalfi"
+        "status": "editorial_comparison"
       }
     },
     {
@@ -761,8 +759,7 @@
           "https://www.nlg.it/tratte/capri-minori/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison",
-        "capri": "€122/casal · grade 2026, troca em Amalfi"
+        "status": "editorial_comparison"
       }
     },
     {
@@ -784,8 +781,7 @@
           "https://www.nlg.it/tratte/linea-amalfi-capri/"
         ],
         "checked_at": "2026-12-06",
-        "status": "editorial_comparison",
-        "capri": "€106/casal · grade 2027, ida 08h54/10h30/17h00; volta 15h45/17h15"
+        "status": "editorial_comparison"
       }
     }
   ],
@@ -1706,7 +1702,7 @@
             "duration_status": "editorial_assumption",
             "effort": "medium",
             "planning": "Confirmar local de embarque E desembarque, clima, tarifa e reserva. Não pressupor ferry de volta à base após pôr do sol. Compartilhado pode ser cancelado por falta de participantes.",
-            "source_url": "https://noleggiobarchesalerno.it/amalfi-coast-sunset-boat-tour/",
+            "source_url": "https://noleggiobarchesalerno.it/tour-tramonto-barca-costiera-amalfitana/",
             "source_kind": "operator",
             "checked_at": "2026-12-06",
             "published": "Compartilhado: 2–3 h, mínimo 4 passageiros e máximo 12. Privativo: 2,5–3 h; temporada 15/04–31/10. Embarques anunciados em Salerno, Vietri, Cetara, Maiori e Amalfi; confirmar também desembarque, pois o roteiro descrito termina em Salerno.",

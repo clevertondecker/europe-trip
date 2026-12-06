@@ -7,9 +7,9 @@ from pathlib import Path
 from italy_honeymoon_model import (
     load_honeymoon,validate_italy_details,flexible_proposal_snapshot,
     ticket_sample,italy_budget_preview,proposal_snapshot,load_italy_transfers,
-    related_italy_experiences,
+    related_italy_experiences,capri_base_reference,optional_comparison,
 )
-from itinerary_flow_model import destinations,adopt_italy_starter,upsert_choice
+from itinerary_flow_model import destinations,adopt_italy_starter,upsert_choice,validate_flow_backup
 from attractions_model import load_attractions
 from trip_plan_model import new_plan
 
@@ -125,6 +125,45 @@ class ItalyExperienceTests(unittest.TestCase):
             path.write_text(json.dumps(data),encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_italy_transfers(path)
+
+    def test_shared_experience_selection_and_unique_financial_scope(self):
+        catalog=load_attractions()
+        activity="italy_salerno__3"
+        choices={p["id"]:{a["id"] for a in p["attractions"]} for p in destinations(catalog)}
+        for place in ("italy_maiori","italy_amalfi","italy_salerno"):
+            self.assertIn(activity,choices[place])
+        self.assertNotIn(activity,choices["italy_minori"])
+        plan=upsert_choice(new_plan(),catalog,"italy_maiori",[activity],
+                           "Durante a Costa Amalfitana")
+        self.assertEqual(len(plan["flexible_visits"]),1)
+        self.assertEqual(plan["flexible_visits"][0]["destination_id"],"italy_maiori")
+        validate_flow_backup(plan,catalog)
+        before=deepcopy(plan)
+        with self.assertRaisesRegex(ValueError,"já selecionada"):
+            upsert_choice(plan,catalog,"italy_amalfi",[activity],"Durante a Costa Amalfitana")
+        self.assertEqual(plan,before)
+        preview=italy_budget_preview(self.data,"balanced",{},6.3,italy_days=10,
+                                      visits=plan["flexible_visits"])
+        coverage=preview["coverage_items"]
+        self.assertEqual(sum("Passeio de barco ao pôr do sol" in s for s in coverage),1)
+        self.assertTrue(any("mínimo 4 pessoas" in s for s in coverage))
+        self.assertIsNone(preview["components_eur"]["additional_admissions"])
+        cleared=upsert_choice(plan,catalog,"italy_maiori",[],"Durante a Costa Amalfitana")
+        moved=upsert_choice(cleared,catalog,"italy_amalfi",[activity],"Durante a Costa Amalfitana")
+        validate_flow_backup(moved,catalog)
+        self.assertEqual(sum(activity in v["attractions"] for v in moved["flexible_visits"]),1)
+        self.assertEqual(sum(a["id"]==activity for p in self.data["itinerary_places"]
+                             for a in p["attractions"]),1)
+
+    def test_capri_comparison_tracks_single_price_source(self):
+        copy=deepcopy(self.data)
+        for base,amount in (("maiori",122),("minori",122),("amalfi",106),("salerno",123)):
+            self.assertEqual(capri_base_reference(copy,base)["couple_eur"],amount)
+        fare=next(p for p in copy["prices"] if p["id"]=="salerno_capri_rt")
+        fare["eur_per_person"]+=1
+        self.assertEqual(capri_base_reference(copy,"salerno")["couple_eur"],125)
+        optional={p["id"]:p for p in optional_comparison(copy)}
+        self.assertEqual(optional["capri_from_salerno"]["known_ticket_reference_eur"],125)
 
     def test_shared_sunset_and_published_duration(self):
         related=related_italy_experiences(self.data,"italy_maiori")
