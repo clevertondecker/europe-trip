@@ -98,3 +98,20 @@ Sete novos pares distintos pesquisados; 31/40 na rodada e 31/120 total (34 tenta
 Triagem geral (3 pares P1): tentadas página oficial integral (indisponível) e fontes secundárias. Arras→Interlaken West: 01/12, 423 min, 3 trocas, sem estações de troca/serviços. Trier→Interlaken: Rome2Rio 486 min via Mannheim/Basel SBB até West, sem grade datada; Trainline aponta Ost. Aachen→Obernai: Rome2Rio 373 min via Köln/Karlsruhe/Strasbourg, sem relógios datados. Nenhum atende ao contrato, sem nova cobertura uniforme; duas estratégias registradas para cada par, bloqueio explícito, não repetir automaticamente. Os quatro diretos Paris do lote inicial continuam sem corroboração independente.
 
 Projeção acumulada A 38/102 (imperdíveis 23/31), B 22/90 (imperdíveis 9/28), global 91/438. 19 registros no overlay, nove candidatos sem promoção e três pares de triagem sem admissão. Aguardar CI; nenhum resultado operacional/2027. Rodada aberta, nove pares distintos restantes no lote inicial, 89 no orçamento global. Manifesto e teste de integração preservam ganhos anteriores e baseline de ida.
+
+## Rodada 1F — nove pares finais (07/12/2026)
+CI 47889994523 shard 0 confirma cobertura A 38/102 (imperdíveis 23/31), B 22/90 (imperdíveis 9/28), global 91/438. Nove pares restantes do lote inicial, amostras oficiais de 08/12. IC61 964: 310 p.7 / 500 p.11, West 09:04–Basel 11:00; IC61 620: 310 p.8 / 500 p.12, West 12:34–Basel 14:29. Legendas visualmente revisadas; notas de amenidades e bicicletas não restringem relógios. Reutilizadas capturas existentes para demais trechos. SNCF direto da mesma data, todos os intervalos >=15 min, estações exatas. Para Dijon rejeitada troca de 3 min em Mulhouse 17:43–17:46; para Haguenau rejeitadas trocas de 1/11 min em Strasbourg antes do TER 30564. Não inferir serviço Ost, mínimo, disponibilidade ou operação de 2027. Saídas antecipadas não demonstram retorno após um dia de passeio.
+
+| Par | Horário local | Min | Trocas |
+|---|---|---:|---:|
+| obernai → metz | 19:27–21:09 | 102 | 1 |
+| interlaken → baden_baden | 09:04–14:30 | 326 | 2 |
+| obernai → baden_baden | 12:37–14:30 | 113 | 1 |
+| interlaken → belfort | 16:34–20:10 | 216 | 2 |
+| obernai → belfort | 17:45–21:00 | 195 | 2 |
+| interlaken → dijon | 12:34–17:58 | 324 | 2 |
+| obernai → dijon | 12:15–15:11 | 176 | 1 |
+| interlaken → haguenau | 16:34–20:53 | 259 | 2 |
+| obernai → haguenau | 19:27–20:53 | 86 | 1 |
+
+Ledger 40 pares distintos / 43 tentativas (19+9=28 registros propostos, nove candidatos e três bloqueios de triagem). Projeção A 39/102, imperdíveis 24/31, B 30/90, imperdíveis 17/28, geral 100/438; baseline de ida preservada. Lote de 40 esgotado, manter rodada aberta até validar a CI e reavaliar orçamento, não iniciar rodada 2 automaticamente. Nenhuma mudança de ranking, orçamento ou política de admissão.

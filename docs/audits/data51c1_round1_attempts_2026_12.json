@@ -417,6 +417,127 @@
         "https://www.rome2rio.com/s/Aachen/Obernai"
       ],
       "notes": "Rome2Rio L33/41/65–66/107: 373 min via Köln, Karlsruhe, Strasbourg; duração agregada sem relógios datados e troca Strasbourg Bahnhof/Strasbourg não qualificada. Cache antigo; não resolve referência anterior."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "2026-12-08, 19:27–21:09, 102 min. TER 31631 + TGV INOUI 5500; esperas Strasbourg 22 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "baden_baden",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden"
+      ],
+      "notes": "2026-12-08, 09:04–14:30, 326 min. IC61 964 + TER 96254 + DB SNCF Voyageurs en coopération 9583; esperas Basel Sbb 51 min, Strasbourg 46 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "baden_baden",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden"
+      ],
+      "notes": "2026-12-08, 12:37–14:30, 113 min. TER 31717 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 43 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "belfort",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/belfort"
+      ],
+      "notes": "2026-12-08, 16:34–20:10, 216 min. IC61 628 + TER 96272 + TER 30432; esperas Basel Sbb 22 min, Mulhouse 17 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "belfort",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/belfort"
+      ],
+      "notes": "2026-12-08, 17:45–21:00, 195 min. TER 31723 + TER 96235 + TER 30434; esperas Strasbourg 27 min, Mulhouse 36 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "dijon",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/dijon"
+      ],
+      "notes": "2026-12-08, 12:34–17:58, 324 min. IC61 620 + TER 96230 + TGV Lyria 9226; esperas Basel Sbb 82 min, Mulhouse 43 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "dijon",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/dijon"
+      ],
+      "notes": "2026-12-08, 12:15–15:11, 176 min. TER 31617 + TGV INOUI 9879; esperas Strasbourg 22 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "haguenau",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau"
+      ],
+      "notes": "2026-12-08, 16:34–20:53, 259 min. IC61 628 + TER 96272 + TER 32930; esperas Basel Sbb 22 min, Strasbourg 21 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "haguenau",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau"
+      ],
+      "notes": "2026-12-08, 19:27–20:53, 86 min. TER 31631 + TER 32930; esperas Strasbourg 31 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
     }
   ],
   "closed_rounds": []

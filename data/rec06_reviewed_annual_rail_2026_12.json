@@ -477,6 +477,120 @@
           "calendar_note": "Visually reviewed table 310 p.9, 500 p.13 and legends 310 pp.12–13, 500 pp.17–18 for Tuesday 8 December 2026. Notes 17 and 20 are bicycle reservations; 38 and 53 in 310 apply to restaurant amenities, not operating-day restrictions on clocks. Date within annual validity. Same numbered train via Bern; no operation guarantee during BLS works."
         }
       }
+    },
+    "IC61 964": {
+      "origin": "Interlaken West",
+      "destination": "Basel Sbb",
+      "sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 7,
+          "service": "IC61 964",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "09:04",
+          "arrival": "09:56"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 11,
+          "service": "IC61 964",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "10:04",
+          "arrival": "11:00"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Same annual cells and legends visually reviewed for Thursday 3 December 2026. Notes 17/20 concern bicycles; 18/50 concern restaurant amenities. No operating-day restriction on service clocks. Date within annual validity, not operation confirmation.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+      "additional_date_reviews": {
+        "2026-12-08": {
+          "calendar": {
+            "valid_from": "2025-12-14",
+            "valid_until": "2026-12-12",
+            "reviewed_service_date": "2026-12-08",
+            "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+            "weekday": 1
+          },
+          "calendar_note": "Visual review 310 p.7, 500 p.11, legends 310 pp.12–13 and 500 pp.17–18. Notes 17/20 concern bicycles; 18/50 concern restaurant amenities. No operating-day restriction on service clocks. Tuesday 8 December within annual validity; annual schedule only, BLS works require boarding West."
+        }
+      }
+    },
+    "IC61 620": {
+      "origin": "Interlaken West",
+      "destination": "Basel Sbb",
+      "sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 8,
+          "service": "IC61 620",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "12:34",
+          "arrival": "13:25"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 12,
+          "service": "IC61 620",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "13:33",
+          "arrival": "14:29"
+        }
+      ],
+      "calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Same annual cells and legends visually reviewed for Thursday 3 December 2026. Notes 17/20 concern bicycle reservations, not operating-day restrictions. No restriction on service clocks. Date within annual validity, not operation confirmation.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+      "additional_date_reviews": {
+        "2026-12-08": {
+          "calendar": {
+            "valid_from": "2025-12-14",
+            "valid_until": "2026-12-12",
+            "reviewed_service_date": "2026-12-08",
+            "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+            "weekday": 1
+          },
+          "calendar_note": "Visual review 310 p.8, 500 p.12, legends 310 pp.12–13 and 500 pp.17–18. Notes 17/20 concern bicycle reservations, not operating-day restrictions. No restriction on service clocks. Tuesday 8 December within annual validity; annual schedule only, BLS works require boarding West."
+        }
+      }
     }
   }
 }
