@@ -85,10 +85,13 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assert_cards(app, "Total oficial estimado", total)
         self.assert_cards(app, "Margem oficial", margin)
         self.assert_money_tables(app)
-
-        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        # FIN05A: the real dashboard CTA navigates to the existing simulator.
+        self.assertTrue(any("O que merece nossa atenção?" in x.value for x in app.markdown))
+        app.button(key="ux84_go_simulations").click().run()
         self.assert_clean(app)
         self.assert_route_subtotal(app, plan)
+        self.assertEqual(app.session_state["ux64_public_task"], "Simulações")
+        self.assertEqual(app.session_state["advisor_plan"], plan)
         self.assertTrue(any(x.label == "Consultar referência histórica do planejamento" for x in app.expander))
         self.assertTrue(any(x.label == "Premissas de consumo históricas (opcional)" for x in app.expander))
         markdown = [x.value for x in app.markdown]
