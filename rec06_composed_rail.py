@@ -199,6 +199,9 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 30564", "Strasbourg", "Haguenau"),
+    ("DB SNCF Voyageurs en coopération 9591", "Paris Est", "Strasbourg"),
+    ("DB SNCF Voyageurs en coopération 9583", "Strasbourg", "Baden-Baden"),
     ("TER 96234", "Basel Sbb", "Strasbourg"),
     ("TER 87455", "Strasbourg", "Kehl"),
     ("TGV INOUI 9531", "Strasbourg", "Offenburg"),

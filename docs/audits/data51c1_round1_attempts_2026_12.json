@@ -302,6 +302,121 @@
         "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
       ],
       "notes": "2026-12-08, West 16:34–22:16, 342 min. IC61 628 + TER 96272 + TER 30318; 22 min Basel SBB, 40 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "haguenau",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau",
+        "https://www.sncf-connect.com/train/horaires/paris/haguenau"
+      ],
+      "notes": "2026-12-08; 173 min. Paris Est 17:53, Strasbourg 19:38–20:10, Haguenau 20:46. Página integral de 02/12 excluída. Eficácia pendente CI; composição, não mínimo."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "baden_baden",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden",
+        "https://www.sncf-connect.com/train/horaires/paris/baden-baden"
+      ],
+      "notes": "2026-12-08; 203 min. Paris Est 11:07, Strasbourg 13:03–13:55, Baden-Baden 14:30. Opções integrais via Offenburg/Karlsruhe observadas, mas não usadas: contrato não admite DB genérico sem prova específica de modo. Eficácia pendente CI; composição, não mínimo."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "belfort",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/belfort"
+      ],
+      "notes": "Tabela abriu 07/12/2026 (L21–23), direto TRAIN NOMAD 39551 Paris Est 06:42–Belfort-Ville 10:47 (245 min, L26–38). Não é a data 08/12; corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "dijon",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/dijon"
+      ],
+      "notes": "08/12/2026 (L21–23), TGV INOUI 6741 Paris Gare de Lyon Hall 1 & 2 06:52–Dijon 08:31, 99 min, direto (L26–30). Sem segunda fonte exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "arras",
+      "destination_id": "interlaken",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/interlaken"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "trier",
+      "destination_id": "interlaken",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/treves/interlaken"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "aachen",
+      "destination_id": "obernai",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/aix-la-chapelle/obernai"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "arras",
+      "destination_id": "interlaken",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.thetrainline.com/it/orari-treni/arras-a-interlaken-west"
+      ],
+      "notes": "Tabela 01/12/2026 L247–261, Arras 10:19–Interlaken West 17:22 (423 min, 3 trocas), sem estações de troca ou identificadores. Cache de outra data; não resolve referência anterior nem permite composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "trier",
+      "destination_id": "interlaken",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.rome2rio.com/s/Trier/Interlaken",
+        "https://www.thetrainline.com/train-times/trier-hbf-to-interlaken-ost"
+      ],
+      "notes": "Rome2Rio L32/68–69/110: 486 min via Mannheim e Basel SBB até West, duração agregada sem relógios datados; Trainline 01/12 aponta Ost, não corrobora West. Não tratar como mínimo, não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "aachen",
+      "destination_id": "obernai",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.rome2rio.com/s/Aachen/Obernai"
+      ],
+      "notes": "Rome2Rio L33/41/65–66/107: 373 min via Köln, Karlsruhe, Strasbourg; duração agregada sem relógios datados e troca Strasbourg Bahnhof/Strasbourg não qualificada. Cache antigo; não resolve referência anterior."
     }
   ],
   "closed_rounds": []

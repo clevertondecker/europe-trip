@@ -8854,6 +8854,62 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA51C1: composição indicativa 08/12/2026. IC61 628 + TER 96272 + TER 30318; 22 min Basel SBB, 40 min Strasbourg. Obras BLS West–Ost; não representa Ost, mínimo, frequência de fim de semana, operação ou 2027."
+    },
+    {
+      "base_id": "paris",
+      "destination_id": "haguenau",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 173,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Paris Est",
+      "destination_station": "Haguenau",
+      "composition_id": "data51c1-paris-haguenau-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "17:53",
+        "arrival_local": "20:46",
+        "duration_min": 173,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: composição indicativa de 2026-12-08. Paris Est 17:53, Strasbourg 19:38–20:10, Haguenau 20:46. Página integral de 02/12 excluída. Sem mínimo, frequência de fim de semana, operação ou 2027."
+    },
+    {
+      "base_id": "paris",
+      "destination_id": "baden_baden",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 203,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Paris Est",
+      "destination_station": "Baden-Baden",
+      "composition_id": "data51c1-paris-baden_baden-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "11:07",
+        "arrival_local": "14:30",
+        "duration_min": 203,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: composição indicativa de 2026-12-08. Paris Est 11:07, Strasbourg 13:03–13:55, Baden-Baden 14:30. Opções integrais via Offenburg/Karlsruhe observadas, mas não usadas: contrato não admite DB genérico sem prova específica de modo. Sem mínimo, frequência de fim de semana, operação ou 2027."
     }
   ],
   "housing": [

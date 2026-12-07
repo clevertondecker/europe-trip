@@ -6388,6 +6388,152 @@
         "transfers": 0,
         "duration_min": 87
       }
+    },
+    {
+      "id": "data51c1-strasbourg-haguenau-30564",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Haguenau le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30564",
+      "locator": "Opened dated heading L21–23, direct option L450–459.",
+      "stops": [
+        {
+          "clock": "20:10",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30564"
+        },
+        {
+          "station": "Mundolsheim",
+          "clock": "20:15",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Vendenheim",
+          "clock": "20:19",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Hoerdt",
+          "clock": "20:25",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Weyersheim",
+          "clock": "20:28",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kurtzenhouse",
+          "clock": "20:32",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Bischwiller",
+          "clock": "20:36",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Marienthal",
+          "clock": "20:40",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:46",
+          "station": "Haguenau",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Haguenau",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:10",
+        "arrival": "20:46",
+        "service": "TER 30564",
+        "transfers": 0,
+        "duration_min": 36
+      }
+    },
+    {
+      "id": "data51c1-paris-strasbourg-9591",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Paris - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9591",
+      "locator": "Opened dated heading L21–23, direct option L77–80.",
+      "stops": [
+        {
+          "clock": "11:07",
+          "station": "Paris Est",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9591"
+        },
+        {
+          "clock": "13:03",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Paris Est",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "11:07",
+        "arrival": "13:03",
+        "service": "DB SNCF Voyageurs en coopération 9591",
+        "transfers": 0,
+        "duration_min": 116
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-baden_baden-9583",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Baden-Baden le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9583",
+      "locator": "Opened dated heading L21–23, direct option L153–155.",
+      "stops": [
+        {
+          "clock": "13:55",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9583"
+        },
+        {
+          "clock": "14:30",
+          "station": "Baden-Baden",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Baden-Baden",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "13:55",
+        "arrival": "14:30",
+        "service": "DB SNCF Voyageurs en coopération 9583",
+        "transfers": 0,
+        "duration_min": 35
+      }
     }
   ],
   "journeys": [
@@ -10739,6 +10885,88 @@
         {
           "station": "Strasbourg",
           "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-haguenau-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "haguenau",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-haguenau-30564",
+          "service": "TER 30564",
+          "from": "Strasbourg",
+          "departure": "20:10",
+          "to": "Haguenau",
+          "arrival": "20:46",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:haguenau-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 32,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-baden_baden-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "baden_baden",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-paris-strasbourg-9591",
+          "service": "DB SNCF Voyageurs en coopération 9591",
+          "from": "Paris Est",
+          "departure": "11:07",
+          "to": "Strasbourg",
+          "arrival": "13:03",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-baden_baden-9583",
+          "service": "DB SNCF Voyageurs en coopération 9583",
+          "from": "Strasbourg",
+          "departure": "13:55",
+          "to": "Baden-Baden",
+          "arrival": "14:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:baden-baden-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 52,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
