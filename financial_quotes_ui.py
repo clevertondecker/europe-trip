@@ -22,11 +22,16 @@ def _render_housing(data, plan, finance_live, collection):
     draft = simulation_draft(st.session_state, plan)
     official_days = plan["total_days"] - plan["italy_days"]
     contexts = ["Roteiro atual", "Alternativa simulada"] if draft else ["Roteiro atual"]
-    if st.session_state.pop("fin05c_quotes_intent", False) and draft:
-        st.session_state["fin05d_context_shadow"] = "Alternativa simulada"
-        if st.session_state.get("fin05d_city_alternative_shadow") != draft["city"]:
-            st.session_state["fin05d_city_alternative_shadow"] = draft["city"]
-            st.session_state.pop("fin05d_selected_alternative_shadow", None)
+    intent = st.session_state.pop("fin05c_quotes_intent", None)
+    if intent in ("official", "alternative", True):
+        use_alternative = intent in ("alternative", True) and draft is not None
+        st.session_state["fin05d_context_shadow"] = contexts[1] if use_alternative else contexts[0]
+        suffix = "_alternative" if use_alternative else ""
+        city_key = "fin05d_city" + suffix + "_shadow"
+        city = draft["city"] if use_alternative else plan["base_city"]
+        if st.session_state.get(city_key) != city:
+            st.session_state[city_key] = city
+            st.session_state.pop("fin05d_selected" + suffix + "_shadow", None)
     context = st.radio("Período de pesquisa", contexts, horizontal=True,
                        **widget_state("fin05d_context", contexts[0], lambda v: v in contexts))
     alternative = context == "Alternativa simulada"

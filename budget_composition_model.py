@@ -233,14 +233,17 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
         pending.append("Itália: provisão histórica mantida; hospedagem, alimentação e bilhetes ainda não adotados.")
         if italy_days!=reference_italy_days:
             pending.append("Duração da Itália diverge da referência; verba italiana não foi recalculada.")
-    if not housing or not housing.get("complete_expense"):
+    housing_conditions_pending = not housing or not housing.get("complete_expense")
+    if housing_conditions_pending:
         pending.append("Moradia: verificar taxas, contas e condições ainda não reconciliadas.")
     if housing:
         covered=_ledger_cents(result.get("included_housing_fee_brl",0))
         known_fees=_ledger_cents(housing.get("reconcilable_fee_brl",0))
         if not covered or known_fees>covered:
+            housing_conditions_pending = True
             pending.append("Moradia adotada: confirmar se taxas não deduzidas já estão contempladas na provisão; não deduzir automaticamente.")
     if terms.get("one_time_fee_expense_brl") is not None and _ledger_cents(terms["one_time_fee_expense_brl"])!=_ledger_cents(terms.get("applied_fee_brl",0)):
+        housing_conditions_pending = True
         pending.append("Taxas manuais informadas, mas não aplicadas integralmente; reconciliar.")
     if country!="França":
         pending.append("Base fora da França: provisões herdadas não são preços locais.")
@@ -265,6 +268,7 @@ def compose_budget(scenario, budget, result, *, custom=False, origins=None,
             "composition_reconciled":not issues and outstanding==0,
             "unexplained_brl":outstanding,"issues":issues,
             "assumptions_complete":False,"confirmed_2027":False,"pending":pending,
+             "housing_conditions_pending":bool(housing_conditions_pending),
             "source":source,"reference_label":scenario.get("label",scenario["id"]),
             "reference_days":scenario["days"],"reference_base_days":budget["french_days"],
             "reference_italy_days":reference_italy_days,

@@ -32,3 +32,16 @@ E. Detalhes: rastrear composição/pendências e fonte sem repetir tabela integr
 
 ## Fronteira com FIN05B
 FIN05B trata regras de prioridade, semântica e ações úteis; FIN05E trata compreensão, densidade, navegação, estados e validação transversal. Não duplicar alterações; se B for cancelada, E não assume automaticamente seu escopo. O resultado esperado é menos fricção, não mais funcionalidades.
+
+## Gate de início e diagnóstico — 07/12/2026
+FIN05B (#392) mergeada em `70f82f99ca5107960fa83c24bd698527147ee34b`, CI final aprovada. Usuário autorizou iniciar FIN05E. Auditoria estática dos consumidores na main, sem acesso a navegador/ambiente executável privado. São redundâncias e caminhos comprováveis pelo código e contratos AppTest, não avaliação visual concluída.
+
+| Prioridade | Evidência anterior | Correção mínima / critério |
+|---|---|---|
+| P2 | app.py reserva comparação e estimativa antes do controle de personalização; FIN05C e FIN04A repetem o subtotal alternativo, reserva, duração e hipóteses | controle de modo antes do resultado; uma única apresentação primária dos valores em comparação, preservando a memória FIN04A e fallback reconciliado |
+| P2 | Cotações usa primeira cidade pesquisada quando base do contexto não está no catálogo, sem declarar ausência | manter a cidade de contexto selecionável e mostrar ausência, sem apresentar outra cidade como equivalente |
+| P2 | fallback de Visão financeira usa navegação genérica e pode herdar contexto de alternativa | reaproveitar intenção oficial FIN05B |
+| P3 | Cotações apresenta retorno após todas as tabelas e detalhes; tabela secundária repete colunas da principal | retorno no topo, informações documentais complementares sem repetir tabela inteira |
+| P3 | faixa condicional FIN05C rotulada como adicional, embora seja subtotal mais adicionais; comparação repete meta | rótulo de total explícito e uma apresentação com diferença para meta, sem alterar aritmética |
+
+Preservar os controles existentes, tab de hospedagem em handoff, keys e escopos, testes e detalhes de origem. Não esconder condições essenciais. Validação visual real bloqueada pela ausência de acesso ao navegador; roteiro manual será documentado. Não declarar aceite visual até inspeção do usuário.

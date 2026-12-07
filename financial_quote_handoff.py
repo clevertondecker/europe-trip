@@ -21,6 +21,15 @@ LOCAL_INPUTS = ("unified_override_rent", "unified_rent_extra", "unified_transit_
                 "unified_tour_extra")
 
 
+def open_financial_quotes(state, context):
+    """Explicit one-shot intent; direct navigation keeps the user's filters."""
+    if context not in ("official", "alternative"):
+        raise ValueError("Contexto financeiro inválido")
+    state["fin05c_quotes_intent"] = context
+    from ux64_navigation_model import select_public_task
+    select_public_task(state, "Orçamento", "Cotações")
+
+
 def plan_scope(plan, identity):
     return (identity, plan["plan_id"], plan["base_city"], plan["departure_date"],
             plan["total_days"], plan["italy_days"])
