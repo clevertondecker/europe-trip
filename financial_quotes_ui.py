@@ -97,7 +97,7 @@ def _render_housing(data, plan, finance_live, collection):
         st.info("Não há referências cadastradas para esta cidade. Selecione outra cidade somente se quiser pesquisar uma alternativa.")
         return
     visible = sorted((r for r in rows if r["base_id"] == city),
-                     key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"]))
+                     key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"], r["id"]))
     # Number the complete ordered city list before filtering, not the visible subset.
     # These labels identify observations on this screen; adoption still uses canonical row IDs.
     reference_labels = {row["id"]: f"Ref. {index:02d}" for index, row in enumerate(visible, 1)}

@@ -203,6 +203,45 @@ class QuoteHandoffTests(unittest.TestCase):
 
 
 class QuoteJourneyAppTest(unittest.TestCase):
+    def test_duplicate_quote_names_keep_distinct_reference_labels_across_filters(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quotes_ui import _render_housing
+plan = new_plan(base="nancy")
+_render_housing(load_data(),plan,False,None)
+"""
+        plan = new_plan(base="nancy")
+        _, rows = fixture_rows(plan)
+        row = eligible(rows)
+        # Synthetic observations of one property: same name and kind, distinct records.
+        first = {**row,"id":"test:a","name":"Mesmo imóvel","property_key":"same-property",
+                 "source_url":"https://example.com/a","amount":None,"applicable":False}
+        second = {**row,"id":"test:b","name":"Mesmo imóvel","property_key":"same-property",
+                  "source_url":"https://example.com/b"}
+        third = {**row,"id":"test:c","name":"Mesmo imóvel","property_key":"same-property",
+                 "source_url":"https://example.com/c","amount":row["amount"]+10}
+        with patch("financial_quotes_ui.load_housing_references",return_value=(
+                {"cities":[{"id":"nancy","name":"Nancy"}]},[third,first,second])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            self.assertEqual(len(set(prices["Referência"])),3)
+            self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
+            refs = dict(zip(sources["Fonte"],sources["Referência"]))
+            app.selectbox(key="fin05d_selected").set_value("test:c").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any(m.value=="**"+refs["https://example.com/c"]+" · Mesmo imóvel**" for m in app.markdown))
+            self.assertTrue(any(option.startswith(refs["https://example.com/c"]+" · ") for option in app.selectbox(key="fin05d_selected").options))
+            app.radio(key="fin05d_filter").set_value("Com preço").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            self.assertEqual(dict(zip(sources["Fonte"],sources["Referência"])),
+                             {url:ref for url,ref in refs.items() if url!="https://example.com/a"})
+            self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
+            self.assertEqual(app.selectbox(key="fin05d_selected").value,"test:c")
+
     def test_unresearched_city_remains_explicit_and_no_handoff(self):
         source = """
 import streamlit as st
