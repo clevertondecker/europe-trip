@@ -9,7 +9,7 @@ PUBLIC_AREAS=("Explorar","Planejar","Orçamento")
 PUBLIC_TASKS={
     "Explorar":("Descobrir","Minha lista","Comparar bases","Cobertura dos dados","Mapa"),
     "Planejar":("Visão geral","Meus destinos","Organizar"),
-    "Orçamento":("Visão financeira","Simulações"),
+    "Orçamento":("Visão financeira","Cotações","Simulações"),
 }
 TARGETS={
     ("Explorar","Descobrir"):("Explorar","Passeios"),
@@ -22,6 +22,7 @@ TARGETS={
     ("Planejar","Organizar"):("Meu roteiro","Organizar viagem"),
     ("Orçamento","Visão financeira"):("Orçamento","Resumo financeiro"),
     ("Orçamento","Simulações"):("Orçamento","Simulações"),
+    ("Orçamento","Cotações"):("Orçamento","Cotações"),
 }
 
 
@@ -44,7 +45,7 @@ def public_task(legacy_area, legacy_section, wishlist_view=None):
             return None  # Secondary content is not the public destination editor.
         return "Organizar" if legacy_section=="Organizar viagem" else "Meus destinos"
     if legacy_area=="Orçamento":
-        return "Simulações" if legacy_section=="Simulações" else "Visão financeira"
+        return legacy_section if legacy_section in ("Simulações","Cotações") else "Visão financeira"
     return "Visão geral"
 
 

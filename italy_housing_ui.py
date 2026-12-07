@@ -15,10 +15,21 @@ LABELS={"published_2027_season":"Temporada 2027 publicada","historical_september
 FOOD_LABELS=dict(zip(FOOD_FIELDS,("Café da manhã","Almoço","Jantar","Cafés, lanches e bebidas")))
 
 
-def render_housing_inputs(plan,distribution,key,fields):
+def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
     """Copy manually confirmed assumptions into FIN03B before its widgets render."""
     # Research selections are drafts; only an explicitly copied draft can affect FIN03B.
     copied_key=key+"ita03_copied_scope"
+    draft_key=key+"ita03_housing_draft"
+    saved=st.session_state.get(draft_key,{})
+    rendered={}
+    def tracked(widget,*args,**kwargs):
+        name=kwargs["key"]
+        if name not in st.session_state and name in saved:
+            st.session_state[name]=saved[name]
+        result=widget(*args,**kwargs)
+        rendered[name]=result
+        st.session_state[draft_key]=dict(rendered)
+        return result
     with st.expander("ITA03 · Pesquisar hospedagem e preparar valores"):
         try:
             data=load_italy_housing()
@@ -29,6 +40,7 @@ def render_housing_inputs(plan,distribution,key,fields):
                 for name in list(st.session_state.keys()):
                     if isinstance(name,str) and name.startswith("fin03b_apply_"):
                         st.session_state.pop(name,None)
+                st.session_state["fin03b_revoke_core_approval"]=True
                 if not st.button("Manter valores manuais anteriores",key=key+"ita03_release_unavailable"):
                     return True
                 st.session_state.pop(copied_key,None)
@@ -86,7 +98,7 @@ def render_housing_inputs(plan,distribution,key,fields):
                 continue
             st.write({"rome":"Roma","coast":coast.title(),"naples":"Nápoles"}[slot]+f" · {n} noites")
             choices={o["id"]:(p,o) for p in props if p["city"]==loc for o in p["offers"]}
-            chosen=st.selectbox("Referência ou hotel manual",["manual",*choices],
+            chosen=tracked(st.selectbox,"Referência ou hotel manual",["manual",*choices],
                 format_func=lambda x:"Outra hospedagem / manual" if x=="manual" else choices[x][0]["name"]+" · "+choices[x][1]["room"],
                 key=key+"ita03_offer_"+slot)
             selected_offers[slot]=chosen
@@ -103,17 +115,17 @@ def render_housing_inputs(plan,distribution,key,fields):
                     st.warning("Extrapolação fora das noites observadas; não usar como evidência equivalente.")
                 if not ref["eligible_reference"]:
                     st.warning("Referência apenas contextual ou requisito não verificado; não é preço elegível para estas datas.")
-            room=st.number_input("Diária do casal (€)",min_value=0.,max_value=10000.,value=None,step=5.,key=sub+"_room")
-            fees=st.number_input("Total de taxas e suplementos da estadia (€)",min_value=0.,max_value=10000.,value=None,step=5.,key=sub+"_fees")
-            included=st.checkbox("Confirmei café da manhã incluído nesta hipótese",key=sub+"_breakfast")
-            count=st.number_input("Cafés do casal já incluídos",min_value=0,max_value=n,value=0,step=1,key=sub+"_count",disabled=not included) if included else 0
+            room=tracked(st.number_input,"Diária do casal (€)",min_value=0.,max_value=10000.,value=None,step=5.,key=sub+"_room")
+            fees=tracked(st.number_input,"Total de taxas e suplementos da estadia (€)",min_value=0.,max_value=10000.,value=None,step=5.,key=sub+"_fees")
+            included=tracked(st.checkbox,"Confirmei café da manhã incluído nesta hipótese",key=sub+"_breakfast")
+            count=tracked(st.number_input,"Cafés do casal já incluídos",min_value=0,max_value=n,value=0,step=1,key=sub+"_count",disabled=not included) if included else 0
             stays[slot]={"city":loc,"nightly_eur":room,"mandatory_fees_eur":fees,
                          "breakfast_included":included,"breakfasts_covered":count}
             checkin+=timedelta(days=n)
         profiles={p["id"]:p for p in data["food_profiles"]}
-        profile=st.selectbox("Perfil alimentar editorial",list(profiles),index=1,
+        profile=tracked(st.selectbox,"Perfil alimentar editorial",list(profiles),index=1,
                              format_func=lambda x:profiles[x]["label"],key=key+"ita03_food_profile")
-        food={f:st.number_input(FOOD_LABELS[f]+" (€ casal/dia)",min_value=0.,max_value=1000.,
+        food={f:tracked(st.number_input,FOOD_LABELS[f]+" (€ casal/dia)",min_value=0.,max_value=1000.,
                   value=float(profiles[profile][f]),step=1.,key=key+"ita03_"+profile+"_"+f) for f in FOOD_FIELDS}
         with st.expander("Referências de gastronomia e lazer"):
             for item in data["food_evidence"]:
@@ -135,11 +147,14 @@ def render_housing_inputs(plan,distribution,key,fields):
             for name in list(st.session_state.keys()):
                 if isinstance(name,str) and name.startswith("fin03b_apply_"):
                     st.session_state.pop(name,None)
+            st.session_state["fin03b_revoke_core_approval"]=True
             if st.button("Manter valores manuais anteriores",key=key+"ita03_keep_manual"):
                 st.session_state.pop(copied_key,None)
                 dirty=False
         try:
-            values=prepare_fin03b_inputs(distribution,stays,food,breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()))
+            values=prepare_fin03b_inputs(distribution,stays,food,
+                breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()),
+                simulation_only=simulation_only)
         except ValueError as exc:
             st.warning(str(exc))
             return dirty
@@ -150,6 +165,7 @@ def render_housing_inputs(plan,distribution,key,fields):
             for name in list(st.session_state.keys()):
                 if isinstance(name,str) and name.startswith("fin03b_apply_"):
                     st.session_state.pop(name,None)
+            st.session_state["fin03b_revoke_core_approval"]=True
             st.session_state[copied_key]=fingerprint
             dirty=False
             st.success("Hipótese copiada. Revise transporte, taxas, provisão e confirme separadamente no FIN03B.")

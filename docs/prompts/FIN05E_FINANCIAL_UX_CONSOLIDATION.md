@@ -1,14 +1,34 @@
-## FIN05E — Reserva condicional de consolidação
+# FIN05E — Validação e consolidação da jornada financeira
 
-**Status:** planejamento em draft, não implementar como etapa obrigatória. Arquitetura de informação inicial migrou para FIN05A; tarefa Cotações e handoffs para FIN05D; comparação e navegação contextual para FIN05C. Nenhum deles depende deste PR.
+## Estado e objetivo
+Planejamento revisado em 07/12/2026 sobre main `4a3d2d3d27e4b6358cfcb9847e2db199f07c6d10`, após FIN05A (#391), FIN05D (#394), FIN05C (#393). Draft; não implementar, marcar ready ou mergear sem autorização. Executar após decisão sobre FIN05B (#392): merge se houver valor comprovado, ou encerramento se redundante. Não é necessário forçar B para iniciar E após esse gate.
 
-### Jornada e decisão pós-entregas
-Após FIN05A (#391), FIN05D (#394) e FIN05C (#393), executar validação real: Strasbourg, 15 dias Itália + 60 na Europa, casal, apartamento inteiro, trabalho remoto, passeios parcialmente precificados, alternativas Mulhouse/Colmar. Dados existentes ou hipóteses explícitas; não inventar preços.
-- Visão financeira: entender subtotal, maiores despesas, estado, reserva/caução, prioridades.
-- Cotações: referências públicas sem carregamento privado; carregar/gerenciar privadas opt-in; comparar imóveis compatíveis, selecionar um, revisar taxas e prévia, adotar no simulador existente.
-- Simulações: comparar roteiro atual e alternativa, alterar base/duração, verificar deltas e desconhecidos, voltar à cotação sem perder seleção, revisar Itália, restaurar.
-- Memória de cálculo acessível e reconciliada, como detalhamento secundário. Preservar rotas legadas e nenhum segundo roteador. Não criar quarta tarefa pública salvo necessidade demonstrada.
+Atue como Staff Software Engineer e UX designer especializado em aplicações pessoais Streamlit. O objetivo é uma experiência que permita entender o orçamento do casal, pesquisar o que falta e comparar alternativas com segurança, com pouca fricção. Não criar novo motor, tela ou estrutura de persistência.
 
-### Validação
-Inspeção em navegador desktop e viewport estreito, screenshots antes/depois se ambiente permitir. Avaliar ações, trocas de página, repetição, campos simultâneos, cópia manual e compreensão. AppTest/CI não substitui navegador. Estados vazio/erro/indisponível/incompatível, privacidade, continuidade de faixa, conta/roteiro/restauração. Paridade em centavos, reserva única, caução fora, meta opcional, custos desconhecidos não zero, nenhuma mutação automática. Registrar bloqueios visuais.
-Somente se houver problemas residuais relevantes, propor escopo mínimo com evidência e aprovação antes de implementar. Caso contrário, propor encerramento deste PR e FIN05B sem código redundante. Não abrir outra entrega por obrigação nem mergear sem autorização.
+## Diagnóstico a validar na jornada real
+A main já tem três tarefas públicas (Visão financeira, Simulações, Cotações), dashboard FIN05A, handoff FIN05D, comparação FIN05C e FIN03B/ITA03. Comparação tem cards, barras, memória comparativa, avisos e pendências; Simulações ainda contém controles, relatório FIN04A, componentes históricos e editor italiano. Cotações exibe referências, detalhes/fontes e pesquisa privada opt-in. São candidatos a repetição/densidade, não defeitos visuais comprovados. AppTest demonstra comportamento, não layout ou compreensão em navegador. Não declarar validação visual apenas pela CI.
+
+## Protocolo de validação (antes de código)
+Usar dados públicos e hipóteses explicitamente rotuladas, dois adultos, Strasbourg 15 Itália + 60 base; Mulhouse/Colmar e alternativa de 10–15 dias (incluir 8–9 no teste de limites); apartamento inteiro, passeios parcialmente precificados, trabalho remoto. Registrar estado, resultado esperado/observado, problema reproduzível, severidade P1/P2/P3 e evidência (screenshots desktop e viewport estreito quando ambiente permite). Não acessar dados privados reais sem autorização; fixtures/mocks para opt-in e isolamento. Não inventar preços.
+
+A. Visão financeira: localizar em uma leitura o subtotal parcial, reserva, caução, origem/pendências e próxima ação; conferir distinção de etapas e meta opcional. B já deve fornecer semântica das prioridades se aprovada.
+B. Cotações: entrar pelo oficial e pela alternativa; preservar cidade/janela corretas, seleção válida, filtros, opt-in privado, distinguir observações do mesmo imóvel e escopos; selecionar referência, revisar taxas, contas e caução no FIN02, adotar somente com confirmação. Testar sem dados, fonte indisponível e cotação incompatível.
+C. Simulações: localizar controles essenciais (cidade/duração/Itália) e resultado; comparar despesas/reserva/total e lacunas; testar mudança de base, janela, distribuição italiana e FX; retornar às cotações e à visão financeira; confirmar revogação de aprovações incompatíveis, restauração e persistência válida somente na sessão. Não oferecer falsa economia por redução de reserva ou comparação de cobertura incompleta. Verificar se alteração de parâmetros é fácil e se resultado continua visível sem scroll excessivo.
+D. Itália: FIN03B oficial e exploratório, ITA03, cópia explícita de custos, calendário conflitante, 8–9 dias exploratórios, ausência de proposta compatível, adoção e retorno. Nenhum save implícito.
+E. Detalhes: rastrear composição/pendências e fonte sem repetir tabela integral, subtotais e avisos de mesmo sentido; memória secundária permanece acessível. Verificar planejamento oficial, visão geral, roteiro salvo, alternativas e telas legadas em paridade. Testar identidade/plano diferente, sessão restaurada, modo padrão e fontes offline.
+
+## Correções permitidas somente se problemas comprovados
+- Reduzir repetição visual, melhorar ordem/hierarquia de resumo, ações e controles; agrupamento progressivo e expanders existentes; não esconder avisos essenciais ou controles necessários. Não criar quarta tarefa pública, segundo editor, roteador, dashboard ou fluxo paralelo.
+- Corrigir navegação/contexto residual com mecanismos existentes; evitar alterar keys/callbacks sem testar sessão e recuperação. Não duplicar prioridades FIN05B nem refazer gráfico FIN05C. Se uma inconsistência semântica relevante for descoberta, registrar no relatório e corrigir na autoridade existente com teste, sem modificar regras financeiras por conveniência de UX.
+- Formatação consistente (BRL/EUR/CHF e sinais), labels, estados vazios e acessibilidade: textos legíveis, não depender só da cor, alinhamento, colunas que funcionem em viewport estreito, foco visual na ação principal. Reaproveitar estilos/componentes do app; sem CSS global frágil, framework novo ou JS injetado.
+- Medir fricção com contagem reproduzível de passos nas jornadas principais, redundâncias concretas e screenshots quando possível. Sem metas arbitrárias de cliques; justificar trade-offs. Não confundir design conceitual com UI efetivamente inspecionada.
+
+## Gates de aceite
+1. Sincronizar main após decisão FIN05B; verificar concorrência, revisar escopo e produzir relatório curto antes/depois com P1/P2/P3, evidências e alterações mínimas. Se nada relevante, propor fechar sem código. Não corrigir problemas imaginados.
+2. AppTest integrado com cenários oficiais/alternativos, cotação -> FIN02 -> adoção -> comparação -> Itália -> restauração; modos sem dados, erros, incompatibilidade, mudança de conta/plano e privacidade. Reusar testes FIN05A/D/C, FIN03B, ITA03 e FIN04A. Testar controles existentes e caminhos legados. CI completa e benchmark se alteração de renderização aumentar custo.
+3. Paridade centesimal do FIN04A/FIN03A, reserva incluída uma vez, caução fora da despesa, moeda original/origem preservadas, custos desconhecidos não zero, meta opcional, nenhuma gravação de TripPlan por navegar/simular/pesquisar, não enfraquecer REC12 nem segurança. Nenhuma dependência nova sem justificativa explícita.
+4. Inspeção real em navegador desktop (~1440 px) e estreito (~390 px), capturas dos estados principais, sem expor dados privados. Se navegador indisponível, registrar bloqueio e fornecer roteiro manual reproduzível; não afirmar aceite visual, solicitar confirmação do usuário antes de encerrar a frente. AppTest/CI não substituem essa validação.
+5. Review rigoroso das mudanças; não ampliar para novas funcionalidades. PR permanece draft até autorização; merge só após autorização explícita. Concluir FIN05 quando jornada estiver validada, não pelo número de PRs.
+
+## Fronteira com FIN05B
+FIN05B trata regras de prioridade, semântica e ações úteis; FIN05E trata compreensão, densidade, navegação, estados e validação transversal. Não duplicar alterações; se B for cancelada, E não assume automaticamente seu escopo. O resultado esperado é menos fricção, não mais funcionalidades.

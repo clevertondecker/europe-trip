@@ -1,0 +1,128 @@
+"""FIN05A presentation: compact dashboard, using the existing route projection."""
+import streamlit as st
+from base_scenario_model import base_options, hypothetical_city_name, base_country
+from data_model import money_brl
+from formatting import html_safe
+from rec08_economic_comparison_model import housing_window
+from ux_shared_ui_presentation import kpi_cards, section_heading
+from ux64_navigation_model import select_public_task
+
+
+def _amount(group):
+    if group is None or (group["missing"] and not group["amount_brl"]):
+        return "A pesquisar"
+    if group["no_selection"]:
+        return "Não selecionado"
+    return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
+
+
+def render_financial_dashboard(report, plan, view):
+    """Render only presentation; caller owns the subtotal, range and widgets."""
+    cards = kpi_cards([
+        {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
+         "hint": "Parcelas consideradas", "icon": "▤"},
+        {"name": "Reserva de emergência", "value": money_brl(view["reserve_brl"]),
+         "hint": "Já incluída no subtotal", "icon": "◈"},
+        {"name": "Caução reembolsável",
+         "value": "A pesquisar" if report["deposit_brl"] is None else money_brl(report["deposit_brl"]),
+         "hint": "Separada das despesas", "icon": "◎"},
+    ])
+    for col, markup in zip(st.columns(3, gap="small"), cards):
+        col.markdown(markup, unsafe_allow_html=True)
+
+    distribution, priorities = st.columns([3, 2], gap="medium")
+    with distribution:
+        _render_distribution(view)
+    with priorities:
+        st.markdown(section_heading("PRIORIDADES", "O que merece nossa atenção?",
+                                   variant="compact"), unsafe_allow_html=True)
+        for title, fact, action in view["insights"]:
+            st.markdown("**" + title + "**")
+            st.caption(fact + " " + action)
+        if not view["insights"]:
+            st.caption("Consulte a memória de cálculo para verificar as limitações restantes.")
+        st.button("Abrir simulações", key="ux84_go_simulations", type="primary",
+                  on_click=select_public_task, args=(st.session_state, "Orçamento", "Simulações"))
+        st.caption("Revise moradia, Itália e outras hipóteses sem alterar o roteiro salvo.")
+        st.button("Consultar cotações",key="fin05d_open_quotes",on_click=select_public_task,
+                  args=(st.session_state,"Orçamento","Cotações"))
+        st.caption("A memória de cálculo está abaixo.")
+
+    st.markdown(section_heading("NOSSO ROTEIRO", "As duas etapas da viagem",
+                               variant="compact"), unsafe_allow_html=True)
+    italy, europe = st.columns(2, gap="small")
+    with italy:
+        with st.container(border=True):
+            st.markdown("**Lua de mel na Itália**")
+            st.markdown(f'### {report["italy_days"]} dias · {_amount(view["by_key"].get("italy"))}')
+            if report["italy_hypothesis_adopted"]:
+                st.caption("Hipótese italiana utilizada; preços a validar.")
+            else:
+                message = f'Provisão histórica de cerca de {report["italy_reference_days"]} dias.'
+                if report["italy_days"] != report["italy_reference_days"]:
+                    st.warning(message + " O valor não foi recalculado para a duração atual.")
+                else:
+                    st.caption(message)
+    with europe:
+        with st.container(border=True):
+            city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
+            window = housing_window(plan)
+            st.markdown("**Temporada em " + city + "**")
+            st.markdown(f'### {report["base_days"]} dias · {window["nights"]} noites')
+            st.caption("Moradia: " + _amount(view["by_key"].get("housing")))
+            st.caption(f'{len(report["destination_ids"])} destinos · passeios: '
+                       + _amount(view["by_key"].get("outings")))
+            if report["price_state"] == "partial":
+                st.caption("Passeios: referências parciais.")
+    if base_country(plan["base_city"]) != "França":
+        st.warning("Base fora da França: provisões herdadas não são preços locais confirmados.")
+    st.caption("Passagens, seguro, taxas gerais e reserva não foram atribuídos arbitrariamente a uma etapa.")
+
+
+def _render_distribution(view):
+    st.markdown(section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
+                               "Parcelas consideradas, não preços finais.",
+                               variant="compact"), unsafe_allow_html=True)
+    # All bars share the largest absolute net amount as scale. If a group
+    # is negative, use a common centered zero; text exposes the exact sign.
+    scale = view["bar_scale_brl"]
+    signed = view["signed_bars"]
+    rows = []
+    for group in view["groups"]:
+        label = html_safe(group["label"])
+        value = html_safe(_amount(group))
+        status = html_safe(" · ".join(group["states"]))
+        share = ""
+        bar = ""
+        known = not group["no_selection"] and (not group["missing"] or group["amount_brl"])
+        if known and view["proportional"]:
+            ratio = float(group["amount_brl"] / view["total_brl"] * 100)
+            share = f" · {ratio:.1f}%".replace(".", ",")
+        if known and scale:
+            width = float(abs(group["amount_brl"]) / scale * (50 if signed else 100))
+            left = 50 - width if group["amount_brl"] < 0 else 50 if signed else 0
+            color = "#b77937" if group["amount_brl"] < 0 else "#397c88"
+            axis = ('<span style="position:absolute;left:50%;height:100%;width:1px;background:currentColor;opacity:.4"></span>'
+                    if signed else "")
+            bar = ('<div aria-hidden="true" style="position:relative;height:7px;background:rgba(120,140,145,.14);'
+                   'border-radius:5px;margin-top:5px;overflow:hidden">' + axis +
+                   f'<span style="position:absolute;left:{left:.5f}%;width:{width:.5f}%;height:100%;background:{color}"></span></div>')
+        adjustment = ""
+        if group["negative_brl"] < 0:
+            adjustment = ("<small>Inclui deduções/ajustes: "
+                          + html_safe(money_brl(group["negative_brl"])) + "</small>")
+        rows.append(
+            '<div style="padding:5px 0">'
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">'
+            f'<strong>{label}</strong><strong style="font-variant-numeric:tabular-nums">{value}{share}</strong></div>'
+            f'<small>{status}</small>{bar}{adjustment}</div>')
+    st.markdown('<div aria-label="Distribuição financeira">' + "".join(rows) + '</div>',
+                unsafe_allow_html=True)
+    if signed:
+        st.caption("Barras à esquerda do zero são ajustes/deduções, não receitas. "
+                   "A escala é comum a todas as parcelas.")
+    elif not view["proportional"]:
+        st.caption("Barras mostram os valores líquidos conhecidos; sem percentuais quando há deduções ou lacunas.")
+    else:
+        st.caption("Percentuais do subtotal considerado; barras na escala da maior parcela.")
+    st.caption("Despesas sem preço não foram somadas. Ajustes da fonte não são despesas.")

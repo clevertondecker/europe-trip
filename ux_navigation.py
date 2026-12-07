@@ -11,7 +11,7 @@ SECTIONS = {
     "Minha viagem": ("Resumo", "Pendências", "Decisões"),
     "Explorar": ("Cidades-base", "Comparar", "Passeios", "Mapa", "Cobertura dos dados"),
     "Meu roteiro": ("Meu planejamento", "Organizar viagem", "Melhorar meu roteiro"),
-    "Orçamento": ("Resumo financeiro", "Simulações", "Detalhamento"),
+    "Orçamento": ("Resumo financeiro", "Simulações", "Detalhamento", "Cotações"),
 }
 # Migration for bookmarks and callbacks from UX 3.0. Public task names stay stable.
 TASK_ALIASES = {
@@ -58,6 +58,7 @@ DESCRIPTIONS = {
     ("Orçamento", "Resumo financeiro"): "Confira o teto e as principais categorias.",
     ("Orçamento", "Simulações"): "Teste hospedagem, duração, passeios e câmbio.",
     ("Orçamento", "Detalhamento"): "Consulte rubricas, limites e fontes.",
+    ("Orçamento", "Cotações"): "Pesquise e compare referências de despesas.",
 }
 
 

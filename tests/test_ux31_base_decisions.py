@@ -13,7 +13,9 @@ ROOT=Path(__file__).resolve().parents[1]
 class CityBaseDecisionTests(unittest.TestCase):
     def test_15_tabs_across_four_areas(self):
         self.assertEqual(list(SECTIONS),["Minha viagem","Explorar","Meu roteiro","Orçamento"])
-        self.assertEqual(sum(map(len,SECTIONS.values())),14)
+        self.assertEqual(sum(map(len,SECTIONS.values())),15)
+        self.assertEqual(SECTIONS["Orçamento"],("Resumo financeiro","Simulações","Detalhamento","Cotações"))
+        self.assertEqual(route("Orçamento","Cotações")[0],"Orçamento")
         self.assertEqual(SECTIONS["Explorar"],("Cidades-base","Comparar","Passeios","Mapa","Cobertura dos dados"))
         self.assertEqual(route("Explorar","Cobertura dos dados")[0],"Cobertura dos dados")
         self.assertEqual(SECTIONS["Meu roteiro"],(
