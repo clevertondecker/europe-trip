@@ -257,6 +257,51 @@
         "https://www.sncf-connect.com/train/horaires/bale/strasbourg"
       ],
       "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–20:09, 215 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "kehl",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, West 15:04–19:32, 268 min. IC61 976 + TER 96234 + TER 87455; 21 min Basel SBB, 43 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "offenburg",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, West 15:04–19:39, 275 min. IC61 976 + TER 96234 + TGV INOUI 9531; 21 min Basel SBB, 39 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "metz",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "2026-12-08, West 16:34–22:16, 342 min. IC61 628 + TER 96272 + TER 30318; 22 min Basel SBB, 40 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
     }
   ],
   "closed_rounds": []

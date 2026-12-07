@@ -80,3 +80,14 @@ Grades anuais suíças oficiais 2026: https://widgets.oev-info.ch/publikation/ja
 | Interlaken West → Strasbourg | 16:34–20:09 | 215 |
 
 Ledger acumulado 21/40 na rodada e 21/120 total; 14 registros no overlay (9 validados em CI anterior, 5 novos pendentes) e 7 candidatos não promovidos. Ganho esperado A 30→35/102, imperdíveis A 15→20/31, global 81→86/438. Estações e escopos não necessariamente comparáveis com idas; nenhum total de viagem, mínimo, frequência de fim de semana, validade 2027 ou operação confirmada. Manifesto data51c1_round1c_admissions_2026_12.json. Teste exige delta exato, paridade de ida e conservação de evidências. Rodada aberta, 19 pares restantes; não mergear automaticamente.
+
+## Rodada 1D — Interlaken West, Kehl/Offenburg/Metz (07/12/2026)
+Três pares adicionais do lote inicial de 40; páginas integrais SNCF indisponíveis. IC61 976 (310 p.9, 500 p.13, ambas legendas verificadas visualmente) West 15:04, Bern 15:56/16:04, Basel SBB 17:00; notas 17/20 bicicletas e 38/53 restaurante. TER 96234 Basel SBB 17:21–Strasbourg 18:39 (SNCF tabela 08/12 L21–23/229–236). Kehl TER 87455 19:22–19:32 (L121–125); Offenburg TGV INOUI 9531 19:18–19:39 (L196–199). Alternativa 20:22 após chegada 20:09 rejeitada por espera de 13 min. Para Metz reutilizado IC61 628 e TER 96272, Strasbourg 20:09, TER 30318 20:49–22:16 (L164–171). A conexão TGV 5500 às 20:21 (12 min) foi rejeitada; página Basel–Metz em 23/11 não serve para 08/12. Identidade Metz validada em https://www.garesetconnexions.sncf/fr/gares-services/metz L30/48.
+
+| Par | Saída–chegada | Min | Esperas Basel / Strasbourg |
+|---|---|---:|---|
+| Interlaken West → Kehl | 15:04–19:32 | 268 | 21 / 43 |
+| Interlaken West → Offenburg | 15:04–19:39 | 275 | 21 / 39 |
+| Interlaken West → Metz | 16:34–22:16 | 342 | 22 / 40 |
+
+As composições são referências de 08/12/2026, não mínimos, horários reais durante obras, frequência de fim de semana, tarifa ou operação futura. Não equivalem a Ost. Ledger 24/40 e 24/120, 17 registros propostos acumulados, sete candidatos sem promoção. Projeção A 38/102, imperdíveis 23/31, geral 89/438, sujeita à CI. Rodada aberta, 16 vagas restantes. Manifesto data51c1_round1d_admissions_2026_12.json; teste de ganho exato preserva ida e impede inversão. Nenhuma alteração de política, ranking ou orçamento.

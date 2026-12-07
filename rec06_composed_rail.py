@@ -20,6 +20,7 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Metz": ["fr:metz-central", "metz", "FR", "metz", "https://www.garesetconnexions.sncf/fr/gares-services/metz"],
   "Paris Est": ["fr:paris-est", "paris", "FR", "paris", "https://www.garesetconnexions.sncf/fr/gares-services/paris-est"],
   "Trier Hbf": ["de:trier-hbf", "trier", "DE", "treves",
             "https://www.bahnhof.de/trier-hbf"],
@@ -198,6 +199,10 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("TER 96234", "Basel Sbb", "Strasbourg"),
+    ("TER 87455", "Strasbourg", "Kehl"),
+    ("TGV INOUI 9531", "Strasbourg", "Offenburg"),
+    ("TER 30318", "Strasbourg", "Metz"),
     ("TER 96272", "Basel Sbb", "Saint-Louis"),
     ("TER 96272", "Basel Sbb", "Mulhouse"),
     ("TER 96272", "Basel Sbb", "Colmar"),
