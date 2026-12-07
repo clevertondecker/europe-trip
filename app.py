@@ -1654,6 +1654,13 @@ elif page == "Orçamento":
                 for name in list(st.session_state.keys()):
                     if isinstance(name,str) and name.startswith("fin03b_apply_"):
                         st.session_state.pop(name,None)
+                # Also revoke the durable approval, not just its widget.
+                draft=st.session_state.get("fin03b_core_draft")
+                if isinstance(draft,dict):
+                    st.session_state["fin03b_core_draft"]={**draft,"values":{
+                        k:v for k,v in draft.get("values",{}).items()
+                        if not k.startswith("fin03b_apply_")}}
+                st.session_state["fin03b_revoke_core_approval"]=True
                 st.warning("Simulação detalhada da Itália temporariamente indisponível. "
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")

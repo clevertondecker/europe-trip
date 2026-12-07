@@ -46,3 +46,7 @@ Entregar a atividade pública Cotações com uma jornada real entre identificar 
 - FIN03B guarda apenas controles essenciais renderizados no próprio escopo e confirmação por fingerprint, revogada por cópia/alteração ITA03; editor ITA03 mantém campos da hipótese preparada. FIN04A já preserva seus shadows na ida direta a Cotações; mudança de escopo continua invalidando a faixa por contrato. Não criar segundo armazenamento financeiro.
 - Valor da moradia da alternativa passa a ser referência principal quando calculada, com a referência oficial secundária; mensagens distinguem nova referência de reentrada. Tabela permanece com seletor explícito (seleção por linha é melhoria opcional, não implementada).
 - Testes de transição direta e retorno, substituição de referência, coleção desatualizada e recuperação, retorno do FIN03B, mudança cambial já coberta. CI do commit 5d39caa aprovada integralmente; nova CI ainda necessária. Integração de outras categorias e validação visual seguem pendentes.
+
+### Correção de CI (e237008)
+- FIN03B: falha de importação revoga a aprovação também no rascunho durável, preservando valores manuais; recuperação não reaplica automaticamente. Falha do apoio ITA03 também impede reaproveitar confirmação anterior.
+- UX127: teste de mudança de duração atualizado para exigir a desativação do aluguel manual e verificar, após nova ativação explícita, que mensalidades anteriores não reaparecem, inclusive ao voltar à duração original. Paridade oficial preservada. CI anterior: checks e shards 0/3 aprovados; shards 1/2 falharam nesses dois casos.

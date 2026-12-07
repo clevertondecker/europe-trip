@@ -190,6 +190,9 @@ class ItalyBudgetAppTests(unittest.TestCase):
             self.assertEqual(italy_row(),reference)
             self.assertTrue(any("Simulação detalhada da Itália temporariamente indisponível" in w.value
                                 for w in app.warning))
+            draft=app.session_state["fin03b_core_draft"]
+            self.assertFalse(any(k.startswith("fin03b_apply_") for k in draft["values"]))
+            self.assertTrue(any(k.endswith("_remaining_allowance") for k in draft["values"]))
             self.assertEqual(app.session_state["advisor_plan"],plan)
         app.run()
         self.assertFalse(app.exception,[e.message for e in app.exception])

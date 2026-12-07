@@ -177,6 +177,12 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                                           render_comparison_airports)
         except (ImportError,ValueError,OSError) as exc:
             st.warning("Apoio ITA03 indisponível; continue com os valores manuais FIN03B: "+str(exc))
+            # Do not silently restore an approval when the supporting editor
+            # cannot revalidate the copied evidence.
+            for name in list(st.session_state):
+                if isinstance(name,str) and name.startswith("fin03b_apply_"):
+                    st.session_state.pop(name,None)
+            st.session_state["fin03b_revoke_core_approval"]=True
             render_housing_inputs=render_base_comparison=render_duration_comparison=render_exit_comparison=None
         distribution={"days":days,"rome_nights":selected["rome_nights"],
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
