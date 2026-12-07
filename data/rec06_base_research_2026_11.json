@@ -10121,6 +10121,62 @@
         "checked_at": "2026-12-07"
       },
       "notes": "DATA51C1: TER 96272, direto em 08/12/2026, Basel SBB 18:51–Strasbourg 20:09. SNCF cabeçalho L21–23 e opção L252–258; Trayn L42–55 lista expressamente terça-feira 8 dezembro com os relógios dos extremos, não usar tabela de paradas de 07/12 para o dia 08/12. Mesmo feed SNCF, sem confirmação independente, mínimo, operação, tarifa ou 2027."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "metz",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 220,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Metz",
+      "composition_id": "data51c1-freiburg-metz-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "06:36",
+        "arrival_local": "10:16",
+        "duration_min": 220,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 30304, espera 69 min Strasbourg. Primeira opção direta alternativa com 13 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027."
+    },
+    {
+      "base_id": "freiburg",
+      "destination_id": "selestat",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 123,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Freiburg (Breisgau) Hbf",
+      "destination_station": "Selestat",
+      "composition_id": "data51c1-freiburg-selestat-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "06:36",
+        "arrival_local": "08:39",
+        "duration_min": 123,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 96211, espera 41 min Strasbourg. Primeira opção direta alternativa com 11 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027."
     }
   ],
   "housing": [

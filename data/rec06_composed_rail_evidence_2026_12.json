@@ -7789,6 +7789,147 @@
         "transfers": 0,
         "duration_min": 54
       }
+    },
+    {
+      "id": "data51c1-fre-str-9530",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Fribourg-en-Brisgau - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9530",
+      "locator": "Opened dated heading L21–23; L59–63",
+      "stops": [
+        {
+          "clock": "06:36",
+          "station": "Freiburg (Breisgau) Hbf",
+          "role": "published_departure",
+          "service": "TGV INOUI 9530"
+        },
+        {
+          "station": "Ringsheim Europa-Park",
+          "clock": "06:56",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Offenburg",
+          "clock": "07:14",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:40",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Freiburg (Breisgau) Hbf",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "06:36",
+        "arrival": "07:40",
+        "service": "TGV INOUI 9530",
+        "transfers": 0,
+        "duration_min": 64
+      }
+    },
+    {
+      "id": "data51c1-str-metz-30304",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Metz le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30304",
+      "locator": "Opened dated heading L21–23; L67–74",
+      "stops": [
+        {
+          "clock": "08:49",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30304"
+        },
+        {
+          "station": "Brumath",
+          "clock": "08:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Saverne",
+          "clock": "09:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Reding",
+          "clock": "09:28",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Morhange",
+          "clock": "09:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "10:16",
+          "station": "Metz",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Metz",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "08:49",
+        "arrival": "10:16",
+        "service": "TER 30304",
+        "transfers": 0,
+        "duration_min": 87
+      }
+    },
+    {
+      "id": "data51c1-str-sel-96211",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96211",
+      "locator": "Opened dated heading L21–23; L180–183",
+      "stops": [
+        {
+          "clock": "08:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96211"
+        },
+        {
+          "clock": "08:39",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "08:21",
+        "arrival": "08:39",
+        "service": "TER 96211",
+        "transfers": 0,
+        "duration_min": 18
+      }
     }
   ],
   "journeys": [
@@ -13463,6 +13604,88 @@
         {
           "station": "Strasbourg",
           "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-freiburg-metz-2026-12-08",
+      "base_id": "freiburg",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-fre-str-9530",
+          "service": "TGV INOUI 9530",
+          "from": "Freiburg (Breisgau) Hbf",
+          "departure": "06:36",
+          "to": "Strasbourg",
+          "arrival": "07:40",
+          "from_station_id": "de:freiburg-breisgau-hbf",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-30304",
+          "service": "TER 30304",
+          "from": "Strasbourg",
+          "departure": "08:49",
+          "to": "Metz",
+          "arrival": "10:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 69,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-freiburg-selestat-2026-12-08",
+      "base_id": "freiburg",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-fre-str-9530",
+          "service": "TGV INOUI 9530",
+          "from": "Freiburg (Breisgau) Hbf",
+          "departure": "06:36",
+          "to": "Strasbourg",
+          "arrival": "07:40",
+          "from_station_id": "de:freiburg-breisgau-hbf",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sel-96211",
+          "service": "TER 96211",
+          "from": "Strasbourg",
+          "departure": "08:21",
+          "to": "Selestat",
+          "arrival": "08:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 41,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
