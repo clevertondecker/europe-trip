@@ -27,3 +27,15 @@ Atue como Staff Software Engineer com experiência em Python, Streamlit, UX de d
 
 ## Fronteira com FIN05E
 B entrega semântica e ações de decisão; E valida a jornada e ajusta hierarquia, densidade, repetição, responsividade e navegação residual. B não redesenha toda a experiência; E não inventa novos insights ou cálculo. Se um problema transversal surgir, classificar e tratar uma única vez.
+
+## Diagnóstico inicial e implementação — 07/12
+Revisão estática da main 4a3d2d3, sem preços novos. Matriz:
+| Caso | Problema demonstrável no código | Alteração |
+|---|---|---|
+| Alternativa FIN05C com duração/base distinta | comparação tem avisos e pendências, mas não consome insights da projeção alternativa | renderizar prioridades do relatório alternativo, sem recalcular valores |
+| Aluguel já adotado com outras provisões | classificação por qualquer parcela provisionada pode pedir nova validação do aluguel | distinguir origem da rubrica rent de condições residuais |
+| Itália já adotada | prioridade de adoção deixa de existir, ressalvas ficam apenas na memória | ação de validação de preços, não reaplicação |
+| Passeios desconhecidos/parciais | prioridade original não distingue cobertura de valor conhecido na apresentação | valor conhecido rotulado ou não quantificado, ausência nunca zero |
+| CTA do oficial após pesquisa alternativa | contexto shadow FIN05D pode conservar alternativa | intenção explícita oficial/alternativa, seleção compatível, sem novo estado persistido |
+
+Escopo: regras únicas em financial_dashboard_model, apresentação compartilhada em financial_dashboard_ui e consumo FIN05C, intenção FIN05D reutilizada. Mantido contrato insights como projeção da mesma regra para compatibilidade. Não criar novas telas, gráficos, preços ou ações de adoção. Ações de Itália/passeios/passagens referenciam as seções existentes; CTA de moradia usa botão existente. Relatório real automatizado e jornada AppTest adicionados; resultados dependem da CI. Validação visual fica registrada como pendente para FIN05E.
