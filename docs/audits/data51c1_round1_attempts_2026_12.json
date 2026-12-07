@@ -1,0 +1,109 @@
+{
+  "attempts": [
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "colmar",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/colmar",
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/colmar"
+      ],
+      "notes": "08/12/2026, 19:27–20:51, 84 min, TER 31631 + 96269, espera 22 min. Candidato de admissão REC06 registrado, eficácia pendente de CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse"
+      ],
+      "notes": "08/12/2026, 19:27–21:14, 107 min, TER 31631 + 96269, espera 22 min. Página integral aberta mostrou 07/12; NÃO usada como prova da data 08/12. Composição usa apenas as duas tabelas diretas de 08/12. Eficácia pendente de CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/selestat"
+      ],
+      "notes": "08/12, 19:26–20:00, TER 31720 direto, 34 min, linhas 21–23/287–297; falta corroboração exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg"
+      ],
+      "notes": "08/12, TER 31631 19:27–19:59, direto, 32 min; falta corroboração exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse"
+      ],
+      "notes": "08/12, TER 96269 20:21–21:14, direto, 53 min; verificar conflito/precedência de matriz e corroboração. Não alterar seleção por amostra isolada."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "colmar",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/colmar"
+      ],
+      "notes": "08/12, TGV INOUI 2377 18:55–21:20, direto, Paris Est, 145 min; linhas 21–23/161–166. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz"
+      ],
+      "notes": "08/12, TGV INOUI 2833 17:40–19:04, direto, Paris Est, 84 min; linhas 21–23/67–70. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/mulhouse",
+        "https://www.sncf-connect.com/fr-lu/train/horaires/paris/mulhouse"
+      ],
+      "notes": "08/12, TGV Lyria 9223 18:22–21:03, direto, Paris Gare de Lyon Hall 1 & 2, 161 min; linhas 21–23/195–199. Variante fr-lu abriu 02/12, não corrobora data 08/12."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "strasbourg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg"
+      ],
+      "notes": "08/12, TGV INOUI 2425 18:23–20:08, direto, Paris Est, 105 min; linhas 21–23/124–127. Corroboração exata pendente."
+    }
+  ],
+  "closed_rounds": []
+}

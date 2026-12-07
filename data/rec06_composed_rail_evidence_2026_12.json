@@ -5393,6 +5393,157 @@
       ],
       "calendar_note": "CFL line 30, p.3 second block, RE 5104 column: Trier-Hbf 09:37, Luxembourg 10:23; no individual weekday restriction in column. Page 4 legend and holidays: Monday 7 December is within 14.12.2025–12.12.2026. Published indicative timetable only.",
       "operation_context": "Published CFL annual timetable, not live operation. Dynamic CFL works page does not independently establish service operation on this date; no guarantee of transfer."
+    },
+    {
+      "id": "data51c1-obe-str-31631",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Obernai - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31631",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 320–327.",
+      "stops": [
+        {
+          "clock": "19:27",
+          "station": "Obernai",
+          "role": "published_departure",
+          "service": "TER 31631"
+        },
+        {
+          "station": "Bischoffsheim",
+          "clock": "19:30",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Rosheim",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dorlisheim",
+          "clock": "19:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Molsheim",
+          "clock": "19:42",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Entzheim Aeroport",
+          "clock": "19:50",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:59",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Obernai",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:27",
+        "arrival": "19:59",
+        "service": "TER 31631",
+        "transfers": 0,
+        "duration_min": 32
+      }
+    },
+    {
+      "id": "data51c1-str-col-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Colmar le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 196–200.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:51",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "20:51",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 30
+      }
+    },
+    {
+      "id": "data51c1-str-mul-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 227–232.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "20:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "21:14",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "21:14",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 53
+      }
     }
   ],
   "journeys": [
@@ -8993,6 +9144,88 @@
         {
           "station": "Strasbourg",
           "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-colmar-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "colmar",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-col-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Colmar",
+          "arrival": "20:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-mulhouse-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "mulhouse",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-mul-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Mulhouse",
+          "arrival": "21:14",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,

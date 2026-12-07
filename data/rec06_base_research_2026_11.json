@@ -8378,6 +8378,62 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA50B2: composição oficial SNCB/SNCF/SBB; obras BLS, termina em West, não Ost. IC 5308, espera de 29 min em Luxembourg. Não é mínimo, confirmação operacional, bilhete único, retorno ou horário 2027."
+    },
+    {
+      "base_id": "obernai",
+      "destination_id": "colmar",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 84,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Obernai",
+      "destination_station": "Colmar",
+      "composition_id": "data51c1-obernai-colmar-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "19:27",
+        "arrival_local": "20:51",
+        "duration_min": 84,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 22 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+    },
+    {
+      "base_id": "obernai",
+      "destination_id": "mulhouse",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 107,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "origin_station": "Obernai",
+      "destination_station": "Mulhouse",
+      "composition_id": "data51c1-obernai-mulhouse-2026-12-08",
+      "service_sample": {
+        "date": "2026-12-08",
+        "departure_local": "19:27",
+        "arrival_local": "21:14",
+        "duration_min": 107,
+        "transfers": 1
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 22 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
     }
   ],
   "housing": [
