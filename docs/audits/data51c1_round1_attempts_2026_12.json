@@ -1032,6 +1032,73 @@
         "https://trayn.fr/recherche-train?date=2026-12-08&train=96269"
       ],
       "notes": "SNCF dated 08/12 direct TER 96269 20:21–21:14 L21–23,227–232. Trayn 07/12 stop table L29–37 explicitly distinguishes Mulhouse arrival 21:14 from departure 21:16. 08/12 is listed for terminal Basel 21:38, but date-specific link opens generic search, no exact 08/12 intermediate arrival table. SNCF route variant still 08/12, no same-date secondary corroboration. No promotion."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/bale/metz"
+      ],
+      "notes": "DATA51C1: composição 08/12/2026 TER 96272 + TER 30318; 40 min de espera em Strasbourg. Alternativa publicada de 138 min com 12 min de conexão não atende ao limiar editorial. Não é mínimo, confirmação de operação, frequência de fim de semana, tarifa ou 2027. SNCF Basel–Metz L196–205 documents rejected 12-minute connection; reused reviewed direct captures for the 40-minute alternative. CI pending."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "strasbourg",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://trayn.fr/train/96272/"
+      ],
+      "notes": "DATA51C1: TER 96272, direto em 08/12/2026, Basel SBB 18:51–Strasbourg 20:09. SNCF cabeçalho L21–23 e opção L252–258; Trayn L42–55 lista expressamente terça-feira 8 dezembro com os relógios dos extremos, não usar tabela de paradas de 07/12 para o dia 08/12. Mesmo feed SNCF, sem confirmação independente, mínimo, operação, tarifa ou 2027. CI pending."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/mulhouse"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:13, 22 min; lines 305–309, same-day headings checked. Trayn stop table 07/12 L21–30 gives Mulhouse arrival 19:13; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/saint-louis",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/saint-louis"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–18:59, 8 min; lines 183–186, same-day headings checked. Trayn stop table 07/12 L21–30 gives Saint-Louis arrival 18:59; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "selestat",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/selestat",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/selestat"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:47, 56 min; lines 202–208, same-day headings checked. Trayn stop table 07/12 L21–30 gives Sélestat arrival 19:47; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
     }
   ],
   "closed_rounds": [

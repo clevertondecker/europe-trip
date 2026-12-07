@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "baseline": "e89d8e7b89c79ac9dac8901a634972872d74c5a0",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "basel",
+        "destination_id": "metz",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 205,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Basel Sbb",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-basel-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "18:51",
+          "arrival_local": "22:16",
+          "duration_min": 205,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição 08/12/2026 TER 96272 + TER 30318; 40 min de espera em Strasbourg. Alternativa publicada de 138 min com 12 min de conexão não atende ao limiar editorial. Não é mínimo, confirmação de operação, frequência de fim de semana, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-basel-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-bas-strasbourg-96272",
+        "data51c1-strasbourg-metz-30318"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "basel",
+        "destination_id": "strasbourg",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 78,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "origin_station": "Basel SBB",
+        "destination_station": "Strasbourg",
+        "service_date": "2026-12-08",
+        "checked_at": "2026-12-07",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "18:51",
+          "arrival_local": "20:09",
+          "duration_min": 78,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+              "provider": "SNCF Connect",
+              "mode": "rail",
+              "origin_station": "Basel SBB",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 78,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-08",
+              "departure_local": "18:51",
+              "arrival_local": "20:09",
+              "transfers": 0,
+              "service_id": "96272",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-12-07"
+            },
+            {
+              "source_url": "https://trayn.fr/train/96272/",
+              "provider": "Trayn",
+              "mode": "rail",
+              "origin_station": "Basel SBB",
+              "destination_station": "Strasbourg",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 78,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-08",
+              "departure_local": "18:51",
+              "arrival_local": "20:09",
+              "transfers": 0,
+              "service_id": "96272",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-12-07"
+            }
+          ],
+          "checked_at": "2026-12-07"
+        },
+        "notes": "DATA51C1: TER 96272, direto em 08/12/2026, Basel SBB 18:51–Strasbourg 20:09. SNCF cabeçalho L21–23 e opção L252–258; Trayn L42–55 lista expressamente terça-feira 8 dezembro com os relógios dos extremos, não usar tabela de paradas de 07/12 para o dia 08/12. Mesmo feed SNCF, sem confirmação independente, mínimo, operação, tarifa ou 2027."
+      },
+      "official_capture": {
+        "url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "locator": "L21–23,252–258",
+        "service_date": "2026-12-08",
+        "raw_origin": "Basel Sbb",
+        "raw_destination": "Strasbourg",
+        "service": "TER 96272",
+        "departure": "18:51",
+        "arrival": "20:09"
+      },
+      "secondary_capture": {
+        "url": "https://trayn.fr/train/96272/",
+        "locator": "L42–55, specifically L51; explicit dated departure list",
+        "service_date": "2026-12-08",
+        "departure": "18:51",
+        "arrival": "20:09",
+        "feed_relation": "same_operator_feed"
+      }
+    }
+  ],
+  "contextual_observations": [
+    {
+      "origin_id": "basel",
+      "destination_id": "mulhouse",
+      "status": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/mulhouse"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:13, 22 min; lines 305–309, same-day headings checked. Trayn stop table 07/12 L21–30 gives Mulhouse arrival 19:13; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "origin_id": "basel",
+      "destination_id": "saint_louis",
+      "status": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/saint-louis",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/saint-louis"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–18:59, 8 min; lines 183–186, same-day headings checked. Trayn stop table 07/12 L21–30 gives Saint-Louis arrival 18:59; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "origin_id": "basel",
+      "destination_id": "selestat",
+      "status": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/selestat",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/selestat"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:47, 56 min; lines 202–208, same-day headings checked. Trayn stop table 07/12 L21–30 gives Sélestat arrival 19:47; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    }
+  ]
+}

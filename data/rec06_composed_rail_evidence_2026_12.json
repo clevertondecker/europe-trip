@@ -13428,6 +13428,47 @@
           "station_id": "fr:strasbourg-central"
         }
       ]
+    },
+    {
+      "id": "data51c1-basel-metz-2026-12-08",
+      "base_id": "basel",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-metz-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Metz",
+          "arrival": "22:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
     }
   ]
 }
