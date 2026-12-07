@@ -5,6 +5,7 @@ from data_model import money_brl
 from formatting import html_safe
 from rec08_economic_comparison_model import housing_window
 from ux_shared_ui_presentation import kpi_cards, section_heading
+from ux64_navigation_model import select_public_task
 
 
 def _amount(group):
@@ -12,7 +13,7 @@ def _amount(group):
         return "A pesquisar"
     if group["no_selection"]:
         return "Não selecionado"
-    return money_brl(group["amount_brl"])
+    return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
 
 
 def render_financial_dashboard(report, plan, view):
@@ -29,33 +30,21 @@ def render_financial_dashboard(report, plan, view):
     for col, markup in zip(st.columns(3, gap="small"), cards):
         col.markdown(markup, unsafe_allow_html=True)
 
-    st.markdown(section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
-                               "Distribuição das parcelas consideradas; não é uma previsão de preços finais.",
-                               variant="compact"), unsafe_allow_html=True)
-    # Native text remains readable without the graphic. Bars show share of the
-    # considered subtotal only; if signed/unknown rows prevent that, use text.
-    for group in view["groups"]:
-        label = html_safe(group["label"])
-        value = html_safe(_amount(group))
-        status = html_safe(" · ".join(group["states"]))
-        share = ""
-        bar = ""
-        if view["proportional"] and not group["missing"] and not group["no_selection"]:
-            ratio = float(group["amount_brl"] / view["total_brl"] * 100)
-            share = f" · {ratio:.1f}%".replace(".", ",")
-            bar = ('<div aria-hidden="true" style="height:7px;background:rgba(120,140,145,.14);'
-                   'border-radius:5px;margin-top:5px;overflow:hidden">'
-                   f'<div style="height:100%;width:{ratio:.4f}%;background:#397c88;border-radius:5px"></div></div>')
-        st.markdown(
-            '<div style="padding:2px 0 5px">'
-            '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">'
-            f'<span><strong>{label}</strong> <small>{status}</small></span>'
-            f'<strong style="font-variant-numeric:tabular-nums">{value}{share}</strong></div>{bar}</div>',
-            unsafe_allow_html=True)
-    if not view["proportional"]:
-        st.caption("Valores assinados e parcelas desconhecidas são mantidos; sem gráfico proporcional.")
-    st.caption("Percentuais, quando exibidos, referem-se apenas ao subtotal considerado. "
-               "As origens podem ser mistas; despesas desconhecidas não foram precificadas.")
+    distribution, priorities = st.columns([3, 2], gap="medium")
+    with distribution:
+        _render_distribution(view)
+    with priorities:
+        st.markdown(section_heading("PRIORIDADES", "O que merece nossa atenção?",
+                                   variant="compact"), unsafe_allow_html=True)
+        for title, fact, action in view["insights"]:
+            st.markdown("**" + title + "**")
+            st.caption(fact + " " + action)
+        if not view["insights"]:
+            st.caption("Consulte a memória de cálculo para verificar as limitações restantes.")
+        st.button("Abrir simulações", key="ux84_go_simulations", type="primary",
+                  on_click=select_public_task, args=(st.session_state, "Orçamento", "Simulações"))
+        st.caption("Revise moradia, Itália e outras hipóteses sem alterar o roteiro salvo.")
+        st.caption("Suas cotações pesquisadas e a memória de cálculo estão abaixo.")
 
     st.markdown(section_heading("NOSSO ROTEIRO", "As duas etapas da viagem",
                                variant="compact"), unsafe_allow_html=True)
@@ -87,10 +76,51 @@ def render_financial_dashboard(report, plan, view):
         st.warning("Base fora da França: provisões herdadas não são preços locais confirmados.")
     st.caption("Passagens, seguro, taxas gerais e reserva não foram atribuídos arbitrariamente a uma etapa.")
 
-    st.markdown(section_heading("PRIORIDADES", "O que merece nossa atenção?",
+
+def _render_distribution(view):
+    st.markdown(section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
+                               "Parcelas consideradas, não preços finais.",
                                variant="compact"), unsafe_allow_html=True)
-    for title, fact, action in view["insights"]:
-        st.markdown("**" + title + "** — " + fact)
-        st.caption(action)
-    if not view["insights"]:
-        st.caption("Consulte a memória de cálculo para verificar as limitações restantes.")
+    # All bars share the largest absolute net amount as scale. If a group
+    # is negative, use a common centered zero; text exposes the exact sign.
+    scale = view["bar_scale_brl"]
+    signed = view["signed_bars"]
+    rows = []
+    for group in view["groups"]:
+        label = html_safe(group["label"])
+        value = html_safe(_amount(group))
+        status = html_safe(" · ".join(group["states"]))
+        share = ""
+        bar = ""
+        known = not group["no_selection"] and (not group["missing"] or group["amount_brl"])
+        if known and view["proportional"]:
+            ratio = float(group["amount_brl"] / view["total_brl"] * 100)
+            share = f" · {ratio:.1f}%".replace(".", ",")
+        if known and scale:
+            width = float(abs(group["amount_brl"]) / scale * (50 if signed else 100))
+            left = 50 - width if group["amount_brl"] < 0 else 50 if signed else 0
+            color = "#b77937" if group["amount_brl"] < 0 else "#397c88"
+            axis = ('<span style="position:absolute;left:50%;height:100%;width:1px;background:currentColor;opacity:.4"></span>'
+                    if signed else "")
+            bar = ('<div aria-hidden="true" style="position:relative;height:7px;background:rgba(120,140,145,.14);'
+                   'border-radius:5px;margin-top:5px;overflow:hidden">' + axis +
+                   f'<span style="position:absolute;left:{left:.5f}%;width:{width:.5f}%;height:100%;background:{color}"></span></div>')
+        adjustment = ""
+        if group["negative_brl"] < 0:
+            adjustment = ("<small>Inclui deduções/ajustes: "
+                          + html_safe(money_brl(group["negative_brl"])) + "</small>")
+        rows.append(
+            '<div style="padding:5px 0">'
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">'
+            f'<strong>{label}</strong><strong style="font-variant-numeric:tabular-nums">{value}{share}</strong></div>'
+            f'<small>{status}</small>{bar}{adjustment}</div>')
+    st.markdown('<div aria-label="Distribuição financeira">' + "".join(rows) + '</div>',
+                unsafe_allow_html=True)
+    if signed:
+        st.caption("Barras à esquerda do zero são ajustes/deduções, não receitas. "
+                   "A escala é comum a todas as parcelas.")
+    elif not view["proportional"]:
+        st.caption("Barras mostram os valores líquidos conhecidos; sem percentuais quando há deduções ou lacunas.")
+    else:
+        st.caption("Percentuais do subtotal considerado; barras na escala da maior parcela.")
+    st.caption("Despesas sem preço não foram somadas. Ajustes da fonte não são despesas.")

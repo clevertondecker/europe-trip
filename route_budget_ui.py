@@ -64,6 +64,9 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                f'{len(report["destination_ids"])} destinos europeus selecionados.')
     st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
     st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    if dashboard:
+        st.caption("Estimativa parcial · " + str(report["reference_source"]) +
+                   " · preços e disponibilidade de 2027 a validar.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = st.container(key="fin04b_range_summary")

@@ -31,11 +31,12 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
                 "Consulte as referências ou abra a simulação para revisar as hipóteses.",
                 variant="compact",
             ),unsafe_allow_html=True)
-        st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
-                  on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-        st.caption("Compare alternativas, revise a moradia ou a Itália sem alterar o roteiro salvo.")
+            st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
+                      on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     with quotes_slot:
         with st.expander("Minhas cotações pesquisadas"):
+            st.caption("A comparação abaixo usa a provisão histórica da planilha, não o subtotal atual do roteiro. "
+                       "Para avaliar a substituição na viagem, revise a hipótese de moradia em Simulações.")
             render_quotes_summary(data,plan,finance_live)
     with details_slot:
         with st.expander("Consultar referência histórica oficial"):

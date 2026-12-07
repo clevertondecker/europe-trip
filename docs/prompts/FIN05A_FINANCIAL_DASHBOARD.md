@@ -30,3 +30,9 @@ Atue como Staff Software Engineer Python/Streamlit e UX Designer. O casal precis
 - Dashboard isolado ao contexto da Visão financeira; projeção reconciliada FIN04A única, agrupamentos de apresentação e insights determinísticos, reserva e caução separados. Sem alteração de fórmulas, origens ou rotas públicas.
 - Memória de cálculo, faixa e histórico continuam acessíveis; botão existente de Simulações preservado. Cotações privadas continuam opt-in e no fluxo atual até FIN05D.
 - Distribuição textual e barras de participação somente com valores não negativos; quando existem deduções, mantém distribuição assinada sem proporções. Testes de modelo e consumidores; inspeção em navegador ainda não executada.
+
+### Correções após review
+- Distribuição e prioridades lado a lado; CTA nativo de Simulações junto às prioridades, com instrução de personalização. Uma única montagem do CTA e dos widgets da faixa.
+- Barras em escala comum (maior parcela absoluta), eixo zero para valores líquidos negativos e valores/ajustes explícitos. Percentuais somente se não houver negativos ou desconhecidos. Origem perto do subtotal.
+- Prévia UX38 explicitamente histórica; suprimir delta quando duração da base divergir da duração histórica. Integração canônica de cotações fica no FIN05D.
+- Priorizar incompatibilidades de duração e custos desconhecidos, depois impacto das parcelas consideradas, sem score. Preservar cálculos, reserva e caução.
