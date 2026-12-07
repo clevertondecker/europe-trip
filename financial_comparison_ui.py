@@ -21,7 +21,21 @@ def open_alternative_quotes(state):
     open_financial_quotes(state, "alternative")
 
 
-def render_financial_comparison(current, alternative):
+def _render_alternative_range_and_target(report):
+    if report["conditional_range_brl"] is not None:
+        low, high = report["conditional_range_brl"]
+        st.markdown("Com adicionais hipotéticos: **" + money_brl(low) + " – " + money_brl(high) + "**.")
+        st.caption("Total parcial mais a faixa informada de despesas adicionais dos passeios; não entra no subtotal comparado.")
+    if report["target_brl"] is not None:
+        st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
+                   " · diferença aritmética da alternativa (não é margem disponível): " +
+                   _delta(report["partial_difference_to_target_brl"]))
+        if report["range_difference_to_target_brl"] is not None:
+            low, high = report["range_difference_to_target_brl"]
+            st.caption("Diferença da faixa hipotética para a meta: " + _delta(low) + " a " + _delta(high) + ".")
+
+
+def render_financial_comparison(current, alternative, *, primary_summary=False):
     st.markdown("### Roteiro atual × alternativa")
     st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
     try:
@@ -35,6 +49,13 @@ def render_financial_comparison(current, alternative):
         except ValueError:
             alternative_view = None
         if alternative_view is not None:
+            if primary_summary:
+                st.markdown("**Alternativa simulada · sem comparação**")
+                st.metric("Subtotal das despesas consideradas", money_brl(alternative_view["total_brl"]))
+                st.caption("Inclui reserva de " + money_brl(alternative_view["reserve_brl"]) +
+                           " · caução fora: " + brl(alternative["deposit_brl"], missing="A pesquisar") +
+                           ". Não é custo final.")
+                _render_alternative_range_and_target(alternative)
             st.markdown("#### Prioridades da alternativa simulada")
             st.caption("Somente a alternativa está disponível para esta análise; não há delta comparativo.")
             render_financial_priorities(alternative_view["priorities"])
@@ -51,7 +72,10 @@ def render_financial_comparison(current, alternative):
                 st.markdown(hypothetical_city_name(report["base_id"], options))
                 st.caption(f'{report["italy_days"] + report["base_days"]} dias · '
                            f'Itália {report["italy_days"]} · base {report["base_days"]}')
-                st.metric("Subtotal parcial · " + label.lower(), money_brl(projection["total_brl"]))
+                metric_label = ("Subtotal das despesas consideradas" if primary_summary and label == "Alternativa simulada"
+                                else "Subtotal parcial · " + label.lower())
+                st.metric(metric_label, money_brl(projection["total_brl"]))
+                st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
                 st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]))
                 st.caption("Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
                 st.caption(str(report["reference_source"]) + " · " + str(report["reference_label"]))
@@ -74,6 +98,7 @@ def render_financial_comparison(current, alternative):
         for report in (current, alternative))
     if view["coverage_differs"] or incomplete:
         st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
+    _render_alternative_range_and_target(alternative)
     st.markdown("#### Prioridades da alternativa simulada")
     render_financial_priorities(view["alternative"]["priorities"])
     st.button("Consultar cotações", key="fin05c_open_quotes",
@@ -82,7 +107,12 @@ def render_financial_comparison(current, alternative):
     rows = sorted(view["rows"], key=lambda r: (r["delta_brl"] is None,
                   -abs(r["delta_brl"] or 0)))
     scale = max((abs(r["delta_brl"]) for r in rows if r["delta_brl"] is not None), default=0)
-    for row in rows:
+    changed = [row for row in rows if row["delta_brl"] is not None and row["delta_brl"] != 0]
+    if not changed:
+        st.caption("Nenhuma diferença quantificada por categoria. Isso não comprova equivalência de custos.")
+    elif len(changed) > 3:
+        st.caption("Três maiores diferenças aritméticas quantificadas; todas as categorias estão na memória abaixo.")
+    for row in changed[:3]:
         delta = row["delta_brl"]
         st.markdown("**" + row["label"] + "** · " + _delta(delta))
         st.caption("Atual " + brl(row["current_brl"], missing="A pesquisar") + " → alternativa " + brl(row["alternative_brl"], missing="A pesquisar")
@@ -103,13 +133,6 @@ def render_financial_comparison(current, alternative):
     if view["unallocated_delta_brl"]:
         st.caption("Diferença aritmética de parcelas sem delta comparável: "
                    + _delta(view["unallocated_delta_brl"]) + ". Não representa economia.")
-    if alternative["conditional_range_brl"] is not None:
-        low, high = alternative["conditional_range_brl"]
-        st.caption("Faixa adicional somente da alternativa: " + money_brl(low) + " a " + money_brl(high)
-                   + ". Não entra nos subtotais comparados.")
-    if alternative["target_brl"] is not None:
-        st.caption("Meta opcional: " + money_brl(alternative["target_brl"]) +
-                   " · diferença aritmética da alternativa: " + _delta(alternative["partial_difference_to_target_brl"]))
     with st.expander("Pendências e condições de cada roteiro"):
         for label, report in (("Roteiro atual", current), ("Alternativa", alternative)):
             st.markdown("**" + label + "**")

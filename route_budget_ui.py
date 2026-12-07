@@ -20,12 +20,14 @@ def outing_status_text(report):
 
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
-                        eur_fx=6.3, chf_fx=7.1, target=None, details_container=None):
-    st.markdown("#### Quanto custará nossa viagem?")
-    if context == "simulation" and result is not None:
-        st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
-    else:
-        st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
+                        eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
+                        summary_in_comparison=False):
+    if not summary_in_comparison:
+        st.markdown("#### Quanto custará nossa viagem?")
+        if context == "simulation" and result is not None:
+            st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
+        else:
+            st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     try:
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
@@ -59,24 +61,25 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.warning("Composição do roteiro indisponível.")
             return None
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
-    st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
-               f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
-               f'{len(report["destination_ids"])} destinos europeus selecionados.')
-    st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-    st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
+    if not summary_in_comparison:
+        st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
+                   f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
+                   f'{len(report["destination_ids"])} destinos europeus selecionados.')
+        st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+        st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
     if dashboard:
         st.caption("Estimativa parcial · " + str(report["reference_source"]) +
                    " · preços e disponibilidade de 2027 a validar.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
-    range_summary_slot = st.container(key="fin04b_range_summary")
+    range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
     state = report["price_state"]
     outing_label = ("Nenhum passeio selecionado" if state == "empty" else
                     "Custos a pesquisar" if state == "unknown" else
                     money_brl(report["known_outings_brl"]) + " em referências parciais")
     if dashboard:
         render_financial_dashboard(report, plan, view)
-    else:
+    elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)
         reserve_col.caption("Reserva de emergência (já incluída)")
         reserve_col.markdown("**" + money_brl(report["reserve_brl"]) + "**")
@@ -84,11 +87,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         outing_col.markdown("**" + outing_label + "**")
         st.caption(outing_status_text(report))
         st.caption("Demais despesas ainda incluem provisões ou hipóteses; não são preços finais.")
-    if report["target_brl"] is not None:
+    if not summary_in_comparison and report["target_brl"] is not None:
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
                    " · diferença aritmética (não é margem disponível): " +
                    money_brl(report["partial_difference_to_target_brl"]))
-    if not dashboard:
+    if not dashboard and not summary_in_comparison:
         if not report["italy_hypothesis_adopted"]:
             reference_days = report["italy_reference_days"]
             italy = next((r for r in report["rows"] if r["label"] == f"Itália (~{reference_days} dias)"), None)
@@ -101,8 +104,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.caption(text + " Revise em Simulações → Personalizar gastos.")
         else:
             st.caption("Itália: hipótese adotada para a duração atual, incluída no subtotal.")
-        if base_country(plan["base_city"]) != "França":
-            st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
+    if not dashboard and base_country(plan["base_city"]) != "França":
+        st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
     with (details_container if details_container is not None else nullcontext()):
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
@@ -124,7 +127,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             if report["free_visits"]:
                 st.caption("Visitas externas/públicas sem ingresso aplicável: " + ", ".join(report["free_visits"]) +
                            ". Não significa que transporte ou outras atividades sejam gratuitos.")
-        if not dashboard:
+        if not dashboard and not summary_in_comparison:
             if report["deposit_brl"] is None:
                 st.caption("Caução desconhecida e fora do subtotal.")
             else:
@@ -196,7 +199,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                             st.warning(str(exc))
                         else:
                             st.caption("Faixa válida. Consulte o resultado junto ao subtotal no início da seção.")
-    if report["conditional_range_brl"] is not None:
+    if not summary_in_comparison and report["conditional_range_brl"] is not None:
         with range_summary_slot:
             a, b = report["conditional_range_brl"]
             st.markdown("Com adicionais hipotéticos: **" + money_brl(a) +
