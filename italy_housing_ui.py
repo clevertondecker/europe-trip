@@ -15,7 +15,7 @@ LABELS={"published_2027_season":"Temporada 2027 publicada","historical_september
 FOOD_LABELS=dict(zip(FOOD_FIELDS,("Café da manhã","Almoço","Jantar","Cafés, lanches e bebidas")))
 
 
-def render_housing_inputs(plan,distribution,key,fields):
+def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
     """Copy manually confirmed assumptions into FIN03B before its widgets render."""
     # Research selections are drafts; only an explicitly copied draft can affect FIN03B.
     copied_key=key+"ita03_copied_scope"
@@ -152,7 +152,9 @@ def render_housing_inputs(plan,distribution,key,fields):
                 st.session_state.pop(copied_key,None)
                 dirty=False
         try:
-            values=prepare_fin03b_inputs(distribution,stays,food,breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()))
+            values=prepare_fin03b_inputs(distribution,stays,food,
+                breakfasts_covered=sum(s["breakfasts_covered"] for s in stays.values()),
+                simulation_only=simulation_only)
         except ValueError as exc:
             st.warning(str(exc))
             return dirty

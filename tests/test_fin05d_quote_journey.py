@@ -266,6 +266,56 @@ class QuoteJourneyAppTest(unittest.TestCase):
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual(app.number_input(key="unified_transit_extra").value,0)
             self.assertEqual(app.session_state["advisor_plan"],before)
+            # Real app: change Italy dates, then round-trip the quote screen.
+            days = 12 if before["italy_days"] != 12 else 13
+            app.slider(key="fin05c_italy_days").set_value(days).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state[SIM_DRAFT]["italy_days"],days)
+            self.assertNotIn(ACTIVE,app.session_state)
+            app.button(key="fin05c_open_quotes").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
+            self.assertEqual(app.selectbox(key="fin05d_city_alternative").value,"colmar")
+            window = window_for_days(before,55,days)
+            self.assertTrue(any(window["checkin"] in c.value and window["checkout"] in c.value
+                                for c in app.caption))
+            app.button(key="fin05d_resume_simulation").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.slider(key="fin05c_italy_days").value,days)
+            # Fill the actual FIN03B editor for the alternative, explicitly adopt,
+            # then change dates and make sure old approval cannot return.
+            def italy_approvals():
+                return [c for c in app.checkbox if c.key and c.key.startswith("fin03b_apply_")]
+            for widget in app.number_input:
+                if widget.key and widget.key.startswith("fin03b_") and widget.key.endswith(
+                        ("_rome_hotel_night", "_coast_hotel_night", "_naples_hotel_night",
+                         "_food_couple_per_day", "_extra_local_transport", "_additional_admissions",
+                         "_remaining_allowance")):
+                    widget.set_value(100.)
+            for widget in app.radio:
+                if widget.key and widget.key.startswith("fin03b_") and "_airport_" in widget.key:
+                    widget.set_value("italy")
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(len(italy_approvals()),1)
+            italy_approvals()[0].check().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Hipótese italiana adotada" in x.value for x in app.info))
+            app.button(key="fin05c_open_quotes").click().run()
+            app.button(key="fin05d_resume_simulation").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(len(italy_approvals()),1)
+            self.assertTrue(italy_approvals()[0].value)
+            app.slider(key="fin05c_italy_days").set_value(days+1).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertFalse(any(c.value for c in italy_approvals()))
+            app.slider(key="fin05c_italy_days").set_value(days).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertFalse(any(c.value for c in italy_approvals()))
+            app.checkbox(key="ux127_custom_simulation").uncheck().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertNotIn(SIM_DRAFT,app.session_state)
+            self.assertEqual(app.session_state["advisor_plan"],before)
 
 
 if __name__ == "__main__":

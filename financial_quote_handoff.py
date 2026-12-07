@@ -4,6 +4,8 @@ from copy import deepcopy
 from housing_finance_model import evidence_token
 from rec08_economic_comparison_model import housing_window
 
+ITALY_DAYS = "fin05c_italy_days"
+ITALY_SCOPE = "fin05c_italy_scope"
 PENDING = "fin05d_pending"
 ACTIVE = "fin05d_active"
 ERROR = "fin05d_error"
@@ -24,10 +26,13 @@ def plan_scope(plan, identity):
             plan["total_days"], plan["italy_days"])
 
 
-def window_for_days(plan, days):
+def window_for_days(plan, days, italy_days=None):
     if type(days) is not int or not 40 <= days <= 80:
         raise ValueError("Duração da alternativa inválida")
-    return housing_window({**plan, "total_days": plan["italy_days"] + days})
+    italy_days = plan["italy_days"] if italy_days is None else italy_days
+    if type(italy_days) is not int or not 8 <= italy_days <= 15:
+        raise ValueError("Duração italiana inválida")
+    return housing_window({**plan, "italy_days": italy_days, "total_days": italy_days + days})
 
 
 def row_token(row, window, scope):
@@ -47,13 +52,29 @@ def _local_keys(city, days=None):
                                        "fin01_months_"+city+"_"+str(days))))
 
 
+def revoke_italy_approval(state):
+    for key in list(state):
+        if isinstance(key, str) and key.startswith("fin03b_apply_"):
+            state.pop(key, None)
+    draft = state.get("fin03b_core_draft")
+    if isinstance(draft, dict):
+        state["fin03b_core_draft"] = {**draft, "values": {
+            k: v for k, v in draft.get("values", {}).items()
+            if not k.startswith("fin03b_apply_")}}
+    state["fin03b_revoke_core_approval"] = True
+
+
 def remember_simulation(state, plan, city, days, custom, housing=None):
     if not custom:
+        state.pop(ITALY_DAYS, None)
+        state.pop(ITALY_SCOPE, None)
+        state.pop("fin05c_distribution_draft", None)
         state.pop(SIM_DRAFT, None)
         return
+    state[ITALY_SCOPE] = plan_scope(plan, state.get("rec03a_identity"))
     keys = (*GENERAL_INPUTS, *_local_keys(city, days))
     state[SIM_DRAFT] = {"scope": plan_scope(plan, state.get("rec03a_identity")),
-                        "city": city, "days": days, "housing": deepcopy(housing),
+                        "city": city, "days": days, "italy_days": state.get("fin05c_italy_days", plan["italy_days"]), "housing": deepcopy(housing),
                         "values": {k: deepcopy(state[k]) for k in keys if k in state}}
 
 
@@ -65,27 +86,43 @@ def simulation_draft(state, plan):
     return None
 
 
-def invalidate_local_assumptions(state, plan, old_city, old_days, city, days):
+def invalidate_local_assumptions(state, plan, old_city, old_days, city, days, *, old_italy=None, italy=None):
     """One transition policy for direct edits and quote handoffs."""
-    if (old_city, old_days) == (city, days):
+    old_italy = plan["italy_days"] if old_italy is None else old_italy
+    italy = plan["italy_days"] if italy is None else italy
+    if old_italy != italy:
+        revoke_italy_approval(state)
+        state.pop("fin05c_distribution_draft", None)
+    if (old_city, old_days, old_italy) == (city, days, italy):
         return False
     for key in set((*_local_keys(old_city, old_days), *_local_keys(city, days))):
         state.pop(key, None)
     state["unified_override_rent"] = False
-    for base, duration in ((old_city, old_days), (city, days)):
+    for base, duration, italian in ((old_city, old_days, old_italy), (city, days, italy)):
         _clear_editor(state, editor_namespace(plan, state.get("rec03a_identity"), base,
-                                             window_for_days(plan, duration)))
+                                             window_for_days(plan, duration, italian)))
     state.pop(ACTIVE, None)
     return True
 
 
 def restore_simulation(state, plan):
     draft = simulation_draft(state, plan)
+    scope = plan_scope(plan, state.get("rec03a_identity"))
+    if state.get(ITALY_SCOPE) != scope:
+        state.pop(ITALY_DAYS, None)
+        state.pop("fin05c_distribution_draft", None)
+        state[ITALY_SCOPE] = scope
+        revoke_italy_approval(state)
     if draft is None:
+        state.pop(ITALY_DAYS, None)
+        state.pop(SIM_DRAFT, None)
         return False
     city = state.get("scenario_base_selected", plan["base_city"])
     days = state.get("ux_days_value", plan["total_days"]-plan["italy_days"])
-    changed = invalidate_local_assumptions(state, plan, draft["city"], draft["days"], city, days)
+    old_italy = draft.get("italy_days", plan["italy_days"])
+    italy = state.setdefault("fin05c_italy_days", old_italy)
+    changed = invalidate_local_assumptions(state, plan, draft["city"], draft["days"], city, days,
+                                           old_italy=old_italy, italy=italy)
     for key, value in draft["values"].items():
         if key not in state and (key in GENERAL_INPUTS or not changed):
             state[key] = deepcopy(value)
@@ -106,16 +143,17 @@ def private_allowed(state, plan, kind):
     return kind in PUBLIC_KINDS or kind is None
 
 
-def request_reference(state, plan, row, window):
+def request_reference(state, plan, row, window, italy_days=None):
     scope = plan_scope(plan, state.get("rec03a_identity"))
     days = window["nights"] + 1
+    italy_days = plan["italy_days"] if italy_days is None else italy_days
     if (row["kind"] not in (*PUBLIC_KINDS, *PRIVATE_KINDS)
             or not private_allowed(state, plan, row["kind"]) or not row["applicable"] or row["amount"] is None
             or (row["kind"] == "simple" and row.get("quote", {}).get("plan_id") != plan["plan_id"])
-            or window != window_for_days(plan, days)):
+            or window != window_for_days(plan, days, italy_days)):
         raise ValueError("Referência não elegível para esta janela")
     state[PENDING] = {"scope": scope, "base_id": row["base_id"], "id": row["id"],
-                      "kind": row["kind"], "days": days,
+                      "kind": row["kind"], "days": days, "italy_days": italy_days,
                       "token": row_token(row, window, scope), "window": dict(window)}
 
 
@@ -133,7 +171,7 @@ def apply_reference_request(state, plan):
     try:
         valid = (isinstance(pending, dict)
                  and pending.get("scope") == plan_scope(plan, state.get("rec03a_identity"))
-                 and pending.get("window") == window_for_days(plan, pending.get("days"))
+                 and pending.get("window") == window_for_days(plan, pending.get("days"), pending.get("italy_days"))
                  and pending.get("base_id") in {x["id"] for x in base_options(include_candidates=True)}
                  and private_allowed(state, plan, pending.get("kind")))
     except (KeyError, TypeError, ValueError):
@@ -156,7 +194,11 @@ def apply_reference_request(state, plan):
         for key in GENERAL_INPUTS:
             if key in draft["values"]:
                 state.setdefault(key, deepcopy(draft["values"][key]))
-    changed = invalidate_local_assumptions(state, plan, old_city, old_days, city, days)
+    old_italy = draft.get("italy_days", plan["italy_days"]) if draft else plan["italy_days"]
+    italy = pending.get("italy_days", plan["italy_days"])
+    changed = invalidate_local_assumptions(state, plan, old_city, old_days, city, days,
+                                           old_italy=old_italy, italy=italy)
+    state["fin05c_italy_days"] = italy
     if not changed and draft:
         for key in _local_keys(city, days):
             if key in draft["values"]:
