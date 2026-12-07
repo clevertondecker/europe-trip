@@ -5,6 +5,7 @@ from data_model import money_brl
 from formatting import brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
+from financial_dashboard_model import dashboard_projection
 from financial_quote_handoff import open_financial_quotes
 from financial_dashboard_ui import render_financial_priorities
 
@@ -29,6 +30,14 @@ def render_financial_comparison(current, alternative):
         view = None
     if view is None:
         st.warning("Comparação indisponível: uma das estimativas não está reconciliada ou disponível.")
+        try:
+            alternative_view = dashboard_projection(alternative) if alternative is not None else None
+        except ValueError:
+            alternative_view = None
+        if alternative_view is not None:
+            st.markdown("#### Prioridades da alternativa simulada")
+            st.caption("Somente a alternativa está disponível para esta análise; não há delta comparativo.")
+            render_financial_priorities(alternative_view["priorities"])
         st.button("Consultar cotações", key="fin05c_open_quotes",
                   on_click=open_alternative_quotes, args=(st.session_state,))
         return

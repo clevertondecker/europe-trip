@@ -50,7 +50,8 @@ def _state(row, price_state):
         return "Ajuste de cálculo"
     if origin in (PROVISION, PROVISION + " reprecificada"):
         return "Provisão"
-    if origin in (MANUAL, *HOUSING_ORIGINS.values(), "Hipótese de moradia adotada"):
+    if origin in (MANUAL, MANUAL + " + ajuste manual", *HOUSING_ORIGINS.values(),
+                  "Hipótese de moradia adotada"):
         return "Hipótese utilizada"
     if origin in (MANUAL + " + provisão", "Hipótese manual + bilhetes históricos",
                   PROVISION + " + ajuste manual", PROVISION + " reprecificada + ajuste manual"):
@@ -115,6 +116,10 @@ def _insights(report, groups):
                 value = group["amount_brl"]
         if key == "outings" and report["price_state"] == "unknown":
             value = None
+        if key == "housing" and any(r["key"] == "covered_fees" and r["amount_brl"] != ZERO
+                                    for r in groups.get("reconciliation", {}).get("rows", ())):
+            # Do not rank a gross housing amount as its net financial impact.
+            value = None
         # A missing amount is not zero. Only order known amounts by materiality
         # within a class; missing prices are not ranked by invented impact.
         items.append((level, value is not None, -value if value is not None else ZERO, key,
@@ -128,21 +133,29 @@ def _insights(report, groups):
     if housing:
         rent = next((r for r in housing["rows"] if r["key"] == "rent"), None)
         rent_state = _state(rent, report["price_state"]) if rent is not None else "A pesquisar"
-        conditions = any(p.startswith(("Moradia:", "Moradia adotada:"))
-                         for p in report["other_pending"])
+        conditions = report.get("housing_conditions_pending")
+        if conditions is None:
+            conditions = any(p.startswith(("Moradia:", "Moradia adotada:", "Taxas manuais informadas"))
+                             for p in report["other_pending"])
+        deposit_unknown = report["deposit_brl"] is None
+        deposit_note = (" Caução ainda não informada: verificar recursos de caixa, fora das despesas."
+                        if deposit_unknown else "")
         if rent_state in ("A pesquisar", "Origem a validar"):
             add("housing", 1, "Validar a moradia",
-                "O aluguel não tem valor ou origem suficiente para esta janela.",
+                "O aluguel não tem valor ou origem suficiente para esta janela." + deposit_note,
                 "Consulte Cotações para a cidade e período deste relatório.")
         elif "Provisão" in rent_state:
             add("housing", 2, "Validar a moradia",
-                "O aluguel ainda inclui provisão de referência; taxas e condições podem mudar o valor.",
+                "O aluguel ainda inclui provisão de referência; taxas e condições podem mudar o valor." + deposit_note,
                 "Consulte Cotações para a cidade e período deste relatório.")
-        elif conditions or housing["missing"] or any("Provisão" in s or s == "Origem a validar"
-                                                     for s in housing["states"]):
-            add("housing", 3, "Revisar condições da moradia",
-                "O aluguel já usa uma hipótese; ainda há parcelas, taxas ou condições a verificar.",
-                "Revise a hipótese de moradia em Simulações, sem reaplicar o imóvel automaticamente.")
+        else:
+            expense_pending = conditions or housing["missing"] or any(
+                "Provisão" in s or s == "Origem a validar" for s in housing["states"])
+            if expense_pending or deposit_unknown:
+                add("housing", 3, "Revisar condições da moradia",
+                    ("O aluguel já usa uma hipótese; ainda há parcelas, taxas ou condições a verificar."
+                     if expense_pending else "O aluguel já usa uma hipótese.") + deposit_note,
+                    "Em Simulações, abra Pesquisar e utilizar referências de hospedagem e confira as condições.")
 
     if not report["italy_hypothesis_adopted"]:
         days = report["italy_days"]
@@ -151,23 +164,23 @@ def _insights(report, groups):
             f"Roteiro de {days} dias; provisão histórica de cerca de {reference} dias. "
             + ("O valor não foi recalculado para a nova duração." if days != reference
                else "Hospedagem, alimentação e bilhetes ainda precisam ser validados."),
-            "Em Simulações, revise a etapa Itália e confirme uma hipótese compatível.")
-    elif any(p.startswith(("Itália:", "Itália — validar:")) for p in report["other_pending"]):
+            "Abra Etapa Itália · substituir a provisão histórica (opcional) e confirme uma hipótese compatível.")
+    elif not report.get("confirmed_2027", False):
         add("italy", 3, "Validar preços da hipótese italiana",
             "A hipótese italiana já foi utilizada; ainda não é uma cotação confirmada para 2027.",
-            "Confira as condições da hipótese adotada e as pendências, sem repetir sua confirmação.")
+            "Confira a hipótese adotada em Etapa Itália e suas pendências, sem repetir a confirmação.")
 
     if report["destination_ids"] and report["price_state"] in ("unknown", "partial"):
         add("outings", 1, "Completar custos dos passeios",
             f'{len(report["destination_ids"])} destinos selecionados; '
             + ("preços a pesquisar." if report["price_state"] == "unknown"
                else "há somente referências parciais, sem cobertura integral."),
-            "Consulte as pendências e condições dos passeios na memória de cálculo.")
+            "Abra Custos pendentes e condições para identificar as despesas ainda não cobertas.")
 
     flight = groups.get("flight")
     if flight and any("Provisão" in state for state in flight["states"]):
         add("flight", 2, "Cotar passagens",
             "A verba aérea inclui uma provisão, não uma tarifa confirmada para o casal.",
-            "Compare itinerários completos, incluindo deslocamentos entre etapas; revise o ajuste de passagens em Simulações.")
+            "Compare itinerários completos; revise Variação em voos (R$) em Alterações adicionais às outras verbas.")
 
     return tuple(item[4] for item in sorted(items)[:4])

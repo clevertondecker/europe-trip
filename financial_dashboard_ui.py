@@ -17,7 +17,7 @@ def _amount(group):
     return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
 
 
-def render_financial_priorities(priorities):
+def render_financial_priorities(priorities, *, official=False):
     """Same priority presentation for the saved plan and simulated alternative."""
     for item in priorities:
         st.markdown("**" + item["title"] + "**")
@@ -28,7 +28,10 @@ def render_financial_priorities(priorities):
         else:
             status += " · Valor não quantificado"
         st.caption(status)
-        st.caption(item["fact"] + " " + item["action"])
+        action = item["action"]
+        if official and item["key"] in ("italy", "flight"):
+            action = "Em Simulações, ative Personalizar premissas da simulação. " + action
+        st.caption(item["fact"] + " " + action)
     if not priorities:
         st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 
@@ -53,7 +56,7 @@ def render_financial_dashboard(report, plan, view):
     with priorities:
         st.markdown(section_heading("PRIORIDADES", "O que merece nossa atenção?",
                                    variant="compact"), unsafe_allow_html=True)
-        render_financial_priorities(view["priorities"])
+        render_financial_priorities(view["priorities"], official=True)
         st.button("Abrir simulações", key="ux84_go_simulations", type="primary",
                   on_click=select_public_task, args=(st.session_state, "Orçamento", "Simulações"))
         st.caption("Revise moradia, Itália e outras hipóteses sem alterar o roteiro salvo.")
