@@ -4,6 +4,8 @@ from copy import deepcopy
 from housing_finance_model import evidence_token
 from rec08_economic_comparison_model import housing_window
 
+ITALY_DAYS = "fin05c_italy_days"
+ITALY_SCOPE = "fin05c_italy_scope"
 PENDING = "fin05d_pending"
 ACTIVE = "fin05d_active"
 ERROR = "fin05d_error"
@@ -50,11 +52,26 @@ def _local_keys(city, days=None):
                                        "fin01_months_"+city+"_"+str(days))))
 
 
+def revoke_italy_approval(state):
+    for key in list(state):
+        if isinstance(key, str) and key.startswith("fin03b_apply_"):
+            state.pop(key, None)
+    draft = state.get("fin03b_core_draft")
+    if isinstance(draft, dict):
+        state["fin03b_core_draft"] = {**draft, "values": {
+            k: v for k, v in draft.get("values", {}).items()
+            if not k.startswith("fin03b_apply_")}}
+    state["fin03b_revoke_core_approval"] = True
+
+
 def remember_simulation(state, plan, city, days, custom, housing=None):
     if not custom:
-        state.pop("fin05c_italy_days", None)
+        state.pop(ITALY_DAYS, None)
+        state.pop(ITALY_SCOPE, None)
+        state.pop("fin05c_distribution_draft", None)
         state.pop(SIM_DRAFT, None)
         return
+    state[ITALY_SCOPE] = plan_scope(plan, state.get("rec03a_identity"))
     keys = (*GENERAL_INPUTS, *_local_keys(city, days))
     state[SIM_DRAFT] = {"scope": plan_scope(plan, state.get("rec03a_identity")),
                         "city": city, "days": days, "italy_days": state.get("fin05c_italy_days", plan["italy_days"]), "housing": deepcopy(housing),
@@ -73,6 +90,9 @@ def invalidate_local_assumptions(state, plan, old_city, old_days, city, days, *,
     """One transition policy for direct edits and quote handoffs."""
     old_italy = plan["italy_days"] if old_italy is None else old_italy
     italy = plan["italy_days"] if italy is None else italy
+    if old_italy != italy:
+        revoke_italy_approval(state)
+        state.pop("fin05c_distribution_draft", None)
     if (old_city, old_days, old_italy) == (city, days, italy):
         return False
     for key in set((*_local_keys(old_city, old_days), *_local_keys(city, days))):
@@ -87,7 +107,14 @@ def invalidate_local_assumptions(state, plan, old_city, old_days, city, days, *,
 
 def restore_simulation(state, plan):
     draft = simulation_draft(state, plan)
+    scope = plan_scope(plan, state.get("rec03a_identity"))
+    if state.get(ITALY_SCOPE) != scope:
+        state.pop(ITALY_DAYS, None)
+        state.pop("fin05c_distribution_draft", None)
+        state[ITALY_SCOPE] = scope
+        revoke_italy_approval(state)
     if draft is None:
+        state.pop(ITALY_DAYS, None)
         return False
     city = state.get("scenario_base_selected", plan["base_city"])
     days = state.get("ux_days_value", plan["total_days"]-plan["italy_days"])

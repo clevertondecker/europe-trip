@@ -69,7 +69,69 @@ def _copy_support_inputs(scope,variant,key,fields):
         st.caption("Valores copiados. Revise traslados, provisão restante e confirme novamente.")
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None):
+def exploratory_italy_plan(plan, data, days, variant, rome, naples, coast_base):
+    """Build an unpersisted snapshot only for the financial editor."""
+    from italy_honeymoon_model import flexible_proposal_snapshot
+    if type(days) is not int or not 8 <= days <= 15:
+        raise ValueError("Duração italiana exploratória inválida")
+    snapshot = flexible_proposal_snapshot(data, variant, rome_nights=rome,
+        coast_nights=days-1-rome-naples, naples_nights=naples,
+        coast_base=coast_base, reset_editorial=True, simulation_only=True)
+    return {**plan, "italy_days": days, "total_days": plan["total_days"]-plan["italy_days"]+days,
+            "italy_proposal": snapshot}
+
+
+def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=None):
+    """Explicit distribution and fresh consent; no saved itinerary edits."""
+    from financial_quote_handoff import revoke_italy_approval
+    try:
+        data = load_honeymoon()
+    except (ValueError, KeyError, OSError) as exc:
+        revoke_italy_approval(st.session_state)
+        st.warning("Pesquisa italiana indisponível: " + str(exc))
+        return None
+    variants = {s["id"]: s for s in data["scenarios"]}
+    token = italy_session_scope(plan) + "_" + str(days)
+    prefix = "fin05c_distribution_" + token
+    saved = st.session_state.get("fin05c_distribution_draft", {})
+    values = saved.get("values", {}) if saved.get("scope") == token else {}
+    rendered = {}
+    def tracked(widget, *args, **kwargs):
+        key = kwargs["key"]
+        if key not in st.session_state and key in values:
+            st.session_state[key] = values[key]
+        value = widget(*args, **kwargs)
+        rendered[key] = value
+        return value
+    with st.expander("Configurar distribuição italiana alternativa"):
+        st.caption("Distribuição exclusivamente financeira. As visitas salvas são mantidas como cesta "
+                   "de referência; revise sua viabilidade e custos não cobertos. Nenhuma data ou reserva será alterada.")
+        variant = tracked(st.selectbox,"Estilo da alternativa italiana", list(variants),
+            index=list(variants).index("balanced"), format_func=lambda k: variants[k]["label"], key=prefix+"_variant")
+        selected = variants[variant]
+        rome = tracked(st.number_input,"Noites em Roma (alternativa)", 1, days-2,
+            min(selected["rome_nights"], days-2), 1, key=prefix+"_rome")
+        max_naples = days-2-rome
+        naples_key = prefix+"_naples"
+        previous = st.session_state.get(naples_key, values.get(naples_key, min(selected["naples_nights"], max_naples)))
+        if previous > max_naples:
+            st.session_state[naples_key] = max_naples
+        naples = tracked(st.number_input,"Noites em Nápoles (alternativa)", 0, max_naples,
+            min(selected["naples_nights"], max_naples), 1, key=naples_key)
+        bases = {b["id"]: b["label"] for b in data["coast_bases"]}
+        coast = tracked(st.selectbox,"Base da costa (alternativa)", list(bases),
+            index=list(bases).index(selected["coast_base"]), format_func=bases.get, key=prefix+"_coast")
+        st.caption(f"{days-1-rome-naples} noites na costa; {days-1} noites no total.")
+    if values and rendered != values:
+        revoke_italy_approval(st.session_state)
+    st.session_state["fin05c_distribution_draft"] = {"scope":token, "values":rendered}
+    alternative = exploratory_italy_plan(plan, data, days, variant, rome, naples, coast)
+    # Never transfer a FIN03B support draft for a saved plan into a financial alternative.
+    return render_italy_budget_hypothesis(scenario, alternative, fx,
+        french_budget=french_budget, exploratory=True)
+
+
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False):
     scope=italy_session_scope(plan)
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
@@ -124,7 +186,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             nights=snapshot["nights"]
             coast_nights=snapshot["coast_nights"]
             coast_base=snapshot["coast_base_proposed"]
-            st.caption("Configuração adotada no roteiro: "+snapshot["label"])
+            st.caption(("Distribuição exploratória: " if exploratory else "Configuração adotada no roteiro: ")+snapshot["label"])
         visits=[v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]
         if snapshot is not None:
             outside=[v["destination_id"] for v in visits
@@ -164,7 +226,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    "Não inclua voos, seguro, reserva global ou despesas já provisionadas em outras rubricas. "
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
-        _copy_support_inputs(scope,variant,key,fields)
+        if not exploratory:
+            _copy_support_inputs(scope,variant,key,fields)
         # Restore manual values before ITA03 may overwrite them explicitly.
         # An import/copy that clears approvals must not restore a saved approval.
         for field in (*fields,"remaining_allowance"):
@@ -203,7 +266,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         preview=italy_budget_preview(data,variant,values,fx,italy_days=days,
                                      remaining_allowance_eur=remaining,airport_allocations=allocations,
                                      snapshot=snapshot,visits=visits)
-        if render_base_comparison:
+        if render_base_comparison and not exploratory:
             comparison_allocations=render_comparison_airports(data,allocations,key)
             render_base_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key)
             render_duration_comparison(data,variant,distribution,values,remaining,comparison_allocations,visits,fx,key,plan,scenario,french_budget)

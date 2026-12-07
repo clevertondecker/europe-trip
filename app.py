@@ -1469,8 +1469,9 @@ elif page == "Orçamento":
             basic, advanced = st.tabs(["Principal","Personalizar gastos"])
         with basic:
             if custom:
+                st.session_state.setdefault("fin05c_italy_days",active_plan()["italy_days"])
                 simulated_italy_days = st.slider("Dias na Itália (alternativa)", 8, 15,
-                    value=active_plan()["italy_days"], key="fin05c_italy_days")
+                    key="fin05c_italy_days")
             else:
                 simulated_italy_days = active_plan()["italy_days"]
             compare_target=st.checkbox("Comparar com uma meta financeira opcional",key="fin01_compare_target",disabled=not custom)
@@ -1649,7 +1650,7 @@ elif page == "Orçamento":
                     "included_fee_brl":adopted_housing["included_fee_brl"],
                     "refundable_deposit_brl":adopted_housing["deposit_brl"]}
             try:
-                from italy_budget_ui import render_italy_budget_hypothesis
+                from italy_budget_ui import render_italy_budget_hypothesis, render_alternative_italy_budget
             except ImportError:
                 # The optional FIN03B editor must not block the canonical budget,
                 # including during a deployment with stale imported modules.
@@ -1672,9 +1673,11 @@ elif page == "Orçamento":
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
             else:
                 if simulated_italy_days != active_plan()["italy_days"]:
-                    italy_hypothesis=None
-                    st.warning("Duração italiana alternativa: provisão histórica mantida, sem rateio. "
-                               "A hipótese detalhada do roteiro salvo não se aplica a esta duração.")
+                    italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
+                        simulated_italy_days,french_budget=french)
+                    if italy_hypothesis is None:
+                        st.warning("Duração italiana alternativa: provisão histórica mantida, sem rateio, "
+                                   "até confirmar uma hipótese compatível.")
                 else:
                     italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
                                                                      french_budget=french)
