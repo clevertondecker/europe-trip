@@ -18,6 +18,16 @@ def outing_status_text(report):
     return "Passeios selecionados: referências parciais; custos e condições a validar."
 
 
+def outing_amount_label(report):
+    """Distinguish absence of selection/price from a known partial amount."""
+    state = report["price_state"]
+    if state == "empty":
+        return "Nenhum passeio selecionado"
+    if state == "unknown" or report["known_outings_brl"] is None:
+        return "Custos a pesquisar"
+    return money_brl(report["known_outings_brl"]) + " em referências parciais"
+
+
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
@@ -74,9 +84,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
     state = report["price_state"]
-    outing_label = ("Nenhum passeio selecionado" if state == "empty" else
-                    "Custos a pesquisar" if state == "unknown" else
-                    money_brl(report["known_outings_brl"]) + " em referências parciais")
+    outing_label = outing_amount_label(report)
     if dashboard:
         render_financial_dashboard(report, plan, view)
     elif not summary_in_comparison:

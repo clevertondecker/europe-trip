@@ -8,6 +8,7 @@ from financial_comparison_model import compare_route_estimates
 from financial_dashboard_model import dashboard_projection
 from financial_quote_handoff import open_financial_quotes
 from financial_dashboard_ui import render_financial_priorities
+from route_budget_ui import outing_amount_label
 
 
 def _delta(value):
@@ -21,11 +22,18 @@ def open_alternative_quotes(state):
     open_financial_quotes(state, "alternative")
 
 
+def _render_outing_context(report):
+    st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
+    st.caption("Passeios: " + outing_amount_label(report))
+    st.caption(f'Câmbio dos passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
+
+
 def _render_alternative_range_and_target(report):
     if report["conditional_range_brl"] is not None:
         low, high = report["conditional_range_brl"]
         st.markdown("Com adicionais hipotéticos: **" + money_brl(low) + " – " + money_brl(high) + "**.")
-        st.caption("Total parcial mais a faixa informada de despesas adicionais dos passeios; não entra no subtotal comparado.")
+        st.caption("Total parcial mais a faixa informada de despesas adicionais dos passeios; não entra no subtotal comparado. "
+                   "Não é previsão probabilística; outras despesas ainda podem variar.")
     if report["target_brl"] is not None:
         st.caption("Meta de comparação: " + money_brl(report["target_brl"]) +
                    " · diferença aritmética da alternativa (não é margem disponível): " +
@@ -53,7 +61,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
                 st.markdown("**Alternativa simulada · sem comparação**")
                 city = hypothetical_city_name(alternative["base_id"], base_options(include_candidates=True))
                 st.caption(f'{city} · {alternative["italy_days"]} dias Itália · '
-                           f'{alternative["base_days"]} dias base · {len(alternative["destination_ids"])} destinos europeus selecionados.')
+                           f'{alternative["base_days"]} dias base.')
                 st.caption(str(alternative["reference_source"]) + " · " + str(alternative["reference_label"]))
                 if not alternative["italy_hypothesis_adopted"] and alternative["italy_days"] != alternative["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {alternative["italy_reference_days"]} dias não recalculada.')
@@ -61,6 +69,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
                 st.caption("Inclui reserva de " + money_brl(alternative_view["reserve_brl"]) +
                            " · caução fora: " + brl(alternative["deposit_brl"], missing="A pesquisar") +
                            ". Não é custo final.")
+                _render_outing_context(alternative)
                 _render_alternative_range_and_target(alternative)
             st.markdown("#### Prioridades da alternativa simulada")
             st.caption("Somente a alternativa está disponível para esta análise; não há delta comparativo.")
@@ -81,11 +90,10 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
                 metric_label = ("Subtotal das despesas consideradas" if primary_summary and label == "Alternativa simulada"
                                 else "Subtotal parcial · " + label.lower())
                 st.metric(metric_label, money_brl(projection["total_brl"]))
-                st.caption(f'{len(report["destination_ids"])} destinos europeus selecionados.')
+                _render_outing_context(report)
                 st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]))
                 st.caption("Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
                 st.caption(str(report["reference_source"]) + " · " + str(report["reference_label"]))
-                st.caption(f'Passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
                 if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
                     st.warning(f'Itália: provisão de {report["italy_reference_days"]} dias não recalculada.')
     st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")
@@ -109,15 +117,20 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
     render_financial_priorities(view["alternative"]["priorities"])
     st.button("Consultar cotações", key="fin05c_open_quotes",
               on_click=open_alternative_quotes, args=(st.session_state,))
-    st.markdown("#### O que explica a diferença?")
-    rows = sorted(view["rows"], key=lambda r: (r["delta_brl"] is None,
-                  -abs(r["delta_brl"] or 0)))
-    scale = max((abs(r["delta_brl"]) for r in rows if r["delta_brl"] is not None), default=0)
-    changed = [row for row in rows if row["delta_brl"] is not None and row["delta_brl"] != 0]
+    st.markdown("#### O que explica a diferença nas despesas?")
+    changed = sorted((row for row in view["rows"] if row["key"] not in ("reserve", "reconciliation")
+                      and row["delta_brl"] is not None and row["delta_brl"] != 0),
+                     key=lambda row: (-abs(row["delta_brl"]), row["key"]))
+    scale = max((abs(row["delta_brl"]) for row in changed), default=0)
     if not changed:
-        st.caption("Nenhuma diferença quantificada por categoria. Isso não comprova equivalência de custos.")
+        st.caption("Nenhuma diferença de despesa quantificada por categoria. Isso não comprova equivalência de custos.")
     elif len(changed) > 3:
-        st.caption("Três maiores diferenças aritméticas quantificadas; todas as categorias estão na memória abaixo.")
+        st.caption("Três maiores diferenças aritméticas de despesas; todas as categorias estão na memória abaixo.")
+    reconciliation = next((row for row in view["rows"] if row["key"] == "reconciliation"), None)
+    if reconciliation and reconciliation["delta_brl"]:
+        st.caption("Ajustes de conciliação (não são despesas): " + _delta(reconciliation["delta_brl"]))
+    if any(row["delta_brl"] is None for row in view["rows"]):
+        st.caption("Há categorias sem diferença comparável; consulte as limitações na memória de cálculo.")
     for row in changed[:3]:
         delta = row["delta_brl"]
         st.markdown("**" + row["label"] + "** · " + _delta(delta))

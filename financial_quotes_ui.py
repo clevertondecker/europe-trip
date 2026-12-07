@@ -98,6 +98,9 @@ def _render_housing(data, plan, finance_live, collection):
         return
     visible = sorted((r for r in rows if r["base_id"] == city),
                      key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"]))
+    # Number the complete ordered city list before filtering, not the visible subset.
+    # These labels identify observations on this screen; adoption still uses canonical row IDs.
+    reference_labels = {row["id"]: f"Ref. {index:02d}" for index, row in enumerate(visible, 1)}
     filters = st.radio("Mostrar", ["Todas as referências", "Com preço", "Aplicáveis à janela"],
                        horizontal=True, **widget_state("fin05d_filter", "Todas as referências",
                        lambda v: v in ("Todas as referências", "Com preço", "Aplicáveis à janela")))
@@ -118,7 +121,7 @@ def _render_housing(data, plan, finance_live, collection):
                 pass
         if h is not None:
             hypotheses[row["id"]] = h
-        table.append({"Imóvel":row["name"], "Identidade":row.get("property_key"),
+        table.append({"Referência":reference_labels[row["id"]], "Imóvel":row["name"], "Identidade":row.get("property_key"),
                       "Origem":LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
                           f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"]}',
@@ -130,23 +133,24 @@ def _render_housing(data, plan, finance_live, collection):
     st.markdown(f"**{len(visible)} referências em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
-    st.caption("Referências com a mesma identidade podem corresponder ao mesmo imóvel; não são necessariamente opções independentes.")
-    st.dataframe([{k:r[k] for k in ("Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
+    st.caption("Use o número da referência para cruzar preços, fontes e seleção. Referências com a mesma identidade podem "
+               "corresponder ao mesmo imóvel; não são necessariamente opções independentes.")
+    st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
                   for r in table], hide_index=True, width="stretch")
     with st.expander("Fontes e detalhes de todas as referências"):
-        st.dataframe([{k:r[k] for k in ("Imóvel","Identidade","Origem","Consulta","Fonte")}
+        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
                       for r in table], hide_index=True, width="stretch")
     options = {r["id"]: r for r in visible}
     chosen = st.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
-                              options[x]["name"] + " · " + LABELS[options[x]["kind"]],
+                              reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
     row = options[chosen]
     h = hypotheses.get(chosen)
     with st.container(border=True):
-        st.markdown("**" + row["name"] + "**")
+        st.markdown("**" + reference_labels[chosen] + " · " + row["name"] + "**")
         st.caption(LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
