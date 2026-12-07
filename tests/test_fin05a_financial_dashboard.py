@@ -4,7 +4,8 @@ from decimal import Decimal
 import unittest
 from unittest.mock import patch
 
-from data_model import load_data, money_brl
+from data_model import load_data, get_scenario, money_brl
+from unified_budget import resolve_french_budget, LIVE_MATCH
 from financial_dashboard_model import dashboard_projection
 from route_budget_model import current_itinerary_projection
 from trip_plan_model import new_plan
@@ -14,7 +15,7 @@ from streamlit.testing.v1 import AppTest
 class FinancialDashboardModelTests(unittest.TestCase):
     def test_real_plans_reconcile_and_preserve_sources(self):
         data = load_data()
-        for base in ("strasbourg", "mulhouse", "colmar", "freiburg"):
+        for base in ("strasbourg", "metz", "mulhouse", "colmar", "freiburg"):
             for scenario in ("60k", "70k"):
                 with self.subTest(base=base, scenario=scenario):
                     plan = new_plan(base=base)
@@ -33,6 +34,7 @@ class FinancialDashboardModelTests(unittest.TestCase):
                     self.assertEqual(view["by_key"]["italy"]["states"], ("Provisão",))
                     self.assertTrue(any("15 dias" in fact and "10 dias" in fact
                                         for _, fact, _ in view["insights"]))
+                    self.assertEqual(view["insights"][0][0], "Revisar custos da Itália")
                     self.assertEqual(report, report_before)
                     self.assertEqual((data, plan), before)
 
@@ -49,6 +51,8 @@ class FinancialDashboardModelTests(unittest.TestCase):
         report["price_state"] = "unknown"
         view = dashboard_projection(report)
         self.assertTrue(view["by_key"]["outings"]["missing"])
+        self.assertFalse(view["proportional"])
+        self.assertGreater(view["bar_scale_brl"], 0)
         self.assertEqual(view["by_key"]["outings"]["states"], ("A pesquisar",))
         self.assertTrue(any(title == "Completar custos dos passeios" for title, _, _ in view["insights"]))
         report["price_state"] = "partial"
@@ -66,12 +70,42 @@ class FinancialDashboardModelTests(unittest.TestCase):
         next(r for r in report["rows"] if r["key"]=="dining")["origin"] = "Hipótese manual"
         view = dashboard_projection(report)
         self.assertFalse(view["proportional"])
+        self.assertGreater(view["bar_scale_brl"], 0)
+        self.assertTrue(view["signed_bars"])
+        self.assertEqual(view["by_key"]["reconciliation"]["negative_brl"], Decimal("-100.00") + sum((r["amount_brl"] for r in report["rows"] if r["key"] in ("source_gap","split_gap","projection_gap") and r["amount_brl"] < 0), Decimal(0)))
         self.assertIn("Provisão", view["by_key"]["food"]["states"])
         self.assertIn("Hipótese utilizada", view["by_key"]["food"]["states"])
         self.assertTrue(any(r["amount_brl"] == Decimal("-100.00")
                             for r in view["by_key"]["reconciliation"]["rows"]))
         self.assertEqual(sum(g["amount_brl"] for g in view["groups"]), report["partial_total_brl"])
         self.assertEqual(view["expenses_brl"], report["partial_total_brl"] - report["reserve_brl"])
+
+    def test_synchronized_source_and_one_cent_adjustment(self):
+        data = load_data()
+        snapshot = get_scenario(data, "70k")
+        budget = resolve_french_budget(snapshot, False)
+        snapshot["components"] = [r for r in snapshot["components"]
+                                  if not r["name"].startswith("França (") and r["name"] != "Seguro e taxas"]
+        snapshot["components"] += [{"name": LIVE_MATCH[k], "amount": v}
+                                   for k, v in budget["amounts"].items()]
+        snapshot["components"] += [{"name": "Seguro viagem do casal", "amount": 1200},
+                                   {"name": "Taxas e despesas diversas", "amount": 1000}]
+        snapshot["effective_eur_brl"] = 6.4
+        plan = new_plan(base="strasbourg")
+        plan.update(total_days=75, italy_days=15)
+        report = current_itinerary_projection(data, True, plan)
+        self.assertEqual(report["reference_source"], "Planilha sincronizada")
+        view = dashboard_projection(report)
+        self.assertEqual(view["total_brl"], report["partial_total_brl"])
+        self.assertEqual(sum(g["amount_brl"] for g in view["groups"]), view["total_brl"])
+        report = deepcopy(report)
+        report["rows"].append({"key":"projection_gap", "label":"Arredondamento da projeção",
+                               "amount_brl":Decimal("-0.01"), "origin":"Conciliação da projeção"})
+        report["partial_total_brl"] -= Decimal(".01")
+        view = dashboard_projection(report)
+        self.assertFalse(view["proportional"])
+        self.assertGreater(view["bar_scale_brl"], 0)
+        self.assertLess(view["by_key"]["reconciliation"]["negative_brl"], 0)
 
     def test_invalid_and_missing_composition(self):
         report = current_itinerary_projection(load_data(), False, new_plan())
@@ -95,7 +129,7 @@ if "test_plan" not in st.session_state:
 render_budget_summary(load_data(), st.session_state["test_plan"], False)
 """
         # Keep private quotes opt-in; no external store in this test.
-        with patch("budget_sections_ui.render_quotes_summary"):
+        with patch("quote_research_ui._store", return_value=None):
             app = AppTest.from_string(source, default_timeout=120).run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
             plan = deepcopy(app.session_state["test_plan"])
@@ -109,6 +143,9 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             self.assertIn("Despesas sem reserva", markup)
             self.assertIn(money_brl(expected["partial_total_brl"] - expected["reserve_brl"]), markup)
             self.assertIn("Caução reembolsável", markup)
+            self.assertTrue(any("Estimativa parcial" in x.value and "Snapshot" in x.value for x in app.caption))
+            self.assertTrue(any("comparação abaixo usa a provisão histórica" in x.value for x in app.caption))
+            self.assertTrue(any("Entre com a conta Google" in x.value for x in app.info))
             self.assertIn("59 noites", markup)
             self.assertTrue(any("não foi recalculado" in w.value for w in app.warning))
             scope = app.session_state["fin04a_scope"]
@@ -128,6 +165,44 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"]),
                              ("Orçamento","Simulações"))
             self.assertEqual(app.session_state["test_plan"], plan)
+
+    def test_signed_distribution_and_unavailable_summary(self):
+        source = """
+import streamlit as st
+from decimal import Decimal
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_model import current_itinerary_projection
+from financial_dashboard_model import dashboard_projection
+from financial_dashboard_ui import render_financial_dashboard
+plan = new_plan()
+report = current_itinerary_projection(load_data(), False, plan)
+report["rows"].append({"key":"covered_fees", "label":"Dedução",
+                       "amount_brl":Decimal("-100.00"), "origin":"Conciliação explícita"})
+report["partial_total_brl"] -= Decimal("100.00")
+render_financial_dashboard(report, plan, dashboard_projection(report))
+"""
+        app = AppTest.from_string(source, default_timeout=120).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        markup = "\n".join(m.value for m in app.markdown)
+        self.assertIn("aria-label=\"Distribuição financeira\"", markup)
+        self.assertIn("width:", markup)
+        self.assertIn(money_brl(-100), markup)
+        self.assertIn("Inclui deduções/ajustes", markup)
+        self.assertTrue(any("não receitas" in x.value for x in app.caption))
+        with patch("route_budget_ui.route_budget_projection", side_effect=ValueError("teste de composição")), \
+             patch("quote_research_ui._store", return_value=None):
+            unavailable = AppTest.from_string("""
+from budget_sections_ui import render_budget_summary
+from trip_plan_model import new_plan
+from data_model import load_data
+render_budget_summary(load_data(), new_plan(), False)
+""", default_timeout=120).run()
+        self.assertFalse(unavailable.exception, [e.message for e in unavailable.exception])
+        self.assertFalse(any(m.label == "Subtotal das despesas consideradas" for m in unavailable.metric))
+        self.assertTrue(any("Estimativa do roteiro indisponível" in x.value for x in unavailable.warning))
+        self.assertTrue(any(x.label == "Consultar referência histórica oficial" for x in unavailable.expander))
+        self.assertEqual(sum(b.key == "ux84_go_simulations" for b in unavailable.button), 1)
 
 
 if __name__ == "__main__":

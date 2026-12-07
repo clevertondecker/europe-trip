@@ -251,6 +251,31 @@ render_quotes_details(st.session_state["test_plan"])
             self.assertNotIn("ux38_quotes",app.session_state)
             store.save.assert_not_called()
 
+    def test_historical_preview_does_not_report_delta_for_changed_duration(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        plan = new_plan()
+        plan.update(total_days=65, italy_days=15)
+        window = housing_window(plan)
+        quote = new_quote(plan["plan_id"], "Apto", "housing", "2800", "EUR", "stay",
+                          city_id=plan["base_city"], travelers=2, start_date=window["checkin"],
+                          end_date=window["checkout"], researched_at="2026-11-16")
+        collection = upsert_quote(empty_collection(), quote)
+        app = AppTest.from_string("""
+import streamlit as st
+from quote_research_ui import render_quotes_summary
+from data_model import load_data
+render_quotes_summary(load_data(), st.session_state["test_plan"], False)
+""", default_timeout=90)
+        app.session_state["test_plan"] = plan
+        with patch("quote_research_ui._availability", return_value=(Mock(), collection)):
+            app.run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        captions = [x.value for x in app.caption]
+        self.assertTrue(any("Provisão histórica de moradia" in x for x in captions))
+        self.assertTrue(any("Diferença não exibida" in x for x in captions))
+        self.assertFalse(any("Diferença hipotética frente" in x for x in captions))
+
     def test_budget_sections_render_without_cloud_and_preserve_plan(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest

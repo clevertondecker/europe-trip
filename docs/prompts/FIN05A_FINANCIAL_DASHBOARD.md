@@ -36,3 +36,5 @@ Atue como Staff Software Engineer Python/Streamlit e UX Designer. O casal precis
 - Barras em escala comum (maior parcela absoluta), eixo zero para valores líquidos negativos e valores/ajustes explícitos. Percentuais somente se não houver negativos ou desconhecidos. Origem perto do subtotal.
 - Prévia UX38 explicitamente histórica; suprimir delta quando duração da base divergir da duração histórica. Integração canônica de cotações fica no FIN05D.
 - Priorizar incompatibilidades de duração e custos desconhecidos, depois impacto das parcelas consideradas, sem score. Preservar cálculos, reserva e caução.
+
+- Testes adicionais: fixture sincronizada baseada no FIN03A, deduções de centavos, renderização assinada, estimativa indisponível, acesso ao fluxo de cotações sem login, supressão de delta histórico por duração e CTA real para Simulações no UX127. CI do commit anterior afd2a5d integralmente aprovada; nova CI necessária.
