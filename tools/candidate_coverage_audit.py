@@ -366,14 +366,14 @@ def decision_research_context(row, candidate, sources, basket):
 
 
 def audit_candidates(candidates, destinations, research, *, preferred_bases=(), rec06_overlay=None,
-                     must_visit_ids=()):
+                     must_visit_ids=(), sources=None, include_stay_details=False):
     """Reuse REC08 for every profile with one source snapshot and one basket.
 
     A single-city projection is supported by REC08. No cross-batch economic
     winner is invented; REC09 remains the selected-base decision workflow.
     """
     profiles = {c["id"]: c for c in research["cities"]}
-    sources = load_economic_sources(research)
+    sources = load_economic_sources(research) if sources is None else sources
     if rec06_overlay is not None:
         sources = {**sources, "rec06": rec06_overlay}
     coworking = coworking_references(sources["round2"])
@@ -404,6 +404,11 @@ def audit_candidates(candidates, destinations, research, *, preferred_bases=(), 
             "booking_confirmed": h["booking_confirmed"],
             "decision_research_context": decision_research_context(row, candidates[base], sources, projection["basket"]),
         }
+        if include_stay_details:
+            economics[base]["stay_details"] = {key: h[key] for key in (
+                "rec06_listings", "monthly_references", "monthly_reference_groups",
+                "same_window_observations", "documentary_candidates")}
+
     report = candidate_report(candidates, destinations, profiles, economics,
                               preferred_bases=preferred_bases,
                               must_visit_ids=must_visit_ids)
