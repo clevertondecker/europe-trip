@@ -1565,7 +1565,7 @@ elif page == "Orçamento":
                 reprice_euro_components=fx_override,lodging_nights=window["nights"],
                 compare_historical_cap=False)["new_components"]["rent"] if custom else None
             adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
-                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference)
+                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id)
             use_city_rent = st.checkbox("Informar aluguel mensal hipotético para esta cidade",
                                         value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None
@@ -1797,7 +1797,10 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot)
-        remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom)
+        remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
+            housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
+                     "rent":result["new_components"]["rent"],"fees":housing_terms["applied_fee_brl"],
+                     "covered":housing_terms["included_fee_brl"]} if custom else None)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "

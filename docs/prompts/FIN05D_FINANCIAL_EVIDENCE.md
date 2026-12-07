@@ -32,3 +32,9 @@ Entregar a atividade pública Cotações com uma jornada real entre identificar 
 - Ainda pendentes nesta etapa: seleção de referências privadas/assistidas para handoff, continuidade refinada de hipóteses após retorno, integração de Itália e demais categorias, testes ampliados e validação visual. Nenhum merge até conclusão/review.
 
 - Testes iniciais de referência pública real, token alterado, remoção de fonte, janela/identidade/restauração, confirmação anterior descartada e navegação real Dashboard → Cotações → FIN02 → Cotações. CI ainda não validada.
+
+### Correções de review — moradia
+- Janela oficial ou alternativa explícita; snapshot de sessão de premissas gerais e locais, limpeza ao trocar cidade/duração. FIN02 guarda apenas widgets efetivamente renderizados do imóvel encaminhado; confirmação depende da mesma evidência, janela, câmbio, taxa e complementos. Reentrada direta ou via Cotações.
+- Cotações privadas UX38 e pesquisas assistidas HOUSING01 mediante opt-in; referências reavaliadas no FIN02, sem cópia para repositório ou carga automática de UX38 durante o encaminhamento. Reuso de preparação das fontes.
+- Tabela resumida com filtros, detalhes de fonte e caução, indicação de cidade/dias, CTA no dashboard sem CRUD duplicado. Prévia contra provisão e hipótese anterior quando contexto e premissas cambiais equivalentes.
+- CI anterior falhou apenas pelo contrato UX31 de contagem de atividades: 14 para 15 com a nova rota. Atualizado teste explícito de Cotações. Novas validações ainda necessárias; outras categorias seguem pendentes.

@@ -45,13 +45,13 @@ def _local_keys(city):
             "fin01_fee_mode_" + city, "fin01_fee_covered_" + city)
 
 
-def remember_simulation(state, plan, city, days, custom):
+def remember_simulation(state, plan, city, days, custom, housing=None):
     if not custom:
         state.pop(SIM_DRAFT, None)
         return
     keys = (*GENERAL_INPUTS, *_local_keys(city))
     state[SIM_DRAFT] = {"scope": plan_scope(plan, state.get("rec03a_identity")),
-                        "city": city, "days": days,
+                        "city": city, "days": days, "housing": deepcopy(housing),
                         "values": {k: deepcopy(state[k]) for k in keys if k in state}}
 
 
@@ -136,6 +136,8 @@ def apply_reference_request(state, plan):
         for key in GENERAL_INPUTS:
             if key in draft["values"]:
                 state.setdefault(key, deepcopy(draft["values"][key]))
+    if not same and draft and (city, days) == (draft["city"], draft["days"]):
+        state[ACTIVE]["previous_housing"] = deepcopy(draft.get("housing"))
     if (city, days) != (old_city, old_days):
         for key in set((*_local_keys(old_city), *_local_keys(city))):
             state.pop(key, None)

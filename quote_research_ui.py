@@ -206,11 +206,11 @@ def _rows(quotes):
             for q in quotes]
 
 
-def render_quotes_details(plan:dict)->None:
+def render_quotes_details(plan:dict, *, collection_context=None)->None:
     st.markdown("### Cotações para comparar")
     st.caption("Pesquisas manuais, não pagamentos, reservas ou preços garantidos. "
                "Sua previsão oficial e o roteiro não serão alterados.")
-    store,data=_availability()
+    store,data=_availability() if collection_context is None else collection_context
     if store is None:return
     if data is None:
         st.caption("Carregue a coleção privada para começar, sem alterar a previsão.")

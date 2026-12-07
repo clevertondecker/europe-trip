@@ -4,7 +4,7 @@ import streamlit as st
 from data_model import calculate_scenario, get_scenario, money_brl
 from unified_budget import resolve_french_budget
 from official_budget_model import official_budget_for_plan
-from quote_research_ui import render_quotes_summary,render_quotes_details
+from quote_research_ui import render_quotes_details
 from ux_shared_ui_presentation import page_header, kpi_cards, next_action, section_heading
 from ux64_navigation_model import select_public_task
 
@@ -19,7 +19,6 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     from route_budget_ui import render_route_budget
     dashboard_slot = st.container(key="fin05a_dashboard")
     actions_slot = st.container()
-    quotes_slot = st.container()
     details_slot = st.container()
     with dashboard_slot:
         report = render_route_budget(data, finance_live, plan, context="dashboard",
@@ -33,12 +32,8 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
             ),unsafe_allow_html=True)
             st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    with quotes_slot:
-        with st.expander("Minhas cotações pesquisadas"):
-            st.caption("Para gerenciar pesquisas e consultar imóveis públicos, abra a atividade Cotações.")
-            st.caption("A comparação abaixo usa a provisão histórica da planilha, não o subtotal atual do roteiro. "
-                       "Para avaliar a substituição na viagem, revise a hipótese de moradia em Simulações.")
-            render_quotes_summary(data,plan,finance_live)
+            st.button("Consultar cotações",key="fin05d_open_quotes",on_click=select_public_task,
+                      args=(st.session_state,"Orçamento","Cotações"))
     with details_slot:
         with st.expander("Consultar referência histórica oficial"):
             _render_historical_summary(official, finance_live)

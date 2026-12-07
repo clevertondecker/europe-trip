@@ -18,7 +18,7 @@ COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Servi
             "refundable_deposit":"Caução reembolsável"}
 
 
-def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None):
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None):
     """Adoption never persists; fresh source and scope are checked on each render."""
     if disabled:
         st.session_state.pop(ACTIVE,None)
@@ -209,6 +209,13 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.write("Diferença das parcelas consideradas: "+money_brl(delta))
             st.caption("Comparação com a provisão sem hipótese de imóvel, não economia confirmada. "
                        "Caução separada; despesas desconhecidas não foram somadas.")
+        previous=quote_ctx.get("previous_housing") if quote_ctx else None
+        if previous and previous["basis"] == [scenario_id, eur_fx, chf_fx, tax_provision]:
+            before=money_delta(previous["rent"])+money_delta(previous["fees"])-money_delta(previous["covered"])
+            after=money_delta(h["known_expense_brl"])-money_delta(covered)
+            st.caption("Hipótese anterior da mesma simulação: "+money_brl(before)+
+                       " · nova parcela conhecida líquida: "+money_brl(after)+
+                       " · diferença: "+money_brl(after-before)+". Não inclui mudanças de outras despesas.")
         confirmation=key+sha256(repr((months,covered,choice,supplements)).encode()).hexdigest()[:12]+"_apply"
         if not tracked(st.checkbox,"Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
             return None

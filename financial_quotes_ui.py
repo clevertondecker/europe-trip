@@ -1,62 +1,95 @@
-"""FIN05D: public housing research and existing private quote management."""
+"""FIN05D: research and compare scoped references before using FIN02."""
 import streamlit as st
 from data_model import money_brl
-from base_research_expanded_model import load_research
-from data26a_housing_evidence_model import project_housing_evidence
-from rec06_base_research_model import load_rec06
-from housing_finance_model import housing_finance_options, housing_finance_hypothesis
-from housing_finance_ui import LABELS
-from financial_quote_handoff import PUBLIC_KINDS, request_reference, ERROR
-from rec08_economic_comparison_model import housing_window
+from base_scenario_model import base_options, hypothetical_city_name
+from housing_finance_model import housing_finance_hypothesis
+from housing_finance_ui import LABELS, COMPONENTS
+from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
+    simulation_draft, window_for_days, load_housing_references, private_allowed)
 from route_budget_model import current_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
-from quote_research_ui import render_quotes_details
+from quote_research_ui import render_quotes_details, private_quote_collection
 from ux_shared_ui_presentation import page_header
 from ux64_navigation_model import select_public_task
 from ux_widget_state import widget_state
 
 
-def _render_housing(data, plan, finance_live):
-    window = housing_window(plan)
-    st.caption(f'{window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
+def _name(city):
+    return hypothetical_city_name(city, base_options(include_candidates=True))
+
+
+def _render_housing(data, plan, finance_live, collection):
+    draft = simulation_draft(st.session_state, plan)
+    official_days = plan["total_days"] - plan["italy_days"]
+    contexts = ["Roteiro atual", "Alternativa simulada"] if draft else ["Roteiro atual"]
+    context = st.radio("Período de pesquisa", contexts, horizontal=True,
+                       **widget_state("fin05d_context", contexts[0], lambda v: v in contexts))
+    alternative = context == "Alternativa simulada"
+    days = draft["days"] if alternative else official_days
+    default_city = draft["city"] if alternative else plan["base_city"]
+    window = window_for_days(plan, days)
+    st.caption(f'{days} dias · {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
                "Referências para pesquisa; não comprovam disponibilidade ou preço em 2027.")
     try:
         report = current_itinerary_projection(data, finance_live, plan)
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
-            st.caption("Parcela vigente para a base e duração do roteiro; não é cotação local.")
+            st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
         else:
             st.caption("Provisão atual indisponível.")
     except (ValueError, TypeError, KeyError):
         st.caption("Provisão atual indisponível.")
+    if alternative:
+        st.info(f"Pesquisa para alternativa de {_name(default_city)}, {days} dias. "
+                "O valor acima pertence somente ao roteiro salvo.")
+    market = []
+    if st.checkbox("Incluir minhas pesquisas assistidas (HOUSING01)",
+                   **widget_state("fin05d_market", False, lambda v: type(v) is bool)):
+        from housing_assisted_ui import market_inputs
+        market = market_inputs(plan)["market_observations"]
+    simple = []
+    if st.checkbox("Incluir minhas cotações privadas já carregadas",
+                   **widget_state("fin05d_simple", False, lambda v: type(v) is bool)):
+        if collection is None:
+            st.info("Carregue suas cotações na aba Minhas cotações. Nenhuma consulta privada automática.")
+        else:
+            simple = collection["quotes"]
     try:
-        research = load_research(include_candidates=True)
+        research, rows = load_housing_references(window, plan["plan_id"], market=market, simple=simple)
         names = {r["id"]: r["name"] for r in research["cities"]}
-        rows = housing_finance_options(window, research, project_housing_evidence(research=research),
-                                       load_rec06(), plan_id=plan["plan_id"])
     except (ValueError, KeyError, TypeError, OSError):
-        st.warning("Referências públicas de moradia indisponíveis.")
+        st.warning("Referências de moradia indisponíveis.")
         return
     if not names:
         st.info("Nenhuma cidade pesquisada.")
         return
+    suffix = "_alternative" if alternative else ""
     city = st.selectbox("Cidade pesquisada", list(names), format_func=names.get,
-                        **widget_state("fin05d_city", plan["base_city"] if plan["base_city"] in names else next(iter(names)),
+                        **widget_state("fin05d_city"+suffix, default_city if default_city in names else next(iter(names)),
                                        lambda v: v in names))
     visible = sorted((r for r in rows if r["base_id"] == city),
                      key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"]))
+    filters = st.radio("Mostrar", ["Todas as referências", "Com preço", "Aplicáveis à janela"],
+                       horizontal=True, **widget_state("fin05d_filter", "Todas as referências",
+                       lambda v: v in ("Todas as referências", "Com preço", "Aplicáveis à janela")))
+    if filters == "Com preço":
+        visible = [r for r in visible if r["amount"] is not None]
+    elif filters == "Aplicáveis à janela":
+        visible = [r for r in visible if r["applicable"] and r["amount"] is not None]
     if not visible:
-        st.info("Não há referências documentais para esta cidade; não significa custo zero.")
+        st.info("Não há referências para estes filtros; não significa custo zero.")
         return
-    table = []
+    table, hypotheses = [], {}
     for row in visible:
         h = None
         if row["applicable"]:
             try:
                 h = housing_finance_hypothesis(row, window, eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL)
-            except ValueError:
+            except (ValueError, TypeError, KeyError):
                 pass
+        if h is not None:
+            hypotheses[row["id"]] = h
         table.append({"Imóvel":row["name"], "Identidade":row.get("property_key"),
                       "Origem":LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
@@ -66,34 +99,48 @@ def _render_housing(data, plan, finance_live):
                       "Compatibilidade":"A confirmar" if h and row["requires_confirmation"] else
                           "Hipótese aplicável" if h else "Não aplicável / pendente",
                       "Consulta":row["checked_at"], "Fonte":row["source_url"]})
-    st.dataframe(table, hide_index=True, width="stretch")
-    st.caption("Valores mensais usam a hipótese FIN02 de cobrança proporcional quando aplicável. "
-               "Câmbio ilustrativo R$ 6,30/€ e R$ 7,10/CHF. Observações do mesmo imóvel não são alternativas independentes; "
-               "totais parciais não são comparáveis como preços completos.")
+    st.markdown(f"**{len(visible)} referências em {names[city]}**")
+    st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
+               "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
+    st.dataframe([{k:r[k] for k in ("Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
+                  for r in table], hide_index=True, width="stretch")
+    with st.expander("Fontes e detalhes de todas as referências"):
+        st.dataframe(table, hide_index=True, width="stretch")
+        st.caption("Observações com a mesma identidade podem ser do mesmo imóvel; não somar nem contar como alternativas independentes.")
     options = {r["id"]: r for r in visible}
     chosen = st.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
                               options[x]["name"] + " · " + LABELS[options[x]["kind"]],
-                          **widget_state("fin05d_selected", None, lambda v:v is None or v in options))
+                          **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
     row = options[chosen]
-    if row["source_url"]:
-        st.link_button("Abrir fonte do imóvel", row["source_url"])
-    for note in row["limitations"]:
-        st.caption(note)
-    if row["contract_terms"]:
-        st.caption("Condições: " + row["contract_terms"])
-    if row["cancellation_terms"]:
-        st.caption("Cancelamento: " + row["cancellation_terms"])
-    eligible = row["applicable"] and row["amount"] is not None and row["kind"] in PUBLIC_KINDS
-    if eligible:
-        st.caption("A simulação usará esta cidade e a duração do roteiro atual. "
-                   "O imóvel será selecionado, mas nenhum valor será aplicado sem confirmação.")
-        st.button("Revisar imóvel em Simulações", key="fin05d_send_reference", type="primary",
-                  on_click=request_reference, args=(st.session_state, plan, row, window))
-    else:
-        st.info("Referência para pesquisa; ainda não elegível para adoção financeira.")
+    h = hypotheses.get(chosen)
+    with st.container(border=True):
+        st.markdown("**" + row["name"] + "**")
+        st.caption(LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
+        if h:
+            st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
+            st.caption("Caução fora da despesa: " + (money_brl(h["deposit_brl"]) if h["deposit_brl"] is not None else "A pesquisar"))
+        if row["source_url"]:
+            st.link_button("Abrir fonte do imóvel", row["source_url"])
+        for note in row["limitations"]:
+            st.caption(note)
+        if row["contract_terms"]:
+            st.caption("Condições: " + row["contract_terms"])
+        if row["cancellation_terms"]:
+            st.caption("Cancelamento: " + row["cancellation_terms"])
+        if row["components"]:
+            st.dataframe([{"Componente":COMPONENTS.get(k,k),"Valor original":v if v is not None else "A pesquisar"}
+                          for k,v in row["components"].items()],hide_index=True,width="stretch")
+        eligible = h is not None and row["kind"] in (*PUBLIC_KINDS,*PRIVATE_KINDS) and private_allowed(st.session_state,plan,row["kind"])
+        if eligible:
+            st.caption(f"A simulação usará {names[city]} e {days} dias. "
+                       "O imóvel será selecionado, mas nenhum valor será aplicado sem confirmação.")
+            st.button("Revisar imóvel em Simulações", key="fin05d_send_reference", type="primary",
+                      on_click=request_reference, args=(st.session_state, plan, row, window))
+        else:
+            st.info("Referência para pesquisa; ainda não elegível para adoção financeira.")
 
 
 def render_financial_quotes(data, plan, finance_live):
@@ -103,10 +150,16 @@ def render_financial_quotes(data, plan, finance_live):
     message = st.session_state.pop(ERROR, None)
     if message:
         st.warning(message)
-    public, private = st.tabs(["Moradia · referências públicas", "Minhas cotações"])
-    with public:
-        _render_housing(data, plan, finance_live)
+    public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
+    # Load only on explicit UX38 action. Share its already authenticated
+    # collection with the reference selector, not a second private store.
     with private:
-        render_quotes_details(plan)
+        context = private_quote_collection(key="ux38_load")
+        render_quotes_details(plan, collection_context=context)
+    with public:
+        _render_housing(data, plan, finance_live, context[1])
+    if simulation_draft(st.session_state,plan):
+        st.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
+                  on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     st.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
               args=(st.session_state, "Orçamento", "Visão financeira"))
