@@ -657,6 +657,117 @@
         "https://www.sncf-connect.com/train/horaires/metz/thionville"
       ],
       "notes": "2026-12-08, 19:40–21:56, 136 min. TGV INOUI 2839 + TER 88780; esperas Metz 29 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "kehl",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/kehl/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Kehl–Luxembourg opened an eight-month-old page, not current dated evidence. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "kehl",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Kehl/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "offenburg",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/offenbourg/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Offenburg–Luxembourg page unavailable. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "offenburg",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Offenburg/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "saint_louis",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/saint-louis/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Saint-Louis–Luxembourg page unavailable; exact Saint-Louis in Haut-Rhin not another Saint-Louis. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "saint_louis",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "selestat",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/selestat/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Sélestat–Luxembourg page unavailable. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "selestat",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/S%C3%A9lestat/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "thionville",
+      "destination_id": "freiburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/thionville/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/fribourg-en-brisgau",
+        "https://www.sncf-connect.com/train/horaires/thionville/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/thionville/fribourg-en-brisgau"
+      ],
+      "notes": "08/12/2026, 16:04–20:26, 262 min, TER 88743 + TER 30311 + TGV 9531, waits 15/68 min. Direct integral page unavailable; same-date three direct tables and Thionville–Strasbourg full option confirm first two legs. Prior 168-min historical minimum pending, not comparable; preserved in manifest. Outbound gain only; CI pending."
     }
   ],
   "closed_rounds": [
