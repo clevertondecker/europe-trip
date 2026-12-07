@@ -26,10 +26,16 @@ from tools.candidate_coverage_audit import CORE_DESTINATIONS, audit_candidates
 from tools.audit_rec12d_evidence import audit as audit_directed
 from trip01_supplemental_discovery import build_exploration_discovery
 from evidence_validation import is_https_url
+from destination_identity import canonical_destination_id
 
 
 HISTORICAL_BASELINE = {"source": "docs/audits/DATA50A_UNBIASED_BASE_SCREENING.md",
-    "run": "47679161356", "base_count": 34, "complete": 6,
+    "run": "47679161356", "job": "146176010438", "base_count": 34, "complete": 6,
+    "base_ids": "aachen angers annecy arlon arras baden_baden belfort besancon colmar dijon esch freiburg haguenau karlsruhe kehl le_mans liege lille lorrach luxembourg_city metz mulhouse namur nancy offenburg reims rennes saarbrucken saint_louis saverne selestat strasbourg thionville trier".split(),
+    "core_ids": "basel freiburg interlaken obernai paris strasbourg vianden".split(),
+    "scope_ids": "amsterdam basel belfort colmar freiburg haut_koenigsbourg interlaken lauterbrunnen obernai paris riquewihr strasbourg vianden".split(),
+    "must_ids": ("interlaken", "obernai", "strasbourg"),
+    "requirements_total": 340, "core_pairs_total": 238, "scope_occurrences": 442,
     "missing": {"core_route": 36, "housing_price_reference": 16,
                 "remote_work_context": 11, "city_specific_daily_cost_reference": 7}}
 DIMENSIONS = ("housing_price_reference", "remote_work_context", "city_specific_daily_cost_reference")
@@ -57,7 +63,8 @@ def baseline_summary(screening):
     total = m["core_pairs_total"] + n * len(DIMENSIONS)
     if kinds["core_route"] != m["core_pairs_missing"]:
         raise ValueError("Inconsistent core coverage")
-    return {"base_count": n, "core_destination_ids": m["core_destination_ids"],
+    return {"base_count": n, "base_ids": sorted(r["base_id"] for r in rows),
+            "core_destination_ids": m["core_destination_ids"],
             "requirements_total": total, "requirements_met": total - len(keys),
             "requirements_pending": len(keys), "pending_by_kind": {k: kinds[k] for k in ("core_route", *DIMENSIONS)},
             "core_pairs_total": m["core_pairs_total"], "core_pairs_met": m["core_pairs_total"]-m["core_pairs_missing"],
@@ -71,23 +78,32 @@ def baseline_summary(screening):
 
 
 def historical_comparison(baseline, priorities):
-    expected = {**dict.fromkeys(MUST, "must_visit"), **dict.fromkeys(INTERESTED, "interested")}
-    if (priorities != expected or baseline["base_count"] != HISTORICAL_BASELINE["base_count"]
-            or set(baseline["core_destination_ids"]) != set(CORE_DESTINATIONS) | set(MUST)):
-        return {"status": "not_equivalent_scope"}
-    # Documented aggregate, not an exact historical source replay.
     old = HISTORICAL_BASELINE
-    return {"status": "documented_aggregate_same_public_scope", "source": old["source"], "run": old["run"],
+    expected = {d: "must_visit" if d in old["must_ids"] else "interested" for d in old["scope_ids"]}
+    if (priorities != expected or baseline.get("base_count") != old["base_count"]
+            or baseline.get("base_ids") != sorted(old["base_ids"])
+            or sorted(baseline.get("core_destination_ids", [])) != sorted(old["core_ids"])
+            or any(baseline.get(k) != old[k] for k in ("requirements_total", "core_pairs_total", "scope_occurrences"))
+            or set(baseline.get("pending_by_kind", {})) != set(old["missing"])):
+        return {"status": "not_equivalent_scope", "historical": deepcopy(old)}
+    # Same documented DATA46B baseline definition and exact historical cohort;
+    # not a replay of the earlier source snapshot.
+    return {"status": "documented_aggregate_same_public_scope", "source": old["source"], "run": old["run"], "job": old["job"],
             "pending_before": sum(old["missing"].values()), "pending_after": baseline["requirements_pending"],
             "pending_delta_by_kind": {k: baseline["pending_by_kind"][k]-v for k,v in old["missing"].items()},
             "complete_before": old["complete"], "complete_after": len(baseline["baseline_complete_ids"]),
             "limitation": "Aggregate comparison only; no exact historical city or pair membership claimed."}
 
 
+def _pair(origin, destination):
+    return canonical_destination_id(origin), canonical_destination_id(destination)
+
+
 def _canonical_key(batch, item):
     # DATA47D has different kinds for baseline dimensions and deeper costs.
-    return (item["base_id"], item.get("kind", batch["kind"]),
-            item.get("destination_id", item.get("component")))
+    topic = (canonical_destination_id(item["destination_id"]) if item.get("destination_id") is not None
+             else item.get("component"))
+    return (canonical_destination_id(item["base_id"]), item.get("kind", batch["kind"]), topic)
 
 
 def research_queue(screening, directed):
@@ -105,17 +121,18 @@ def research_queue(screening, directed):
                 raise ValueError("Duplicate canonical research item")
             keys.add(key)
             if batch["kind"] == "route":
-                locations[(item["base_id"], item["destination_id"])] = index
+                locations[_pair(item["base_id"], item["destination_id"])] = index
     # References distinguish internal versus non-internal semantics, even if
     # both refer to the same ordered city pair.
     ref_index = defaultdict(list)
     for ref in directed["references"]:
-        ref_index[(ref["origin_id"], ref["destination_id"])].append(ref)
+        ref_index[_pair(ref["origin_id"], ref["destination_id"])].append(ref)
     gap_keys = set()
     residual = []
-    deferred = {(r["base_id"], g["destination_id"]) for r in screening["bases"] for g in r["gaps"]} - set(locations)
+    conditional = []
+    deferred = {_pair(r["base_id"], g["destination_id"]) for r in screening["bases"] for g in r["gaps"]} - set(locations)
     for gap in directed["research_gaps"]:
-        pair = gap["origin_id"], gap["destination_id"]
+        pair = _pair(gap["origin_id"], gap["destination_id"])
         if pair in gap_keys:
             raise ValueError("Duplicate REC12D1 directed gap")
         gap_keys.add(pair)
@@ -136,13 +153,25 @@ def research_queue(screening, directed):
         critical = bool(gap["competitive_bases"] and (gap["includes_imperdível"] or
                         len(gap["competitive_bases"]) > 1))
         relevant = bool(gap["competitive_bases"] or gap["includes_imperdível"])
-        residual.append({**detail, "origin": "REC12D1", "editorial_priority":
-                         "P1" if critical else "P2" if relevant else "P3",
-                         "decision": "Esclarecer retorno/conexão ou cobertura direcional; não confirmar passeio.",
-                         "dependency": "Comparabilidade semântica e calendário ainda exigem validação."})
-    residual.sort(key=lambda g: (g["editorial_priority"], -len(g["competitive_bases"]),
-                  -int(g["includes_imperdível"]), -len(g["affected_bases"]),
-                  g["origin_id"], g["destination_id"]))
+        # A deferred canonical task cannot be silently reactivated by the
+        # directional audit; keep even shared occurrences visible for review.
+        conditioned = pair in deferred or not relevant
+        item = {**detail, "origin": "REC12D1",
+                "editorial_priority": "P1" if critical else "P2" if relevant else "P3",
+                "execution_status": "conditional" if conditioned else "research_now",
+                "priority_reason": ("Competitive bases and mandatory/shared connection." if critical
+                                    else "Competitive or mandatory scope." if relevant else "Complementary scope."),
+                "decision": "Esclarecer retorno/conexão ou cobertura direcional; não confirmar passeio.",
+                "dependency": ("DATA47D adiou a rota; requer revisão explícita do escopo." if pair in deferred
+                               else "Sem sinal competitivo ou imperdível; reavaliar após pesquisas prioritárias." if conditioned
+                               else "Comparabilidade semântica e calendário ainda exigem validação.")}
+        (conditional if conditioned else residual).append(item)
+    def order(g):
+        return (g["editorial_priority"], -len(g["competitive_bases"]),
+                -int(g["includes_imperdível"]), -len(g["affected_bases"]),
+                g["origin_id"], g["destination_id"])
+    residual.sort(key=order)
+    conditional.sort(key=order)
     for batch in batches:
         batch["directed_context"].sort(key=lambda g: (g["origin_id"],g["destination_id"]))
         batch["decision"] = {"route":"Esclarecer cobertura/qualificação no escopo.",
@@ -151,22 +180,34 @@ def research_queue(screening, directed):
             "cost":"Qualificar rubrica econômica no mesmo cenário."}[batch["kind"]]
         batch["acceptance"] = "Resolver cada item pelo contrato original; registrar fonte, escopo e resultado individual."
     linked = sum(len(b["directed_context"]) for b in batches)
-    if linked + len(residual) != len(gap_keys):
+    if linked + len(residual) + len(conditional) != len(gap_keys):
         raise ValueError("Directed gap conservation failure")
     if len(keys) != screening["decision_sufficiency"]["gap_counts"]["research_now"]:
         raise ValueError("DATA47D executable gap conservation failure")
     return {"canonical_batches": batches, "directed_only_batches": residual,
+            "conditional_directed_batches": conditional,
             "canonical_items": len(keys), "directed_pairs": len(gap_keys),
-            "linked_directed_pairs": linked, "unlinked_directed_pairs": len(residual),
+            "linked_directed_pairs": linked, "unlinked_directed_pairs": len(residual)+len(conditional),
+            "executable_directed_pairs": len(residual), "conditional_directed_pairs": len(conditional),
             "limitation": "Separate counts: a directional investigation can address several canonical gaps or vice versa. Not research effort."}
 
 
 def rec12d2_gate(directed):
     # The existing audit has not established compatible totals for any strategy.
     # A complete group alone says nothing about the individual counterpart.
-    possible = [g for g in directed["groups"] if g["comparison_gate"] == "semantic_review_required"]
+    candidates = [{"base_id":g["base_id"], "group":g["group"], "strategy":g["strategy"],
+                   "destination_ids":g["destination_ids"], "grouped_gate":g["comparison_gate"],
+                   "individual_gate":g["individual_comparison_gate"],
+                   "grouped_statuses":g["statuses"], "individual_statuses":g["individual_statuses"]}
+                  for g in directed["groups"]]
+    possible = [g for g in candidates if g["grouped_gate"] == g["individual_gate"] == "semantic_review_required"]
+    blockers = Counter((g["grouped_gate"],g["individual_gate"]) for g in candidates)
     return {"recommendation": "semantic_pilot_only" if possible else "defer_targeted_research",
-            "semantic_review_candidates": len(possible), "group_count": len(directed["groups"]),
+            "semantic_review_candidates": len(possible), "candidates": possible,
+            "hypothesis_diagnostics": candidates,
+            "paired_gate_counts": [{"grouped_gate":a,"individual_gate":b,"count":n}
+                                   for (a,b),n in sorted(blockers.items())],
+            "group_count": len(directed["groups"]),
             "documentary_complete": directed["groups_without_missing_documentation"],
             "all_selected_or_recovered": directed["groups_with_all_selected_or_recovered"],
             "comparison_assessment": directed["comparison_assessment"],
@@ -181,10 +222,19 @@ def consolidate(result, screening, directed, *, revision, priorities):
             or set(screening["scope"]) != set(priorities)
             or directed["base_count"] != len(bases) or directed["destination_count"] != len(priorities)):
         raise ValueError("Audit inputs do not share the same scope")
+    canonical_bases = {canonical_destination_id(base):base for base in bases}
+    if len(canonical_bases) != len(bases):
+        raise ValueError("Ambiguous canonical base identity")
     directional_rows = defaultdict(list)
+    strategy_keys = set()
     for row in directed["rows"]:
-        directional_rows[row["base_id"]].append(row)
-    if set(directional_rows) != set(bases):
+        key = canonical_destination_id(row["base_id"])
+        strategy_key = (key,row["strategy"])
+        if key not in canonical_bases or strategy_key in strategy_keys:
+            raise ValueError("Unexpected or duplicate directed base strategy")
+        strategy_keys.add(strategy_key)
+        directional_rows[canonical_bases[key]].append(row)
+    if strategy_keys != {(key,s) for key in canonical_bases for s in ("individual","grouped","reverse")}:
         raise ValueError("Missing directed base rows")
     groups = defaultdict(list)
     diagnostics = []
@@ -201,6 +251,7 @@ def consolidate(result, screening, directed, *, revision, priorities):
                 or signal in ("competitive_logistics", "potentially_competitive")):
             groups["economic_exploration_allowed"].append(base)
         diagnostics.append({"base_id":base, "gate_diagnostics":gate_diagnostics(q),
+            "directed_base_id":canonical_destination_id(base),
             "directed_strategies":directional_rows[base],
             "qualified_rail_count":len(q["rail_ids"]), "local_count":len(q["local_ids"]),
             "integral_other_count":len(q["integral_other_minutes"])})
@@ -259,7 +310,7 @@ def summary(report):
                                        for b in report["queue"]["canonical_batches"][:10]],
             "first_directed_batches":[{k:b[k] for k in ("origin_id","destination_id","editorial_priority","affected_bases")}
                                       for b in report["queue"]["directed_only_batches"][:10]],
-            "rec12d2_gate":report["rec12d2_gate"]}
+            "rec12d2_gate":{k:v for k,v in report["rec12d2_gate"].items() if k!="hypothesis_diagnostics"}}
 
 
 def markdown(report):

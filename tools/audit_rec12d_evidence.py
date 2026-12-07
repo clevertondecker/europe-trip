@@ -49,6 +49,11 @@ def audit(result, *, lookup=recover_directed_references):
     prior=defaultdict(Counter)
     gaps=defaultdict(set)
     per_group=defaultdict(Counter)
+    individual_by_group=defaultdict(Counter)
+    group_by_destination=defaultdict(list)
+    for gid, ids in groups.items():
+        for dest in ids:
+            group_by_destination[dest].append(gid)
     references = {}
     for b,strategy,gid,a,z,role in requests:
         old=_directed_reference(a,z,candidates,scope,allow_corridor=role=="internal",
@@ -59,6 +64,12 @@ def audit(result, *, lookup=recover_directed_references):
         prior[b,strategy][old["status"]]+=1
         if gid:
             per_group[b,strategy,gid][new["status"]]+=1
+        elif strategy == "individual":
+            # Reuse the exact individual occurrences for this group only,
+            # not the entire wishlist. Do not add requests or alter counts.
+            dest = z if role == "entry" else a
+            for group_id in group_by_destination.get(dest, ()):
+                individual_by_group[b,group_id][new["status"]]+=1
         # Context is useful but does not close a qualification gap.
         if new["status"] in ("unknown","unusable_reference","corridor_context"):
             gaps[a,z].add((b,strategy,gid or "",role))
@@ -80,6 +91,9 @@ def audit(result, *, lookup=recover_directed_references):
                 v["status"] for v in recovered.values())),
             "rows":rows,"groups":[{"base_id":b,"strategy":s,"group":g,"statuses":dict(c),
                                      "comparison_gate":comparison_gate(c),
+                                     "destination_ids":groups[g],
+                                     "individual_statuses":dict(individual_by_group[b,g]),
+                                     "individual_comparison_gate":comparison_gate(individual_by_group[b,g]),
                                      "operationally_confirmed":False}
                                   for (b,s,g),c in sorted(per_group.items())],
             "references":[{"origin_id":a,"destination_id":z,"internal_context_allowed":internal,**ref}
