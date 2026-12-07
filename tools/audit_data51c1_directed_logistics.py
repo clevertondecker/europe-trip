@@ -97,7 +97,7 @@ def bilateral_report(report):
                 raise ValueError("REC12D1 individual direction missing")
             outbound,inbound=refs[go],refs[back]
             local=go[0]==go[1]
-            if local != (outbound["status"]==inbound["status"]=="local"):
+            if (outbound["status"]=="local") != local or (inbound["status"]=="local") != local:
                 raise ValueError("Inconsistent local identity")
             both=not local and qualified(outbound) and qualified(inbound)
             blockers=[] if local else semantic_blockers(outbound,inbound)
@@ -229,11 +229,15 @@ def audit(report, ledger=()):
     rows=bilateral_report(report)
     tasks=research_candidates(rows)
     plan=next_round(tasks,ledger)
+    targets_met=all(r["target_met"] for r in rows if r["target"] is not None)
+    uniform_complete=all(not r["core_outbound_pending"] for r in rows)
+    if targets_met and uniform_complete:
+        plan={**plan,"planned_pairs":[],"retry_candidates":[],"stop_reason":"targets_met"}
     focused=[r for r in rows if r["target"] is not None]
     # Every ordered pair can affect at most two city/destination combinations.
     # The lower bound is deliberately optimistic, never a promise of admission.
     need=[r["optimistic_missing_directions"] for r in focused]
-    mandatory_pairs={pair(t["origin_id"],t["destination_id"]) for t in tasks if t["mandatory"]}
+    mandatory_pairs={pair(t["origin_id"],t["destination_id"]) for t in tasks if t["mandatory"] or t["uniform_core"]}
     lower=max([len(mandatory_pairs),(sum(need)+1)//2,*need],default=0)
     return {"revision":report["revision"],"scope":report["scope"],"rows":rows,
         "coverage":{g:{"cities":len(items),"nonlocal":sum(r["nonlocal"] for r in items),
@@ -244,8 +248,10 @@ def audit(report, ledger=()):
             "mandatory_bilateral":sum(r["mandatory_bilateral"] for r in items)}
             for g in ("A","B","C","uniform") for items in [[r for r in rows if r["group"]==g]]},
         "common_scopes":common_scopes(rows),"research_candidates":tasks,"next_round":plan,
+        "targets_met":targets_met,"uniform_core_complete":uniform_complete,
         "budget":{"max_rounds":MAX_ROUNDS,"max_pairs":MAX_PAIRS,"max_pairs_per_round":MAX_PER_ROUND,
             "max_strategies_per_pair":MAX_STRATEGIES,"optimistic_missing_direction_lower_bound":lower,
+            "lower_bound_includes_uniform_core":True,
             "cannot_meet_all_targets_with_remaining_new_pairs": lower>plan["remaining_unique_budget"]+len(plan["retry_candidates"])},
         "rec12d2_gate":report["rec12d2_gate"],
         "limitations":["Coverage is documentary; recovered is projection-qualified, not REC11-assessed.",
@@ -259,6 +265,7 @@ def summary(report):
     return {"revision":report["revision"],"coverage":report["coverage"],"budget":report["budget"],
         "cities":[{k:v for k,v in row.items() if k!="destinations"} for row in report["rows"]],
         "candidate_pairs":len(report["research_candidates"]),
+        "targets_met":report["targets_met"],"uniform_core_complete":report["uniform_core_complete"],
         "candidate_priorities":dict(Counter(t["priority"] for t in report["research_candidates"])),
         "next_round":{**report["next_round"],"retry_candidates":len(report["next_round"]["retry_candidates"])},
         "rec12d2_gate":{k:v for k,v in report["rec12d2_gate"].items() if k!="hypothesis_diagnostics"}}
