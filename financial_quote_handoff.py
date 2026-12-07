@@ -1,12 +1,22 @@
-"""FIN05D: a session-only selection, never an adopted price or a saved plan."""
+"""FIN05D: scoped, session-only navigation and drafts, never persisted prices."""
 from hashlib import sha256
+from copy import deepcopy
 from housing_finance_model import evidence_token
 from rec08_economic_comparison_model import housing_window
 
 PENDING = "fin05d_pending"
 ACTIVE = "fin05d_active"
 ERROR = "fin05d_error"
+SIM_DRAFT = "fin05d_simulation_draft"
 PUBLIC_KINDS = ("historical_rec06", "historical_expanded", "monthly_data47b", "structured")
+PRIVATE_KINDS = ("assisted", "simple")
+GENERAL_INPUTS = ("unified_scenario", "ux127_use_budget_dining", "unified_style",
+                  "unified_outings", "unified_outing_cost", "unified_fx", "fin01_chf_fx",
+                  "fin01_fx_override", "fin01_grocery_override", "fin01_grocery_daily",
+                  "fin01_reserve_override", "fin01_reserve", "fin01_compare_target",
+                  "fin01_target", "unified_flight_extra", "budget_use_attraction_cost")
+LOCAL_INPUTS = ("unified_override_rent", "unified_rent_extra", "unified_transit_extra",
+                "unified_tour_extra")
 
 
 def plan_scope(plan, identity):
@@ -14,8 +24,13 @@ def plan_scope(plan, identity):
             plan["total_days"], plan["italy_days"])
 
 
+def window_for_days(plan, days):
+    if type(days) is not int or not 40 <= days <= 80:
+        raise ValueError("Duração da alternativa inválida")
+    return housing_window({**plan, "total_days": plan["italy_days"] + days})
+
+
 def row_token(row, window, scope):
-    # Related-observation counts may change when private quotes are included.
     return evidence_token({k: v for k, v in row.items() if k != "related_observations"},
                           window, scope)
 
@@ -24,13 +39,67 @@ def editor_namespace(plan, identity, base_id, window):
     return "fin02_" + sha256(repr(((plan["plan_id"], identity, base_id), window)).encode()).hexdigest()[:20] + "_"
 
 
+def _local_keys(city):
+    return (*LOCAL_INPUTS, "unified_rent_month_" + city,
+            "rec04_housing_terms_" + city, "rec04_fees_" + city, "rec04_deposit_" + city,
+            "fin01_fee_mode_" + city, "fin01_fee_covered_" + city)
+
+
+def remember_simulation(state, plan, city, days, custom):
+    if not custom:
+        state.pop(SIM_DRAFT, None)
+        return
+    keys = (*GENERAL_INPUTS, *_local_keys(city))
+    state[SIM_DRAFT] = {"scope": plan_scope(plan, state.get("rec03a_identity")),
+                        "city": city, "days": days,
+                        "values": {k: deepcopy(state[k]) for k in keys if k in state}}
+
+
+def simulation_draft(state, plan):
+    draft = state.get(SIM_DRAFT)
+    if (isinstance(draft, dict) and draft.get("scope") == plan_scope(plan, state.get("rec03a_identity"))
+            and state.get("ux_mode_value") == "Simulação"):
+        return draft
+    return None
+
+
+def restore_simulation(state, plan):
+    draft = simulation_draft(state, plan)
+    if draft is None:
+        return
+    same = (draft["city"] == state.get("scenario_base_selected") and
+            draft["days"] == state.get("ux_days_value"))
+    for key, value in draft["values"].items():
+        if key not in state and (key in GENERAL_INPUTS or same):
+            state[key] = deepcopy(value)
+
+
+def private_allowed(state, plan, kind):
+    identity = state.get("rec03a_identity")
+    if kind == "simple":
+        context = state.get("ux38_context")
+        return (isinstance(context, tuple) and len(context) == 2 and context[0] == identity
+                and state.get("ux38_quotes") is not None)
+    if kind == "assisted":
+        return state.get("housing01_context") == (identity, plan["plan_id"])
+    return kind in PUBLIC_KINDS
+
+
 def request_reference(state, plan, row, window):
     scope = plan_scope(plan, state.get("rec03a_identity"))
-    if (row["kind"] not in PUBLIC_KINDS or not row["applicable"] or row["amount"] is None
-            or window != housing_window(plan)):
+    days = window["nights"] + 1
+    if (not private_allowed(state, plan, row["kind"]) or not row["applicable"] or row["amount"] is None
+            or window != window_for_days(plan, days)):
         raise ValueError("Referência não elegível para esta janela")
     state[PENDING] = {"scope": scope, "base_id": row["base_id"], "id": row["id"],
+                      "kind": row["kind"], "days": days,
                       "token": row_token(row, window, scope), "window": dict(window)}
+
+
+def _clear_editor(state, ns):
+    for key in list(state):
+        if isinstance(key, str) and key.startswith(ns):
+            state.pop(key, None)
 
 
 def apply_reference_request(state, plan):
@@ -38,28 +107,51 @@ def apply_reference_request(state, plan):
     if pending is None:
         return False
     from base_scenario_model import base_options
-    if (not isinstance(pending, dict)
-            or pending.get("scope") != plan_scope(plan, state.get("rec03a_identity"))
-            or pending.get("window") != housing_window(plan)
-            or pending.get("base_id") not in {x["id"] for x in base_options(include_candidates=True)}):
+    try:
+        valid = (isinstance(pending, dict)
+                 and pending.get("scope") == plan_scope(plan, state.get("rec03a_identity"))
+                 and pending.get("window") == window_for_days(plan, pending.get("days"))
+                 and pending.get("base_id") in {x["id"] for x in base_options(include_candidates=True)}
+                 and private_allowed(state, plan, pending.get("kind")))
+    except (KeyError, TypeError, ValueError):
+        valid = False
+    if not valid:
         state.pop(ACTIVE, None)
         state[ERROR] = "A referência selecionada perdeu a compatibilidade com o roteiro."
         return False
-    # Clear only this editor scope before mounting widgets. A new explicit
-    # handoff must never reuse an earlier application acknowledgement.
-    ns = editor_namespace(plan, state.get("rec03a_identity"), pending["base_id"], pending["window"])
-    for key in list(state):
-        if isinstance(key, str) and key.startswith(ns):
+    city, days = pending["base_id"], pending["days"]
+    ns = editor_namespace(plan, state.get("rec03a_identity"), city, pending["window"])
+    previous = state.get(ACTIVE)
+    same = isinstance(previous, dict) and all(previous.get(k) == v for k, v in pending.items())
+    # Re-entering the same evidence preserves its reviewed draft. A new
+    # reference, changed source, city or window always needs a new confirmation.
+    if not same:
+        _clear_editor(state, ns)
+        state[ACTIVE] = {**pending, "fresh": True, "draft": {}}
+    draft = simulation_draft(state, plan)
+    old_city = state.get("scenario_base_selected", plan["base_city"])
+    old_days = state.get("ux_days_value", plan["total_days"] - plan["italy_days"])
+    if draft:
+        old_city, old_days = draft["city"], draft["days"]
+        for key in GENERAL_INPUTS:
+            if key in draft["values"]:
+                state.setdefault(key, deepcopy(draft["values"][key]))
+    if (city, days) != (old_city, old_days):
+        for key in set((*_local_keys(old_city), *_local_keys(city))):
             state.pop(key, None)
-    state[ns + "open"] = True
-    city = pending["base_id"]
-    days = plan["total_days"] - plan["italy_days"]
+        state["unified_override_rent"] = False
+    elif draft:
+        for key in _local_keys(city):
+            if key in draft["values"]:
+                state.setdefault(key, deepcopy(draft["values"][key]))
+    if not same:
+        state["unified_override_rent"] = False
     state.update(scenario_base_selected=city, scenario_sidebar=city,
                  ux_last_candidate=city, ux_mode="Simulação", ux_mode_value="Simulação",
-                 ux_days=days, ux_days_value=days, unified_stay=days,
-                 unified_override_rent=False)
+                 ux_days=days, ux_days_value=days, unified_stay=days)
     state.pop("rec03a_rec04_context", None)
-    state[ACTIVE] = {**pending, "fresh": True}
+    # The old snapshot must not restore incompatible local values on entry.
+    remember_simulation(state, plan, city, days, True)
     from ux64_navigation_model import select_public_task
     select_public_task(state, "Orçamento", "Simulações")
     return True
@@ -69,8 +161,9 @@ def active_reference(state, plan, base_id, window):
     ctx = state.get(ACTIVE)
     if not isinstance(ctx, dict):
         return None
-    if (ctx["scope"] != plan_scope(plan, state.get("rec03a_identity"))
-            or ctx["base_id"] != base_id or ctx["window"] != window):
+    if (ctx.get("scope") != plan_scope(plan, state.get("rec03a_identity"))
+            or ctx.get("base_id") != base_id or ctx.get("window") != window
+            or not private_allowed(state, plan, ctx.get("kind"))):
         state.pop(ACTIVE, None)
         return None
     return ctx
@@ -80,5 +173,16 @@ def matching_reference(ctx, rows, window):
     if ctx is None:
         return None
     return next((r for r in rows if r["id"] == ctx["id"] and r["base_id"] == ctx["base_id"]
-                 and r["applicable"] and r["kind"] in PUBLIC_KINDS
+                 and r["applicable"] and r["kind"] == ctx["kind"]
                  and row_token(r, window, ctx["scope"]) == ctx["token"]), None)
+
+
+def load_housing_references(window, plan_id, *, market=(), simple=(), research=None):
+    """FIN02 and Cotações consume the same validated adapters."""
+    from base_research_expanded_model import load_research
+    from data26a_housing_evidence_model import project_housing_evidence
+    from rec06_base_research_model import load_rec06
+    from housing_finance_model import housing_finance_options
+    research = load_research(include_candidates=True) if research is None else research
+    return research, housing_finance_options(window, research, project_housing_evidence(research=research),
+                                             load_rec06(), market, simple, plan_id)

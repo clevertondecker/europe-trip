@@ -97,7 +97,8 @@ apply_recommendation_navigation(st.session_state)
 apply_planning_request(st.session_state)
 if apply_simulation_request(st.session_state):
     st.session_state["ux127_custom_simulation"]=True
-from financial_quote_handoff import apply_reference_request
+from financial_quote_handoff import (apply_reference_request, restore_simulation,
+    remember_simulation, ACTIVE as FIN05D_ACTIVE)
 if apply_reference_request(st.session_state,active_plan()):
     st.session_state["ux127_custom_simulation"]=True
 # Legacy outing handoffs must reach the single editor rather than the summary.
@@ -1411,6 +1412,7 @@ elif page == "Orçamento":
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
+        restore_simulation(st.session_state,active_plan())
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
         def _ux127_custom_changed():
@@ -1457,7 +1459,12 @@ elif page == "Orçamento":
             "Comece pela duração ou pela cidade-base. Personalize outros gastos se quiser.",
             variant="compact",
         ),unsafe_allow_html=True)
-        basic, advanced = st.tabs(["Principal","Personalizar gastos"])
+        reference_context=st.session_state.get(FIN05D_ACTIVE)
+        if custom and reference_context:
+            st.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
+            advanced, basic = st.tabs(["Personalizar gastos","Principal"])
+        else:
+            basic, advanced = st.tabs(["Principal","Personalizar gastos"])
         with basic:
             compare_target=st.checkbox("Comparar com uma meta financeira opcional",key="fin01_compare_target",disabled=not custom)
             target=None
@@ -1790,6 +1797,7 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot)
+        remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "
