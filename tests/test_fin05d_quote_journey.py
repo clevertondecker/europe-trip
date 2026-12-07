@@ -203,6 +203,53 @@ class QuoteHandoffTests(unittest.TestCase):
 
 
 class QuoteJourneyAppTest(unittest.TestCase):
+    def test_unresearched_city_remains_explicit_and_no_handoff(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quotes_ui import _render_housing
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"] = new_plan(base="strasbourg")
+    st.session_state["fin05c_quotes_intent"] = "official"
+_render_housing(load_data(), st.session_state["test_plan"], False, None)
+"""
+        with patch("financial_quotes_ui.load_housing_references",
+                   return_value=({"cities":[{"id":"nancy","name":"Nancy"}]},[])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.selectbox(key="fin05d_city").value,"strasbourg")
+            self.assertTrue(any("Não há referências cadastradas para esta cidade" in m.value for m in app.info))
+            self.assertFalse(any(b.key=="fin05d_send_reference" for b in app.button))
+            before = deepcopy(app.session_state["test_plan"])
+            app.selectbox(key="fin05d_city").set_value("nancy").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Não há referências para estes filtros" in m.value for m in app.info))
+            self.assertEqual(app.session_state["test_plan"],before)
+
+    def test_alternative_housing_metric_survives_official_projection_error(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quote_handoff import remember_simulation
+from financial_quotes_ui import _render_housing
+plan = new_plan(base="strasbourg")
+if "test_init" not in st.session_state:
+    st.session_state["test_init"] = True
+    st.session_state["ux_mode_value"] = "Simulação"
+    st.session_state["fin05c_quotes_intent"] = "alternative"
+    remember_simulation(st.session_state,plan,"colmar",55,True,housing={"rent":12345})
+_render_housing(load_data(), plan, False, None)
+"""
+        with patch("financial_quotes_ui.current_itinerary_projection",side_effect=ValueError("teste")), \
+             patch("financial_quotes_ui.load_housing_references",return_value=({"cities":[]},[])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
+            self.assertTrue(any(m.label=="Moradia considerada na alternativa" for m in app.metric))
+            self.assertTrue(any("Provisão atual indisponível" in m.value for m in app.caption))
+
     def test_public_navigation_to_editor_and_back(self):
         root = Path(__file__).resolve().parents[1]
         with patch("quote_research_ui._store",return_value=None):

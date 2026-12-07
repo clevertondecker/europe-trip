@@ -51,6 +51,12 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
         if alternative_view is not None:
             if primary_summary:
                 st.markdown("**Alternativa simulada · sem comparação**")
+                city = hypothetical_city_name(alternative["base_id"], base_options(include_candidates=True))
+                st.caption(f'{city} · {alternative["italy_days"]} dias Itália · '
+                           f'{alternative["base_days"]} dias base · {len(alternative["destination_ids"])} destinos europeus selecionados.')
+                st.caption(str(alternative["reference_source"]) + " · " + str(alternative["reference_label"]))
+                if not alternative["italy_hypothesis_adopted"] and alternative["italy_days"] != alternative["italy_reference_days"]:
+                    st.warning(f'Itália: provisão de {alternative["italy_reference_days"]} dias não recalculada.')
                 st.metric("Subtotal das despesas consideradas", money_brl(alternative_view["total_brl"]))
                 st.caption("Inclui reserva de " + money_brl(alternative_view["reserve_brl"]) +
                            " · caução fora: " + brl(alternative["deposit_brl"], missing="A pesquisar") +

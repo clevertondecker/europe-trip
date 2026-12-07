@@ -41,18 +41,19 @@ def _render_housing(data, plan, finance_live, collection):
     window = window_for_days(plan, days, italy_days)
     st.caption(f'{days} dias · {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
                "Referências para pesquisa; não comprovam disponibilidade ou preço em 2027.")
+    if alternative:
+        housing = draft.get("housing")
+        if housing is not None:
+            st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
+            st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
+                       "Última simulação calculada; não é cotação.")
+        else:
+            st.caption("Valor da alternativa ainda não calculado.")
     try:
         report = current_itinerary_projection(data, finance_live, plan)
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
-                housing = draft.get("housing")
-                if housing is not None:
-                    st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
-                    st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
-                               "Última simulação calculada; não é cotação.")
-                else:
-                    st.caption("Valor da alternativa ainda não calculado.")
                 st.caption(f"Roteiro salvo: {_name(plan['base_city'])} · {official_days} dias · aluguel {money_brl(rent)}.")
             else:
                 st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
