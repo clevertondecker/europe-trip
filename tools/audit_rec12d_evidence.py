@@ -67,6 +67,8 @@ def audit(result, *, lookup=recover_directed_references):
           for (b,s),c in sorted(counts.items())]
     gaps_out=[{"origin_id":a,"destination_id":z,"affected_bases":sorted({x[0] for x in roles}),
                "affected_occurrences":len(roles),
+               "occurrences":[{"base_id":b,"strategy":s,"group":g or None,"role":role}
+                              for b,s,g,role in sorted(roles)],
                "competitive_bases":sorted({x[0] for x in roles if candidates[x[0]]["qualification"]["category"] in ("recommended","promising")}),
                "includes_imperdível":any(scope.get(d,{}).get("priority")=="must_visit" for d in (a,z))}
               for (a,z),roles in gaps.items()]
