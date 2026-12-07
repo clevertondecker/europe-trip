@@ -41,18 +41,19 @@ def _render_housing(data, plan, finance_live, collection):
     window = window_for_days(plan, days, italy_days)
     st.caption(f'{days} dias · {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
                "Referências para pesquisa; não comprovam disponibilidade ou preço em 2027.")
+    if alternative:
+        housing = draft.get("housing")
+        if housing is not None:
+            st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
+            st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
+                       "Última simulação calculada; não é cotação.")
+        else:
+            st.caption("Valor da alternativa ainda não calculado.")
     try:
         report = current_itinerary_projection(data, finance_live, plan)
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
-                housing = draft.get("housing")
-                if housing is not None:
-                    st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
-                    st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
-                               "Última simulação calculada; não é cotação.")
-                else:
-                    st.caption("Valor da alternativa ainda não calculado.")
                 st.caption(f"Roteiro salvo: {_name(plan['base_city'])} · {official_days} dias · aluguel {money_brl(rent)}.")
             else:
                 st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
@@ -86,11 +87,20 @@ def _render_housing(data, plan, finance_live, collection):
         st.info("Nenhuma cidade pesquisada.")
         return
     suffix = "_alternative" if alternative else ""
-    city = st.selectbox("Cidade pesquisada", list(names), format_func=names.get,
-                        **widget_state("fin05d_city"+suffix, default_city if default_city in names else next(iter(names)),
-                                       lambda v: v in names))
+    city_options = dict(names)
+    if default_city not in names:
+        city_options[default_city] = _name(default_city) + " · sem referências cadastradas"
+    city = st.selectbox("Cidade pesquisada", list(city_options), format_func=city_options.get,
+                        **widget_state("fin05d_city"+suffix, default_city,
+                                       lambda v: v in city_options))
+    if city not in names:
+        st.info("Não há referências cadastradas para esta cidade. Selecione outra cidade somente se quiser pesquisar uma alternativa.")
+        return
     visible = sorted((r for r in rows if r["base_id"] == city),
-                     key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"]))
+                     key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"], r["id"]))
+    # Number the complete ordered city list before filtering, not the visible subset.
+    # These labels identify observations on this screen; adoption still uses canonical row IDs.
+    reference_labels = {row["id"]: f"Ref. {index:02d}" for index, row in enumerate(visible, 1)}
     filters = st.radio("Mostrar", ["Todas as referências", "Com preço", "Aplicáveis à janela"],
                        horizontal=True, **widget_state("fin05d_filter", "Todas as referências",
                        lambda v: v in ("Todas as referências", "Com preço", "Aplicáveis à janela")))
@@ -111,7 +121,7 @@ def _render_housing(data, plan, finance_live, collection):
                 pass
         if h is not None:
             hypotheses[row["id"]] = h
-        table.append({"Imóvel":row["name"], "Identidade":row.get("property_key"),
+        table.append({"Referência":reference_labels[row["id"]], "Imóvel":row["name"], "Identidade":row.get("property_key"),
                       "Origem":LABELS[row["kind"]],
                       "Preço original": "A pesquisar" if row["amount"] is None else
                           f'{row["currency"]} {row["amount"]:,.2f} / {row["unit"]}',
@@ -123,22 +133,24 @@ def _render_housing(data, plan, finance_live, collection):
     st.markdown(f"**{len(visible)} referências em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
-    st.dataframe([{k:r[k] for k in ("Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
+    st.caption("Use o número da referência para cruzar preços, fontes e seleção. Referências com a mesma identidade podem "
+               "corresponder ao mesmo imóvel; não são necessariamente opções independentes.")
+    st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
                   for r in table], hide_index=True, width="stretch")
     with st.expander("Fontes e detalhes de todas as referências"):
-        st.dataframe(table, hide_index=True, width="stretch")
-        st.caption("Observações com a mesma identidade podem ser do mesmo imóvel; não somar nem contar como alternativas independentes.")
+        st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
+                      for r in table], hide_index=True, width="stretch")
     options = {r["id"]: r for r in visible}
     chosen = st.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
-                              options[x]["name"] + " · " + LABELS[options[x]["kind"]],
+                              reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],
                           **widget_state("fin05d_selected"+suffix, None, lambda v:v is None or v in options))
     if chosen is None:
         return
     row = options[chosen]
     h = hypotheses.get(chosen)
     with st.container(border=True):
-        st.markdown("**" + row["name"] + "**")
+        st.markdown("**" + reference_labels[chosen] + " · " + row["name"] + "**")
         st.caption(LABELS[row["kind"]] + " · consultado em " + str(row["checked_at"] or "data desconhecida"))
         if h:
             st.metric("Despesa conhecida da estadia (hipótese)", money_brl(h["known_expense_brl"]))
@@ -175,6 +187,12 @@ def render_financial_quotes(data, plan, finance_live):
     message = st.session_state.pop(ERROR, None)
     if message:
         st.warning(message)
+    back, resume = st.columns(2)
+    back.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
+                args=(st.session_state, "Orçamento", "Visão financeira"))
+    if simulation_draft(st.session_state,plan):
+        resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
+                      on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
     # Load only on explicit UX38 action. Share its already authenticated
     # collection with the reference selector, not a second private store.
@@ -183,8 +201,3 @@ def render_financial_quotes(data, plan, finance_live):
         render_quotes_details(plan, collection_context=context)
     with public:
         _render_housing(data, plan, finance_live, context[1])
-    if simulation_draft(st.session_state,plan):
-        st.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
-                  on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    st.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
-              args=(st.session_state, "Orçamento", "Visão financeira"))

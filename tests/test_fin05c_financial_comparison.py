@@ -204,6 +204,91 @@ else:
                              mode.startswith("Atual"))
             self.assertEqual(app.button(key="fin05c_open_quotes").label,"Consultar cotações")
 
+    def test_primary_summary_range_and_fallback_without_duplicate_amounts(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+import streamlit as st
+from decimal import Decimal
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_model import current_itinerary_projection
+from financial_comparison_ui import render_financial_comparison
+p = new_plan(base="strasbourg")
+p.update(total_days=75, italy_days=15)
+r = current_itinerary_projection(load_data(), False, p)
+a = {**r, "conditional_range_brl":(r["partial_total_brl"]+Decimal("100"),r["partial_total_brl"]+Decimal("200")),
+     "target_brl":Decimal("100000"), "partial_difference_to_target_brl":r["partial_total_brl"]-Decimal("100000"),
+     "range_difference_to_target_brl":(r["partial_total_brl"]-Decimal("99900"),r["partial_total_brl"]-Decimal("99800"))}
+st.session_state["expected"] = r["partial_total_brl"]
+fallback = st.checkbox("Sem relatório atual")
+render_financial_comparison(None if fallback else r, a, primary_summary=True)
+""", default_timeout=120).run()
+        from data_model import money_brl
+        for fallback in (False,True):
+            app.checkbox[0].set_value(fallback).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(len(app.metric),1 if fallback else 2)
+            self.assertEqual(next(m.value for m in app.metric if m.label=="Subtotal das despesas consideradas"),
+                             money_brl(app.session_state["expected"]))
+            self.assertEqual(sum("Com adicionais hipotéticos:" in m.value for m in app.markdown),1)
+            self.assertEqual(sum("Meta de comparação:" in m.value for m in app.caption),1)
+            self.assertTrue(any("Total parcial mais a faixa" in m.value and "Não é previsão probabilística" in m.value
+                                and "outras despesas ainda podem variar" in m.value for m in app.caption))
+            self.assertEqual(sum("Câmbio dos passeios:" in m.value for m in app.caption),1 if fallback else 2)
+            self.assertEqual(any("Diferença aritmética dos subtotais" in m.value for m in app.markdown),not fallback)
+
+    def test_summary_outing_status_and_expense_highlights(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+import streamlit as st
+from copy import deepcopy
+from decimal import Decimal
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_model import current_itinerary_projection
+from financial_comparison_ui import render_financial_comparison
+p = new_plan(base="strasbourg")
+p.update(total_days=75, italy_days=15)
+r = current_itinerary_projection(load_data(),False,p)
+a = deepcopy(r)
+# Synthetic changes on a reconciled report. Reserve and credit exceed expense deltas.
+deltas = {"reserve":Decimal("9000"),"rent":Decimal("500"),"groceries":Decimal("400"),"transport":Decimal("300")}
+for row in a["rows"]:
+    if row["key"] in deltas:
+        row["amount_brl"] += deltas[row["key"]]
+        a["partial_total_brl"] += deltas[row["key"]]
+a["reserve_brl"] += deltas["reserve"]
+a["rows"].append({"key":"covered_fees","label":"Dedução de teste","origin":"Conciliação explícita","amount_brl":Decimal("-8000")})
+a["partial_total_brl"] -= Decimal("8000")
+mode = st.radio("Passeios",["empty","unknown","partial"])
+a["price_state"] = mode
+a["destination_ids"] = () if mode=="empty" else ("interlaken",)
+outing = next(row for row in a["rows"] if row["key"]=="excursions")
+known = Decimal("1234") if mode=="partial" else Decimal("0")
+a["partial_total_brl"] += known - outing["amount_brl"]
+outing["amount_brl"] = known
+a["known_outings_brl"] = known if mode=="partial" else None
+fallback = st.checkbox("Sem relatório atual")
+render_financial_comparison(None if fallback else r,a,primary_summary=True)
+""",default_timeout=120).run()
+        from data_model import money_brl
+        expected = {"empty":"Nenhum passeio selecionado","unknown":"Custos a pesquisar",
+                    "partial":money_brl(Decimal("1234"))+" em referências parciais"}
+        for mode, label in expected.items():
+            app.radio[0].set_value(mode).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any(m.value=="Passeios: "+label for m in app.caption))
+            self.assertTrue(any("Ajustes de conciliação (não são despesas):" in m.value for m in app.caption))
+            markup = [m.value for m in app.markdown]
+            for category in ("Moradia principal","Alimentação","Transporte urbano"):
+                self.assertTrue(any(m.startswith("**"+category+"** · ") for m in markup),category)
+            self.assertFalse(any(m.startswith(("**Reserva de emergência** · ","**Ajustes de cálculo (não são despesas)** · ")) for m in markup))
+            self.assertTrue(any("Ajustes de cálculo" in frame.value.to_string() for frame in app.dataframe))
+        app.checkbox[0].check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any(m.value=="Passeios: "+expected["partial"] for m in app.caption))
+        self.assertEqual(sum("Câmbio dos passeios:" in m.value for m in app.caption),1)
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""

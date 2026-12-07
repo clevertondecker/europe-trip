@@ -203,6 +203,92 @@ class QuoteHandoffTests(unittest.TestCase):
 
 
 class QuoteJourneyAppTest(unittest.TestCase):
+    def test_duplicate_quote_names_keep_distinct_reference_labels_across_filters(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quotes_ui import _render_housing
+plan = new_plan(base="nancy")
+_render_housing(load_data(),plan,False,None)
+"""
+        plan = new_plan(base="nancy")
+        _, rows = fixture_rows(plan)
+        row = eligible(rows)
+        # Synthetic observations of one property: same name and kind, distinct records.
+        first = {**row,"id":"test:a","name":"Mesmo imóvel","property_key":"same-property",
+                 "source_url":"https://example.com/a","amount":None,"applicable":False}
+        second = {**row,"id":"test:b","name":"Mesmo imóvel","property_key":"same-property",
+                  "source_url":"https://example.com/b"}
+        third = {**row,"id":"test:c","name":"Mesmo imóvel","property_key":"same-property",
+                 "source_url":"https://example.com/c","amount":row["amount"]+10}
+        with patch("financial_quotes_ui.load_housing_references",return_value=(
+                {"cities":[{"id":"nancy","name":"Nancy"}]},[third,first,second])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            self.assertEqual(len(set(prices["Referência"])),3)
+            self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
+            refs = dict(zip(sources["Fonte"],sources["Referência"]))
+            app.selectbox(key="fin05d_selected").set_value("test:c").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any(m.value=="**"+refs["https://example.com/c"]+" · Mesmo imóvel**" for m in app.markdown))
+            self.assertTrue(any(option.startswith(refs["https://example.com/c"]+" · ") for option in app.selectbox(key="fin05d_selected").options))
+            app.radio(key="fin05d_filter").set_value("Com preço").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            prices, sources = [frame.value for frame in app.dataframe[:2]]
+            self.assertEqual(dict(zip(sources["Fonte"],sources["Referência"])),
+                             {url:ref for url,ref in refs.items() if url!="https://example.com/a"})
+            self.assertEqual(list(prices["Referência"]),list(sources["Referência"]))
+            self.assertEqual(app.selectbox(key="fin05d_selected").value,"test:c")
+
+    def test_unresearched_city_remains_explicit_and_no_handoff(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quotes_ui import _render_housing
+if "test_plan" not in st.session_state:
+    st.session_state["test_plan"] = new_plan(base="strasbourg")
+    st.session_state["fin05c_quotes_intent"] = "official"
+_render_housing(load_data(), st.session_state["test_plan"], False, None)
+"""
+        with patch("financial_quotes_ui.load_housing_references",
+                   return_value=({"cities":[{"id":"nancy","name":"Nancy"}]},[])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.selectbox(key="fin05d_city").value,"strasbourg")
+            self.assertTrue(any("Não há referências cadastradas para esta cidade" in m.value for m in app.info))
+            self.assertFalse(any(b.key=="fin05d_send_reference" for b in app.button))
+            before = deepcopy(app.session_state["test_plan"])
+            app.selectbox(key="fin05d_city").set_value("nancy").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Não há referências para estes filtros" in m.value for m in app.info))
+            self.assertEqual(app.session_state["test_plan"],before)
+
+    def test_alternative_housing_metric_survives_official_projection_error(self):
+        source = """
+import streamlit as st
+from data_model import load_data
+from trip_plan_model import new_plan
+from financial_quote_handoff import remember_simulation
+from financial_quotes_ui import _render_housing
+plan = new_plan(base="strasbourg")
+if "test_init" not in st.session_state:
+    st.session_state["test_init"] = True
+    st.session_state["ux_mode_value"] = "Simulação"
+    st.session_state["fin05c_quotes_intent"] = "alternative"
+    remember_simulation(st.session_state,plan,"colmar",55,True,housing={"rent":12345})
+_render_housing(load_data(), plan, False, None)
+"""
+        with patch("financial_quotes_ui.current_itinerary_projection",side_effect=ValueError("teste")), \
+             patch("financial_quotes_ui.load_housing_references",return_value=({"cities":[]},[])):
+            app = AppTest.from_string(source,default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
+            self.assertTrue(any(m.label=="Moradia considerada na alternativa" for m in app.metric))
+            self.assertTrue(any("Provisão atual indisponível" in m.value for m in app.caption))
+
     def test_public_navigation_to_editor_and_back(self):
         root = Path(__file__).resolve().parents[1]
         with patch("quote_research_ui._store",return_value=None):
@@ -244,6 +330,8 @@ class QuoteJourneyAppTest(unittest.TestCase):
             apply.check().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             adopted=subtotal()
+            self.assertEqual(sum(m.label=="Subtotal das despesas consideradas" for m in app.metric),1)
+            self.assertEqual(sum(m.label.startswith("Subtotal parcial ·") for m in app.metric),1)
             self.assertLessEqual(abs(adopted-prior-expected),Decimal(".01"))
             self.assertTrue(any("Prioridades da alternativa simulada" in m.value for m in app.markdown))
             self.assertFalse(any(m.value == "**Validar a moradia**" for m in app.markdown))
@@ -327,6 +415,8 @@ class QuoteJourneyAppTest(unittest.TestCase):
             self.assertEqual(app.slider(key="fin05c_italy_days").value,days)
             app.checkbox(key="ux127_custom_simulation").uncheck().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(sum(m.label=="Subtotal das despesas consideradas" for m in app.metric),1)
+            self.assertFalse(any(m.label.startswith("Subtotal parcial ·") for m in app.metric))
             self.assertNotIn(SIM_DRAFT,app.session_state)
             self.assertEqual(app.session_state["advisor_plan"],before)
 

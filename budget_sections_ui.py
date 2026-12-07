@@ -7,6 +7,7 @@ from official_budget_model import official_budget_for_plan
 from quote_research_ui import render_quotes_details
 from ux_shared_ui_presentation import page_header, kpi_cards, next_action, section_heading
 from ux64_navigation_model import select_public_task
+from financial_quote_handoff import open_financial_quotes
 
 
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
@@ -32,8 +33,8 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
             ),unsafe_allow_html=True)
             st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-            st.button("Consultar cotações",key="fin05d_open_quotes",on_click=select_public_task,
-                      args=(st.session_state,"Orçamento","Cotações"))
+            st.button("Consultar cotações",key="fin05d_open_quotes",on_click=open_financial_quotes,
+                      args=(st.session_state,"official"))
     with details_slot:
         with st.expander("Consultar referência histórica oficial"):
             _render_historical_summary(official, finance_live)

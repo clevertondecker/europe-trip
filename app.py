@@ -1406,9 +1406,6 @@ elif page == "Orçamento":
         else:
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
-        # Reserve the first result position; render after the simulation inputs are resolved.
-        comparison_slot = st.container(key="fin05c_comparison")
-        route_estimate_slot = st.container(key="fin04b_primary_estimate")
         # An explicit simulation handoff from Explore is not a fresh visit.
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
@@ -1423,6 +1420,9 @@ elif page == "Orçamento":
         custom=st.checkbox("Personalizar premissas da simulação",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
+        # Keep the mode switch above the result; render after inputs resolve.
+        comparison_slot = st.container(key="fin05c_comparison")
+        route_estimate_slot = st.container(key="fin04b_primary_estimate")
         planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
         if not custom:
             # Restore before mounting controls. No stale hypothetical inputs
@@ -1607,7 +1607,7 @@ elif page == "Orçamento":
                 logging.getLogger(__name__).exception("LOG02B3 budget references unavailable")
                 st.caption("Referências de chegada e retorno indisponíveis; a verba de passagens não foi alterada.")
             with st.expander("Alterações adicionais às outras verbas"):
-                st.caption("Ajustes negativos representam economia. Nenhuma despesa final "
+                st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
                 ratio=stay/french["french_days"]
                 factor=fx/reference_fx if reference_fx is not None and fx_override else 1
@@ -1819,7 +1819,8 @@ elif page == "Orçamento":
                                 catalog_excess=catalog_extra if custom else 0,
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
-                                target=target if custom else None, details_container=route_details_slot)
+                                target=target if custom else None, details_container=route_details_slot,
+                                summary_in_comparison=custom)
         if custom:
             from route_budget_model import current_itinerary_projection
             from financial_comparison_ui import render_financial_comparison
@@ -1828,7 +1829,7 @@ elif page == "Orçamento":
             except ValueError:
                 current_report = None
             with comparison_slot:
-                render_financial_comparison(current_report, alternative_report)
+                render_financial_comparison(current_report, alternative_report, primary_summary=True)
                 st.caption("Para voltar ao roteiro atual, desmarque Personalizar premissas da simulação. "
                            "A duração italiana alternativa não altera o roteiro salvo.")
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
