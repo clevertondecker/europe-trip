@@ -538,7 +538,128 @@
         "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau"
       ],
       "notes": "2026-12-08, 19:27–20:53, 86 min. TER 31631 + TER 32930; esperas Strasbourg 31 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "karlsruhe",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 15:04–20:35, 331 min. IC61 976 + TER 96234 + DB SNCF Voyageurs en coopération 9579; esperas Basel Sbb 21 min, Strasbourg 65 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "karlsruhe",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe"
+      ],
+      "notes": "2026-12-08, 17:45–20:35, 170 min. TER 31723 + DB SNCF Voyageurs en coopération 9579; esperas Strasbourg 80 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "karlsruhe",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe"
+      ],
+      "notes": "2026-12-08, 11:07–14:50, 223 min. DB SNCF Voyageurs en coopération 9591 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 52 min. Saída cedo; não comprova retorno após um dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "saverne",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 16:34–21:13, 279 min. IC61 628 + TER 96272 + TER 30318; esperas Basel Sbb 22 min, Strasbourg 40 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "saverne",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne"
+      ],
+      "notes": "2026-12-08, 19:27–21:13, 106 min. TER 31631 + TER 30318; esperas Strasbourg 50 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "saverne",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne"
+      ],
+      "notes": "2026-12-08, 17:53–20:38, 165 min. DB SNCF Voyageurs en coopération 9579 + TER 32036; esperas Strasbourg 16 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "thionville",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 16:34–23:14, 400 min. IC61 628 + TER 96272 + TER 30318 + TER 88786; esperas Basel Sbb 22 min, Strasbourg 40 min, Metz 30 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "thionville",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville"
+      ],
+      "notes": "2026-12-08, 19:27–21:56, 149 min. TER 31631 + TGV INOUI 5500 + TER 88780; esperas Strasbourg 22 min, Metz 24 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "thionville",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville"
+      ],
+      "notes": "2026-12-08, 19:40–21:56, 136 min. TGV INOUI 2839 + TER 88780; esperas Metz 29 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
     }
   ],
-  "closed_rounds": []
+  "closed_rounds": [
+    1
+  ]
 }

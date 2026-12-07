@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "baseline": "f9c2a36053618b2f4eddec554fd89a4c79013cce",
+  "service_date": "2026-12-08",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "karlsruhe",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 331,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Karlsruhe Hbf",
+        "composition_id": "data51c1-interlaken-karlsruhe-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "15:04",
+          "arrival_local": "20:35",
+          "duration_min": 331,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 976 + TER 96234 + DB SNCF Voyageurs en coopération 9579; esperas Basel Sbb 21 min, Strasbourg 65 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-karlsruhe-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-976",
+        "data51c1-bas-strasbourg-96234",
+        "data51c1-str-kar-9579"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "karlsruhe",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 170,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Karlsruhe Hbf",
+        "composition_id": "data51c1-obernai-karlsruhe-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:45",
+          "arrival_local": "20:35",
+          "duration_min": 170,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31723 + DB SNCF Voyageurs en coopération 9579; esperas Strasbourg 80 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-karlsruhe-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31723",
+        "data51c1-str-kar-9579"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "karlsruhe",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 223,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Karlsruhe Hbf",
+        "composition_id": "data51c1-paris-karlsruhe-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "11:07",
+          "arrival_local": "14:50",
+          "duration_min": 223,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. DB SNCF Voyageurs en coopération 9591 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 52 min. Saída cedo; não comprova retorno após um dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-paris-karlsruhe-2026-12-08",
+      "capture_ids": [
+        "data51c1-paris-strasbourg-9591",
+        "data51c1-str-kar-9583"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "saverne",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 279,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Saverne",
+        "composition_id": "data51c1-interlaken-saverne-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:34",
+          "arrival_local": "21:13",
+          "duration_min": 279,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 628 + TER 96272 + TER 30318; esperas Basel Sbb 22 min, Strasbourg 40 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-saverne-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-628",
+        "data51c1-bas-strasbourg-96272",
+        "data51c1-str-sav-30318"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "saverne",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 106,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Saverne",
+        "composition_id": "data51c1-obernai-saverne-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "21:13",
+          "duration_min": 106,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31631 + TER 30318; esperas Strasbourg 50 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-saverne-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-sav-30318"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "saverne",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 165,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Saverne",
+        "composition_id": "data51c1-paris-saverne-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:53",
+          "arrival_local": "20:38",
+          "duration_min": 165,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. DB SNCF Voyageurs en coopération 9579 + TER 32036; esperas Strasbourg 16 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-paris-saverne-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-str-9579",
+        "data51c1-str-sav-32036"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "thionville",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 400,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Thionville",
+        "composition_id": "data51c1-interlaken-thionville-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:34",
+          "arrival_local": "23:14",
+          "duration_min": 400,
+          "transfers": 3
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 628 + TER 96272 + TER 30318 + TER 88786; esperas Basel Sbb 22 min, Strasbourg 40 min, Metz 30 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-thionville-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-628",
+        "data51c1-bas-strasbourg-96272",
+        "data51c1-strasbourg-metz-30318",
+        "data51c1-metz-thio-88786"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "thionville",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 149,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Thionville",
+        "composition_id": "data51c1-obernai-thionville-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "21:56",
+          "duration_min": 149,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31631 + TGV INOUI 5500 + TER 88780; esperas Strasbourg 22 min, Metz 24 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-thionville-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-metz-5500",
+        "data51c1-metz-thio-88780"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "thionville",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 136,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/metz",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Thionville",
+        "composition_id": "data51c1-paris-thionville-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:40",
+          "arrival_local": "21:56",
+          "duration_min": 136,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TGV INOUI 2839 + TER 88780; esperas Metz 29 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-paris-thionville-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-metz-2839",
+        "data51c1-metz-thio-88780"
+      ]
+    }
+  ]
+}

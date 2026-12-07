@@ -115,3 +115,20 @@ CI 47889994523 shard 0 confirma cobertura A 38/102 (imperdíveis 23/31), B 22/90
 | obernai → haguenau | 19:27–20:53 | 86 | 1 |
 
 Ledger 40 pares distintos / 43 tentativas (19+9=28 registros propostos, nove candidatos e três bloqueios de triagem). Projeção A 39/102, imperdíveis 24/31, B 30/90, imperdíveis 17/28, geral 100/438; baseline de ida preservada. Lote de 40 esgotado, manter rodada aberta até validar a CI e reavaliar orçamento, não iniciar rodada 2 automaticamente. Nenhuma mudança de ranking, orçamento ou política de admissão.
+
+## Rodada 1 encerrada; rodada 2A (07/12/2026)
+CI 47891478491 integralmente aprovada. 40 pares / 43 tentativas; 28 ganhos bilaterais, A 39/102 (imperdíveis 24/31), B 30/90 (imperdíveis 17/28), geral 100/438; 9 candidatos e 3 bloqueios. Encerramento explícito [1]. Limite inferior otimista 114 novas resoluções (sem ledger, inclui retentativas) excede 80 vagas restantes; não ampliar orçamento. Priorizar nove novos retornos P1 para Karlsruhe, Saverne, Thionville; sem retentativas neste lote. SNCF horários Strasbourg–Karlsruhe, Strasbourg–Saverne e Metz–Thionville abriram inicialmente em 07/12, foram descartados e reabertos em 08/12 (cabeçalhos 21–23). Paris–Metz 08/12. Reaproveitadas capturas datadas dos feeders; 9579 de Paris a Karlsruhe é o mesmo trem, não admitido como composição com troca fictícia. A composição de Paris para Karlsruhe parte cedo; Thionville desde Interlaken chega tarde e tem 3 trocas, sem afirmação de conveniência. Amostras não mínimas, nem operação real/futura, nem garantia de bate-volta.
+
+| Par | Horário | Min | Trocas |
+|---|---|---:|---:|
+| interlaken → karlsruhe | 15:04–20:35 | 331 | 2 |
+| obernai → karlsruhe | 17:45–20:35 | 170 | 1 |
+| paris → karlsruhe | 11:07–14:50 | 223 | 1 |
+| interlaken → saverne | 16:34–21:13 | 279 | 2 |
+| obernai → saverne | 19:27–21:13 | 106 | 1 |
+| paris → saverne | 17:53–20:38 | 165 | 1 |
+| interlaken → thionville | 16:34–23:14 | 400 | 3 |
+| obernai → thionville | 19:27–21:56 | 149 | 2 |
+| paris → thionville | 19:40–21:56 | 136 | 1 |
+
+49 pares distintos, 52 tentativas, rodada 2 9/40, 71 novos pares no orçamento global, 37 admissões propostas acumuladas. Projeção B 39/90 (imperdíveis 26/28), geral 109/438; A inalterado. Validação pendente. Não mergear.
