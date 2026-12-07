@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from tools.audit_data51a_decision_readiness import (
     baseline_summary, consolidate, encode, historical_comparison, markdown,
-    public_scope, rec12d2_gate, research_queue, run_audit, summary,
+    public_scope, rec12d2_gate, research_queue, run_audit, summary, HISTORICAL_BASELINE,
 )
 from tools.audit_rec12_recommendations import MUST, INTERESTED
 from tools.candidate_coverage_audit import CORE_DESTINATIONS
@@ -50,12 +50,48 @@ class Data51aUnitTests(unittest.TestCase):
         linked = next(b for b in result["canonical_batches"] if b["directed_context"])["directed_context"][0]
         self.assertEqual(len(linked["reference_statuses"]),2)
         self.assertEqual(linked["sources"],["https://example.org/context","https://example.org/route"])
-        reverse, deferred = result["directed_only_batches"]
+        reverse, = result["directed_only_batches"]
+        deferred, = result["conditional_directed_batches"]
+        self.assertEqual(deferred["execution_status"],"conditional")
         self.assertEqual((reverse["origin_id"],reverse["destination_id"]),("paris","b"))
         self.assertEqual(reverse["editorial_priority"],"P1")
         self.assertTrue(deferred["canonical_route_deferred"])
         self.assertEqual((screening,directed),before)
         self.assertEqual(result,research_queue(screening,directed))
+
+    def test_alias_join_preserves_canonical_task_and_direction(self):
+        screening=sample_report()
+        for row in screening["bases"]:
+            if row["base_id"]=="b":
+                row["base_id"]="luxembourg_city"
+        for task in screening["minimum_screening"]["research_tasks"]:
+            if task["base_id"]=="b":
+                task["base_id"]="luxembourg_city"
+        screening["decision_sufficiency"]=project_decision_sufficiency(screening)
+        gaps=[directed_gap("luxembourg","paris",mandatory=True),
+              directed_gap("paris","luxembourg",mandatory=True)]
+        refs=[{"origin_id":g["origin_id"],"destination_id":g["destination_id"],
+               "internal_context_allowed":False,"status":"unknown"} for g in gaps]
+        queue=research_queue(screening,{"research_gaps":gaps,"references":refs})
+        self.assertEqual(queue["linked_directed_pairs"],1)
+        linked=next(b for b in queue["canonical_batches"] if b["directed_context"])
+        self.assertEqual(linked["items"][0]["base_id"],"luxembourg_city")
+        self.assertEqual(linked["directed_context"][0]["origin_id"],"luxembourg")
+        self.assertEqual(queue["directed_only_batches"][0]["origin_id"],"paris")
+
+    def test_historical_cohort_and_denominators_are_exact(self):
+        old=HISTORICAL_BASELINE
+        priorities={d:"must_visit" if d in old["must_ids"] else "interested" for d in old["scope_ids"]}
+        baseline={"base_count":34,"base_ids":sorted(old["base_ids"]),
+                  "core_destination_ids":old["core_ids"],"requirements_total":340,
+                  "core_pairs_total":238,"scope_occurrences":442,
+                  "pending_by_kind":old["missing"],"requirements_pending":70,
+                  "baseline_complete_ids":["colmar"]}
+        self.assertEqual(historical_comparison(baseline,priorities)["status"],"documented_aggregate_same_public_scope")
+        for changed in ({"base_ids":sorted(["fake",*baseline["base_ids"][1:]])},
+                        {"requirements_total":341},{"core_pairs_total":239},{"scope_occurrences":441},
+                        {"pending_by_kind":{"core_route":36}}):
+            self.assertEqual(historical_comparison({**baseline,**changed},priorities)["status"],"not_equivalent_scope")
 
     def test_duplicate_rejected_and_empty_queue(self):
         screening = sample_report()
@@ -73,13 +109,19 @@ class Data51aUnitTests(unittest.TestCase):
                                 ("local_access_unknown","defer_targeted_research"),
                                 ("context_only","defer_targeted_research"),
                                 ("semantic_review_required","semantic_pilot_only")):
-            d={"groups":[{"comparison_gate":status}],
+            group={"base_id":"a","group":"g","strategy":"grouped","destination_ids":["x","y"],
+                   "statuses":{"indicative":3},"individual_statuses":{"indicative":4},
+                   "comparison_gate":status,"individual_comparison_gate":"semantic_review_required"}
+            d={"groups":[group],
                "groups_without_missing_documentation":1,
                "groups_with_all_selected_or_recovered":1,
                "comparison_assessment":"not_performed"}
             gate=rec12d2_gate(d)
             self.assertEqual(gate["recommendation"],decision)
             self.assertFalse(gate["implementation_authorized"])
+            group["individual_comparison_gate"]="missing_or_unusable"
+            self.assertEqual(rec12d2_gate(d)["recommendation"],"defer_targeted_research")
+            self.assertEqual(rec12d2_gate(d)["hypothesis_diagnostics"][0]["base_id"],"a")
 
     def test_paris_sensitivity_changes_priority_not_membership(self):
         discovery=build_exploration_discovery()
@@ -142,6 +184,13 @@ class Data51aIntegratedTest(unittest.TestCase):
         self.assertEqual(queue["directed_pairs"],len(d["research_gaps"]))
         self.assertEqual(queue["canonical_items"],screening["decision_sufficiency"]["gap_counts"]["research_now"])
         self.assertEqual(queue["directed_pairs"],queue["linked_directed_pairs"]+queue["unlinked_directed_pairs"])
+        self.assertEqual(queue["unlinked_directed_pairs"],queue["executable_directed_pairs"]+queue["conditional_directed_pairs"])
+        self.assertTrue(all(not g["canonical_route_deferred"] for g in queue["directed_only_batches"]))
+        lux=next(r for r in report["base_diagnostics"] if r["base_id"]=="luxembourg_city")
+        self.assertEqual(lux["directed_base_id"],"luxembourg")
+        self.assertEqual({r["strategy"] for r in lux["directed_strategies"]},{"individual","grouped","reverse"})
+        for group in d["groups"]:
+            self.assertEqual(sum(group["individual_statuses"].values()),2*len(group["destination_ids"]))
         self.assertEqual(d["base_count"],34)
         self.assertEqual(len(d["rows"]),102)
         self.assertFalse(report["ranking_modified"])
@@ -152,6 +201,20 @@ class Data51aIntegratedTest(unittest.TestCase):
         payload=encode(report)
         self.assertEqual(payload,encode(report))
         self.assertEqual(json.loads(payload)["baseline"],baseline)
-        self.assertIn("Gate REC12D2",markdown(report))
+        for heading in ("Gate REC12D2","Onde aprofundar","Comparabilidade econômica e bloqueios","próximos lotes DATA51B","próximos lotes DATA51C","Investigações condicionadas"):
+            self.assertIn(heading,markdown(report))
+        # Independent run checks data/order determinism, not just re-encoding.
+        self.assertEqual(payload,encode(run_audit(revision=revision)))
         print("DATA51A_SUMMARY "+encode(summary(report)),flush=True)
         print(f"DATA51A_RUNTIME {elapsed:.3f}s; json_bytes={len(payload.encode())}",flush=True)
+
+    def test_full_paris_mandatory_scenario(self):
+        report=run_audit(revision="public-paris-sensitivity",paris_mandatory=True)
+        self.assertEqual(report["scope"]["priorities"]["paris"],"must_visit")
+        self.assertEqual(report["baseline"]["requirements_total"],340)
+        self.assertEqual(report["baseline"]["scope_occurrences"],442)
+        self.assertEqual(report["historical_baseline_comparison"]["status"],"not_equivalent_scope")
+        self.assertFalse(report["finalists_selected"])
+        self.assertFalse(report["rec12d2_gate"]["implementation_authorized"])
+        self.assertEqual(len(report["screening"]["bases"]),34)
+        print("DATA51A_PARIS_SUMMARY "+encode(summary(report)),flush=True)
