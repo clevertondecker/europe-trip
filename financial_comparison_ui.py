@@ -1,5 +1,6 @@
 """FIN05C comparison of the current plan and the single existing simulation."""
 import streamlit as st
+from html import escape
 from data_model import money_brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
@@ -25,6 +26,8 @@ def render_financial_comparison(current, alternative):
         view = None
     if view is None:
         st.warning("Comparação indisponível: uma das estimativas não está reconciliada ou disponível.")
+        st.button("Consultar cotações", key="fin05c_open_quotes",
+                  on_click=select_public_task, args=(st.session_state, "Orçamento", "Cotações"))
         return
     options = base_options(include_candidates=True)
     for column, label, report, projection in zip(
@@ -46,12 +49,37 @@ def render_financial_comparison(current, alternative):
     st.markdown("**Diferença aritmética dos subtotais parciais: " + _delta(view["partial_delta_brl"]) + "**")
     st.caption("Alternativa menos roteiro atual. Não é economia confirmada, margem disponível ou comparação de preços finais. "
                "Os subtotais incluem provisões e excluem despesas ainda não precificadas.")
+    left, right = st.columns(2)
+    left.markdown("**Despesas sem reserva:** " + _delta(view["expense_delta_brl"]))
+    right.markdown("**Reserva:** " + _delta(view["reserve_delta_brl"]))
+    if view["reserve_delta_brl"]:
+        st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
+    if view["assumptions_differ"]:
+        st.info("Premissas financeiras diferentes: confira as parcelas consideradas.")
     if view["coverage_differs"]:
-        st.info("Premissas ou cobertura diferentes: compare as parcelas e suas origens, não escolha pelo menor subtotal.")
-    st.dataframe([{"Categoria": row["label"], "Atual": _money(row["current_brl"]),
-                   "Alternativa": _money(row["alternative_brl"]), "Diferença aritmética": _delta(row["delta_brl"]),
-                   "Origem atual": row["current_origin"], "Origem alternativa": row["alternative_origin"],
-                   "Limitação": row["status"]} for row in view["rows"]], hide_index=True, width="stretch")
+        st.warning("Cobertura ou escopo diferente: não escolha pelo menor subtotal.")
+    st.markdown("#### O que explica a diferença?")
+    rows = sorted(view["rows"], key=lambda r: (r["delta_brl"] is None,
+                  -abs(r["delta_brl"] or 0)))
+    scale = max((abs(r["delta_brl"]) for r in rows if r["delta_brl"] is not None), default=0)
+    for row in rows:
+        delta = row["delta_brl"]
+        st.markdown("**" + row["label"] + "** · " + _delta(delta))
+        st.caption("Atual " + _money(row["current_brl"]) + " → alternativa " + _money(row["alternative_brl"])
+                   + " · " + row["status"])
+        if delta is not None and scale and delta:
+            width = float(abs(delta) / scale * 50)
+            start = 50-width if delta < 0 else 50
+            st.markdown(f'<div aria-label="{escape(_delta(delta))}" style="position:relative;height:8px;'
+                        'background:rgba(128,128,128,.12);border-radius:4px">'
+                        '<span style="position:absolute;left:50%;height:100%;border-left:1px solid currentColor"></span>'
+                        f'<span style="position:absolute;left:{start:.3f}%;width:{width:.3f}%;height:100%;'
+                        'background:#64748b;border-radius:4px"></span></div>',unsafe_allow_html=True)
+    with st.expander("Memória de cálculo comparativa · categorias e origens"):
+        st.dataframe([{"Categoria": row["label"], "Atual": _money(row["current_brl"]),
+                       "Alternativa": _money(row["alternative_brl"]), "Diferença aritmética": _delta(row["delta_brl"]),
+                       "Origem atual": row["current_origin"], "Origem alternativa": row["alternative_origin"],
+                       "Limitação": row["status"]} for row in view["rows"]], hide_index=True, width="stretch")
     if view["unallocated_delta_brl"]:
         st.caption("Diferença aritmética de parcelas sem delta comparável: "
                    + _delta(view["unallocated_delta_brl"]) + ". Não representa economia.")

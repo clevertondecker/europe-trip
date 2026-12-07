@@ -31,3 +31,6 @@ Atue como Staff Software Engineer/UX Designer. Permitir comparar o roteiro salvo
 
 ### Complemento FIN05C
 - Duração italiana exploratória de 8–15 dias, janela recalculada, rascunho FIN05D preserva duração e invalida hipóteses locais quando muda. Hipótese FIN03B do roteiro salvo não é transferida para duração diferente; mantém provisão histórica explícita.
+
+### Correções do review
+- FIN03B recebe snapshot exclusivamente exploratório para 8–15 dias, com distribuição explícita e aprovação própria. Escopo de sessão limpo na troca de plano; mudança italiana revoga aprovação. Comparação separa despesas/reserva e apresenta impactos visuais neutros; memória de cálculo secundária. Testes de janela, isolamento e jornada real adicionados. CI e validação visual pendentes.

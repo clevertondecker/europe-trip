@@ -63,6 +63,8 @@ def compare_route_estimates(current, alternative):
                 (a is not None and b is not None and not a["missing"] and not b["missing"]
                  and (key != "outings" or current["price_state"] == alternative["price_state"] == "empty"))):
             delta = bv - av
+        if key == "italy" and any(not r["italy_hypothesis_adopted"] and r["italy_days"] != r["italy_reference_days"] for r in (current, alternative)):
+            delta = None
         rows.append({"key": key, "label": label, "current_brl": av, "alternative_brl": bv,
                      "delta_brl": delta, "current_origin": _origin(a, key),
                      "alternative_origin": _origin(b, key), "status": status})
@@ -70,9 +72,13 @@ def compare_route_estimates(current, alternative):
     shown_delta = sum((r["delta_brl"] for r in rows if r["delta_brl"] is not None), ZERO)
     return {"current": left, "alternative": right, "rows": tuple(rows),
             "partial_delta_brl": total_delta,
+            "expense_delta_brl": right["expenses_brl"] - left["expenses_brl"],
+            "reserve_delta_brl": right["reserve_brl"] - left["reserve_brl"],
+            "assumptions_differ": (current["rows"] != alternative["rows"] or any(
+                current[k] != alternative[k] for k in ("base_id","base_days","italy_days","reference_label",
+                    "reference_source","fx_eur","fx_chf","italy_hypothesis_adopted","deposit_brl"))),
             "unallocated_delta_brl": total_delta - shown_delta,
             "coverage_differs": any(current[k] != alternative[k] for k in
                                     ("base_id", "base_days", "italy_days", "basket",
                                      "price_state", "pending", "conditional", "other_pending",
-                                     "reference_source", "reference_label", "fx_eur", "fx_chf",
-                                     "italy_hypothesis_adopted"))}
+                                     "reference_source", "italy_hypothesis_adopted"))}

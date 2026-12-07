@@ -86,6 +86,46 @@ class FinancialComparisonTests(unittest.TestCase):
                             window_for_days(self.plan, 60, 12))
         self.assertEqual(self.plan["italy_days"], 15)
 
+    def test_reserve_only_change_and_assumptions(self):
+        alternative = deepcopy(self.current)
+        reserve = next(r for r in alternative["rows"] if r["key"] == "reserve")
+        reserve["amount_brl"] += Decimal("500")
+        alternative["reserve_brl"] += Decimal("500")
+        alternative["partial_total_brl"] += Decimal("500")
+        view = compare_route_estimates(self.current, alternative)
+        self.assertEqual(view["reserve_delta_brl"], Decimal("500"))
+        self.assertEqual(view["expense_delta_brl"], Decimal("0"))
+        self.assertTrue(view["assumptions_differ"])
+        self.assertFalse(view["coverage_differs"])
+
+    def test_alternative_italy_calculator_uses_selected_days(self):
+        from italy_budget_ui import exploratory_italy_plan
+        from italy_honeymoon_model import load_honeymoon, italy_budget_preview, ticket_sample, AIRPORT_TICKET_IDS
+        data = load_honeymoon()
+        before = deepcopy(self.plan)
+        for days in (8, 10, 15):
+            plan = exploratory_italy_plan(self.plan, data, days, "balanced", 3, 0, "maiori")
+            snapshot = plan["italy_proposal"]
+            sample = ticket_sample(data, "balanced", snapshot=snapshot, visits=[])
+            allocations = {r["id"]:"italy" for r in sample["items"] if r["id"] in AIRPORT_TICKET_IDS}
+            preview = italy_budget_preview(data, "balanced", dict(rome_hotel_night=100,
+                coast_hotel_night=100, food_couple_per_day=50, extra_local_transport=100,
+                additional_admissions=0), 6.3, italy_days=days, remaining_allowance_eur=100,
+                airport_allocations=allocations, snapshot=snapshot, visits=[])
+            self.assertTrue(preview["eligible"])
+            self.assertEqual(preview["components_eur"]["food_couple_per_day"], days*50)
+            self.assertEqual(preview["window"]["nights"], days-1)
+        self.assertEqual(self.plan, before)
+
+    def test_italy_state_cleared_on_plan_change(self):
+        from financial_quote_handoff import remember_simulation, restore_simulation
+        state = {"ux_mode_value":"Simulação", "fin05c_italy_days":8,
+                 "fin03b_apply_stale":True}
+        remember_simulation(state, self.plan, "strasbourg", 60, True)
+        restore_simulation(state, {**self.plan, "plan_id":"new"})
+        self.assertNotIn("fin05c_italy_days", state)
+        self.assertNotIn("fin03b_apply_stale", state)
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""
