@@ -190,6 +190,9 @@ class ItalyBudgetAppTests(unittest.TestCase):
             self.assertEqual(italy_row(),reference)
             self.assertTrue(any("Simulação detalhada da Itália temporariamente indisponível" in w.value
                                 for w in app.warning))
+            draft=app.session_state["fin03b_core_draft"]
+            self.assertFalse(any(k.startswith("fin03b_apply_") for k in draft["values"]))
+            self.assertTrue(any(k.endswith("_remaining_allowance") for k in draft["values"]))
             self.assertEqual(app.session_state["advisor_plan"],plan)
         app.run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
@@ -244,6 +247,14 @@ class ItalyBudgetAppTests(unittest.TestCase):
         self.assertTrue(any("Composição reconciliada" in x.value for x in app.info))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         initial_key=consent()[0].key
+        adopted_amount=italy_row()["Simulado (R$)"]
+        app.segmented_control(key="ux64_public_task").set_value("Cotações").run()
+        clean()
+        app.button(key="fin05d_resume_simulation").click().run()
+        clean()
+        self.assertTrue(consent()[0].value)
+        self.assertEqual(consent()[0].key,initial_key)
+        self.assertEqual(italy_row()["Simulado (R$)"],adopted_amount)
         app.checkbox(key="fin01_fx_override").check().run()
         app.number_input(key="unified_fx").set_value(7.2).run()
         clean()

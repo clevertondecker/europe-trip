@@ -1,6 +1,6 @@
 ## FIN05C — Prompt revisado
 
-**Status:** planejamento em draft, aguardar autorização. Depende de FIN05A e FIN05D integrados. Não depende de FIN05B/E. Atualizar main antes de implementar.
+**Status:** implementação autorizada em 07/12/2026; manter em draft até review. Depende de FIN05A e FIN05D integrados. Não depende de FIN05B/E. Atualizar main antes de implementar.
 
 ### Objetivo e limite de responsabilidade
 Atue como Staff Software Engineer/UX Designer. Permitir comparar o roteiro salvo com uma alternativa transitória da viagem completa, sem memorizar números ou repetir pesquisa. REC08 continua sendo o comparador de cidades-base; não duplicar comparação de 34 cidades nem implementar múltiplos TripPlans/UX134. FIN05D já entrega handoff de imóvel ao simulador existente e consulta Cotações.
@@ -22,3 +22,9 @@ Atue como Staff Software Engineer/UX Designer. Permitir comparar o roteiro salvo
 - Strasbourg 15+60, Mulhouse e Colmar, casal, moradia e passeios parciais; usar dados reais e hipóteses explícitas. Executar jornada dashboard → cotações → seleção/adoção FIN02 → comparação → alterar base/duração → identificar deltas e lacunas → retornar → revisar Itália → restaurar. Sem copiar valores, selecionar imóvel novamente ou mutar plano salvo.
 - Testes de mesmos valores/delta zero, soma dos deltas de parcelas alinhadas, desconhecido, cobertura desigual, provisão herdada, dedução/centavos, fonte incompleta, janela, FX, meta opcional, hipótese italiana, restauração/conta e faixa. AppTest de navegação e consumidores reais, sem widgets duplicados ou perda de escopo. Regressões FIN01–05, UX94/127, REC03/04/08 e CONS01; CI completa e review.
 - Validação visual desktop/estreita e estados vazios/parciais, capturas reais quando ambiente permitir. Registrar antes/depois e limitações. Ao final fazer validação da jornada inteira e decidir se B/E possuem lacunas concretas que justifiquem trabalho extra. Nenhum merge sem autorização.
+
+
+### Execução sobre main e91f9a0
+- Implementar o comparador como projeção pura dos dois relatórios FIN04A, com agrupamentos FIN05A e diferenças aritméticas em centavos. Não chamar um segundo editor FIN04A; ler baseline com current_itinerary_projection, renderizar alternativa uma única vez e reutilizar seu retorno. Mostrar lacunas, origem, provisões, ajustes e reserva separadamente; nunca indicar economia comprovada.
+- Manter controles existentes, retorno FIN05D, faixa e meta opcionais. Não alterar a identidade da janela, o TripPlan, nem a confirmação italiana. Nesta primeira implementação a duração italiana permanece a do roteiro salvo: uma duração alternativa independente exige evolução conjunta do escopo FIN05D/FIN03B; não improvisar uma alteração que invalide o handoff ou reaproveite aprovação de outra janela.
+- Adicionar testes de paridade, valores desconhecidos, deduções, diferentes cidades/durações e renderização read-only. Validar jornada real e revisar UI antes de liberar o PR; CI integral necessária. Nenhum merge automático.

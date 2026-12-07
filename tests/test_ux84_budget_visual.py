@@ -48,7 +48,8 @@ class BudgetUx84Tests(unittest.TestCase):
         self.assertIn('budget_scenario=budget',settings)
         self.assertIn('update_fields(**changes)',settings)
         self.assertIn('sync_sources["finance"]["status"] == "live"',app)
-        self.assertIn('render_quotes_summary(data,plan,finance_live)',(ROOT/"budget_sections_ui.py").read_text())
+        self.assertIn('render_financial_quotes(data,active_plan(),live_finance)',app)
+        self.assertNotIn('render_quotes_summary(data,plan,finance_live)',(ROOT/"budget_sections_ui.py").read_text())
 
     def test_native_navigation_from_financial_overview(self):
         from streamlit.testing.v1 import AppTest
