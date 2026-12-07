@@ -308,6 +308,10 @@ def summary(report):
             "queue_counts":{k:v for k,v in report["queue"].items() if isinstance(v,int)},
             "first_canonical_batches":[{k:b[k] for k in ("batch_id","kind","topic_id","priority","action")}
                                        for b in report["queue"]["canonical_batches"][:10]],
+            "first_stay_batches":[{"batch_id":b["batch_id"],"priority":b["priority"],"base_ids":sorted({i["base_id"] for i in b["items"]}),
+                                   "item_kinds":sorted({i.get("component",i.get("kind","stay")) for i in b["items"]})}
+                                  for b in [x for x in report["queue"]["canonical_batches"] if x["kind"]=="stay"][:10]],
+            "scenario_dependencies":report["screening"]["decision_sufficiency"]["visit_scenario_affected_components"],
             "first_directed_batches":[{k:b[k] for k in ("origin_id","destination_id","editorial_priority","affected_bases")}
                                       for b in report["queue"]["directed_only_batches"][:10]],
             "rec12d2_gate":{k:v for k,v in report["rec12d2_gate"].items() if k!="hypothesis_diagnostics"}}
@@ -315,25 +319,78 @@ def summary(report):
 
 def markdown(report):
     b=report["baseline"]
-    lines=["# DATA51A — auditoria de suficiência", "", f'Revisão: `{report["revision"]}`.',
+    rows=report["screening"]["bases"]
+    names={row["base_id"]:row["name"] for row in rows}
+    queue=report["queue"]
+    suff=report["screening"]["decision_sufficiency"]
+    lines=["# DATA51A — auditoria de suficiência", "", "Revisão: "+report["revision"],
            "", "Cesta pública: "+", ".join(f"{d} ({p})" for d,p in sorted(report["scope"]["priorities"].items())),
            "", f'Requisitos mínimos: {b["requirements_met"]}/{b["requirements_total"]}; cidades completas: {len(b["baseline_complete_ids"])}/{b["base_count"]}.',
            f'Ocorrências REC12B avaliadas: {b["assessed_occurrences"]}/{b["scope_occurrences"]}; imperdíveis pendentes: {b["mandatory_pending_occurrences"]}.',
            "", "| Cidade | REC12B | Avaliados | Imperdíveis pendentes | Dimensões pendentes |",
            "|---|---|---:|---|---|"]
-    for r in report["screening"]["bases"]:
-        lines.append(f'| {r["name"]} | {r["rec10_category"]} | {r["assessed"]["numerator"]}/{r["assessed"]["denominator"]} | '
-                     + (", ".join(r["must_pending_ids"]) or "—") + " | "
-                     + (", ".join(r["minimum_screening"]["missing_reference_dimensions"]) or "—") + " |")
+    for row in rows:
+        lines.append(f'| {row["name"]} | {row["rec10_category"]} | {row["assessed"]["numerator"]}/{row["assessed"]["denominator"]} | '
+                     + (", ".join(row["must_pending_ids"]) or "—") + " | "
+                     + (", ".join(row["minimum_screening"]["missing_reference_dimensions"]) or "—") + " |")
+    labels={"competitive_logistics":"Logística competitiva",
+            "potentially_competitive":"Logística promissora",
+            "collective_route_bound":"Qualificação pode mudar com lacunas coletivas",
+            "documented_logistics_disadvantage":"Desvantagem logística documentada",
+            "indeterminate":"Logística indeterminada",
+            "economic_exploration_allowed":"Investigação econômica permitida"}
+    lines.extend(["","## Onde aprofundar (não são finalistas)",""])
+    for key,label in labels.items():
+        ids=report["investigation_groups"].get(key,[])
+        lines.append(f'- **{label} ({len(ids)}):** '+(", ".join(names[x] for x in ids) or "Nenhuma"))
+    lines.extend(["","Os grupos podem se sobrepor; limites coletivos não demonstram impacto de uma rota isolada.",
+                  "", "## Comparabilidade econômica e bloqueios", ""])
+    historical=report["historical_baseline_comparison"]
+    if historical["status"]=="documented_aggregate_same_public_scope":
+        lines.append(f'- Baseline histórica (DATA50A): {historical["pending_before"]} → {historical["pending_after"]} pendências; '
+                     f'{historical["complete_before"]} → {historical["complete_after"]} cidades completas. Mesmo conjunto e critérios; não atribui ganho a um PR isolado.')
+    else:
+        lines.append("- DATA50A histórica não tem escopo equivalente; não calcular delta.")
+    for kind,count in b["reference_cities"].items():
+        lines.append(f'- {kind}: {count}/{b["base_count"]} cidades com referência mínima.')
+    economics=[row["economics_and_stay"] for row in rows]
+    for label,field in (("Faixa de custo integral documentada","complete_cost_range_brl"),
+                        ("Faixa de moradia com requisitos anunciados","work_ready_expense_range_brl")):
+        lines.append(f'- {label}: {sum(e[field] is not None for e in economics)}/{b["base_count"]}.')
+    lines.append(f'- Trabalho remoto para duas pessoas verificado: {sum(e["two_person_remote_work_verified"] for e in economics)}/{b["base_count"]}.')
+    for blocker in suff["shared_blockers"]:
+        affected=blocker["affected_components_by_base"]
+        components=sorted({component for values in affected.values() for component in values})
+        lines.append(f'- Bloqueio de dados {blocker["reason"]}: {len(affected)} cidades; {", ".join(components)}. Não é fila de coleta.')
+    scenario=suff["visit_scenario_affected_components"]
+    lines.append(f'- Dependência de cenário de visitas: {len(scenario)} cidades. Confirmar datas/agrupamento antes de cotar componentes dependentes.')
+    lines.append("- Disponibilidade, termos de contratação e condições reais de trabalho em 2027 exigem confirmação posterior.")
     lines.extend(["","## Pesquisa DATA47D (ordem canônica)",""])
-    for batch in report["queue"]["canonical_batches"][:10]:
+    for batch in queue["canonical_batches"][:10]:
         lines.append(f'- {batch["batch_id"]} · {batch["priority"]} · {batch["kind"]}/{batch["topic_id"]} · {len(batch["items"])} itens · {batch["action"]}')
-    lines.extend(["","## Pesquisa direcional residual (ordem editorial)",""])
-    for gap in report["queue"]["directed_only_batches"][:10]:
+    lines.extend(["","## Hospedagem e trabalho remoto — próximos lotes DATA51B",""])
+    stay=[batch for batch in queue["canonical_batches"] if batch["kind"]=="stay"]
+    for batch in stay[:10]:
+        affected=sorted({i["base_id"] for i in batch["items"]})
+        kinds=sorted({i.get("component",i.get("kind","stay")) for i in batch["items"]})
+        lines.append(f'- {batch["batch_id"]} · {batch["priority"]} · '+", ".join(names[x] for x in affected)+": "+", ".join(kinds))
+    lines.append(f"Exibidos até 10 de {len(stay)} lotes de estadia, mantendo a ordem DATA47D.")
+    lines.extend(["","## Pesquisa direcional executável — próximos lotes DATA51C",""])
+    for gap in queue["directed_only_batches"][:10]:
         lines.append(f'- {gap["editorial_priority"]} · {gap["origin_id"]} → {gap["destination_id"]} · {len(gap["affected_bases"])} bases')
+    lines.extend(["",f'{queue["executable_directed_pairs"]} pares residuais executáveis; {queue["linked_directed_pairs"]} já associados a lotes DATA47D.',
+                  "", "## Investigações condicionadas ou adiadas", "",
+                  f'DATA47D: {suff["gap_counts"]["deferred_research"]} lacunas adiadas. REC12D1: {queue["conditional_directed_pairs"]} pares condicionados (contagens não aditivas).'])
+    for gap in queue["conditional_directed_batches"][:5]:
+        lines.append(f'- {gap["origin_id"]} → {gap["destination_id"]}: {gap["dependency"]}')
     gate=report["rec12d2_gate"]
     lines.extend(["","## Gate REC12D2","",f'{gate["recommendation"]}: {gate["reason"]}',
-                  "", "## Limitações", "", *("- "+x for x in report["limitations"]),
+                  f'{gate["semantic_review_candidates"]}/{gate["group_count"]} hipóteses sem bloqueio documental em ambas as estratégias.'])
+    for counts in gate["paired_gate_counts"]:
+        lines.append(f'- Agrupado: {counts["grouped_gate"]}; individual: {counts["individual_gate"]} — {counts["count"]} hipóteses.')
+    for candidate in gate["candidates"]:
+        lines.append(f'- Piloto: {candidate["base_id"]} · {candidate["group"]} · {candidate["strategy"]} (sem confirmação semântica).')
+    lines.extend(["", "## Limitações", "", *("- "+x for x in report["limitations"]),
                   "", "Consultar JSON integral para fontes, condições, bloqueios e todos os lotes."])
     return "\n".join(lines)+"\n"
 
