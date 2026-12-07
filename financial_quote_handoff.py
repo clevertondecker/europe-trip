@@ -89,6 +89,7 @@ def request_reference(state, plan, row, window):
     scope = plan_scope(plan, state.get("rec03a_identity"))
     days = window["nights"] + 1
     if (not private_allowed(state, plan, row["kind"]) or not row["applicable"] or row["amount"] is None
+            or (row["kind"] == "simple" and row.get("quote", {}).get("plan_id") != plan["plan_id"])
             or window != window_for_days(plan, days)):
         raise ValueError("Referência não elegível para esta janela")
     state[PENDING] = {"scope": scope, "base_id": row["base_id"], "id": row["id"],

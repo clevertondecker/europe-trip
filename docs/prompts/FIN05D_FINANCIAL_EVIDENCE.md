@@ -38,3 +38,5 @@ Entregar a atividade pública Cotações com uma jornada real entre identificar 
 - Cotações privadas UX38 e pesquisas assistidas HOUSING01 mediante opt-in; referências reavaliadas no FIN02, sem cópia para repositório ou carga automática de UX38 durante o encaminhamento. Reuso de preparação das fontes.
 - Tabela resumida com filtros, detalhes de fonte e caução, indicação de cidade/dias, CTA no dashboard sem CRUD duplicado. Prévia contra provisão e hipótese anterior quando contexto e premissas cambiais equivalentes.
 - CI anterior falhou apenas pelo contrato UX31 de contagem de atividades: 14 para 15 com a nova rota. Atualizado teste explícito de Cotações. Novas validações ainda necessárias; outras categorias seguem pendentes.
+
+- Testes adicionais: mudança de cidade/duração com descarte de hipóteses locais, preservação de câmbio/reserva, seleção privada restrita à coleção e plano, nova confirmação por token, adoção real e reconciliação do delta, ida/volta e desfazer no AppTest. A CI precisa confirmar os novos testes.

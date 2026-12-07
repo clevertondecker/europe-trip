@@ -37,8 +37,9 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                 st.session_state[widget_key] = draft[widget_key]
             value = widget(*args, **kwargs)
             rendered[widget_key] = value
-            if st.session_state.get(ACTIVE) is quote_ctx:
+            if st.session_state.get(ACTIVE) is not None:
                 quote_ctx["draft"] = dict(rendered)
+                st.session_state[ACTIVE] = quote_ctx
             return value
         return widget(*args, **kwargs)
     handoff=comparison_housing_reference(st.session_state.get("rec08_hypotheses",{}).get(base_id),
@@ -53,10 +54,16 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             st.session_state[ns+"simple"] = quote_ctx["kind"] == "simple"
             st.session_state[ns+"market"] = quote_ctx["kind"] == "assisted"
         if not tracked(st.checkbox,"Consultar evidências de moradia",key=ns+"open"):
+            # Turning off the editor must revoke a previously saved approval.
+            if quote_ctx:
+                for stale in list(st.session_state):
+                    if isinstance(stale,str) and stale.startswith(ns) and stale.endswith("_apply"):
+                        st.session_state.pop(stale,None)
             return None
         research=load_research(include_candidates=True)
         names={x["id"]:x["name"] for x in research["cities"]}
         if base_id not in names:
+            st.session_state.pop(ACTIVE,None)
             st.info("Cidade ainda sem cadastro na pesquisa de moradia.")
             return None
         st.caption(f'{window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
@@ -82,6 +89,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         scope=set(compare)|{base_id}
         visible=[x for x in rows if x["base_id"] in scope]
         if not visible:
+            st.session_state.pop(ACTIVE,None)
             st.info("Nenhuma referência documental para estas cidades. Isso não significa custo zero.")
             return None
         table=[]
