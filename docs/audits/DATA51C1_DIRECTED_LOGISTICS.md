@@ -148,3 +148,17 @@ Segunda estratégia em seis pares da rodada 1, autorizada continuidade de pesqui
 
 ## Rodada 2D — seis retornos de Colmar (07/12/2026)
 Uma admissão proposta: Basel SBB→Colmar, TER 96272 de 07/12, 18:51–19:34 (43 min), SNCF última perna publicada na opção Genève–Colmar e Trayn tabela datada de paradas com chegada separada de partida 19:36. A página direta de 08/12 não é corroboração de 07/12. Mesmo feed, sem operação ou 2027. Cinco pares contextuais: Amsterdam opção integral de 06/12 via Paris Nord/Est 430 min e cadeia de 08/12 via Bruxelas/Strasbourg 581 min (Eurostar não aceito e conexão interstation não comprovada); Lauterbrunnen interrupção West–Ost e captura histórica; Riquewihr ônibus 816 32 min secundário datado, operador aberto na direção inversa; Haut-Koenigsbourg L500 calendário laranja de 08/12 (PDF p.1 visualizado), 15:35–16:05 + TER 16:41–16:51, 76 min e espera nominal 36 min, não admitido sem evidência GTFS; Vianden resumo começa Luxemburgo e opção integral antiga. Não mudar contrato. 60 pares distintos, 73 tentativas, rodada 2 26/40; 60 novos pares no teto global, 14 vagas nesta rodada. 37 ganhos validados no último HEAD verde anterior, 5 propostos 2C + 1 2D; ganho geral projetado 115/438 caso todos validados. CI de 2C ainda sem run retornado ao consultar; sem merge.
+
+## Rodada 2E — seis retornos de Kehl/Offenburg e três retentativas (07/12/2026)
+CI 47910819236 integralmente aprovada: 43 novos bilaterais, A 44/102 (28/31 imperdíveis), B 40/90 (27/28 imperdíveis), global 115/438. Seis novos pares prioritários com tabelas oficiais de 08/12. Colmar e Belfort são bases e Kehl/Offenburg são destinos do catálogo: precedência base_to_destination, embora sejam retornos na análise pública de Kehl/Offenburg. Não rotular artificialmente como explicit return. Nenhuma referência anterior substituída; exigir ausência de mudança no escopo público de ida e verificar delta na CI. Basel→Strasbourg TER 96234 (L229–236); Colmar→Strasbourg TER 96234 (L181–184, saída 18:06, não chegada 18:04); Belfort→Mulhouse TER 30429 (L150–157); Mulhouse→Strasbourg TER 96238 (L227–232). Mesma data para todas as tabelas. Conexões em Strasbourg 39/43 min, em Mulhouse 36 min. Alternativas com 9/13 min não usadas. Três retentativas dos diretos pendentes: Obernai→Sélestat/Strasbourg sem página Trayn reproduzível; Strasbourg→Mulhouse 08/12 operador confirmado mas Trayn só explicita chegada intermediária em 07/12, link datado sem tabela. Não afirmar corroboração 08/12. Não substituir diretos por desvios artificiais. 
+
+| Par | Horário | Min | Trocas |
+|---|---|---:|---:|
+| basel → kehl | 17:21–19:32 | 131 | 1 |
+| basel → offenburg | 17:21–19:39 | 138 | 1 |
+| colmar → kehl | 18:06–19:32 | 86 | 1 |
+| colmar → offenburg | 18:06–19:39 | 93 | 1 |
+| belfort → kehl | 17:36–20:32 | 176 | 2 |
+| belfort → offenburg | 17:36–20:52 | 196 | 2 |
+
+66 pares distintos, 82 tentativas; rodada 2 35/40, 5 vagas nesta rodada, 54 novos pares no teto global. 43 ganhos confirmados + seis propostos; projeção A 50/102, geral 121/438, sujeita a CI. Não mergear.

@@ -919,6 +919,119 @@
         "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/"
       ],
       "notes": "Opened bus page L41–60 begins Luxembourg Gare Centrale despite Vianden label; 5h58 cannot represent a proven integral return. Older integral page (1.6 years) L58–76 gives 7h25 bus and 4h50 bus/train; no current dated leg chain. RGTR 181 context only. No admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 17:21–19:32, 131 min. TER 96234 + TER 87455; esperas Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo destination_to_base. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 17:21–19:39, 138 min. TER 96234 + TGV INOUI 9531; esperas Strasbourg 39 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo destination_to_base. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "colmar",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 18:06–19:32, 86 min. TER 96234 + TER 87455; esperas Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "colmar",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 18:06–19:39, 93 min. TER 96234 + TGV INOUI 9531; esperas Strasbourg 39 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "belfort",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 17:36–20:32, 176 min. TER 30429 + TER 96238 + TER 87457; esperas Mulhouse 36 min, Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "belfort",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 17:36–20:52, 196 min. TER 30429 + TER 96238 + TER 87457; esperas Mulhouse 36 min, Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "obernai",
+      "destination_id": "selestat",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/selestat",
+        "https://trayn.fr/train/31720/"
+      ],
+      "notes": "08/12 SNCF direct TER 31720 19:26–20:00, 34 min, L21–23,287–297. Trayn page unavailable and indexed search returned only generic pages. Do not promote a longer detour through Strasbourg merely to bypass exact direct service review."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://trayn.fr/train/31631/",
+        "https://trayn.fr/train/31629/"
+      ],
+      "notes": "08/12 SNCF direct TER 31631 19:27–19:59, 32 min L21–23,320–327; alternate TER 31629 18:52–19:21 L311–319. Both Trayn pages unavailable; no exact independent corroboration of dated clocks."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+        "https://www.sncf-connect.com/train/trajet/strasbourg/mulhouse",
+        "https://trayn.fr/train/96269/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96269"
+      ],
+      "notes": "SNCF dated 08/12 direct TER 96269 20:21–21:14 L21–23,227–232. Trayn 07/12 stop table L29–37 explicitly distinguishes Mulhouse arrival 21:14 from departure 21:16. 08/12 is listed for terminal Basel 21:38, but date-specific link opens generic search, no exact 08/12 intermediate arrival table. SNCF route variant still 08/12, no same-date secondary corroboration. No promotion."
     }
   ],
   "closed_rounds": [
