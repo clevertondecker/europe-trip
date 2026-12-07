@@ -768,6 +768,79 @@
         "https://www.sncf-connect.com/train/horaires/thionville/fribourg-en-brisgau"
       ],
       "notes": "08/12/2026, 16:04–20:26, 262 min, TER 88743 + TER 30311 + TGV 9531, waits 15/68 min. Direct integral page unavailable; same-date three direct tables and Thionville–Strasbourg full option confirm first two legs. Prior 168-min historical minimum pending, not comparable; preserved in manifest. CI 47894783073 exposed six failures and a change in city category; withdraw promotion, keep original live and full composition in round 2B audit. No coverage gain. Further corroboration required."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "colmar",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/colmar",
+        "https://trayn.fr/train/2377/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2377, 18:55–21:20, 145 min, 0 trocas. SNCF L21–23,161–166; Trayn L35–43,56–61. Original candidate matched. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "strasbourg",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://trayn.fr/train/2425/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2425, 18:23–20:08, 105 min, 0 trocas. SNCF L21–23,124–127; Trayn L17–31. Original candidate matched; no service 07/12 is not evidence against 08/12. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "metz",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz",
+        "https://trayn.fr/train/2625/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2625, 18:40–20:10, 90 min, 0 trocas. SNCF L21–23,71–75; Trayn L36–56. Alternative to 2833; 08/12 exact terminal arrival, intermediate Metz on 2833 not assumed from 07/12. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "mulhouse",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/mulhouse",
+        "https://trayn.fr/train/6711/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 6711, 18:52–21:51, 179 min, 0 trocas. SNCF L21–23,223–229; Trayn L39–67. Alternative to 9223; Hall 1 & 2 is same Gare de Lyon. Mulhouse terminal arrival, not intermediate departure. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "dijon",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/dijon",
+        "https://trayn.fr/train/17781/"
+      ],
+      "notes": "2026-12-08, TER 17781, 19:27–22:25, 178 min, 0 trocas. SNCF L21–23,136–146; Trayn L43–75,80–83. Alternative to early 6741; Paris Bercy (not Gare de Lyon) on 08/12 confirmed by dated list and route variation explanation. Dijon Ville is central Dijon. Not a minimum. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "belfort",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/belfort",
+        "https://trayn.fr/train/39551/",
+        "https://trayn.fr/train/839551/"
+      ],
+      "notes": "SNCF 08/12 L21–23,26–38: TRAIN NOMAD 39551 Paris Est 06:42–Belfort-Ville 10:49. Trayn 39551 unavailable; 839551 has same corridor and 07/12 arrival 10:47, different service identifier, 08/12 list describes Mulhouse terminus and intermediate Belfort departure 10:51. No proven exact service identity or 08/12 Belfort arrival. Do not promote."
     }
   ],
   "closed_rounds": [
