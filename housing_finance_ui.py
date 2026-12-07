@@ -118,12 +118,11 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
             candidate=matching_reference(quote_ctx,list(applicable.values()),window)
             if candidate is None:
                 st.warning("A referência encaminhada mudou ou não está mais disponível. Selecione novamente; nada foi aplicado.")
-                st.session_state.pop(ACTIVE,None)
                 for stale in list(st.session_state):
                     if isinstance(stale,str) and stale.startswith(ns) and stale not in (
                             ns+"open",ns+"simple",ns+"market",ns+"compare",ns+"refresh_quotes"):
                         st.session_state.pop(stale,None)
-                quote_ctx=None
+                quote_ctx=switch_editor_reference(st.session_state,quote_ctx,None,window,rendered)
                 draft={}
             elif quote_ctx.get("fresh"):
                 st.session_state[ns+"selected"]=candidate["id"]

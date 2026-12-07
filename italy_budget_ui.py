@@ -65,6 +65,7 @@ def _copy_support_inputs(scope,variant,key,fields):
             if isinstance(name,str) and name.startswith("fin03b_apply_"):
                 st.session_state.pop(name,None)
         st.session_state.pop(SUPPORT_DRAFT,None)
+        st.session_state["fin03b_revoke_core_approval"]=True
         st.caption("Valores copiados. Revise traslados, provisão restante e confirme novamente.")
 
 
@@ -170,9 +171,6 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             name=key+field
             if name not in st.session_state and name in saved:
                 st.session_state[name]=saved[name]
-        if any(name.startswith("fin03b_apply_") and name in st.session_state
-               for name in saved):
-            saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_") or k in st.session_state}
         try:
             from italy_housing_ui import (render_housing_inputs,render_base_comparison,
                                           render_duration_comparison,render_exit_comparison,
@@ -184,6 +182,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
                       "coast_base_proposed":coast_base}
         housing_draft_changed=render_housing_inputs(plan,distribution,key,fields) if render_housing_inputs else False
+        if st.session_state.pop("fin03b_revoke_core_approval",False) or housing_draft_changed:
+            saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
         values={}
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:

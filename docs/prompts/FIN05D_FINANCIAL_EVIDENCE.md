@@ -40,3 +40,9 @@ Entregar a atividade pública Cotações com uma jornada real entre identificar 
 - CI anterior falhou apenas pelo contrato UX31 de contagem de atividades: 14 para 15 com a nova rota. Atualizado teste explícito de Cotações. Novas validações ainda necessárias; outras categorias seguem pendentes.
 
 - Testes adicionais: mudança de cidade/duração com descarte de hipóteses locais, preservação de câmbio/reserva, seleção privada restrita à coleção e plano, nova confirmação por token, adoção real e reconciliação do delta, ida/volta e desfazer no AppTest. A CI precisa confirmar os novos testes.
+
+### Segunda revisão de moradia
+- Transição central de cidade/duração tanto por Cotações como por controles de Simulações, removendo ajustes locais, confirmações e mensalidades incompatíveis; parâmetros gerais preservados. Editor mantém contexto ao trocar referência, mas não confirmação anterior. UX38 conserva coleção em falha de refresh somente para consulta, bloqueando adoção até refresh válido.
+- FIN03B guarda apenas controles essenciais renderizados no próprio escopo e confirmação por fingerprint, revogada por cópia/alteração ITA03; editor ITA03 mantém campos da hipótese preparada. FIN04A já preserva seus shadows na ida direta a Cotações; mudança de escopo continua invalidando a faixa por contrato. Não criar segundo armazenamento financeiro.
+- Valor da moradia da alternativa passa a ser referência principal quando calculada, com a referência oficial secundária; mensagens distinguem nova referência de reentrada. Tabela permanece com seletor explícito (seleção por linha é melhoria opcional, não implementada).
+- Testes de transição direta e retorno, substituição de referência, coleção desatualizada e recuperação, retorno do FIN03B, mudança cambial já coberta. CI do commit 5d39caa aprovada integralmente; nova CI ainda necessária. Integração de outras categorias e validação visual seguem pendentes.

@@ -12,7 +12,8 @@ from housing_finance_model import housing_finance_options
 from rec08_economic_comparison_model import housing_window
 from financial_quote_handoff import (PUBLIC_KINDS, ACTIVE, PENDING, ERROR, request_reference,
     apply_reference_request, active_reference, matching_reference, editor_namespace,
-    remember_simulation, restore_simulation, window_for_days, load_housing_references, SIM_DRAFT)
+    remember_simulation, restore_simulation, window_for_days, load_housing_references, SIM_DRAFT,
+    switch_editor_reference, private_allowed)
 from rec03a_session import sync_identity, clear_recommendation_context
 from trip_plan_model import new_plan
 from quote_research_model import new_quote, empty_collection, upsert_quote
@@ -111,6 +112,55 @@ class QuoteHandoffTests(unittest.TestCase):
         self.assertEqual(state[ACTIVE]["draft"],{})
         self.assertIsNone(active_reference(state,{**plan,"plan_id":"other"},row["base_id"],window))
 
+    def test_direct_city_and_duration_changes_revoke_old_approval(self):
+        plan=new_plan()
+        state={"rec03a_identity":"a","ux_mode_value":"Simulação",
+               "scenario_base_selected":"nancy","ux_days_value":60,
+               "unified_rent_extra":2000,"unified_transit_extra":250,
+               "fin01_months_enabled_nancy_60":True,"fin01_months_nancy_60":3,
+               "rec04_deposit_nancy":1200,"unified_fx":7.0}
+        window=window_for_days(plan,60)
+        _,rows=load_housing_references(window,plan["plan_id"])
+        row=eligible(rows)
+        request_reference(state,plan,row,window)
+        apply_reference_request(state,plan)
+        ns=editor_namespace(plan,"a","nancy",window)
+        state[ns+"old_apply"]=True
+        remember_simulation(state,plan,"nancy",60,True)
+        state["scenario_base_selected"]="colmar"
+        self.assertTrue(restore_simulation(state,plan))
+        for k in ("unified_rent_extra","unified_transit_extra","rec04_deposit_nancy",
+                  "fin01_months_nancy_60",ns+"old_apply",ACTIVE):
+            self.assertNotIn(k,state)
+        self.assertEqual(state["unified_fx"],7.0)
+        state["scenario_base_selected"]="nancy"
+        self.assertTrue(restore_simulation(state,plan))
+        self.assertNotIn(ns+"old_apply",state)
+        state["unified_rent_extra"]=500
+        remember_simulation(state,plan,"nancy",60,True)
+        state["ux_days_value"]=55
+        self.assertTrue(restore_simulation(state,plan))
+        self.assertNotIn("unified_rent_extra",state)
+
+    def test_switch_editor_keeps_context_but_not_confirmation(self):
+        plan=new_plan()
+        window,rows=fixture_rows(plan)
+        row=eligible(rows)
+        state={"rec03a_identity":"a"}
+        request_reference(state,plan,row,window)
+        apply_reference_request(state,plan)
+        ctx=state[ACTIVE]
+        ctx["draft"]={"previous_apply":True}
+        other={**row,"id":"another-reference"}
+        result=switch_editor_reference(state,ctx,other,window,{"selector":other["id"]})
+        self.assertEqual(result["id"],other["id"])
+        self.assertEqual(result["draft"],{"selector":other["id"]})
+        self.assertEqual(matching_reference(result,[other],window),other)
+        result=switch_editor_reference(state,result,None,window,{"selector":None})
+        self.assertIsNone(result["id"])
+        self.assertIsNotNone(active_reference(state,plan,row["base_id"],window))
+        self.assertIsNone(matching_reference(result,rows,window))
+
     def test_private_reference_scoped_to_loaded_collection_and_plan(self):
         plan = new_plan()
         window = housing_window(plan)
@@ -129,6 +179,15 @@ class QuoteHandoffTests(unittest.TestCase):
         self.assertTrue(apply_reference_request(state,plan))
         ctx=active_reference(state,plan,row["base_id"],window)
         self.assertEqual(matching_reference(ctx,rows,window),row)
+        state["ux38_refresh_failed"]=True
+        self.assertFalse(private_allowed(state,plan,"simple"))
+        self.assertIsNone(active_reference(state,plan,row["base_id"],window))
+        with self.assertRaises(ValueError):
+            request_reference(state,plan,row,window)
+        state.pop("ux38_refresh_failed")
+        self.assertTrue(private_allowed(state,plan,"simple"))
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
         state["ux38_context"]=("b","private-key")
         self.assertIsNone(active_reference(state,plan,row["base_id"],window))
         _,other=load_housing_references(window,"another-plan",simple=collection["quotes"])
@@ -198,6 +257,14 @@ class QuoteJourneyAppTest(unittest.TestCase):
             confirmed.uncheck().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             self.assertEqual(subtotal(),prior)
+            app.number_input(key="unified_rent_extra").set_value(2000).run()
+            app.selectbox(key="ux94_simulation_city").set_value("colmar").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.number_input(key="unified_rent_extra").value,0)
+            app.number_input(key="unified_transit_extra").set_value(250).run()
+            app.slider(key="unified_stay").set_value(55).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.number_input(key="unified_transit_extra").value,0)
             self.assertEqual(app.session_state["advisor_plan"],before)
 
 
