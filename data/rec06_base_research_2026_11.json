@@ -9779,6 +9779,79 @@
         "checked_at": "2026-12-07"
       },
       "notes": "DATA51C1: TER 17781, direto 2026-12-08 19:27–22:25. SNCF Connect e Trayn coincidem em serviço, data e relógios de origem/destino. Mesmo feed SNCF, não confirmação independente. Alternative to early 6741; Paris Bercy (not Gare de Lyon) on 08/12 confirmed by dated list and route variation explanation. Dijon Ville is central Dijon. Not a minimum. Amostra publicada de retorno, não mínimo, preço, frequência, operação ou 2027."
+    },
+    {
+      "base_id": "basel",
+      "destination_id": "colmar",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_dated_rail_service",
+      "duration_kind": "service_duration",
+      "duration_min": 43,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+      "origin_station": "Basel SBB",
+      "destination_station": "Colmar",
+      "service_date": "2026-12-07",
+      "checked_at": "2026-12-07",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "service_sample": {
+        "date": "2026-12-07",
+        "departure_local": "18:51",
+        "arrival_local": "19:34",
+        "duration_min": 43,
+        "transfers": 0
+      },
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "agreement_kind": "exact_dated_service",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Basel SBB",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 43,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-07",
+            "departure_local": "18:51",
+            "arrival_local": "19:34",
+            "transfers": 0,
+            "service_id": "96272",
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-12-07"
+          },
+          {
+            "source_url": "https://trayn.fr/train/96272/",
+            "provider": "Trayn",
+            "mode": "rail",
+            "origin_station": "Basel SBB",
+            "destination_station": "Colmar",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 43,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-07",
+            "departure_local": "18:51",
+            "arrival_local": "19:34",
+            "transfers": 0,
+            "service_id": "96272",
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-12-07"
+          }
+        ],
+        "checked_at": "2026-12-07"
+      },
+      "notes": "DATA51C1: TER 96272, 07/12/2026 Basel SBB 18:51–Colmar 19:34. Trecho direto publicado como última perna da opção Genève–Colmar (cabeçalho L21–23, L253–267). Trayn tabela datada 07/12 distingue chegada Colmar 19:34 de partida 19:36 (L21–30). Tabela direta Basel–Colmar 08/12 confirma mesmo serviço mas não usada como corroboração de data 07/12. Mesmo feed SNCF; não confirmação independente, mínimo, tarifa, frequência, operação ou 2027."
     }
   ],
   "housing": [
