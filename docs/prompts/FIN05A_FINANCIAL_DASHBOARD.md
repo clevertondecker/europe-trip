@@ -1,38 +1,27 @@
-# FIN05A — Dashboard financeiro visual e orientado à decisão
+## FIN05A — Prompt revisado
 
-**Status:** proposta para avaliação do proprietário. Não implementar, marcar ready ou mergear antes de autorização explícita. Base analisada: main `7b9503d` (FIN04B + CONS01).
+**Status:** planejamento em draft. Não implementar, marcar ready ou mergear sem aprovação explícita. Base auditada: main `7b9503d`.
 
-## Prompt de implementação
-Atue como Staff Software Engineer Python/Streamlit e UX Designer especializado em planejamento de viagens pessoais. Implemente a primeira etapa FIN05 para o casal que viajará em 2027: lua de mel na Itália e estadia prolongada em uma cidade-base europeia, com passeios. O usuário precisa entender o orçamento em poucos segundos, sem um teto artificial de R$60/70 mil. As capturas atuais revelam excesso de legendas de mesmo peso, grandes espaços vazios, números sem contexto e seções recolhidas que escondem informação decisória.
+### Contexto e decisão de produto
+Atue como Staff Software Engineer Python/Streamlit e UX Designer. O casal precisa entender quanto a viagem poderá custar, o que pesa no orçamento e o que ainda merece pesquisa. Jornada reversível: Entender (Visão financeira), Pesquisar (Cotações), Simular (Simulações), sem wizard. Definir desde já a arquitetura de informação dessas três atividades. Cotações só vira tarefa pública quando FIN05D entregar conteúdo funcional; memória de cálculo permanece secundária. Reaproveitar navegação pública/legada e design system. Esta entrega incorpora os insights essenciais de FIN05B e fundação de navegação de FIN05E; não depende deles.
 
-## Objetivo e experiência
-Na Visão financeira, antes dos detalhes técnicos, apresentar:
-1. Cabeçalho compacto integrado ao design system atual: nome da base real, dias totais, duração italiana e na base, dois adultos, fonte/atualidade da estimativa.
-2. Hero financeiro com **subtotal das despesas consideradas (inclui reserva)**, valor sem reserva e reserva já incluída. Estado parcial/indisponível inequívoco; nunca chamar de preço final, mínimo garantido, economia ou saldo. Faixa adicional válida do FIN04A aparece junto ao subtotal, separada e não duplicada.
-3. Distribuição de recursos legível sem expandir nada. Gráfico de barras horizontais com valores em BRL e participação quando denominador válido; ordenar por impacto e destacar as categorias relevantes. Gráfico de rosca somente se todos os grupos forem não negativos e proporções fizerem sentido; preferir um gráfico único em vez de redundância. Acessibilidade: valores/labels legíveis, não depender de cor, responsivo.
-4. Contexto das duas etapas: Itália (dias, provisão/hipótese existente, divergência de duração), cidade-base (dias/noites do housing_window, moradia, destinos escolhidos, referências parciais dos passeios). Não atribuir despesas transversais (voos, seguro, instalação, reserva) a etapas sem evidência.
-5. CTA claro para Simulações e para custos pendentes/cotações existentes; manter composição, faixa manual e fontes acessíveis sem dominar o primeiro viewport. Usar títulos humanos, evitar siglas internas na UI.
+### Auditoria e fontes de autoridade
+- `route_budget_model.py`: current_itinerary_projection, itinerary_projection_inputs, route_budget_projection; `budget_composition_model.py`: ledger reconciliado; `unified_budget.py`, `official_budget_model.py`: cálculo e referência histórica; `budget_sections_ui.py`, `route_budget_ui.py`, `app.py`: consumidores. CONS01 já compartilha a projeção. Não recalcular despesas nem criar outro motor.
+- `quote_research_ui.py`: UX38 já tem CRUD privado, comparações e prévia simples de hospedagem. A jornada de cotações será FIN05D; não duplicar.
+- `housing_finance_ui.py`: FIN02 já adota moradia; `italy_budget_ui.py` e ITA03 já sustentam hipótese italiana.
+- `ux64_navigation_model.py` tem 2 tarefas públicas e `ux_navigation.py` tem Detalhamento legado: definir destino de cada CTA e manter rotas antigas. Não publicar tarefa vazia.
 
-Os valores R$66.609,06, R$5.000 de reserva, R$425,88 de passeios e Metz/60+10 dias das capturas são apenas exemplos de aceitação visual, nunca constantes de produção.
+### Interface e implementação
+1. Cabeçalho enxuto: dois adultos, cidade-base real, dias totais, dias na Itália e na base, noites de hospedagem conforme housing_window. Hero: subtotal das despesas consideradas (inclui reserva), valor sem reserva, reserva incluída, indicação de estimativa parcial. Caução separada, inclusive desconhecida; faixa adicional FIN04A válida perto do subtotal sem duplicação, nunca mínimo garantido/custo final.
+2. Um gráfico horizontal legível de distribuição das despesas, com valores BRL visíveis e percentuais apenas se denominador adequado. Agrupar cada linha reconciliada exatamente uma vez, usando chaves e rótulos canônicos; preservação de deduções, ajustes, taxas já cobertas, resíduos, fontes mistas e valores desconhecidos. Gráfico proporcional não apropriado quando negativos ou incompletude impedem interpretação; mostrar barras assinadas ou tabela. Não ocultar parcelas negativas. Soma em centavos igual ao subtotal, sem reserva = subtotal - reserva. Não fabricar detalhamento de snapshot.
+3. Contexto italiano e europeu em blocos compactos: duração e hipótese/provisão italiana (alertar divergência), cidade, noites, moradia e destinos/passeios. Não alocar voos, seguro, taxas ou reserva transversal a uma etapa arbitrariamente.
+4. Até três ou quatro insights essenciais, com fato, por que importa e ação: moradia ainda provisionada; Itália com duração divergente; passeios selecionados com preços parciais; maior rubrica ou outra pendência pertinente. Não inventar oportunidades de economia; não usar sensibilidade genérica de 10%. Exibir apenas os estados compreensíveis necessários: Provisão, Pesquisado (documentado, não necessariamente incorporado), Hipótese utilizada, A pesquisar. Múltiplas origens ficam explícitas; referência parcial não promove a rubrica inteira. Reserva não é evidência de preço; caução não é despesa. Sem score, LLM, motor genérico ou contagem misturada de mensagens. Classificação conservadora com os contratos atuais; acrescentar metadado apenas se necessário.
+5. CTAs contextuais funcionais para Simulações, hipótese italiana e pesquisas/cotações acessíveis hoje, usando rotas/handoffs existentes; quando FIN05D integrar Cotações, atualizar CTA. Se não houver rota confiável, indicar ação textual em vez de botão morto. Memória de cálculo e referência histórica acessíveis, mas secundárias. Evitar expansores aninhados, redundância, grandes espaços e rótulos internos.
+6. Reutilizar `ux_shared_ui_presentation.py`, estilos, money_brl/money_units. Modelo puro de apresentação apenas se justificar agrupamento e regras simples; UI específica conforme necessidade, não wrappers. Preparar uma projeção reconciliada por contexto, mantendo uma única montagem dos widgets FIN04A e escopo REC03A. Se projeção indisponível, mostrar estado real e referência histórica separada.
+7. Preservar quote summary até FIN05D, sem prejudicar consulta privada; não carregar cotações automaticamente. Não alterar fontes, fórmulas, armazenamento, TripPlan, hipóteses ou identidade.
 
-## Arquitetura e reaproveitamento
-- Inspecionar a main atualizada, `route_budget_model.py` (current_itinerary_projection, itinerary_projection_inputs, route_budget_projection), `route_budget_ui.py`, `budget_sections_ui.py`, `budget_composition_model.py`, `ux_shared_ui_presentation.py`, estilos e componentes existentes. Usar o contrato FIN04A/CONS01.
-- Criar inicialmente `financial_dashboard_model.py` (funções puras de apresentação) e `financial_dashboard_ui.py` (renderização). Reutilizar estilos, money_units/money_brl e componentes do projeto; sem nova dependência gráfica se Streamlit/stack atual satisfizer.
-- A UI recebe a mesma projeção reconciliada que alimenta o detalhamento, inclusive faixa opcional quando ativa. Refatorar o mínimo necessário para preparar uma única projeção por render/contexto e renderizar resumo, detalhes e faixa sem montar widgets FIN04A duplicados. Preservar chaves e escopo de sessão/REC03A.
-- Agrupar cada linha da composição exatamente uma vez, usando chaves semânticas existentes; referências indexadas exigem mapeamento explícito de rótulos canônicos, não posição fixa ou busca vaga. Passagens, Itália, moradia (taxas/utilidades/deduções quando inequivocamente relacionadas), alimentação, transporte urbano, passeios, instalação/seguro/taxas, reserva e conciliação explícita/outros. Não esconder resíduos ou rubricas não classificadas; manter linhas assinadas e explicação das deduções. Não fabricar detalhamento da planilha snapshot.
-- Usar Decimal/centavos para reconciliação. Soma dos grupos = subtotal; total sem reserva = subtotal - reserva; caução nunca incluída como despesa. Percentuais somente sobre denominador coerente, sem distorcer o gráfico por valores negativos, custo desconhecido ou ausência de passeios.
-- Se indisponível, composição inválida ou fonte incompleta, apresentar estado claro e referência histórica separada, não construir dashboard com zero artificial.
-- Preservar links, navegação, simulações e detalhamento FIN04B; não alterar fórmulas, fontes, plano salvo, persistência ou lógica de adoção.
-
-## Critérios de aceitação
-- Primeira leitura mostra subtotal, reserva, etapas, distribuição e estado parcial; números históricos e advertências técnicas ficam em área secundária.
-- Valores reconciliados em todas as telas atuais; gráfico e tabela provêm do mesmo ledger. Sem dupla contabilização, sem perda de rubricas ou de centavos.
-- Dados reais, não hardcode das capturas; casos de base fora da França, 10/15 dias italianos, nenhum passeio, passeio sem preço, dedução negativa, caução, fonte snapshot/Drive e projeção indisponível.
-- Faixa opcional mantém persistência de sessão, desaparece quando inválida/desativada e não muda subtotal. Navegação para Simulações preservada.
-- Componentes visuais coerentes com o app, contraste, hierarquia e layout em desktop e largura reduzida; nada de excesso de cartões/expansores.
-
-## Testes e entrega
-Criar testes unitários do modelo de agrupamento (cada linha uma vez, centavos, origem, zero/None, negativos, reserva, snapshot/live e imutabilidade) e AppTest para Visão financeira, paridade com Planejar/Simulações/Detalhamento, faixa e CTAs. Atualizar contratos UX84/UX127/CONS01/FIN04A somente quando necessário, sem enfraquecer invariantes. Executar CI completa e inspeção visual em navegador (capturas desktop/mobile se disponível); registrar o que não foi possível validar. Review rigoroso antes do merge.
-
-## Fora do escopo
-Insights sofisticados e classificação de evidência (FIN05B); redesign comparativo (FIN05C); adoção de pesquisa (FIN05D); reorganização de navegação (FIN05E). Não coletar preços nem alterar o orçamento histórico. Este PR começa somente com autorização e deve permanecer draft durante desenvolvimento/review.
+### Aceite e testes
+- Cenário representativo: Strasbourg, 15 dias Itália + 60 na base, casal, apartamento inteiro, trabalho remoto, passeios parcialmente precificados. Usar dados do projeto e hipóteses explicitadas; sem inventar preços. Incluir variantes Metz, Mulhouse, Colmar, fonte snapshot/live, zero/None, negativo, origens mistas, fora da França, sem passeios, seleção indisponível.
+- Primeiro viewport comunica subtotal e prioridades; distribuição imediatamente acessível; memória técnica secundária. Validar desktop e viewport estreito, contraste, labels e CTAs. Capturar antes/depois se ambiente permitir; registrar limitações, não confundir AppTest com navegador.
+- Testes unitários de agrupamentos, centavos, reserva/caução, insights, estados; AppTest de consumidores reais, paridade Planejar/Visão/Simulações/Detalhamento, faixa válida/inválida, navegação e imutabilidade. Preservar FIN04A/B, UX84/127 e CONS01, CI completa e review.
+- Sem trabalho de adoção novo (FIN05D), comparação de dois cenários (FIN05C), nova persistência ou pesquisa de preços. FIN05B e E só são reconsiderados após jornada completa.
