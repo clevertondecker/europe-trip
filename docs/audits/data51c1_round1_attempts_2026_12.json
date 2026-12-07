@@ -1172,6 +1172,55 @@
         "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/mulhouse"
       ],
       "notes": "Same-date composition 06:36–08:51 TGV 9530 + TER 96211 via Strasbourg, 41 min wait (L59–63 and L58–62). Integral Freiburg–Colmar page 10/11 shows 11 min connection, not 08/12. More direct corridor via Müllheim/Mulhouse exists; this longer morning sample not promoted until representative outbound impact on Freiburg assessed. No coverage gain."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238 + TGV INOUI 5500; esperas Mulhouse 36 min, Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/saint-louis"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96233; esperas Mulhouse 37 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/selestat"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238; esperas Mulhouse 36 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "colmar",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 96238 + TGV INOUI 5500; esperas Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI pending."
     }
   ],
   "closed_rounds": [

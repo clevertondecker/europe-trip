@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "baseline": "cfed382c00184d9f89eeab3ecf388cd098e7d8d4",
+  "checked_at": "2026-12-07",
+  "service_date": "2026-12-08",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "belfort",
+        "destination_id": "metz",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 213,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Belfort-Ville",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-belfort-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:36",
+          "arrival_local": "21:09",
+          "duration_min": 213,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238 + TGV INOUI 5500; esperas Mulhouse 36 min, Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-belfort-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-bel-mul-30429",
+        "data51c1-mul-str-96238",
+        "data51c1-str-metz-5500"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "belfort",
+        "destination_id": "saint_louis",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 84,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Belfort-Ville",
+        "destination_station": "Saint-Louis",
+        "composition_id": "data51c1-belfort-saint_louis-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:36",
+          "arrival_local": "19:00",
+          "duration_min": 84,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96233; esperas Mulhouse 37 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-belfort-saint_louis-2026-12-08",
+      "capture_ids": [
+        "data51c1-bel-mul-30429",
+        "data51c1-mul-sl-96233"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "belfort",
+        "destination_id": "selestat",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 101,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Belfort-Ville",
+        "destination_station": "Selestat",
+        "composition_id": "data51c1-belfort-selestat-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:36",
+          "arrival_local": "19:17",
+          "duration_min": 101,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238; esperas Mulhouse 36 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-belfort-selestat-2026-12-08",
+      "capture_ids": [
+        "data51c1-bel-mul-30429",
+        "data51c1-mul-sel-96238"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "colmar",
+        "destination_id": "metz",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 123,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Colmar",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-colmar-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:06",
+          "arrival_local": "21:09",
+          "duration_min": 123,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TER 96238 + TGV INOUI 5500; esperas Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-colmar-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-col-str-96238",
+        "data51c1-str-metz-5500"
+      ]
+    }
+  ]
+}
