@@ -115,6 +115,7 @@ def restore_simulation(state, plan):
         revoke_italy_approval(state)
     if draft is None:
         state.pop(ITALY_DAYS, None)
+        state.pop(SIM_DRAFT, None)
         return False
     city = state.get("scenario_base_selected", plan["base_city"])
     days = state.get("ux_days_value", plan["total_days"]-plan["italy_days"])

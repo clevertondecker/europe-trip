@@ -2,13 +2,10 @@
 import streamlit as st
 from html import escape
 from data_model import money_brl
+from formatting import brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
 from ux64_navigation_model import select_public_task
-
-
-def _money(value):
-    return "A pesquisar" if value is None else money_brl(value)
 
 
 def _delta(value):
@@ -41,7 +38,7 @@ def render_financial_comparison(current, alternative):
                            f'Itália {report["italy_days"]} · base {report["base_days"]}')
                 st.metric("Subtotal parcial · " + label.lower(), money_brl(projection["total_brl"]))
                 st.caption("Reserva incluída: " + money_brl(projection["reserve_brl"]))
-                st.caption("Caução fora do subtotal: " + _money(report["deposit_brl"]))
+                st.caption("Caução fora do subtotal: " + brl(report["deposit_brl"], missing="A pesquisar"))
                 st.caption(str(report["reference_source"]) + " · " + str(report["reference_label"]))
                 st.caption(f'Passeios: R$ {report["fx_eur"]:g}/€ · R$ {report["fx_chf"]:g}/CHF')
                 if not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"]:
@@ -65,7 +62,7 @@ def render_financial_comparison(current, alternative):
     for row in rows:
         delta = row["delta_brl"]
         st.markdown("**" + row["label"] + "** · " + _delta(delta))
-        st.caption("Atual " + _money(row["current_brl"]) + " → alternativa " + _money(row["alternative_brl"])
+        st.caption("Atual " + brl(row["current_brl"], missing="A pesquisar") + " → alternativa " + brl(row["alternative_brl"], missing="A pesquisar")
                    + " · " + row["status"])
         if delta is not None and scale and delta:
             width = float(abs(delta) / scale * 50)
@@ -76,8 +73,8 @@ def render_financial_comparison(current, alternative):
                         f'<span style="position:absolute;left:{start:.3f}%;width:{width:.3f}%;height:100%;'
                         'background:#64748b;border-radius:4px"></span></div>',unsafe_allow_html=True)
     with st.expander("Memória de cálculo comparativa · categorias e origens"):
-        st.dataframe([{"Categoria": row["label"], "Atual": _money(row["current_brl"]),
-                       "Alternativa": _money(row["alternative_brl"]), "Diferença aritmética": _delta(row["delta_brl"]),
+        st.dataframe([{"Categoria": row["label"], "Atual": brl(row["current_brl"], missing="A pesquisar"),
+                       "Alternativa": brl(row["alternative_brl"], missing="A pesquisar"), "Diferença aritmética": _delta(row["delta_brl"]),
                        "Origem atual": row["current_origin"], "Origem alternativa": row["alternative_origin"],
                        "Limitação": row["status"]} for row in view["rows"]], hide_index=True, width="stretch")
     if view["unallocated_delta_brl"]:
