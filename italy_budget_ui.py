@@ -69,6 +69,14 @@ def _copy_support_inputs(scope,variant,key,fields):
         st.caption("Valores copiados. Revise traslados, provisão restante e confirme novamente.")
 
 
+def needs_exploratory_italy(plan, days):
+    """Keep the existing FIN03B editor whenever its distribution is compatible."""
+    snapshot = plan.get("italy_proposal")
+    return (days != plan["italy_days"] or
+            (snapshot is None and days not in (10, 11)) or
+            (snapshot is not None and snapshot["days"] != days))
+
+
 def exploratory_italy_plan(plan, data, days, variant, rome, naples, coast_base):
     """Build an unpersisted snapshot only for the financial editor."""
     from italy_honeymoon_model import flexible_proposal_snapshot
@@ -250,7 +258,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         distribution={"days":days,"rome_nights":selected["rome_nights"],
                       "coast_nights":coast_nights,"naples_nights":selected["naples_nights"],
                       "coast_base_proposed":coast_base}
-        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields) if render_housing_inputs else False
+        housing_draft_changed=render_housing_inputs(plan,distribution,key,fields,simulation_only=exploratory) if render_housing_inputs else False
         if st.session_state.pop("fin03b_revoke_core_approval",False) or housing_draft_changed:
             saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_")}
         values={}
@@ -288,6 +296,16 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             st.caption("• "+item)
         st.caption("As lacunas precisam estar cobertas pelos valores manuais ou pela provisão restante, "
                    "ou ser explicitamente excluídas quando opcionais. Não é necessário lançar a mesma despesa em dois campos.")
+        if exploratory:
+            from italy_housing_model import comparison_calendar_conflicts
+            from financial_quote_handoff import revoke_italy_approval
+            conflicts = comparison_calendar_conflicts(snapshot, visits, plan["departure_date"])
+            if conflicts:
+                revoke_italy_approval(st.session_state)
+                st.warning("Conflitos de calendário: " + "; ".join(conflicts) +
+                           ". Ajuste a duração ou a distribuição da alternativa; a provisão histórica "
+                           "permanece até resolver os conflitos. Nenhuma visita salva foi alterada.")
+                return None
         if not preview["eligible"]:
             st.info("Subtotal parcial: "+eur(preview["manual_plus_known_reference_eur"],missing=REQUIRED)
                     +". A verba histórica permanece integralmente; faltam "

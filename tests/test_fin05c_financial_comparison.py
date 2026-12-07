@@ -126,6 +126,51 @@ class FinancialComparisonTests(unittest.TestCase):
         self.assertNotIn("fin05c_italy_days", state)
         self.assertNotIn("fin03b_apply_stale", state)
 
+    def test_same_duration_without_compatible_italy_snapshot(self):
+        from italy_budget_ui import needs_exploratory_italy
+        self.assertTrue(needs_exploratory_italy(self.plan, 15))
+        self.assertTrue(needs_exploratory_italy({**self.plan, "italy_proposal":{"days":10}}, 15))
+        self.assertFalse(needs_exploratory_italy({**self.plan, "italy_proposal":{"days":15}}, 15))
+        self.assertFalse(needs_exploratory_italy({**self.plan, "italy_days":10}, 10))
+        self.assertTrue(needs_exploratory_italy(self.plan, 10))
+
+    def test_short_italy_housing_transfer_is_exploratory_only(self):
+        from italy_budget_ui import exploratory_italy_plan
+        from italy_honeymoon_model import load_honeymoon
+        from italy_housing_model import prepare_fin03b_inputs, FOOD_FIELDS
+        for days in (8, 9):
+            snapshot = exploratory_italy_plan(self.plan, load_honeymoon(), days,
+                "balanced", 3, 0, "maiori")["italy_proposal"]
+            stays = {slot:{"city":city, "nightly_eur":100, "mandatory_fees_eur":0}
+                     for slot, city in (("rome","rome"),("coast","maiori"))}
+            food = {field:10 for field in FOOD_FIELDS}
+            with self.assertRaises(ValueError):
+                prepare_fin03b_inputs(snapshot, stays, food, breakfasts_covered=0)
+            values = prepare_fin03b_inputs(snapshot, stays, food, breakfasts_covered=0,
+                                           simulation_only=True)
+            self.assertEqual(values["rome_hotel_night"],100)
+            self.assertEqual(values["coast_hotel_night"],100)
+            self.assertEqual(values["food_couple_per_day"],len(FOOD_FIELDS)*10)
+
+    def test_italy_conflict_blocks_alternative_approval(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+import streamlit as st
+from data_model import load_data, get_scenario
+from trip_plan_model import new_plan
+from italy_budget_ui import render_alternative_italy_budget
+plan = new_plan(base="strasbourg")
+plan.update(total_days=75, italy_days=15, flexible_visits=[
+    {"stage":"Itália","destination_id":"italy_rome","attractions":[],
+     "period":"Durante Roma","exact_date":"2027-09-20"}])
+st.session_state["test_result"] = render_alternative_italy_budget(
+    get_scenario(load_data(),"70k"),plan,6.3,8)
+""", default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Conflitos de calendário" in w.value for w in app.warning))
+        self.assertFalse(any(c.key and c.key.startswith("fin03b_apply_") for c in app.checkbox))
+        self.assertIsNone(app.session_state["test_result"])
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""

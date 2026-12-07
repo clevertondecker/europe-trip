@@ -1650,7 +1650,8 @@ elif page == "Orçamento":
                     "included_fee_brl":adopted_housing["included_fee_brl"],
                     "refundable_deposit_brl":adopted_housing["deposit_brl"]}
             try:
-                from italy_budget_ui import render_italy_budget_hypothesis, render_alternative_italy_budget
+                from italy_budget_ui import (render_italy_budget_hypothesis,
+                    render_alternative_italy_budget, needs_exploratory_italy)
             except ImportError:
                 # The optional FIN03B editor must not block the canonical budget,
                 # including during a deployment with stale imported modules.
@@ -1672,7 +1673,7 @@ elif page == "Orçamento":
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
             else:
-                if simulated_italy_days != active_plan()["italy_days"]:
+                if custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
                     italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
                         simulated_italy_days,french_budget=french)
                     if italy_hypothesis is None:
