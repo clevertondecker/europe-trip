@@ -187,6 +187,76 @@
         "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis"
       ],
       "notes": "08/12/2026, 17:53–21:30, 217 min, DB SNCF Voyageurs en coopération 9579 + TER 96269, espera 43 min. Composição documental, eficácia pendente CI. Página integral abriu 29/11, excluída da composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "saint_louis",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/saint-louis"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–18:59, 145 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "mulhouse",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:13, 159 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "colmar",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/colmar"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:34, 180 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "selestat",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/selestat"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:47, 193 min, espera 22 min. Primeira abertura da tabela mostrava 07/12, descartada; reabertura mostra 08/12 e opção 18:51–19:47. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "strasbourg",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–20:09, 215 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
     }
   ],
   "closed_rounds": []

@@ -65,3 +65,18 @@ Consulta de fontes oficiais, mesma data 08/12/2026; reaproveitada captura Oberna
 | paris → saint_louis | 17:53–21:30 | 217 | 43 |
 
 Ledger acumulado: 16 pares únicos, 9 registros no overlay, 7 candidatos. Rodada aberta, 24 vagas restantes, 104 pares no orçamento global. Ganho projetado acumulado +9 bilaterais (A 21→30/102, geral 72→81/438); validar pela CI. Nenhuma mudança esperada em REC12B, seleção de ida ou orçamento. As consultas de segmentos são suporte à composição dos sete pares, não novas pesquisas independentes. Manifesto separado data51c1_round1b_admissions_2026_12.json; teste preserva sub-lote anterior e valida delta próprio. A CI do primeiro sub-lote ainda estava em andamento ao iniciar esta pesquisa. Não mergear nem declarar cobertura confirmada antes da validação.
+
+## Rodada 1C — retorno de Interlaken West (07/12/2026)
+CI do lote 1B 47886434333 aprovada integralmente (seis jobs). DATA51C1_ROUND1B confirmou A 23→30/102, imperdíveis A 8→15/31, global 74→81/438. Sem regressão na baseline de ida. Novo lote: 5 pares de Interlaken prioritários, todos no lote inicial de 40.
+
+Grades anuais suíças oficiais 2026: https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf p.9 (Interlaken West 16:34, Bern 17:25, saída Bern 17:33, IC61 628); https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf p.14 (mesmo IC61 628, Bern 17:33, Basel SBB 18:29). Páginas e legendas 310 pp.12–13, 500 pp.17–18 verificadas visualmente: notas 17/20 de bicicletas, sem restrição de dia nos relógios do serviço. 08/12/2026 dentro da validade da edição. BLS https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost L18–20 informa interrupção West–Ost de 19/10 a 12/12 e ônibus substitutos; não inferir continuidade desde Ost nem horários reais durante obras. Registro de células revisadas separado da captura, usando contrato anual existente. Em Basel SBB, conexão de 22 min com TER 96272 18:51; cinco páginas diretas SNCF, mesmo cabeçalho terça 08/12, preservam cada chegada exata. Primeira abertura Basel–Sélestat retornou 07/12; descartada, nova abertura exibiu 08/12, linha 202–208. Fontes correlacionadas, não cinco serviços independentes.
+
+| Par | Saída–chegada | Min |
+|---|---|---:|
+| Interlaken West → Saint-Louis | 16:34–18:59 | 145 |
+| Interlaken West → Mulhouse | 16:34–19:13 | 159 |
+| Interlaken West → Colmar | 16:34–19:34 | 180 |
+| Interlaken West → Selestat | 16:34–19:47 | 193 |
+| Interlaken West → Strasbourg | 16:34–20:09 | 215 |
+
+Ledger acumulado 21/40 na rodada e 21/120 total; 14 registros no overlay (9 validados em CI anterior, 5 novos pendentes) e 7 candidatos não promovidos. Ganho esperado A 30→35/102, imperdíveis A 15→20/31, global 81→86/438. Estações e escopos não necessariamente comparáveis com idas; nenhum total de viagem, mínimo, frequência de fim de semana, validade 2027 ou operação confirmada. Manifesto data51c1_round1c_admissions_2026_12.json. Teste exige delta exato, paridade de ida e conservação de evidências. Rodada aberta, 19 pares restantes; não mergear automaticamente.

@@ -5784,6 +5784,324 @@
         "transfers": 0,
         "duration_min": 69
       }
+    },
+    {
+      "id": "data51c1-int-bas-628",
+      "kind": "retained_official_annual_rail_rows",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "service": "IC61 628",
+      "locator": "Printed pages 310 p.9, 500 p.14; legends 310 pp.12–13, 500 pp.17–18 visually reviewed. BLS works notice lines 18–20.",
+      "stops": [
+        {
+          "clock": "16:34",
+          "station": "Interlaken West",
+          "role": "published_departure",
+          "service": "IC61 628"
+        },
+        {
+          "clock": "18:29",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Interlaken West",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "official_annual_timetable",
+      "direct_option": {
+        "departure": "16:34",
+        "arrival": "18:29",
+        "service": "IC61 628",
+        "transfers": 0,
+        "duration_min": 115
+      },
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-08",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 1
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 9,
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "16:34",
+          "arrival": "17:25"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 14,
+          "service": "IC61 628",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "17:33",
+          "arrival": "18:29"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Visually reviewed timetable 310 p.9 and 500 p.14, legends 310 pp.12–13 and 500 pp.17–18. No operating-day restriction on IC61 628 clocks; notes 17 (310) and 20 (500) are bicycle reservation notes, not operating-day restrictions. Tuesday 8 December 2026 falls within the annual validity. One numbered service through Bern. BLS works require boarding at West; no guarantee the published clocks survive disruptions.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data51c1-bas-saint_louis-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/saint-louis",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Saint-Louis le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 183–186.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "clock": "18:59",
+          "station": "Saint-Louis",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Saint-Louis",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "18:59",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 8
+      }
+    },
+    {
+      "id": "data51c1-bas-mulhouse-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 305–309.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:13",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:13",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 22
+      }
+    },
+    {
+      "id": "data51c1-bas-colmar-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/colmar",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Colmar le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 179–184.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:34",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:34",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 43
+      }
+    },
+    {
+      "id": "data51c1-bas-selestat-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 202–208.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:47",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:47",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 56
+      }
+    },
+    {
+      "id": "data51c1-bas-strasbourg-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 252–258.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Selestat",
+          "clock": "19:47",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:09",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "20:09",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 78
+      }
     }
   ],
   "journeys": [
@@ -9757,6 +10075,211 @@
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
           "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-saint_louis-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-saint_louis-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Saint-Louis",
+          "arrival": "18:59",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-mulhouse-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "mulhouse",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-mulhouse-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Mulhouse",
+          "arrival": "19:13",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:mulhouse-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-colmar-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "colmar",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-colmar-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Colmar",
+          "arrival": "19:34",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-selestat-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-selestat-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Selestat",
+          "arrival": "19:47",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-strasbourg-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "strasbourg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
         }
       ]
     }
