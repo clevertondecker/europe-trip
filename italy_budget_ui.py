@@ -69,6 +69,20 @@ def _copy_support_inputs(scope,variant,key,fields):
 
 
 def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None):
+    scope=italy_session_scope(plan)
+    draft_key="fin03b_core_draft"
+    stored=st.session_state.get(draft_key,{})
+    saved=stored.get("values",{}) if stored.get("scope")==scope else {}
+    rendered={}
+    st.session_state[draft_key]={"scope":scope,"values":rendered}
+    def tracked(widget,*args,**kwargs):
+        key=kwargs["key"]
+        if key not in st.session_state and key in saved:
+            st.session_state[key]=saved[key]
+        value=widget(*args,**kwargs)
+        rendered[key]=value
+        st.session_state[draft_key]={"scope":scope,"values":dict(rendered)}
+        return value
     with st.expander("Etapa Itália · substituir a provisão histórica (opcional)"):
         if disabled:
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
@@ -94,9 +108,8 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         variants={s["id"]:s for s in data["scenarios"]}
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"
-        scope=italy_session_scope(plan)
         if snapshot is None:
-            variant=st.selectbox("Proposta italiana hipotética",list(variants),
+            variant=tracked(st.selectbox,"Proposta italiana hipotética",list(variants),
                                  index=list(variants).index(default),
                                  format_func=lambda k:variants[k]["label"],
                                  key="fin03b_variant_"+scope)
@@ -139,7 +152,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         for row in sample["items"]:
             if row["id"] not in AIRPORT_TICKET_IDS:
                 continue
-            allocations[row["id"]]=st.radio(row["name"]+" · onde contabilizar?",
+            allocations[row["id"]]=tracked(st.radio,row["name"]+" · onde contabilizar?",
                 ("italy","airfare"),index=None,key=key+"airport_"+row["id"],
                 format_func=lambda v:{"italy":"Na Itália (não está nas passagens)",
                                       "airfare":"Já contemplado em Passagens; excluir da Itália"}[v])
@@ -151,6 +164,15 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                    "Campo vazio é desconhecido; zero é uma hipótese explícita.")
         fields=[f for f in ITALY_COST_INPUTS if f!="naples_hotel_night" or selected["naples_nights"]>0]
         _copy_support_inputs(scope,variant,key,fields)
+        # Restore manual values before ITA03 may overwrite them explicitly.
+        # An import/copy that clears approvals must not restore a saved approval.
+        for field in (*fields,"remaining_allowance"):
+            name=key+field
+            if name not in st.session_state and name in saved:
+                st.session_state[name]=saved[name]
+        if any(name.startswith("fin03b_apply_") and name in st.session_state
+               for name in saved):
+            saved={k:v for k,v in saved.items() if not k.startswith("fin03b_apply_") or k in st.session_state}
         try:
             from italy_housing_ui import (render_housing_inputs,render_base_comparison,
                                           render_duration_comparison,render_exit_comparison,
@@ -166,9 +188,9 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         for field,label in ITALY_COST_INPUTS.items():
             if field=="naples_hotel_night" and selected["naples_nights"]==0:
                 continue
-            values[field]=st.number_input(label,min_value=0.,max_value=100000.,value=None,step=10.,
+            values[field]=tracked(st.number_input,label,min_value=0.,max_value=100000.,value=None,step=10.,
                                           key=key+field,placeholder="Desconhecido")
-        remaining=st.number_input(REMAINING_LABEL,min_value=0.,max_value=100000.,value=None,
+        remaining=tracked(st.number_input,REMAINING_LABEL,min_value=0.,max_value=100000.,value=None,
                                   step=50.,key=key+"remaining_allowance",placeholder="Desconhecido",
                                   help="Estimativa dos gastos locais ainda ausentes e variações de tarifas; "
                                        "não é outra reserva de emergência. Zero só se nenhuma parcela faltar.")
@@ -215,7 +237,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             st.warning("Provisão restante zero é uma hipótese explícita: confirme que todas as despesas "
                        "necessárias listadas estão nos outros valores e que as opcionais excluídas não serão realizadas.")
         fingerprint=italy_confirmation_fingerprint(scope,scenario,reference,values,remaining,preview,sample)
-        if st.checkbox("Revisei cada pendência acima: custos necessários cobertos, opcionais excluídos quando não planejados, "
+        if tracked(st.checkbox,"Revisei cada pendência acima: custos necessários cobertos, opcionais excluídos quando não planejados, "
                        "sem sobreposição com Passagens ou outras rubricas. Substituir somente a verba italiana nesta simulação",
                        key="fin03b_apply_"+fingerprint):
             st.info("Hipótese italiana adotada. Voos, seguro, reserva e demais rubricas continuam separados.")

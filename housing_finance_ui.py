@@ -1,7 +1,7 @@
 """FIN02: a read-only evidence selector inside the FIN01 simulator."""
 from hashlib import sha256
 from financial_quote_handoff import (editor_namespace, active_reference, matching_reference, ACTIVE,
-    load_housing_references)
+    load_housing_references, switch_editor_reference, private_allowed)
 from ux64_navigation_model import select_public_task
 from money_units import money_delta
 import streamlit as st
@@ -110,10 +110,11 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         st.caption("A tabela não ranqueia nem compara totais incompletos como equivalentes. "
                    "Observações com a mesma identidade são do mesmo imóvel, não alternativas independentes. "
                    "Apenas a cidade selecionada na simulação pode fornecer uma hipótese de substituição.")
-        applicable={x["id"]:x for x in visible if x["base_id"]==base_id and x["applicable"]}
+        applicable={x["id"]:x for x in visible if x["base_id"]==base_id and x["applicable"]
+                    and private_allowed(st.session_state,plan,x["kind"])}
         if st.session_state.get(ns+"selected") not in applicable:
             st.session_state.pop(ns+"selected",None)
-        if quote_ctx:
+        if quote_ctx and quote_ctx.get("id") is not None:
             candidate=matching_reference(quote_ctx,list(applicable.values()),window)
             if candidate is None:
                 st.warning("A referência encaminhada mudou ou não está mais disponível. Selecione novamente; nada foi aplicado.")
@@ -141,13 +142,20 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                               ((applicable[x].get("property_key")+" · ") if applicable[x].get("related_observations",1)>1 else "")+
                               applicable[x]["name"]+" · "+LABELS[applicable[x]["kind"]],key=ns+"selected")
         if quote_ctx and selected != quote_ctx["id"]:
-            st.session_state.pop(ACTIVE,None)
-            quote_ctx=None
+            # The selector is already mounted; clear only the previous detail
+            # widgets, before any new detail control is created.
+            for stale in list(st.session_state):
+                if isinstance(stale,str) and stale.startswith(ns) and stale not in (
+                        ns+"open",ns+"simple",ns+"market",ns+"compare",ns+"refresh_quotes",ns+"selected"):
+                    st.session_state.pop(stale,None)
+            quote_ctx=switch_editor_reference(st.session_state,quote_ctx,
+                                               applicable.get(selected),window,rendered)
             draft={}
         if selected is None or selected not in applicable:
             return None
         row=applicable[selected]
-        token=evidence_token(row,window,[context,eur_fx,chf_fx,tax_provision])[:24]
+        token=evidence_token({k:v for k,v in row.items() if k!="related_observations"},
+                             window,[context,eur_fx,chf_fx,tax_provision,scenario_id])[:24]
         key=ns+token+"_"
         st.caption("Fonte consultada em "+str(row["checked_at"] or "data desconhecida"))
         if row["source_url"]:
@@ -201,7 +209,7 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                 return None
             max_covered=housing_reconciliation_limit(h,tax_provision)
             covered_key=key+"covered"
-            if st.session_state.get(covered_key,0)>max_covered:
+            if st.session_state.get(covered_key,draft.get(covered_key,0))>max_covered:
                 st.session_state[covered_key]=0.
             covered=tracked(st.number_input,"Parcela de limpeza, serviço ou tributos já provisionada (R$)",0.,max_covered,0.,50.,
                                     key=covered_key)

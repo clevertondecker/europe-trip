@@ -5,7 +5,7 @@ from base_scenario_model import base_options, hypothetical_city_name
 from housing_finance_model import housing_finance_hypothesis
 from housing_finance_ui import LABELS, COMPONENTS
 from financial_quote_handoff import (PUBLIC_KINDS, PRIVATE_KINDS, request_reference, ERROR,
-    simulation_draft, window_for_days, load_housing_references, private_allowed)
+    simulation_draft, window_for_days, load_housing_references, private_allowed, ACTIVE, row_token)
 from route_budget_model import current_itinerary_projection
 from official_budget_model import REFERENCE_EUR_BRL, REFERENCE_CHF_BRL
 from quote_research_ui import render_quotes_details, private_quote_collection
@@ -34,15 +34,25 @@ def _render_housing(data, plan, finance_live, collection):
         report = current_itinerary_projection(data, finance_live, plan)
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
-            st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
-            st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
+            if alternative:
+                housing = draft.get("housing")
+                if housing is not None:
+                    st.metric("Moradia considerada na alternativa", money_brl(housing["rent"]))
+                    st.caption(f"{_name(default_city)} · {days} dias · aluguel, sem taxas ou caução. "
+                               "Última simulação calculada; não é cotação.")
+                else:
+                    st.caption("Valor da alternativa ainda não calculado.")
+                st.caption(f"Roteiro salvo: {_name(plan['base_city'])} · {official_days} dias · aluguel {money_brl(rent)}.")
+            else:
+                st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
+                st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
         else:
             st.caption("Provisão atual indisponível.")
     except (ValueError, TypeError, KeyError):
         st.caption("Provisão atual indisponível.")
     if alternative:
         st.info(f"Pesquisa para alternativa de {_name(default_city)}, {days} dias. "
-                "O valor acima pertence somente ao roteiro salvo.")
+                "Ao escolher outra cidade, a alternativa será atualizada apenas ao encaminhar uma referência.")
     market = []
     if st.checkbox("Incluir minhas pesquisas assistidas (HOUSING01)",
                    **widget_state("fin05d_market", False, lambda v: type(v) is bool)):
@@ -135,8 +145,12 @@ def _render_housing(data, plan, finance_live, collection):
                           for k,v in row["components"].items()],hide_index=True,width="stretch")
         eligible = h is not None and row["kind"] in (*PUBLIC_KINDS,*PRIVATE_KINDS) and private_allowed(st.session_state,plan,row["kind"])
         if eligible:
-            st.caption(f"A simulação usará {names[city]} e {days} dias. "
-                       "O imóvel será selecionado, mas nenhum valor será aplicado sem confirmação.")
+            ctx=st.session_state.get(ACTIVE)
+            same=(isinstance(ctx,dict) and ctx.get("id")==row["id"] and ctx.get("base_id")==city
+                  and ctx.get("window")==window and ctx.get("token")==row_token(row,window,ctx["scope"]))
+            st.caption(f"A simulação usará {names[city]} e {days} dias. "+
+                       ("A confirmação anterior só será restaurada se continuar válida." if same else
+                        "O imóvel será selecionado, mas nenhum valor será aplicado sem confirmação."))
             st.button("Revisar imóvel em Simulações", key="fin05d_send_reference", type="primary",
                       on_click=request_reference, args=(st.session_state, plan, row, window))
         else:

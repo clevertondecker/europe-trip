@@ -1412,7 +1412,8 @@ elif page == "Orçamento":
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
-        restore_simulation(st.session_state,active_plan())
+        if restore_simulation(st.session_state,active_plan()):
+            st.info("Cidade ou duração alterada: hipóteses locais anteriores foram descartadas. Revise a moradia, taxas e transporte.")
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
         def _ux127_custom_changed():
