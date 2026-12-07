@@ -28,3 +28,6 @@ Atue como Staff Software Engineer/UX Designer. Permitir comparar o roteiro salvo
 - Implementar o comparador como projeção pura dos dois relatórios FIN04A, com agrupamentos FIN05A e diferenças aritméticas em centavos. Não chamar um segundo editor FIN04A; ler baseline com current_itinerary_projection, renderizar alternativa uma única vez e reutilizar seu retorno. Mostrar lacunas, origem, provisões, ajustes e reserva separadamente; nunca indicar economia comprovada.
 - Manter controles existentes, retorno FIN05D, faixa e meta opcionais. Não alterar a identidade da janela, o TripPlan, nem a confirmação italiana. Nesta primeira implementação a duração italiana permanece a do roteiro salvo: uma duração alternativa independente exige evolução conjunta do escopo FIN05D/FIN03B; não improvisar uma alteração que invalide o handoff ou reaproveite aprovação de outra janela.
 - Adicionar testes de paridade, valores desconhecidos, deduções, diferentes cidades/durações e renderização read-only. Validar jornada real e revisar UI antes de liberar o PR; CI integral necessária. Nenhum merge automático.
+
+### Complemento FIN05C
+- Duração italiana exploratória de 8–15 dias, janela recalculada, rascunho FIN05D preserva duração e invalida hipóteses locais quando muda. Hipótese FIN03B do roteiro salvo não é transferida para duração diferente; mantém provisão histórica explícita.

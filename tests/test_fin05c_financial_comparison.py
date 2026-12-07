@@ -68,6 +68,24 @@ class FinancialComparisonTests(unittest.TestCase):
         row = next(row for row in view["rows"] if row["key"] == "reconciliation")
         self.assertEqual(row["delta_brl"], Decimal("-100.00"))
 
+    def test_italy_window_and_draft_roundtrip(self):
+        from financial_quote_handoff import (window_for_days, remember_simulation,
+            restore_simulation, simulation_draft)
+        state = {"ux_mode_value": "Simulação", "fin05c_italy_days": 10,
+                 "scenario_base_selected": "strasbourg", "ux_days_value": 60,
+                 "unified_override_rent": True}
+        remember_simulation(state, self.plan, "strasbourg", 60, True)
+        self.assertEqual(simulation_draft(state, self.plan)["italy_days"], 10)
+        state.pop("fin05c_italy_days")
+        self.assertFalse(restore_simulation(state, self.plan))
+        self.assertEqual(state["fin05c_italy_days"], 10)
+        state["fin05c_italy_days"] = 12
+        self.assertTrue(restore_simulation(state, self.plan))
+        self.assertFalse(state["unified_override_rent"])
+        self.assertNotEqual(window_for_days(self.plan, 60, 10),
+                            window_for_days(self.plan, 60, 12))
+        self.assertEqual(self.plan["italy_days"], 15)
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""

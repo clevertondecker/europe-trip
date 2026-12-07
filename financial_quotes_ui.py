@@ -27,7 +27,8 @@ def _render_housing(data, plan, finance_live, collection):
     alternative = context == "Alternativa simulada"
     days = draft["days"] if alternative else official_days
     default_city = draft["city"] if alternative else plan["base_city"]
-    window = window_for_days(plan, days)
+    italy_days = draft.get("italy_days", plan["italy_days"]) if alternative else plan["italy_days"]
+    window = window_for_days(plan, days, italy_days)
     st.caption(f'{days} dias · {window["checkin"]} a {window["checkout"]} · {window["nights"]} noites · dois adultos. '
                "Referências para pesquisa; não comprovam disponibilidade ou preço em 2027.")
     try:
@@ -152,7 +153,7 @@ def _render_housing(data, plan, finance_live, collection):
                        ("A confirmação anterior só será restaurada se continuar válida." if same else
                         "O imóvel será selecionado, mas nenhum valor será aplicado sem confirmação."))
             st.button("Revisar imóvel em Simulações", key="fin05d_send_reference", type="primary",
-                      on_click=request_reference, args=(st.session_state, plan, row, window))
+                      on_click=request_reference, args=(st.session_state, plan, row, window, italy_days))
         else:
             st.info("Referência para pesquisa; ainda não elegível para adoção financeira.")
 

@@ -1468,6 +1468,11 @@ elif page == "Orçamento":
         else:
             basic, advanced = st.tabs(["Principal","Personalizar gastos"])
         with basic:
+            if custom:
+                simulated_italy_days = st.slider("Dias na Itália (alternativa)", 8, 15,
+                    value=active_plan()["italy_days"], key="fin05c_italy_days")
+            else:
+                simulated_italy_days = active_plan()["italy_days"]
             compare_target=st.checkbox("Comparar com uma meta financeira opcional",key="fin01_compare_target",disabled=not custom)
             target=None
             if custom and compare_target:
@@ -1502,7 +1507,7 @@ elif page == "Orçamento":
             st.caption("Esta escolha é apenas para a simulação. "
                        "O plano oficial continua em "+active_plan()["base_city"].capitalize()+".")
             from rec08_economic_comparison_model import housing_window
-            window_plan={**active_plan(),"total_days":active_plan()["italy_days"]+stay}
+            window_plan={**active_plan(),"italy_days":simulated_italy_days,"total_days":simulated_italy_days+stay}
             window=housing_window(window_plan)
             st.caption(f"Dias de consumo: {stay} · noites de hospedagem: {window['nights']} · "
                        f"entrada {window['checkin']} / saída {window['checkout']}.")
@@ -1666,8 +1671,13 @@ elif page == "Orçamento":
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
             else:
-                italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
-                                                                 french_budget=french)
+                if simulated_italy_days != active_plan()["italy_days"]:
+                    italy_hypothesis=None
+                    st.warning("Duração italiana alternativa: provisão histórica mantida, sem rateio. "
+                               "A hipótese detalhada do roteiro salvo não se aplica a esta duração.")
+                else:
+                    italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
+                                                                     french_budget=french)
         route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
@@ -1784,7 +1794,7 @@ elif page == "Orçamento":
                     excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
                 composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
                     housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
-                    country=selected_country if custom else official["base_country"],italy_days=current_plan["italy_days"],
+                    country=selected_country if custom else official["base_country"],italy_days=simulated_italy_days,
                     outing_missing=official["missing"],outings_available=official["outings_available"],
                     hypothetical_base=custom and selected_base_id!=current_plan["base_city"],
                     catalog_extra=catalog_extra if custom else official["known_excursions_overage_brl"],
@@ -1796,7 +1806,7 @@ elif page == "Orçamento":
         # not another interpretation of the historical allowance.
         from route_budget_ui import render_route_budget
         route_plan = {**current_plan, "base_city": selected_base_id,
-                      "total_days": current_plan["italy_days"] + stay} if custom else current_plan
+                      "italy_days": simulated_italy_days, "total_days": simulated_italy_days + stay} if custom else current_plan
         with route_estimate_slot:
             alternative_report = render_route_budget(data, live_finance, route_plan, context="simulation",
                                 result=result if custom else None,
@@ -1816,7 +1826,7 @@ elif page == "Orçamento":
             with comparison_slot:
                 render_financial_comparison(current_report, alternative_report)
                 st.caption("Para voltar ao roteiro atual, desmarque Personalizar premissas da simulação. "
-                           "A duração italiana segue o roteiro salvo; revise sua hipótese em Personalizar gastos.")
+                           "A duração italiana alternativa não altera o roteiro salvo.")
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
                      "rent":result["new_components"]["rent"],"fees":housing_terms["applied_fee_brl"],
