@@ -5,7 +5,8 @@ from data_model import money_brl
 from formatting import brl
 from base_scenario_model import base_options, hypothetical_city_name
 from financial_comparison_model import compare_route_estimates
-from ux64_navigation_model import select_public_task
+from financial_quote_handoff import open_financial_quotes
+from financial_dashboard_ui import render_financial_priorities
 
 
 def _delta(value):
@@ -16,8 +17,7 @@ def _delta(value):
 
 def open_alternative_quotes(state):
     """One-shot navigation intent; the destination validates the actual draft."""
-    state["fin05c_quotes_intent"] = True
-    select_public_task(state, "Orçamento", "Cotações")
+    open_financial_quotes(state, "alternative")
 
 
 def render_financial_comparison(current, alternative):
@@ -59,8 +59,16 @@ def render_financial_comparison(current, alternative):
         st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
     if view["assumptions_differ"]:
         st.info("Premissas financeiras diferentes: confira as parcelas consideradas.")
-    if view["coverage_differs"]:
-        st.warning("Cobertura ou escopo diferente: não escolha pelo menor subtotal.")
+    incomplete = any(
+        (not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"])
+        or report["price_state"] in ("unknown", "partial")
+        for report in (current, alternative))
+    if view["coverage_differs"] or incomplete:
+        st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
+    st.markdown("#### Prioridades da alternativa simulada")
+    render_financial_priorities(view["alternative"]["priorities"])
+    st.button("Consultar cotações", key="fin05c_open_quotes",
+              on_click=open_alternative_quotes, args=(st.session_state,))
     st.markdown("#### O que explica a diferença?")
     rows = sorted(view["rows"], key=lambda r: (r["delta_brl"] is None,
                   -abs(r["delta_brl"] or 0)))
@@ -98,5 +106,3 @@ def render_financial_comparison(current, alternative):
             st.markdown("**" + label + "**")
             for item in dict.fromkeys((*report["pending"], *report["conditional"], *report["other_pending"])):
                 st.text("• " + item)
-    st.button("Consultar cotações", key="fin05c_open_quotes",
-              on_click=open_alternative_quotes, args=(st.session_state,))

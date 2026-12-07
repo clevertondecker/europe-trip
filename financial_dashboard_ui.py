@@ -6,6 +6,7 @@ from formatting import html_safe
 from rec08_economic_comparison_model import housing_window
 from ux_shared_ui_presentation import kpi_cards, section_heading
 from ux64_navigation_model import select_public_task
+from financial_quote_handoff import open_financial_quotes
 
 
 def _amount(group):
@@ -14,6 +15,22 @@ def _amount(group):
     if group["no_selection"]:
         return "Não selecionado"
     return money_brl(group["amount_brl"]) + (" + pendências" if group["missing"] else "")
+
+
+def render_financial_priorities(priorities):
+    """Same priority presentation for the saved plan and simulated alternative."""
+    for item in priorities:
+        st.markdown("**" + item["title"] + "**")
+        value = item["amount_brl"]
+        status = item["status"]
+        if value is not None:
+            status += " · Valor considerado: " + money_brl(value)
+        else:
+            status += " · Valor não quantificado"
+        st.caption(status)
+        st.caption(item["fact"] + " " + item["action"])
+    if not priorities:
+        st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 
 
 def render_financial_dashboard(report, plan, view):
@@ -36,16 +53,12 @@ def render_financial_dashboard(report, plan, view):
     with priorities:
         st.markdown(section_heading("PRIORIDADES", "O que merece nossa atenção?",
                                    variant="compact"), unsafe_allow_html=True)
-        for title, fact, action in view["insights"]:
-            st.markdown("**" + title + "**")
-            st.caption(fact + " " + action)
-        if not view["insights"]:
-            st.caption("Consulte a memória de cálculo para verificar as limitações restantes.")
+        render_financial_priorities(view["priorities"])
         st.button("Abrir simulações", key="ux84_go_simulations", type="primary",
                   on_click=select_public_task, args=(st.session_state, "Orçamento", "Simulações"))
         st.caption("Revise moradia, Itália e outras hipóteses sem alterar o roteiro salvo.")
-        st.button("Consultar cotações",key="fin05d_open_quotes",on_click=select_public_task,
-                  args=(st.session_state,"Orçamento","Cotações"))
+        st.button("Consultar cotações",key="fin05d_open_quotes",on_click=open_financial_quotes,
+                  args=(st.session_state,"official"))
         st.caption("A memória de cálculo está abaixo.")
 
     st.markdown(section_heading("NOSSO ROTEIRO", "As duas etapas da viagem",
