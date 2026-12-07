@@ -52,6 +52,7 @@ def _reload(store):
     collection,generation=cloud_load(store)
     st.session_state["ux38_quotes"]=collection
     st.session_state["ux38_generation"]=generation
+    st.session_state.pop("ux38_refresh_failed",None)
 
 
 def _persist(store,proposed):
@@ -79,12 +80,15 @@ def private_quote_collection(*,key,auto_load=False):
             if refresh:
                 st.success("Cotações privadas carregadas.")
         except (ValueError,KeyError,TypeError,StorageConflict,StorageUnavailable):
+            state["ux38_refresh_failed"]=True
             if auto_load:
                 state.pop("ux38_quotes",None)
                 state.pop("ux38_generation",None)
                 st.warning("Cotações privadas indisponíveis; nenhuma hipótese antiga será reutilizada.")
                 return store,None
             st.error("Não foi possível carregar. Seus dados desta sessão foram preservados.")
+    if state.get("ux38_refresh_failed"):
+        st.warning("Cotações da sessão disponíveis apenas para consulta; atualize com sucesso antes de adotar uma hipótese.")
     return store,state.get("ux38_quotes")
 
 
@@ -206,11 +210,11 @@ def _rows(quotes):
             for q in quotes]
 
 
-def render_quotes_details(plan:dict)->None:
+def render_quotes_details(plan:dict, *, collection_context=None)->None:
     st.markdown("### Cotações para comparar")
     st.caption("Pesquisas manuais, não pagamentos, reservas ou preços garantidos. "
                "Sua previsão oficial e o roteiro não serão alterados.")
-    store,data=_availability()
+    store,data=_availability() if collection_context is None else collection_context
     if store is None:return
     if data is None:
         st.caption("Carregue a coleção privada para começar, sem alterar a previsão.")

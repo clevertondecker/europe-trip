@@ -32,7 +32,7 @@ def clear_recommendation_context(state, *, clear_finance=False):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
             or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_"))
-            or (clear_finance and key.startswith(("fin03b_", "fin04a_")))
+            or (clear_finance and key.startswith(("fin02_", "fin03b_", "fin04a_", "fin05d_")))
         ):
             state.pop(key, None)
     if clear_finance:

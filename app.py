@@ -97,6 +97,10 @@ apply_recommendation_navigation(st.session_state)
 apply_planning_request(st.session_state)
 if apply_simulation_request(st.session_state):
     st.session_state["ux127_custom_simulation"]=True
+from financial_quote_handoff import (apply_reference_request, restore_simulation,
+    remember_simulation, ACTIVE as FIN05D_ACTIVE)
+if apply_reference_request(st.session_state,active_plan()):
+    st.session_state["ux127_custom_simulation"]=True
 # Legacy outing handoffs must reach the single editor rather than the summary.
 if ((st.session_state.get("ux_area"),st.session_state.get("ux_section"))==("Meu roteiro","Meu planejamento")
         and st.session_state.get("ux45_origin") and st.session_state.get("flow_edit_target")):
@@ -1383,6 +1387,9 @@ elif page == "Orçamento":
     live_finance=sync_sources["finance"]["status"]=="live"
     if ux_area=="Orçamento" and ux_section=="Resumo financeiro":
         render_budget_summary(data,active_plan(),live_finance)
+    elif ux_area=="Orçamento" and ux_section=="Cotações":
+        from financial_quotes_ui import render_financial_quotes
+        render_financial_quotes(data,active_plan(),live_finance)
     elif ux_area=="Orçamento" and ux_section=="Detalhamento":
         render_budget_details(data,active_plan(),live_finance)
     else:
@@ -1405,6 +1412,8 @@ elif page == "Orçamento":
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
+        if restore_simulation(st.session_state,active_plan()):
+            st.info("Cidade ou duração alterada: hipóteses locais anteriores foram descartadas. Revise a moradia, taxas e transporte.")
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
         def _ux127_custom_changed():
@@ -1451,7 +1460,12 @@ elif page == "Orçamento":
             "Comece pela duração ou pela cidade-base. Personalize outros gastos se quiser.",
             variant="compact",
         ),unsafe_allow_html=True)
-        basic, advanced = st.tabs(["Principal","Personalizar gastos"])
+        reference_context=st.session_state.get(FIN05D_ACTIVE)
+        if custom and reference_context:
+            st.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
+            advanced, basic = st.tabs(["Personalizar gastos","Principal"])
+        else:
+            basic, advanced = st.tabs(["Principal","Personalizar gastos"])
         with basic:
             compare_target=st.checkbox("Comparar com uma meta financeira opcional",key="fin01_compare_target",disabled=not custom)
             target=None
@@ -1547,8 +1561,12 @@ elif page == "Orçamento":
                 st.caption("Sem referência editorial de aluguel mensal para esta cidade. "
                            "Consulte as evidências abaixo ou mantenha a provisão histórica.")
             from housing_finance_ui import render_housing_evidence
+            rent_reference=scenario_total(scenario,french,french_days=stay,outings_weekly=0,
+                outing_couple_eur=0,fx_brl_per_eur=fx,use_budget_dining=True,
+                reprice_euro_components=fx_override,lodging_nights=window["nights"],
+                compare_historical_cap=False)["new_components"]["rent"] if custom else None
             adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
-                french["reference_tax_provision_brl"],disabled=not custom)
+                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id)
             use_city_rent = st.checkbox("Informar aluguel mensal hipotético para esta cidade",
                                         value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None
@@ -1636,6 +1654,13 @@ elif page == "Orçamento":
                 for name in list(st.session_state.keys()):
                     if isinstance(name,str) and name.startswith("fin03b_apply_"):
                         st.session_state.pop(name,None)
+                # Also revoke the durable approval, not just its widget.
+                draft=st.session_state.get("fin03b_core_draft")
+                if isinstance(draft,dict):
+                    st.session_state["fin03b_core_draft"]={**draft,"values":{
+                        k:v for k,v in draft.get("values",{}).items()
+                        if not k.startswith("fin03b_apply_")}}
+                st.session_state["fin03b_revoke_core_approval"]=True
                 st.warning("Simulação detalhada da Itália temporariamente indisponível. "
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
@@ -1780,6 +1805,10 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot)
+        remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
+            housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],
+                     "rent":result["new_components"]["rent"],"fees":housing_terms["applied_fee_brl"],
+                     "covered":housing_terms["included_fee_brl"]} if custom else None)
         st.caption("Moradia herdada é provisão proporcional; aluguel manual usa noites ou meses cobrados. "
                    "A hipótese cambial reprecifica somente as quatro rubricas em euros com taxa efetiva conhecida; "
                    "voos, Itália, passeios e demais provisões em reais não são reprecificados automaticamente. "

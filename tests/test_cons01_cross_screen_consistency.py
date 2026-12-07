@@ -203,8 +203,7 @@ _compact_budget(plan,load_attractions(),data,False,visual=True,show_link=False)
 from budget_sections_ui import render_budget_details
 render_budget_details(data,plan,False)
 """,default_timeout=120).run()
-        with patch("budget_sections_ui.render_quotes_summary"):
-            summary=AppTest.from_string(common+"""
+        summary=AppTest.from_string(common+"""
 from budget_sections_ui import render_budget_summary
 render_budget_summary(data,plan,False)
 """,default_timeout=120).run()

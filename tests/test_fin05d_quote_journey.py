@@ -1,0 +1,272 @@
+"""FIN05D first slice: no new adoption engine; public reference handoff."""
+from copy import deepcopy
+from decimal import Decimal
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from base_research_expanded_model import load_research
+from data26a_housing_evidence_model import project_housing_evidence
+from rec06_base_research_model import load_rec06
+from housing_finance_model import housing_finance_options
+from rec08_economic_comparison_model import housing_window
+from financial_quote_handoff import (PUBLIC_KINDS, ACTIVE, PENDING, ERROR, request_reference,
+    apply_reference_request, active_reference, matching_reference, editor_namespace,
+    remember_simulation, restore_simulation, window_for_days, load_housing_references, SIM_DRAFT,
+    switch_editor_reference, private_allowed)
+from rec03a_session import sync_identity, clear_recommendation_context
+from trip_plan_model import new_plan
+from quote_research_model import new_quote, empty_collection, upsert_quote
+from streamlit.testing.v1 import AppTest
+
+
+def fixture_rows(plan):
+    research = load_research(include_candidates=True)
+    window = housing_window(plan)
+    rows = housing_finance_options(window, research, project_housing_evidence(research=research),
+                                   load_rec06(), plan_id=plan["plan_id"])
+    return window, rows
+
+
+def eligible(rows):
+    return next(r for r in rows if r["kind"] in PUBLIC_KINDS and r["applicable"]
+                and r["amount"] is not None and r["base_id"] == "nancy")
+
+
+class QuoteHandoffTests(unittest.TestCase):
+    def test_valid_reference_preserves_plan_and_clears_old_confirmation(self):
+        plan = new_plan(base="strasbourg")
+        plan.update(total_days=75, italy_days=15)
+        before = deepcopy(plan)
+        window, rows = fixture_rows(plan)
+        row = eligible(rows)
+        state = {"rec03a_identity":"a", "advisor_plan":plan, "unified_flight_extra":500}
+        ns = editor_namespace(plan,"a",row["base_id"],window)
+        state[ns+"old_apply"] = True
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        self.assertNotIn(PENDING,state)
+        self.assertNotIn(ns+"old_apply",state)
+        self.assertEqual(state["scenario_base_selected"],row["base_id"])
+        self.assertEqual(state["ux_days_value"],60)
+        self.assertEqual(state["ux64_public_task"],"Simulações")
+        self.assertEqual(state["unified_flight_extra"],500)
+        ctx = active_reference(state,plan,row["base_id"],window)
+        self.assertEqual(matching_reference(ctx,rows,window),row)
+        changed = {**row,"amount":row["amount"]+1}
+        self.assertIsNone(matching_reference(ctx,[changed],window))
+        self.assertIsNone(matching_reference(ctx,[],window))
+        self.assertEqual(plan,before)
+
+    def test_window_identity_and_restore_invalidate(self):
+        plan = new_plan()
+        window, rows = fixture_rows(plan)
+        row = eligible(rows)
+        state = {"rec03a_identity":"a","advisor_plan":plan}
+        request_reference(state,plan,row,window)
+        state["rec03a_identity"]="b"
+        self.assertFalse(apply_reference_request(state,plan))
+        self.assertIn(ERROR,state)
+        self.assertNotIn(ACTIVE,state)
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        self.assertIsNone(active_reference(state,plan,row["base_id"],{**window,"nights":58}))
+        request_reference(state,plan,row,window)
+        clear_recommendation_context(state,clear_finance=True)
+        self.assertNotIn(PENDING,state)
+        request_reference(state,plan,row,window)
+        sync_identity(state,"c")
+        self.assertNotIn(PENDING,state)
+
+    def test_preserve_general_and_reset_incompatible_local_inputs(self):
+        plan = new_plan()
+        state = {"rec03a_identity":"a","advisor_plan":plan,"ux_mode_value":"Simulação",
+                 "scenario_base_selected":"colmar","ux_days_value":50,
+                 "unified_rent_extra":500,"unified_transit_extra":300,
+                 "unified_tour_extra":250,"rec04_deposit_colmar":1200,
+                 "fin01_reserve_override":True,"fin01_reserve":6500,
+                 "fin01_fx_override":True,"unified_fx":6.8}
+        remember_simulation(state,plan,"colmar",50,True)
+        window = window_for_days(plan,55)
+        _,rows = load_housing_references(window,plan["plan_id"])
+        row = eligible(rows)
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        self.assertEqual(state["ux_days_value"],55)
+        for key in ("unified_rent_extra","unified_transit_extra","unified_tour_extra","rec04_deposit_colmar"):
+            self.assertNotIn(key,state)
+        self.assertEqual(state["fin01_reserve"],6500)
+        self.assertEqual(state["unified_fx"],6.8)
+        state.pop("unified_fx")
+        restore_simulation(state,plan)
+        self.assertEqual(state["unified_fx"],6.8)
+        self.assertEqual(state[SIM_DRAFT]["days"],55)
+        ctx=state[ACTIVE]
+        ctx["draft"]={"confirmed":True}
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        self.assertEqual(state[ACTIVE]["draft"],{"confirmed":True})
+        changed={**row,"amount":row["amount"]+1}
+        request_reference(state,plan,changed,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        self.assertEqual(state[ACTIVE]["draft"],{})
+        self.assertIsNone(active_reference(state,{**plan,"plan_id":"other"},row["base_id"],window))
+
+    def test_direct_city_and_duration_changes_revoke_old_approval(self):
+        plan=new_plan()
+        state={"rec03a_identity":"a","ux_mode_value":"Simulação",
+               "scenario_base_selected":"nancy","ux_days_value":60,
+               "unified_rent_extra":2000,"unified_transit_extra":250,
+               "fin01_months_enabled_nancy_60":True,"fin01_months_nancy_60":3,
+               "rec04_deposit_nancy":1200,"unified_fx":7.0}
+        window=window_for_days(plan,60)
+        _,rows=load_housing_references(window,plan["plan_id"])
+        row=eligible(rows)
+        request_reference(state,plan,row,window)
+        apply_reference_request(state,plan)
+        ns=editor_namespace(plan,"a","nancy",window)
+        state[ns+"old_apply"]=True
+        remember_simulation(state,plan,"nancy",60,True)
+        state["scenario_base_selected"]="colmar"
+        self.assertTrue(restore_simulation(state,plan))
+        for k in ("unified_rent_extra","unified_transit_extra","rec04_deposit_nancy",
+                  "fin01_months_nancy_60",ns+"old_apply",ACTIVE):
+            self.assertNotIn(k,state)
+        self.assertEqual(state["unified_fx"],7.0)
+        state["scenario_base_selected"]="nancy"
+        self.assertTrue(restore_simulation(state,plan))
+        self.assertNotIn(ns+"old_apply",state)
+        state["unified_rent_extra"]=500
+        remember_simulation(state,plan,"nancy",60,True)
+        state["ux_days_value"]=55
+        self.assertTrue(restore_simulation(state,plan))
+        self.assertNotIn("unified_rent_extra",state)
+
+    def test_switch_editor_keeps_context_but_not_confirmation(self):
+        plan=new_plan()
+        window,rows=fixture_rows(plan)
+        row=eligible(rows)
+        state={"rec03a_identity":"a"}
+        request_reference(state,plan,row,window)
+        apply_reference_request(state,plan)
+        ctx=state[ACTIVE]
+        ctx["draft"]={"previous_apply":True}
+        other={**row,"id":"another-reference"}
+        result=switch_editor_reference(state,ctx,other,window,{"selector":other["id"]})
+        self.assertEqual(result["id"],other["id"])
+        self.assertEqual(result["draft"],{"selector":other["id"]})
+        self.assertEqual(matching_reference(result,[other],window),other)
+        result=switch_editor_reference(state,result,None,window,{"selector":None})
+        self.assertIsNone(result["id"])
+        self.assertIsNotNone(active_reference(state,plan,row["base_id"],window))
+        self.assertIsNone(matching_reference(result,rows,window))
+
+    def test_private_reference_scoped_to_loaded_collection_and_plan(self):
+        plan = new_plan()
+        window = housing_window(plan)
+        quote = new_quote(plan["plan_id"],"Apto privado","housing","2800","EUR","stay",
+                          city_id=plan["base_city"],travelers=2,
+                          start_date=window["checkin"],end_date=window["checkout"],
+                          researched_at="2026-11-16")
+        collection=upsert_quote(empty_collection(),quote)
+        _,rows=load_housing_references(window,plan["plan_id"],simple=collection["quotes"])
+        row=next(r for r in rows if r["kind"]=="simple")
+        state={"rec03a_identity":"a","advisor_plan":plan}
+        with self.assertRaises(ValueError):
+            request_reference(state,plan,row,window)
+        state.update(ux38_context=("a","private-key"),ux38_quotes=collection)
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        ctx=active_reference(state,plan,row["base_id"],window)
+        self.assertEqual(matching_reference(ctx,rows,window),row)
+        state["ux38_refresh_failed"]=True
+        self.assertFalse(private_allowed(state,plan,"simple"))
+        self.assertIsNone(active_reference(state,plan,row["base_id"],window))
+        with self.assertRaises(ValueError):
+            request_reference(state,plan,row,window)
+        state.pop("ux38_refresh_failed")
+        self.assertTrue(private_allowed(state,plan,"simple"))
+        request_reference(state,plan,row,window)
+        self.assertTrue(apply_reference_request(state,plan))
+        state["ux38_context"]=("b","private-key")
+        self.assertIsNone(active_reference(state,plan,row["base_id"],window))
+        _,other=load_housing_references(window,"another-plan",simple=collection["quotes"])
+        self.assertFalse(any(r["kind"]=="simple" for r in other))
+
+    def test_no_private_or_unpriced_handoff(self):
+        plan = new_plan()
+        window, rows = fixture_rows(plan)
+        row = eligible(rows)
+        for changed in ({**row,"kind":"simple"},{**row,"applicable":False},{**row,"amount":None}):
+            with self.assertRaises(ValueError):
+                request_reference({},plan,changed,window)
+
+
+class QuoteJourneyAppTest(unittest.TestCase):
+    def test_public_navigation_to_editor_and_back(self):
+        root = Path(__file__).resolve().parents[1]
+        with patch("quote_research_ui._store",return_value=None):
+            app = AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+            before = deepcopy(app.session_state["advisor_plan"])
+            app.button(key="ux64_sidebar_nav_2").click().run()
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            app.button(key="fin05d_open_quotes").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux_section"],"Cotações")
+            app.selectbox(key="fin05d_city").set_value("nancy").run()
+            window, rows = fixture_rows(before)
+            row = eligible(rows)
+            app.selectbox(key="fin05d_selected").set_value(row["id"]).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            app.button(key="fin05d_send_reference").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux_section"],"Simulações")
+            self.assertEqual(app.selectbox(key="ux94_simulation_city").value,"nancy")
+            ns = editor_namespace(before,app.session_state["rec03a_identity"],"nancy",window)
+            self.assertEqual(app.selectbox(key=ns+"selected").value,row["id"])
+            self.assertFalse(any(c.value for c in app.checkbox if c.key and c.key.startswith(ns)
+                                 and c.key.endswith("_apply")))
+            def subtotal():
+                value=next(m.value for m in app.metric if m.label=="Subtotal das despesas consideradas")
+                return Decimal(value.replace("R$","").replace(".","").replace(",",".").strip())
+            prior=subtotal()
+            acknowledgements=[c for c in app.checkbox if c.key and c.key.startswith(ns) and c.key.endswith("_scope_ack")]
+            if acknowledgements:
+                acknowledgements[0].check().run()
+            utilities=[c for c in app.checkbox if c.key and c.key.startswith(ns) and c.key.endswith("utilities_total_enabled")]
+            if utilities:
+                key=utilities[0].key
+                utilities[0].check().run()
+                app.number_input(key=key.removesuffix("_enabled")).set_value(100.).run()
+            preview=next(m.value for m in app.markdown if m.value.startswith("Diferença das parcelas consideradas:"))
+            expected=Decimal(preview.split("R$")[1].replace(".","").replace(",",".").strip())
+            apply=next(c for c in app.checkbox if c.key and c.key.startswith(ns) and c.key.endswith("_apply"))
+            apply.check().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            adopted=subtotal()
+            self.assertLessEqual(abs(adopted-prior-expected),Decimal(".01"))
+            app.button(key=ns+"return_quotes").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.selectbox(key="fin05d_selected").value,row["id"])
+            app.button(key="fin05d_resume_simulation").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.selectbox(key=ns+"selected").value,row["id"])
+            self.assertEqual(subtotal(),adopted)
+            confirmed=next(c for c in app.checkbox if c.key and c.key.startswith(ns) and c.key.endswith("_apply"))
+            self.assertTrue(confirmed.value)
+            confirmed.uncheck().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(subtotal(),prior)
+            app.number_input(key="unified_rent_extra").set_value(2000).run()
+            app.selectbox(key="ux94_simulation_city").set_value("colmar").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.number_input(key="unified_rent_extra").value,0)
+            app.number_input(key="unified_transit_extra").set_value(250).run()
+            app.slider(key="unified_stay").set_value(55).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.number_input(key="unified_transit_extra").value,0)
+            self.assertEqual(app.session_state["advisor_plan"],before)
+
+
+if __name__ == "__main__":
+    unittest.main()

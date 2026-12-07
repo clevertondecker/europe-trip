@@ -44,7 +44,9 @@ def render_financial_dashboard(report, plan, view):
         st.button("Abrir simulações", key="ux84_go_simulations", type="primary",
                   on_click=select_public_task, args=(st.session_state, "Orçamento", "Simulações"))
         st.caption("Revise moradia, Itália e outras hipóteses sem alterar o roteiro salvo.")
-        st.caption("Suas cotações pesquisadas e a memória de cálculo estão abaixo.")
+        st.button("Consultar cotações",key="fin05d_open_quotes",on_click=select_public_task,
+                  args=(st.session_state,"Orçamento","Cotações"))
+        st.caption("A memória de cálculo está abaixo.")
 
     st.markdown(section_heading("NOSSO ROTEIRO", "As duas etapas da viagem",
                                variant="compact"), unsafe_allow_html=True)
