@@ -202,7 +202,7 @@ def stay_reference(prop,offer,nights,*,checkin=None):
 
 
 def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
-                          extra_local_transport=None,additional_admissions=None):
+                          extra_local_transport=None,additional_admissions=None,simulation_only=False):
     """Map explicitly chosen hypotheses to existing FIN03B fields.
 
     stays has city slots Rome/coast/Naples with nightly room and *total*
@@ -214,7 +214,7 @@ def prepare_fin03b_inputs(snapshot,stays,food,*,breakfasts_covered,
     nights={slot:snapshot[slot+"_nights"] for slot in ("rome","coast","naples")}
     if (any(type(n) is not int or n<0 for n in nights.values())
             or sum(nights.values())+1!=snapshot["days"]
-            or snapshot["days"] not in range(10,16)
+            or snapshot["days"] not in range(8 if simulation_only else 10,16)
             or not nights["rome"] or not nights["coast"]):
         raise ValueError("Distribuição incompatível com ITA01")
     if set(stays)-set(nights):

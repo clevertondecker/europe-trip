@@ -298,7 +298,7 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
                                coast_nights:int,naples_nights:int,coast_base:str,
                                itinerary_place_ids:list[str]|None=None,
                                days_detail:list[list[str]]|None=None,reset_editorial:bool=False,
-                               previous_snapshot:dict|None=None)->dict:
+                               previous_snapshot:dict|None=None,simulation_only:bool=False)->dict:
     """Build an editable hypothesis in the existing snapshot format.
 
     The original research remains immutable. No dates, bookings, ticket prices
@@ -315,8 +315,8 @@ def flexible_proposal_snapshot(payload:dict,scenario_id:str,*,rome_nights:int,
     counts=(rome_nights,coast_nights,naples_nights)
     if (any(type(n) is not int for n in counts) or
             rome_nights<1 or coast_nights<1 or naples_nights<0 or
-            not 9<=sum(counts)<=14):
-        raise ValueError("Distribua de 9 a 14 noites entre Roma e a costa; Nápoles é opcional")
+            not (7 if simulation_only else 9)<=sum(counts)<=14):
+        raise ValueError("Distribua de "+("7" if simulation_only else "9")+" a 14 noites entre Roma e a costa; Nápoles é opcional")
     bases={b["id"]:b["label"] for b in payload["coast_bases"]}
     if coast_base not in bases:
         raise ValueError("Base costeira não pesquisada")
