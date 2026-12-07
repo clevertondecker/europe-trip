@@ -20,6 +20,7 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 # Reviewed editorial station identifiers, not invented UIC codes.
 STATION_BINDINGS = {
+  "Paris Est": ["fr:paris-est", "paris", "FR", "paris", "https://www.garesetconnexions.sncf/fr/gares-services/paris-est"],
   "Trier Hbf": ["de:trier-hbf", "trier", "DE", "treves",
             "https://www.bahnhof.de/trier-hbf"],
   "Liège-Guillemins": ["be:liege-guillemins", "liege", "BE", "liege-guillemins",
@@ -176,6 +177,7 @@ STATION_BINDINGS = {
   "Freiburg (Breisgau) Hbf": ["de:freiburg-breisgau-hbf","freiburg","DE","fribourg-en-brisgau","https://www.bahnhof.de/freiburg-breisgau-hbf"]
 }
 PAGE_NAMES = {
+  "Paris Est": "Paris",
   "Selestat": "Sélestat",
   "Besancon Viotte": "Besançon",
   "Freiburg (Breisgau) Hbf": "Fribourg-en-Brisgau",
@@ -196,6 +198,11 @@ REVIEWED_PAGE_OVERRIDES = {
 }
 # Explicit reviewed service-direction bindings, not a prefix-based mode inference.
 REVIEWED_RAIL_SERVICES = {
+    ("DB SNCF Voyageurs en coopération 9579", "Paris Est", "Strasbourg"),
+    ("TER 87457", "Strasbourg", "Kehl"),
+    ("TER 87457", "Strasbourg", "Offenburg"),
+    ("TER 96269", "Strasbourg", "Selestat"),
+    ("TER 96269", "Strasbourg", "Saint-Louis"),
     ("TER 31631", "Obernai", "Strasbourg"),
     ("TER 96269", "Strasbourg", "Colmar"),
     ("TER 96269", "Strasbourg", "Mulhouse"),

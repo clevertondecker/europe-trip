@@ -103,6 +103,90 @@
         "https://www.sncf-connect.com/train/horaires/paris/strasbourg"
       ],
       "notes": "08/12, TGV INOUI 2425 18:23–20:08, direto, Paris Est, 105 min; linhas 21–23/124–127. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "08/12/2026, 19:27–20:32, 65 min, TER 31631 + TER 87457, espera 23 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "08/12/2026, 19:27–20:52, 85 min, TER 31631 + TER 87457, espera 23 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis"
+      ],
+      "notes": "08/12/2026, 19:27–21:30, 123 min, TER 31631 + TER 96269, espera 22 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "08/12/2026, 17:53–20:32, 159 min, DB SNCF Voyageurs en coopération 9579 + TER 87457, espera 44 min. Composição documental, eficácia pendente CI. Página integral abriu 03/12, excluída da composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "08/12/2026, 17:53–20:52, 179 min, DB SNCF Voyageurs en coopération 9579 + TER 87457, espera 44 min. Composição documental, eficácia pendente CI. Sem afirmar opção mais rápida ou operação."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/selestat"
+      ],
+      "notes": "08/12/2026, 17:53–20:39, 166 min, DB SNCF Voyageurs en coopération 9579 + TER 96269, espera 43 min. Composição documental, eficácia pendente CI. Sem afirmar opção mais rápida ou operação."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis"
+      ],
+      "notes": "08/12/2026, 17:53–21:30, 217 min, DB SNCF Voyageurs en coopération 9579 + TER 96269, espera 43 min. Composição documental, eficácia pendente CI. Página integral abriu 29/11, excluída da composição."
     }
   ],
   "closed_rounds": []

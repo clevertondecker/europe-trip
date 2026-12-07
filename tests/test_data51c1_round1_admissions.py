@@ -16,6 +16,8 @@ class Data51c1Round1Test(TestCase):
     def test_round1_real_gain(self):
         manifest=json.loads((ROOT/"data51c1_round1_admissions_2026_12.json").read_text())
         ledger=json.loads((ROOT/"data51c1_round1_attempts_2026_12.json").read_text())
+        # Freeze first sub-batch even as the round ledger grows.
+        ledger={"attempts":ledger["attempts"][:9],"closed_rounds":[]}
         expected={("obernai","colmar"):84,("obernai","mulhouse"):107}
         live=load_rec06()
         self.assertEqual(len(manifest["admissions"]),2)

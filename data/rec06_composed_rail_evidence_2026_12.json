@@ -352,6 +352,16 @@
       "station_id": "de:trier-hbf",
       "country": "DE",
       "route_slug": "treves"
+    },
+    {
+      "station": "Paris Est",
+      "station_id": "fr:paris-est",
+      "place_id": "paris",
+      "country": "FR",
+      "route_slug": "paris",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/paris-est",
+      "locator": "Official station heading Paris Est, Place du 11 novembre 1918, 75010 Paris; lines 30, 48. SNCF dated row explicitly Paris Est.",
+      "review_status": "reviewed_station_binding"
     }
   ],
   "captures": [
@@ -5544,6 +5554,236 @@
         "transfers": 0,
         "duration_min": 53
       }
+    },
+    {
+      "id": "data51c1-par-str-9579",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Paris - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9579",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 120–123, Paris Est.",
+      "stops": [
+        {
+          "clock": "17:53",
+          "station": "Paris Est",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9579"
+        },
+        {
+          "clock": "19:38",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Paris Est",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "17:53",
+        "arrival": "19:38",
+        "service": "DB SNCF Voyageurs en coopération 9579",
+        "transfers": 0,
+        "duration_min": 105
+      }
+    },
+    {
+      "id": "data51c1-str-kehl-87457",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/kehl",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Kehl le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87457",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 126–130.",
+      "stops": [
+        {
+          "clock": "20:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 87457"
+        },
+        {
+          "station": "Krimmeri Meinau",
+          "clock": "20:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:32",
+          "station": "Kehl",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Kehl",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:22",
+        "arrival": "20:32",
+        "service": "TER 87457",
+        "transfers": 0,
+        "duration_min": 10
+      }
+    },
+    {
+      "id": "data51c1-str-off-87457",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Offenbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87457",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 209–216.",
+      "stops": [
+        {
+          "clock": "20:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 87457"
+        },
+        {
+          "station": "Krimmeri Meinau",
+          "clock": "20:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kehl",
+          "clock": "20:32",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kork",
+          "clock": "20:37",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Legelshurst",
+          "clock": "20:40",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Appenweier",
+          "clock": "20:45",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:52",
+          "station": "Offenburg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Offenburg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:22",
+        "arrival": "20:52",
+        "service": "TER 87457",
+        "transfers": 0,
+        "duration_min": 30
+      }
+    },
+    {
+      "id": "data51c1-str-sel-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 706–709.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "clock": "20:39",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "20:39",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 18
+      }
+    },
+    {
+      "id": "data51c1-str-sl-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Saint-Louis le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 200–206.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "20:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "21:14",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "21:30",
+          "station": "Saint-Louis",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Saint-Louis",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "21:30",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 69
+      }
     }
   ],
   "journeys": [
@@ -9226,6 +9466,293 @@
         {
           "station": "Strasbourg",
           "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-kehl-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kehl-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Kehl",
+          "arrival": "20:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-offenburg-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-off-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Offenburg",
+          "arrival": "20:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-saint_louis-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sl-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Saint-Louis",
+          "arrival": "21:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-kehl-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kehl-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Kehl",
+          "arrival": "20:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 44,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-offenburg-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-off-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Offenburg",
+          "arrival": "20:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 44,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-selestat-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sel-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Selestat",
+          "arrival": "20:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-saint_louis-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sl-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Saint-Louis",
+          "arrival": "21:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,
