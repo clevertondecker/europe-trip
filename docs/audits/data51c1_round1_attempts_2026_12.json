@@ -759,7 +759,7 @@
       "origin_id": "thionville",
       "destination_id": "freiburg",
       "strategy": "official_operator_dated_tables",
-      "outcome": "admitted",
+      "outcome": "context_only",
       "sources": [
         "https://www.sncf-connect.com/train/horaires/thionville/metz",
         "https://www.sncf-connect.com/train/horaires/metz/strasbourg",
@@ -767,7 +767,7 @@
         "https://www.sncf-connect.com/train/horaires/thionville/strasbourg",
         "https://www.sncf-connect.com/train/horaires/thionville/fribourg-en-brisgau"
       ],
-      "notes": "08/12/2026, 16:04–20:26, 262 min, TER 88743 + TER 30311 + TGV 9531, waits 15/68 min. Direct integral page unavailable; same-date three direct tables and Thionville–Strasbourg full option confirm first two legs. Prior 168-min historical minimum pending, not comparable; preserved in manifest. Outbound gain only; CI pending."
+      "notes": "08/12/2026, 16:04–20:26, 262 min, TER 88743 + TER 30311 + TGV 9531, waits 15/68 min. Direct integral page unavailable; same-date three direct tables and Thionville–Strasbourg full option confirm first two legs. Prior 168-min historical minimum pending, not comparable; preserved in manifest. CI 47894783073 exposed six failures and a change in city category; withdraw promotion, keep original live and full composition in round 2B audit. No coverage gain. Further corroboration required."
     }
   ],
   "closed_rounds": [
