@@ -186,7 +186,7 @@ def admission_path(key, catalog):
     return {"role":role,"origin_id":raw[0],"destination_id":raw[1],
             "eligible_for_research":True,
             "required_review":"existing_REC06_validators" if role=="base_to_destination" else
-            "explicit_return_reviewed_composition_or_corroborated_dated_service_or_reviewed_multimodal"}
+            "explicit_return_reviewed_composition_or_corroborated_direct_dated_service_or_reviewed_multimodal"}
 
 
 def research_candidates(rows, *, queue=None, catalog=None):

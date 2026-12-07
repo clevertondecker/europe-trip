@@ -13,7 +13,7 @@ def reviewed_return():
         "mode":"rail","duration_kind":"dated_service","endpoint_status":"named_endpoints",
         "capture_origin":"current_page","feed_relation":"operator","duration_min":180,
         "average_min":None,"service_date":"2026-12-06","checked_at":"2026-12-07",
-        "service_id":"test-service","departure_local":"17:00","arrival_local":"20:00","transfers":1}
+        "service_id":"test-service","departure_local":"17:00","arrival_local":"20:00","transfers":0}
     other={**selected,"provider":"synthetic_secondary","source_url":"https://example.net/return",
            "feed_relation":"same_operator_feed"}
     return {"base_id":"paris","destination_id":"kehl","direction_scope":"destination_to_base",
@@ -23,7 +23,7 @@ def reviewed_return():
         "origin_station":selected["origin_station"],"destination_station":selected["destination_station"],
         "notes":"Synthetic reviewed service.","valid_for_2027":False,"return_verified":False,
         "price_range_eur":None,"service_sample":{"date":"2026-12-06","duration_min":180,
-            "departure_local":"17:00","arrival_local":"20:00","transfers":1},
+            "departure_local":"17:00","arrival_local":"20:00","transfers":0},
         "source_crosscheck":{"status":"corroborated","checked_at":"2026-12-07",
             "agreement_kind":"exact_dated_service","concordance":"same_duration_shared_operator_feed",
             "observations":[selected,other]}}
@@ -72,6 +72,15 @@ class ExplicitReturnTests(unittest.TestCase):
         row=reviewed_return()
         row["service_sample"].update(departure_local="18:00",arrival_local="21:00")
         with self.assertRaises(ValueError):
+            validate_research(payload(row))
+        # A fully matched but non-direct sample is still ineligible under
+        # the existing exact service contract. Multi-leg returns need a
+        # reviewed composition, never a crosschecked aggregate.
+        row=reviewed_return()
+        row["service_sample"]["transfers"]=1
+        for observation in row["source_crosscheck"]["observations"]:
+            observation["transfers"]=1
+        with self.assertRaisesRegex(ValueError,"complete direct service"):
             validate_research(payload(row))
         row=reviewed_return()
         with self.assertRaises(ValueError):
