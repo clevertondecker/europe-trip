@@ -25,3 +25,8 @@ Atue como Staff Software Engineer Python/Streamlit e UX Designer. O casal precis
 - Primeiro viewport comunica subtotal e prioridades; distribuição imediatamente acessível; memória técnica secundária. Validar desktop e viewport estreito, contraste, labels e CTAs. Capturar antes/depois se ambiente permitir; registrar limitações, não confundir AppTest com navegador.
 - Testes unitários de agrupamentos, centavos, reserva/caução, insights, estados; AppTest de consumidores reais, paridade Planejar/Visão/Simulações/Detalhamento, faixa válida/inválida, navegação e imutabilidade. Preservar FIN04A/B, UX84/127 e CONS01, CI completa e review.
 - Sem trabalho de adoção novo (FIN05D), comparação de dois cenários (FIN05C), nova persistência ou pesquisa de preços. FIN05B e E só são reconsiderados após jornada completa.
+
+### Implementação inicial
+- Dashboard isolado ao contexto da Visão financeira; projeção reconciliada FIN04A única, agrupamentos de apresentação e insights determinísticos, reserva e caução separados. Sem alteração de fórmulas, origens ou rotas públicas.
+- Memória de cálculo, faixa e histórico continuam acessíveis; botão existente de Simulações preservado. Cotações privadas continuam opt-in e no fluxo atual até FIN05D.
+- Distribuição textual e barras de participação somente com valores não negativos; quando existem deduções, mantém distribuição assinada sem proporções. Testes de modelo e consumidores; inspeção em navegador ainda não executada.
