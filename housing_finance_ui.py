@@ -1,5 +1,8 @@
 """FIN02: a read-only evidence selector inside the FIN01 simulator."""
 from hashlib import sha256
+from financial_quote_handoff import editor_namespace, active_reference, matching_reference, ACTIVE
+from ux64_navigation_model import select_public_task
+from money_units import money_delta
 import streamlit as st
 
 from base_research_expanded_model import load_research
@@ -16,15 +19,21 @@ COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Servi
             "refundable_deposit":"Caução reembolsável"}
 
 
-def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False):
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None):
     """Adoption never persists; fresh source and scope are checked on each render."""
     if disabled:
+        st.session_state.pop(ACTIVE,None)
         return None
     context=(plan["plan_id"],st.session_state.get("rec03a_identity"),base_id)
-    ns="fin02_"+sha256(repr((context,window)).encode()).hexdigest()[:20]+"_"
+    ns=editor_namespace(plan,context[1],base_id,window)
+    quote_ctx=active_reference(st.session_state,plan,base_id,window) if ACTIVE in st.session_state else None
     handoff=comparison_housing_reference(st.session_state.get("rec08_hypotheses",{}).get(base_id),
         window,plan_id=context[0],identity=context[1],scope=st.session_state.get("rec03a_scope"))
-    with st.expander("Pesquisar e utilizar referências de hospedagem"):
+    with st.expander("Pesquisar e utilizar referências de hospedagem", expanded=bool(quote_ctx)):
+        if quote_ctx:
+            st.caption("Referência encaminhada de Cotações. Revise as condições e confirme explicitamente.")
+            st.button("Voltar às cotações",key=ns+"return_quotes",on_click=select_public_task,
+                      args=(st.session_state,"Orçamento","Cotações"))
         if not st.checkbox("Consultar evidências de moradia",key=ns+"open"):
             return None
         research=load_research(include_candidates=True)
@@ -79,6 +88,15 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         applicable={x["id"]:x for x in visible if x["base_id"]==base_id and x["applicable"]}
         if st.session_state.get(ns+"selected") not in applicable:
             st.session_state.pop(ns+"selected",None)
+        if quote_ctx:
+            candidate=matching_reference(quote_ctx,list(applicable.values()),window)
+            if candidate is None:
+                st.warning("A referência encaminhada mudou ou não está mais disponível. Selecione novamente; nada foi aplicado.")
+                st.session_state.pop(ACTIVE,None)
+                st.session_state.pop(ns+"selected",None)
+            elif quote_ctx.get("fresh"):
+                st.session_state[ns+"selected"]=candidate["id"]
+                st.session_state[ACTIVE]={**quote_ctx,"fresh":False}
         if handoff and handoff["id"] in applicable:
             candidate=applicable[handoff["id"]]
             if candidate["source_url"]==handoff["source_url"]:
@@ -155,6 +173,14 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                 return None
         else:
             st.caption("A provisão histórica fica intacta; pode haver sobreposição ainda não reconciliada.")
+        if rent_reference is not None:
+            delta=money_delta(h["known_expense_brl"])-money_delta(covered)-money_delta(rent_reference)
+            st.caption("Provisão de aluguel desta simulação: "+money_brl(rent_reference)+
+                       " · hipótese conhecida: "+money_brl(h["known_expense_brl"])+
+                       " · dedução de taxas já previstas: "+money_brl(covered))
+            st.write("Diferença das parcelas consideradas: "+money_brl(delta))
+            st.caption("Comparação com a provisão sem hipótese de imóvel, não economia confirmada. "
+                       "Caução separada; despesas desconhecidas não foram somadas.")
         confirmation=key+sha256(repr((months,covered,choice,supplements)).encode()).hexdigest()[:12]+"_apply"
         if not st.checkbox("Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
             return None

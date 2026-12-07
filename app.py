@@ -97,6 +97,9 @@ apply_recommendation_navigation(st.session_state)
 apply_planning_request(st.session_state)
 if apply_simulation_request(st.session_state):
     st.session_state["ux127_custom_simulation"]=True
+from financial_quote_handoff import apply_reference_request
+if apply_reference_request(st.session_state,active_plan()):
+    st.session_state["ux127_custom_simulation"]=True
 # Legacy outing handoffs must reach the single editor rather than the summary.
 if ((st.session_state.get("ux_area"),st.session_state.get("ux_section"))==("Meu roteiro","Meu planejamento")
         and st.session_state.get("ux45_origin") and st.session_state.get("flow_edit_target")):
@@ -1383,6 +1386,9 @@ elif page == "Orçamento":
     live_finance=sync_sources["finance"]["status"]=="live"
     if ux_area=="Orçamento" and ux_section=="Resumo financeiro":
         render_budget_summary(data,active_plan(),live_finance)
+    elif ux_area=="Orçamento" and ux_section=="Cotações":
+        from financial_quotes_ui import render_financial_quotes
+        render_financial_quotes(data,active_plan(),live_finance)
     elif ux_area=="Orçamento" and ux_section=="Detalhamento":
         render_budget_details(data,active_plan(),live_finance)
     else:
@@ -1547,8 +1553,12 @@ elif page == "Orçamento":
                 st.caption("Sem referência editorial de aluguel mensal para esta cidade. "
                            "Consulte as evidências abaixo ou mantenha a provisão histórica.")
             from housing_finance_ui import render_housing_evidence
+            rent_reference=scenario_total(scenario,french,french_days=stay,outings_weekly=0,
+                outing_couple_eur=0,fx_brl_per_eur=fx,use_budget_dining=True,
+                reprice_euro_components=fx_override,lodging_nights=window["nights"],
+                compare_historical_cap=False)["new_components"]["rent"] if custom else None
             adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
-                french["reference_tax_provision_brl"],disabled=not custom)
+                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference)
             use_city_rent = st.checkbox("Informar aluguel mensal hipotético para esta cidade",
                                         value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None

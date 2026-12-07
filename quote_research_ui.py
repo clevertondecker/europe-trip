@@ -312,8 +312,9 @@ def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:
         st.warning("A provisão de moradia da referência financeira está indisponível. "
                    "Suas cotações foram preservadas; nenhuma diferença será calculada.")
         return
-    st.caption("Provisão de moradia da França: R$ "+str(housing.quantize(Decimal("0.01")))+
-               " · fonte "+french["source"])
+    st.caption("Provisão histórica de moradia da França: R$ "+str(housing.quantize(Decimal("0.01")))+
+               f' · referência de {french["french_days"]} dias · fonte '+french["source"]+
+               ". Não é a parcela ajustada do roteiro atual.")
     fx=st.number_input("Câmbio hipotético R$/EUR para comparar hospedagem",
                        min_value=0.1,max_value=20.0,value=REFERENCE_EUR_BRL,step=0.1,
                        key="ux38_fx_simulation")
@@ -332,7 +333,11 @@ def render_quotes_summary(data:dict,plan:dict,finance_live:bool)->None:
         else:
             st.caption(label+": "+result["reason"]+".")
         if result["delta_brl"] is not None:
-            st.caption("Diferença hipotética na provisão de moradia: R$ "+result["delta_brl"]+
-                       ". Não inclui outros custos de mudança de base nem altera o orçamento.")
+            if plan["total_days"]-plan["italy_days"] == french["french_days"]:
+                st.caption("Diferença hipotética frente à provisão histórica de moradia: R$ "+result["delta_brl"]+
+                           ". Não é impacto no subtotal atual; não inclui outros custos da base.")
+            else:
+                st.caption("Diferença não exibida: a duração na base diverge da provisão histórica. "
+                           "Consulte a hipótese de moradia em Simulações para revisar o impacto.")
     st.caption("Para trem, voo e passeios, as provisões podem cobrir outros itens. "
                "Não calculamos diferenças sem escopo e unidade equivalentes.")

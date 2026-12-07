@@ -17,18 +17,31 @@ def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     ),unsafe_allow_html=True)
     official=official_budget_for_plan(data,finance_live,plan)
     from route_budget_ui import render_route_budget
-    render_route_budget(data, finance_live, plan)
-    with st.expander("Consultar referência histórica oficial"):
-        _render_historical_summary(official, finance_live)
-    render_quotes_summary(data,plan,finance_live)
-    st.markdown(next_action(
-        "Compare cenários sem alterar o plano",
-        "Simule duração, cidade-base e gastos antes de confirmar decisões.",
-        variant="compact",
-    ),unsafe_allow_html=True)
-    st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
-              on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    st.caption("A referência oficial não muda ao simular alternativas.")
+    dashboard_slot = st.container(key="fin05a_dashboard")
+    actions_slot = st.container()
+    quotes_slot = st.container()
+    details_slot = st.container()
+    with dashboard_slot:
+        report = render_route_budget(data, finance_live, plan, context="dashboard",
+                                     details_container=details_slot)
+    with actions_slot:
+        if report is None or not report["available"]:
+            st.markdown(next_action(
+                "Revisar premissas da viagem",
+                "Consulte as referências ou abra a simulação para revisar as hipóteses.",
+                variant="compact",
+            ),unsafe_allow_html=True)
+            st.button("Abrir simulações",key="ux84_go_simulations",type="primary",
+                      on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
+    with quotes_slot:
+        with st.expander("Minhas cotações pesquisadas"):
+            st.caption("Para gerenciar pesquisas e consultar imóveis públicos, abra a atividade Cotações.")
+            st.caption("A comparação abaixo usa a provisão histórica da planilha, não o subtotal atual do roteiro. "
+                       "Para avaliar a substituição na viagem, revise a hipótese de moradia em Simulações.")
+            render_quotes_summary(data,plan,finance_live)
+    with details_slot:
+        with st.expander("Consultar referência histórica oficial"):
+            _render_historical_summary(official, finance_live)
 
 def _render_historical_summary(official, finance_live):
     if not official["outings_available"]:
