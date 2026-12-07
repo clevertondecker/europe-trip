@@ -408,6 +408,8 @@ def validate_research(data):
         if row["kind"] == "official_dated_rail" and not row["service_date"]:
             raise ValueError("Dated sample requires date")
         price = row["price_range_eur"]
+        if role == "destination_to_base" and price is not None:
+            raise ValueError("Explicit return cannot carry an outbound price estimate")
         if price is not None and (len(price) != 2 or not all(type(x) in (int,float) for x in price)
                                   or not 0 <= price[0] <= price[1]
                                   or row["price_scope"] != "outbound_estimate_unit_unverified"):

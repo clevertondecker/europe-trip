@@ -132,7 +132,8 @@ class DirectedCoverageTests(unittest.TestCase):
         self.assertEqual(len(by_round),2)
         partial=next_round([task("a","b"),task("a","c")],{"attempts":[attempt("a","b")],"closed_rounds":[1]})
         self.assertEqual(partial["remaining_round_slots"],80)
-        self.assertEqual(partial["optimistic_remaining_pair_capacity"],80)
+        self.assertEqual(partial["optimistic_remaining_pair_capacity"],2)
+        self.assertEqual(next_round([task("a","b"),task("a","c")],[attempt("a","b")])["optimistic_remaining_pair_capacity"],2)
         with self.assertRaises(ValueError):
             ledger_state({"attempts":[],"closed_rounds":[1]})
 

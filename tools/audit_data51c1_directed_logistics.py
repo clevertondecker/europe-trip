@@ -300,13 +300,15 @@ def next_round(tasks, ledger=()):
     # A second strategy on a pair already counted in the open round consumes
     # no additional distinct-pair slot; any other retry competes with new work.
     retry_now=[t for t in retry if pair(t["origin_id"],t["destination_id"]) in used or slots>0] if open_round else []
+    retry_same_round=sum(pair(t["origin_id"],t["destination_id"]) in used for t in retry)
+    retry_other_round=len(retry)-retry_same_round
     return {"round":round_no if open_round else None,"closed_rounds":list(closed),
         "open_round_used_pairs":len(used),"open_round_remaining_slots":slots,
         "remaining_round_slots":remaining_slots,"attempted_unique_pairs":len(by_pair),
         "remaining_unique_budget":remaining,"pending_untried_pairs":len(untried),"planned_pairs":plan,
         "retry_candidates":retry_now,"remaining_retry_pairs":len(retry) if open_round else 0,
-        "optimistic_remaining_pair_capacity":min(remaining_slots,remaining+len(retry))+
-            sum(pair(t["origin_id"],t["destination_id"]) in used for t in retry) if open_round else 0,
+        "optimistic_remaining_pair_capacity":min(remaining_slots,min(remaining,len(untried))+retry_other_round)+
+            retry_same_round if open_round else 0,
         "stop_reason":"round_limit" if not open_round else
                       "round_full_close_required" if not slots and not retry_now else
                       "pair_limit" if not remaining and not retry_now else
@@ -333,7 +335,6 @@ def audit(report, ledger=()):
     # Count only sharing actually present in the directed matrix. Required
     # uniform pairs with no focused occurrence are additional to A/B targets.
     need=[r["optimistic_missing_directions"] for r in focused]
-    focus_ids={r["base_id"] for r in focused}
     focused_missing=defaultdict(set)
     for r in focused:
         for d in r["destinations"]:
