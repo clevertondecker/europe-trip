@@ -204,6 +204,37 @@ else:
                              mode.startswith("Atual"))
             self.assertEqual(app.button(key="fin05c_open_quotes").label,"Consultar cotações")
 
+    def test_primary_summary_range_and_fallback_without_duplicate_amounts(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+import streamlit as st
+from decimal import Decimal
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_model import current_itinerary_projection
+from financial_comparison_ui import render_financial_comparison
+p = new_plan(base="strasbourg")
+p.update(total_days=75, italy_days=15)
+r = current_itinerary_projection(load_data(), False, p)
+a = {**r, "conditional_range_brl":(r["partial_total_brl"]+Decimal("100"),r["partial_total_brl"]+Decimal("200")),
+     "target_brl":Decimal("100000"), "partial_difference_to_target_brl":r["partial_total_brl"]-Decimal("100000"),
+     "range_difference_to_target_brl":(r["partial_total_brl"]-Decimal("99900"),r["partial_total_brl"]-Decimal("99800"))}
+st.session_state["expected"] = r["partial_total_brl"]
+fallback = st.checkbox("Sem relatório atual")
+render_financial_comparison(None if fallback else r, a, primary_summary=True)
+""", default_timeout=120).run()
+        from data_model import money_brl
+        for fallback in (False,True):
+            app.checkbox[0].set_value(fallback).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(len(app.metric),1 if fallback else 2)
+            self.assertEqual(next(m.value for m in app.metric if m.label=="Subtotal das despesas consideradas"),
+                             money_brl(app.session_state["expected"]))
+            self.assertEqual(sum("Com adicionais hipotéticos:" in m.value for m in app.markdown),1)
+            self.assertEqual(sum("Meta de comparação:" in m.value for m in app.caption),1)
+            self.assertTrue(any("Total parcial mais a faixa" in m.value for m in app.caption))
+            self.assertEqual(any("Diferença aritmética dos subtotais" in m.value for m in app.markdown),not fallback)
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""

@@ -244,6 +244,8 @@ class QuoteJourneyAppTest(unittest.TestCase):
             apply.check().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             adopted=subtotal()
+            self.assertEqual(sum(m.label=="Subtotal das despesas consideradas" for m in app.metric),1)
+            self.assertEqual(sum(m.label.startswith("Subtotal parcial ·") for m in app.metric),1)
             self.assertLessEqual(abs(adopted-prior-expected),Decimal(".01"))
             self.assertTrue(any("Prioridades da alternativa simulada" in m.value for m in app.markdown))
             self.assertFalse(any(m.value == "**Validar a moradia**" for m in app.markdown))
@@ -327,6 +329,8 @@ class QuoteJourneyAppTest(unittest.TestCase):
             self.assertEqual(app.slider(key="fin05c_italy_days").value,days)
             app.checkbox(key="ux127_custom_simulation").uncheck().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(sum(m.label=="Subtotal das despesas consideradas" for m in app.metric),1)
+            self.assertFalse(any(m.label.startswith("Subtotal parcial ·") for m in app.metric))
             self.assertNotIn(SIM_DRAFT,app.session_state)
             self.assertEqual(app.session_state["advisor_plan"],before)
 

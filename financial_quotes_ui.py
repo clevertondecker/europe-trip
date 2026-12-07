@@ -86,9 +86,15 @@ def _render_housing(data, plan, finance_live, collection):
         st.info("Nenhuma cidade pesquisada.")
         return
     suffix = "_alternative" if alternative else ""
-    city = st.selectbox("Cidade pesquisada", list(names), format_func=names.get,
-                        **widget_state("fin05d_city"+suffix, default_city if default_city in names else next(iter(names)),
-                                       lambda v: v in names))
+    city_options = dict(names)
+    if default_city not in names:
+        city_options[default_city] = _name(default_city) + " · sem referências cadastradas"
+    city = st.selectbox("Cidade pesquisada", list(city_options), format_func=city_options.get,
+                        **widget_state("fin05d_city"+suffix, default_city,
+                                       lambda v: v in city_options))
+    if city not in names:
+        st.info("Não há referências cadastradas para esta cidade. Selecione outra cidade somente se quiser pesquisar uma alternativa.")
+        return
     visible = sorted((r for r in rows if r["base_id"] == city),
                      key=lambda r: (not r["applicable"], r.get("property_key") or r["id"], r["kind"]))
     filters = st.radio("Mostrar", ["Todas as referências", "Com preço", "Aplicáveis à janela"],
@@ -123,11 +129,12 @@ def _render_housing(data, plan, finance_live, collection):
     st.markdown(f"**{len(visible)} referências em {names[city]}**")
     st.caption("Valores conhecidos em BRL usam cobrança proporcional quando aplicável e câmbio ilustrativo "
                "R$ 6,30/€ e R$ 7,10/CHF. Não são totais necessariamente equivalentes.")
+    st.caption("Referências com a mesma identidade podem corresponder ao mesmo imóvel; não são necessariamente opções independentes.")
     st.dataframe([{k:r[k] for k in ("Imóvel","Preço original","Valor conhecido","Compatibilidade","Escopo")}
                   for r in table], hide_index=True, width="stretch")
     with st.expander("Fontes e detalhes de todas as referências"):
-        st.dataframe(table, hide_index=True, width="stretch")
-        st.caption("Observações com a mesma identidade podem ser do mesmo imóvel; não somar nem contar como alternativas independentes.")
+        st.dataframe([{k:r[k] for k in ("Imóvel","Identidade","Origem","Consulta","Fonte")}
+                      for r in table], hide_index=True, width="stretch")
     options = {r["id"]: r for r in visible}
     chosen = st.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
@@ -175,6 +182,12 @@ def render_financial_quotes(data, plan, finance_live):
     message = st.session_state.pop(ERROR, None)
     if message:
         st.warning(message)
+    back, resume = st.columns(2)
+    back.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
+                args=(st.session_state, "Orçamento", "Visão financeira"))
+    if simulation_draft(st.session_state,plan):
+        resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
+                      on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
     # Load only on explicit UX38 action. Share its already authenticated
     # collection with the reference selector, not a second private store.
@@ -183,8 +196,3 @@ def render_financial_quotes(data, plan, finance_live):
         render_quotes_details(plan, collection_context=context)
     with public:
         _render_housing(data, plan, finance_live, context[1])
-    if simulation_draft(st.session_state,plan):
-        st.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
-                  on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
-    st.button("Voltar à visão financeira", key="fin05d_back_finance", on_click=select_public_task,
-              args=(st.session_state, "Orçamento", "Visão financeira"))
