@@ -34,3 +34,6 @@ Atue como Staff Software Engineer/UX Designer. Permitir comparar o roteiro salvo
 
 ### Correções do review
 - FIN03B recebe snapshot exclusivamente exploratório para 8–15 dias, com distribuição explícita e aprovação própria. Escopo de sessão limpo na troca de plano; mudança italiana revoga aprovação. Comparação separa despesas/reserva e apresenta impactos visuais neutros; memória de cálculo secundária. Testes de janela, isolamento e jornada real adicionados. CI e validação visual pendentes.
+
+### Ajustes finais do review
+- Bloquear a adoção FIN03B se a distribuição exploratória conflitar com visitas salvas (validador ITA03). Permitir cópia ITA03 de 8–9 dias somente no domínio exploratório. Abrir o editor exploratório se a duração oficial não tiver distribuição compatível, sem alterar TripPlan. CTA de comparação abre Cotações na cidade e janela da alternativa, mantendo seleção válida quando possível. Testes adicionais de calendário, durações curtas, fallback e navegação.

@@ -274,7 +274,8 @@ class QuoteJourneyAppTest(unittest.TestCase):
             self.assertNotIn(ACTIVE,app.session_state)
             app.button(key="fin05c_open_quotes").click().run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
-            app.radio(key="fin05d_context").set_value("Alternativa simulada").run()
+            self.assertEqual(app.radio(key="fin05d_context").value,"Alternativa simulada")
+            self.assertEqual(app.selectbox(key="fin05d_city_alternative").value,"colmar")
             window = window_for_days(before,55,days)
             self.assertTrue(any(window["checkin"] in c.value and window["checkout"] in c.value
                                 for c in app.caption))

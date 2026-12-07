@@ -14,6 +14,12 @@ def _delta(value):
     return ("+" if value > 0 else "−" if value < 0 else "") + money_brl(abs(value))
 
 
+def open_alternative_quotes(state):
+    """One-shot navigation intent; the destination validates the actual draft."""
+    state["fin05c_quotes_intent"] = True
+    select_public_task(state, "Orçamento", "Cotações")
+
+
 def render_financial_comparison(current, alternative):
     st.markdown("### Roteiro atual × alternativa")
     st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
@@ -24,7 +30,7 @@ def render_financial_comparison(current, alternative):
     if view is None:
         st.warning("Comparação indisponível: uma das estimativas não está reconciliada ou disponível.")
         st.button("Consultar cotações", key="fin05c_open_quotes",
-                  on_click=select_public_task, args=(st.session_state, "Orçamento", "Cotações"))
+                  on_click=open_alternative_quotes, args=(st.session_state,))
         return
     options = base_options(include_candidates=True)
     for column, label, report, projection in zip(
@@ -93,4 +99,4 @@ def render_financial_comparison(current, alternative):
             for item in dict.fromkeys((*report["pending"], *report["conditional"], *report["other_pending"])):
                 st.text("• " + item)
     st.button("Consultar cotações", key="fin05c_open_quotes",
-              on_click=select_public_task, args=(st.session_state, "Orçamento", "Cotações"))
+              on_click=open_alternative_quotes, args=(st.session_state,))
