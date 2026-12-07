@@ -69,9 +69,42 @@ class FinancialPriorityTests(unittest.TestCase):
         items = self.items(report)
         self.assertNotIn("reserve",items)
         self.assertNotIn("reconciliation",items)
-        self.assertEqual(items["housing"]["amount_brl"],view["by_key"]["housing"]["amount_brl"])
+        self.assertIsNone(items["housing"]["amount_brl"])  # covered_fees is a separate credit
         self.assertLessEqual(len(items),4)
         self.assertIsNone(dashboard_projection({**report,"available":False}))
+
+    def test_manual_rent_with_additional_adjustment_retains_provenance(self):
+        report = deepcopy(self.report)
+        rent = next(r for r in report["rows"] if r["key"]=="rent")
+        rent["origin"] = "Hipótese manual + ajuste manual"
+        self.assertIn("Hipótese utilizada",dashboard_projection(report)["by_key"]["housing"]["states"])
+        self.assertEqual(self.items(report)["housing"]["title"],"Revisar condições da moradia")
+
+    def test_deposit_unknown_vs_explicit_zero_with_no_other_housing_gaps(self):
+        report = deepcopy(self.report)
+        for row in report["rows"]:
+            if row["key"] in ("rent","housing_fees","utilities"):
+                row["origin"] = "Hipótese manual"
+        report["housing_conditions_pending"] = False
+        # Text changes must not affect the structured condition.
+        report["other_pending"] = ("Moradia: texto legado.",)
+        report["deposit_brl"] = None
+        item = self.items(report)["housing"]
+        self.assertIn("Caução ainda não informada",item["fact"])
+        self.assertIn("fora das despesas",item["fact"])
+        self.assertEqual(dashboard_projection(report)["total_brl"],self.report["partial_total_brl"])
+        report["deposit_brl"] = Decimal("0")
+        self.assertNotIn("housing",self.items(report))
+        report["housing_conditions_pending"] = True
+        report["other_pending"] = ("Redação alterada sem prefixo.",)
+        self.assertEqual(self.items(report)["housing"]["title"],"Revisar condições da moradia")
+        self.assertNotIn("Caução ainda não informada",self.items(report)["housing"]["fact"])
+
+    def test_adopted_italy_warning_does_not_depend_on_message_prefix(self):
+        report = deepcopy(self.report)
+        report["italy_hypothesis_adopted"] = True
+        report["other_pending"] = ()
+        self.assertEqual(self.items(report)["italy"]["title"],"Validar preços da hipótese italiana")
 
     def test_explicit_zero_rent_keeps_provenance(self):
         report = deepcopy(self.report)
