@@ -3,7 +3,6 @@ import streamlit as st
 from base_scenario_model import base_options, hypothetical_city_name, base_country
 from data_model import money_brl
 from formatting import html_safe
-from financial_dashboard_model import dashboard_projection
 from rec08_economic_comparison_model import housing_window
 from ux_shared_ui_presentation import kpi_cards, section_heading
 
