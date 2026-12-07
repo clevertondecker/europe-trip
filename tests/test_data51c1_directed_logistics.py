@@ -9,7 +9,7 @@ from tools.audit_data51a_decision_readiness import run_audit, encode
 from tools.audit_data51c1_directed_logistics import (
     audit, bilateral_report, common_scopes, ledger_state, next_round,
     pair, qualified, research_candidates, semantic_blockers, summary,
-    MANDATORY, MAX_PAIRS, MAX_PER_ROUND,
+    MANDATORY, MAX_PAIRS, MAX_PER_ROUND, admission_path, admission_catalog,
 )
 
 
@@ -70,13 +70,38 @@ class DirectedCoverageTests(unittest.TestCase):
         self.assertEqual(rows,before)
         self.assertEqual(tasks,research_candidates(rows))
 
+    def test_inherited_gate_group_priority_and_admission_path(self):
+        def row(base,group):
+            return {"base_id":base,"group":group,"destinations":[{
+                "destination_id":"paris","local":False,"core":False,"mandatory":True,
+                "outbound":ref(base,"paris"),"inbound":ref("paris",base,"unknown")}]}
+        rows=[row("baden_baden","B"),row("colmar","A"),row("angers","C")]
+        catalog=({x:x for x in ("baden_baden","colmar","angers")},{"paris":"paris"})
+        queue={"conditional_directed_batches":[{
+            "origin_id":"paris","destination_id":base,"editorial_priority":"P3",
+            "canonical_route_deferred":False,"dependency":"Deferred."}
+            for base in ("baden_baden","colmar","angers")]}
+        tasks=research_candidates(rows,queue=queue,catalog=catalog)
+        self.assertEqual([x["destination_id"] for x in tasks],["colmar","baden_baden","angers"])
+        self.assertEqual(tasks[0]["data51a"]["status"],"conditional")
+        self.assertEqual(tasks[0]["reactivation_reasons"],["mandatory_focused"])
+        self.assertEqual(tasks[0]["admission"]["role"],"destination_to_base")
+        self.assertEqual(tasks[-1]["execution_status"],"conditional")
+        self.assertEqual(len(next_round(tasks)["planned_pairs"]),2)
+        self.assertEqual(admission_path(("unknown","colmar"),catalog)["role"],"contract_blocked")
+
     def test_budget_counts_failures_and_never_repeats_automatically(self):
         tasks=[task("a",f"d{i}") for i in range(150)]
         first=next_round(tasks)
         self.assertEqual(first["round"],1)
         self.assertEqual(len(first["planned_pairs"]),40)
         ledger=[attempt(t["origin_id"],t["destination_id"]) for t in first["planned_pairs"]]
-        second=next_round(tasks,ledger)
+        partial=next_round(tasks,ledger[:1])
+        self.assertEqual(partial["round"],1)
+        self.assertEqual(len(partial["planned_pairs"]),39)
+        self.assertEqual(partial["open_round_remaining_slots"],39)
+        self.assertEqual(next_round(tasks,ledger)["round"],1)
+        second=next_round(tasks,{"attempts":ledger,"closed_rounds":[1]})
         self.assertEqual(second["round"],2)
         self.assertEqual(second["remaining_unique_budget"],80)
         self.assertEqual(len(second["planned_pairs"]),40)
@@ -84,9 +109,9 @@ class DirectedCoverageTests(unittest.TestCase):
         self.assertFalse(set(t["destination_id"] for t in first["planned_pairs"])&
                          set(t["destination_id"] for t in second["planned_pairs"]))
         ledger.extend(attempt(t["origin_id"],t["destination_id"],2) for t in second["planned_pairs"])
-        third=next_round(tasks,ledger)
+        third=next_round(tasks,{"attempts":ledger,"closed_rounds":[1,2]})
         ledger.extend(attempt(t["origin_id"],t["destination_id"],3) for t in third["planned_pairs"])
-        finished=next_round(tasks,ledger)
+        finished=next_round(tasks,{"attempts":ledger,"closed_rounds":[1,2,3]})
         self.assertEqual(finished["attempted_unique_pairs"],120)
         self.assertEqual(finished["planned_pairs"],[])
         self.assertEqual(finished["stop_reason"],"round_limit")
@@ -101,10 +126,15 @@ class DirectedCoverageTests(unittest.TestCase):
                        [{**attempt("a","b"),"sources":[]}]):
             with self.subTest(ledger=ledger[:2]),self.assertRaises(ValueError):
                 ledger_state(ledger)
-        by_round,by_pair=ledger_state([attempt("a","b"),attempt("a","b",2,"gtfs")])
+        by_round,by_pair=ledger_state({"attempts":[attempt("a","b"),attempt("a","b",2,"gtfs")],"closed_rounds":[1]})
         self.assertEqual(len(by_pair),1)
         self.assertEqual(len(by_pair[("a","b")]),2)
         self.assertEqual(len(by_round),2)
+        partial=next_round([task("a","b"),task("a","c")],{"attempts":[attempt("a","b")],"closed_rounds":[1]})
+        self.assertEqual(partial["remaining_round_slots"],80)
+        self.assertEqual(partial["optimistic_remaining_pair_capacity"],80)
+        with self.assertRaises(ValueError):
+            ledger_state({"attempts":[],"closed_rounds":[1]})
 
 
 class Data51c1IntegratedTest(unittest.TestCase):
@@ -152,6 +182,11 @@ class Data51c1IntegratedTest(unittest.TestCase):
         original=run_audit(revision=revision)
         historic=audit(original)
         self.assertEqual(set(original["scope"]["priorities"]),set(source["scope"]["priorities"]))
+        self.assertEqual(sum(r["mandatory_nonlocal"] for r in rows)-sum(r["mandatory_nonlocal"] for r in historic["rows"]),34)
+        self.assertTrue(all(not d["mandatory"] for r in historic["rows"] for d in r["destinations"] if d["destination_id"]=="paris"))
+        self.assertTrue(all(p["admission"]["eligible_for_research"] for p in plan["planned_pairs"]))
+        self.assertGreaterEqual(result["budget"]["optimistic_missing_direction_lower_bound"],result["budget"]["focused_missing_occurrences"]-result["budget"]["possible_shared_occurrences"])
+        self.assertTrue(all(p["execution_status"]=="research_now" for p in plan["planned_pairs"]))
         self.assertEqual(original["historical_baseline_comparison"]["status"],"documented_aggregate_same_public_scope")
         print("DATA51C1_ORIGINAL "+encode({"coverage":historic["coverage"],"budget":historic["budget"],
                  "cities":len(historic["rows"]),"historical":original["historical_baseline_comparison"]}),flush=True)
