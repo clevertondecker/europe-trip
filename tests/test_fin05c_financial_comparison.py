@@ -171,6 +171,39 @@ st.session_state["test_result"] = render_alternative_italy_budget(
         self.assertFalse(any(c.key and c.key.startswith("fin03b_apply_") for c in app.checkbox))
         self.assertIsNone(app.session_state["test_result"])
 
+    def test_priorities_survive_unavailable_comparison_only_if_alternative_valid(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string("""
+import streamlit as st
+from decimal import Decimal
+from data_model import load_data
+from trip_plan_model import new_plan
+from route_budget_model import current_itinerary_projection
+from financial_comparison_ui import render_financial_comparison
+p = new_plan(base="strasbourg")
+p.update(total_days=75, italy_days=15)
+r = current_itinerary_projection(load_data(), False, p)
+broken = {**r,"partial_total_brl":r["partial_total_brl"] + Decimal(".01")}
+mode = st.radio("Cenário",["Atual indisponível","Atual inconsistente","Alternativa inconsistente","Alternativa ausente"])
+if mode == "Atual indisponível":
+    render_financial_comparison(None,r)
+elif mode == "Atual inconsistente":
+    render_financial_comparison(broken,r)
+elif mode == "Alternativa inconsistente":
+    render_financial_comparison(r,broken)
+else:
+    render_financial_comparison(r,None)
+""", default_timeout=120).run()
+        for mode in ("Atual indisponível","Atual inconsistente","Alternativa inconsistente","Alternativa ausente"):
+            app.radio[0].set_value(mode).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertTrue(any("Comparação indisponível" in w.value for w in app.warning))
+            self.assertFalse(app.metric)
+            self.assertFalse(any("Diferença aritmética dos subtotais" in m.value for m in app.markdown))
+            self.assertEqual(any("Prioridades da alternativa simulada" in m.value for m in app.markdown),
+                             mode.startswith("Atual"))
+            self.assertEqual(app.button(key="fin05c_open_quotes").label,"Consultar cotações")
+
     def test_real_ui_read_only(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string("""
