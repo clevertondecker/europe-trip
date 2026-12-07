@@ -30,3 +30,5 @@ Entregar a atividade pública Cotações com uma jornada real entre identificar 
 - Atividade pública Cotações, consulta de referências públicas de moradia pela janela do roteiro, provisão canônica vigente, detalhes e encaminhamento para FIN02. CRUD privado existente na segunda aba, sem carga automática.
 - Handoff guarda ID, token da evidência, janela e identidade; reavalia no FIN02, reinicia confirmação ao solicitar nova referência e mantém filtros de pesquisa ao voltar. Prévia compara provisão de aluguel da simulação com hipótese conhecida e dedução explícita; não é delta do orçamento completo nem economia garantida.
 - Ainda pendentes nesta etapa: seleção de referências privadas/assistidas para handoff, continuidade refinada de hipóteses após retorno, integração de Itália e demais categorias, testes ampliados e validação visual. Nenhum merge até conclusão/review.
+
+- Testes iniciais de referência pública real, token alterado, remoção de fonte, janela/identidade/restauração, confirmação anterior descartada e navegação real Dashboard → Cotações → FIN02 → Cotações. CI ainda não validada.
