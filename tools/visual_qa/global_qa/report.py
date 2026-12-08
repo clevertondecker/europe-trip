@@ -7,12 +7,35 @@ import re
 from PIL import Image
 from .scenarios import SCENARIOS, PROFILES, select_scenarios
 
-def validate(root, manifest):
+def validate_tiles(tiles, header_overlap):
+    """A first/last screenshot is insufficient; require continuous coverage."""
+    if (not tiles or type(header_overlap) not in (int,float)
+            or header_overlap<0 or tiles[0].get("top")!=0):
+        return False
+    try:
+        for i,tile in enumerate(tiles):
+            top,height,total=(tile[k] for k in ("top","height","total"))
+            if not all(type(v) in (int,float) for v in (top,height,total)):
+                return False
+            if top<0 or height<=header_overlap or total<height or top+height>total+2:
+                return False
+            if i:
+                prev=tiles[i-1]
+                if top<=prev["top"] or top+header_overlap>prev["top"]+prev["height"]+2:
+                    return False
+        return tiles[-1]["top"]+tiles[-1]["height"]>=tiles[-1]["total"]-2
+    except (KeyError,TypeError):
+        return False
+
+def validate(root, manifest, *, expected_sha=None, expected_profile=None, expected_area=None):
     errors=list(manifest.get("errors",[]))
     rows=manifest.get("cases",[])
     profile=manifest.get("profile")
     area=manifest.get("area")
     requested=manifest.get("requested_scenarios")
+    for key,expected_value in (("sha",expected_sha),("profile",expected_profile),("area",expected_area)):
+        if expected_value is not None and manifest.get(key)!=expected_value:
+            errors.append("Unexpected manifest "+key)
     try:
         expected=[s.id for s in select_scenarios(profile,area,requested,priority_only=manifest.get("priority_only",False))]
     except ValueError as exc:
@@ -34,10 +57,12 @@ def validate(root, manifest):
         if not row.get("contrast",{}).get("measured"):
             errors.append(ident+": missing text contrast evidence")
         scenario=next((s for s in SCENARIOS if s.id==ident),None)
-        if scenario is None or row.get("fixture")!=scenario.fixture or row.get("navigation_steps")!=[list(step) for step in scenario.steps]:
+        if scenario is None or any(row.get(key)!=getattr(scenario,key) for key in ("area","task","subtab","fixture","base_count")) or row.get("navigation_steps")!=[list(step) for step in scenario.steps]:
             errors.append(ident+": scenario fixture or navigation mismatch")
         tiles=row.get("tiles",[])
-        if not tiles or tiles[0]["top"]!=0 or tiles[-1]["top"]+tiles[-1]["height"]<tiles[-1]["total"]-2:
+        if row.get("profile")!=profile or (profile in PROFILES and row.get("theme")!=PROFILES[profile][2]):
+            errors.append(ident+": profile or theme mismatch")
+        if not validate_tiles(tiles,row.get("header_overlap")):
             errors.append(ident+": incomplete scroll evidence")
         if len(tiles)!=len(row.get("images",[])):
             errors.append(ident+": tile/image mismatch")
@@ -50,13 +75,15 @@ def validate(root, manifest):
                 with Image.open(root/name) as im:
                     if im.format!="PNG" or im.size!=tuple(row["viewport"]): raise ValueError("Invalid image dimensions or format")
                     im.verify()
+                with Image.open(root/name) as im:
+                    im.load()
             except (OSError,ValueError,SyntaxError) as exc:
                 errors.append(ident+": "+str(exc))
     return errors
 
-def render(root):
+def render(root, **expected):
     manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
-    errors=validate(root,manifest)
+    errors=validate(root,manifest,**expected)
     rows=manifest.get("cases",[])
     summary={"sha":manifest.get("sha"),"profile":manifest.get("profile"),
              "area":manifest.get("area"),"priority_only":manifest.get("priority_only",False),
@@ -85,4 +112,8 @@ def render(root):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("root",type=Path)
-    raise SystemExit(render(parser.parse_args().root))
+    parser.add_argument("--expected-sha")
+    parser.add_argument("--expected-profile")
+    parser.add_argument("--expected-area")
+    args=parser.parse_args()
+    raise SystemExit(render(args.root,expected_sha=args.expected_sha,expected_profile=args.expected_profile,expected_area=args.expected_area))

@@ -103,6 +103,7 @@ def capture(browser,url,output,scenario,profile):
         header=page.get_by_test_id("stHeader")
         bottom=header.evaluate("(el)=>el.getBoundingClientRect().bottom") if header.count() else top
         overlap=max(0,bottom-top)
+        row["header_overlap"]=overlap
         step=g["height"]-overlap-80
         if step<=100: raise RuntimeError("Insufficient visible viewport")
         row["tiles"]=[]
@@ -146,6 +147,8 @@ def main():
     repo,out=args.repo.resolve(),args.output.resolve()
     out.mkdir(parents=True,exist_ok=True)
     require_isolation(repo)
+    if out==repo or repo in out.parents:
+        raise RuntimeError("Evidence output must be outside checkout")
     before=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
     if before: raise RuntimeError("QA requires clean tracked checkout")
     sys.path.insert(0,str(repo))

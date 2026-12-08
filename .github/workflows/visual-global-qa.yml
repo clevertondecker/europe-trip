@@ -48,6 +48,7 @@ jobs:
           PROFILE: ${{ matrix.profile }}
           PRIORITY_ONLY: ${{ github.event_name == 'pull_request' && matrix.profile != 'desktop' }}
           AREA: ${{ matrix.area }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/visual-global-report"
@@ -61,7 +62,7 @@ jobs:
           set +e
           sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$RUNNER_TEMP/visual-global-report" --profile "$PROFILE" --area "$AREA" "${extra[@]}"
           capture_status=$?
-          "$python_bin" -m tools.visual_qa.global_qa.report "$RUNNER_TEMP/visual-global-report"
+          "$python_bin" -m tools.visual_qa.global_qa.report "$RUNNER_TEMP/visual-global-report" --expected-sha "$EXPECTED_SHA" --expected-profile "$PROFILE" --expected-area "$AREA"
           report_status=$?
           set -e
           printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"

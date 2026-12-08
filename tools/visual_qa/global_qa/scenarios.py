@@ -51,6 +51,7 @@ SCENARIOS = (
     Scenario("organize-calendar-week","Planejar","Organizar","Organizar a nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Semanal")),marker_css=".st-key-ux120_calendar_layout"),
     Scenario("organize-calendar-full","Planejar","Organizar","Organizar a nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Completo")),marker_css=".st-key-ux120_calendar_layout"),
     Scenario("organize-groups","Planejar","Organizar","Organizar viagens de fim de semana",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Viagens agrupadas"))),
+    Scenario("organize-groups-filled","Planejar","Organizar","Escapada de fim de semana · QA",fixture="grouped",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Viagens agrupadas")),marker_css=".st-key-ux49_edit_weekend-qa02-group"),
     Scenario("finance", "Orçamento", "Visão financeira", "Visão financeira",marker_css=".st-key-fin05a_dashboard"),
     Scenario("quotes", "Orçamento", "Cotações", "Cotações"),
     Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
@@ -71,7 +72,7 @@ PRIORITY_SCENARIOS = {
         "compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","comparison-routine",
         "coverage","map","overview","destinations","italy-generated",
-        "organize","organize-calendar-week","organize-groups",
+        "organize","organize-calendar-week","organize-groups","organize-groups-filled",
         "finance","quotes","simulations","simulations-custom",
     }),
     "ultrawide": frozenset({

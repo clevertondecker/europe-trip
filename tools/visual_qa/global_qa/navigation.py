@@ -150,6 +150,9 @@ def open_scenario(page, scenario):
                  for text in days.all_text_contents()]
         if numbers!=list(range(1,16)):
             raise RuntimeError("Generated Italian timeline is not days 01–15 in order")
+    if scenario.id=="organize-groups-filled":
+        expect(main.get_by_text(re.compile(r"1 pernoite\(s\) hipotético\(s\)")).filter(visible=True)).to_have_count(1)
+        expect(main.get_by_text("Escapada de fim de semana · QA",exact=True).first).to_be_visible()
     if scenario.fixture=="partial":
         expect(main.get_by_test_id("stAlert").filter(has_text="Prévia financeira inválida ou indisponível")).to_have_count(1)
     settled(page)

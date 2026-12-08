@@ -2,7 +2,7 @@
 
 No financial values, transport evidence, booking or official data are synthesized.
 """
-FIXTURES=("filled","empty","partial")
+FIXTURES=("filled","empty","partial","grouped")
 WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 
 def build_fixture(name):
@@ -49,3 +49,24 @@ def build_fixture(name):
             if len(seen)==2: break
     validate_plan(plan)
     return plan,wishes
+
+
+def build_group_fixture(plan):
+    """One synthetic overnight study group; no booking or external write."""
+    from attractions_model import load_attractions
+    from itinerary_flow_model import selected_rows, FRANCE_STAGE
+    from ux48_weekend_groups_model import empty_groups, eligible_weekends, create_group, validate_groups
+    catalog=load_attractions()
+    ids=[row["id"] for row in selected_rows(plan,catalog) if row["stage"]==FRANCE_STAGE]
+    if len(ids)!=2:
+        raise RuntimeError("Expected two European visits for grouped fixture")
+    draft=empty_groups(plan)
+    choices=eligible_weekends(draft,plan,catalog,destinations=ids,nights=1)
+    first=next((row["start"] for row in choices if row["eligible"]),None)
+    if first is None:
+        raise RuntimeError("No eligible weekend for grouped fixture")
+    draft=create_group(draft,plan,catalog,name="Escapada de fim de semana · QA",
+                       destinations=ids,start_date=first,nights=1)
+    # Stable identifier for visual evidence across repeated runs.
+    draft["groups"][0]["id"]="weekend-qa02-group"
+    return validate_groups(draft,plan,catalog)
