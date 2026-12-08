@@ -165,6 +165,14 @@ def practical_panel_nodes(app):
                 and DATA51C3_MATRIX in x.value]
     if len(matrices)!=1:
         raise RuntimeError("DATA51C3 panel must render exactly one effort matrix")
+    source_title="**Fontes de ida e retorno · DATA51C3**"
+    sources=[node for node in walk(app._tree) if any(
+        getattr(child,"type",None)=="markdown" and child.value==source_title
+        for child in getattr(node,"children",{}).values())]
+    if len(sources)>1:
+        raise RuntimeError("Duplicate practical source panel")
+    if sources:
+        nodes.extend(walk(sources[0]))
     return {id(x) for x in nodes}
 
 
@@ -212,7 +220,7 @@ def render_fingerprint(app, *, legacy=False):
         markdown.remove(LOG02B3_TITLE)
         captions.remove(notes[0])
         tables=[t for t in tables if tuple(t.columns)!=LOG02B3_COLUMNS]
-    return fingerprint({
+    payload={
         "markdown":markdown,
         "captions":captions,
         "info":[x.value for x in app.info if id(x) not in excluded],
@@ -220,7 +228,13 @@ def render_fingerprint(app, *, legacy=False):
         "errors":[x.value for x in app.error],
         "links":[(x.proto.label,x.proto.url) for x in app.get("link_button") if id(x) not in excluded],
         "tables":[x.to_json(orient="split",date_format="iso") for x in tables],
-    })
+    }
+    # The documentary matrix and coverage moved together after the travel
+    # panels. In logistics only, compare full multisets of visible content;
+    # duplicates, missing content, warnings and errors still fail parity.
+    if legacy and any(DATA51C3_MATRIX in x.value for x in app.markdown):
+        payload={k:sorted(v) for k,v in payload.items()}
+    return fingerprint(payload)
 
 
 def install_probes(stack,probe,root):
