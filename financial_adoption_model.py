@@ -152,6 +152,11 @@ def common_grocery_reference():
 
 
 def grocery_origin(origin, reference):
+    if reference.get("basket_digest"):
+        return ("Cesta ilustrativa FIN06C1", origin[1] +
+                f' Cesta pesquisada: €{reference["weekly_eur_couple"]:g}/semana/casal; '
+                f'{reference["checked_at"]} · {reference["source_url"]}. '
+                "Hipótese não local, proporcional aos dias de consumo; exclui compra inicial e refeições fora.")
     return ("Cesta histórica comum REC08", origin[1] +
             f' Cesta histórica comum: €{reference["weekly_eur_couple"]:g}/semana/casal; '
             f'{reference["checked_at"]} · {reference["source_url"]}. '
@@ -159,13 +164,19 @@ def grocery_origin(origin, reference):
 
 
 def adopt_food(state, plan, *, base_id, window, scenario_id, fx,
-               groceries_eur_day=None, common_basket=False,
+               groceries_eur_day=None, common_basket=False, researched_basket=False,
                use_budget_dining=True, outings=0, spend=0):
     """Reuse existing consumption inputs; the REC08 basket is explicitly historical."""
     if base_id != plan["base_city"] or window != housing_window(plan) or scenario_id != plan["budget_scenario"]:
         raise ValueError("Alimentação não corresponde ao roteiro atual")
     rate = _fx(fx)
-    reference = common_grocery_reference() if common_basket else None
+    if common_basket and researched_basket:
+        raise ValueError("Escolha apenas uma cesta de supermercado")
+    if researched_basket:
+        from city_market import routine_grocery_reference
+        reference = routine_grocery_reference()
+    else:
+        reference = common_grocery_reference() if common_basket else None
     if reference is not None:
         groceries_eur_day = reference["weekly_eur_couple"] / 7
     if groceries_eur_day is None and use_budget_dining:
@@ -213,8 +224,11 @@ def resolve_adoptions(plan, records, tax_provision):
                     reason = "Pesquisa italiana atualizada; revise a hipótese"
                 elif kind == "housing" and value is None and record.get("source_version") is None:
                     reason = "Referência privada recuperada; reconfirme no editor de moradia"
-                elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
-                    reason = "Cesta histórica atualizada; revise a hipótese"
+                elif kind == "food" and value["reference"] is not None:
+                    from city_market import routine_grocery_reference
+                    current = routine_grocery_reference() if value["reference"].get("basket_digest") else common_grocery_reference()
+                    if value["reference"] != current:
+                        reason = "Cesta de supermercado atualizada; revise a hipótese"
             except (OSError, ValueError, KeyError, TypeError):
                 reason = "Fonte da hipótese indisponível; revise antes de reutilizar"
         if reason is None:

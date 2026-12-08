@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_at": "2026-11-15",
-  "scope": "Pequena cesta não representa alimentação diária/mensal. Preços Carrefour podem variar por loja, modalidade de entrega e data; nunca estimar refeição completa só a partir destes itens.",
+  "scope": "Amostras unitárias de supermercado e cardápios, hipótese semanal explícita e despesas opcionais. Não são cotações de 2027 nem preços de lojas locais confirmadas. Referências de passeio preservadas separadamente.",
   "groceries": [
     {
       "item": "Leite semidesnatado Carrefour Classic",
@@ -11,7 +11,14 @@
       "source_url": "https://www.carrefour.fr/r/cremerie/laits/lait-demi-ecreme",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Preço exibido no catálogo online, pode mudar conforme loja/retirada."
+      "notes": "Preço exibido no catálogo online, pode mudar conforme loja/retirada.",
+      "observation_id": "retail-01",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Leite semidesnatado Carrefour Classic · 1 L",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Espaguete Carrefour Classic",
@@ -21,7 +28,14 @@
       "source_url": "https://www.carrefour.fr/r/epicerie-salee/pates",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Preço e produto consultados na listagem Carrefour."
+      "notes": "Preço e produto consultados na listagem Carrefour.",
+      "observation_id": "retail-02",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Espaguete Carrefour Classic · 500 g",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Arroz longo Carrefour Classic",
@@ -31,7 +45,14 @@
       "source_url": "https://www.carrefour.fr/r/epicerie-salee/pates-riz-feculents/riz",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Não representa consumo mensal individual."
+      "notes": "Não representa consumo mensal individual.",
+      "observation_id": "retail-03",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Arroz longo Carrefour Classic · 1 kg",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Ovos Carrefour Classic",
@@ -41,7 +62,428 @@
       "source_url": "https://www.carrefour.fr/r/cremerie/oeufs",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Embalagem com 12 ovos."
+      "notes": "Embalagem com 12 ovos.",
+      "observation_id": "retail-04",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Ovos Carrefour Classic · 12 unidades",
+        "checked_at": "2026-11-15"
+      }
+    },
+    {
+      "item": "Filets de poulet, barquette",
+      "category": "carnes",
+      "quantity": "1 kg",
+      "amount_eur": 8.29,
+      "source_url": "https://www.carrefour.fr/p/filets-de-poulet-5413458017578",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-05",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Filets de poulet, barquette · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Bananes Cavendish vrac",
+      "category": "frutas",
+      "quantity": "1 kg",
+      "amount_eur": 1.99,
+      "source_url": "https://www.carrefour.fr/p/bananes-cavendish-vrac-3000000033272",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-06",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Bananes Cavendish vrac · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Carottes, sachet",
+      "category": "legumes",
+      "quantity": "1 kg",
+      "amount_eur": 1.19,
+      "source_url": "https://www.carrefour.fr/p/carottes-3276554571540",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-07",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Carottes, sachet · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Pain de mie Extra Moelleux nature Carrefour Classic",
+      "category": "pães",
+      "quantity": "500 g",
+      "amount_eur": 0.89,
+      "source_url": "https://www.carrefour.fr/r/pains-et-patisseries/pains-de-mie/pains-de-mie-nature",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-08",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pain de mie Extra Moelleux nature Carrefour Classic · 500 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Café Moulu Classique Carrefour Classic",
+      "category": "café",
+      "quantity": "250 g",
+      "amount_eur": 2.55,
+      "source_url": "https://www.carrefour.fr/r/epicerie-sucree/cafes/cafes-moulus",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-09",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Café Moulu Classique Carrefour Classic · 250 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Yaourts Nature Carrefour Classic",
+      "category": "laticínios",
+      "quantity": "4 x 125 g",
+      "amount_eur": 0.65,
+      "source_url": "https://www.carrefour.fr/s?filters%5Bfacet_marque%5D%5B0%5D=CARREFOUR&q=yaourt+nature",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-10",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Yaourts Nature Carrefour Classic · 4 x 125 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Lentilles Vertes Carrefour Classic",
+      "category": "leguminosas",
+      "quantity": "500 g",
+      "amount_eur": 1.55,
+      "source_url": "https://www.carrefour.fr/r/epicerie-salee/pates-riz-feculents/ble-semoule-et-legumes-secs/legumes-secs",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-11",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Lentilles Vertes Carrefour Classic · 500 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Huile d'olive SIMPL",
+      "category": "óleos",
+      "quantity": "1 L",
+      "amount_eur": 6.69,
+      "source_url": "https://www.carrefour.fr/s?q=huile+de+olive",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-12",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Huile d'olive SIMPL · 1 L",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Pommes Golden Delicious vrac",
+      "category": "frutas",
+      "quantity": "1 kg",
+      "amount_eur": 2.69,
+      "source_url": "https://www.carrefour.fr/r/fruits-et-legumes/fruits/pommes-poires-et-raisins",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-13",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pommes Golden Delicious vrac · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Thon Entier au Naturel Carrefour Classic",
+      "category": "peixes",
+      "quantity": "140 g drenados",
+      "amount_eur": 1.75,
+      "source_url": "https://www.carrefour.fr/r/epicerie-salee/conserves-et-bocaux/conserves-poissons/thon?page=1",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-14",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Thon Entier au Naturel Carrefour Classic · 140 g drenados",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR",
+      "category": "legumes",
+      "quantity": "2,5 kg",
+      "amount_eur": 3.69,
+      "source_url": "https://www.carrefour.fr/r/fruits-et-legumes/legumes/carottes-et-pommes-de-terre/pommes-de-terre-blanche",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-15",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR · 2,5 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Beurre extra fin doux Carrefour Classic",
+      "category": "laticínios",
+      "quantity": "250 g",
+      "amount_eur": 2.99,
+      "source_url": "https://www.carrefour.fr/r/cremerie/beurres-cremes/beurres/beurres-doux",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-16",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Beurre extra fin doux Carrefour Classic · 250 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Haricots verts surgelés",
+      "category": "legumes",
+      "quantity": "1 kg",
+      "amount_eur": 1.85,
+      "source_url": "https://www.carrefour.fr/r/surgeles/legumes-fruits",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-17",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Haricots verts surgelés · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Brocolis surgelés",
+      "category": "legumes",
+      "quantity": "900 g",
+      "amount_eur": 1.95,
+      "source_url": "https://www.carrefour.fr/r/surgeles/legumes-fruits",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-18",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Brocolis surgelés · 900 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Oignons émincés surgelés",
+      "category": "legumes",
+      "quantity": "1 kg",
+      "amount_eur": 1.85,
+      "source_url": "https://www.carrefour.fr/r/surgeles/legumes-fruits",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-19",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Oignons émincés surgelés · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Petits pois surgelés",
+      "category": "legumes",
+      "quantity": "750 g",
+      "amount_eur": 1.79,
+      "source_url": "https://www.carrefour.fr/r/surgeles/legumes-fruits",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-20",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Petits pois surgelés · 750 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Jus d'orange Carrefour Classic",
+      "category": "bebidas",
+      "quantity": "1 L",
+      "amount_eur": 1.79,
+      "source_url": "https://www.carrefour.fr/r/boissons/jus-fruits-legumes/jus-orange-agrumes/jus-orange",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-21",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Jus d'orange Carrefour Classic · 1 L",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Flocons d'avoine",
+      "category": "grãos",
+      "quantity": "1 kg",
+      "amount_eur": 1.55,
+      "source_url": "https://www.carrefour.fr/r/epicerie-sucree/petit-dejeuner/cereales-adultes",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-22",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Flocons d'avoine · 1 kg",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Sel iodé CEREBOS",
+      "category": "temperos",
+      "quantity": "500 g",
+      "amount_eur": 0.59,
+      "source_url": "https://www.carrefour.fr/r/epicerie-salee/sel-epices-et-bouillons/sel-et-poivre/sel-fin",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-23",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Sel iodé CEREBOS · 500 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Steaks hachés CONVIVIAL",
+      "category": "carnes",
+      "quantity": "800 g",
+      "amount_eur": 10.95,
+      "source_url": "https://www.carrefour.fr/r/surgeles/viandes/steaks-haches",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-24",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Steaks hachés CONVIVIAL · 800 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Emmental fondant Carrefour Classic",
+      "category": "laticínios",
+      "quantity": "200 g",
+      "amount_eur": 1.65,
+      "source_url": "https://www.carrefour.fr/r/cremerie/fromage-cuisiner/fromages-rapes",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-25",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Emmental fondant Carrefour Classic · 200 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Chocolat noir Carrefour Classic",
+      "category": "snacks",
+      "quantity": "3 x 100 g",
+      "amount_eur": 2.79,
+      "source_url": "https://www.carrefour.fr/s?q=Chocolat+noir+tablette",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-26",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Chocolat noir Carrefour Classic · 3 x 100 g",
+        "checked_at": "2026-12-08"
+      }
+    },
+    {
+      "item": "Tomates",
+      "category": "legumes",
+      "quantity": "1 kg",
+      "amount_eur": 3.79,
+      "source_url": "https://www.carrefour.fr/r/fruits-et-legumes/legumes/salades-et-tomates/tomates",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-27",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Tomates · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     }
   ],
   "weekend_restaurants": [
@@ -145,10 +587,360 @@
     }
   ],
   "gaps": [
-    "Preços de carnes, legumes, frutas, pão e refeições prontas locais ainda sem amostragem comparável.",
-    "Preços podem depender do Carrefour Drive escolhido e não representam exatamente Mulhouse/Strasbourg/Metz/Nancy.",
-    "Domingos em Mulhouse sem cardápio com valor e disponibilidade simultaneamente verificados.",
-    "Falta tarifa normal de trem em quase todas as rotas, e retorno na data de 2027.",
-    "Alimentação diária inclui consumo variável, café, bebidas, snacks e jantar ainda sem amostra."
+    "Preços Carrefour variam por loja, estoque e modalidade; sem confirmação local ou de 2027.",
+    "Cesta é hipótese de consumo, não orçamento completo; refeições fora e higiene separadas.",
+    "Coworking e lavanderia dependem da hospedagem e condições de acesso; não somar automaticamente.",
+    "Tarifas ferroviárias e retorno de 2027 permanecem no escopo FIN06C2."
+  ],
+  "weekly_basket": {
+    "days": 7,
+    "travelers": 2,
+    "scope": "Hipótese ilustrativa de compras domésticas para dois adultos; não é prescrição nutricional nem consumo verificado. Água da torneira presumida; exclui álcool, refeições fora, higiene e entrega. Frações representam consumo do estoque; compra inicial usa embalagens inteiras.",
+    "items": [
+      {
+        "item": "Leite semidesnatado Carrefour Classic",
+        "packages": 4
+      },
+      {
+        "item": "Espaguete Carrefour Classic",
+        "packages": 2
+      },
+      {
+        "item": "Arroz longo Carrefour Classic",
+        "packages": 1
+      },
+      {
+        "item": "Ovos Carrefour Classic",
+        "packages": 2
+      },
+      {
+        "item": "Filets de poulet, barquette",
+        "packages": 3
+      },
+      {
+        "item": "Bananes Cavendish vrac",
+        "packages": 2
+      },
+      {
+        "item": "Carottes, sachet",
+        "packages": 1
+      },
+      {
+        "item": "Pain de mie Extra Moelleux nature Carrefour Classic",
+        "packages": 3
+      },
+      {
+        "item": "Café Moulu Classique Carrefour Classic",
+        "packages": 1
+      },
+      {
+        "item": "Yaourts Nature Carrefour Classic",
+        "packages": 3
+      },
+      {
+        "item": "Lentilles Vertes Carrefour Classic",
+        "packages": 1
+      },
+      {
+        "item": "Huile d'olive SIMPL",
+        "packages": 0.25
+      },
+      {
+        "item": "Pommes Golden Delicious vrac",
+        "packages": 2
+      },
+      {
+        "item": "Thon Entier au Naturel Carrefour Classic",
+        "packages": 4
+      },
+      {
+        "item": "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR",
+        "packages": 1
+      },
+      {
+        "item": "Beurre extra fin doux Carrefour Classic",
+        "packages": 0.5
+      },
+      {
+        "item": "Haricots verts surgelés",
+        "packages": 1
+      },
+      {
+        "item": "Brocolis surgelés",
+        "packages": 1
+      },
+      {
+        "item": "Oignons émincés surgelés",
+        "packages": 0.5
+      },
+      {
+        "item": "Petits pois surgelés",
+        "packages": 1
+      },
+      {
+        "item": "Jus d'orange Carrefour Classic",
+        "packages": 2
+      },
+      {
+        "item": "Flocons d'avoine",
+        "packages": 0.5
+      },
+      {
+        "item": "Sel iodé CEREBOS",
+        "packages": 0.1
+      },
+      {
+        "item": "Steaks hachés CONVIVIAL",
+        "packages": 1
+      },
+      {
+        "item": "Emmental fondant Carrefour Classic",
+        "packages": 2
+      },
+      {
+        "item": "Chocolat noir Carrefour Classic",
+        "packages": 1
+      },
+      {
+        "item": "Tomates",
+        "packages": 1
+      }
+    ]
+  },
+  "routine_restaurants": [
+    {
+      "city": "metz",
+      "venue": "56 Maison Chapelle",
+      "menu": "Vol-au-vent, prato principal",
+      "price_per_person": 18,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.56maisonchapelle.fr/menu",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Domingo somente almoço; preço à la carte, não menu do dia; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "mulhouse",
+      "venue": "Auberge du Zoo",
+      "menu": "Choucroute alsaciana, prato principal",
+      "price_per_person": 19.5,
+      "currency": "EUR",
+      "days": [
+        "sun"
+      ],
+      "source_url": "https://www.auberge-zoo.com/carte-dimanche",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Carta específica de domingo; serviço de jantar anunciado; não pressupor almoço; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "strasbourg",
+      "venue": "Restaurant Tonneau",
+      "menu": "Escalope de volaille, prato principal",
+      "price_per_person": 19.9,
+      "currency": "EUR",
+      "days": [
+        "sat"
+      ],
+      "source_url": "https://www.restaurant-tonneau.fr/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Carta regular; domingo fechado fora de dezembro, não aplicar exceção à viagem; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "colmar",
+      "venue": "Meistermann",
+      "menu": "Spätzle com creme e cogumelos, prato principal",
+      "price_per_person": 20.5,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.meistermann.com/carte-menus/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Domingo somente almoço; carta regular, não plat du jour de dias úteis; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "mulhouse",
+      "venue": "Le 34",
+      "menu": "Carpe frites, acompanhamento",
+      "price_per_person": 32,
+      "currency": "EUR",
+      "days": [
+        "sun"
+      ],
+      "source_url": "https://www.le-34-mulhouse.fr/carte-menus/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Almoço dominical anunciado; mediante reserva. Sem sobremesa ou bebidas; reconfirmar menu e horário em 2027."
+    }
+  ],
+  "recurring_examples": [
+    {
+      "city": "metz",
+      "category": "Lavanderia",
+      "venue": "Wash'n Dry Metz",
+      "unit": "lavagem 10 kg",
+      "amount_eur": 6,
+      "source_url": "https://www.washndry-concept.com/laverie/laverie-metz-2/",
+      "checked_at": "2026-12-08",
+      "notes": "Detergente incluído; secagem não confirmada."
+    },
+    {
+      "city": "strasbourg",
+      "category": "Lavanderia",
+      "venue": "Laverie Orangerie",
+      "unit": "lavagem 5–9 kg",
+      "amount_eur": 5,
+      "source_url": "https://laverie-orangerie.com/",
+      "checked_at": "2026-12-08",
+      "notes": "Detergente e secagem cobrados à parte."
+    },
+    {
+      "city": "strasbourg",
+      "category": "Lavanderia",
+      "venue": "Laverie Orangerie",
+      "unit": "secagem 8 min",
+      "amount_eur": 1,
+      "source_url": "https://laverie-orangerie.com/",
+      "checked_at": "2026-12-08",
+      "notes": "Número de ciclos depende da roupa."
+    },
+    {
+      "city": "strasbourg",
+      "category": "Lavanderia",
+      "venue": "Laverie Orangerie",
+      "unit": "detergente 120 g",
+      "amount_eur": 1,
+      "source_url": "https://laverie-orangerie.com/",
+      "checked_at": "2026-12-08",
+      "notes": "Opcional conforme necessidade."
+    },
+    {
+      "city": "mulhouse",
+      "category": "Lavanderia",
+      "venue": "Wash'n Dry Mulhouse",
+      "unit": "lavagem 8 kg",
+      "amount_eur": 5.5,
+      "source_url": "https://www.washndry-concept.com/laverie/laverie-mulhouse/",
+      "checked_at": "2026-12-08",
+      "notes": "Detergente incluído."
+    },
+    {
+      "city": "mulhouse",
+      "category": "Lavanderia",
+      "venue": "Wash'n Dry Mulhouse",
+      "unit": "secagem 10 min",
+      "amount_eur": 1.5,
+      "source_url": "https://www.washndry-concept.com/laverie/laverie-mulhouse/",
+      "checked_at": "2026-12-08",
+      "notes": "Número de ciclos variável."
+    },
+    {
+      "city": "colmar",
+      "category": "Lavanderia",
+      "venue": "Lav Express",
+      "unit": "lavagem 8 kg",
+      "amount_eur": 5.5,
+      "source_url": "https://lav-express.com/tarifs/",
+      "checked_at": "2026-12-08",
+      "notes": "Sabão incluído."
+    },
+    {
+      "city": "colmar",
+      "category": "Lavanderia",
+      "venue": "Lav Express",
+      "unit": "secagem 30 min",
+      "amount_eur": 3,
+      "source_url": "https://lav-express.com/tarifs/",
+      "checked_at": "2026-12-08",
+      "notes": "Não extrapolar duração necessária."
+    },
+    {
+      "city": "franca",
+      "category": "Higiene",
+      "venue": "Carrefour",
+      "unit": "papel higiênico 12 rolos",
+      "amount_eur": 2.99,
+      "source_url": "https://www.carrefour.fr/r/hygiene-et-beaute/papiers/papier-wc",
+      "checked_at": "2026-12-08",
+      "notes": "Preço unitário, loja não identificada."
+    },
+    {
+      "city": "mulhouse",
+      "category": "Coworking",
+      "venue": "Le 34 Technopole",
+      "unit": "posto avulso/dia, não associado",
+      "amount_eur": 20,
+      "source_url": "https://www.technopole-mulhouse.com/lespace-de-coworking-technopole-mulhouse-34",
+      "checked_at": "2026-12-08",
+      "notes": "HT (sem IVA); não é preço para casal."
+    },
+    {
+      "city": "mulhouse",
+      "category": "Coworking",
+      "venue": "Le 34 Technopole",
+      "unit": "escritório 2–3 pessoas/dia",
+      "amount_eur": 60,
+      "source_url": "https://www.technopole-mulhouse.com/lespace-de-coworking-technopole-mulhouse-34",
+      "checked_at": "2026-12-08",
+      "notes": "HT (sem IVA); disponibilidade e contratação não verificadas."
+    },
+    {
+      "city": "colmar",
+      "category": "Coworking",
+      "venue": "Le Fief",
+      "unit": "residente/mês",
+      "amount_eur": 190,
+      "source_url": "https://le-fief.com/presentation-tarifs/",
+      "checked_at": "2026-12-08",
+      "notes": "HT (sem IVA), por posto; condições de acesso a confirmar."
+    },
+    {
+      "city": "colmar",
+      "category": "Coworking",
+      "venue": "Le Fief",
+      "unit": "visitante/meio dia",
+      "amount_eur": 30,
+      "source_url": "https://le-fief.com/presentation-tarifs/",
+      "checked_at": "2026-12-08",
+      "notes": "HT (sem IVA), por pessoa; não equiparar ao plano residente."
+    },
+    {
+      "city": "franca",
+      "category": "Telefonia",
+      "venue": "Free Mobile",
+      "unit": "Série Free 150 GB / linha / mês",
+      "amount_eur": 12.99,
+      "source_url": "https://mobile.free.fr/",
+      "checked_at": "2026-12-08",
+      "notes": "Primeiros 12 meses, depois migração para Free 5G+; confirmar SIM, elegibilidade de visitante e roaming."
+    },
+    {
+      "city": "franca",
+      "category": "Telefonia",
+      "venue": "Free Mobile",
+      "unit": "Free 5G+ 350 GB / linha / mês",
+      "amount_eur": 19.99,
+      "source_url": "https://mobile.free.fr/fiche-forfait-free",
+      "checked_at": "2026-12-08",
+      "notes": "Sem desconto Freebox presumido; confirmar SIM, elegibilidade e países de roaming."
+    },
+    {
+      "city": "franca",
+      "category": "Limpeza",
+      "venue": "Carrefour",
+      "unit": "detergente de louça 500 ml",
+      "amount_eur": 0.79,
+      "source_url": "https://www.carrefour.fr/r/entretien-et-nettoyage/vaisselle/liquides-vaisselle?page=1",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo de catálogo, preço varia por loja; não aplicar desconto de múltiplas unidades."
+    }
   ]
 }

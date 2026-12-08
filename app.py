@@ -1598,9 +1598,14 @@ elif page == "Orçamento":
                 st.caption("Este câmbio aplica-se apenas ao consumo personalizado, não às outras rubricas.")
             grocery_override=None
             common_basket=False
+            researched_basket=False
+            basket_reference=None
             if st.checkbox("Informar consumo de supermercado (€ por dia, casal)",key="fin01_grocery_override",disabled=not custom or inherited_food is not None) and custom and inherited_food is None:
                 from financial_adoption_model import common_grocery_reference
                 basket_reference=common_grocery_reference()
+                if st.checkbox("Consultar referências de custo de vida",key="fin06c1_grocery_examples"):
+                    from rec08_economic_comparison_ui import render_grocery_price_examples
+                    render_grocery_price_examples()
                 common_basket=st.checkbox(
                     f'Usar cesta histórica comum REC08 (€{basket_reference["weekly_eur_couple"]:g}/semana para dois)',
                     key="fin06b_common_grocery")
@@ -1609,10 +1614,22 @@ elif page == "Orçamento":
                     st.caption("Hipótese comum, não preço local comprovado. Aplicada aos dias de consumo; "
                                +basket_reference["checked_at"]+" · "+basket_reference["source_url"])
                 else:
-                    grocery_override=st.number_input("Supermercado diário do casal (€)",min_value=0.,max_value=300.,
+                    researched_basket=st.checkbox("Usar cesta ilustrativa FIN06C1 na simulação",key="fin06c1_use_basket")
+                    if researched_basket:
+                        from city_market import routine_grocery_reference
+                        try:
+                            basket_reference=routine_grocery_reference()
+                        except (OSError, ValueError, KeyError, TypeError):
+                            basket_reference=None
+                            st.warning("Cesta pesquisada indisponível; a prévia mantém a provisão histórica. Desmarque para informar consumo manual.")
+                        else:
+                            grocery_override=basket_reference["weekly_eur_couple"]/7
+                            st.caption(f"€{grocery_override:.2f}/dia · €{grocery_override*stay:.2f} por {stay} dias de consumo do casal (cálculo sem arredondamento intermediário).")
+                    else:
+                        grocery_override=st.number_input("Supermercado diário do casal (€)",min_value=0.,max_value=300.,
                         value=round(french["amounts"]["groceries"]/french["french_days"]/(reference_fx or REFERENCE_EUR_BRL),2),
                         step=1.,key="fin01_grocery_daily")
-            if custom and inherited_food is None and (grocery_override is not None or not use_budget_dining) and (
+            if custom and inherited_food is None and (not researched_basket or basket_reference is not None and grocery_override is not None) and (grocery_override is not None or not use_budget_dining) and (
                     selected_base_id==active_plan()["base_city"] and stay==planned_days
                     and simulated_italy_days==active_plan()["italy_days"]
                     and scenario_id==active_plan()["budget_scenario"]):
@@ -1621,9 +1638,9 @@ elif page == "Orçamento":
                     try:
                         adopt_food(st.session_state, active_plan(), base_id=selected_base_id,
                             window=window, scenario_id=scenario_id, fx=review_food_fx,
-                            groceries_eur_day=grocery_override, common_basket=common_basket,
+                            groceries_eur_day=grocery_override, common_basket=common_basket, researched_basket=researched_basket,
                             use_budget_dining=use_budget_dining, outings=outings, spend=spend)
-                    except ValueError as exc:
+                    except (ValueError, OSError, KeyError, TypeError) as exc:
                         st.warning(str(exc))
                     else:
                         st.success("Hipóteses de consumo adotadas. Salve o planejamento para recuperá-las; não são preços locais confirmados.")
@@ -1891,7 +1908,7 @@ elif page == "Orçamento":
                     excursions_delta=excursions_delta,reserve_override=reserve_override,food_fx=food_fx,
                     housing_fx=inherited.get("housing",{}).get("eur_fx",(adopted_housing or {}).get("review_eur_fx")),
                     housing_chf_fx=inherited.get("housing",{}).get("chf_fx",(adopted_housing or {}).get("review_chf_fx"))) if custom else {}
-                if custom and (common_basket or (inherited_food is not None and inherited_food.get("reference"))):
+                if custom and (common_basket or (researched_basket and grocery_override is not None) or (inherited_food is not None and inherited_food.get("reference"))):
                     from financial_adoption_model import grocery_origin
                     origins["groceries"]=grocery_origin(origins["groceries"],
                         inherited_food["reference"] if inherited_food is not None else basket_reference)

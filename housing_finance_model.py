@@ -46,6 +46,29 @@ def known_property_key(url):
     return key if key and key.startswith(("morningcroissant:", "airbnb:", "flatio:", "immoscout24:")) else None
 
 
+def rec06_monthly_caveats(source, records):
+    """Keep REC06's price precedence, not outdated claims of included costs.
+
+    Only exact validated listing identities within the same base qualify;
+    a newer price caveat is context, not a second financial observation.
+    Unknown utilities must not be advertised as unconditionally included.
+    """
+    key = known_property_key(source["source_url"])
+    matches = [row for row in records if key is not None
+               and row["base_id"] == source["base_id"]
+               and known_property_key(row["source_url"]) == key
+               and row.get("price_source_caveat")]
+    if not matches:
+        return {}
+    included = list(source.get("utilities_included", []))
+    excluded = list(source.get("utilities_excluded", []))
+    for row in matches:
+        included = [k for k in included if row["utilities"].get(k) is True]
+        excluded = [k for k in excluded if row["utilities"].get(k) is False]
+    return {"caveats": list(dict.fromkeys(row["price_source_caveat"] for row in matches)),
+            "utilities_included": included, "utilities_excluded": excluded}
+
+
 def group_property_observations(rows):
     """Group same-property observations without merging different price scopes."""
     counts={}
@@ -174,6 +197,8 @@ def monthly_finance_rows(records, window, seen):
             "Utilidades desconhecidas: " + (", ".join(unknown) or "nenhuma"),
             "Taxas obrigatórias completas, disponibilidade, internet e espaço de trabalho não verificados.",
         ]
+        if x.get("price_source_caveat"):
+            notes.append(x["price_source_caveat"])
         rows.append(_row("monthly_data47b", x["platform"] + ":" + x["listing_id"],
                          x["base_id"], x["name"], x["currency"], x["source_url"], x["checked_at"],
                          amount=x["advertised_monthly"], unit=unit,
@@ -207,10 +232,13 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         surcharge=x.get("short_stay_surcharge_eur_month")
         known_surcharge=surcharge is None or x.get("short_stay_threshold_months") is not None
         monthly=terms["monthly"]
+        context=rec06_monthly_caveats(x, evidence.get("monthly_offers", {}).get("records_by_base", {}).get(base, []))
+        included=context.get("utilities_included", x["utilities_included"])
+        excluded=context.get("utilities_excluded", x["utilities_excluded"])
         notes=["Anúncio histórico; disponibilidade, condições de cobrança, contas e taxas a confirmar.",
-               "Utilidades anunciadas incluídas: "+(", ".join(x["utilities_included"]) or "não discriminadas"),
-               "Utilidades anunciadas excluídas: "+(", ".join(x["utilities_excluded"]) or "não discriminadas"),
-               x["remote_work_note"]]
+               "Utilidades anunciadas incluídas: "+(", ".join(included) or "não discriminadas"),
+               "Utilidades anunciadas excluídas: "+(", ".join(excluded) or "não discriminadas"),
+               x["remote_work_note"], *context.get("caveats", [])]
         if terms["surcharge_applies"]:
             notes.append(f"Sobretaxa mensal anunciada de €{surcharge} já incluída na referência.")
         if not minimum:
@@ -231,7 +259,7 @@ def housing_finance_options(window, research, evidence, rec06, market_records=()
         rows.append(_row("historical_rec06",listing_key(x["source_url"]),base,x["name"],"EUR",x["source_url"],x["checked_at"],
                          amount=monthly,unit="month",components={"cleaning_fee":x.get("cleaning_eur")},
                          deposit=x.get("deposit_eur"),applicable=terms["applicable"],
-                          utilities_included=x["utilities_included"],utilities_excluded=x["utilities_excluded"],
+                          utilities_included=included,utilities_excluded=excluded,
                          limitations=notes,contract_terms=contract))
     for base, records in evidence.get("monthly_offers", {}).get("records_by_base", {}).items():
         if base in cities:

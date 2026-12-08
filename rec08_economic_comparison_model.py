@@ -450,7 +450,7 @@ def planning_references(row,basket):
     nights=basket["nights"]
     options=[]
     from housing_finance_model import (listing_key, monthly_stay_amount, monthly_finance_rows,
-                                       missing_supplement_fields, evidence_token)
+                                       missing_supplement_fields, evidence_token, rec06_monthly_caveats)
     window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
@@ -465,12 +465,15 @@ def planning_references(row,basket):
             if x["short_stay_surcharge_eur_month"] is not None:
                 continue  # unresolved short-stay applicability
             monthly=x["monthly_eur_incl_charges"]
+        context=rec06_monthly_caveats(x,row["housing"].get("monthly_references",[]))
         options.append({"name":x["name"],"monthly_eur":monthly,
                         "amount_eur":round(monthly_stay_amount(monthly,nights),2),"source_url":x["source_url"],
                         "finance_id":"historical_rec06:"+str(listing_key(x["source_url"])),"finance_window":window,
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
                         "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
-                        "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
+                        "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027." +
+                            (" " + " ".join(context["caveats"]) if context else ""),
+                        **({"rec06_caveats":context["caveats"]} if context else {})})
     for option in monthly_finance_rows(row["housing"].get("monthly_references", []), basket, seen):
         # REC08/UX44's existing explicit hypothesis contract is EUR-only.
         # FIN02 retains original currencies; no implicit FX assumption here.
@@ -556,7 +559,7 @@ def scenario_housing_options(projection):
     an alias that REC08 suppressed, or use preliminary/expanded offers.
     A sample range is not a market average. No automatic selection.
     """
-    from housing_finance_model import listing_key, monthly_finance_rows
+    from housing_finance_model import listing_key, monthly_finance_rows, rec06_monthly_caveats
     result={}
     basket=projection["basket"]
     for base,row in projection["cities"].items():
@@ -579,11 +582,13 @@ def scenario_housing_options(projection):
                 if (source is None or (source.get("advertised_capacity") or 0)<2
                         or not (source.get("housing_monthly_terms") or {}).get("applicable")):
                     continue
+                context=rec06_monthly_caveats(source,housing.get("monthly_references",[]))
                 options.append({**option,"scenario_price_basis":"rec06_precedence",
                     "checked_at":source["checked_at"],
                     "identity_source_url":eligible[identity]["source_url"],
-                    "utilities_included":list(source.get("utilities_included",[])),
-                    "utilities_excluded":list(source.get("utilities_excluded",[])),
+                    "utilities_included":context.get("utilities_included",list(source.get("utilities_included",[]))),
+                    "utilities_excluded":context.get("utilities_excluded",list(source.get("utilities_excluded",[]))),
+                    **({"utilities_fully_included":False} if context else {}),
                     "limitations":option["limitations"]+
                         " Referência histórica detalhada prevalece sobre anúncio da mesma unidade; "
                         "sobretaxa de curta duração considerada quando aplicável."})
@@ -611,9 +616,10 @@ def scenario_urban_reference(row,basket):
         return None
     if urban.get("hypothetical_couple_eur") is not None:
         return deepcopy(urban)
-    # The three retained standard references explicitly state civil months.
-    # Lille/Metz monthly products do not establish the billing period.
-    if (row.get("base_id") in ("nancy","mulhouse","strasbourg")
+    # The retained standard references explicitly state civil months.
+    # FIN06C1: Metz was rechecked at the operator on 2026-12-08.
+    # Lille remains pending because the billing period is not established.
+    if (row.get("base_id") in ("nancy","mulhouse","strasbourg","metz")
             and urban.get("kind")=="monthly_pass"
             and "Mês civil" in urban.get("eligibility","")
             and urban.get("amount_eur") is not None):
@@ -634,20 +640,20 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
                            dinner_eur=None, use_groceries=True, use_urban=True,
                            extra_entries=None, use_local_dining=False,
                            dinner_frequencies=None, housing_utility_scopes=None,
-                           groceries_eur=None):
+                           groceries_eur=None, researched_groceries=False):
     """Qualify housing against the current projection for every public call."""
     return _compare_stay_scenarios(projection,scenario_housing_options(projection),
         housing_ids=housing_ids,housing_monthly=housing_monthly,dinner_eur=dinner_eur,
         use_groceries=use_groceries,use_urban=use_urban,extra_entries=extra_entries,
         use_local_dining=use_local_dining,dinner_frequencies=dinner_frequencies,
-        housing_utility_scopes=housing_utility_scopes,groceries_eur=groceries_eur)
+        housing_utility_scopes=housing_utility_scopes,groceries_eur=groceries_eur, researched_groceries=researched_groceries)
 
 
 def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_monthly=None,
                             dinner_eur=None, use_groceries=True, use_urban=True,
                             extra_entries=None, use_local_dining=False,
                             dinner_frequencies=None, housing_utility_scopes=None,
-                            groceries_eur=None):
+                            groceries_eur=None, researched_groceries=False):
     """Same quantities/window across cities; reuse REC08/UX44 arithmetic.
 
     Dinner price is an explicit common manual assumption, not city evidence.
@@ -670,6 +676,16 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
         raise ValueError("Inclusão de contas exige aluguel manual e declaração válida")
     price=_money(dinner_eur)
     grocery_override=_money(groceries_eur) if use_groceries else None
+    if type(researched_groceries) is not bool or (researched_groceries and (not use_groceries or grocery_override is not None)):
+        raise ValueError("Escolha uma única referência de supermercado")
+    grocery_research = None
+    if researched_groceries:
+        from city_market import routine_grocery_reference, routine_grocery_period_amount
+        try:
+            grocery_research = routine_grocery_reference()
+            grocery_research["amount"] = routine_grocery_period_amount(projection["basket"]["nights"])
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise ValueError("Cesta pesquisada indisponível; selecione outra premissa") from exc
     local=scenario_dining_references(projection)
     local_active=bool(use_local_dining and all(local.values()))
     frequencies=({key:frequency for key,(_,frequency) in STAY_SCENARIOS.items()}
@@ -722,7 +738,10 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
                         fields["utilities_internet"]={"basis":"manual_hypothesis","amount":0,
                             "assumption":"Contas integralmente incluídas conforme declaração manual"}
             if use_groceries:
-                if grocery_override is not None:
+                if grocery_research is not None:
+                    fields["groceries"]=accepted_estimate(grocery_research["amount"], grocery_research["source_url"],
+                        "Cesta ilustrativa FIN06C1, dois adultos, proporcional às noites; não preço local nem compra inicial; restaurantes adicionais.")
+                elif grocery_override is not None:
                     fields["groceries"]={"basis":"manual_hypothesis","amount":float(grocery_override),
                         "assumption":"Cesta comum manual do casal para o período inteiro; restaurantes adicionais"}
                 else:

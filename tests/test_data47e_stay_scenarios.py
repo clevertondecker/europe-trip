@@ -211,12 +211,13 @@ st.session_state["test_summary"]=render_stay_scenarios(projection,plan)
         cities=report["scenarios"]["balanced"]["comparison"]["cities"]
         for city in cities.values():
             self.assertEqual(city["categories"]["dining"]["amount_eur"],720)
-        for base,price in (("strasbourg",56),("nancy",47),("mulhouse",47)):
+        for base,price in (("strasbourg",56),("nancy",47),("mulhouse",47),("metz",45.9)):
             self.assertEqual(scenario_urban_reference(p["cities"][base],p["basket"])["hypothetical_couple_eur"],
                              2*price*p["basket"]["calendar_months"])
             self.assertIsNotNone(cities[base]["categories"]["urban_transport"])
-        self.assertIsNone(cities["metz"]["categories"]["urban_transport"])
-        self.assertNotIn("urban_transport",stay_scenario_summary(report,"balanced")["shared_categories"])
+        self.assertEqual(cities["metz"]["categories"]["urban_transport"]["amount_eur"],
+                         2*45.9*p["basket"]["calendar_months"])
+        self.assertIn("urban_transport",stay_scenario_summary(report,"balanced")["shared_categories"])
         with self.assertRaises(ValueError):
             compare_stay_scenarios(p,extra_entries={"colmar":{"urban_transport":{"basis":"manual_hypothesis","amount":100}}})
         local=project_economics(["aachen","freiburg","karlsruhe"],["paris"],research=self.research)

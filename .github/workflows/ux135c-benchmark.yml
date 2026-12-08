@@ -44,10 +44,41 @@ jobs:
         run: |
           set -euo pipefail
           git worktree add --detach "${RUNNER_TEMP}/ux135c-base" "$BASE_SHA"
+          # Compare code with identical economic inputs when research data changes.
+          # Also exercise the real candidate separately; never mask arbitrary model differences.
+          candidate_repo="$PWD"
+          inputs=(data/city_market_observations_2026.json data/housing_quote_observations_2027.json)
+          if ! git diff --quiet "$BASE_SHA" HEAD -- "${inputs[@]}"; then
+            candidate_repo="${RUNNER_TEMP}/ux135c-controlled"
+            git worktree add --detach "$candidate_repo" HEAD
+            for input in "${inputs[@]}"; do
+              git show "$BASE_SHA:$input" > "$candidate_repo/$input"
+            done
+          fi
           for n in 2 3 5; do
             python tools/benchmark_ux135_comparison.py --repo "${RUNNER_TEMP}/ux135c-base" --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-before-$n.json"
-            python tools/benchmark_ux135_comparison.py --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-after-$n.json"
+            python tools/benchmark_ux135_comparison.py --repo "$candidate_repo" --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-after-$n.json"
             python tools/benchmark_ux135_comparison.py --compare "${RUNNER_TEMP}/ux135c-before-$n.json" "${RUNNER_TEMP}/ux135c-after-$n.json" --output "${RUNNER_TEMP}/ux135c-delta-$n.json"
+            if [[ "$candidate_repo" != "$PWD" ]]; then
+              python tools/benchmark_ux135_comparison.py --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-live-$n.json"
+              python - "${RUNNER_TEMP}/ux135c-before-$n.json" "${RUNNER_TEMP}/ux135c-live-$n.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          before, live = [json.loads(Path(p).read_text()) for p in sys.argv[1:]]
+          if before["fixtures"].keys() != live["fixtures"].keys():
+              raise RuntimeError("Live benchmark fixture mismatch")
+          limited = {"open_logistica", "open_resumo", "open_custos", "open_rotina", "change_pair", "change_rent", "change_profile"}
+          for n, fixture in before["fixtures"].items():
+              updated = live["fixtures"][n]
+              if fixture.keys() != updated.keys():
+                  raise RuntimeError("Live benchmark operation mismatch")
+              for name, old in fixture.items():
+                  delta = updated[name]["wall_ms"]["median"] - old["wall_ms"]["median"]
+                  if name in limited and delta > 250:
+                      raise RuntimeError(f"Live median regression: {n} bases / {name} / +{delta:.1f} ms")
+          print("Live catalog performance gate OK (parity checked separately on identical inputs)")
+          PY
+            fi
           done
       - name: Preserve measured results
         if: always()

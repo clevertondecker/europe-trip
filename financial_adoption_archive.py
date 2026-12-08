@@ -223,7 +223,11 @@ def _food(record):
     _require(value["groceries_eur_day"] is not None or not value["use_budget_dining"])
     ref = value["reference"]
     if ref is not None:
-        _keys(ref, {"weekly_eur_couple", "source_url", "checked_at", "city_specific"})
+        _keys(ref, {"weekly_eur_couple", "source_url", "checked_at", "city_specific"}, {"basket_digest"})
+        if "basket_digest" in ref:
+            from city_market import ROUTINE_BASKET_URL
+            _hash(ref["basket_digest"])
+            _require(ref["source_url"] == ROUTINE_BASKET_URL)
         _num(ref["weekly_eur_couple"])
         _url(ref["source_url"])
         _date(ref["checked_at"])
