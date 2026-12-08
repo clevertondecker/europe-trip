@@ -1,0 +1,63 @@
+name: Visual QA — comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.py'
+      - '.streamlit/**'
+      - 'requirements*.txt'
+      - '.github/workflows/visual-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visual-qa-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  comparison-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install isolated QA dependencies
+        run: |
+          python -m pip install -r candidate/requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture baseline and candidate
+        id: capture
+        env:
+          PYTHONHASHSEED: '0'
+        run: |
+          mkdir -p visual-report
+          set +e
+          python candidate/tools/visual_qa/capture.py --repo baseline --output visual-report/baseline
+          baseline_status=$?
+          python candidate/tools/visual_qa/capture.py --repo candidate --output visual-report/candidate
+          candidate_status=$?
+          python candidate/tools/visual_qa/report.py visual-report
+          report_status=$?
+          printf 'Baseline: %s\nCandidate: %s\nReport: %s\n' "$baseline_status" "$candidate_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download visual-report, extract the ZIP and open index.html. Human visual approval remains separate.' >> "$GITHUB_STEP_SUMMARY"
+          test "$baseline_status" = 0 && test "$candidate_status" = 0 && test "$report_status" = 0
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: visual-report/
+          if-no-files-found: error
+          retention-days: 14
