@@ -10289,6 +10289,79 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA51C1: 2026-12-08 TER 96238 + TGV INOUI 5500; esperas Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027."
+    },
+    {
+      "base_id": "basel",
+      "destination_id": "mulhouse",
+      "direction_scope": "destination_to_base",
+      "mode": "rail",
+      "kind": "official_dated_rail_service",
+      "duration_kind": "service_duration",
+      "duration_min": 31,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+      "origin_station": "Basel SBB",
+      "destination_station": "Mulhouse",
+      "service_date": "2026-12-09",
+      "checked_at": "2026-12-07",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "service_sample": {
+        "date": "2026-12-09",
+        "departure_local": "17:08",
+        "arrival_local": "17:39",
+        "duration_min": 31,
+        "transfers": 0
+      },
+      "source_crosscheck": {
+        "status": "corroborated",
+        "concordance": "same_duration_shared_operator_feed",
+        "agreement_kind": "exact_dated_service",
+        "observations": [
+          {
+            "source_url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+            "provider": "SNCF Connect",
+            "mode": "rail",
+            "origin_station": "Basel SBB",
+            "destination_station": "Mulhouse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 31,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-09",
+            "departure_local": "17:08",
+            "arrival_local": "17:39",
+            "transfers": 0,
+            "service_id": "96128",
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "operator",
+            "checked_at": "2026-12-07"
+          },
+          {
+            "source_url": "https://trayn.fr/train/96128/",
+            "provider": "Trayn",
+            "mode": "rail",
+            "origin_station": "Basel SBB",
+            "destination_station": "Mulhouse",
+            "endpoint_status": "named_endpoints",
+            "duration_min": 31,
+            "duration_kind": "dated_service",
+            "service_date": "2026-12-09",
+            "departure_local": "17:08",
+            "arrival_local": "17:39",
+            "transfers": 0,
+            "service_id": "96128",
+            "average_min": null,
+            "capture_origin": "current_page",
+            "feed_relation": "same_operator_feed",
+            "checked_at": "2026-12-07"
+          }
+        ],
+        "checked_at": "2026-12-07"
+      },
+      "notes": "DATA51C1: TER 96128 direto, 09/12/2026, Basel SBB 17:08–Mulhouse 17:39; SNCF cabeçalho L21–23 e opção L250–259 (reconsulta mudou data para 09/12); Trayn L42–68, L65 explicita 09/12 e relógios dos extremos, Mulhouse é terminus. Não utilizar tabela intermediária de 04/12 nem misturar data 08/12. Mesmo feed SNCF, não confirmação independente, operação, mínimo, tarifa, frequência ou 2027."
     }
   ],
   "housing": [

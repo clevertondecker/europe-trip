@@ -32,8 +32,13 @@ class Data51c1Round2FTest(TestCase):
         self.assertEqual(direct["duration_min"], 78)
         self.assertEqual(direct["source_crosscheck"]["agreement_kind"], "exact_dated_service")
         self.assertEqual(direct["service_date"], "2026-12-08")
-        for dest in ("mulhouse", "saint_louis", "selestat"):
+        for dest in ("saint_louis", "selestat"):
             self.assertNotIn(("basel", dest), live)
+        # A later, separate retry establishes Mulhouse with a different dated terminal train.
+        if ("basel", "mulhouse") in live:
+            later = json.loads((ROOT / "data51c1_round3c_admissions_2026_12.json").read_text())
+            self.assertEqual(live["basel", "mulhouse"], later["admissions"][0]["record"])
+            self.assertEqual(live["basel", "mulhouse"]["service_date"], "2026-12-09")
         def old_sources(research):
             sources = deepcopy(load_economic_sources(research))
             for key in keys:

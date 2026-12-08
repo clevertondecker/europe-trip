@@ -17,8 +17,9 @@ class Data51c1Round3ATest(TestCase):
         ledger = {"attempts": ledger["attempts"][:93], "closed_rounds": [1, 2]}
         expected = {("freiburg", "metz"): 220, ("freiburg", "selestat"): 123}
         live = load_rec06()["by_pair"]
-        self.assertEqual(len(manifest["admissions"]), 2)
-        for item in manifest["admissions"]:
+        self.assertEqual(len(manifest["admissions"]), 1)
+        self.assertEqual(len(manifest["contextual_valid_compositions"]), 1)
+        for item in manifest["admissions"] + manifest["contextual_valid_compositions"]:
             row = item["record"]
             key = row["base_id"], row["destination_id"]
             self.assertEqual(live[key], row)
@@ -43,7 +44,15 @@ class Data51c1Round3ATest(TestCase):
         def covered(report):
             return {(r["base_id"], d["destination_id"]) for r in report["rows"]
                     for d in r["destinations"] if d["bilateral"]}
-        self.assertEqual(covered(after) - covered(before), {(b, a) for a, b in expected})
+        self.assertEqual(covered(after) - covered(before), {("selestat", "freiburg")})
+        def inbound(report, base, dest):
+            return next(d["inbound"] for r in report["rows"] if r["base_id"] == base
+                        for d in r["destinations"] if d["destination_id"] == dest)
+        for field in ("status", "minutes", "source_url"):
+            self.assertEqual(inbound(after, "metz", "freiburg").get(field),
+                             inbound(before, "metz", "freiburg").get(field))
+        self.assertEqual(inbound(after, "metz", "freiburg")["source_url"],
+                         manifest["contextual_valid_compositions"][0]["prior_reference"]["source_url"])
         self.assertFalse(covered(before) - covered(after))
         self.assertEqual(after["next_round"]["round"], 3)
         self.assertEqual(after["next_round"]["attempted_unique_pairs"], 77)

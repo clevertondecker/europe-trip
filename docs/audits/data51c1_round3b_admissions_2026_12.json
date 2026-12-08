@@ -3,7 +3,8 @@
   "baseline": "cfed382c00184d9f89eeab3ecf388cd098e7d8d4",
   "checked_at": "2026-12-07",
   "service_date": "2026-12-08",
-  "admissions": [
+  "admissions": [],
+  "contextual_valid_compositions": [
     {
       "original": null,
       "record": {
@@ -39,7 +40,22 @@
         "data51c1-bel-mul-30429",
         "data51c1-mul-str-96238",
         "data51c1-str-metz-5500"
-      ]
+      ],
+      "selected_precedence": "data13_reference",
+      "prior_reference": {
+        "origin_id": "belfort",
+        "destination_id": "metz",
+        "minimum_oneway_min": 136,
+        "mode": "rail",
+        "reference_kind": "official_operator_minimum",
+        "source_url": "https://www.sncf-connect.com/train/trajet/belfort/metz",
+        "source_checked_at": "2026-11-18",
+        "direction": "outbound_only",
+        "confidence": "medium",
+        "return_2027_verified": false,
+        "valid_for_2027": false
+      },
+      "bilateral_gain": false
     },
     {
       "original": null,
@@ -75,7 +91,22 @@
       "capture_ids": [
         "data51c1-bel-mul-30429",
         "data51c1-mul-sl-96233"
-      ]
+      ],
+      "selected_precedence": "data13_reference",
+      "prior_reference": {
+        "origin_id": "belfort",
+        "destination_id": "saint_louis",
+        "minimum_oneway_min": 53,
+        "mode": "rail",
+        "reference_kind": "official_operator_minimum",
+        "source_url": "https://www.sncf-connect.com/train/trajet/belfort/saint-louis",
+        "source_checked_at": "2026-11-19",
+        "direction": "outbound_only",
+        "confidence": "medium",
+        "return_2027_verified": false,
+        "valid_for_2027": false
+      },
+      "bilateral_gain": false
     },
     {
       "original": null,
@@ -111,7 +142,22 @@
       "capture_ids": [
         "data51c1-bel-mul-30429",
         "data51c1-mul-sel-96238"
-      ]
+      ],
+      "selected_precedence": "data13_reference",
+      "prior_reference": {
+        "origin_id": "belfort",
+        "destination_id": "selestat",
+        "minimum_oneway_min": 70,
+        "mode": "rail",
+        "reference_kind": "official_operator_minimum",
+        "source_url": "https://www.sncf-connect.com/train/trajet/belfort/selestat",
+        "source_checked_at": "2026-11-19",
+        "direction": "outbound_only",
+        "confidence": "medium",
+        "return_2027_verified": false,
+        "valid_for_2027": false
+      },
+      "bilateral_gain": false
     },
     {
       "original": null,
@@ -147,7 +193,22 @@
       "capture_ids": [
         "data51c1-col-str-96238",
         "data51c1-str-metz-5500"
-      ]
+      ],
+      "selected_precedence": "data13_reference",
+      "prior_reference": {
+        "origin_id": "colmar",
+        "destination_id": "metz",
+        "minimum_oneway_min": 85,
+        "mode": "rail",
+        "reference_kind": "official_operator_minimum",
+        "source_url": "https://www.sncf-connect.com/train/trajet/colmar/metz",
+        "source_checked_at": "2026-11-18",
+        "direction": "outbound_only",
+        "confidence": "medium",
+        "return_2027_verified": false,
+        "valid_for_2027": false
+      },
+      "bilateral_gain": false
     }
   ]
 }
