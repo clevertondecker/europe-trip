@@ -35,7 +35,8 @@ def _ledger_cents(value):
 def simulation_origins(budget,result,*,fx,chf_fx,housing=None,quoted_rent=None,
                        charged_months=None,window=None,groceries_override=None,
                        use_budget_dining=True,outings=0,spend=0,rent_delta=0,
-                       transit_delta=0,excursions_delta=0,reserve_override=None):
+                       transit_delta=0,excursions_delta=0,reserve_override=None,
+                       housing_fx=None,housing_chf_fx=None):
     """Explain actual inputs, not a second pricing calculation."""
     source="Planilha sincronizada" if budget["source"]=="drive" else "Snapshot histórico de 2026"
     days=result["days"]
@@ -53,9 +54,9 @@ def simulation_origins(budget,result,*,fx,chf_fx,housing=None,quoted_rent=None,
                 +" · consulta: "+str(housing.get("checked_at") or "data não informada")
                 +" · moeda original: "+str(currency or "não informada"))
         if currency=="EUR":
-            detail+=f" · câmbio R$ {fx:g}/€"
+            detail+=f" · câmbio R$ {(fx if housing_fx is None else housing_fx):g}/€"
         elif currency=="CHF":
-            detail+=f" · câmbio R$ {chf_fx:g}/CHF"
+            detail+=f" · câmbio R$ {(chf_fx if housing_chf_fx is None else housing_chf_fx):g}/CHF"
         if window:
             detail+=f" · {window['nights']} noites"
         if housing.get("charged_months") is not None:

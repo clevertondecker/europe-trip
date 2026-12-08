@@ -41,11 +41,15 @@ def itinerary_cost_basis(data, source_live, plan, *, active=None):
     active = active or {}
     housing = active.get("housing", {}).get("value")
     italy = active.get("italy", {}).get("value")
+    food_record = active.get("food", {})
+    food = food_record.get("value", {})
     result = scenario_total(scenario, budget,
                             french_days=plan["total_days"] - plan["italy_days"],
-                            lodging_nights=window["nights"], outings_weekly=0,
-                            outing_couple_eur=0, use_budget_dining=True,
-                            fx_brl_per_eur=REFERENCE_EUR_BRL, compare_historical_cap=False,
+                            lodging_nights=window["nights"], outings_weekly=food.get("outings", 0),
+                            outing_couple_eur=food.get("spend", 0),
+                            use_budget_dining=food.get("use_budget_dining", True),
+                            groceries_override_eur_day=food.get("groceries_eur_day"),
+                            fx_brl_per_eur=food_record.get("eur_fx", REFERENCE_EUR_BRL), compare_historical_cap=False,
                             rent_override_total_brl=housing["rent_brl"] if housing else None,
                             housing_fee_brl=housing["fees_brl"] if housing else 0,
                             included_housing_fee_brl=housing["included_fee_brl"] if housing else 0,
@@ -62,9 +66,21 @@ def itinerary_cost_composition(data, source_live, plan, result, *, active=None):
     h = active.get("housing", {})
     housing = h.get("value")
     italy = active.get("italy", {}).get("value")
-    origins = simulation_origins(budget, result, fx=h.get("eur_fx", REFERENCE_EUR_BRL),
-                                 chf_fx=h.get("chf_fx", REFERENCE_CHF_BRL), window=window,
-                                 housing=housing)
+    food_record = active.get("food", {})
+    food = food_record.get("value", {})
+    origins = simulation_origins(budget, result, fx=food_record.get("eur_fx", REFERENCE_EUR_BRL),
+                                 chf_fx=REFERENCE_CHF_BRL, window=window,
+                                 housing=housing, housing_fx=h.get("eur_fx"),
+                                 housing_chf_fx=h.get("chf_fx"),
+                                 groceries_override=food.get("groceries_eur_day"),
+                                 use_budget_dining=food.get("use_budget_dining", True),
+                                 outings=food.get("outings", 0), spend=food.get("spend", 0))
+    if food.get("reference"):
+        origin, detail = origins["groceries"]
+        ref = food["reference"]
+        origins["groceries"] = (origin, detail + f' Cesta histórica comum: €{ref["weekly_eur_couple"]:g}/semana/casal; '
+                                f'{ref["checked_at"]} · {ref["source_url"]}. '
+                                "Não representa preço local confirmado; proporcional aos dias de consumo, não às noites.")
     terms = {"refundable_deposit_brl": housing["deposit_brl"]} if housing else None
     return compose_budget(scenario, budget, result, custom=True, origins=origins,
                           country=base_country(plan["base_city"]),

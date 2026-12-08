@@ -38,14 +38,14 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
         else:
             st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
-    from financial_adoption_model import decisions, remove_adoption
+    from financial_adoption_model import decisions, remove_adoption, LABELS
     adopted = decisions(st.session_state, plan)
-    core_adopted = {k: v for k, v in adopted.items() if k in ("housing", "italy")} if result is None else {}
+    core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     if core_adopted:
         with st.expander("Hipóteses adotadas no orçamento atual"):
             st.caption("Escolhas da sessão, independentes das simulações. Não são reservas; permanecem apenas nesta sessão.")
             for kind in core_adopted:
-                label = "Moradia" if kind == "housing" else "Itália"
+                label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
                           on_click=remove_adoption, args=(st.session_state, plan, kind))
     try:
@@ -69,7 +69,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
         return report
     for kind, item in report.get("adoption_status", {}).items():
-        label = "Moradia" if kind == "housing" else "Itália"
+        label = LABELS[kind]
         if item["state"] == "review":
             st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
         else:

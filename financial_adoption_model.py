@@ -11,7 +11,8 @@ from housing_finance_model import housing_finance_hypothesis, housing_reconcilia
 from italy_honeymoon_model import italy_budget_preview, load_honeymoon, priced_visit_scope
 
 KEY = "fin06b_adoptions"
-KINDS = ("housing", "italy")
+KINDS = ("housing", "italy", "food")
+LABELS = {"housing": "Moradia", "italy": "Itália", "food": "Alimentação"}
 
 
 def _owner(state, plan):
@@ -23,7 +24,7 @@ def _italian_visits(plan):
 
 
 def _scope(plan, kind):
-    if kind == "housing":
+    if kind in ("housing", "food"):
         return (plan["base_city"], housing_window(plan), plan["budget_scenario"])
     if kind == "italy":
         snapshot = plan.get("italy_proposal")
@@ -116,6 +117,37 @@ def adopt_italy(state, plan, inputs):
     _save(state, plan, "italy", {"value": preview, "eur_fx": inputs["fx"]})
 
 
+def common_grocery_reference():
+    from city_market import project_market_evidence
+    market = project_market_evidence()["market"]
+    common = market["common_costs"]
+    return {"weekly_eur_couple": common["groceries_eur_week_couple"],
+            "source_url": common["source_url"], "checked_at": market["checked_at"],
+            "city_specific": False}
+
+
+def adopt_food(state, plan, *, base_id, window, scenario_id, fx,
+               groceries_eur_day=None, common_basket=False,
+               use_budget_dining=True, outings=0, spend=0):
+    """Reuse existing consumption inputs; the REC08 basket is explicitly historical."""
+    if base_id != plan["base_city"] or window != housing_window(plan) or scenario_id != plan["budget_scenario"]:
+        raise ValueError("Alimentação não corresponde ao roteiro atual")
+    rate = _fx(fx)
+    reference = common_grocery_reference() if common_basket else None
+    if reference is not None:
+        groceries_eur_day = reference["weekly_eur_couple"] / 7
+    if groceries_eur_day is None and use_budget_dining:
+        raise ValueError("Nenhuma hipótese de alimentação selecionada")
+    values = (outings, spend) if groceries_eur_day is None else (outings, spend, groceries_eur_day)
+    if any(type(v) not in (int, float) or not isfinite(v) or v < 0 for v in values) or outings > 7:
+        raise ValueError("Consumo ou frequência inválidos")
+    _save(state, plan, "food", {"eur_fx": rate, "value": {
+        "groceries_eur_day": groceries_eur_day, "use_budget_dining": use_budget_dining,
+        "outings": outings, "spend": spend, "reference": reference,
+        "label": "Consumo do casal na etapa europeia",
+    }})
+
+
 def resolve_adoptions(plan, records, tax_provision):
     """Fixed BRL amounts at the explicitly reviewed FX; never reconvert them.
 
@@ -130,19 +162,21 @@ def resolve_adoptions(plan, records, tax_provision):
         value = record["value"]
         reason = None
         if record["scope"] != _scope(plan, kind):
-            reason = ("Cidade, período ou referência financeira de moradia alterados"
-                      if kind == "housing" else "Datas, duração, distribuição ou visitas italianas alteradas")
+            reason = ("Cidade, período ou referência financeira alterados"
+                      if kind in ("housing", "food") else "Datas, duração, distribuição ou visitas italianas alteradas")
         elif kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
             reason = "Provisão de taxas alterada; revise a dedução"
         elif kind == "italy" and value["source_date"] != load_honeymoon()["retrieved_at"]:
             reason = "Pesquisa italiana atualizada; revise a hipótese"
+        elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
+            reason = "Cesta histórica atualizada; revise a hipótese"
         if reason is None:
             active[kind] = record
         status[kind] = {"state": "review" if reason else "adopted", "reason": reason,
                         "name": value["name"] if kind == "housing" else value["label"],
                         "eur_fx": record["eur_fx"], "chf_fx": record.get("chf_fx"),
                         "conditions": deepcopy(record.get("conditions")),
-                        "amount_brl": value["known_expense_brl"] if kind == "housing" else value["replacement_brl"]}
+                        "amount_brl": value.get("known_expense_brl") if kind == "housing" else value.get("replacement_brl")}
     return active, status
 
 
