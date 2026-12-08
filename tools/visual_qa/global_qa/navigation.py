@@ -1,4 +1,5 @@
 """Drive native controls; verify content rather than assuming clicks succeeded."""
+import re
 from playwright.sync_api import expect
 from .scenarios import AREAS
 
@@ -15,6 +16,33 @@ def segment(page,key,label):
         return
     control.get_by_text(label, exact=True).click()
     settled(page)
+
+def set_slider_value(page, label, requested):
+    # Streamlit renders the visible widget label separately from the
+    # BaseWeb slider thumb. Scope by the widget's actual label instead
+    # of assuming an accessible name on the thumb itself.
+    widget=page.get_by_test_id("stSlider").filter(
+        has=page.get_by_text(label,exact=True)).filter(visible=True)
+    expect(widget).to_have_count(1)
+    slider=widget.get_by_role("slider")
+    expect(slider).to_have_count(1)
+    expect(slider).to_be_visible()
+    slider.scroll_into_view_if_needed()
+    minimum=int(slider.get_attribute("aria-valuemin"))
+    maximum=int(slider.get_attribute("aria-valuemax"))
+    target=int(requested)
+    if not minimum<=target<=maximum:
+        raise ValueError("Requested slider value outside rendered range")
+    current=int(slider.get_attribute("aria-valuenow"))
+    # Native arrow-key input is supported by the slider; verify each
+    # one-day increment and let the real Streamlit rerun finish.
+    while current!=target:
+        delta=1 if target>current else -1
+        slider.press("ArrowRight" if delta>0 else "ArrowLeft")
+        current+=delta
+        expect(slider).to_have_attribute("aria-valuenow",str(current))
+        settled(page)
+        expect(slider).to_have_attribute("aria-valuenow",str(current))
 
 def open_public_area(page, area):
     # A synchronous visibility probe can see the shell before the sidebar
@@ -66,11 +94,7 @@ def open_scenario(page, scenario):
             page.locator(".st-key-"+key).get_by_role("checkbox").check()
             settled(page)
         elif kind=="slider":
-            slider=page.get_by_role("slider",name=key,exact=True)
-            slider.focus()
-            slider.press("End")
-            settled(page)
-            expect(slider).to_have_attribute("aria-valuenow",label)
+            set_slider_value(page,key,label)
         elif kind=="tab":
             tab=page.get_by_role("tab",name=label,exact=True)
             tab.click()
@@ -85,6 +109,15 @@ def open_scenario(page, scenario):
         expect(main.locator(scenario.marker_css).first).to_be_visible(timeout=120_000)
     if scenario.id in {"italy-generated","italy-fifteen"}:
         expect(main.get_by_text("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.",exact=True)).to_be_visible()
+    if scenario.id=="italy-fifteen":
+        # A slider value alone does not prove that the program was
+        # regenerated. Check the actual visible daily timeline, in order.
+        days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
+        expect(days).to_have_count(15)
+        numbers=[int(re.match(r"Dia (\d{2}) ·",text.strip()).group(1))
+                 for text in days.all_text_contents()]
+        if numbers!=list(range(1,16)):
+            raise RuntimeError("Generated Italian timeline is not days 01–15 in order")
     if scenario.fixture=="partial":
         expect(main.get_by_test_id("stAlert").filter(has_text="Prévia financeira inválida ou indisponível")).to_have_count(1)
     settled(page)
