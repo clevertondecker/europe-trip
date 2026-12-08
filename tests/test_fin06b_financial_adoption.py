@@ -1,0 +1,242 @@
+"""FIN06B integration: synthetic fixtures, public producers and real renderers."""
+import unittest
+from copy import deepcopy
+from decimal import Decimal
+from unittest.mock import patch
+
+from attractions_model import load_attractions
+from base_research_expanded_model import load_research
+from data26a_housing_evidence_model import CHECKS, project_housing_evidence
+from data_model import load_data, get_scenario, money_brl
+from financial_adoption_model import (KEY, decisions, adopt_housing, adopt_italy,
+    adopt_food, adopt_fare, remove_adoption, remove_fare)
+from financial_dashboard_model import dashboard_projection
+from housing_finance_model import housing_finance_options
+from itinerary_flow_model import add_undated_choices, remove_choice, FRANCE_STAGE
+from italy_honeymoon_model import (load_honeymoon, flexible_proposal_snapshot,
+    ticket_sample, AIRPORT_TICKET_IDS, italy_budget_preview)
+from rec06_base_research_model import load_rec06
+from rec08_economic_comparison_model import housing_window
+from route_budget_model import current_itinerary_projection
+from tools.audit_fin06a_financial_traceability import consumer_fixture
+from unified_budget import resolve_french_budget
+
+
+def housing_fixture(plan):
+    window = housing_window(plan)
+    q = {"base_id": "metz", "checkin": window["checkin"], "checkout": window["checkout"],
+         "source_url": "https://example.org/listing/synthetic-fin06b", "checked_at": "2026-11-27",
+         "currency": "EUR", "travelers": 2, **dict.fromkeys(CHECKS, True),
+         "rent_total": 2000, "cleaning_fee": 100, "service_fee": 50,
+         "mandatory_taxes": 30, "utilities_total": 20, "refundable_deposit": 500}
+    record = {"id": "fin06b-fixture", "listing_id": "fixture:1", "quote": q,
+              "evidence_url": "https://example.org/evidence/synthetic-fin06b",
+              "contract_terms": "Synthetic test only", "cancellation_terms": "Synthetic test only"}
+    research = load_research(include_candidates=True)
+    evidence = project_housing_evidence({"schema_version": 1, "quotes": [record]}, research=research)
+    rows = housing_finance_options(window, research, evidence, load_rec06(), (), (), plan["plan_id"])
+    row = next(x for x in rows if x["kind"] == "structured")
+    return {"row": row, "window": window, "scenario_id": plan["budget_scenario"],
+            "eur_fx": 6.3, "chf_fx": 7.1, "charged_months": None,
+            "supplements": {}, "included_fee_brl": 0.0}
+
+
+def italy_fixture(plan):
+    data = load_honeymoon()
+    days = plan["italy_days"]
+    snapshot = flexible_proposal_snapshot(data, "balanced", rome_nights=4 if days == 10 else 5,
+        coast_nights=5 if days == 10 else 8, naples_nights=0 if days == 10 else 1,
+        coast_base="maiori", reset_editorial=True)
+    plan["italy_proposal"] = snapshot
+    values = dict(rome_hotel_night=150, coast_hotel_night=130, naples_hotel_night=90,
+                  food_couple_per_day=75, extra_local_transport=150, additional_admissions=0)
+    sample = ticket_sample(data, "balanced", snapshot=snapshot, visits=[])
+    allocations = {row["id"]: "italy" for row in sample["items"] if row["id"] in AIRPORT_TICKET_IDS}
+    return {"snapshot": snapshot, "days": days, "visits": [], "variant": "balanced",
+            "values": values, "fx": 6.3, "remaining": 100, "allocations": allocations}
+
+
+class FinancialAdoptionTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = load_attractions()
+        self.plan = consumer_fixture(self.catalog)
+        self.data = load_data()
+        self.state = {"rec03a_identity": "synthetic-owner"}
+        self.tax = resolve_french_budget(get_scenario(self.data, self.plan["budget_scenario"]),
+                                         False)["reference_tax_provision_brl"]
+
+    def project(self, plan=None, **kw):
+        p = self.plan if plan is None else plan
+        return current_itinerary_projection(self.data, False, p, catalog=self.catalog,
+                                            adoptions=decisions(self.state, p), **kw)
+
+    def ledger(self, report, key):
+        return next(row["amount_brl"] for row in report["rows"] if row["key"] == key)
+
+    def check_reconciliation(self, report):
+        self.assertEqual(sum(row["amount_brl"] for row in report["rows"]), report["partial_total_brl"])
+        self.assertEqual(sum(d["known_brl"] for d in report["destination_details"].values()
+                             if d["known_brl"] is not None), report["known_outings_brl"])
+        dashboard_projection(report)
+
+    def test_housing_replaces_rent_fees_and_deposit_are_separate(self):
+        before = deepcopy(self.plan)
+        baseline = self.project()
+        inputs = housing_fixture(self.plan)
+        self.assertEqual(self.project()["partial_total_brl"], baseline["partial_total_brl"])
+        adopt_housing(self.state, self.plan, inputs, self.tax)
+        result = self.project()
+        self.assertEqual(self.ledger(result, "rent"), Decimal("12600.00"))
+        self.assertEqual(result["deposit_brl"], Decimal("3150.00"))
+        self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"],
+                         Decimal("13860.00") - self.ledger(baseline, "rent"))
+        self.assertEqual(result["adoption_status"]["housing"]["state"], "adopted")
+        self.check_reconciliation(result)
+        self.assertEqual(self.plan, before)
+        revised = {**self.plan, "revision": self.plan["revision"] + 1}
+        self.assertEqual(self.project(revised)["partial_total_brl"], result["partial_total_brl"])
+        changed = {**self.plan, "base_city": "strasbourg"}
+        self.assertEqual(self.project(changed)["adoption_status"]["housing"]["state"], "review")
+        self.assertIsNone(self.project(changed)["deposit_brl"])
+        self.assertEqual(decisions(self.state, {**self.plan, "plan_id": "other-plan"}), {})
+        other = {**self.state, "rec03a_identity": "other-account"}
+        self.assertEqual(decisions(other, self.plan), {})
+        remove_adoption(self.state, self.plan, "housing")
+        self.assertEqual(self.project()["partial_total_brl"], baseline["partial_total_brl"])
+
+    def test_italian_adoption_scope_and_reconciliation(self):
+        for italy_days, total_days in ((10, 70), (15, 70), (15, 75)):
+            with self.subTest(italy_days=italy_days, total_days=total_days):
+                self.state = {"rec03a_identity": "synthetic-owner"}
+                plan = {**deepcopy(self.plan), "italy_days": italy_days, "total_days": total_days}
+                inputs = italy_fixture(plan)
+                baseline = self.project(plan)
+                adopt_italy(self.state, plan, inputs)
+                result = self.project(plan)
+                self.assertTrue(result["italy_hypothesis_adopted"])
+                self.assertEqual(result["adoption_status"]["italy"]["state"], "adopted")
+                self.assertEqual(result["known_outings_brl"], baseline["known_outings_brl"])
+                self.assertEqual(self.ledger(result, "rent"), self.ledger(baseline, "rent"))
+                self.check_reconciliation(result)
+                changed = {**plan, "italy_days": 11 if italy_days == 10 else 14}
+                self.assertFalse(self.project(changed)["italy_hypothesis_adopted"])
+                self.assertEqual(self.project(changed)["adoption_status"]["italy"]["state"], "review")
+
+    def test_food_only_replaces_explicit_components_and_preserves_fx(self):
+        baseline = self.project()
+        adopt_food(self.state, self.plan, base_id=self.plan["base_city"],
+                   window=housing_window(self.plan), scenario_id=self.plan["budget_scenario"],
+                   fx=6.3, groceries_eur_day=20, use_budget_dining=True)
+        result = self.project()
+        self.assertEqual(self.ledger(result, "groceries"), Decimal("7560.00"))
+        self.assertEqual(self.ledger(result, "rent"), self.ledger(baseline, "rent"))
+        self.assertEqual(result["known_outings_brl"], baseline["known_outings_brl"])
+        self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"],
+                         self.ledger(result, "groceries") - self.ledger(baseline, "groceries"))
+        self.check_reconciliation(result)
+        self.assertEqual(self.project(target=70000)["partial_total_brl"], result["partial_total_brl"])
+        remove_adoption(self.state, self.plan, "food")
+        self.assertEqual(self.project()["partial_total_brl"], baseline["partial_total_brl"])
+
+    def test_directional_adoption_explicit_reversible_and_reconciled(self):
+        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        baseline = self.project(plan)
+        refs = baseline["destination_details"]["paris"]["directional_references"]
+        out = next(r for r in refs["outbound"]["references"] if r["couple_eur"] == 50)
+        back = next(r for r in refs["inbound"]["references"] if r["couple_eur"] == 80)
+        self.assertIsNone(baseline["destination_details"]["paris"]["known_brl"])
+        adopt_fare(self.state, plan, "paris", {"outbound": out, "inbound": None})
+        partial = self.project(plan)
+        self.assertEqual(partial["destination_details"]["paris"]["known_brl"], Decimal("315.00"))
+        self.assertTrue(partial["destination_details"]["paris"]["pending"])
+        adopt_fare(self.state, plan, "paris", {"outbound": out, "inbound": back})
+        result = self.project(plan)
+        self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"], Decimal("819.00"))
+        self.assertEqual(result["destination_details"]["paris"]["known_brl"], Decimal("819.00"))
+        self.check_reconciliation(result)
+        with self.assertRaises(ValueError):
+            adopt_fare(self.state, plan, "paris", {"outbound": {**out, "couple_eur": 51}, "inbound": back})
+        self.assertEqual(self.project(plan)["partial_total_brl"], result["partial_total_brl"])
+        removed = remove_choice(plan, self.catalog, "paris")
+        self.assertNotIn("paris", self.project(removed)["destination_details"])
+        remove_fare(self.state, plan, "paris")
+        self.assertEqual(self.project(plan)["partial_total_brl"], baseline["partial_total_brl"])
+
+    def test_real_consumers_read_adopted_session_projection(self):
+        from streamlit.testing.v1 import AppTest
+        adopt_housing(self.state, self.plan, housing_fixture(self.plan), self.tax)
+        expected = self.project()
+        common = """
+import streamlit as st
+from attractions_model import load_attractions
+from data_model import load_data
+plan=st.session_state["test_plan"]
+catalog=load_attractions()
+data=load_data()
+"""
+        scripts = {
+            "Planejar": "from itinerary_flow_ui import _compact_budget\n_compact_budget(plan,catalog,data,False,visual=True,show_link=False)",
+            "Visão financeira": "from budget_sections_ui import render_budget_summary\nrender_budget_summary(data,plan,False)",
+            "Memória": "from budget_sections_ui import render_budget_details\nrender_budget_details(data,plan,False)",
+            "Simulações": "from route_budget_ui import render_route_budget\nrender_route_budget(data,False,plan,context='simulation')",
+            "Cotações": "from financial_quotes_ui import _render_housing\n_render_housing(data,plan,False,None)",
+        }
+        observed = {}
+        for name, script in scripts.items():
+            with self.subTest(name=name), patch("budget_sections_ui.render_quotes_details"):
+                app = AppTest.from_string(common + script, default_timeout=120)
+                app.session_state["test_plan"] = deepcopy(self.plan)
+                for k, v in self.state.items():
+                    app.session_state[k] = deepcopy(v)
+                app.run()
+                self.assertFalse(app.exception, [e.message for e in app.exception])
+                label = "Aluguel adotado no orçamento atual" if name == "Cotações" else "Subtotal das despesas consideradas"
+                metric = next(m.value for m in app.metric if m.label == label)
+                self.assertEqual(metric, money_brl(self.ledger(expected, "rent") if name == "Cotações"
+                                                  else expected["partial_total_brl"]))
+                observed[name] = metric
+        print("FIN06B_UI_OBSERVED", observed)
+
+    def test_housing_editor_requires_second_explicit_action(self):
+        from streamlit.testing.v1 import AppTest
+        from financial_quote_handoff import editor_namespace
+        inputs = housing_fixture(self.plan)
+        script = """
+import streamlit as st
+from housing_finance_ui import render_housing_evidence
+from route_budget_ui import render_route_budget
+from data_model import load_data
+from rec08_economic_comparison_model import housing_window
+plan=st.session_state["test_plan"]
+render_housing_evidence(plan,plan["base_city"],housing_window(plan),6.3,7.1,
+                        st.session_state["test_tax"],scenario_id=plan["budget_scenario"],
+                        allow_current_adoption=True)
+render_route_budget(load_data(),False,plan)
+"""
+        app = AppTest.from_string(script, default_timeout=120)
+        app.session_state["test_plan"] = deepcopy(self.plan)
+        app.session_state["test_tax"] = self.tax
+        app.session_state["rec03a_identity"] = self.state["rec03a_identity"]
+        ns = editor_namespace(self.plan, self.state["rec03a_identity"], self.plan["base_city"], inputs["window"])
+        with patch("housing_finance_ui.load_housing_references", return_value=({}, [inputs["row"]])):
+            app.run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            app.checkbox(key=ns+"open").check().run()
+            app.selectbox(key=ns+"selected").set_value(inputs["row"]["id"]).run()
+            for widget in app.checkbox:
+                if widget.key and widget.key.startswith(ns) and widget.key.endswith("_scope_ack"):
+                    widget.check().run()
+                    break
+            next(w for w in app.checkbox if w.key and w.key.startswith(ns) and w.key.endswith("_apply")).check().run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertNotIn(KEY, app.session_state)
+            next(w for w in app.button if w.label == "Adotar moradia no orçamento da viagem").click().run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertIn("housing", decisions(app.session_state, self.plan))
+            app.button(key="fin06b_remove_summary_housing").click().run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertNotIn("housing", decisions(app.session_state, self.plan))
+
+
+if __name__ == "__main__":
+    unittest.main()
