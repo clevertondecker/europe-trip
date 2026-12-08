@@ -145,5 +145,69 @@ class FinancialContinuityTests(unittest.TestCase):
         self.assertEqual(store.save.call_count,1)
 
 
+class FinancialReviewNavigationTests(unittest.TestCase):
+    def test_review_starts_current_context_without_adopting(self):
+        from financial_review_handoff import request_review, apply_review, review_focus
+        plan=consumer_fixture(load_attractions())
+        state={"rec03a_identity":"owner-fixture","advisor_plan":deepcopy(plan)}
+        request_review(state,plan,"italy")
+        self.assertIsNone(apply_review(state,plan))
+        self.assertEqual(state["ux_mode_value"],"Simulação")
+        self.assertEqual(state["scenario_base_selected"],plan["base_city"])
+        self.assertEqual(state["ux_days_value"],plan["total_days"]-plan["italy_days"])
+        self.assertEqual(review_focus(state,plan),"italy")
+        self.assertFalse(state["fin06b_inherit_italy"])
+        self.assertEqual(decisions(state,plan),{})
+        self.assertEqual(state["advisor_plan"],plan)
+
+    def test_existing_alternative_is_preserved_until_confirmed_reset(self):
+        from financial_review_handoff import request_review,apply_review,confirm_reset,cancel_review
+        from financial_quote_handoff import remember_simulation,SIM_DRAFT
+        plan=consumer_fixture(load_attractions())
+        state={"rec03a_identity":"owner-fixture","advisor_plan":deepcopy(plan),
+               "ux_mode_value":"Simulação","scenario_base_selected":"strasbourg","ux_days_value":55,
+               "unified_flight_extra":500}
+        adopt_food(state,plan,base_id=plan["base_city"],window=housing_window(plan),
+                   scenario_id=plan["budget_scenario"],fx=6.7,groceries_eur_day=20)
+        before=decisions(state,plan)
+        remember_simulation(state,plan,"strasbourg",55,True)
+        draft=deepcopy(state[SIM_DRAFT])
+        request_review(state,plan,"food")
+        self.assertEqual(apply_review(state,plan),"food")
+        self.assertEqual(state[SIM_DRAFT],draft)
+        self.assertEqual(state["unified_flight_extra"],500)
+        cancel_review(state)
+        self.assertIsNone(apply_review(state,plan))
+        request_review(state,plan,"food")
+        confirm_reset(state,plan,"food")
+        self.assertIsNone(apply_review(state,plan))
+        self.assertNotIn(SIM_DRAFT,state)
+        self.assertNotIn("unified_flight_extra",state)
+        self.assertEqual(decisions(state,plan),before)
+        self.assertEqual(state["advisor_plan"],plan)
+
+    def test_decision_cards_use_existing_projection_and_navigation(self):
+        from streamlit.testing.v1 import AppTest
+        plan=consumer_fixture(load_attractions())
+        source="""
+import streamlit as st
+from budget_sections_ui import render_budget_summary
+from data_model import load_data
+render_budget_summary(load_data(),st.session_state["test_plan"],False)
+"""
+        app=AppTest.from_string(source,default_timeout=120)
+        app.session_state["test_plan"]=deepcopy(plan)
+        app.session_state["rec03a_identity"]="owner-fixture"
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.button(key="fin06b1_card_food").label,"Personalizar consumo")
+        app.button(key="fin06b1_card_food").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["ux_section"],"Simulações")
+        self.assertEqual(app.session_state["fin06b1_review_request"]["kind"],"food")
+        self.assertEqual(app.session_state["test_plan"],plan)
+        self.assertEqual(decisions(app.session_state,plan),{})
+
+
 if __name__ == "__main__":
     unittest.main()

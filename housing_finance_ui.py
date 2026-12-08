@@ -19,7 +19,7 @@ COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Servi
 
 
 def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False):
-    """Adoption never persists; fresh source and scope are checked on each render."""
+    """Simulation confirmation is temporary; explicit adoption can be saved privately."""
     if disabled:
         st.session_state.pop(ACTIVE,None)
         return None

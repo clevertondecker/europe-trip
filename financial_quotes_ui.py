@@ -61,7 +61,7 @@ def _render_housing(data, plan, finance_live, collection):
                 adoption = report.get("adoption_status", {}).get("housing", {})
                 if adoption.get("state") == "adopted":
                     st.metric("Aluguel adotado no orçamento atual", money_brl(rent))
-                    st.caption("Hipótese adotada nesta sessão; taxas e caução são separadas. Não é reserva.")
+                    st.caption("Hipótese adotada; taxas e caução são separadas. Não é reserva. Consulte o status do salvamento privado.")
                 else:
                     st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
                     st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")

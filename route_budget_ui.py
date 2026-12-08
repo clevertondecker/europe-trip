@@ -43,7 +43,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     if core_adopted:
         with st.expander("Hipóteses adotadas no orçamento atual"):
-            st.caption("Escolhas da sessão, independentes das simulações. Não são reservas; permanecem apenas nesta sessão.")
+            st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
             for kind in core_adopted:
                 label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
@@ -68,6 +68,15 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
         return report
+    if result is None:
+        from financial_adoption_model import remove_fare
+        orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"])
+        if orphaned:
+            with st.expander("Referências de passeios fora do roteiro atual"):
+                st.caption("Decisões preservadas para revisão, não incluídas no cálculo.")
+                for dest in sorted(orphaned):
+                    st.button("Remover referência de "+dest,key="fin06b1_orphan_"+context+"_"+dest,
+                              on_click=remove_fare,args=(st.session_state,plan,dest))
     for kind, item in report.get("adoption_status", {}).items():
         label = LABELS[kind]
         if item["state"] == "review":

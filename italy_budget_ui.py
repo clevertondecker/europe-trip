@@ -175,7 +175,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             return None
         st.caption("Casal · referência selecionada "+scenario["label"]+" · Itália "+brl(reference,missing=REQUIRED)
                    +" · câmbio "+brl(fx,decimals=5,missing=REQUIRED)+"/€. "
-                   "Adoção somente nesta simulação; não altera datas, roteiro, planilha ou reservas.")
+                   "Usar nesta simulação não altera o orçamento atual. A adoção explícita pode atualizar o orçamento; não altera datas, roteiro, planilha ou reservas.")
         variants={s["id"]:s for s in data["scenarios"]}
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"
