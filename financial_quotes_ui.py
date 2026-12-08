@@ -211,6 +211,8 @@ def render_financial_quotes(data, plan, finance_live):
         resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
+    if st.checkbox("Consultar passagens, seguro e despesas gerais",key="fin06c3_quote_context"):
+        render_trip_expense_references()
     # Load only on explicit UX38 action. Share its already authenticated
     # collection with the reference selector, not a second private store.
     with private:
@@ -218,3 +220,118 @@ def render_financial_quotes(data, plan, finance_live):
         render_quotes_details(plan, collection_context=context)
     with public:
         _render_housing(data, plan, finance_live, context[1])
+
+
+def render_trip_expense_references():
+    """Read-only research in Cotações and Simulações; no independent budget."""
+    from dq21_travel_model import airfare_research_context
+    from data_model import general_expense_references
+    from city_market import routine_cost_examples
+    try:
+        air=airfare_research_context()
+        insurance=general_expense_references()
+        routine=routine_cost_examples()
+    except (OSError, ValueError, KeyError, TypeError):
+        st.warning("Referências de viagem temporariamente indisponíveis.")
+        return
+    st.caption("Valores contextuais; nenhuma cotação completa para a janela de 2027. Não alteram o orçamento.")
+    air_tab, insurance_tab, setup_tab=st.tabs(["Passagens","Seguro","Instalação"])
+    with air_tab:
+        st.markdown("**Passagens — anúncios em outras datas**")
+        for row in air["observations"]:
+            st.markdown(f'{row["carrier"]} · {row["origin"]} ↔ {row["destination"]} · '
+                        f'{money_brl(row["amount"])} por pessoa ida e volta · [fonte]({row["source_url"]})')
+            period=(f'{row["start"]} a {row["end"]}' if row["end"] is not None
+                    else f'Partida {row["start"]}; pesquisa padrão {row["duration_days"]} dias, retorno não exibido')
+            st.caption(f'{period} · {row["checked_at"]} · {row["conditions"]}')
+        st.markdown("**Itinerários para cotação — nenhuma opção precificada integralmente**")
+        for lead in air["itinerary_leads"]:
+            st.markdown("**"+lead["label"]+"** · total do casal a pesquisar")
+            st.caption(" → ".join(lead["segments"])+" · "+lead["conditions"])
+            st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
+        for row in air["conditions"]:
+            st.markdown(f'[{row["name"]}]({row["source_url"]})')
+            st.caption(row["note"])
+        st.caption("Para simular um itinerário completo, confira Brasil → Itália, Itália → base (aéreo ou terrestre), base → Brasil, bagagens, conexões e os traslados atribuídos a Passagens em FIN03B. Não some tarifas incompatíveis.")
+    with insurance_tab:
+        st.markdown("**Seguro e taxas — ainda sem cotação completa**")
+        for row in insurance:
+            if row["amount"] is None:
+                value="Preço a pesquisar"
+            elif row["unit"]=="person_90_days":
+                value=money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
+            else:
+                value=f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
+            st.markdown(f'[{row["name"]}]({row["source_url"]}) · {value}')
+            st.caption(row["checked_at"]+" · "+row["conditions"])
+    with setup_tab:
+        st.markdown("**Instalação e rotina — referências FIN06C1**")
+        st.dataframe([{"Local":r["venue"],"Cidade":r["city"],"Unidade":r["unit"],"EUR":r["amount_eur"],
+                       "Fonte":r["source_url"],"Condições":r["notes"]} for r in routine["recurring"]],
+                     hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
+        st.caption("Despesas opcionais não são totais da instalação. Exclua contas, higiene, internet e serviços já incluídos. Caução e reserva continuam separadas.")
+
+
+        st.caption("Exemplo exploratório de instalação: escolha quantidades apenas de itens ainda não cobertos. Não modifica a verba de instalação.")
+        rows=routine["recurring"]
+        common=[r for r in rows if r["city"]=="franca" and r["category"] in ("Higiene","Limpeza","Telefonia")]
+        labels={r["unit"]:r for r in common}
+        phone=st.selectbox("Plano telefônico (alternativas)",["Não incluir",*[k for k,r in labels.items() if r["category"]=="Telefonia"]])
+        quantities={}
+        for unit,row in labels.items():
+            if row["category"]!="Telefonia" or unit==phone:
+                quantities[unit]=st.number_input(unit+" · quantidade não coberta",min_value=0,max_value=100,value=0,step=1)
+        from decimal import Decimal
+        subtotal=sum((Decimal(str(labels[u]["amount_eur"]))*n for u,n in quantities.items()),Decimal(0))
+        st.caption(f"Subtotal ilustrativo €{subtotal:.2f} · linhas × mensalidades de telefonia, quando selecionada. SIM, adaptadores, taxas e outras despesas não cotadas; não é total de instalação.")
+        st.caption("Lavanderia e coworking são recorrentes/opcionais; não incluídos neste exemplo de instalação.")
+
+
+def render_airfare_hypothesis(scope, provision_brl, *, italy_hypothesis=None):
+    """Manual preparation; explicit copy to the existing adjustment only."""
+    from dq21_travel_model import (airfare_research_context, AIRFARE_COST_FIELDS,
+                                   manual_airfare_delta)
+    if not st.checkbox("Preparar hipótese aérea por trecho",key="fin06c3_air_edit_"+scope):
+        return
+    try:
+        leads=airfare_research_context()["itinerary_leads"]
+    except (OSError,ValueError,TypeError,KeyError):
+        leads=[]
+    names={r["id"]:r["label"] for r in leads}
+    option=st.selectbox("Estratégia de itinerário",["manual",*names],format_func=lambda k:names.get(k,"Outro itinerário"),
+                        key="fin06c3_air_option_"+scope)
+    if option in names:
+        lead=next(r for r in leads if r["id"]==option)
+        st.caption(" · ".join(lead["segments"])+" · "+lead["conditions"])
+    prefix="fin06c3_air_"+scope+"_"+option+"_"
+    labels=("Brasil → Itália","Itália → base (uma alternativa aérea ou terrestre)",
+            "Europa → Brasil","Bagagem adicional não incluída","Traslados e acessos não incluídos em Itália ou outras rubricas")
+    if italy_hypothesis is None:
+        st.warning("A Itália ainda usa provisão histórica de composição desconhecida. Confirme a cobertura antes de substituir a verba de Passagens.")
+    else:
+        allocations=italy_hypothesis.get("airport_allocations",{})
+        if allocations:
+            st.caption("Atribuições FIN03B aplicadas: "+", ".join(k+" → "+("Passagens" if v=="airfare" else "Itália") for k,v in sorted(allocations.items()))+".")
+        local=italy_hypothesis.get("components_eur",{}).get("extra_local_transport")
+        if local is not None:
+            st.caption(f"Transporte complementar já na Itália: €{local:.2f}; não repita esses trechos.")
+    st.caption("Reais inteiros para o casal. Se um bilhete cobre ida e retorno, distribua seu total entre ambos uma única vez. Zero explícito só quando incluído ou não necessário. Vazio é desconhecido.")
+    costs={k:st.number_input(label,min_value=0,max_value=100000,value=None,step=100,key=prefix+k)
+           for k,label in zip(AIRFARE_COST_FIELDS,labels)}
+    from hashlib import sha256
+    fingerprint=sha256(repr((scope,option,costs,provision_brl)).encode()).hexdigest()[:20]
+    confirmed=st.checkbox("Revisei datas, conexões, bagagens e os traslados atribuídos a Passagens em FIN03B; nenhum trecho está duplicado ou ausente.",
+                         key=prefix+"confirm_"+fingerprint)
+    try:
+        result=manual_airfare_delta(costs,provision_brl,confirmed=confirmed)
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    st.caption("Subtotal informado: "+money_brl(result["partial_brl"])+" · hipótese manual, não cotação.")
+    if not result["eligible"]:
+        st.caption("Complete os valores e confirme o escopo antes de transferir.")
+        return
+    if st.button("Usar hipótese no ajuste de Passagens desta simulação",key=prefix+"apply_"+fingerprint):
+        st.session_state["unified_flight_extra"]=result["delta_brl"]
+        st.session_state["fin06c3_airfare_handoff"]={"scope":scope,"delta":result["delta_brl"]}
+        st.success("Ajuste encaminhado. Confira o total abaixo; nenhuma adoção no orçamento oficial.")

@@ -120,9 +120,11 @@
           }
         }
       ],
-      "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027.",
+      "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027. Reconferência 08/12: tabela 2026 permanece €180/190; FAQ municipal limita a taxa a dez noites e depende da categoria. Valor 2027 e classificação tributária não confirmados.",
       "extra_sources": [
-        "https://www.pensionerealemaiori.it/en/room.html"
+        "https://www.pensionerealemaiori.it/en/room.html",
+        "https://www.pensionerealemaiori.it/it/servizi.html",
+        "https://www.comune.maiori.sa.it/area_faq/pagsistema.html"
       ]
     },
     {
@@ -1571,6 +1573,109 @@
       ],
       "notes": "Contexto antigo somente; não preencher hipótese sazonal atual. Verificar banheiro e condições vigentes.",
       "extra_sources": []
+    },
+    {
+      "id": "optimus_bb",
+      "city": "rome",
+      "name": "Optimus B&B",
+      "region": "Via Cialdini 13, Termini",
+      "type": "B&B",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": true,
+      "source_url": "https://www.optimusbb.com/",
+      "checked_at": "2026-12-08",
+      "features": [
+        "2 minutos a pé de Termini segundo operador",
+        "banheiro privativo",
+        "café mediterrâneo incluído",
+        "ar-condicionado",
+        "elevador",
+        "depósito de bagagem gratuito"
+      ],
+      "offers": [
+        {
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "id": "optimus_bb_double",
+          "room": "Doppia con bagno privato",
+          "nightly_eur_min": 120,
+          "nightly_eur_max": 150,
+          "status": "generic_undated",
+          "period": "Duas observações da tabela direta, mês selecionado não identificável",
+          "breakfast": "included",
+          "tax": {
+            "per_person_night_eur": 6,
+            "max_nights": null,
+            "source_url": "https://www.optimusbb.com/",
+            "checked_at": "2026-12-08",
+            "effective_from": null,
+            "effective_to": null,
+            "cap_status": "unknown",
+            "status": "operator_advertised_unverified"
+          },
+          "conditions": "€120 na primeira leitura e €150 na reconferência da página italiana, ambos por quarto/noite direto e IVA incluído; sem mês identificável. Taxa anunciada €6/pessoa/noite; chegada após 22h +€20. Não são limites de mercado nem preços de setembro.",
+          "cancellation": null
+        }
+      ],
+      "notes": "Tarifas divergentes sem período resolvido; manter contexto. Para sensibilidade conservadora usar €150 explicitamente, não como cotação.",
+      "extra_sources": [
+        "https://optimusbb.com/"
+      ]
+    },
+    {
+      "id": "villa_maria_minori",
+      "city": "minori",
+      "name": "Agriturismo Villa Maria",
+      "region": "Encosta de Minori, limoneto",
+      "type": "agriturismo",
+      "travelers": 2,
+      "exclusive_room_or_unit": true,
+      "private_bath": null,
+      "source_url": "https://www.agriturismovillamaria.it/rates/",
+      "checked_at": "2026-12-08",
+      "features": [
+        "terraço em cada quarto",
+        "vista da baía",
+        "café continental",
+        "restaurante no local"
+      ],
+      "offers": [
+        {
+          "min_nights": null,
+          "availability_confirmed": false,
+          "reserved": false,
+          "period_start": null,
+          "period_end": null,
+          "mandatory_fees": {
+            "cleaning_eur": null,
+            "service_eur": null,
+            "other_eur": null
+          },
+          "id": "villa_maria_minori_double",
+          "room": "Quarto e café para dois",
+          "nightly_eur_min": 120,
+          "nightly_eur_max": 120,
+          "status": "seasonal_undated",
+          "period": "1 junho–30 setembro, ano não indicado",
+          "breakfast": "included",
+          "tax": null,
+          "conditions": "€60/pessoa/noite, convertido para casal; meia pensão €90/pessoa é alternativa, não cumulativa. IVA/serviço anunciados incluídos, taxa de cidade €2/dia sem unidade pessoal ou limite claros. Sinal de 30% do preço; não é caução adicional.",
+          "cancellation": "Reembolso se cancelado com pelo menos 15 dias de antecedência; após isso perde sinal de 30%; no-show cobra total."
+        }
+      ],
+      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade.",
+      "extra_sources": [
+        "https://www.agriturismovillamaria.it/en/rooms/"
+      ]
     }
   ],
   "food_evidence": [
@@ -1736,6 +1841,74 @@
       "source_url": "https://www.ristorantemarinagrande.com/en/Menu_food.php",
       "checked_at": "2026-12-06",
       "note": "Menu de primavera, ano não indicado; não representa tarifa de setembro. Confirmar menu e preços vigentes."
+    },
+    {
+      "city": "rome",
+      "name": "Bar del Cinque — Trastevere",
+      "items": [
+        {
+          "name": "Cappuccino",
+          "eur": 4,
+          "unit": "person_drink"
+        },
+        {
+          "name": "Cornetto simples",
+          "eur": 2,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Café da manhã italiano (café, suco e cornetto)",
+          "eur": 10,
+          "unit": "person_meal"
+        },
+        {
+          "name": "Café da manhã americano",
+          "eur": 13,
+          "unit": "person_meal"
+        }
+      ],
+      "source_url": "https://www.bardelcinque.it/",
+      "checked_at": "2026-12-08",
+      "note": "Menu do operador, vigência não explicitada. Café e cornetto à la carte são alternativa ao menu completo; não somar ambos. Coperto/serviço a confirmar."
+    },
+    {
+      "city": "maiori",
+      "name": "Enjoy Bistrot",
+      "items": [
+        {
+          "name": "Spaghetti al pomodoro",
+          "eur": 12,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Spaghetti alle vongole",
+          "eur": 19,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Orata all’acqua pazza",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Dessert di Casa Infante",
+          "eur": 7,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Água mineral grande",
+          "eur": 3,
+          "unit": "shared_bottle"
+        },
+        {
+          "name": "Coperto",
+          "eur": 2.5,
+          "unit": "person_cover"
+        }
+      ],
+      "source_url": "https://enjoybistrot.it/menu-ristorazione/",
+      "checked_at": "2026-12-08",
+      "note": "Menu direto, período não publicado. Água grande pode ser compartilhada; coperto por pessoa. Não comprova preço setembro 2027."
     }
   ],
   "food_profiles": [
@@ -1775,7 +1948,7 @@
       "eur_per_vehicle": 160,
       "source_url": "https://www.maiorishuttle.com/service/maiori-minori-to-naples-private-transfer/",
       "checked_at": "2026-12-06",
-      "conditions": "Anúncio, sem data cotada. Destino no centro pode ter adicional €15; Afragola +€25. Cerca de 75 min ou mais; confirmar aeroporto, malas e horário."
+      "conditions": "Operador anuncia €160 por veículo; suplemento €15 para centro de Nápoles fora aeroporto/estação, €25 Afragola. Cerca de 75 min ou mais, cancelamento gratuito anunciado até 24h; confirmar malas, capacidade, data e horário."
     },
     {
       "base_ids": [
@@ -1807,6 +1980,52 @@
       "source_url": "https://www.portodimaiori.com/wp-content/uploads/2025/06/TARIFFE_DEMANIO_MARITTIMO_PORTUALE.pdf#page=11",
       "checked_at": "2026-12-06",
       "note": "Anexo M, p.11; tarifa histórica municipal, não preço de beach club privado ou de 2027."
+    }
+  ],
+  "local_transport_evidence": [
+    {
+      "id": "rome_bit",
+      "city": "rome",
+      "name": "ATAC BIT",
+      "amount_eur": 1.5,
+      "unit": "person_ticket",
+      "period": "100 minutos após validação",
+      "source_url": "https://www.atac.roma.it/en/tickets-and-passes/bit",
+      "checked_at": "2026-12-08",
+      "conditions": "Transporte urbano, não Leonardo Express; cartão recarregável pode ter custo inicial €0,50. Alternativa a passes, não somar ambos para as mesmas viagens."
+    },
+    {
+      "id": "rome_24h",
+      "city": "rome",
+      "name": "ATAC Roma 24H",
+      "amount_eur": 8.5,
+      "unit": "person_pass",
+      "period": "24 horas após validação",
+      "source_url": "https://romaflex.atac.roma.it/default.aspx?lng=ENG",
+      "checked_at": "2026-12-08",
+      "conditions": "Viagens ilimitadas no território coberto; não inclui Leonardo Express. Não somar BIT das mesmas viagens."
+    },
+    {
+      "id": "rome_48h",
+      "city": "rome",
+      "name": "ATAC Roma 48H",
+      "amount_eur": 15,
+      "unit": "person_pass",
+      "period": "48 horas após validação",
+      "source_url": "https://www.atac.roma.it/customer-experience/condizioni-generali-di-trasporto/biglietti-e-abbonamenti",
+      "checked_at": "2026-12-08",
+      "conditions": "Alternativa a bilhetes individuais e outros passes."
+    },
+    {
+      "id": "rome_72h",
+      "city": "rome",
+      "name": "ATAC Roma 72H",
+      "amount_eur": 22,
+      "unit": "person_pass",
+      "period": "72 horas após validação",
+      "source_url": "https://www.atac.roma.it/customer-experience/condizioni-generali-di-trasporto/biglietti-e-abbonamenti",
+      "checked_at": "2026-12-08",
+      "conditions": "Alternativa a bilhetes individuais e outros passes."
     }
   ]
 }

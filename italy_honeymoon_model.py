@@ -44,6 +44,10 @@ def load_honeymoon(path:Path=FILE)->dict:
             start,end=date.fromisoformat(period["start"]),date.fromisoformat(period["end"])
             if start.year!=2027 or end.year!=2027 or start>end:
                 raise ValueError("Temporada publicada inválida")
+        if price["status"]=="operator_published_2027_tariff":
+            start=date.fromisoformat(price["effective_from"])
+            if start.year!=2027 or price["category"]!="admission":
+                raise ValueError("Vigência de tarifa italiana inválida")
     scenarios=payload["scenarios"]
     if {x["id"] for x in scenarios}!={"balanced","economy","experience"}:
         raise ValueError("Três propostas obrigatórias")
@@ -133,7 +137,8 @@ def ticket_sample(payload:dict,scenario_id:str,travelers:int=2,*,snapshot=None,v
                       "couple_sample_eur":float(subtotal),
                       "status":p["status"],"url":p["source_url"],
                       "notes":p["notes"],"unit":p["unit"],
-                      **({"published_period":p["published_period"]} if "published_period" in p else {})})
+                      **({"published_period":p["published_period"]} if "published_period" in p else {}),
+                      **({"effective_from":p["effective_from"]} if "effective_from" in p else {})})
     total=sum(Decimal(str(x["couple_sample_eur"])) for x in items)
     return {"scenario_id":scenario_id,"known_sample_subtotal_eur":float(total),
             "items":items,"is_complete_cost":False,

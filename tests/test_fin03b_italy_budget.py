@@ -33,7 +33,7 @@ class ItalyBudgetTests(unittest.TestCase):
         self.assertGreater(p["known_tickets_eur"],0)
         p=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=0)
         self.assertTrue(p["eligible"])
-        self.assertEqual(p["replacement_brl"],15169.14)
+        self.assertEqual(p["replacement_brl"],15194.34)
         self.assertFalse(p["complete_2027_quote"])
         self.assertFalse(p["extra_night_included"])
         self.assertEqual(p["components_eur"]["additional_admissions"],0)
@@ -42,7 +42,7 @@ class ItalyBudgetTests(unittest.TestCase):
         before=deepcopy(self.data)
         a=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=100)
         b=italy_budget_preview(self.data,"balanced",VALUES,6.3,airport_allocations=AIRPORT_ITALY,italy_days=11,remaining_allowance_eur=100)
-        self.assertEqual(a["replacement_brl"],15799.14)
+        self.assertEqual(a["replacement_brl"],15824.34)
         self.assertAlmostEqual(b["replacement_brl"]-a["replacement_brl"],205*6.3)
         self.assertEqual(b["window"]["nights"],10)
         c=italy_budget_preview(self.data,"economy",VALUES,6.3,airport_allocations=ECONOMY_AIRPORT_ITALY,italy_days=10,remaining_allowance_eur=100)
@@ -66,7 +66,7 @@ class ItalyBudgetTests(unittest.TestCase):
                                airport_allocations={"fco_termini":"airfare"})
         self.assertTrue(b["eligible"])
         self.assertEqual(b["airfare_covered_sample_eur"],28)
-        self.assertAlmostEqual(b["replacement_brl"],15169.14-28*6.3)
+        self.assertAlmostEqual(b["replacement_brl"],15194.34-28*6.3)
         self.assertTrue(any("Ravello" in x for x in b["coverage_items"]))
         with self.assertRaises(ValueError):
             italy_budget_preview(self.data,"balanced",VALUES,6.3,italy_days=10,
