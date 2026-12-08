@@ -433,3 +433,25 @@ def project_grouped_outings(result, base_ids, *, recover=False, group_id=None, l
                         d,candidate["base_id"],candidates,scope,allow_corridor=False,recovered=recovered)}
                     for d in ids]
     return {**preview, "base_ids": [candidates[b]["base_id"] for b in requested], "rows": rows}
+
+
+def project_independent_references(result, base_ids, *, lookup=None):
+    """Exact independent directed references for the live confirmed scope.
+
+    Keep all recommendation candidates for source precedence even if only
+    some are selected. Recover only exact pairs outside the matrix.
+    """
+    candidates = _index(result["candidates"], "base_id")
+    scope = _index(result["destinations"], "id")
+    bases = [canonical_destination_id(b) for b in base_ids]
+    if not bases or len(set(bases)) != len(bases) or not set(bases) <= candidates.keys():
+        raise ValueError("Seleção de cidades incompatível com a recomendação")
+    keys = {(a,z) for b in bases for d in scope for a,z in ((b,d),(d,b))}
+    outside = outside_matrix_pairs(keys,candidates,scope)
+    recovered = (lookup or recover_directed_references)(outside) if outside else {}
+    if not set(recovered) <= outside:
+        raise ValueError("Recuperação devolveu par não solicitado")
+    return {key: {"origin_id": key[0], "destination_id": key[1],
+                  "internal_context_allowed": False,
+                  **_directed_reference(*key,candidates,scope,allow_corridor=False,recovered=recovered)}
+            for key in sorted(keys)}
