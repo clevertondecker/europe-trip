@@ -273,7 +273,6 @@ def render_trip_expense_references():
 
 
         st.caption("Exemplo exploratório de instalação: escolha quantidades apenas de itens ainda não cobertos. Não modifica a verba de instalação.")
-        from city_market import routine_cost_examples
         rows=routine["recurring"]
         common=[r for r in rows if r["city"]=="franca" and r["category"] in ("Higiene","Limpeza","Telefonia")]
         labels={r["unit"]:r for r in common}
@@ -288,7 +287,7 @@ def render_trip_expense_references():
         st.caption("Lavanderia e coworking são recorrentes/opcionais; não incluídos neste exemplo de instalação.")
 
 
-def render_airfare_hypothesis(scope, provision_brl):
+def render_airfare_hypothesis(scope, provision_brl, *, italy_hypothesis=None):
     """Manual preparation; explicit copy to the existing adjustment only."""
     from dq21_travel_model import (airfare_research_context, AIRFARE_COST_FIELDS,
                                    manual_airfare_delta)
@@ -307,6 +306,15 @@ def render_airfare_hypothesis(scope, provision_brl):
     prefix="fin06c3_air_"+scope+"_"+option+"_"
     labels=("Brasil → Itália","Itália → base (uma alternativa aérea ou terrestre)",
             "Europa → Brasil","Bagagem adicional não incluída","Traslados e acessos não incluídos em Itália ou outras rubricas")
+    if italy_hypothesis is None:
+        st.warning("A Itália ainda usa provisão histórica de composição desconhecida. Confirme a cobertura antes de substituir a verba de Passagens.")
+    else:
+        allocations=italy_hypothesis.get("airport_allocations",{})
+        if allocations:
+            st.caption("Atribuições FIN03B aplicadas: "+", ".join(k+" → "+("Passagens" if v=="airfare" else "Itália") for k,v in sorted(allocations.items()))+".")
+        local=italy_hypothesis.get("components_eur",{}).get("extra_local_transport")
+        if local is not None:
+            st.caption(f"Transporte complementar já na Itália: €{local:.2f}; não repita esses trechos.")
     st.caption("Reais inteiros para o casal. Se um bilhete cobre ida e retorno, distribua seu total entre ambos uma única vez. Zero explícito só quando incluído ou não necessário. Vazio é desconhecido.")
     costs={k:st.number_input(label,min_value=0,max_value=100000,value=None,step=100,key=prefix+k)
            for k,label in zip(AIRFARE_COST_FIELDS,labels)}

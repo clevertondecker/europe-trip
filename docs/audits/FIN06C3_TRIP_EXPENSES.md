@@ -109,3 +109,5 @@ Impacto do Optimus €120→150: +€120 em A/B e +€150 em C/D. Vaticano +€4
 - Sensibilidade A–D via scenario_total, com temporada ajustada e provisão italiana substituída pelo subtotal parcial apenas para ilustração; total completo continua desconhecido. Comparador manual inclui 55 dias quando Itália tem 15.
 - Textos do exemplo derivados do catálogo, fontes e taxas publicadas separadas de provisões editoriais; painéis de passagens/seguro/instalação em abas, composição opcional de itens FIN06C1 por quantidade, sem coworking ou lavanderia automática.
 - Novos testes de escopo aéreo, sensibilidade global, revalidação do digest, archive e ledger. CI e validação visual do novo HEAD ainda não confirmadas.
+
+Revisão de integração: confirmação aérea vinculada também à hipótese italiana efetivamente aplicada (alocações, distribuição, visitas, custos e câmbio), exibida no editor aéreo. Alterações invalidam somente o ajuste preparado; valores manuais permanecem editáveis. AppTests cobrem cópia explícita de passagens e preparação italiana com taxas pendentes. Sem validação visual real neste turno.

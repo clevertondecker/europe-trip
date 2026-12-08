@@ -1713,18 +1713,8 @@ elif page == "Orçamento":
             if st.checkbox("Consultar referências de passagens, seguro e instalação",key="fin06c3_sim_context"):
                 from financial_quotes_ui import render_trip_expense_references
                 render_trip_expense_references()
-            from hashlib import sha256
-            from dq21_travel_model import invalidate_airfare_handoff
-            air_scope=sha256(repr((st.session_state.get("rec03a_identity"),active_plan()["plan_id"],
-                active_plan()["departure_date"],simulated_italy_days,stay,selected_base_id,scenario_id,flight_budget)).encode()).hexdigest()[:20]
-            if not custom:
-                st.session_state.pop("fin06c3_airfare_handoff",None)
-            elif invalidate_airfare_handoff(st.session_state,air_scope):
-                st.info("Itinerário ou provisão alterados: ajuste aéreo preparado removido desta alternativa. Revise os trechos.")
             with st.expander("Alterações adicionais às outras verbas", expanded=focus=="flight"):
-                if custom and len(flight_components)==1:
-                    from financial_quotes_ui import render_airfare_hypothesis
-                    render_airfare_hypothesis(air_scope,flight_budget)
+                air_editor_slot=st.container()
                 st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
                 ratio=stay/french["french_days"]
@@ -1733,8 +1723,7 @@ elif page == "Orçamento":
                               else french["amounts"]["rent"]*ratio*factor)
                 # A previous negative adjustment may exceed a revised base amount.
                 # Clear invalid adjustments instead of rendering an impossible cost.
-                for key,minimum in (("unified_flight_extra",-int(flight_budget)),
-                    ("unified_tour_extra",-int(french["amounts"]["excursions"]*ratio)),
+                for key,minimum in (("unified_tour_extra",-int(french["amounts"]["excursions"]*ratio)),
                     ("unified_transit_extra",-int(french["amounts"]["transport"]*ratio*factor)),
                     ("unified_rent_extra",-int(minimum_rent))):
                     if st.session_state.get(key,0)<minimum:
@@ -1744,10 +1733,7 @@ elif page == "Orçamento":
                     st.caption("Moradia selecionada substitui a provisão. Ajustes manuais ficam suspensos, sem serem apagados, para evitar duplicação.")
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
-                    flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
-                                                 max_value=100000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
-                    if len(flight_components)==1:
-                        st.caption("Total aéreo hipotético do casal: "+money_brl(flight_budget+flight_delta)+". Não é cotação nem adoção persistida.")
+                    flight_slot=st.container()
                 with extra2:
                     excursions_delta=st.number_input("Variação em passeios históricos (R$)",
                                                      help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",
@@ -1808,6 +1794,28 @@ elif page == "Orçamento":
                         expanded=focus=="italy",
                         allow_current_adoption=custom and simulated_italy_days==active_plan()["italy_days"]
                         and scenario_id==active_plan()["budget_scenario"])
+            # Render the earlier placeholders after FIN03B resolves the actual
+            # hypothesis. A changed Italian allocation cannot reuse an old
+            # structured airfare confirmation, including across navigation.
+            from dq21_travel_model import airfare_handoff_scope, invalidate_airfare_handoff
+            air_scope=airfare_handoff_scope(st.session_state.get("rec03a_identity"),active_plan(),
+                simulated_italy_days,stay,selected_base_id,scenario_id,flight_budget,italy_hypothesis)
+            if not custom:
+                st.session_state.pop("fin06c3_airfare_handoff",None)
+            elif invalidate_airfare_handoff(st.session_state,air_scope):
+                with air_editor_slot:
+                    st.info("Itinerário, provisão ou atribuição de despesas italianas alterados: ajuste preparado removido. Revise os trechos.")
+            if st.session_state.get("unified_flight_extra",0)<-int(flight_budget):
+                st.session_state["unified_flight_extra"]=0
+            if custom and len(flight_components)==1:
+                from financial_quotes_ui import render_airfare_hypothesis
+                with air_editor_slot:
+                    render_airfare_hypothesis(air_scope,flight_budget,italy_hypothesis=italy_hypothesis)
+            with flight_slot:
+                flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
+                    max_value=100000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
+                if len(flight_components)==1:
+                    st.caption("Total de Passagens hipotético do casal: "+money_brl(flight_budget+flight_delta)+". Não é cotação nem adoção persistida.")
         route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.

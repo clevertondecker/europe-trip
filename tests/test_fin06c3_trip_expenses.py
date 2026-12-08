@@ -184,3 +184,64 @@ class TripExpensesTests(unittest.TestCase):
         active,status=resolve_adoptions(revised,decisions(fresh,revised),1000)
         self.assertNotIn("italy",active)
         self.assertEqual(status["italy"]["state"],"review")
+
+
+    def test_airfare_scope_changes_with_italian_allocations(self):
+        from dq21_travel_model import airfare_handoff_scope
+        from trip_plan_model import new_plan
+        plan=new_plan()
+        args=("owner",plan,10,60,"metz","70k",16920)
+        a={"airport_allocations":{"fco_termini":"italy"},"components_eur":{"extra_local_transport":160}}
+        b={**a,"airport_allocations":{"fco_termini":"airfare"}}
+        self.assertNotEqual(airfare_handoff_scope(*args,a),airfare_handoff_scope(*args,b))
+        self.assertNotEqual(airfare_handoff_scope(*args,a),airfare_handoff_scope(*args,None))
+        self.assertNotEqual(airfare_handoff_scope(*args,a),airfare_handoff_scope(*args,{**a,"components_eur":{"extra_local_transport":200}}))
+
+    def test_streamlit_airfare_handoff_requires_explicit_confirmation(self):
+        from streamlit.testing.v1 import AppTest
+        from dq21_travel_model import AIRFARE_COST_FIELDS
+        app=AppTest.from_string("""
+import streamlit as st
+from financial_quotes_ui import render_airfare_hypothesis
+render_airfare_hypothesis("fixture",16920)
+st.number_input("Delta",min_value=-16920,max_value=100000,value=0,step=250,key="unified_flight_extra")
+""",default_timeout=100).run()
+        app.checkbox(key="fin06c3_air_edit_fixture").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        for field,value in zip(AIRFARE_COST_FIELDS,(7000,2000,8500,400,300)):
+            app.number_input(key="fin06c3_air_fixture_manual_"+field).set_value(value).run()
+        self.assertEqual(app.number_input(key="unified_flight_extra").value,0)
+        confirm=next(c for c in app.checkbox if c.key and "_confirm_" in c.key)
+        confirm.check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        next(b for b in app.button if b.key and "_apply_" in b.key).click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.number_input(key="unified_flight_extra").value,1280)
+
+    def test_streamlit_italian_references_prepare_without_automatic_application(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from trip_plan_model import new_plan
+from italy_housing_ui import render_housing_inputs
+plan=new_plan()
+distribution={"days":10,"rome_nights":4,"coast_nights":5,"naples_nights":0,"coast_base_proposed":"maiori"}
+render_housing_inputs(plan,distribution,"fixture_",["rome_hotel_night","coast_hotel_night","food_couple_per_day","extra_local_transport"])
+""",default_timeout=100).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.button(key="fixture_fin06c3_prepare_rooms").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.number_input(key="fixture_ita03_rome_optimus_bb_double_room").value,150.)
+        self.assertEqual(app.number_input(key="fixture_ita03_coast_pensione_reale_double_room").value,180.)
+        self.assertIsNone(app.number_input(key="fixture_ita03_rome_optimus_bb_double_fees").value)
+        self.assertFalse("fixture_rome_hotel_night" in app.session_state)
+        for slot,offer,fee in (("rome","optimus_bb_double",48.),("coast","pensione_reale_double",40.)):
+            app.number_input(key="fixture_ita03_"+slot+"_"+offer+"_fees").set_value(fee).run()
+        app.button(key="fixture_ita03_copy").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["fixture_rome_hotel_night"],162.)
+        self.assertEqual(app.session_state["fixture_coast_hotel_night"],188.)
+        app.button(key="fixture_fin06c3_copy_transport").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["fixture_extra_local_transport"],184.)
+        self.assertIsNone(app.session_state["fixture_remaining_allowance"])

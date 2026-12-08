@@ -507,3 +507,16 @@ def invalidate_airfare_handoff(state,scope):
         state.pop("fin06c3_airfare_handoff",None)
         return True
     return False
+
+
+def airfare_handoff_scope(identity,plan,italy_days,stay,base,scenario,provision,italy_hypothesis):
+    """Bind to actual applied Italian expense scope, not transient widget order."""
+    from hashlib import sha256
+    from italy_honeymoon_model import priced_visit_scope
+    relevant=None
+    if italy_hypothesis is not None:
+        relevant={k:italy_hypothesis.get(k) for k in ("variant","window","snapshot",
+            "airport_allocations","priced_visit_scope","components_eur","fx","replacement_brl")}
+    scope=(identity,plan["plan_id"],plan["departure_date"],italy_days,stay,base,scenario,provision,
+           plan.get("italy_proposal"),priced_visit_scope([v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]),relevant)
+    return sha256(json.dumps(scope,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:20]
