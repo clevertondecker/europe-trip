@@ -1,0 +1,294 @@
+"""FIN06B: explicitly adopted estimates, scoped to one account and TripPlan.
+
+Only session decisions, never a booking or a persisted document. Price calculations
+remain in FIN02/FIN03B and scenario_total. Incompatible records stay reviewable.
+"""
+from copy import deepcopy
+from math import isfinite
+from hashlib import sha256
+import json
+
+from rec08_economic_comparison_model import housing_window
+from housing_finance_model import housing_finance_hypothesis, housing_reconciliation_limit
+from italy_honeymoon_model import italy_budget_preview, load_honeymoon, priced_visit_scope
+
+KEY = "fin06b_adoptions"
+KINDS = ("housing", "italy", "food")
+LABELS = {"housing": "Moradia", "italy": "Itália", "food": "Alimentação"}
+
+
+def _owner(state, plan):
+    return (state.get("rec03a_identity"), plan["plan_id"])
+
+
+def _italian_visits(plan):
+    return [v for v in plan.get("flexible_visits", []) if v["stage"] == "Itália"]
+
+
+def _scope(plan, kind):
+    if kind in ("housing", "food"):
+        return (plan["base_city"], housing_window(plan), plan["budget_scenario"])
+    if kind == "italy":
+        snapshot = plan.get("italy_proposal")
+        distribution = None if snapshot is None else {
+            k: deepcopy(snapshot.get(k)) for k in (
+                "variant", "days", "rome_nights", "coast_nights", "naples_nights",
+                "coast_base_proposed", "itinerary_place_ids")
+        }
+        return (plan["departure_date"], plan["italy_days"], distribution,
+                priced_visit_scope(_italian_visits(plan)),
+                sorted((v["destination_id"], v.get("exact_date") or "")
+                       for v in _italian_visits(plan)))
+    raise ValueError("Categoria de hipótese não suportada")
+
+
+def decisions(state, plan):
+    """Return only this identity/plan's records; no cross-plan inheritance."""
+    saved = state.get(KEY)
+    if not isinstance(saved, dict) or saved.get("owner") != _owner(state, plan):
+        return {}
+    return deepcopy(saved["records"])
+
+
+def _save(state, plan, kind, record):
+    records = decisions(state, plan)
+    records[kind] = {"scope": _scope(plan, kind), **deepcopy(record)}
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def remove_adoption(state, plan, kind):
+    records = decisions(state, plan)
+    records.pop(kind, None)
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def _fx(value):
+    if type(value) not in (float, int) or not isfinite(value) or value <= 0:
+        raise ValueError("Câmbio inválido")
+    return value
+
+
+def _digest(value):
+    return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def housing_source_version():
+    # Conservative invalidation of public references; no private collection read.
+    from data26a_housing_evidence_model import PATH
+    from base_research_expanded_model import DATA
+    return sha256(PATH.read_bytes() + DATA.read_bytes()).hexdigest()
+
+
+def adopt_housing(state, plan, inputs, tax_provision):
+    """Only use the reviewed FIN02 inputs, re-evaluate the existing contract."""
+    row = inputs["row"]
+    window = housing_window(plan)
+    if row["base_id"] != plan["base_city"] or inputs["window"] != window:
+        raise ValueError("Moradia não corresponde à cidade e janela do roteiro")
+    if inputs["scenario_id"] != plan["budget_scenario"]:
+        raise ValueError("Selecione a referência financeira do roteiro atual")
+    # These FIN02 adapters have an entire-unit eligibility gate. The remaining
+    # historical/simple records can still be simulated, not adopted by default.
+    if row["kind"] not in ("structured", "monthly_data47b", "assisted"):
+        raise ValueError("Imóvel inteiro e capacidade ainda não comprovados nesta referência")
+    eur, chf = _fx(inputs["eur_fx"]), _fx(inputs["chf_fx"])
+    h = housing_finance_hypothesis(row, window, eur_fx=eur, chf_fx=chf,
+                                   charged_months=inputs["charged_months"],
+                                   supplements=inputs["supplements"])
+    covered = inputs["included_fee_brl"]
+    if type(covered) not in (float, int) or not isfinite(covered) or not 0 <= covered <= housing_reconciliation_limit(h, tax_provision):
+        raise ValueError("Dedução de taxas incompatível")
+    h.update(included_fee_brl=covered, name=row["name"], kind=row["kind"],
+             source_url=row["source_url"], checked_at=row["checked_at"],
+             currency=row["currency"], unit=row["unit"],
+             charged_months=inputs["charged_months"])
+    _save(state, plan, "housing", {"value": h, "eur_fx": eur, "chf_fx": chf,
+        "source_version": housing_source_version() if row["kind"] != "assisted" else None,
+        "source_id": row["id"], "source_fingerprint": _digest({k:v for k,v in row.items() if k != "related_observations"}),
+        "conditions": {"limitations": row["limitations"], "contract_terms": row["contract_terms"],
+                       "cancellation_terms": row["cancellation_terms"],
+                       "utilities_included": row["utilities_included"],
+                       "utilities_excluded": row["utilities_excluded"],
+                       "original_amount": row["amount"], "original_components": row["components"],
+                       "original_deposit": row["deposit"], "supplements": inputs["supplements"]}})
+
+
+def adopt_italy(state, plan, inputs):
+    """Rebuild only from the confirmed FIN03B editor, not an alternative route."""
+    snapshot = plan.get("italy_proposal")
+    visits = _italian_visits(plan)
+    if inputs["snapshot"] != snapshot or inputs["days"] != plan["italy_days"]:
+        raise ValueError("Distribuição italiana não corresponde ao roteiro atual")
+    if priced_visit_scope(inputs["visits"]) != priced_visit_scope(visits):
+        raise ValueError("Seleção italiana alterada; revise a hipótese")
+    if snapshot is None and visits:
+        raise ValueError("Adote uma distribuição italiana antes de incluir seus bilhetes")
+    payload = load_honeymoon()
+    preview = italy_budget_preview(payload, inputs["variant"], inputs["values"],
+        _fx(inputs["fx"]), italy_days=plan["italy_days"],
+        remaining_allowance_eur=inputs["remaining"], airport_allocations=inputs["allocations"],
+        snapshot=snapshot, visits=visits)
+    if not preview["eligible"]:
+        raise ValueError("Hipótese italiana incompleta")
+    _save(state, plan, "italy", {"value": preview, "eur_fx": inputs["fx"], "source_version": _digest(payload)})
+
+
+def common_grocery_reference():
+    from city_market import project_market_evidence
+    market = project_market_evidence()["market"]
+    common = market["common_costs"]
+    return {"weekly_eur_couple": common["groceries_eur_week_couple"],
+            "source_url": common["source_url"], "checked_at": market["checked_at"],
+            "city_specific": False}
+
+
+def grocery_origin(origin, reference):
+    return ("Cesta histórica comum REC08", origin[1] +
+            f' Cesta histórica comum: €{reference["weekly_eur_couple"]:g}/semana/casal; '
+            f'{reference["checked_at"]} · {reference["source_url"]}. '
+            "Não representa preço local confirmado; proporcional aos dias de consumo, não às noites.")
+
+
+def adopt_food(state, plan, *, base_id, window, scenario_id, fx,
+               groceries_eur_day=None, common_basket=False,
+               use_budget_dining=True, outings=0, spend=0):
+    """Reuse existing consumption inputs; the REC08 basket is explicitly historical."""
+    if base_id != plan["base_city"] or window != housing_window(plan) or scenario_id != plan["budget_scenario"]:
+        raise ValueError("Alimentação não corresponde ao roteiro atual")
+    rate = _fx(fx)
+    reference = common_grocery_reference() if common_basket else None
+    if reference is not None:
+        groceries_eur_day = reference["weekly_eur_couple"] / 7
+    if groceries_eur_day is None and use_budget_dining:
+        raise ValueError("Nenhuma hipótese de alimentação selecionada")
+    values = (outings, spend) if groceries_eur_day is None else (outings, spend, groceries_eur_day)
+    if any(type(v) not in (int, float) or not isfinite(v) or v < 0 for v in values) or outings > 7:
+        raise ValueError("Consumo ou frequência inválidos")
+    _save(state, plan, "food", {"eur_fx": rate, "value": {
+        "groceries_eur_day": groceries_eur_day, "use_budget_dining": use_budget_dining,
+        "outings": outings, "spend": spend, "reference": reference,
+        "label": "Consumo do casal na etapa europeia",
+    }})
+
+
+def resolve_adoptions(plan, records, tax_provision):
+    """Fixed BRL amounts at the explicitly reviewed FX; never reconvert them.
+
+    A changed historical tax provision can invalidate a housing deduction.
+    Scope mismatches keep the record visible but never apply its value.
+    """
+    active, status = {}, {}
+    for kind in KINDS:
+        record = (records or {}).get(kind)
+        if record is None:
+            continue
+        value = record["value"]
+        reason = None
+        if record["scope"] != _scope(plan, kind):
+            reason = ("Cidade, período ou referência financeira alterados"
+                      if kind in ("housing", "food") else "Datas, duração, distribuição ou visitas italianas alteradas")
+        elif kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
+            reason = "Provisão de taxas alterada; revise a dedução"
+        elif kind in ("housing", "italy", "food"):
+            try:
+                if kind == "housing" and record.get("source_version") is not None and record["source_version"] != housing_source_version():
+                    reason = "Inventário público de moradia atualizado; revise a referência"
+                elif kind == "italy" and record.get("source_version") != _digest(load_honeymoon()):
+                    reason = "Pesquisa italiana atualizada; revise a hipótese"
+                elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
+                    reason = "Cesta histórica atualizada; revise a hipótese"
+            except (OSError, ValueError, KeyError, TypeError):
+                reason = "Fonte da hipótese indisponível; revise antes de reutilizar"
+        if reason is None:
+            active[kind] = record
+        status[kind] = {"state": "review" if reason else "adopted", "reason": reason,
+                        "name": value["name"] if kind == "housing" else value["label"],
+                        "eur_fx": record["eur_fx"], "chf_fx": record.get("chf_fx"),
+                        "conditions": deepcopy(record.get("conditions")),
+                        "amount_brl": value.get("known_expense_brl") if kind == "housing" else value.get("replacement_brl")}
+    return active, status
+
+
+
+def simulation_adoptions(plan, records, tax_provision, *, use_adopted):
+    """Resolve against the hypothetical plan, without writing session decisions."""
+    return resolve_adoptions(plan, records, tax_provision) if use_adopted else ({}, {})
+
+
+def group_signature(plan, dest, groups=None):
+    """Only financial fields of the existing UX48 sidecar, never notes or title."""
+    if not groups or groups.get("plan_id") != plan["plan_id"]:
+        return None
+    for group in groups["groups"]:
+        ids = tuple(_canonical(d) for d in group["destinations"])
+        if dest in ids:
+            return (ids, group["base_city"], group["period"], group["start_date"], group["nights"])
+    return None
+
+
+def grouped_journey(plan, dest, groups=None):
+    signature = group_signature(plan, dest, groups)
+    return signature is not None and (len(signature[0]) > 1 or signature[1] != plan["base_city"])
+
+
+def _fare_scope(plan, dest, reference, groups=None):
+    return (plan["base_city"], housing_window(plan), dest, reference["kind"],
+            sorted(day for day, value in plan.get("assignments", {}).items()
+                   if _canonical(value) == dest), group_signature(plan, dest, groups))
+
+
+def _canonical(value):
+    from destination_identity import outing_destination_id
+    return outing_destination_id(value)
+
+
+def adopt_fare(state, plan, dest, choices):
+    """Choose one actual historical observation per direction, never a midpoint."""
+    from attractions_model import load_attractions
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    from log01d_fare_planning_model import itinerary_fare_references
+    ids = [row["id"] for row in selected_rows_for_stage(plan, load_attractions(), FRANCE_STAGE)]
+    dest = _canonical(dest)
+    if dest not in ids:
+        raise ValueError("Selecione o destino no roteiro antes de adotar tarifa")
+    groups = state.get("ux48_weekend_groups")
+    if grouped_journey(plan, dest, groups):
+        raise ValueError("Viagem agrupada: revise o percurso antes de adotar bilhetes independentes")
+    reference = itinerary_fare_references(plan, ids).get(dest)
+    if not reference or reference["kind"] == "grouping_unresolved" or reference["status"] == "local_intercity_only":
+        raise ValueError("Escopo de deslocamento incompatível")
+    if set(choices) != {"outbound", "inbound"} or not any(choices.values()):
+        raise ValueError("Escolha pelo menos uma referência direcional")
+    for direction, selected in choices.items():
+        if selected is not None and selected not in (reference.get(direction) or {}).get("references", []):
+            raise ValueError("Referência direcional não disponível; revise a fonte")
+    records = decisions(state, plan)
+    fares = records.setdefault("fares", {})
+    fares[dest] = {"scope": _fare_scope(plan, dest, reference, groups), "choices": deepcopy(choices)}
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def remove_fare(state, plan, dest):
+    records = decisions(state, plan)
+    records.get("fares", {}).pop(_canonical(dest), None)
+    if not records.get("fares"):
+        records.pop("fares", None)
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def resolve_fares(plan, destination_ids, references, records, groups=None):
+    active, status = {}, {}
+    for dest in destination_ids:
+        saved = (records or {}).get(dest)
+        if saved is None:
+            continue
+        current = references.get(dest)
+        if (current is None or grouped_journey(plan, dest, groups)
+                or saved["scope"] != _fare_scope(plan, dest, current, groups)
+                or any(choice is not None and choice not in (current.get(direction) or {}).get("references", [])
+                       for direction, choice in saved["choices"].items())):
+            status[dest] = "review"
+        else:
+            active[dest] = deepcopy(saved["choices"])
+            status[dest] = "adopted"
+    return active, status

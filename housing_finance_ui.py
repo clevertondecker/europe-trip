@@ -18,7 +18,7 @@ COMPONENTS={"rent_total":"Aluguel","cleaning_fee":"Limpeza","service_fee":"Servi
             "refundable_deposit":"Caução reembolsável"}
 
 
-def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None):
+def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision, *, disabled=False, rent_reference=None, scenario_id=None, allow_current_adoption=False):
     """Adoption never persists; fresh source and scope are checked on each render."""
     if disabled:
         st.session_state.pop(ACTIVE,None)
@@ -234,6 +234,24 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         confirmation=key+sha256(repr((months,covered,choice,supplements)).encode()).hexdigest()[:12]+"_apply"
         if not tracked(st.checkbox,"Usar esta hipótese para substituir a moradia nesta simulação",key=confirmation):
             return None
+        if allow_current_adoption:
+            from financial_adoption_model import adopt_housing
+            if row["kind"] in ("structured", "monthly_data47b", "assisted"):
+                st.caption("A adoção atualiza o orçamento da viagem nesta sessão, não constitui reserva e mantém as condições a revisar.")
+                if st.button("Adotar moradia no orçamento da viagem", key="fin06b_" + confirmation):
+                    try:
+                        adopt_housing(st.session_state, plan, {
+                            "row": row, "window": window, "scenario_id": scenario_id,
+                            "eur_fx": eur_fx, "chf_fx": chf_fx, "charged_months": months,
+                            "supplements": supplements, "included_fee_brl": covered,
+                        }, tax_provision)
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    else:
+                        st.success("Moradia adotada no orçamento atual; não é uma reserva. Parcela líquida considerada: "
+                                   +money_brl(h["known_expense_brl"]-covered)+". Caução fora da despesa.")
+            else:
+                st.caption("Para adoção no orçamento, selecione uma referência com imóvel inteiro e capacidade documentados.")
         return {**h,"included_fee_brl":covered,"name":row["name"],"kind":row["kind"],
                 "source_url":row["source_url"],"checked_at":row["checked_at"],"currency":row["currency"],
                 "unit":row["unit"],"charged_months":months}

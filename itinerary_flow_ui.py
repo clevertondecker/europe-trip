@@ -392,13 +392,18 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     from official_budget_model import country_budget_notice
     from base_scenario_model import base_country
     try:
-        report = current_itinerary_projection(trip_data, finance_live, plan, catalog=catalog)
+        from financial_adoption_model import decisions
+        report = current_itinerary_projection(trip_data, finance_live, plan, catalog=catalog,
+                                              adoptions=decisions(st.session_state,plan), groups=st.session_state.get("ux48_weekend_groups"))
     except (ValueError, KeyError, TypeError):
         st.warning("Estimativa do roteiro indisponível; revise as premissas em Orçamento.")
     else:
         if not report["available"]:
             st.warning("Estimativa do roteiro indisponível; revise a seleção antiga.")
         else:
+            for item in report.get("adoption_status", {}).values():
+                if item["state"] == "review":
+                    st.warning(item["reason"] + ". Provisão histórica mantida.")
             value = money_brl(report["partial_total_brl"])
             if visual:
                 st.metric("Subtotal das despesas consideradas", value)

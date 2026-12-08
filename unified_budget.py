@@ -79,7 +79,8 @@ def scenario_total(scenario: dict, budget: dict, *,
                    housing_fee_brl: float = 0,
                    included_housing_fee_brl: float = 0,
                    rent_override_total_brl: float | None = None,
-                   italy_override_brl: float | None = None) -> dict:
+                   italy_override_brl: float | None = None,
+                   food_fx_brl_per_eur: float | None = None) -> dict:
     """Replace already budgeted subcategories, then add only other true deltas."""
     if not 30 <= french_days <= 100:
         raise ValueError("Estadia na França fora do intervalo de simulação")
@@ -113,6 +114,9 @@ def scenario_total(scenario: dict, budget: dict, *,
         money_delta(adjustment)
     if outings_weekly>7 or fx_brl_per_eur<=0:
         raise ValueError("Frequência ou câmbio inválidos")
+    food_fx = fx_brl_per_eur if food_fx_brl_per_eur is None else food_fx_brl_per_eur
+    if type(food_fx) not in (int, float) or not isfinite(food_fx) or food_fx <= 0:
+        raise ValueError("Câmbio de alimentação inválido")
     original = budget["amounts"]
     ratio = french_days / budget["french_days"]
     reference_fx = budget.get("reference_fx_eur")
@@ -120,11 +124,11 @@ def scenario_total(scenario: dict, budget: dict, *,
     charged_months = rent_override_charge_months if rent_override_charge_months is not None else (lodging_nights if lodging_nights is not None else french_days)/30
     new_items = {
         "groceries": (original["groceries"] * ratio * fx_factor if groceries_override_eur_day is None else
-                      groceries_override_eur_day * french_days * fx_brl_per_eur),
+                      groceries_override_eur_day * french_days * food_fx),
         "transport": original["transport"] * ratio * fx_factor + local_transport_delta_brl,
         "excursions": original["excursions"] * ratio + excursions_delta_brl,
         "dining": (original["dining"] * ratio * fx_factor if use_budget_dining else
-                   (french_days / 7) * outings_weekly * outing_couple_eur * fx_brl_per_eur),
+                   (french_days / 7) * outings_weekly * outing_couple_eur * food_fx),
         "rent": (original["rent"] * ratio * fx_factor if rent_override_eur_month is None else
                  rent_override_eur_month * charged_months * fx_brl_per_eur),
     }

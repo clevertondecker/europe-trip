@@ -139,7 +139,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         french_budget=french_budget, exploratory=True)
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False):
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False):
     scope=italy_session_scope(plan)
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
@@ -328,5 +328,20 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                        "sem sobreposição com Passagens ou outras rubricas. Substituir somente a verba italiana nesta simulação",
                        key="fin03b_apply_"+fingerprint):
             st.info("Hipótese italiana adotada. Voos, seguro, reserva e demais rubricas continuam separados.")
+            if allow_current_adoption and not exploratory:
+                from financial_adoption_model import adopt_italy
+                st.caption("A adoção atualiza a verba italiana no orçamento da viagem nesta sessão. Não é contratação.")
+                if st.button("Adotar Itália no orçamento da viagem", key="fin06b_italy_" + fingerprint):
+                    try:
+                        adopt_italy(st.session_state, plan, {
+                            "snapshot": snapshot, "days": days, "visits": visits,
+                            "variant": variant, "values": values, "fx": fx,
+                            "remaining": remaining, "allocations": allocations,
+                        })
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    else:
+                        st.success("Hipótese italiana adotada no orçamento atual: "+brl(total,missing=REQUIRED)+
+                                   ". Diferença para a provisão histórica: "+brl(total-reference,missing=REQUIRED)+".")
             return preview
         return None

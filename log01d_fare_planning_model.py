@@ -44,7 +44,7 @@ def _legacy_exclusion(row):
     return None
 
 
-def _direction(calendar, legacy):
+def _direction(calendar, legacy, *, financial_metadata=False):
     """Use one evidence tier per direction; observations are alternatives."""
     refs=[]
     rejected=[]
@@ -61,6 +61,8 @@ def _direction(calendar, legacy):
                          "checked_at":r["researched_at"],"basis":"calendar_from",
                          "brand":r.get("commercial_brand"),"fare_class":r.get("fare_class"),
                          "conditions":r.get("evidence_note"),"eligibility_verified":False})
+            if financial_metadata:
+                refs[-1].update(origin_station=r.get("origin_station"), destination_station=r.get("destination_station"))
         else:
             rejected.append({"reason":"unqualified_calendar","source_url":r.get("source_url")})
     # A generic duplicate of a known special fare must not re-enter via a
@@ -82,6 +84,8 @@ def _direction(calendar, legacy):
                             "checked_at":r["evidence_date"],"basis":"historical_from",
                             "source_scope":r.get("fare_source_scope"),
                             "conditions":r["fare_original_notes"],"eligibility_verified":False})
+        if financial_metadata:
+            legacy_refs[-1].update(origin_station=r.get("origin_station"), destination_station=r.get("destination_station"))
     if not refs:
         refs=legacy_refs
     refs=list({tuple(r.items()):r for r in refs}.values())
@@ -89,7 +93,7 @@ def _direction(calendar, legacy):
             "rejected":rejected,"eligible_legacy_references":legacy_refs}
 
 
-def _visit(row):
+def _visit(row, *, financial_metadata=False):
     result={"destination_id":row["destination_id"],"kind":row["visit"]["kind"],
             "outbound":None,"inbound":None,"observed_legs_eur":None,
             "two_direction_eur":None,"status":"pending"}
@@ -97,8 +101,8 @@ def _visit(row):
         return {**result,"status":"grouping_unresolved"}
     if row["local"]:
         return {**result,"two_direction_eur":[0,0],"status":"local_intercity_only"}
-    out=_direction(row["outbound_references"],row["legacy_outbound"])
-    back=_direction(row["inbound_references"],row["legacy_inbound"])
+    out=_direction(row["outbound_references"],row["legacy_outbound"],financial_metadata=financial_metadata)
+    back=_direction(row["inbound_references"],row["legacy_inbound"],financial_metadata=financial_metadata)
     ranges=[r["range_eur"] for r in (out,back) if r["range_eur"] is not None]
     total=_sum_ranges(ranges)
     return {**result,"outbound":out,"inbound":back,"observed_legs_eur":total,
@@ -136,13 +140,13 @@ def corridor_candidates(base,destination,products):
     return [p["id"] for p in products if p["id"] in ids]
 
 
-def project_fare_planning(projection):
+def project_fare_planning(projection, *, financial_metadata=False):
     products=regional_price_options(projection.get("regional_products",[]))
     cities={}
     for base in projection["base_ids"]:
         visits={}
         for row in projection["cities"][base]["intercity"]["visits"]:
-            v=_visit(row)
+            v=_visit(row, financial_metadata=financial_metadata)
             v["regional_candidates"]=(corridor_candidates(base,v["destination_id"],products)
                                       if v["status"] not in ("local_intercity_only","grouping_unresolved")
                                       and v["kind"]!="dated_span" else [])
@@ -168,3 +172,13 @@ def project_fare_planning(projection):
                       "difference_range_eur":[_rounded(av[0]-bv[1]),_rounded(av[1]-bv[0])] if shared else None})
     return {"cities":cities,"pairs":pairs,"regional_products":products,
             "valid_for_2027":False,"official_plan_modified":False,"applied_to_official_budget":False}
+
+
+def itinerary_fare_references(plan, destination_ids):
+    """Directional historical prices for the selected TripPlan; no new pricing."""
+    if not destination_ids:
+        return {}
+    from rec08_economic_comparison_model import project_itinerary_intercity
+    projection = project_itinerary_intercity(plan, destination_ids)
+    base = outing_destination_id(plan["base_city"])
+    return project_fare_planning(projection, financial_metadata=True)["cities"][base]["visits"]

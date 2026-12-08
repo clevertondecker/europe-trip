@@ -19,6 +19,7 @@ from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
 from ux62_supplemental_outings import supplemental_attractions
 from destination_identity import outing_destination_id
 from money_units import amount, money_delta, known_brl as convert_known_brl
+from financial_adoption_model import LABELS
 
 CENT = Decimal("0.01")
 
@@ -28,7 +29,7 @@ def _nonnegative_cents(value):
     return amount(value).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def itinerary_cost_basis(data, source_live, plan):
+def itinerary_cost_basis(data, source_live, plan, *, active=None):
     """Canonical baseline with actual stage duration, no cap comparison.
 
     Other provisions remain historical. Italy's indivisible historical amount
@@ -38,39 +39,69 @@ def itinerary_cost_basis(data, source_live, plan):
     scenario = get_scenario(data, plan["budget_scenario"])
     budget = resolve_french_budget(scenario, source_live)
     window = housing_window(plan)
+    active = active or {}
+    housing = active.get("housing", {}).get("value")
+    italy = active.get("italy", {}).get("value")
+    food_record = active.get("food", {})
+    food = food_record.get("value", {})
     result = scenario_total(scenario, budget,
                             french_days=plan["total_days"] - plan["italy_days"],
-                            lodging_nights=window["nights"], outings_weekly=0,
-                            outing_couple_eur=0, use_budget_dining=True,
-                            fx_brl_per_eur=REFERENCE_EUR_BRL, compare_historical_cap=False)
+                            lodging_nights=window["nights"], outings_weekly=food.get("outings", 0),
+                            outing_couple_eur=food.get("spend", 0),
+                            use_budget_dining=food.get("use_budget_dining", True),
+                            groceries_override_eur_day=food.get("groceries_eur_day"),
+                            fx_brl_per_eur=food_record.get("eur_fx", REFERENCE_EUR_BRL), compare_historical_cap=False,
+                            rent_override_total_brl=housing["rent_brl"] if housing else None,
+                            housing_fee_brl=housing["fees_brl"] if housing else 0,
+                            included_housing_fee_brl=housing["included_fee_brl"] if housing else 0,
+                            italy_override_brl=italy["replacement_brl"] if italy else None)
     return result
 
 
-def itinerary_cost_composition(data, source_live, plan, result):
+def itinerary_cost_composition(data, source_live, plan, result, *, active=None):
     """Use FIN03A to explain the actual-duration default result."""
     scenario = get_scenario(data, plan["budget_scenario"])
     budget = resolve_french_budget(scenario, source_live)
     window = housing_window(plan)
-    origins = simulation_origins(budget, result, fx=REFERENCE_EUR_BRL,
-                                 chf_fx=REFERENCE_CHF_BRL, window=window)
+    active = active or {}
+    h = active.get("housing", {})
+    housing = h.get("value")
+    italy = active.get("italy", {}).get("value")
+    food_record = active.get("food", {})
+    food = food_record.get("value", {})
+    origins = simulation_origins(budget, result, fx=food_record.get("eur_fx", REFERENCE_EUR_BRL),
+                                 chf_fx=REFERENCE_CHF_BRL, window=window,
+                                 housing=housing, housing_fx=h.get("eur_fx"),
+                                 housing_chf_fx=h.get("chf_fx"),
+                                 groceries_override=food.get("groceries_eur_day"),
+                                 use_budget_dining=food.get("use_budget_dining", True),
+                                 outings=food.get("outings", 0), spend=food.get("spend", 0))
+    if food.get("reference"):
+        from financial_adoption_model import grocery_origin
+        origins["groceries"] = grocery_origin(origins["groceries"], food["reference"])
+    terms = {"refundable_deposit_brl": housing["deposit_brl"]} if housing else None
     return compose_budget(scenario, budget, result, custom=True, origins=origins,
                           country=base_country(plan["base_city"]),
-                          italy_days=plan["italy_days"], window=window)
+                          italy_days=plan["italy_days"], window=window, housing=housing, terms=terms, italy=italy)
 
 
 def itinerary_projection_inputs(data, source_live, plan, *, result=None, composition=None,
                                 manual_outing_delta=0, catalog_excess=0,
                                 eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
-                                target=None, catalog=None):
+                                target=None, catalog=None, adoptions=None, groups=None):
     """Single composition path for all standard and hypothetical route estimates."""
+    status = {}
     if result is None:
-        result=itinerary_cost_basis(data,source_live,plan)
-        composition=itinerary_cost_composition(data,source_live,plan,result)
+        from financial_adoption_model import resolve_adoptions
+        budget = resolve_french_budget(get_scenario(data, plan["budget_scenario"]), source_live)
+        active, status = resolve_adoptions(plan, adoptions, budget["reference_tax_provision_brl"])
+        result=itinerary_cost_basis(data,source_live,plan,active=active)
+        composition=itinerary_cost_composition(data,source_live,plan,result,active=active)
     elif composition is None:
         raise ValueError("Composição da simulação indisponível")
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
-                catalog=catalog)
+                catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"), groups=groups)
     return result,kwargs
 
 
@@ -100,7 +131,7 @@ def outing_hypothesis_scope(identity, plan, report):
 def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                             pending_range=None, target=None, composition=None,
-                            manual_outing_delta=0, catalog_excess=0):
+                            manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None, groups=None):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -112,8 +143,21 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     for fx in (eur_fx, chf_fx):
         if type(fx) not in (int, float) or not isfinite(fx) or fx <= 0:
             raise ValueError("Câmbio inválido")
+    from financial_adoption_model import grouped_journey
     costs = planned_outing_costs(plan, catalog, routes)
     available = costs.get("available", True)
+    references, fare_status, fare_error = {}, {}, None
+    if available and costs.get("destination_ids"):
+        from log01d_fare_planning_model import itinerary_fare_references
+        from financial_adoption_model import resolve_fares
+        try:
+            references = itinerary_fare_references(plan, costs["destination_ids"])
+        except (ValueError, OSError, KeyError):
+            fare_error = "Referências direcionais indisponíveis; referências históricas mantidas."
+        overrides, fare_status = resolve_fares(plan, costs["destination_ids"], references, fare_adoptions, groups)
+        if overrides:
+            costs = planned_outing_costs(plan, catalog, routes, fare_overrides=overrides)
+            available = costs.get("available", True)
     known = costs["known_by_currency"]
     known_brl = _nonnegative_cents(convert_known_brl(known, eur_fx, chf_fx))
     original_outings = _nonnegative_cents(result["new_components"]["excursions"])
@@ -162,6 +206,44 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         missing.append("Retornos, última milha e despesas complementares dos passeios a validar")
     missing = [readable(item) for item in missing]
     conditional = [readable(item) for item in conditional]
+    # The same package_cost breakdown drives both aggregate and per-destination
+    # amounts. Cumulative cent rounding allocates the same aggregate exactly.
+    destination_details = {}
+    cumulative = {"EUR": Decimal(0), "CHF": Decimal(0)}
+    previous_brl = Decimal("0.00")
+    for dest in sorted(ids):
+        entry = costs.get("destination_details", {})[dest]
+        rows = entry["breakdown"]
+        for row in rows:
+            cumulative[row["currency"]] += amount(row["known_eur"])
+        cumulative_brl = _nonnegative_cents(convert_known_brl(cumulative, eur_fx, chf_fx))
+        pending = [readable(p) for p in entry["pending"]]
+        if dest in overnight:
+            pending.append("Pernoite a verificar: " + overnight[dest])
+        if grouped_journey(plan, dest, groups):
+            pending.append("Viagem agrupada: tarifas independentes são apenas ilustração; percurso e custo conjunto pendentes.")
+        if fare_status.get(dest) == "review":
+            pending.append("Hipótese direcional incompatível; referência histórica mantida até revisão.")
+        destination_details[dest] = {
+            "name": names[dest], "travelers": 2, "attraction_ids": tuple(entry["attraction_ids"]),
+            "breakdown": tuple(rows), "known_brl": cumulative_brl - previous_brl if rows else None,
+            "free_visits": tuple(attraction_index[key]["name"] for key in entry["attraction_ids"]
+                                 if attraction_index[key]["ticket"]["status"] == "not_applicable"),
+            "pending": tuple(pending), "conditional": tuple(readable(p) for p in entry["conditional"]),
+            "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
+            "grouping_unresolved": grouped_journey(plan, dest, groups),
+        }
+        previous_brl = cumulative_brl
+    if available and previous_brl != known_brl:
+        raise ValueError("Composição dos passeios por destino não reconciliada")
+    for dest in ids:
+        if grouped_journey(plan, dest, groups):
+            missing.append("Percurso e custo agrupados a revisar: " + names[dest])
+    for dest, status in fare_status.items():
+        if status == "review":
+            missing.append("Hipótese de transporte a revisar: " + names.get(dest, dest))
+    if fare_error:
+        missing.append(fare_error)
     if not available:
         missing.append("Seleção do roteiro indisponível; revise os destinos antigos")
     elif not ids:
@@ -181,7 +263,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                            "amount_brl": known_brl,
                            "delta_brl": known_brl - outing_rows[0]["original_brl"],
                            "origin": "Referências parciais do roteiro",
-                           "detail": "Uma ida e volta ilustrativa por destino; custos pendentes não somados."})
+                           "detail": "Referências direcionais adotadas ou ida e volta histórica ilustrativa; custos pendentes não somados."})
             if sum(row["amount_brl"] for row in ledger) != partial:
                 raise ValueError("Composição FIN04A não reconciliada")
 
@@ -214,12 +296,16 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "removed_catalog_excess_brl": excess,
         "destination_names": tuple(names[dest] for dest in ids),
         "basket": basket,
+        "destination_details": destination_details,
         "free_visits": free_visits,
         "price_state": price_state,
         "rows": ledger,
         "reference_label": composition["reference_label"] if composition else None,
         "reference_source": composition["source"] if composition else None,
-        "other_pending": tuple(composition["pending"]) if composition else (),
+        "other_pending": (tuple(composition["pending"]) if composition else ()) + tuple(
+            f"Hipótese de {LABELS[kind].lower()} precisa de revisão: {v['reason']}; provisão histórica mantida."
+            for kind, v in (adoption_status or {}).items() if v["state"] == "review"),
+        "adoption_status": adoption_status or {},
         "housing_conditions_pending": composition.get("housing_conditions_pending") if composition else None,
         "deposit_brl": composition["deposit_brl"] if composition else None,
         "italy_reference_days": composition["reference_italy_days"] if composition else None,

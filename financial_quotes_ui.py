@@ -50,14 +50,23 @@ def _render_housing(data, plan, finance_live, collection):
         else:
             st.caption("Valor da alternativa ainda não calculado.")
     try:
-        report = current_itinerary_projection(data, finance_live, plan)
+        from financial_adoption_model import decisions
+        report = current_itinerary_projection(data, finance_live, plan,
+                                              adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"))
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:
                 st.caption(f"Roteiro salvo: {_name(plan['base_city'])} · {official_days} dias · aluguel {money_brl(rent)}.")
             else:
-                st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
-                st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
+                adoption = report.get("adoption_status", {}).get("housing", {})
+                if adoption.get("state") == "adopted":
+                    st.metric("Aluguel adotado no orçamento atual", money_brl(rent))
+                    st.caption("Hipótese adotada nesta sessão; taxas e caução são separadas. Não é reserva.")
+                else:
+                    st.metric("Provisão de moradia do roteiro atual", money_brl(rent))
+                    st.caption(f"{_name(plan['base_city'])} · {official_days} dias. Provisão, não cotação local.")
+                    if adoption.get("state") == "review":
+                        st.warning(adoption["reason"] + ". Revise a hipótese.")
         else:
             st.caption("Provisão atual indisponível.")
     except (ValueError, TypeError, KeyError):
