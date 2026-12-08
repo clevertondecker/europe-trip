@@ -1009,6 +1009,131 @@
       "validity_period": null,
       "confidence": "unknown",
       "notes": "Não há preço completo verificável para o casal no período de 2027; não considerar gratuito."
+    },
+    {
+      "destination_id": "basel",
+      "attraction_id": "basel_munster",
+      "category": "ticket",
+      "amount": 0,
+      "currency": "CHF",
+      "unit": "couple",
+      "status": "official_published",
+      "source_url": "https://www.basel.com/en/attractions/basler-muenster-bc9d869a33",
+      "verified_at": "2026-12-08",
+      "validity_period": "Entrada geral durante abertura; reconfirmar em 2027.",
+      "confidence": "official",
+      "notes": "Entrada geral gratuita. Torre opcional CHF6 por adulto, mínimo duas pessoas; não integra a visita geral. Fonte da torre: https://www.baslermuenster.ch/infos-kontakt/besuche-und-fuehrungen/turmbesteigung. Referência complementar; não altera o catálogo histórico nem decisões."
+    }
+  ],
+  "planning_references": [
+    {
+      "id": "cts_trio",
+      "destination_id": "strasbourg",
+      "category": "local_transport",
+      "amount": 10.2,
+      "currency": "EUR",
+      "unit": "group_day",
+      "group_min": 1,
+      "group_max": 3,
+      "source_url": "https://www.cts-strasbourg.eu/fr/acheter/nos-titres/titres-occasionnels/24h-trio/",
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa publicada; 24h desde validação",
+      "notes": "1–3 pessoas; €0,20 no primeiro suporte físico, TER apenas Départ Immédiat; não acumular passe mensal, Alsa+ ou bilhetes cobertos. Não prova necessidade."
+    },
+    {
+      "id": "basel_zone_day",
+      "destination_id": "basel",
+      "category": "local_transport",
+      "amount": 9.9,
+      "currency": "CHF",
+      "unit": "person_day",
+      "source_url": "https://www.tnw.ch/en/tickets-preise/billette/tageskarte/die-neue-zonen-tageskarte-gueltig-ab-13-dezember-2026",
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa publicada a partir de 13/12/2026; vigência 2027 a confirmar",
+      "notes": "Adulto integral, uma zona (10 para Basel); não inclui outras zonas, BaselCard ou desconto Half Fare. Confirmar trajeto."
+    },
+    {
+      "id": "hk_l500",
+      "destination_id": "haut_koenigsbourg",
+      "category": "local_transport",
+      "amount": 3,
+      "currency": "EUR",
+      "unit": "person_oneway",
+      "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+      "verified_at": "2026-12-08",
+      "validity_period": "Calendário 2026 até 03/01/2027; não setembro de 2027",
+      "notes": "Sélestat gare → castelo; por trecho, dinheiro; operação sazonal. Ingresso reduzido €6/adulto com ticket L500 em vez de €12; alternativa, não somar ambos. Não duplicar trecho se já incluso em transporte interurbano."
+    },
+    {
+      "id": "bernerhof_sep_low",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 240,
+      "amount_max": 310,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/05–30/09, tabela sazonal sem ano explícito",
+      "notes": "Quarto twin para dois, café, serviço, taxas e IVA anunciados incluídos; feriados/eventos excluídos. Não inferir noites nem disponibilidade. Não duplicar café ou moradia principal."
+    },
+    {
+      "id": "bernerhof_oct",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 180,
+      "amount_max": 240,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/10–31/10, tabela sazonal sem ano explícito",
+      "notes": "Alternativa sazonal do mesmo quarto; não somar à diária de setembro; taxas/serviço/café anunciados incluídos, feriados e eventos excluídos."
+    },
+    {
+      "id": "bernerhof_nov",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 160,
+      "amount_max": 200,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/11–23/12, tabela sazonal sem ano explícito",
+      "notes": "Alternativa sazonal do mesmo quarto; café, taxas e serviço incluídos segundo operador; não somar às demais temporadas."
+    },
+    {
+      "id": "riquewihr_fluo_4h",
+      "destination_id": "riquewihr",
+      "category": "local_transport",
+      "amount": 4,
+      "currency": "EUR",
+      "unit": "person_ticket",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin",
+      "additional_source_urls": [
+        "https://www.tourisme-colmar.com/en/practical/travel-and-mobility/public-transport",
+        "https://www.fluo.grandest.fr/nouveaux-numeros/"
+      ],
+      "verified_at": "2026-12-08",
+      "validity_period": "Bilhete unitário 4h, rede regular Cars Fluo Haut-Rhin; tarifa consultada 2026.",
+      "notes": "Colmar–Riquewihr–Ribeauvillé via linha regional indicada pelo turismo local. €4 por adulto por bilhete de 4h, não por trecho. Um bilhete do casal €8; duas janelas €16 se necessário. Confirmar horário/linha, integração gratuita com TER elegível e passes Alsa+; não cobrar se já coberto. Não representa custo interurbano integral de todas as bases."
+    },
+    {
+      "id": "amsterdam_gvb_day",
+      "destination_id": "amsterdam",
+      "category": "local_transport",
+      "amount": 10,
+      "currency": "EUR",
+      "unit": "person_day",
+      "source_url": "https://gvb.nl/en/prices",
+      "additional_source_urls": [
+        "https://gvb.nl/en/travel-products/hour-and-day-tickets/gvb-day-ticket"
+      ],
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa de 2026 publicada, 24h desde início de validade",
+      "notes": "GVB €10/adulto/dia; somente rede GVB, não presume cobertura NS, outros operadores ou transporte interurbano. Dois adultos €20 por janela. Sem garantia de 2027; alternativa a bilhetes avulsos e passes, não acumular.",
+      "comparison_only": true
     }
   ]
 }

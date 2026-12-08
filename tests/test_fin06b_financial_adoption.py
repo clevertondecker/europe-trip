@@ -143,14 +143,14 @@ class FinancialAdoptionTests(unittest.TestCase):
         baseline = self.project(plan)
         refs = baseline["destination_details"]["colmar"]["directional_references"]
         out = next(r for r in refs["outbound"]["references"] if r["couple_eur"] == 58)
-        self.assertIsNone(refs["inbound"]["range_eur"])
+        self.assertEqual(refs["inbound"]["range_eur"],[88,88])
         self.assertIsNone(baseline["destination_details"]["colmar"]["known_brl"])
         adopt_fare(self.state, plan, "colmar", {"outbound": out, "inbound": None})
         partial = self.project(plan)
         self.assertEqual(partial["destination_details"]["colmar"]["known_brl"], Decimal("365.40"))
         self.assertTrue(partial["destination_details"]["colmar"]["pending"])
-        # Only the outbound price is documented for this real pair. Exercise
-        # both directions through a synthetic source record, never production data.
+        # A real return is now documented. Keep the synthetic alternative to
+        # exercise selection and revalidation when that evidence disappears.
         from rec08_economic_comparison_model import _itinerary_rail_sources
         sources = deepcopy(_itinerary_rail_sources())
         original = next(r for r in sources["fares"]["references"]
