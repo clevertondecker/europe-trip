@@ -192,6 +192,8 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertTrue(any("Fontes de ida e retorno · DATA51C3" in m.value for m in documentary.get("markdown")))
         self.assertTrue(any("ux97-metrics" in m.value for m in documentary.get("markdown")))
         self.assertTrue(any(w.key=="rec03a_inline_sources" for w in documentary.get("checkbox")))
+        for label in ("Chegada e retorno da Europa · aeroportos e conexões","Estimativas de transporte · tarifas e fontes"):
+            self.assertFalse(next(e for e in app.expander if e.label==label).proto.expanded)
         self.assertFalse(any(e.label=="Fontes de ida e retorno, contrastes e incerteza" for e in app.expander))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)

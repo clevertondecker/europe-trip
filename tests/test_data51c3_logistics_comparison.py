@@ -11,7 +11,8 @@ from base_research_expanded_model import load_research
 from trip01_supplemental_discovery import build_exploration_discovery
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06
-from practical_trip_comparison_ui import practical_matrix_html, distribution, distribution_html, contrast_rows
+from practical_trip_comparison_ui import (practical_matrix_html, distribution, distribution_html,
+    contrast_rows, grouped_contrasts, balanced_groups, indicative_examples, mandatory_pending)
 from ux87_inline_base_comparison_ui import project_inline_comparison
 
 
@@ -63,6 +64,60 @@ class CommonBasketTest(TestCase):
         b["outbound"]["reference"]["destination_station"]="other station"
         self.assertEqual(common_baskets([{"base_id":"a","destinations":[a]},
                                         {"base_id":"b","destinations":[b]}]),[])
+
+
+class CompactPresentationTest(TestCase):
+    def test_balanced_groups_and_no_cross_priority_grouping(self):
+        def row(base,peer,dest,delta,mandatory=True):
+            return {"favored":base,"peer":peer,"destination_id":dest,"role":"outbound",
+                    "delta_minutes":delta,"semantics":"minimum","mandatory":mandatory}
+        rows=[row("a","b","wengen",90),row("a","b","interlaken",90),
+              row("a","b","z",80),row("a","b","y",70),row("b","a","paris",30),
+              row("a","b","lauterbrunnen",90,False)]
+        groups=grouped_contrasts(rows)
+        self.assertEqual(len(groups[0]),2)
+        self.assertEqual(len(groups),5)
+        shown=balanced_groups(groups)
+        self.assertEqual([g[0]["favored"] for g in shown],["a","b","a"])
+        self.assertEqual(len(shown),3)
+
+    def test_indicative_examples_never_fabricate_delta_or_use_divergent_refs(self):
+        a=make_cell("a","paris",80,mandatory=True)
+        b=make_cell("b","paris",180,kind="service_duration",mandatory=True)
+        projection={"rows":[{"base_id":"a","destinations":[a]},
+                            {"base_id":"b","destinations":[b]}]}
+        before=deepcopy(projection)
+        rows=indicative_examples(projection)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["level"],"descriptive_only")
+        self.assertIsNone(rows[0]["delta_minutes"])
+        self.assertEqual((rows[0]["left_minutes"],rows[0]["right_minutes"]),(80,180))
+        self.assertEqual(projection,before)
+        for role in ("outbound","inbound"):
+            b[role]["alerts"].append("material_context_divergence")
+        self.assertEqual(indicative_examples(projection),[])
+
+    def test_mandatory_pending_excludes_local_and_optional(self):
+        row={"destinations":[make_cell("a","x",missing=True,mandatory=True),
+             make_cell("a","y",missing=True),make_cell("a","a",local=True,mandatory=True),
+             make_cell("a","z",mandatory=True)]}
+        self.assertEqual(mandatory_pending(row),["x"])
+
+    def test_compact_matrix_preserves_accessible_caveats(self):
+        a=make_cell("a","x",mandatory=True)
+        b=make_cell("b","x",mandatory=True)
+        a["outbound"]["alerts"].append("material_context_divergence")
+        a["outbound"]["semantics"]="unknown"
+        projection={"base_ids":["a","b"],"destinations":[{"id":"x","name":"<X>",
+            "priority":"must_visit","country":"França"}],"rows":[
+            {"base_id":"a","destinations":[a]},{"base_id":"b","destinations":[b]}]}
+        html=practical_matrix_html(projection,{"a":"A","b":"B"})
+        self.assertIn("⚠",html)
+        self.assertIn("ux97-sr-only",html)
+        self.assertIn("Referências divergentes",html)
+        self.assertIn("Tipo de referência não identificado",html)
+        self.assertNotIn("<X>",html)
+        self.assertIn("aria-label=\"Imperdível\"",html)
 
 
 class LiveScopeTest(TestCase):

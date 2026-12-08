@@ -297,10 +297,16 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
         app.segmented_control(key="ux112_active_view").set_value("Minha comparação").run()
         app.session_state[CHOICE]=choices
         app.run()
-        strip=self._selected_strip(app)
+        # UX136 uses the existing native removal controls as the compact
+        # selection itself, instead of duplicating names in an HTML strip.
+        self.assertFalse(any('class="ux96-selection-strip"' in m.value for m in app.markdown))
+        buttons=[b for b in app.button if b.key and b.key.startswith("ux111_remove_")]
+        self.assertEqual(len(buttons),5)
+        self.assertEqual({b.key for b in buttons},{"ux111_remove_"+base for base in choices})
         for base in choices:
-            self.assertIn(base and next(x["name"] for x in
-                load_research(include_candidates=True)["cities"] if x["id"]==base),strip)
+            name=next(x["name"] for x in load_research(include_candidates=True)["cities"] if x["id"]==base)
+            self.assertIn(name,app.button(key="ux111_remove_"+base).label)
+        self.assertEqual(app.button(key="ux112_open_exploration").label,"+ Cidade")
         self.assertEqual(len(app.session_state[CHOICE]),5)
         if app.segmented_control(key="ux135_area").value!="Logística":
             app.segmented_control(key="ux135_area").set_value("Logística").run()
