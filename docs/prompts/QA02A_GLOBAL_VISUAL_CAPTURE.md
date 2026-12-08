@@ -36,3 +36,6 @@ A execução 48148327903 produziu 116 imagens (100 válidas, 16 de falha), 27/43
 
 ## Quinta etapa — cenário Itália de 15 dias
 Execução 48151435034: 42/43 cenários aprovados, Explorar 22/22, Orçamento 6/6, Planejar 14/15; QA01 e testes convencionais aprovados. O manifesto de Planejar registra Locator.focus timeout no slider identificado por nome acessível; a imagem de falha mostra a timeline de 10 dias já renderizada. Localizar o stSlider pelo rótulo visível, usar o thumb real com teclas direcionais, conferir aria-valuenow após cada incremento e exigir que a sugestão gerada tenha os dias 01–15 em ordem. Sem mudanças produtivas ou injeção de duração no estado. Validar novamente por CI.
+
+## Sexta etapa — oráculo de duração baseado no conteúdo
+Execução 48154187076: 42/43 aprovados. O manifesto do cenário italy-fifteen registra TypeError ao converter atributo ARIA ausente para int. Remover a dependência desses atributos numéricos e usar a legenda real "N dias · N-1 noites · chegada e saída dependem dos voos." como oráculo de cada interação por teclado, limitado ao intervalo produtivo de 10–15 dias. Preservar a geração pela ação real e a asserção dos 15 dias da timeline. Acrescentar traceback ao manifesto de falhas para localizar erros futuros. Nenhuma alteração na aplicação produtiva. Nova CI ainda necessária.

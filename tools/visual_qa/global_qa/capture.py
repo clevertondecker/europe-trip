@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import urllib.request
 
 from playwright.sync_api import sync_playwright, expect
@@ -122,6 +123,7 @@ def capture(browser,url,output,scenario,profile):
         settled(page)
     except Exception as exc:
         row["errors"].append(str(exc))
+        row["failure_traceback"]=traceback.format_exc()
         try:
             name=f"screens/{scenario.id}/failure.png"
             page.screenshot(path=output/name,timeout=5000)

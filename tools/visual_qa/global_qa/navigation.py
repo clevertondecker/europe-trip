@@ -18,31 +18,43 @@ def segment(page,key,label):
     settled(page)
 
 def set_slider_value(page, label, requested):
-    # Streamlit renders the visible widget label separately from the
-    # BaseWeb slider thumb. Scope by the widget's actual label instead
-    # of assuming an accessible name on the thumb itself.
+    # The native slider thumb does not reliably expose numeric ARIA
+    # attributes in this Streamlit version. Use the actual application's
+    # duration/night summary as the post-rerun oracle instead.
+    if label!="Duração da lua de mel":
+        raise ValueError("Unsupported duration slider: "+label)
     widget=page.get_by_test_id("stSlider").filter(
         has=page.get_by_text(label,exact=True)).filter(visible=True)
     expect(widget).to_have_count(1)
     slider=widget.get_by_role("slider")
     expect(slider).to_have_count(1)
     expect(slider).to_be_visible()
-    slider.scroll_into_view_if_needed()
-    minimum=int(slider.get_attribute("aria-valuemin"))
-    maximum=int(slider.get_attribute("aria-valuemax"))
+    summary=page.get_by_test_id("stMain").get_by_text(
+        re.compile(r"^\d+ dias · \d+ noites · chegada e saída dependem dos voos\.$")).filter(visible=True)
+    expect(summary).to_have_count(1)
     target=int(requested)
-    if not minimum<=target<=maximum:
-        raise ValueError("Requested slider value outside rendered range")
-    current=int(slider.get_attribute("aria-valuenow"))
-    # Native arrow-key input is supported by the slider; verify each
-    # one-day increment and let the real Streamlit rerun finish.
-    while current!=target:
+    # Domain bounds come from the production honeymoon slider (10–15).
+    if not 10<=target<=15:
+        raise ValueError("Requested honeymoon duration outside supported range")
+    match=re.fullmatch(r"(\d+) dias · (\d+) noites · chegada e saída dependem dos voos\.",summary.inner_text().strip())
+    if match is None:
+        raise RuntimeError("Missing visible honeymoon duration")
+    current,nights=map(int,match.groups())
+    if not 10<=current<=15 or nights!=current-1:
+        raise RuntimeError("Inconsistent initial honeymoon duration")
+    for _ in range(abs(target-current)):
         delta=1 if target>current else -1
+        slider.scroll_into_view_if_needed()
         slider.press("ArrowRight" if delta>0 else "ArrowLeft")
         current+=delta
-        expect(slider).to_have_attribute("aria-valuenow",str(current))
+        # This text is generated from the real st.slider return value,
+        # not from the thumb, its endpoints, or synthetic session state.
+        expect(summary).to_have_text(
+            f"{current} dias · {current-1} noites · chegada e saída dependem dos voos.",
+            timeout=15_000)
         settled(page)
-        expect(slider).to_have_attribute("aria-valuenow",str(current))
+    expect(summary).to_have_text(
+        f"{target} dias · {target-1} noites · chegada e saída dependem dos voos.")
 
 def open_public_area(page, area):
     # A synchronous visibility probe can see the shell before the sidebar
