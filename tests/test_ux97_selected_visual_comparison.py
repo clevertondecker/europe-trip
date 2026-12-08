@@ -192,6 +192,25 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 
+        # A renderer that fails after writing a partial panel must not break
+        # the existing comparison, selection, sources or official plan.
+        from unittest.mock import patch
+        import streamlit as st
+        selected=deepcopy(app.session_state[CHOICE])
+        def broken_render(*args, **kwargs):
+            st.markdown("DATA51C3_TEST_PARTIAL_RENDER")
+            raise ValueError("simulated practical renderer failure")
+        with patch("practical_trip_comparison_ui.render_practical_logistics",side_effect=broken_render):
+            app.run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Comparação de esforço indisponível" in x.value for x in app.info))
+        self.assertEqual(sum('class="ux97-table"' in m.value for m in app.markdown),1)
+        self.assertFalse(any("DATA51C3_TEST_PARTIAL_RENDER" in m.value for m in app.markdown))
+        self.assertFalse(any("data51c3-table" in m.value for m in app.markdown))
+        self.assertEqual(app.session_state[CHOICE],selected)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        self.assertEqual(app.session_state["ux502_interests"],wishes)
+
 
 if __name__=="__main__":
     unittest.main()
