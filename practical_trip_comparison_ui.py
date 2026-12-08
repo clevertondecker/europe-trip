@@ -23,21 +23,28 @@ def _direction_label(d):
     return label
 
 
+def _note(label,marker="ⓘ"):
+    detail=safe(label)
+    return (f'<span title="{detail}" aria-hidden="true">{marker}</span>'
+            f'<span class="ux97-sr-only">{detail}</span>')
+
+
 def _direction_html(d,role):
-    """Short presentation; the original semantic label stays in accessible detail."""
+    """One compact line per sense; explicit text alternative for each caveat."""
     prefix=ROLE[role]
     if d["state"]!="classified":
         label="Contexto insuficiente" if d["state"]=="context_insufficient" else "Sem referência"
         return f'<div style="display:flex;gap:6px;align-items:baseline"><small>{prefix}</small><small>{label}</small></div>'
     effort=d["effort"]
-    caveat="Referências divergentes" if "material_context_divergence" in d["alerts"] else (
-        "Tipo de referência não identificado" if d["semantics"]=="unknown" else "")
-    detail=safe(_direction_label(d)+(f" · {caveat}" if caveat else ""))
-    note=f'<small title="{detail}"> · {safe(caveat)}</small>' if caveat else ""
-    return (f'<div title="{detail}" style="display:block;padding:2px 0">'
-            f'<div style="display:flex;gap:7px;align-items:baseline"><small>{prefix}</small>'
-            f'<strong style="font-size:1.02rem">{safe(format_minutes(d["minutes"]))}</strong>'
-            f'<small style="color:{COLORS[effort]}">●</small></div>'
+    caveats=[]
+    if "material_context_divergence" in d["alerts"]:
+        caveats.append("Referências divergentes")
+    if d["semantics"]=="unknown":
+        caveats.append("Tipo de referência não identificado")
+    detail=_direction_label(d)
+    note=_note(" · ".join([detail,*caveats]),"⚠" if "material_context_divergence" in d["alerts"] else "ⓘ")
+    return (f'<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;padding:2px 0">'
+            f'<small>{prefix}</small><strong style="font-size:1.02rem">{safe(format_minutes(d["minutes"]))}</strong>'
             f'<small style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small>{note}</div>')
 
 
@@ -65,9 +72,9 @@ def practical_matrix_html(projection,names,*,only_must=False,show_return=True):
                 if show_return:
                     content+=_direction_html(c["inbound"],"inbound")
                 if show_return and c["state"]=="two_directions_incompatible":
-                    content+='<small>Sentidos não equivalentes</small>'
+                    content+='<small>Ida/volta distintas '+_note('Sentidos não equivalentes')+'</small>'
                 elif show_return and c["state"]=="bilateral_approximate" and c["effort"] is None:
-                    content+='<small>Referências não somáveis</small>'
+                    content+='<small>Não somáveis '+_note('Classe conjunta indeterminada; referências não somáveis')+'</small>'
             columns.append(f'<td><div class="ux97-cell" style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">{content}</div></td>')
         body.append(f'<tr><th scope="row" class="ux97-destination">{star}{safe(label)}</th>'+''.join(columns)+'</tr>')
     if not body:
@@ -120,12 +127,16 @@ def _profile(row,names,dest_names):
           if c["state"]!="local" and any(c[r]["effort"]=="consider_overnight"
              and "material_context_divergence" not in c[r]["alerts"] for r in ("outbound","inbound"))]
     local=[dest_names[c["destination_id"]] for c in row["destinations"] if c["state"]=="local"]
+    missing=mandatory_pending(row)
     with st.container(border=True):
         st.markdown("**"+names[row["base_id"]]+"**")
         st.markdown(f'**{counts["near"]} de {n}** destinos não locais até 1h30 de ida')
+        st.markdown(distribution_html([row],names,include_names=False),unsafe_allow_html=True)
         st.caption(f"{inbound}/{n} retornos pesquisados · {len(long)} a considerar pernoite")
         if local:
             st.caption("Local: "+", ".join(local))
+        if missing:
+            st.caption(f"{len(missing)} imperdível(is) com retorno pendente")
         if long:
             st.caption("Pernoite: "+", ".join(long))
 
@@ -135,7 +146,12 @@ DISTRIBUTION = (("near","Até 1h30","#39846b"),("far","Mais distantes","#8796a7"
                 ("local","Local","#3973a8"))
 
 
-def distribution_html(rows,names):
+def mandatory_pending(row):
+    return [c["destination_id"] for c in row["destinations"] if c["mandatory"]
+            and c["state"]!="local" and c["inbound"]["state"]!="classified"]
+
+
+def distribution_html(rows,names,*,include_names=True):
     parts=[]
     for row in rows:
         values=distribution(row)
@@ -143,30 +159,77 @@ def distribution_html(rows,names):
         label=" · ".join(f"{name}: {values[key]}" for key,name,_ in DISTRIBUTION)
         segments="".join(f'<span title="{safe(name)}: {values[key]}" style="flex:{values[key]};background:{color};min-width:0"></span>'
                          for key,name,color in DISTRIBUTION if values[key])
-        parts.append(f'<div style="margin:7px 0"><strong>{safe(names[row["base_id"]])}</strong>'
+        heading=f'<strong>{safe(names[row["base_id"]])}</strong>' if include_names else ""
+        parts.append(f'<div style="margin:7px 0">{heading}'
                      f'<div role="img" aria-label="{safe(label)}" style="height:12px;display:flex;gap:2px;border-radius:4px;overflow:hidden">{segments}</div>'
                      f'<small>{safe(label)} · {total} destinos</small></div>')
     return '<div class="ux136-distribution">'+''.join(parts)+'</div>'
+
+
+def grouped_contrasts(rows):
+    groups={}
+    jungfrau={"interlaken","wengen","lauterbrunnen"}
+    for d in rows:
+        key=(d["favored"],d["peer"],d["role"],abs(d["delta_minutes"]),d["semantics"],
+             "jungfrau" if d["destination_id"] in jungfrau else d["destination_id"],d["mandatory"])
+        groups.setdefault(key,[]).append(d)
+    return list(groups.values())
+
+
+def balanced_groups(groups,limit=3):
+    """Editorial selection, not a score: show distinct favored cities first."""
+    selected=[]
+    seen=set()
+    for group in groups:
+        base=group[0]["favored"]
+        if base not in seen and len(selected)<limit:
+            selected.append(group)
+            seen.add(base)
+    for group in groups:
+        if len(selected)>=limit:
+            break
+        if group not in selected:
+            selected.append(group)
+    return selected
+
+
+def indicative_examples(projection,*,limit=2):
+    """Reuse C2A compatibility gates. Show actual times, never nonquantitative delta."""
+    from itertools import combinations
+    from practical_trip_comparison_model import comparison
+    options=[]
+    for a,b in combinations(projection["rows"],2):
+        compared=comparison(a,b)
+        for c in compared["common"]:
+            if not c["mandatory"]:
+                continue
+            for d in c["directions"]:
+                if d["level"] not in ("qualitative","descriptive_only") or d["left_effort"]==d["right_effort"]:
+                    continue
+                options.append({**d,"destination_id":c["destination_id"],
+                                "left":compared["left"],"right":compared["right"]})
+    # Prefer qualitative over descriptive, then deterministic destination order.
+    options.sort(key=lambda d:(d["level"]!="qualitative",d["destination_id"],
+                               d["role"]!="outbound",d["left"],d["right"]))
+    result=[]
+    seen=set()
+    for d in options:
+        if d["destination_id"] not in seen and len(result)<limit:
+            result.append(d)
+            seen.add(d["destination_id"])
+    return result
 
 
 def _render_contrasts(projection,names,dest_names):
     rows=contrast_rows(projection)
     st.markdown("**Principais diferenças**")
     if not rows:
-        st.caption("Ainda não há diferenças quantitativas materiais demonstradas entre estas cidades. Compare as referências individuais abaixo.")
+        st.caption("Ainda não há diferenças quantitativas materiais demonstradas entre estas cidades.")
     def line(d):
         return (f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: '
                 f'{names[d["favored"]]} tem referência {format_minutes(abs(d["delta_minutes"]))} menor '
                 f'que {names[d["peer"]]} ({SEMANTICS[d["semantics"]]}).')
-    # Avoid a long series of the same regional advantage. Group only identical
-    # pair, direction, duration difference and semantic kind; never add them.
-    groups={}
-    jungfrau={"interlaken","wengen","lauterbrunnen"}
-    for d in rows:
-        key=(d["favored"],d["peer"],d["role"],abs(d["delta_minutes"]),d["semantics"],
-             "jungfrau" if d["destination_id"] in jungfrau else d["destination_id"])
-        groups.setdefault(key,[]).append(d)
-    for group in list(groups.values())[:3]:
+    for group in balanced_groups(grouped_contrasts(rows)):
         d=group[0]
         if len(group)==1:
             st.write(line(d))
@@ -175,6 +238,13 @@ def _render_contrasts(projection,names,dest_names):
             st.write(f'{labels} · {ROLE[d["role"]].lower()}: {names[d["favored"]]} tem referências '
                      f'{format_minutes(abs(d["delta_minutes"]))} menores que {names[d["peer"]]} '
                      f'({SEMANTICS[d["semantics"]]}; diferenças individuais, não somadas).')
+    indicative=indicative_examples(projection)
+    if indicative:
+        st.caption("Outras referências dos imperdíveis · comparação limitada, sem diferença quantitativa validada")
+        for d in indicative:
+            st.write(f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: '
+                     f'{names[d["left"]]} {format_minutes(d["left_minutes"])} ({SEMANTICS[d["semantics"]]}) · '
+                     f'{names[d["right"]]} {format_minutes(d["right_minutes"])} ({SEMANTICS[d["right_semantics"]]}).')
     if rows:
         with st.expander("Todas as diferenças comparáveis",expanded=False):
             for d in rows:
@@ -217,8 +287,13 @@ def _render_basket(projection,names,dest_names):
     st.caption("Cada destino representa uma visita independente. Não inclui última milha, combinações de passeios ou horários futuros.")
 
 
-def _render_sources(projection,names,dest_names):
-    with st.expander("Fontes de ida e retorno, contrastes e incerteza",expanded=False):
+def _render_sources(projection,names,dest_names,*,grouped=False):
+    with (st.container() if grouped else st.expander("Fontes de ida e retorno, contrastes e incerteza",expanded=False)):
+        st.markdown("**Fontes de ida e retorno · DATA51C3**")
+        for row in projection["rows"]:
+            missing=mandatory_pending(row)
+            if missing:
+                st.caption(names[row["base_id"]]+" · Imperdíveis com retorno pendente: "+", ".join(dest_names[d] for d in missing))
         # No new persistent selection; Streamlit reconciles this widget on
         # scope change through its identity.
         chosen=st.selectbox("Destino para consultar esforço",list(dest_names),
@@ -293,7 +368,11 @@ def _render_sources(projection,names,dest_names):
                    'São ocorrências de comparações, não destinos únicos ou ranking.')
 
 
-def render_practical_logistics(projection,names):
+def render_practical_sources(projection,names):
+    _render_sources(projection,names,{d["id"]:d["name"] for d in projection["destinations"]},grouped=True)
+
+
+def render_practical_logistics(projection,names,*,include_sources=True):
     dest_names={d["id"]:d["name"] for d in projection["destinations"]}
     st.markdown("#### Onde cada cidade se destaca?")
     st.caption("Tempos indicativos por sentido. Não confirmam horários ou bate-volta em 2027.")
@@ -302,7 +381,6 @@ def render_practical_logistics(projection,names):
         for column,row in zip(st.columns(len(group)),group):
             with column:
                 _profile(row,names,dest_names)
-    st.markdown(distribution_html(projection["rows"],names),unsafe_allow_html=True)
     _render_contrasts(projection,names,dest_names)
     # Widget identity includes the real scope and priorities. Filters never
     # alter the underlying projections, summaries, basket or official plan.
@@ -314,6 +392,7 @@ def render_practical_logistics(projection,names):
     show_return=right.checkbox("Mostrar retorno",value=True,key="ux136_return_"+token)
     st.markdown(practical_matrix_html(projection,names,only_must=only_must,
                                      show_return=show_return),unsafe_allow_html=True)
-    st.caption("● Até 1h30: baixo esforço · até 2h30: moderado · até 3h30: elevado · acima: considerar pernoite. Tipo da referência e fontes nos detalhes.")
+    st.caption("● Até 1h30: baixo esforço · até 2h30: moderado · até 3h30: elevado · acima: considerar pernoite. ⓘ Tipo e fonte da referência · ⚠ referências divergentes. Consulte os detalhes.")
     _render_basket(projection,names,dest_names)
-    _render_sources(projection,names,dest_names)
+    if include_sources:
+        _render_sources(projection,names,dest_names)
