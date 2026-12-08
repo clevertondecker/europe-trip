@@ -5,45 +5,50 @@ from data26a_housing_evidence_model import monthly_price_scope_label
 from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
 
 def render_grocery_price_examples():
-    """Read-only context for choosing the existing consumption hypothesis."""
-    from city_market import grocery_price_examples, routine_cost_examples
-    st.caption("Amostras unitárias de supermercado · não formam uma cesta semanal, "
-               "não são específicas de cidade e não entram automaticamente no orçamento.")
+    """Compact, optional read-only evidence; selection happens in the existing editors."""
+    from city_market import routine_cost_examples
+    st.markdown("**Referências de custo de vida · 2026**")
+    st.caption("Amostras unitárias não formam uma cesta semanal sem quantidades; não são preços locais confirmados.")
     try:
-        examples = grocery_price_examples()
         routine = routine_cost_examples()
     except (OSError, ValueError, KeyError, TypeError):
-        st.caption("Amostras de supermercado indisponíveis.")
+        st.caption("Referências de custo de vida indisponíveis.")
         return
-    st.dataframe([{"Produto": row["item"], "Embalagem / unidade": row["quantity"],
-                   "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
-                   "Fonte": row["source_url"], "Condições": row["notes"]}
-                  for row in examples], hide_index=True, width="stretch",
-                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
-
-    st.markdown("**Cesta ilustrativa · 7 dias · 2 adultos**")
-    st.caption(routine["scope"])
-    st.markdown(f'Consumo estimado: **€ {routine["consumed_eur"]:.2f}** · '
-                f'Compra inicial sem estoque: **€ {routine["purchase_eur"]:.2f}**')
-    st.caption("Referência para escolher manualmente a hipótese de consumo existente; não altera o orçamento.")
-    st.dataframe([{"Produto": row["item"], "Embalagens consumidas": row["packages"],
-                   "Consumo (€)": row["consumed_eur"], "Compra inicial (€)": row["purchase_eur"]}
-                  for row in routine["rows"]], hide_index=True, width="stretch")
-    st.markdown("**Cardápios de rotina · por pessoa**")
-    st.caption("Exemplos de refeições distintas; não são médias ou preços garantidos. Dias e serviços conforme condições.")
-    st.dataframe([{"Cidade": row["city"].title(), "Local": row["venue"], "Menu": row["menu"],
-                   "Dias": ", ".join({"sat": "sábado", "sun": "domingo"}[day] for day in row["days"]),
-                   "Preço (€)": row["price_per_person"], "Consulta": row["checked_at"],
-                   "Condições": row["notes"], "Fonte": row["source_url"]}
-                  for row in routine["menus"]], hide_index=True, width="stretch",
-                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
-    st.markdown("**Despesas opcionais · por unidade**")
-    st.caption("Não somar se incluídas na moradia. Tarifas HT não incluem IVA; não são totais mensais.")
-    st.dataframe([{"Cidade": row["city"].title(), "Categoria": row["category"], "Local": row["venue"],
-                   "Unidade": row["unit"], "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
-                   "Condições": row["notes"], "Fonte": row["source_url"]}
-                  for row in routine["recurring"]], hide_index=True, width="stretch",
-                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+    a, b = st.columns(2)
+    a.metric("Consumo semanal · casal", f'€ {routine["consumed_eur"]:.2f}')
+    b.metric("Compra inicial sem estoque", f'€ {routine["purchase_eur"]:.2f}')
+    st.caption(routine["scope"] + " Não altera automaticamente o orçamento.")
+    basket, products, menus, recurring = st.tabs(["Cesta semanal", "Preços e fontes", "Cardápios", "Despesas opcionais"])
+    with basket:
+        st.dataframe([{"Produto": row["item"], "Embalagens consumidas": row["packages"],
+                       "Consumo (€)": row["consumed_eur"], "Compra inicial (€)": row["purchase_eur"]}
+                      for row in routine["rows"]], hide_index=True, width="stretch")
+    with products:
+        statuses = {"historical_observation": "Observação histórica", "independently_rechecked": "Preço reconferido",
+                    "recorded_not_independently_rechecked": "Preço registrado; sem reconferência independente"}
+        st.dataframe([{"Produto": row["item"], "Embalagem / unidade": row["quantity"],
+                       "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
+                       "Evidência": statuses[row["price_evidence"]["status"]],
+                       "Localizador": row["price_evidence"]["locator"],
+                       "Fonte": row["source_url"], "Condições": row["notes"]}
+                      for row in routine["rows"]], hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+    with menus:
+        st.caption("Refeições distintas, não médias; confira dias e serviço nas condições.")
+        st.dataframe([{"Cidade": row["city"].title(), "Local": row["venue"], "Menu": row["menu"],
+                       "Dias": ", ".join({"sat": "sábado", "sun": "domingo"}[day] for day in row["days"]),
+                       "Preço por pessoa (€)": row["price_per_person"], "Consulta": row["checked_at"],
+                       "Condições": row["notes"], "Fonte": row["source_url"]}
+                      for row in routine["menus"]], hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+    with recurring:
+        st.caption("Não somar se incluídas na moradia. Tarifas HT não incluem IVA; não são totais mensais.")
+        st.dataframe([{"Cidade": "França (geral)" if row["city"] == "franca" else row["city"].title(),
+                       "Categoria": row["category"], "Local": row["venue"], "Unidade": row["unit"],
+                       "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
+                       "Condições": row["notes"], "Fonte": row["source_url"]}
+                      for row in routine["recurring"]], hide_index=True, width="stretch",
+                     column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
 
 
 def _amount(value):
@@ -777,7 +782,8 @@ def _calculate_stay_report(projection,key,values,*,options=None):
         dinner_eur=values.get(key+"_dinner",60.0),use_groceries=groceries,use_urban=urban,
         extra_entries=extras,use_local_dining=bool(values.get(key+"_local_dining",False) and all(local.values())),
         dinner_frequencies={k:values.get(key+"_freq_"+k,n) for k,(_,n) in STAY_SCENARIOS.items()},
-        housing_utility_scopes=scopes,groceries_eur=(values.get(key+"_grocery_override","").strip() or None) if groceries else None)
+        housing_utility_scopes=scopes,groceries_eur=(values.get(key+"_grocery_override","").strip() or None) if groceries and not values.get(key+"_researched_grocery",False) else None,
+        researched_groceries=bool(groceries and values.get(key+"_researched_grocery",False)))
     return report,values.get(key+"_style","balanced")
 
 
@@ -874,6 +880,8 @@ def render_stay_scenarios(projection,plan=None):
                         if o.get("deposit_eur") is not None:
                             st.caption("Caução anunciada: "+eur(o["deposit_eur"],missing="Pendente")+" (fora do custo).")
                         st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
+                        if o.get("monthly_data47b"):
+                            st.caption(o["limitations"])
     with st.expander("Configurar alimentação",expanded=False):
         active_keys.update(key+"_"+suffix for suffix in _SCENARIO_COMMON)
         active_keys.update(key+"_freq_"+k for k in STAY_SCENARIOS)
@@ -900,14 +908,21 @@ def render_stay_scenarios(projection,plan=None):
                                    value=n,step=1,key=key+"_freq_"+k)
                   for k,(label,n) in STAY_SCENARIOS.items()}
         active_keys.add(key+"_grocery_examples")
-        if st.checkbox("Consultar preços unitários de supermercado",key=key+"_grocery_examples"):
+        if st.checkbox("Consultar referências de custo de vida",key=key+"_grocery_examples"):
             render_grocery_price_examples()
         g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
         if g:
-            active_keys.add(key+"_grocery_override")
+            active_keys.update((key+"_grocery_override",key+"_researched_grocery"))
             reference=next(iter(projection["cities"].values()))["groceries_hypothesis"]["amount_eur"]
+            researched=st.checkbox("Usar cesta ilustrativa FIN06C1 nesta comparação",key=key+"_researched_grocery")
+            if researched:
+                from city_market import routine_grocery_period_amount
+                try:
+                    st.caption(f"€{routine_grocery_period_amount(b['nights']):.2f} para {b['nights']} noites e dois adultos; não muda o orçamento.")
+                except (OSError, ValueError, KeyError, TypeError):
+                    st.warning("Cesta pesquisada indisponível. Desmarque para manter a premissa histórica.")
             st.text_input("Supermercado comum (€ total do casal; opcional)",
-                key=key+"_grocery_override",placeholder=f"Referência histórica: €{reference:.2f}",
+                key=key+"_grocery_override",placeholder=f"Referência histórica: €{reference:.2f}",disabled=researched,
                 help="Vazio usa a cesta histórica; zero é explícito. Restaurantes são adicionais e não reduzem automaticamente a cesta.")
     with st.expander("Configurar transporte e demais despesas",expanded=False):
         urban=st.checkbox("Usar passes urbanos com períodos documentados",value=True,key=key+"_urban")
@@ -934,7 +949,7 @@ def render_stay_scenarios(projection,plan=None):
     state["data47e_inputs"]=values
     try:
         report,style=_calculate_stay_report(projection,key,values,options=options)
-    except (ValueError,TypeError,AttributeError) as exc:
+    except (ValueError,TypeError,AttributeError,OSError,KeyError) as exc:
         from rec08_economic_comparison_model import housing_sample_sensitivity
         from comparison_cost_presentation import render_housing_ranges
         with result_slot:

@@ -117,3 +117,11 @@ Próximo incremento: fechar itens faltantes e quantidades da cesta, confirmar al
 - Reutilização das duas telas existentes, sem nova calculadora ou persistência. Tabelas read-only de preços, cesta, cardápios e recorrentes; hipóteses vigentes só mudam por decisão explícita nos controles existentes. Preservadas as quatro observações originais de novembro e seis cardápios de passeios; testes históricos não devem mudar para ajustar o resultado.
 - Benchmark UX135C: comparação de código com os mesmos dois catálogos econômicos da base quando os dados mudam, worktree isolada; execução adicional na versão real com os dados novos, sem apagar a paridade estrita. Não é validação de navegador.
 - Limites de encerramento: evidência de preço 2026, não cotação contratual para 2027; não há acesso a calendário/contrato, confirmação de dois postos, hábitos privados ou preços de loja local. C2/C3 permanecem fora de escopo. Gate de aprovação: CI integral, benchmark e revisão visual. Não mergear automaticamente.
+
+
+## Review final — correções
+
+- Cesta FIN06C1 selecionável explicitamente nas hipóteses existentes. DATA47E converte pelo número de noites, FIN06B pelo número de dias de consumo, sem arredondamento intermediário. Compra inicial não é base da adoção. A referência histórica e os valores manuais continuam disponíveis. A adoção usa o contrato de referência já existente com digest opcional retrocompatível da cesta (revisar se conteúdo mudar). Não altera TripPlan.
+- Suite Aube: condições específicas estruturadas na ressalva de preço e propagadas ao FIN02/REC08; custos obrigatórios desconhecidos continuam pendentes. Colmar 21368 permanece preliminar.
+- Observações com identidade estável e finalidade explícita, localizador da evidência e estado de reconferência. Preços sem reconferência independente identificados como tais; não inferir preço atual. Painel optativo em abas com síntese e fontes.
+- Contratos de rotina reforçados e testes negativos, conversões, preservação de rubricas não relacionadas e propagação de ressalvas. CI e revisão visual ainda pendentes.

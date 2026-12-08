@@ -11,7 +11,14 @@
       "source_url": "https://www.carrefour.fr/r/cremerie/laits/lait-demi-ecreme",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Preço exibido no catálogo online, pode mudar conforme loja/retirada."
+      "notes": "Preço exibido no catálogo online, pode mudar conforme loja/retirada.",
+      "observation_id": "retail-01",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Leite semidesnatado Carrefour Classic · 1 L",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Espaguete Carrefour Classic",
@@ -21,7 +28,14 @@
       "source_url": "https://www.carrefour.fr/r/epicerie-salee/pates",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Preço e produto consultados na listagem Carrefour."
+      "notes": "Preço e produto consultados na listagem Carrefour.",
+      "observation_id": "retail-02",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Espaguete Carrefour Classic · 500 g",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Arroz longo Carrefour Classic",
@@ -31,7 +45,14 @@
       "source_url": "https://www.carrefour.fr/r/epicerie-salee/pates-riz-feculents/riz",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Não representa consumo mensal individual."
+      "notes": "Não representa consumo mensal individual.",
+      "observation_id": "retail-03",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Arroz longo Carrefour Classic · 1 kg",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Ovos Carrefour Classic",
@@ -41,7 +62,14 @@
       "source_url": "https://www.carrefour.fr/r/cremerie/oeufs",
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
-      "notes": "Embalagem com 12 ovos."
+      "notes": "Embalagem com 12 ovos.",
+      "observation_id": "retail-04",
+      "purpose": "historical_outing_and_routine",
+      "price_evidence": {
+        "status": "historical_observation",
+        "locator": "Ovos Carrefour Classic · 12 unidades",
+        "checked_at": "2026-11-15"
+      }
     },
     {
       "item": "Filets de poulet, barquette",
@@ -52,7 +80,14 @@
       "source_type": "retailer_product_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-05",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Filets de poulet, barquette · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Bananes Cavendish vrac",
@@ -63,7 +98,14 @@
       "source_type": "retailer_product_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-06",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Bananes Cavendish vrac · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Carottes, sachet",
@@ -74,7 +116,14 @@
       "source_type": "retailer_product_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027.",
+      "observation_id": "retail-07",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Carottes, sachet · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Pain de mie Extra Moelleux nature Carrefour Classic",
@@ -85,7 +134,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-08",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pain de mie Extra Moelleux nature Carrefour Classic · 500 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Café Moulu Classique Carrefour Classic",
@@ -96,7 +152,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-09",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Café Moulu Classique Carrefour Classic · 250 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Yaourts Nature Carrefour Classic",
@@ -107,7 +170,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-10",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Yaourts Nature Carrefour Classic · 4 x 125 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Lentilles Vertes Carrefour Classic",
@@ -118,7 +188,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-11",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Lentilles Vertes Carrefour Classic · 500 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Huile d'olive SIMPL",
@@ -129,7 +206,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-12",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Huile d'olive SIMPL · 1 L",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Pommes Golden Delicious vrac",
@@ -140,7 +224,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-13",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pommes Golden Delicious vrac · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Thon Entier au Naturel Carrefour Classic",
@@ -151,7 +242,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-14",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Thon Entier au Naturel Carrefour Classic · 140 g drenados",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR",
@@ -162,7 +260,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-15",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR · 2,5 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Beurre extra fin doux Carrefour Classic",
@@ -173,7 +278,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027.",
+      "observation_id": "retail-16",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Beurre extra fin doux Carrefour Classic · 250 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Haricots verts surgelés",
@@ -184,7 +296,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-17",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Haricots verts surgelés · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Brocolis surgelés",
@@ -195,7 +314,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-18",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Brocolis surgelés · 900 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Oignons émincés surgelés",
@@ -206,7 +332,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-19",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Oignons émincés surgelés · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Petits pois surgelés",
@@ -217,7 +350,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-20",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "independently_rechecked",
+        "locator": "Petits pois surgelés · 750 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Jus d'orange Carrefour Classic",
@@ -228,7 +368,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-21",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Jus d'orange Carrefour Classic · 1 L",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Flocons d'avoine",
@@ -239,7 +386,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-22",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Flocons d'avoine · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Sel iodé CEREBOS",
@@ -250,7 +404,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-23",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Sel iodé CEREBOS · 500 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Steaks hachés CONVIVIAL",
@@ -261,7 +422,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-24",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Steaks hachés CONVIVIAL · 800 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Emmental fondant Carrefour Classic",
@@ -272,7 +440,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-25",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Emmental fondant Carrefour Classic · 200 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Chocolat noir Carrefour Classic",
@@ -283,7 +458,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-26",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Chocolat noir Carrefour Classic · 3 x 100 g",
+        "checked_at": "2026-12-08"
+      }
     },
     {
       "item": "Tomates",
@@ -294,7 +476,14 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
-      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027."
+      "notes": "Exemplo anunciado no catálogo online; loja não identificada, sem desconto presumido. Reconfirmar em 2027.",
+      "observation_id": "retail-27",
+      "purpose": "routine",
+      "price_evidence": {
+        "status": "recorded_not_independently_rechecked",
+        "locator": "Tomates · 1 kg",
+        "checked_at": "2026-12-08"
+      }
     }
   ],
   "weekend_restaurants": [

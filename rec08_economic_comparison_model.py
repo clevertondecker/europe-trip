@@ -635,20 +635,20 @@ def compare_stay_scenarios(projection, *, housing_ids=None, housing_monthly=None
                            dinner_eur=None, use_groceries=True, use_urban=True,
                            extra_entries=None, use_local_dining=False,
                            dinner_frequencies=None, housing_utility_scopes=None,
-                           groceries_eur=None):
+                           groceries_eur=None, researched_groceries=False):
     """Qualify housing against the current projection for every public call."""
     return _compare_stay_scenarios(projection,scenario_housing_options(projection),
         housing_ids=housing_ids,housing_monthly=housing_monthly,dinner_eur=dinner_eur,
         use_groceries=use_groceries,use_urban=use_urban,extra_entries=extra_entries,
         use_local_dining=use_local_dining,dinner_frequencies=dinner_frequencies,
-        housing_utility_scopes=housing_utility_scopes,groceries_eur=groceries_eur)
+        housing_utility_scopes=housing_utility_scopes,groceries_eur=groceries_eur, researched_groceries=researched_groceries)
 
 
 def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_monthly=None,
                             dinner_eur=None, use_groceries=True, use_urban=True,
                             extra_entries=None, use_local_dining=False,
                             dinner_frequencies=None, housing_utility_scopes=None,
-                            groceries_eur=None):
+                            groceries_eur=None, researched_groceries=False):
     """Same quantities/window across cities; reuse REC08/UX44 arithmetic.
 
     Dinner price is an explicit common manual assumption, not city evidence.
@@ -671,6 +671,13 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
         raise ValueError("Inclusão de contas exige aluguel manual e declaração válida")
     price=_money(dinner_eur)
     grocery_override=_money(groceries_eur) if use_groceries else None
+    if type(researched_groceries) is not bool or (researched_groceries and (not use_groceries or grocery_override is not None)):
+        raise ValueError("Escolha uma única referência de supermercado")
+    grocery_research = None
+    if researched_groceries:
+        from city_market import routine_grocery_reference, routine_grocery_period_amount
+        grocery_research = routine_grocery_reference()
+        grocery_research["amount"] = routine_grocery_period_amount(projection["basket"]["nights"])
     local=scenario_dining_references(projection)
     local_active=bool(use_local_dining and all(local.values()))
     frequencies=({key:frequency for key,(_,frequency) in STAY_SCENARIOS.items()}
@@ -723,7 +730,10 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
                         fields["utilities_internet"]={"basis":"manual_hypothesis","amount":0,
                             "assumption":"Contas integralmente incluídas conforme declaração manual"}
             if use_groceries:
-                if grocery_override is not None:
+                if grocery_research is not None:
+                    fields["groceries"]=accepted_estimate(grocery_research["amount"], grocery_research["source_url"],
+                        "Cesta ilustrativa FIN06C1, dois adultos, proporcional às noites; não preço local nem compra inicial; restaurantes adicionais.")
+                elif grocery_override is not None:
                     fields["groceries"]={"basis":"manual_hypothesis","amount":float(grocery_override),
                         "assumption":"Cesta comum manual do casal para o período inteiro; restaurantes adicionais"}
                 else:

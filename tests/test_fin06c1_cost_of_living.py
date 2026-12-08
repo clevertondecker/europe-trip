@@ -23,7 +23,7 @@ render_grocery_price_examples()
 """).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(len(app.dataframe),4)
-        table=app.dataframe[0].value
+        table=next(t.value for t in app.dataframe if "Consulta" in t.value.columns and "Evidência" in t.value.columns)
         self.assertIn("2026-12-08",list(table["Consulta"]))
         self.assertIn("2026-11-15",list(table["Consulta"]))
         self.assertTrue(any("não formam uma cesta semanal" in c.value for c in app.caption))
@@ -94,3 +94,57 @@ render_grocery_price_examples()
                          {"metz", "strasbourg", "mulhouse", "colmar"})
         sunday = next(row for row in routine["menus"] if row["venue"] == "Le 34")
         self.assertEqual((sunday["days"], sunday["price_per_person"]), (["sun"], 32))
+
+
+    def test_research_selection_converts_period_and_preserves_documentary_totals(self):
+        from city_market import routine_grocery_reference, routine_grocery_period_amount
+        from rec08_economic_comparison_model import compare_stay_scenarios
+        projection = project_economics(["metz", "colmar", "mulhouse", "strasbourg"], ["paris"],
+                                       research=load_research(include_candidates=True))
+        default = compare_stay_scenarios(projection)
+        selected = compare_stay_scenarios(projection, researched_groceries=True)
+        amount = routine_grocery_period_amount(projection["basket"]["nights"])
+        self.assertEqual(routine_grocery_period_amount(60), 883.71)
+        for base in projection["base_ids"]:
+            old = default["scenarios"]["balanced"]["comparison"]["cities"][base]["categories"]
+            new = selected["scenarios"]["balanced"]["comparison"]["cities"][base]["categories"]
+            self.assertEqual(new["groceries"]["amount_eur"], amount)
+            self.assertEqual({k:v for k,v in old.items() if k!="groceries"},
+                             {k:v for k,v in new.items() if k!="groceries"})
+            self.assertIsNone(projection["cities"][base]["documented_ranges_brl"]["groceries"])
+        self.assertEqual(routine_grocery_reference()["weekly_eur_couple"], 103.1)
+        with self.assertRaises(ValueError):
+            compare_stay_scenarios(projection, researched_groceries=True, groceries_eur=20)
+
+    def test_explicit_historical_identity_and_invalid_contract(self):
+        from copy import deepcopy
+        from reconciled_trip_research import load_extended_research, grocery_reference
+        payload = load_extended_research()
+        original = grocery_reference(payload)
+        payload["groceries"][0]["checked_at"] = "2026-12-09"
+        self.assertEqual(len(grocery_reference(payload)["rows"]), len(original["rows"]))
+        for change in ("duplicate", "city", "quantity", "evidence", "missing"):
+            bad = deepcopy(payload)
+            bad["groceries"][0]["checked_at"] = bad["checked_at"]
+            if change == "duplicate":
+                bad["recurring_examples"].append(deepcopy(bad["recurring_examples"][0]))
+            elif change == "city":
+                bad["routine_restaurants"][0]["city"] = "invalid"
+            elif change == "quantity":
+                bad["weekly_basket"]["items"][0]["packages"] = -1
+            elif change == "evidence":
+                bad["groceries"][0]["price_evidence"]["status"] = "unknown"
+            else:
+                del bad["recurring_examples"][0]["unit"]
+            with self.subTest(change=change), self.assertRaises((ValueError, KeyError)):
+                routine_cost_examples(bad)
+
+    def test_housing_caveat_reaches_financial_options(self):
+        from rec08_economic_comparison_model import scenario_housing_options
+        projection = project_economics(["mulhouse", "colmar"], ["paris"], research=load_research(include_candidates=True))
+        options = scenario_housing_options(projection)
+        aube = next(x for x in options["mulhouse"] if "45041" in x["finance_id"])
+        for caveat in ("Seguro residencial obrigatório", "500 kWh", "€80", "seis meses"):
+            self.assertIn(caveat, aube["limitations"])
+        self.assertFalse(aube["utilities_fully_included"])
+        self.assertFalse(any("21368" in x["finance_id"] for x in options["colmar"]))

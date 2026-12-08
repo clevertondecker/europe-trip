@@ -127,10 +127,13 @@ def example_train_couple_return(fare_eur_leg_person: float | None) -> float | No
     return None if fare_eur_leg_person is None else round(fare_eur_leg_person * 4, 2)
 
 
-def grocery_price_examples():
+def grocery_price_examples(payload=None):
     """Existing retail examples, not a complete weekly basket or a local price."""
-    payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
-    seen, rows = set(), []
+    if payload is None:
+        payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1:
+        raise ValueError("Contrato de varejo inválido")
+    seen, ids, rows = set(), set(), []
     for item in payload["groceries"]:
         name, price = item["item"], item["amount_eur"]
         if (name in seen or not isinstance(name, str) or not name.strip()
@@ -141,17 +144,28 @@ def grocery_price_examples():
         seen.add(name)
         checked = item.get("checked_at", payload["checked_at"])
         parse_iso_date(checked)
+        ident = item["observation_id"]
+        evidence = item["price_evidence"]
+        if (not isinstance(ident, str) or not ident or ident in ids
+                or item["purpose"] not in ("historical_outing_and_routine", "routine")
+                or evidence["status"] not in ("historical_observation", "independently_rechecked", "recorded_not_independently_rechecked")
+                or not isinstance(evidence["locator"], str) or not evidence["locator"].strip()
+                or evidence["checked_at"] != checked):
+            raise ValueError("Identidade ou rastreabilidade de varejo inválida")
+        ids.add(ident)
         rows.append({**deepcopy(item), "checked_at": checked, "city_specific": False})
     return rows
 
 
-def routine_cost_examples():
+def routine_cost_examples(payload=None):
     """Read-only FIN06C1 observations; never modify canonical assumptions."""
     from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING
-    payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
-    prices = {row["item"]: row for row in grocery_price_examples()}
+    if payload is None:
+        payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
+    prices = {row["item"]: row for row in grocery_price_examples(payload)}
     basket = payload["weekly_basket"]
-    if basket["days"] != 7 or basket["travelers"] != 2 or not basket["scope"]:
+    if (type(basket["days"]) is not int or basket["days"] != 7 or type(basket["travelers"]) is not int
+            or basket["travelers"] != 2 or not isinstance(basket["scope"], str) or not basket["scope"].strip()):
         raise ValueError("Escopo da cesta inválido")
     rows, seen = [], set()
     consumed = purchased = Decimal("0")
@@ -174,14 +188,49 @@ def routine_cost_examples():
         raise ValueError("Cesta não corresponde ao catálogo")
     menus = deepcopy(payload["routine_restaurants"])
     recurring = deepcopy(payload["recurring_examples"])
+    allowed_cities = set(RESEARCH_BASE_IDS)
+    identities = set()
     for row in menus + recurring:
+        is_menu = "price_per_person" in row
+        fields = ("city", "venue", "menu", "notes") if is_menu else ("city", "venue", "category", "unit", "notes")
+        if any(not isinstance(row.get(k), str) or not row[k].strip() for k in fields):
+            raise ValueError("Campo obrigatório de rotina inválido")
+        if row["city"] not in allowed_cities and (is_menu or row["city"] != "franca"):
+            raise ValueError("Cidade de referência inválida")
+        identity = tuple(row[k].strip().casefold() for k in fields if k != "notes")
+        if identity in identities:
+            raise ValueError("Referência de rotina duplicada")
+        identities.add(identity)
         price = row.get("price_per_person", row.get("amount_eur"))
         if (type(price) not in (int, float) or not isfinite(price) or price <= 0
                 or not is_https_url(row["source_url"])):
             raise ValueError("Referência de rotina inválida")
         parse_iso_date(row["checked_at"])
     for row in menus:
-        if not row["days"] or not set(row["days"]) <= {"sat", "sun"} or row["currency"] != "EUR":
+        if (not isinstance(row["days"], list) or not row["days"] or len(set(row["days"])) != len(row["days"])
+                or not set(row["days"]) <= {"sat", "sun"} or row["currency"] != "EUR"):
             raise ValueError("Cardápio inválido")
     return {"scope": basket["scope"], "rows": rows, "consumed_eur": float(consumed),
             "purchase_eur": float(purchased), "menus": menus, "recurring": recurring}
+
+
+ROUTINE_BASKET_URL = "https://github.com/clevertondecker/europe-trip/blob/main/data/grocery_weekend_evidence_2026_11.json"
+
+
+def routine_grocery_reference():
+    """Same archive reference shape plus an optional content identity for revalidation."""
+    from hashlib import sha256
+    routine = routine_cost_examples()
+    identity = {k: routine[k] for k in ("scope", "rows", "consumed_eur")}
+    digest = sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return {"weekly_eur_couple": routine["consumed_eur"], "source_url": ROUTINE_BASKET_URL,
+            "checked_at": max(row["checked_at"] for row in routine["rows"]),
+            "city_specific": False, "basket_digest": digest}
+
+
+def routine_grocery_period_amount(nights):
+    from decimal import Decimal, ROUND_HALF_UP
+    if type(nights) is not int or not 1 <= nights <= 100:
+        raise ValueError("Período de consumo inválido")
+    weekly = Decimal(str(routine_grocery_reference()["weekly_eur_couple"]))
+    return float((weekly * nights / 7).quantize(Decimal(".01"), rounding=ROUND_HALF_UP))

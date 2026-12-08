@@ -174,6 +174,8 @@ def monthly_finance_rows(records, window, seen):
             "Utilidades desconhecidas: " + (", ".join(unknown) or "nenhuma"),
             "Taxas obrigatórias completas, disponibilidade, internet e espaço de trabalho não verificados.",
         ]
+        if x.get("price_source_caveat"):
+            notes.append(x["price_source_caveat"])
         rows.append(_row("monthly_data47b", x["platform"] + ":" + x["listing_id"],
                          x["base_id"], x["name"], x["currency"], x["source_url"], x["checked_at"],
                          amount=x["advertised_monthly"], unit=unit,

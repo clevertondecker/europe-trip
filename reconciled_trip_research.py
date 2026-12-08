@@ -44,7 +44,7 @@ def grocery_reference(data:dict|None=None)->dict:
     """Total of only four photographed unit prices, NOT a food budget."""
     payload=data if data is not None else load_extended_research()
     # Preserve the historical outing sample; later routine observations are not a new outing budget.
-    rows=[row for row in payload["groceries"] if row.get("checked_at", payload["checked_at"]) == payload["checked_at"]]
+    rows=[row for row in payload["groceries"] if row.get("purpose", "historical_outing_and_routine") == "historical_outing_and_routine"]
     return {"rows":rows,"sample_basket_eur":round(sum(float(x["amount_eur"]) for x in rows),2),
             "not_complete_food_basket":True,"not_city_specific":True}
 

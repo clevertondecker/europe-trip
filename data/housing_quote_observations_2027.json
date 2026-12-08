@@ -4035,7 +4035,8 @@
         "download_mbps": null,
         "upload_mbps": null,
         "workspace_advertised": true
-      }
+      },
+      "price_source_caveat": "Seguro residencial obrigatório, valor desconhecido; eletricidade acima de 500 kWh/mês pode ser cobrada; limpeza final obrigatória €80 (confirmar cobrança adicional); enxoval opcional €35/pessoa; reserva até seis meses antes. Snapshot antigo, confirmar vigência. Nenhum valor desconhecido equivale a zero."
     }
   ]
 }
