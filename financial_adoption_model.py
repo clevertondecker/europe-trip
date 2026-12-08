@@ -1,6 +1,6 @@
 """FIN06B: explicitly adopted estimates, scoped to one account and TripPlan.
 
-Only session decisions, never a booking or a persisted document. Price calculations
+Runtime decisions, never a booking. Private archive stores original inputs. Price calculations
 remain in FIN02/FIN03B and scenario_total. Incompatible records stay reviewable.
 """
 from copy import deepcopy
@@ -53,13 +53,19 @@ def decisions(state, plan):
 def _save(state, plan, kind, record):
     records = decisions(state, plan)
     records[kind] = {"scope": _scope(plan, kind), **deepcopy(record)}
+    _publish(state, plan, records)
+
+
+def _publish(state, plan, records):
+    if records != decisions(state, plan):
+        state["ux36_cloud_dirty"] = True
     state[KEY] = {"owner": _owner(state, plan), "records": records}
 
 
 def remove_adoption(state, plan, kind):
     records = decisions(state, plan)
     records.pop(kind, None)
-    state[KEY] = {"owner": _owner(state, plan), "records": records}
+    _publish(state, plan, records)
 
 
 def _fx(value):
@@ -102,7 +108,8 @@ def adopt_housing(state, plan, inputs, tax_provision):
              source_url=row["source_url"], checked_at=row["checked_at"],
              currency=row["currency"], unit=row["unit"],
              charged_months=inputs["charged_months"])
-    _save(state, plan, "housing", {"value": h, "eur_fx": eur, "chf_fx": chf,
+    from financial_adoption_archive import housing_inputs
+    _save(state, plan, "housing", {"inputs": housing_inputs(inputs), "value": h, "eur_fx": eur, "chf_fx": chf,
         "source_version": housing_source_version() if row["kind"] != "assisted" else None,
         "source_id": row["id"], "source_fingerprint": _digest({k:v for k,v in row.items() if k != "related_observations"}),
         "conditions": {"limitations": row["limitations"], "contract_terms": row["contract_terms"],
@@ -130,7 +137,7 @@ def adopt_italy(state, plan, inputs):
         snapshot=snapshot, visits=visits)
     if not preview["eligible"]:
         raise ValueError("Hipótese italiana incompleta")
-    _save(state, plan, "italy", {"value": preview, "eur_fx": inputs["fx"], "source_version": _digest(payload)})
+    _save(state, plan, "italy", {"inputs": {k: deepcopy(inputs[k]) for k in ("variant", "values", "fx", "remaining", "allocations", "days")}, "value": preview, "eur_fx": inputs["fx"], "source_version": _digest(payload)})
 
 
 def common_grocery_reference():
@@ -182,27 +189,38 @@ def resolve_adoptions(plan, records, tax_provision):
         record = (records or {}).get(kind)
         if record is None:
             continue
-        value = record["value"]
+        from financial_adoption_archive import canonical, materialize_record
+        value = record.get("value")
         reason = None
-        if record["scope"] != _scope(plan, kind):
+        if canonical(record["scope"]) != canonical(_scope(plan, kind)):
             reason = ("Cidade, período ou referência financeira alterados"
                       if kind in ("housing", "food") else "Datas, duração, distribuição ou visitas italianas alteradas")
-        elif kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
-            reason = "Provisão de taxas alterada; revise a dedução"
         elif kind in ("housing", "italy", "food"):
             try:
                 if kind == "housing" and record.get("source_version") is not None and record["source_version"] != housing_source_version():
                     reason = "Inventário público de moradia atualizado; revise a referência"
                 elif kind == "italy" and record.get("source_version") != _digest(load_honeymoon()):
                     reason = "Pesquisa italiana atualizada; revise a hipótese"
+                elif kind == "housing" and value is None and record.get("source_version") is None:
+                    reason = "Referência privada recuperada; reconfirme no editor de moradia"
                 elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
                     reason = "Cesta histórica atualizada; revise a hipótese"
             except (OSError, ValueError, KeyError, TypeError):
                 reason = "Fonte da hipótese indisponível; revise antes de reutilizar"
         if reason is None:
+            try:
+                if value is None:
+                    record = materialize_record(kind, record, plan, tax_provision)
+                    value = record["value"]
+                if kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
+                    reason = "Provisão de taxas alterada; revise a dedução"
+            except (ValueError, KeyError, TypeError, OSError):
+                reason = "Não foi possível reconstruir a hipótese; revise suas premissas"
+        if reason is None:
             active[kind] = record
+        value = value or {}
         status[kind] = {"state": "review" if reason else "adopted", "reason": reason,
-                        "name": value["name"] if kind == "housing" else value["label"],
+                        "name": value.get("name" if kind == "housing" else "label") or record.get("inputs", {}).get("row", {}).get("name") or LABELS[kind],
                         "eur_fx": record["eur_fx"], "chf_fx": record.get("chf_fx"),
                         "conditions": deepcopy(record.get("conditions")),
                         "amount_brl": value.get("known_expense_brl") if kind == "housing" else value.get("replacement_brl")}
@@ -265,7 +283,7 @@ def adopt_fare(state, plan, dest, choices):
     records = decisions(state, plan)
     fares = records.setdefault("fares", {})
     fares[dest] = {"scope": _fare_scope(plan, dest, reference, groups), "choices": deepcopy(choices)}
-    state[KEY] = {"owner": _owner(state, plan), "records": records}
+    _publish(state, plan, records)
 
 
 def remove_fare(state, plan, dest):
@@ -273,7 +291,7 @@ def remove_fare(state, plan, dest):
     records.get("fares", {}).pop(_canonical(dest), None)
     if not records.get("fares"):
         records.pop("fares", None)
-    state[KEY] = {"owner": _owner(state, plan), "records": records}
+    _publish(state, plan, records)
 
 
 def resolve_fares(plan, destination_ids, references, records, groups=None):
@@ -284,7 +302,7 @@ def resolve_fares(plan, destination_ids, references, records, groups=None):
             continue
         current = references.get(dest)
         if (current is None or grouped_journey(plan, dest, groups)
-                or saved["scope"] != _fare_scope(plan, dest, current, groups)
+                or _digest(saved["scope"]) != _digest(_fare_scope(plan, dest, current, groups))
                 or any(choice is not None and choice not in (current.get(direction) or {}).get("references", [])
                        for direction, choice in saved["choices"].items())):
             status[dest] = "review"
