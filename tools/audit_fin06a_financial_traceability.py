@@ -22,14 +22,33 @@ from official_budget_model import official_budget_for_plan, REFERENCE_EUR_BRL, R
 from rec08_economic_comparison_model import housing_window
 from route_budget_model import current_itinerary_projection, route_budget_projection
 from trip_plan_model import new_plan, validate_plan
+from itinerary_flow_model import (add_undated_choices, upsert_choice, remove_choice,
+                                  selected_rows, FRANCE_STAGE)
+from destination_identity import outing_destination_id
+from ux502_destination_interests_model import empty_interests, set_interest
+from trip01_supplemental_discovery import build_trip_discovery
 from unified_budget import resolve_french_budget, scenario_total
+
+
+PUBLIC_DESTINATIONS = ("nancy", "strasbourg", "mulhouse", "basel", "interlaken")
+
+
+def synthetic_plan():
+    plan = new_plan(base="metz")
+    plan["plan_id"] = "trip-fin06a-synthetic"
+    return plan
+
+
+def consumer_fixture(catalog):
+    plan = add_undated_choices(synthetic_plan(), catalog, list(PUBLIC_DESTINATIONS),
+                              FRANCE_STAGE)
+    return upsert_choice(plan, catalog, "mulhouse", ["mulhouse_train"])
 
 
 def audit():
     data = load_data()
     catalog, routes = load_attractions(), load_base_routes()
-    plan = new_plan(base="metz")
-    plan["plan_id"] = "trip-fin06a-synthetic"
+    plan = synthetic_plan()
     before = deepcopy((data, catalog, routes, plan))
     scenario = get_scenario(data, plan["budget_scenario"])
     budget = resolve_french_budget(scenario, False)
@@ -62,13 +81,44 @@ def audit():
     add("base_change", {**deepcopy(known), "base_city": "strasbourg"})
     add("europe_longer", changed(total_days=75))
     shorter = changed(italy_days=15)
+    extended = changed(italy_days=15, total_days=75)
     add("italy_15_without_hypothesis", shorter)
+    add("italy_15_extended_without_hypothesis", extended)
     add("higher_outing_fx", known, eur_fx=7.3)
     add("target_60k", known, target=60000)
     add("target_70k", known, target=70000)
     add("dated_visit", {**deepcopy(known), "assignments": {"2027-10-02": "nancy"}})
     add("two_destinations", changed(packages={"nancy": [], "strasbourg": []}))
-    add("wishlist_only", changed(mandatory_destinations=["nancy"]))
+    add("mandatory_preference_only", changed(mandatory_destinations=["nancy"]))
+
+    # Same pure edit contracts used by planning_session, not persisted UI state.
+    discovery = build_trip_discovery()
+    wishes = set_interest(empty_interests(), "nancy", "interested", discovery)
+    wishes_before = deepcopy(wishes)
+    canonical = {}
+    def record(name, candidate):
+        validate_plan(candidate)
+        add(name, candidate)
+        canonical[name] = {
+            "revision": candidate["revision"],
+            "packages": deepcopy(candidate["packages"]),
+            "flexible_visits": deepcopy(candidate["flexible_visits"]),
+            "selected": selected_rows(candidate, catalog),
+            "wish_ids": [outing_destination_id(x["destination_id"]) for x in wishes["items"]],
+        }
+        return candidate
+
+    current = record("wish_only", plan)
+    current = record("canonical_known", add_undated_choices(current, catalog, ["nancy"], FRANCE_STAGE))
+    current = record("canonical_unknown", add_undated_choices(current, catalog, ["interlaken"], FRANCE_STAGE))
+    current = record("canonical_mulhouse", add_undated_choices(current, catalog, ["mulhouse"], FRANCE_STAGE))
+    current = record("canonical_paid", upsert_choice(current, catalog, "mulhouse", ["mulhouse_train"]))
+    current = record("canonical_unpaid", upsert_choice(current, catalog, "mulhouse", []))
+    for dest in ("mulhouse", "interlaken", "nancy"):
+        current = record("canonical_remove_" + dest, remove_choice(current, catalog, dest))
+    if wishes != wishes_before:
+        raise AssertionError("Route editing mutated the separate wishlist")
+    add("consumer_fixture", consumer_fixture(catalog))
 
     # Reuse the exact simulation/ledger contracts. All input values below
     # are invented fixtures to exercise behavior, not market estimates.
@@ -127,6 +177,8 @@ def audit():
         if name == "fifteen_days" and preview["eligible"]:
             custom("italy_15_with_hypothesis", shorter,
                    italy_override_brl=preview["replacement_brl"], italy=preview)
+            custom("italy_15_extended_with_hypothesis", extended,
+                   italy_override_brl=preview["replacement_brl"], italy=preview)
 
     if "italy_15_with_hypothesis" not in reports:
         raise AssertionError("Synthetic compatible Italy hypothesis was not eligible")
@@ -157,7 +209,15 @@ def audit():
         "housing_prorata": "empty", "housing_two_months": "housing_prorata",
         "housing_with_deposit": "empty", "higher_outing_fx": "known_destination",
         "reprice_inherited_euro": "known_destination", "target_70k": "target_60k",
-        "dated_visit": "known_destination", "wishlist_only": "empty",
+        "dated_visit": "known_destination", "mandatory_preference_only": "empty",
+        "wish_only": "empty", "canonical_known": "wish_only",
+        "canonical_unknown": "canonical_known", "canonical_mulhouse": "canonical_unknown",
+        "canonical_paid": "canonical_mulhouse", "canonical_unpaid": "canonical_paid",
+        "canonical_remove_mulhouse": "canonical_unpaid",
+        "canonical_remove_interlaken": "canonical_remove_mulhouse",
+        "canonical_remove_nancy": "canonical_remove_interlaken",
+        "italy_15_extended_without_hypothesis": "empty",
+        "italy_15_extended_with_hypothesis": "italy_15_extended_without_hypothesis",
     }
     diagnostics = {}
     for after, initial in pairs.items():
@@ -172,8 +232,9 @@ def audit():
             "other_pending_before": a["other_pending"], "other_pending_after": b["other_pending"],
         }
     official = official_budget_for_plan(data, False, public_five, catalog, routes)
-    comparison = compare_route_estimates(reports["five_public_destinations"],
-                                         reports["five_public_destinations"])
+    # Independent executions test model consistency only; UI parity is in AppTest.
+    comparison = compare_route_estimates(reports["consumer_fixture"],
+                                         project(consumer_fixture(catalog)))
     if (data, catalog, routes, plan) != before:
         raise AssertionError("Audit mutated input data")
     return {
@@ -187,6 +248,7 @@ def audit():
                     "five_destinations_are_synthetic": True},
         "scenarios": {name: summary(report) for name, report in reports.items()},
         "diagnostics": diagnostics,
+        "canonical_edits": canonical,
         "italy_cases": italy_cases,
         "monthly_example_eur": {"prorata": monthly_stay_amount(650, 59),
                                  "two_months": monthly_stay_amount(650, 59, 2)},
@@ -195,7 +257,8 @@ def audit():
                                 "same_scope_comparison_delta_brl": comparison["partial_delta_brl"]},
         "limitations": ["No live workbook or private plan accessed.",
                         "Grouped routes are not represented in the financial producer.",
-                        "Manual values exercise contracts only; no 2027 quotes."],
+                        "Manual values exercise mathematical substitution only; no functional adoption or 2027 quotes.",
+                        "Consumer AppTest results are separate from this model replay."],
     }
 
 
