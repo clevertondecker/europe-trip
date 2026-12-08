@@ -1,6 +1,6 @@
 # FIN06A — Rastreabilidade financeira e fundamento das estimativas
 
-**Estado:** auditoria estática consolidada + replay público implementado; execução e CI a validar.  
+**Estado:** rodada final ampliada; CI do HEAD `406a41c` aprovada (run 48046973444), anterior aos novos testes. Aceite do novo HEAD depende dos receipts executados abaixo.  
 **Base auditada:** `a8ef164d164772d6e0c6414ab063d14f22fb6c0a` (main na abertura da auditoria).  
 **Escopo:** snapshot versionado, produtores/consumidores Python e catálogos versionados. Não foram consultados planos, cotações privadas, credenciais ou valores da planilha privada em tempo real. Nenhuma pesquisa de mercado nova.
 
@@ -151,14 +151,14 @@ Executar `python -m tools.audit_fin06a_financial_traceability` na raiz. O JSON c
 | Mudar base para Strasbourg | tarifa de Nancy depende da matriz; demais provisões comuns inalteradas | itinerary_cost_basis/package_cost |
 | Aumentar total para 75 | 65 dias na base; supermercado, aluguel, restaurantes, urbano proporcionais | scenario_total |
 | Aumentar Itália a 15 mantendo total | 55 dias na base; Itália não cresce sem hipótese | scenario_total |
-| Adotar FIN03B | substitui só a Itália, com ledger compatível | italy_budget_preview/scenario_total |
-| Adotar aluguel mensal | R$8.053,50 ou R$8.190 para hipótese €650; não altera outras rubricas | scenario_total/FIN02 |
+| Injetar hipótese FIN03B elegível | substitui só a Itália, com ledger compatível | italy_budget_preview/scenario_total |
+| Injetar hipótese mensal | R$8.053,50 ou R$8.190 para hipótese €650; não altera outras rubricas | scenario_total/FIN02 |
 | Alterar FX de passeios | Nancy +R$28 se 6,30→7,30; BRL históricos inalterados | route_budget_projection |
 | Reprecificar FX histórico explicitamente | altera quatro parcelas EUR herdadas; não aérea, reserva, Itália histórica | scenario_total |
 | Alterar meta | nenhuma alteração de custo, apenas diferença comparativa | route_budget_projection |
 | Organizar Nancy em data | sem alteração de preço; escopo de hipótese FIN04A pode ser invalidado | outing_hypothesis_scope |
 | Agrupar passeios | sem cálculo de economia: produtor não recebe grupo; cobra por destino | package_cost |
-| Wishlist apenas | fora dos custos até seleção em packages/visitas flexíveis | selected_rows |
+| Preferência obrigatória apenas | fora dos custos até seleção em packages/visitas flexíveis | selected_rows |
 
 ### Consumidores
 
@@ -172,7 +172,48 @@ Executar `python -m tools.audit_fin06a_financial_traceability` na raiz. O JSON c
 | REC08 | project_economics → compare_stay_scenarios | Cesta específica e hipóteses independentes, não aplicada ao orçamento |
 | Planejar | `ux121_overview_ui.render_overview` → `itinerary_flow_ui._compact_budget` → `current_itinerary_projection` | Mesmo produtor padrão da Visão financeira; validar paridade visual integrada com testes existentes |
 
-A Visão financeira e os detalhes compartilham o produtor, porém o modo padrão não inclui hipótese local/italiana aprovada apenas em simulação. Não classificar a diferença como erro de soma. Comparação idêntica deve ter delta zero; não comparar cestas, dias ou FX distintos como se fossem equivalentes. A memória do cálculo histórico é separada da estimativa do roteiro. Uma verificação runtime de todas as telas exige CI/AppTest; não está demonstrada apenas pela inspeção.
+A Visão financeira e os detalhes compartilham o produtor, porém o modo padrão não inclui hipótese local/italiana aprovada apenas em simulação. Não classificar a diferença como erro de soma. Comparação de duas execuções independentes do mesmo fixture deve ter delta zero (consistência de modelo, não paridade de UI); não comparar cestas, dias ou FX distintos como se fossem equivalentes. A memória do cálculo histórico é separada da estimativa do roteiro. Uma verificação runtime de todas as telas exige CI/AppTest; não está demonstrada apenas pela inspeção.
+
+### Rodada final: operações canônicas e paridade
+
+`planning_session.commit_undated_destinations`, `commit_outing` e `delete_outing` delegam às operações canônicas de `itinerary_flow_model` (diretamente ou por UX45). O novo replay utiliza `add_undated_choices`, `upsert_choice`, `remove_choice`, compara revisão, pacotes, visitas, IDs canônicos, seleção e pendências. Destino sem atrações é metadata-only em flexible_visits; não necessita pacote vazio. A inclusão/remoção de atração sincroniza packages e flexible_visits na mesma revisão. A remoção limpa também assignments do destino. O teste direto de assignments continua diagnóstico isolado, não comprova a jornada de agendamento.
+
+Minha lista usa `ux502_destination_interests_model` e `ux502_interests` na sessão, não mandatory_destinations. O replay usa `set_interest(empty_interests(), ...)` com descoberta versionada, conserva Nancy desejada antes, durante e depois da inclusão no TripPlan, e verifica que a lista não foi alterada. A preferência obrigatória é cenário separado.
+
+O AppTest reutiliza o padrão de CONS01 e renderiza `_compact_budget`, `render_budget_summary`, `render_budget_details`, `_render_housing` e `render_route_budget` com o mesmo fixture público (Metz, 10+60, cinco destinos, Cité du Train, FX 6,30/7,10, snapshot 70k, sem hipóteses locais). Em Simulações, usa o renderer real com result/composition equivalentes ao padrão; não aciona o formulário completo da app ou a jornada de confirmação de hipóteses. Cotações exibe somente a provisão de aluguel. O editor de cotações privadas no detalhamento é isolado por patch; os cálculos e renderizadores não são substituídos. A quantidade de destinos é verificada no fixture e no ledger, não inventada como métrica de Cotações.
+
+| Consumidor | Métrica esperada (antes da nova execução) | Escopo |
+|---|---:|---|
+| Planejar | R$66.986,88 | Subtotal, 5 destinos |
+| Visão financeira | R$66.986,88 | Subtotal, 5 destinos |
+| Simulações | R$66.986,88 | Subtotal, entradas equivalentes do renderer |
+| Memória de cálculo atual | R$66.986,88 | Subtotal |
+| Memória histórica | R$69.683,00 | Provisão original, sem excedente; não forçar igualdade |
+| Cotações | R$10.937,00 | Aluguel apenas, não subtotal |
+
+### Duração italiana isolada
+
+| Cenário | Itália / temporada / total (dias) | Hipótese | Comportamento a verificar |
+|---|---|---|---|
+| Original | 10 / 60 / 70 | Histórica | Base de comparação |
+| Redistribuição | 15 / 55 / 70 | Histórica | Itália fixa, quatro parcelas europeias proporcionais |
+| Redistribuição | 15 / 55 / 70 | FIN03B elegível injetada | Substituição Itália sem mudar parcelas europeias |
+| Ampliação | 15 / 60 / 75 | Histórica | Itália fixa; parcelas europeias e subtotal iguais ao original |
+| Ampliação | 15 / 60 / 75 | FIN03B elegível injetada | Substituição Itália; temporada preservada |
+
+A hipótese sintética dos 15 dias usa 14 noites e os mesmos valores manuais em ambos os casos. É uma validação de cálculo, não preço futuro. O teste exige igualdade das parcelas europeias com e sem substituição no mesmo período; o valor adicional da Itália decorre do cálculo FIN03B, não de 50% de acréscimo.
+
+### Níveis de evidência de adoção
+
+| Nível | Evidência |
+|---|---|
+| Substituição matemática | `custom` chama scenario_total, compose_budget, route_budget_projection; não confirma nada em UI |
+| Elegibilidade | italy_budget_preview valida inputs/escopo; FIN02 housing_finance_hypothesis valida condições da janela |
+| Adoção funcional | Regressões FIN02/FIN03B/FIN05D; confirmação e passagem explícitas nos contratos da simulação |
+| Continuidade | FIN05D testa escopo de plano, cidade, janela, identidade, revisão de entradas e revogação de aprovação |
+| Orçamento principal | Não implementado: Planejar, Visão e aluguel atual de Cotações continuam com provisões padrão |
+
+O campo de relatório `italy_hypothesis_adopted` é a nomenclatura do produtor, não evidência de confirmação pelo usuário no replay. Não persistir hipótese nesta etapa.
 
 ## 10. Matriz de aproveitamento e atualidade
 
@@ -223,6 +264,22 @@ Consulta e período de validade são distintos. Preços de atrações e passes p
 
 **FIN06D:** expor categoria, fonte e data de consulta, período, hipótese aplicada, unidade, componentes, lacunas e diferenças de alternativas comparáveis. Separar despesas, reserva e necessidade de caixa. Não exibir score financeiro inventado, margem garantida ou zeros falsos.
 
+### Backlog de integração orientado a contratos
+
+| Informação existente | Contrato reutilizável | Limitação | Próxima ação | PR |
+|---|---|---|---|---|
+| Cesta alimentar comum | REC08 project_economics, planning_entries | Cesta sem itens e dias/noites diferentes | Tornar frequência e unidade explícitas; pesquisar somente lacunas da cesta real | FIN06B/C |
+| Refeições locais | REC08 scenario_dining_references | Secundárias sem agregado supported | Validar amostras de finalistas e hábitos, sem inferir média | FIN06C |
+| Moradia | FIN02 housing_finance_hypothesis, FIN05D handoff | Adoção na simulação; ofertas não garantidas | Reavaliar janela, casal, unidade, taxas/utilidades/caução; trabalho remoto; não escolher mínimo | FIN06B/C |
+| Itália | ITA03 prepare_fin03b_inputs, FIN03B preview e fingerprint | Referências históricas, seleção e duração condicionais | Uma opção por noite; café/taxa/traslados e cobertura; atualizar apenas ausências materiais | FIN06B/C |
+| Passeios | REC08 _rail, LOG01D project_fare_planning, catálogo atrações | Sentidos independentes, desconto/retorno incertos | Reusar referências elegíveis com unidades e condições; completar retorno/última milha/pernoite dos escolhidos | FIN06B/C |
+| Aéreo | Workbook e LOG02B | Agregado e logística sem tarifa | Confirmar trechos/bagagem, depois cotar amostras multidestinos | FIN06C |
+| Urbano e demais | REC08 urban_pass_references, FIN03A | Cobrança e vigência incompletas | Verificar produto, frequência, seguro e encargos apenas se materiais | FIN06C |
+
+FIN06B deve usar o produtor compartilhado e o ciclo de vida já existente: hipótese explicitamente selecionada, compatibilidade de fonte/unidade/moeda/escopo, revisão pelo usuário, composição e reavaliação. Mudanças de base/janela/duração invalidam moradia; Itália deve revalidar noites, distribuição, atrações, alocação aeroportuária e valores; passeios reavaliam destino, datas, grupos, retorno, desconto e FX. Planejar, Visão, memória atual, Cotações e a comparação devem consumir a mesma projeção corrente sob premissas equivalentes; a referência histórica permanece separada. Preferir estado de sessão existente inicialmente; persistência só se houver requisito de continuidade entre sessões/planos e contrato de migração aprovado. Não criar schema por antecipação.
+
+FIN06C: reutilizável agora = ingressos identificados e referências documentadas; exige adaptação = cesta/hipóteses locais, tarifas direcionais e ITA03; exige atualização = ofertas e condições de finalistas; inexistente/não confirmado = cotações aéreas completas, retornos/encargos específicos. Priorizar moradia, alimentação, Itália, aéreo, passeios escolhidos, urbano e demais; não pesquisar todas as 34 bases nem refinar preço sem efeito decisório.
+
 ## 13. Reprodução e aceite
 
 ```sh
@@ -232,4 +289,8 @@ python -m unittest tests.test_fin06a_financial_traceability
 
 Reutilizar regressões `test_unified_budget`, `test_drive_sync`, `test_fin02_housing_finance`, `test_fin03a_budget_composition`, `test_fin03b_italy_budget`, `test_fin04a_route_budget`, `test_fin05a_financial_dashboard`, `test_fin05c_financial_comparison`, `test_fin05d_quote_journey`, `test_rec08_economic_comparison`, `test_cons01_cross_screen_consistency` e a CI existente `.github/workflows/validate.yml` (contratos, syntax, reachability e quatro shards unittest com receipts). Nenhuma alteração produtiva nem novo schema. O replay não substitui testes de UI ou validação documental das fontes.
 
-**Pendências de aceite:** validar execução do replay e CI; confirmar os rótulos/unidades históricos do workbook se houver acesso autorizado, sem exportar dados privados. A origem individual de preços antigos permanece desconhecida. Não afirmar que a captura privada foi reproduzida exatamente. Manter PR draft, sem merge.
+O novo teste `test_cli_executed_and_diagnostic_receipt` executa o comando CLI em subprocesso, analisa JSON e imprime `FIN06A_CLI_OBSERVED` com valores, destinos, grupos e pendências. O AppTest imprime `FIN06A_UI_OBSERVED` após verificar métricas reais. Esses markers pertencem aos logs do shard, não são logs fabricados nesta documentação.
+
+**Execução anterior verificada:** GitHub Actions run [48046973444](https://github.com/clevertondecker/europe-trip/actions/runs/48046973444), HEAD 406a41c, conclusão success. A execução anterior não valida a rodada final. A execução local não está disponível neste ambiente (DNS do GitHub indisponível); os comandos e testes são executados na CI existente, sem alterar a workflow. O novo HEAD precisa de verificação e transcrição dos receipts.
+
+**Pendências de aceite:** validar execução do replay ampliado, AppTest e CI final; confirmar os rótulos/unidades históricos do workbook se houver acesso autorizado, sem exportar dados privados. A origem individual de preços antigos permanece desconhecida. Não afirmar que a captura privada foi reproduzida exatamente. Manter PR draft, sem merge.
