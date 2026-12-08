@@ -94,7 +94,8 @@ def _profile(projection,row,names,dest_names,priorities):
     missing=[dest_names[c["destination_id"]] for c in row["destinations"]
              if c["mandatory"] and c["state"]!="local" and c["inbound"]["state"]!="classified"]
     long=[dest_names[c["destination_id"]] for c in row["destinations"]
-          if c["state"]!="local" and any(c[r]["effort"]=="consider_overnight" for r in ("outbound","inbound"))]
+          if c["state"]!="local" and any(c[r]["effort"]=="consider_overnight"
+             and "material_context_divergence" not in c[r]["alerts"] for r in ("outbound","inbound"))]
     n=row["coverage"]["nonlocal"]
     outbound=sum(c["state"]!="local" and c["outbound"]["state"]=="classified" for c in row["destinations"])
     inbound=sum(c["state"]!="local" and c["inbound"]["state"]=="classified" for c in row["destinations"])
@@ -102,6 +103,9 @@ def _profile(projection,row,names,dest_names,priorities):
     with st.container(border=True):
         st.markdown("**"+names[base]+"**")
         st.caption(f"Ida: {outbound}/{n} · retorno: {inbound}/{n} destinos não locais")
+        low=sum(c["state"]!="local" and c["outbound"]["effort"]=="low"
+                and "material_context_divergence" not in c["outbound"]["alerts"] for c in row["destinations"])
+        st.caption(f"{low}/{n} destinos não locais com referência de ida de baixo esforço.")
         def example(d,better):
             verb="menor" if better else "maior"
             return (f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: referência '
@@ -153,8 +157,10 @@ def _render_basket(projection,names,dest_names):
             for b in eligible:
                 if b is basket:
                     continue
-                st.caption(ROLE[b["role"]]+" · "+SEMANTICS[b["semantics"]]+" · "+
+                st.caption(ROLE[b["role"]]+" · "+SEMANTICS[b["semantics"]]+f' · {len(b["destination_ids"])}/{b["scope_count"]} destinos · '+
                            ", ".join(dest_names[d] for d in b["destination_ids"]))
+                if b["mandatory_omitted"]:
+                    st.caption("Imperdíveis fora desta soma: "+", ".join(dest_names[d] for d in b["mandatory_omitted"]))
                 st.write(" · ".join(names[k]+": "+format_minutes(v) for k,v in b["totals"].items()))
     st.caption("Cada destino representa uma visita independente. Não inclui última milha, combinações de passeios ou horários futuros.")
 
@@ -186,6 +192,14 @@ def _render_sources(projection,names,dest_names):
                     st.caption(d["details"]["notes"])
                 if "material_context_divergence" in d["alerts"]:
                     st.caption("Referências divergentes: não usar como uma duração típica.")
+                if "crosscheck_pending" in d["alerts"]:
+                    st.caption("Confirmação cruzada pendente.")
+                if "shared_feed_not_independent" in d["alerts"]:
+                    st.caption("Fontes com feed compartilhado não são confirmações independentes.")
+                if "weekday_sample_not_weekend_proof" in d["alerts"]:
+                    st.caption("Amostra de dia útil; serviço de fim de semana não confirmado.")
+                if "integral_option_check_last_mile" in d["alerts"]:
+                    st.caption("Opção integral; verificar acesso local.")
                 if "station_identity_incomplete" in d["alerts"] or "scope_unresolved" in d["alerts"]:
                     st.caption("Escopo/estações não completamente documentados.")
                 label_prefix=names[row["base_id"]]+" · "+ROLE[role].lower()
