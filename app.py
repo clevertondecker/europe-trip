@@ -1577,10 +1577,6 @@ elif page == "Orçamento":
             spend = st.slider("Gasto por saída (€ para o casal)",15,150,value=60,step=5,
                               key="unified_outing_cost",disabled=not custom or use_budget_dining or inherited_food is not None)
             reference_fx=french["reference_fx_eur"]
-            review_fx=st.session_state.pop("fin06b1_review_fx",None)
-            if review_fx is not None and 0.1<=review_fx<=20.0:
-                st.session_state["fin01_fx_override"]=True
-                st.session_state["unified_fx"]=float(review_fx)
             fx_override=st.checkbox("Aplicar hipótese cambial aos custos",key="fin01_fx_override",disabled=not custom)
             input_fx = st.number_input("Câmbio efetivo simulado (R$/€)",0.1,20.0,reference_fx or REFERENCE_EUR_BRL,0.05,
                                  key="unified_fx",disabled=not custom or not fx_override,format="%.5f")
@@ -1595,6 +1591,11 @@ elif page == "Orçamento":
                            "A hipótese substitui essa taxa, sem acrescentar automaticamente outra margem.")
             else:
                 st.warning("Câmbio de origem não documentado; provisões em reais não serão reprecificadas.")
+            review_food_fx=fx
+            if focus=="food" and "fin06b1_review_fx" in st.session_state:
+                review_food_fx=st.number_input("Câmbio da hipótese de alimentação (R$/€)",min_value=0.1,max_value=1000.,
+                    value=float(st.session_state["fin06b1_review_fx"]),step=0.05,key="fin06b1_food_fx")
+                st.caption("Este câmbio aplica-se apenas ao consumo personalizado, não às outras rubricas.")
             grocery_override=None
             common_basket=False
             if st.checkbox("Informar consumo de supermercado (€ por dia, casal)",key="fin01_grocery_override",disabled=not custom or inherited_food is not None) and custom and inherited_food is None:
@@ -1619,14 +1620,14 @@ elif page == "Orçamento":
                     from financial_adoption_model import adopt_food
                     try:
                         adopt_food(st.session_state, active_plan(), base_id=selected_base_id,
-                            window=window, scenario_id=scenario_id, fx=fx,
+                            window=window, scenario_id=scenario_id, fx=review_food_fx,
                             groceries_eur_day=grocery_override, common_basket=common_basket,
                             use_budget_dining=use_budget_dining, outings=outings, spend=spend)
                     except ValueError as exc:
                         st.warning(str(exc))
                     else:
                         st.success("Hipóteses de consumo adotadas. Salve o planejamento para recuperá-las; não são preços locais confirmados.")
-            food_fx=fx
+            food_fx=review_food_fx
             if inherited_food is not None:
                 grocery_override=inherited_food["groceries_eur_day"]
                 use_budget_dining=inherited_food["use_budget_dining"]

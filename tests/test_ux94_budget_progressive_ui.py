@@ -20,6 +20,8 @@ class ProgressiveBudgetAppTests(unittest.TestCase):
             sum(x.label=="Cidade-base hipotética" for x in app.selectbox),1)
         self.assertIn("unified_stay",{x.key for x in app.slider})
         self.assertIn("unified_outings",{x.key for x in app.slider})
+        self.assertFalse(app.slider(key="unified_stay").disabled)
+        app.checkbox(key="ux127_custom_simulation").uncheck().run()
         self.assertTrue(app.slider(key="unified_stay").disabled)
         app.checkbox(key="ux127_custom_simulation").check().run()
         self.assertFalse(app.slider(key="unified_stay").disabled)

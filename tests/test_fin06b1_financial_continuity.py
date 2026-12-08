@@ -186,6 +186,33 @@ class FinancialReviewNavigationTests(unittest.TestCase):
         self.assertEqual(decisions(state,plan),before)
         self.assertEqual(state["advisor_plan"],plan)
 
+    def test_first_simulation_is_editable_and_reset_preserves_decisions(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        from decimal import Decimal
+        root=Path(__file__).resolve().parents[1]
+        app=AppTest.from_file(str(root/"app.py"),default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        plan=deepcopy(app.session_state["advisor_plan"])
+        app.button(key="ux64_sidebar_nav_2").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(app.slider(key="unified_stay").disabled)
+        def totals():
+            return {m.label:m.value for m in app.metric}
+        self.assertEqual(totals()["Subtotal das despesas consideradas"],totals()["Subtotal parcial · roteiro atual"])
+        baseline=totals()["Subtotal das despesas consideradas"]
+        app.number_input(key="unified_flight_extra").set_value(500).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertNotEqual(totals()["Subtotal das despesas consideradas"],baseline)
+        app.button(key="fin06b1_reset_alternative").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(totals()["Subtotal das despesas consideradas"],baseline)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        self.assertEqual(decisions(app.session_state,plan),{})
+        app.checkbox(key="ux127_custom_simulation").uncheck().run()
+        self.assertTrue(app.slider(key="unified_stay").disabled)
+
     def test_decision_cards_use_existing_projection_and_navigation(self):
         from streamlit.testing.v1 import AppTest
         plan=consumer_fixture(load_attractions())
