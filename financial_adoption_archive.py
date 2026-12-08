@@ -307,7 +307,10 @@ def restore_financial_records(section, plan):
 
 def publish_restored(state, plan, records):
     from financial_adoption_model import KEY, _owner
-    state[KEY] = {"owner": _owner(state, plan), "records": deepcopy(records)}
+    if records:
+        state[KEY] = {"owner": _owner(state, plan), "records": deepcopy(records)}
+    else:
+        state.pop(KEY,None)
 
 
 def materialize_record(kind, record, plan, tax_provision):
@@ -316,7 +319,12 @@ def materialize_record(kind, record, plan, tax_provision):
     state = {}
     inputs = deepcopy(record["inputs"])
     if kind == "housing":
-        adopt_housing(state, plan, inputs, tax_provision)
+        from financial_quote_handoff import load_housing_references
+        _, rows = load_housing_references(inputs["window"], plan["plan_id"])
+        row = next((r for r in rows if r["id"] == inputs["row"]["id"] and r["base_id"] == plan["base_city"]),None)
+        if row is None or housing_inputs({**inputs,"row":row}) != inputs:
+            raise ValueError("Referência de moradia não corresponde à fonte atual")
+        adopt_housing(state, plan, {**inputs,"row":row}, tax_provision)
     elif kind == "italy":
         adopt_italy(state, plan, {**inputs, "snapshot": plan.get("italy_proposal"), "visits": _italian_visits(plan)})
     else:
