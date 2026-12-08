@@ -169,7 +169,17 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
     # The owner of UX114 fills this outlet exactly once. In detail areas
     # it stays near navigation, not after a potentially long report.
     if area=="Resumo":
-        render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
+        practical=None
+        if recommendation is not None:
+            try:
+                from practical_trip_comparison_model import project_selected_logistics
+                practical=project_selected_logistics(recommendation,scope,selected,
+                    projection["destinations"],rec06_overlay=rec06_overlay)
+            except Exception:
+                _LOG.exception("UX136BC summary logistics unavailable")
+                st.info("Indicadores DATA51C3 indisponíveis; a comparação econômica permanece independente.")
+        render_comparison_panorama(projection,research,recommendation=recommendation,area=area,
+                                   practical=practical)
         return st.container()
     review_slot=st.expander("Revisar cidade-base no roteiro",expanded=False)
     if area!="Logística":

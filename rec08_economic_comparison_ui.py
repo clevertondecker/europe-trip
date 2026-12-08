@@ -738,7 +738,7 @@ def _calculate_stay_report(projection,key,values,*,options=None):
     return report,values.get(key+"_style","balanced")
 
 
-def preview_stay_scenarios(projection,plan=None):
+def preview_stay_scenarios(projection,plan=None,*,with_origins=False):
     """Recompute without mounting financial widgets; invalid input has no preview."""
     from rec08_economic_comparison_model import stay_scenario_summary,scenario_housing_options
     # The local options belong only to this projection/rerun, never session state.
@@ -746,7 +746,12 @@ def preview_stay_scenarios(projection,plan=None):
     options=scenario_housing_options(projection)
     key,values=_scenario_saved_inputs(projection,plan,st.session_state,options=options)
     report,style=_calculate_stay_report(projection,key,values,options=options)
-    return stay_scenario_summary(report,style)
+    summary=stay_scenario_summary(report,style)
+    if with_origins:
+        origins={base:(city["input_provenance"].get("housing") or {}).get("basis")
+                 for base,city in report["scenarios"][style]["comparison"]["cities"].items()}
+        return summary,origins
+    return summary
 
 
 def render_stay_scenarios(projection,plan=None):

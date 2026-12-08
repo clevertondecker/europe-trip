@@ -86,7 +86,7 @@ def _render_tradeoff_overview(decision,preview,names):
     if current:
         st.caption(f"Prévia atual: {len(current)} de {len(decision['pairs'])} pares com trade-off entre custos equivalentes e mínimo ponderado de ida: "+labels(current)+".")
     if adopted:
-        st.caption("Hipóteses adotadas ou referências documentais (separadas da prévia): "+labels(adopted)+".")
+        st.caption("Hipóteses exploratórias REC08 ou referências documentais (separadas da prévia): "+labels(adopted)+".")
     if current or adopted:
         st.caption("Cada par pode ter rubricas e destinos diferentes. Selecione-o abaixo para conferir o recorte, valores e ressalvas. Não é ranking.")
 
@@ -125,7 +125,7 @@ def _render_pair_difference(pair,preview,names,destinations):
     if pair["tradeoff"] and route and abs(route["difference_min"])>5:
         faster=a if route["outcome"]=="win" else b
         cheaper=b if faster==a else a
-        basis="cesta hipotética completa adotada (separada da prévia)" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
+        basis="cesta hipotética completa REC08 (separada da prévia DATA47E)" if pair["tradeoff_basis"]=="hypothetical" else "cesta documental comparável"
         st.caption(names[faster]+" tem menor mínimo ponderado de ida; "+names[cheaper]+" tem menor custo na "+basis+". Não é vantagem global.")
 
 
@@ -153,7 +153,7 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
         if shared is not None:
             economy=eur(shared,missing="Pendente")+" · subtotal equivalente"
         elif preview is None and e["hypothetical_full_basket_eur"] is not None:
-            economy=eur(e["hypothetical_full_basket_eur"],missing="Pendente")+" · hipótese adotada"
+            economy=eur(e["hypothetical_full_basket_eur"],missing="Pendente")+" · hipótese exploratória REC08"
         else:
             economy="Sem subtotal equivalente"
         coworking=stay.get("coworking")
@@ -206,7 +206,16 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
         st.caption("Há vantagens por dimensão, condicionadas ao recorte comparado; não são uma recomendação global.")
     st.info("Dados insuficientes para recomendar uma base definitiva. "
             "Compare as diferenças e confirme as condições do imóvel e das viagens.")
+    _render_legacy_details(decision,destinations,names,pair,include_work_details=include_work_details)
+
+
+def _render_legacy_details(decision,destinations,names,pair,*,include_work_details=False,preview=None,show_pair=False):
     with st.expander("Detalhes do par e próximas pesquisas",expanded=False):
+        if show_pair:
+            st.caption("REC09 legado · mínimos ponderados de ida; não é a comparação DATA51C3.")
+            _render_tradeoff_overview(decision,preview,names)
+            if pair is not None:
+                _render_pair_difference(pair,preview,names,destinations)
         def names_for(ids):
             return ", ".join(destinations.get(d,d) for d in ids) or "nenhum"
         for pair in ([pair] if pair is not None else []):
@@ -220,10 +229,10 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
                            " · Locais "+names[a]+": "+names_for(p["local_ids"])+
                            " · Locais "+names[b]+": "+names_for(p["peer_local_ids"]))
             if pair["hypothetical_difference_eur"] is not None:
-                st.caption(f'Diferença de cesta hipotética adotada, não da prévia ({names[a]} menos {names[b]}): '
+                st.caption(f'Diferença de cesta hipotética exploratória REC08, não da prévia DATA47E ({names[a]} menos {names[b]}): '
                            +eur(pair["hypothetical_difference_eur"], missing="Não calculável")+".")
             if pair["hypothetical_shared_categories"] and pair["hypothetical_difference_eur"] is None:
-                st.caption("Hipóteses adotadas parciais, separadas da prévia (não custo total):")
+                st.caption("Hipóteses exploratórias REC08 parciais, separadas da prévia DATA47E (não custo total):")
                 st.dataframe([{"Rubrica":LABELS[x["category"]],names[a]+" (€)":x["a_eur"],
                                names[b]+" (€)":x["b_eur"]}
                               for x in pair["hypothetical_shared_categories"]],hide_index=True,width="stretch")
@@ -248,6 +257,115 @@ def render_base_fit(decision,destinations,*,preview=None,include_work_details=Tr
             st.caption(f'Amostra da fila de {decision["research_task_count"]} pendências, não uma ordem de qualidade.')
         st.caption("Acesso, disponibilidade, ruído, ergonomia, contratos e condições legais exigem confirmação individual. "
                    "Ausência de informação não significa inadequação.")
+
+
+def render_decision_summary(projection,*,practical=None,preview=None,origins=None,decision=None,basket=None,coworking=None):
+    """UX136BC: independent logistics and financial projections, no new ranking."""
+    from itertools import combinations
+    from practical_trip_comparison_ui import (distribution, overnight_candidates, mandatory_pending,
+        contrast_rows, _indicative_candidates, ROLE, SEMANTICS)
+    from rail_reference_projection_model import format_minutes
+    from comparison_cost_presentation import equivalent_amounts, scope_label, render_scope, render_housing_value
+    from ux_widget_state import select_comparison_pair
+    bases=projection["base_ids"]
+    names=projection["names"]
+    dests={d["id"]:d["name"] for d in projection["destinations"]}
+    rows={row["base_id"]:row for row in (practical or {}).get("rows",[])}
+    amounts=equivalent_amounts(preview,bases)
+    st.markdown("#### O que pesa na decisão")
+    if basket:
+        st.caption(f'{len(dests)} destinos · {basket["nights"]} noites · {basket["travelers"]} adultos · '
+                   f'{basket["checkin"]} a {basket["checkout"]} · sem ranking global.')
+    else:
+        st.caption(f"{len(dests)} destinos · período financeiro indisponível.")
+    with st.container(key="ux136bc_summary_cards"):
+        for offset in range(0,len(bases),2):
+            group=bases[offset:offset+2]
+            for col,base in zip(st.columns(len(group)),group):
+                with col,st.container(border=True):
+                    st.markdown("**"+names[base]+"**")
+                    row=rows.get(base)
+                    if row is not None:
+                        c=distribution(row)
+                        st.markdown(f'**{c["near"]}/{row["coverage"]["nonlocal"]}** destinos não locais até 1h30 de ida')
+                        st.caption(f'{c["far"]} mais distantes · {c["local"]} locais · {c["unknown"]} sem referência · {c["divergent"]} divergentes')
+                        pending_ida=sum(x["mandatory"] and x["state"]!="local" and x["outbound"]["state"]!="classified"
+                                       for x in row["destinations"])
+                        inbound=sum(x["state"]!="local" and x["inbound"]["state"]=="classified" for x in row["destinations"])
+                        st.caption(f'{inbound}/{row["coverage"]["nonlocal"]} retornos com referência · {len(overnight_candidates(row))} a considerar pernoite')
+                        st.caption(f"Imperdíveis pendentes: ida {pending_ida} · retorno {len(mandatory_pending(row))}")
+                    else:
+                        st.caption("Indicadores DATA51C3 indisponíveis.")
+                    st.caption("Moradia pesquisada")
+                    render_housing_value(preview,base,origins)
+                    st.caption(scope_label(preview,bases))
+                    st.markdown("**"+eur(amounts.get(base),missing="Pendente")+"**")
+                    stay=(decision or {}).get("cities",{}).get(base,{}).get("stay",{})
+                    work=stay.get("coworking") or (coworking or {}).get(base)
+                    st.caption("Coworking: "+(work["name"] if work else "Pesquisa pendente"))
+        render_scope(preview,bases)
+        st.caption("Aluguel: amostras qualificadas, não cotação nem faixa representativa do mercado; pró-rata de 30 noites. Não somar à cesta.")
+    # Keep the existing pair widget, even when one domain is unavailable.
+    pairs=[{"base_ids":[a,b]} for a,b in combinations(bases,2)]
+    pair=select_comparison_pair(pairs,names,"ux135_summary_pair")
+    st.markdown("#### Diferenças relevantes")
+    if pair is not None:
+        a,b=pair["base_ids"]
+        key=frozenset((a,b))
+        claims=[d for d in contrast_rows(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
+        chosen=[]
+        for d in claims:
+            if d["favored"] not in {x["favored"] for x in chosen} and len(chosen)<2:
+                chosen.append(d)
+        for d in claims:
+            if len(chosen)>=2:
+                break
+            if d not in chosen:
+                chosen.append(d)
+        for d in chosen:
+            st.write(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: {names[d["favored"]]} · '
+                     f'{format_minutes(abs(d["delta_minutes"]))} a menos ({SEMANTICS[d["semantics"]]}).')
+        limited=[d for d in _indicative_candidates(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
+        if limited and len({d["favored"] for d in chosen})<2:
+            d=limited[0]
+            st.caption(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: '
+                       f'{names[d["left"]]} {format_minutes(d["left_minutes"])} ({SEMANTICS[d["semantics"]]}) · '
+                       f'{names[d["right"]]} {format_minutes(d["right_minutes"])} ({SEMANTICS[d["right_semantics"]]}); comparação limitada.')
+        if not claims and not limited:
+            st.caption("Sem destaque logístico material comparável para este par.")
+        financial=next((f for f in (preview or {}).get("pairs",[]) if set(f["base_ids"])==key),None)
+        if financial:
+            delta=financial["difference_eur"]
+            first,second=financial["base_ids"]
+            low=first if delta<0 else second
+            st.caption((names[low]+" · "+eur(abs(delta),missing="Pendente")+" a menos" if delta else "Mesmo subtotal")
+                       +" nas rubricas equivalentes do par. Inclui: "+", ".join(LABELS[k] for k in financial["shared_categories"])
+                       +" · Fora: "+(", ".join(LABELS[k] for k in financial["omitted_categories"]) or "nenhuma")
+                       +(". Omissões podem inverter a diferença." if financial["unmodeled_difference_can_reverse"] else ". Cesta hipotética."))
+        else:
+            st.caption("Sem subtotal equivalente para este par.")
+        samples=(preview or {}).get("housing_sensitivity",{})
+        x,y=(samples.get(z,{}).get("stay_range_eur") for z in (a,b))
+        if x and y and max(x[0],y[0])<=min(x[1],y[1]):
+            st.caption("As faixas amostrais de aluguel se sobrepõem; não determinam qual cidade será mais barata.")
+    st.markdown("#### O que ainda pode mudar a decisão")
+    st.caption("Confirmar retorno, última milha e horários de 2027; moradia e despesas omitidas; internet estável e dois espaços de trabalho. Proximidade não confirma bate-volta.")
+    if practical or preview:
+        with st.expander("Pendências por cidade",expanded=False):
+            for base in bases:
+                row=rows.get(base)
+                st.markdown("**"+names[base]+"**")
+                if row:
+                    for role in ("outbound","inbound"):
+                        pending=[dests[c["destination_id"]] for c in row["destinations"]
+                                 if c["mandatory"] and c["state"]!="local" and c[role]["state"]!="classified"]
+                        st.caption(ROLE[role]+" · imperdíveis sem referência: "+(", ".join(pending) or "nenhum"))
+                if preview:
+                    st.caption("Despesas pendentes: "+(", ".join(LABELS[k] for k in preview["rows"][base]["missing_categories"]) or "nenhuma"))
+    if decision:
+        legacy=next((p for p in decision["pairs"] if pair and set(p["base_ids"])==set(pair["base_ids"])),None)
+        _render_legacy_details(decision,dests,names,legacy,preview=preview,show_pair=True)
+    st.caption("Dados insuficientes para recomendar uma base definitiva. Compare as condições nas abas Logística, Custos e Rotina.")
 
 
 def render_work_details(name,stay):
