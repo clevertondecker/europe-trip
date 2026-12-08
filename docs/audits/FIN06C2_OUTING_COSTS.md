@@ -86,3 +86,31 @@ Ajuste histórico FIN06B preservado; retorno de Colmar agora possui observação
 teste sintético ainda verifica desaparecimento de uma fonte alternativa. Benchmark
 compara versões com inputs idênticos e também mede candidato com catálogo real;
 sem remover gate de paridade nem de desempenho.
+
+
+### Complemento de pesquisa
+
+- [Mulhouse → Belfort](https://www.sncf-connect.com/train/trajet/mulhouse/belfort),
+  12/12/2026, Fluo, desde €6/adulto; [Belfort → Mulhouse](https://www.sncf-connect.com/train/trajet/belfort/mulhouse),
+  13/12/2026, Fluo, desde €6/adulto. Consultados em 08/12/2026, duas observações independentes;
+  €24 para o casal nos dois sentidos como referência, não uma cotação.
+- Total desta rodada: 21 referências direcionais; 15/50 relações bilaterais de calendário,
+  Mulhouse 5/13 com ambos os sentidos e 8 sem preço. Escopo comum entre as quatro
+  bases e respectivos parciais permanecem os mesmos da tabela anterior.
+- [Seat61 — guia de trens suíços](https://www.seat61.com/train-travel-in-switzerland.htm)
+  e [guia Jungfrau](https://www.seat61.com/jungfrau), consultados em 08/12/2026:
+  considerar reservas de serviços panorâmicos, preço cheio versus Half Fare e
+  cobertura parcial de trens de montanha. Usados como checklist de lacunas, não
+  como autoridade tarifária; não somar desconto ou reserva sem verificar operador.
+- [Jungfrau — Harder Kulm](https://www.jungfrau.ch/en-gb/harder-kulm/) consultado:
+  oferta de fim de temporada não equivale à tarifa normal para dois adultos em setembro de 2027.
+  Não admitida como preço de referência de ingresso nesta rodada.
+- [Cars Fluo](https://www.fluo.grandest.fr/cars-fluo/): preço regional publicado,
+  mas não associar genericamente a qualquer linha específica sem conferir cobertura.
+- O escopo da faixa complementar passa a incluir fontes e situação de agrupamento,
+  impedindo reutilização silenciosa se as referências relevantes mudarem.
+
+**Fechamento ainda pendente:** cotação bilateral dos destinos suíços mais caros,
+qualificação de novas atrações com vínculo à seleção real, teste AppTest da
+transferência complementar, resultados CI/benchmark do HEAD final e inspeção
+visual dos novos controles. FIN06D não deve ser aberto para ocultar essas lacunas.

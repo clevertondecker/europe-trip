@@ -125,6 +125,11 @@ def outing_hypothesis_scope(identity, plan, report):
                report["basket"], assignments, report["breakdown"],
                report["pending"], report["conditional"],
                report["fx_eur"], report["fx_chf"]]
+    supplements=[(dest, detail.get("grouping_unresolved"), detail.get("complementary_references",[]))
+                 for dest,detail in sorted(report.get("destination_details",{}).items())
+                 if detail.get("complementary_references")]
+    if supplements:
+        payload.append(supplements)
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
 
 

@@ -12,8 +12,10 @@ class OutingCostResearchTests(unittest.TestCase):
     def test_scoped_observations_and_independent_returns(self):
         fares=load_fare_references()
         rows=fares["additional_directional_references"]
-        self.assertEqual(len(rows),19)
+        self.assertEqual(len(rows),21)
         by_pair={(r["origin_id"],r["destination_id"]):r for r in rows}
+        self.assertEqual(by_pair["mulhouse","belfort"]["amount_minor"],600)
+        self.assertEqual(by_pair["belfort","mulhouse"]["amount_minor"],600)
         self.assertEqual(by_pair["colmar","basel"]["amount_minor"],1800)
         self.assertEqual(by_pair["basel","colmar"]["amount_minor"],1800)
         self.assertEqual(by_pair["mulhouse","strasbourg"]["amount_minor"],1100)

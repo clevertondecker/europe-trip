@@ -126,7 +126,7 @@ def _validate_return_references(rows, checked):
 def _validate_additional_directions(rows, checked):
     """FIN06C2 bounded directions; preserve the original DATA26B1 denominator."""
     priority={"metz","mulhouse","strasbourg","colmar"}
-    endpoints=priority|{"paris","basel","obernai"}
+    endpoints=priority|{"paris","basel","obernai","belfort"}
     seen=set()
     for r in rows:
         origin,dest=pair(r)
