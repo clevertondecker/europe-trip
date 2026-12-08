@@ -143,3 +143,45 @@ def grocery_price_examples():
         parse_iso_date(checked)
         rows.append({**deepcopy(item), "checked_at": checked, "city_specific": False})
     return rows
+
+
+def routine_cost_examples():
+    """Read-only FIN06C1 observations; never modify canonical assumptions."""
+    from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING
+    payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
+    prices = {row["item"]: row for row in grocery_price_examples()}
+    basket = payload["weekly_basket"]
+    if basket["days"] != 7 or basket["travelers"] != 2 or not basket["scope"]:
+        raise ValueError("Escopo da cesta inválido")
+    rows, seen = [], set()
+    consumed = purchased = Decimal("0")
+    def money(value):
+        return value.quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+    for entry in basket["items"]:
+        name, packages = entry["item"], entry["packages"]
+        if (name in seen or name not in prices or type(packages) not in (int, float)
+                or not isfinite(packages) or packages <= 0):
+            raise ValueError("Quantidade ou produto inválido")
+        seen.add(name)
+        row = prices[name]
+        q, p = Decimal(str(packages)), Decimal(str(row["amount_eur"]))
+        cost = money(q * p)
+        first = money(q.to_integral_value(rounding=ROUND_CEILING) * p)
+        consumed += cost
+        purchased += first
+        rows.append({**row, "packages": packages, "consumed_eur": float(cost), "purchase_eur": float(first)})
+    if seen != set(prices):
+        raise ValueError("Cesta não corresponde ao catálogo")
+    menus = deepcopy(payload["routine_restaurants"])
+    recurring = deepcopy(payload["recurring_examples"])
+    for row in menus + recurring:
+        price = row.get("price_per_person", row.get("amount_eur"))
+        if (type(price) not in (int, float) or not isfinite(price) or price <= 0
+                or not is_https_url(row["source_url"])):
+            raise ValueError("Referência de rotina inválida")
+        parse_iso_date(row["checked_at"])
+    for row in menus:
+        if not row["days"] or not set(row["days"]) <= {"sat", "sun"} or row["currency"] != "EUR":
+            raise ValueError("Cardápio inválido")
+    return {"scope": basket["scope"], "rows": rows, "consumed_eur": float(consumed),
+            "purchase_eur": float(purchased), "menus": menus, "recurring": recurring}

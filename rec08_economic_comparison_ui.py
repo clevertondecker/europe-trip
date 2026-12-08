@@ -6,11 +6,12 @@ from city_research_round2 import dining_aggregate_usable, dining_reference_label
 
 def render_grocery_price_examples():
     """Read-only context for choosing the existing consumption hypothesis."""
-    from city_market import grocery_price_examples
+    from city_market import grocery_price_examples, routine_cost_examples
     st.caption("Amostras unitárias de supermercado · não formam uma cesta semanal, "
                "não são específicas de cidade e não entram automaticamente no orçamento.")
     try:
         examples = grocery_price_examples()
+        routine = routine_cost_examples()
     except (OSError, ValueError, KeyError, TypeError):
         st.caption("Amostras de supermercado indisponíveis.")
         return
@@ -18,6 +19,30 @@ def render_grocery_price_examples():
                    "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
                    "Fonte": row["source_url"], "Condições": row["notes"]}
                   for row in examples], hide_index=True, width="stretch",
+                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+
+    st.markdown("**Cesta ilustrativa · 7 dias · 2 adultos**")
+    st.caption(routine["scope"])
+    st.markdown(f'Consumo estimado: **€ {routine["consumed_eur"]:.2f}** · '
+                f'Compra inicial sem estoque: **€ {routine["purchase_eur"]:.2f}**')
+    st.caption("Referência para escolher manualmente a hipótese de consumo existente; não altera o orçamento.")
+    st.dataframe([{"Produto": row["item"], "Embalagens consumidas": row["packages"],
+                   "Consumo (€)": row["consumed_eur"], "Compra inicial (€)": row["purchase_eur"]}
+                  for row in routine["rows"]], hide_index=True, width="stretch")
+    st.markdown("**Cardápios de rotina · por pessoa**")
+    st.caption("Exemplos de refeições distintas; não são médias ou preços garantidos. Dias e serviços conforme condições.")
+    st.dataframe([{"Cidade": row["city"].title(), "Local": row["venue"], "Menu": row["menu"],
+                   "Dias": ", ".join({"sat": "sábado", "sun": "domingo"}[day] for day in row["days"]),
+                   "Preço (€)": row["price_per_person"], "Consulta": row["checked_at"],
+                   "Condições": row["notes"], "Fonte": row["source_url"]}
+                  for row in routine["menus"]], hide_index=True, width="stretch",
+                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+    st.markdown("**Despesas opcionais · por unidade**")
+    st.caption("Não somar se incluídas na moradia. Tarifas HT não incluem IVA; não são totais mensais.")
+    st.dataframe([{"Cidade": row["city"].title(), "Categoria": row["category"], "Local": row["venue"],
+                   "Unidade": row["unit"], "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
+                   "Condições": row["notes"], "Fonte": row["source_url"]}
+                  for row in routine["recurring"]], hide_index=True, width="stretch",
                  column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
 
 

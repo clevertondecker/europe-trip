@@ -1,6 +1,6 @@
 """FIN06C1 round 1: re-use published inputs, not a new cost engine."""
 import unittest
-from city_market import grocery_price_examples, urban_pass_references
+from city_market import grocery_price_examples, urban_pass_references, routine_cost_examples
 from base_research_expanded_model import load_research
 from rec08_economic_comparison_model import project_economics, scenario_urban_reference
 
@@ -22,7 +22,7 @@ from rec08_economic_comparison_ui import render_grocery_price_examples
 render_grocery_price_examples()
 """).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertEqual(len(app.dataframe),1)
+        self.assertEqual(len(app.dataframe),4)
         table=app.dataframe[0].value
         self.assertIn("2026-12-08",list(table["Consulta"]))
         self.assertIn("2026-11-15",list(table["Consulta"]))
@@ -49,8 +49,8 @@ render_grocery_price_examples()
             "Lentilles Vertes Carrefour Classic": ("500 g", 1.55),
             "Huile d'olive SIMPL": ("1 L", 6.69),
             "Pommes Golden Delicious vrac": ("1 kg", 2.69),
-            "Thon Entier au Naturel Carrefour Classic": ("140 g drenados", 1.79),
-            "Pommes de terre Frites": ("2,5 kg", 3.99),
+            "Thon Entier au Naturel Carrefour Classic": ("140 g drenados", 1.75),
+            "Pommes de terre spécial frites FILIERE QUALITE CARREFOUR": ("2,5 kg", 3.69),
             "Beurre extra fin doux Carrefour Classic": ("250 g", 2.99),
         }
         for name, (quantity, price) in expected.items():
@@ -65,7 +65,7 @@ render_grocery_price_examples()
         import json
         from pathlib import Path
         path = Path(__file__).resolve().parents[1] / "data" / "grocery_weekend_evidence_2026_11.json"
-        rows = {row["venue"]: row for row in json.loads(path.read_text(encoding="utf-8"))["weekend_restaurants"]}
+        rows = {row["venue"]: row for row in json.loads(path.read_text(encoding="utf-8"))["routine_restaurants"]}
         expected = {
             "56 Maison Chapelle": ("metz", 18, ["sat", "sun"]),
             "Auberge du Zoo": ("mulhouse", 19.5, ["sun"]),
@@ -79,3 +79,18 @@ render_grocery_price_examples()
                 self.assertEqual(row["checked_at"], "2026-12-08")
         self.assertIn("não pressupor almoço", rows["Auberge du Zoo"]["notes"])
         self.assertIn("domingo fechado fora de dezembro", rows["Restaurant Tonneau"]["notes"])
+
+    def test_weekly_reference_and_separate_outing_scope(self):
+        from reconciled_trip_research import load_extended_research, grocery_reference
+        payload = load_extended_research()
+        self.assertEqual(len(grocery_reference(payload)["rows"]), 4)
+        self.assertEqual(len(payload["weekend_restaurants"]), 6)
+        routine = routine_cost_examples()
+        self.assertEqual(len(routine["rows"]), 27)
+        self.assertAlmostEqual(routine["consumed_eur"], 103.1)
+        self.assertAlmostEqual(routine["purchase_eur"], 111.83)
+        self.assertGreater(routine["purchase_eur"], routine["consumed_eur"])
+        self.assertEqual({row["city"] for row in routine["recurring"] if row["category"] == "Lavanderia"},
+                         {"metz", "strasbourg", "mulhouse", "colmar"})
+        sunday = next(row for row in routine["menus"] if row["venue"] == "Le 34")
+        self.assertEqual((sunday["days"], sunday["price_per_person"]), (["sun"], 32))
