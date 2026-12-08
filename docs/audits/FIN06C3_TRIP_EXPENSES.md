@@ -111,3 +111,6 @@ Impacto do Optimus €120→150: +€120 em A/B e +€150 em C/D. Vaticano +€4
 - Novos testes de escopo aéreo, sensibilidade global, revalidação do digest, archive e ledger. CI e validação visual do novo HEAD ainda não confirmadas.
 
 Revisão de integração: confirmação aérea vinculada também à hipótese italiana efetivamente aplicada (alocações, distribuição, visitas, custos e câmbio), exibida no editor aéreo. Alterações invalidam somente o ajuste preparado; valores manuais permanecem editáveis. AppTests cobrem cópia explícita de passagens e preparação italiana com taxas pendentes. Sem validação visual real neste turno.
+
+### Correção de CI — seleção ITA03
+No HEAD 1c89533, benchmark, Visual QA, checks e shards 1–3 passaram. Shard 0: erro único entre 615 testes (`ValueError: 'optimus_bb_double' is not in list`), na serialização do seletor formatado após preenchimento programático. Os seletores de hotel e perfil passaram a usar os próprios rótulos como valores do widget, mapeando para IDs canônicos no rascunho e no cálculo; migração explícita do estado antigo e tratamento de opções ausentes. Preservado o AppTest com edição de taxas, cópia e transporte; ampliado para troca manual e novo preenchimento. CI do novo HEAD pendente.

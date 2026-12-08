@@ -30,6 +30,36 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
         rendered[name]=result
         st.session_state[draft_key]=dict(rendered)
         return result
+
+    def tracked_choice(label, labels, name, default):
+        """Use displayed strings as widget values, canonical IDs in the draft.
+
+        Programmatic prefills and ordinary selections must share the same
+        serialization contract. Migrate legacy ID-valued widget state before
+        mounting; never substitute a stale hotel from another city.
+        """
+        # Disambiguate identical display labels without changing their IDs.
+        counts={}
+        for caption in labels.values():
+            counts[caption]=counts.get(caption,0)+1
+        display={ident:(caption if counts[caption]==1 else f"{caption} · {ident}")
+                 for ident,caption in labels.items()}
+        inverse={caption:ident for ident,caption in display.items()}
+        current=st.session_state.get(name)
+        if current in display:
+            # Explicit preparation or an old ID-valued widget.
+            st.session_state[name]=display[current]
+        elif current not in inverse:
+            previous=saved.get(name,default)
+            if previous in inverse:
+                previous=inverse[previous]
+            st.session_state[name]=display[previous if previous in display else default]
+        result=st.selectbox(label,list(display.values()),key=name)
+        ident=inverse[result]
+        rendered[name]=ident
+        st.session_state[draft_key]=dict(rendered)
+        return ident
+
     with st.expander("ITA03 · Pesquisar hospedagem e preparar valores"):
         try:
             data=load_italy_housing()
@@ -118,9 +148,9 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                 continue
             st.write({"rome":"Roma","coast":coast.title(),"naples":"Nápoles"}[slot]+f" · {n} noites")
             choices={o["id"]:(p,o) for p in props if p["city"]==loc for o in p["offers"]}
-            chosen=tracked(st.selectbox,"Referência ou hotel manual",["manual",*choices],
-                format_func=lambda x:"Outra hospedagem / manual" if x=="manual" else choices[x][0]["name"]+" · "+choices[x][1]["room"],
-                key=key+"ita03_offer_"+slot)
+            labels={"manual":"Outra hospedagem / manual",**{
+                ident:p["name"]+" · "+o["room"] for ident,(p,o) in choices.items()}}
+            chosen=tracked_choice("Referência ou hotel manual",labels,key+"ita03_offer_"+slot,"manual")
             selected_offers[slot]=chosen
             sub=key+"ita03_"+slot+"_"+chosen
             if chosen!="manual":
@@ -151,8 +181,8 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                          "breakfast_included":included,"breakfasts_covered":count}
             checkin+=timedelta(days=n)
         profiles={p["id"]:p for p in data["food_profiles"]}
-        profile=tracked(st.selectbox,"Perfil alimentar editorial",list(profiles),index=1,
-                             format_func=lambda x:profiles[x]["label"],key=key+"ita03_food_profile")
+        profile=tracked_choice("Perfil alimentar editorial",{ident:p["label"] for ident,p in profiles.items()},
+                               key+"ita03_food_profile","balanced")
         food={f:tracked(st.number_input,FOOD_LABELS[f]+" (€ casal/dia)",min_value=0.,max_value=1000.,
                   value=float(profiles[profile][f]),step=1.,key=key+"ita03_"+profile+"_"+f) for f in FOOD_FIELDS}
         with st.expander("Referências de gastronomia e lazer"):

@@ -235,6 +235,17 @@ render_housing_inputs(plan,distribution,"fixture_",["rome_hotel_night","coast_ho
         self.assertEqual(app.number_input(key="fixture_ita03_coast_pensione_reale_double_room").value,180.)
         self.assertIsNone(app.number_input(key="fixture_ita03_rome_optimus_bb_double_fees").value)
         self.assertFalse("fixture_rome_hotel_night" in app.session_state)
+        self.assertIn("Optimus B&B",app.selectbox(key="fixture_ita03_offer_rome").value)
+        self.assertIn("Pensione Reale",app.selectbox(key="fixture_ita03_offer_coast").value)
+        self.assertEqual(app.session_state["fixture_ita03_housing_draft"]["fixture_ita03_offer_rome"],"optimus_bb_double")
+        self.assertEqual(app.session_state["fixture_ita03_housing_draft"]["fixture_ita03_food_profile"],"balanced")
+        # A subsequent ordinary selection and rerun must still round-trip
+        # through the widget labels while retaining canonical evidence IDs.
+        app.selectbox(key="fixture_ita03_offer_rome").set_value("Outra hospedagem / manual").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["fixture_ita03_housing_draft"]["fixture_ita03_offer_rome"],"manual")
+        app.button(key="fixture_fin06c3_prepare_rooms").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
         for slot,offer,fee in (("rome","optimus_bb_double",48.),("coast","pensione_reale_double",40.)):
             app.number_input(key="fixture_ita03_"+slot+"_"+offer+"_fees").set_value(fee).run()
         app.button(key="fixture_ita03_copy").click().run()
