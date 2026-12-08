@@ -8,6 +8,7 @@ from ux97_comparison_visual_ui import destination_country_label
 EFFORT = {"low":"Baixo esforço","moderate":"Moderado","high":"Elevado",
           "consider_overnight":"Considerar pernoite"}
 SEMANTICS = {"minimum":"mínimo","sample":"amostra","option":"opção publicada","unknown":"semântica incerta"}
+SHORT_SEMANTICS = {"minimum":"mín.","sample":"amostra","option":"opção","unknown":"tipo incerto"}
 ROLE = {"outbound":"Ida","inbound":"Retorno","roundtrip":"Ida + retorno"}
 COLORS = {"low":"#16803d","moderate":"#827213","high":"#a65c08","consider_overnight":"#a44c30"}
 OMISSIONS = {"local_access":"acesso local em alguma base","missing_direction":"sentido ausente",
@@ -43,9 +44,14 @@ def _direction_html(d,role):
         caveats.append("Tipo de referência não identificado")
     detail=_direction_label(d)
     note=_note(" · ".join([detail,*caveats]),"⚠" if "material_context_divergence" in d["alerts"] else "ⓘ")
-    return (f'<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;padding:2px 0">'
+    # Essential semantics and material divergence stay visible on touch
+    # devices; the tooltip is supplementary, not the only explanation.
+    kind=SHORT_SEMANTICS[d["semantics"]]
+    divergent=" · divergente" if "material_context_divergence" in d["alerts"] else ""
+    return (f'<div style="padding:2px 0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px">'
             f'<small>{prefix}</small><strong style="font-size:1.02rem">{safe(format_minutes(d["minutes"]))}</strong>'
-            f'<small style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small>{note}</div>')
+            f'<small>{safe(kind+divergent)}</small>{note}</div>'
+            f'<small style="color:{COLORS[effort]}">{safe(EFFORT[effort])}</small></div>')
 
 
 def practical_matrix_html(projection,names,*,only_must=False,show_return=True):
@@ -119,26 +125,29 @@ def contrast_rows(projection):
                   d["destination_id"],d["role"],d["favored"],d["peer"]))
 
 
+def overnight_candidates(row):
+    return [c["destination_id"] for c in row["destinations"]
+            if c["state"]!="local" and any(c[r]["effort"]=="consider_overnight"
+               and "material_context_divergence" not in c[r]["alerts"] for r in ("outbound","inbound"))]
+
+
 def _profile(row,names,dest_names):
     n=row["coverage"]["nonlocal"]
     counts=distribution(row)
     inbound=sum(c["state"]!="local" and c["inbound"]["state"]=="classified" for c in row["destinations"])
-    long=[dest_names[c["destination_id"]] for c in row["destinations"]
-          if c["state"]!="local" and any(c[r]["effort"]=="consider_overnight"
-             and "material_context_divergence" not in c[r]["alerts"] for r in ("outbound","inbound"))]
+    long=overnight_candidates(row)
     local=[dest_names[c["destination_id"]] for c in row["destinations"] if c["state"]=="local"]
     missing=mandatory_pending(row)
     with st.container(border=True):
         st.markdown("**"+names[row["base_id"]]+"**")
         st.markdown(f'**{counts["near"]} de {n}** destinos não locais até 1h30 de ida')
         st.markdown(distribution_html([row],names,include_names=False),unsafe_allow_html=True)
-        st.caption(f"{inbound}/{n} retornos pesquisados · {len(long)} a considerar pernoite")
+        st.caption(f"{inbound}/{n} retornos com referência · {len(long)} destinos a considerar pernoite")
         if local:
             st.caption("Local: "+", ".join(local))
         if missing:
-            st.caption(f"{len(missing)} imperdível(is) com retorno pendente")
-        if long:
-            st.caption("Pernoite: "+", ".join(long))
+            noun="imperdível" if len(missing)==1 else "imperdíveis"
+            st.caption(f"{len(missing)} {noun} com retorno pendente")
 
 
 DISTRIBUTION = (("near","Até 1h30","#39846b"),("far","Mais distantes","#8796a7"),
@@ -180,16 +189,21 @@ def balanced_groups(groups,limit=3):
     """Editorial selection, not a score: show distinct favored cities first."""
     selected=[]
     seen=set()
-    for group in groups:
-        base=group[0]["favored"]
-        if base not in seen and len(selected)<limit:
-            selected.append(group)
-            seen.add(base)
-    for group in groups:
-        if len(selected)>=limit:
-            break
-        if group not in selected:
-            selected.append(group)
+    # Respect the user's mandatory destinations before filling space with
+    # optional destinations just to achieve cosmetic symmetry.
+    for mandatory in (True,False):
+        candidates=[g for g in groups if g[0]["mandatory"]==mandatory]
+        for group in candidates:
+            base=group[0]["favored"]
+            if base not in seen and len(selected)<limit:
+                selected.append(group)
+                seen.add(base)
+        for group in candidates:
+            if len(selected)>=limit:
+                break
+            if group not in selected:
+                selected.append(group)
+                seen.add(group[0]["favored"])
     return selected
 
 
@@ -294,6 +308,9 @@ def _render_sources(projection,names,dest_names,*,grouped=False):
             missing=mandatory_pending(row)
             if missing:
                 st.caption(names[row["base_id"]]+" · Imperdíveis com retorno pendente: "+", ".join(dest_names[d] for d in missing))
+            overnight=overnight_candidates(row)
+            if overnight:
+                st.caption(names[row["base_id"]]+" · Considerar pernoite: "+", ".join(dest_names[d] for d in overnight))
         # No new persistent selection; Streamlit reconciles this widget on
         # scope change through its identity.
         chosen=st.selectbox("Destino para consultar esforço",list(dest_names),
@@ -392,7 +409,7 @@ def render_practical_logistics(projection,names,*,include_sources=True):
     show_return=right.checkbox("Mostrar retorno",value=True,key="ux136_return_"+token)
     st.markdown(practical_matrix_html(projection,names,only_must=only_must,
                                      show_return=show_return),unsafe_allow_html=True)
-    st.caption("● Até 1h30: baixo esforço · até 2h30: moderado · até 3h30: elevado · acima: considerar pernoite. ⓘ Tipo e fonte da referência · ⚠ referências divergentes. Consulte os detalhes.")
+    st.caption("● Até 1h30: baixo esforço · até 2h30: moderado · até 3h30: elevado · acima: considerar pernoite. Mín. = mínimo publicado/histórico, amostra = serviço observado, opção = duração publicada. ⓘ Detalhes · ⚠ referências divergentes.")
     _render_basket(projection,names,dest_names)
     if include_sources:
         _render_sources(projection,names,dest_names)

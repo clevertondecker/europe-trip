@@ -151,14 +151,30 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                 st.caption("Seleção antiga acima do limite; remova as excedentes para continuar.")
             # The native remove action is explicit and keyboard accessible.
             compact=navigation=="compare" and len(selected)<=5
-            columns=st.columns(len(selected)+1 if compact else min(3,len(selected)))
-            for i,base in enumerate(selected):
-                with columns[i%len(columns)]:
-                    st.button("✕ "+cities[base]["name"],
-                              key="ux111_remove_"+base,
-                              help="Remover "+cities[base]["name"]+" da comparação",
-                              on_click=_remove_comparison_base,
-                              args=(base,tuple(options)),width="stretch")
+            if compact:
+                # At most three controls per row: avoid six narrow columns
+                # with five selected cities on a desktop or tablet.
+                items=[*selected,None]
+                for offset in range(0,len(items),3):
+                    row=items[offset:offset+3]
+                    for column,base in zip(st.columns(len(row)),row):
+                        if base is None:
+                            add_target=column
+                            continue
+                        column.button("✕ "+cities[base]["name"],
+                                      key="ux111_remove_"+base,
+                                      help="Remover "+cities[base]["name"]+" da comparação",
+                                      on_click=_remove_comparison_base,
+                                      args=(base,tuple(options)),width="stretch")
+            else:
+                columns=st.columns(min(3,len(selected)))
+                for i,base in enumerate(selected):
+                    with columns[i%len(columns)]:
+                        st.button("✕ "+cities[base]["name"],
+                                  key="ux111_remove_"+base,
+                                  help="Remover "+cities[base]["name"]+" da comparação",
+                                  on_click=_remove_comparison_base,
+                                  args=(base,tuple(options)),width="stretch")
         else:
             st.caption("Selecione uma cidade nos cartões para iniciar.")
         if len(selected)>5:
@@ -172,7 +188,7 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                           key="ux112_open_comparison",type="primary",
                           on_click=_switch_comparison_view,args=("Minha comparação",))
         elif navigation=="compare":
-            target=columns[-1] if selected and len(selected)<=5 else st
+            target=add_target if selected and len(selected)<=5 else st
             target.button("+ Cidade",key="ux112_open_exploration",help="Explorar outras cidades",
                       on_click=_switch_comparison_view,args=("Explorar alternativas",),width="stretch")
         else:
@@ -254,7 +270,7 @@ def render_planning_handoff(plan, *, interests, discovery, research):
     if view["other_stage"]:
         st.caption("Destinos de outra etapa permanecem disponíveis na lista.")
     labels={"build":"Montar roteiro com meus destinos","review":"Revisar meu roteiro","wishlist":"Revisar minha lista"}
-    st.button(labels[view["action"]],key="rec03a_handoff_planning",
+    st.button(labels[view["action"]],key="rec03a_handoff_planning",type="primary",
               on_click=queue_handoff,args=(st.session_state,"planning",[]))
     st.caption("Abre o planejador existente com a etapa europeia em destaque; "
                "a inclusão depende de sua seleção e confirmação. Nenhuma base é escolhida.")

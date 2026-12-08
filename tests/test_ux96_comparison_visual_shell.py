@@ -307,6 +307,7 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
             name=next(x["name"] for x in load_research(include_candidates=True)["cities"] if x["id"]==base)
             self.assertIn(name,app.button(key="ux111_remove_"+base).label)
         self.assertEqual(app.button(key="ux112_open_exploration").label,"+ Cidade")
+        self.assertEqual(app.button(key="rec03a_handoff_planning").proto.type,"primary")
         self.assertEqual(len(app.session_state[CHOICE]),5)
         if app.segmented_control(key="ux135_area").value!="Logística":
             app.segmented_control(key="ux135_area").set_value("Logística").run()

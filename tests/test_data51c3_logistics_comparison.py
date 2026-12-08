@@ -12,7 +12,7 @@ from trip01_supplemental_discovery import build_exploration_discovery
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06
 from practical_trip_comparison_ui import (practical_matrix_html, distribution, distribution_html,
-    contrast_rows, grouped_contrasts, balanced_groups, indicative_examples, mandatory_pending)
+    contrast_rows, grouped_contrasts, balanced_groups, indicative_examples, mandatory_pending, overnight_candidates)
 from ux87_inline_base_comparison_ui import project_inline_comparison
 
 
@@ -80,6 +80,9 @@ class CompactPresentationTest(TestCase):
         shown=balanced_groups(groups)
         self.assertEqual([g[0]["favored"] for g in shown],["a","b","a"])
         self.assertEqual(len(shown),3)
+        optional=[row("b","a","other",200,False)]
+        mandatory=[row("a","b",d,80) for d in ("x","y","z")]
+        self.assertTrue(all(g[0]["mandatory"] for g in balanced_groups(grouped_contrasts(mandatory+optional))))
 
     def test_indicative_examples_never_fabricate_delta_or_use_divergent_refs(self):
         a=make_cell("a","paris",80,mandatory=True)
@@ -103,6 +106,14 @@ class CompactPresentationTest(TestCase):
              make_cell("a","z",mandatory=True)]}
         self.assertEqual(mandatory_pending(row),["x"])
 
+    def test_overnight_candidates_are_not_inferred_from_divergence(self):
+        long=make_cell("a","x",230)
+        disputed=make_cell("a","y",240)
+        for role in ("outbound","inbound"):
+            disputed[role]["alerts"].append("material_context_divergence")
+        row={"destinations":[long,disputed,make_cell("a","z",90),make_cell("a","a",local=True)]}
+        self.assertEqual(overnight_candidates(row),["x"])
+
     def test_compact_matrix_preserves_accessible_caveats(self):
         a=make_cell("a","x",mandatory=True)
         b=make_cell("b","x",mandatory=True)
@@ -116,6 +127,8 @@ class CompactPresentationTest(TestCase):
         self.assertIn("ux97-sr-only",html)
         self.assertIn("Referências divergentes",html)
         self.assertIn("Tipo de referência não identificado",html)
+        self.assertIn("tipo incerto · divergente",html)
+        self.assertIn(">mín.</small>",html)
         self.assertNotIn("<X>",html)
         self.assertIn("aria-label=\"Imperdível\"",html)
 
