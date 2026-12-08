@@ -38,11 +38,20 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
         else:
             st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
+    from financial_adoption_model import decisions, remove_adoption
+    adopted = decisions(st.session_state, plan) if result is None else {}
+    if adopted:
+        with st.expander("Hipóteses adotadas no orçamento atual"):
+            st.caption("Escolhas da sessão, independentes das simulações. Não são reservas; permanecem apenas nesta sessão.")
+            for kind in adopted:
+                label = "Moradia" if kind == "housing" else "Itália"
+                st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
+                          on_click=remove_adoption, args=(st.session_state, plan, kind))
     try:
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
             manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
-            eur_fx=eur_fx, chf_fx=chf_fx, target=target)
+            eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted)
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
@@ -58,6 +67,21 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
         return report
+    for kind, item in report.get("adoption_status", {}).items():
+        label = "Moradia" if kind == "housing" else "Itália"
+        if item["state"] == "review":
+            st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
+        else:
+            st.caption(label + ": hipótese adotada no orçamento da viagem · " + item["name"]
+                       + " · câmbio da adoção preservado; não é cotação confirmada.")
+            if item["conditions"]:
+                with st.expander("Condições da moradia adotada"):
+                    for note in item["conditions"]["limitations"]:
+                        st.caption(note)
+                    if item["conditions"]["contract_terms"]:
+                        st.caption(item["conditions"]["contract_terms"])
+                    if item["conditions"]["cancellation_terms"]:
+                        st.caption(item["conditions"]["cancellation_terms"])
     dashboard = context == "dashboard"
     if dashboard:
         from financial_dashboard_model import dashboard_projection

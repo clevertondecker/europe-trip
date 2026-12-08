@@ -1573,7 +1573,10 @@ elif page == "Orçamento":
                 reprice_euro_components=fx_override,lodging_nights=window["nights"],
                 compare_historical_cap=False)["new_components"]["rent"] if custom else None
             adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
-                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id)
+                french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id,
+                allow_current_adoption=custom and selected_base_id==active_plan()["base_city"]
+                and stay==planned_days and simulated_italy_days==active_plan()["italy_days"]
+                and scenario_id==active_plan()["budget_scenario"])
             use_city_rent = st.checkbox("Informar aluguel mensal hipotético para esta cidade",
                                         value=False,key="unified_override_rent",disabled=not custom or adopted_housing is not None)
             quoted_rent = None
@@ -1681,7 +1684,9 @@ elif page == "Orçamento":
                                    "até confirmar uma hipótese compatível.")
                 else:
                     italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
-                                                                     french_budget=french)
+                                                                     french_budget=french,
+                        allow_current_adoption=custom and simulated_italy_days==active_plan()["italy_days"]
+                        and scenario_id==active_plan()["budget_scenario"])
         route_details_slot = st.container(key="fin04b_route_details")
         # Reference is intentionally only a known ticket subtotal. It must never
         # replace the entire tour allowance nor create a discount for missing quotes.
@@ -1825,7 +1830,9 @@ elif page == "Orçamento":
             from route_budget_model import current_itinerary_projection
             from financial_comparison_ui import render_financial_comparison
             try:
-                current_report = current_itinerary_projection(data, live_finance, current_plan)
+                from financial_adoption_model import decisions
+                current_report = current_itinerary_projection(data, live_finance, current_plan,
+                    adoptions=decisions(st.session_state,current_plan))
             except ValueError:
                 current_report = None
             with comparison_slot:
