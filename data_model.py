@@ -56,7 +56,7 @@ def general_expense_references(data=None):
             if row["currency"] is not None or row["unit"]!="unknown":
                 raise ValueError("Preço desconhecido não possui moeda ou unidade")
         elif (type(amount) not in (int,float) or not isfinite(amount) or amount<=0
-              or row["currency"]!="USD" or row["unit"]!="person_28_days"):
+              or (row["currency"],row["unit"]) not in {("USD","person_28_days"),("BRL","person_90_days")}):
             raise ValueError("Preço contextual inválido")
         seen.add(row["id"])
     return deepcopy(rows)

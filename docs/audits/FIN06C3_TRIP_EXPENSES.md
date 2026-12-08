@@ -47,3 +47,31 @@ Cenários exploratórios para testes, não escolhas do casal: 10/60 com 4 Roma +
 | Instalação | 1500 | desconhecida | — | quantidades e itens não incluídos em moradia/rotina |
 
 CI integral e validação visual ainda pendentes. Próxima rodada: lacunas sazonais de hospedagem, composição FIN03B reproduzível e escopo de passagem completa; não exigir preço inexistente nem reduzir artificialmente provisões. FIN06D: avaliação final depois da validação de usabilidade, sem redesign nesta rodada.
+
+
+## Segunda rodada — 08/12/2026
+
+### Hospedagem e transporte
+- [Optimus B&B](https://www.optimusbb.com/), Termini: €120/quarto duplo/noite direto, café e IVA inclusos; €6/pessoa/noite de taxa, chegada após 22h €20 adicional. Tabela não identifica mês selecionado, portanto **contexto**, não setembro qualificado. 2 min de Termini segundo operador; banheiro privativo e elevador anunciados.
+- [Agriturismo Villa Maria](https://www.agriturismovillamaria.it/rates/), Minori: 1 jun–30 set sem ano, €60/pessoa/noite com café = €120/casal. Meia pensão €90/pessoa é alternativa, não adicional. Sinal de 30% é parte do pagamento, não caução. Taxa €2/dia sem unidade individual/limite claros; banheiro privativo não verificado, manter preliminar. Encosta/limoneto, verificar malas e escadas. [Quartos](https://www.agriturismovillamaria.it/en/rooms/).
+- [ATAC BIT](https://www.atac.roma.it/en/tickets-and-passes/bit) €1,50/pessoa/100 min; [24h/48h/72h](https://www.atac.roma.it/customer-experience/condizioni-generali-di-trasporto/biglietti-e-abbonamenti) €8,50/15/22, alternativas, não cumulativas. [Cartão recarregável](https://www.atac.roma.it/en/atacricaricabile) pode custar €0,50. [Italo Roma–Salerno](https://www.italotreno.com/en/destinations-timetable/rome-salerno-tickets) mantém desde €14,90; não alterar catálogo nem garantir promoção.
+- [DT Service](https://www.maiorishuttle.com/service/maiori-minori-to-naples-private-transfer/) reconferido €160/veículo; €15 para centro fora aeroporto/estação, €25 Afragola. Corrigida ambiguidade anterior; cenário NAP usa €160 sem adicionar Alibus. Confirmar bagagem, horário e data.
+- Rejeitados como preço compatível: La Residenza Roma Centro tarifa €140 de setembro restrita à comunidade universitária; pacote trekking Hotel Amalfi de 2019; SWISS snippet de setembro 2026 não reproduzido na página atual; easyJet rota NAP–BSL página atual não renderiza preço no navegador textual. Não inventar disponibilidade.
+
+### Composição exploratória A–D
+O exemplo produtivo somente leitura usa funções ITA03/FIN03B; não é nova calculadora nem escolha do casal. Quarto Optimus €120 genérico + Pensione Reale €180 histórico; perfil equilibrado €123/dia menos €16 por café incluído (uma manhã por noite). Rome tax anunciada €12/noite/casal, taxa costeira **provisão editorial €8/noite/casal**, não evidência; outras taxas seguem desconhecidas. Visitas sintéticas: três atrações de Roma, Amalfi e Positano. Bilhetes €257,80/casal (inclui FCO–Termini, Italo promocional e Salerno–Maiori); 2 BIT por pessoa/noite em Roma + €160 transfer privado até aeroporto Nápoles. Sem Alibus, sem duplicação de passagens. Provisão restante null: exemplo não adotável e total completo desconhecido.
+
+| Cenário | Itália/Europa | Roma/Maiori noites | Quartos EUR | Taxas hipotéticas EUR | Alimentação EUR | Bilhetes EUR | Complementos EUR | Subtotal parcial EUR | BRL a 6,30 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 10/60 | 4/5 | 1380 | 88 | 1086 | 257,80 | 184 | 2995,80 | 18873,54 |
+| B | 12/60 | 4/7 | 1740 | 104 | 1300 | 257,80 | 184 | 3585,80 | 22590,54 |
+| C | 15/60 | 5/9 | 2220 | 132 | 1621 | 257,80 | 190 | 4420,80 | 27851,04 |
+| D | 15/55 | 5/9 | 2220 | 132 | 1621 | 257,80 | 190 | 4420,80 | 27851,04 |
+
+Valores aritméticos esperados, verificação por teste adicionada; CI ainda não confirmada. Subtotal de 10 dias já supera o agregado histórico R$14.636 em R$4.237,54, mas escopos não são comprovadamente equivalentes. Não é recomendação de adoção nem economia. Duração da temporada europeia não muda o exemplo italiano. Alterar dias/visitas/diárias reais pelos controles existentes; sem transferência automática de exemplo fixo.
+
+### Seguro e aéreo
+[Levantamento secundário SeguRank](https://segurank.com/pt/guides/quanto-custa-seguro-viagem-2026/) registra 90 dias na Europa, 35 anos, Universal R$2.867,94 e Assist Card R$4.180,60 por pessoa; seção de levantamento histórico de novembro, produtos de 90 dias não discriminados. Casal aritmético R$5.735,88 / R$8.361,20, não cotação de 70–75 dias, não comparável à provisão agregada de R$2.200. A fonte primária com condições equivalentes ainda falta; não extrapolar proporcionalmente. Contexto inserido no consumidor existente.
+Tentativa de reconfirmar tarifas sazonais SWISS FLN–FCO e easyJet NAP–BSL não retornou preço datado verificável na página aberta. Itinerário completo com malas e preços de ida/retorno permanece desconhecido. Não incluir trechos isolados como total, não modificar archive privado.
+
+**Pendências remanescentes:** tarifa comparável Roma/Minori/Amalfi nas datas, seguro 70–75 dias com contrato, itinerários completos, revisão de atrações e jornada de adoção/validação visual. Sem merge.

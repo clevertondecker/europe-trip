@@ -136,6 +136,9 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
                 st.markdown("**"+item["name"]+"** · "+eur(item["eur"],missing="Desconhecido")+" · "+item["unit"]+" · [fonte]("+item["source_url"]+")")
                 st.caption(item["period"]+" · "+item["note"])
             st.caption("Jantar especial substitui a refeição já provisionada; contabilize apenas a diferença. Praia e barco são opcionais.")
+        for transport in data.get("local_transport_evidence",[]):
+            st.markdown("**"+transport["name"]+"** · "+eur(transport["amount_eur"],missing="Desconhecido")+" por pessoa · [fonte]("+transport["source_url"]+")")
+            st.caption(transport["period"]+" · "+transport["conditions"])
         for transfer in data.get("transfer_references",[]):
             if coast in transfer["base_ids"]:
                 st.markdown("**Transfer de referência:** "+transfer["name"]+" · "+eur(transfer["eur_per_vehicle"],missing="Desconhecido")+" ([fonte]("+transfer["source_url"]+"))")
@@ -272,6 +275,28 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
     if not st.checkbox("Comparar durações da Itália e impacto na França",key=key+"ita03_duration"):
         return
     from italy_honeymoon_model import flexible_proposal_snapshot, ticket_sample, AIRPORT_TICKET_IDS
+    if st.checkbox("Consultar exemplo pesquisado Roma + Maiori (não aplicar)",key=key+"fin06c3_reference_duration"):
+        from italy_housing_model import researched_duration_examples
+        try:
+            examples=researched_duration_examples(payload,load_italy_housing(),fx)
+        except (OSError, ValueError, KeyError, TypeError):
+            st.warning("Exemplo documental indisponível; continue com as hipóteses manuais.")
+        else:
+            st.caption("Exemplo fixo, não sua seleção: Optimus B&B €120 (sem período), Pensione Reale €180 (setembro 2026), "
+                       "taxa Roma €12/casal/noite e provisão editorial de €8/casal/noite na costa. "
+                       "Cafés incluídos; perfil equilibrado, três atrações de Roma, Amalfi e Positano, "
+                       "dois BIT por pessoa/noite de Roma e transfer terrestre até NAP. Sem voos.")
+            st.dataframe([{"Cenário":r["label"],"Itália":r["days"],"Europa":r["europe_days"],
+                "Noites Roma/Costa":f'{r["rome_nights"]}/{r["coast_nights"]}',
+                "Quartos":eur(r["room_eur"],missing="—"),"Taxas (hipótese)":eur(r["fee_allowance_eur"],missing="—"),
+                "Alimentação":eur(r["preview"]["components_eur"]["food_couple_per_day"],missing="—"),
+                "Bilhetes":eur(r["preview"]["known_tickets_eur"],missing="—"),
+                "Transporte complementar":eur(r["preview"]["components_eur"]["extra_local_transport"],missing="—"),
+                "Subtotal parcial":eur(r["preview"]["manual_plus_known_reference_eur"],missing="—"),
+                "Subtotal em R$":brl(r["preview"]["manual_plus_known_reference_eur"]*fx,missing="—"),
+                "Total adotável":"Não — pendências"} for r in examples],hide_index=True,width="stretch")
+            st.caption("Pendências: "+ "; ".join(examples[0]["missing"])+". Não representa diferença de economia vs provisção histórica. "
+                       "Ajuste os valores nas hipóteses existentes abaixo; nenhuma aplicação automática.")
     st.caption("Cesta de visitas fixa. Hipóteses de diária e alimentação são recalculadas por noite/dia; "
                "bilhetes e ingressos não são multiplicados. Confirme taxas por estadia, cafés e "
                "transportes de cada alternativa. Nenhum resultado é adotado aqui.")

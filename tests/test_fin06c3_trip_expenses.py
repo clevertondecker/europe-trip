@@ -25,7 +25,7 @@ class TripExpensesTests(unittest.TestCase):
 
     def test_menu_units_and_existing_profile_preserved(self):
         h=load_italy_housing()
-        self.assertEqual(len(h["properties"]),26)
+        self.assertEqual(len(h["properties"]),28)
         menu=next(x for x in h["food_evidence"] if x["name"]=="Enjoy Bistrot")
         self.assertIn(("person_cover",2.5),[(i["unit"],i["eur"]) for i in menu["items"]])
         self.assertIn(("shared_bottle",3),[(i["unit"],i["eur"]) for i in menu["items"]])
@@ -48,3 +48,39 @@ class TripExpensesTests(unittest.TestCase):
                 self.assertIsNone(preview["replacement_brl"])
                 self.assertFalse(preview["eligible"])
                 self.assertIn(italy+europe,(70,72,75))
+
+
+    def test_reference_examples_are_partial_and_reuse_fin03b(self):
+        from italy_housing_model import researched_duration_examples
+        h=load_italy_housing()
+        p=load_honeymoon()
+        before=deepcopy(h)
+        rows=researched_duration_examples(p,h,6.3)
+        self.assertEqual([(r["days"],r["europe_days"]) for r in rows],[(10,60),(12,60),(15,60),(15,55)])
+        self.assertEqual(h,before)
+        for row in rows:
+            preview=row["preview"]
+            self.assertTrue(row["reference_only"])
+            self.assertIsNone(preview["replacement_brl"])
+            self.assertIn("remaining_allowance",preview["missing_inputs"])
+            self.assertEqual(row["breakfasts_included"],row["days"]-1)
+            self.assertAlmostEqual(preview["components_eur"]["food_couple_per_day"],123*row["days"]-16*(row["days"]-1))
+            self.assertAlmostEqual(preview["components_eur"]["rome_hotel_night"]+preview["components_eur"]["coast_hotel_night"],
+                                   row["room_eur"]+row["fee_allowance_eur"])
+            self.assertEqual(preview["airfare_covered_sample_eur"],0)
+        self.assertEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],rows[3]["preview"]["manual_plus_known_reference_eur"])
+        self.assertAlmostEqual(rows[0]["preview"]["known_tickets_eur"],257.8)
+        self.assertAlmostEqual(rows[0]["preview"]["manual_plus_known_reference_eur"],2995.8)
+        self.assertAlmostEqual(rows[1]["preview"]["manual_plus_known_reference_eur"],3585.8)
+        self.assertAlmostEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],4420.8)
+
+    def test_new_housing_context_not_promoted(self):
+        from italy_housing_model import stay_reference, validate_italy_housing
+        h=load_italy_housing()
+        for ident in ("optimus_bb","villa_maria_minori"):
+            prop=next(x for x in h["properties"] if x["id"]==ident)
+            self.assertFalse(stay_reference(prop,prop["offers"][0],4,checkin="2027-09-09")["eligible_reference"])
+        bad=deepcopy(h)
+        bad["local_transport_evidence"].append(deepcopy(bad["local_transport_evidence"][0]))
+        with self.assertRaises(ValueError):
+            validate_italy_housing(bad)

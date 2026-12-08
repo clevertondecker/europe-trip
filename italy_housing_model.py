@@ -130,6 +130,15 @@ def validate_italy_housing(payload):
         if not is_https_url(item["source_url"]) or _optional_amount(item["eur"]) is None or not item["unit"] or not item["period"]:
             raise ValueError("Referência de lazer inválida")
         parse_iso_date(item["checked_at"])
+    local_ids=set()
+    for row in payload.get("local_transport_evidence",[]):
+        if (not row["id"] or row["id"] in local_ids or row["city"] not in CITIES
+                or row["unit"] not in {"person_ticket","person_pass"}
+                or _optional_amount(row["amount_eur"]) is None or row["amount_eur"]<=0
+                or not is_https_url(row["source_url"]) or not row["name"] or not row["period"] or not row["conditions"]):
+            raise ValueError("Referência urbana italiana inválida")
+        local_ids.add(row["id"])
+        parse_iso_date(row["checked_at"])
     for transfer in payload.get("transfer_references",[]):
         if (not transfer["base_ids"] or not set(transfer["base_ids"])<=CITIES
                 or not is_https_url(transfer["source_url"])
@@ -382,3 +391,58 @@ def comparison_calendar_conflicts(snapshot,visits,departure):
             elif period=="Última noite em Nápoles" and not naples<=day<end:
                 warnings.append(dest+": data fora da estadia em Nápoles")
     return warnings
+
+
+def researched_duration_examples(payload, housing, fx):
+    """Illustrative fixed basket for A-D, not the user's plan or a quote.
+
+    Room and food assumptions feed the original FIN03B. The hotel-fee
+    allowances are explicit planning inputs (not confirmed totals).
+    Keep the remaining allowance unset so a partial estimate is not adoptable.
+    """
+    from italy_honeymoon_model import flexible_proposal_snapshot
+    properties={o["id"]:(p,o) for p in housing["properties"] for o in p["offers"]}
+    room,rome_offer=properties["optimus_bb_double"]
+    coast,coast_offer=properties["pensione_reale_double"]
+    profile=next(p for p in housing["food_profiles"] if p["id"]=="balanced")
+    local=next(p for p in housing["local_transport_evidence"] if p["id"]=="rome_bit")
+    transfer=next(p for p in housing["transfer_references"] if p["name"].startswith("DT Service — Maiori"))
+    visits=[{"destination_id":"italy_rome","attractions":["italy_rome__1","italy_rome__2","italy_rome__3"]},
+            {"destination_id":"italy_amalfi","attractions":[]},
+            {"destination_id":"italy_positano","attractions":[]}]
+    rows=[]
+    for label,days,europe,rome_nights in (("A",10,60,4),("B",12,60,4),("C",15,60,5),("D",15,55,5)):
+        coast_nights=days-1-rome_nights
+        snap=flexible_proposal_snapshot(payload,"balanced",rome_nights=rome_nights,
+            coast_nights=coast_nights,naples_nights=0,coast_base="maiori",reset_editorial=True)
+        # Room-only evidence remains separate from the editorial tax allowances.
+        rref=stay_reference(room,rome_offer,rome_nights)
+        cref=stay_reference(coast,coast_offer,coast_nights)
+        # Rome: operator tax per person/night; no late arrival assumed.
+        # Coast: €8/couple/night explicit illustrative allowance, NOT a tariff.
+        # Additional fees remain unknown and block completeness.
+        rome_fees=rome_offer["tax"]["per_person_night_eur"]*2*rome_nights
+        coast_fees=8*coast_nights
+        stays={
+            "rome":{"city":"rome","nightly_eur":rome_offer["nightly_eur_min"],"mandatory_fees_eur":rome_fees,
+                    "breakfast_included":rome_offer["breakfast"]=="included","breakfasts_covered":rome_nights},
+            "coast":{"city":"maiori","nightly_eur":coast_offer["nightly_eur_min"],"mandatory_fees_eur":coast_fees,
+                     "breakfast_included":coast_offer["breakfast"]=="included","breakfasts_covered":coast_nights},
+        }
+        # Editorial frequency: two BIT tickets/person/Rome night. Private
+        # coast-to-NAP transfer once; no alternative bus or Alibus added.
+        local_eur=local["amount_eur"]*4*rome_nights+transfer["eur_per_vehicle"]
+        vals=prepare_fin03b_inputs(snap,stays,profile,breakfasts_covered=days-1,
+            extra_local_transport=local_eur,additional_admissions=0)
+        compared=compare_fin03b_hypotheses(payload,[{"label":label,"snapshot":snap,"values":vals,
+            "remaining_allowance_eur":None,"airport_allocations":{"fco_termini":"italy"}}],visits,fx)[0]
+        rows.append({**compared,"europe_days":europe,"total_days":days+europe,
+                     "room_eur":rref["room_reference_range_eur"][0]+cref["room_reference_range_eur"][0],
+                     "fee_allowance_eur":rome_fees+coast_fees,"coast_fee_allowance_eur":coast_fees,
+                     "breakfasts_included":days-1,"rome_nights":rome_nights,"coast_nights":coast_nights,
+                     "missing":["Tarifas e disponibilidade 2027","Taxa costeira e suplementos reais",
+                                "Cartão/transportes locais adicionais, malas, alternativas de ferry",
+                                "Provisão restante e experiências opcionais"],
+                     "room_sources":[rome_offer.get("source_url",room["source_url"]),coast["source_url"]],
+                     "reference_only":True})
+    return rows

@@ -246,7 +246,12 @@ def render_trip_expense_references():
     st.caption("Para simular um itinerário completo, confira Brasil → Itália, Itália → base (aéreo ou terrestre), base → Brasil, bagagens, conexões e os traslados atribuídos a Passagens em FIN03B. Não some tarifas incompatíveis.")
     st.markdown("**Seguro e taxas — ainda sem cotação completa**")
     for row in insurance:
-        value="Preço a pesquisar" if row["amount"] is None else f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
+        if row["amount"] is None:
+            value="Preço a pesquisar"
+        elif row["unit"]=="person_90_days":
+            value=money_brl(row["amount"])+" / pessoa / 90 dias (levantamento secundário)"
+        else:
+            value=f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
         st.markdown(f'[{row["name"]}]({row["source_url"]}) · {value}')
         st.caption(row["checked_at"]+" · "+row["conditions"])
     st.markdown("**Instalação e rotina — referências FIN06C1**")

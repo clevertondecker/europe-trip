@@ -427,6 +427,28 @@
       "source_url": "https://www.gov.br/susep/pt-br/assuntos/meu-futuro-seguro/seguros-previdencia-e-capitalizacao/seguros/seguro-viagem",
       "checked_at": "2026-12-08",
       "conditions": "Cobertura DMHO depende dos termos contratados; verificar território, duração, repatriação e exclusões. Não comprova elegibilidade individual nem exigência de entrada."
+    },
+    {
+      "id": "ua_90d_context",
+      "name": "Universal Assistance — levantamento de 90 dias",
+      "category": "insurance",
+      "currency": "BRL",
+      "amount": 2867.94,
+      "unit": "person_90_days",
+      "source_url": "https://segurank.com/pt/guides/quanto-custa-seguro-viagem-2026/",
+      "checked_at": "2026-12-08",
+      "conditions": "Levantamento secundário de preços de cotadores, Europa, 35 anos; seção histórica 06/11/2026, plano de 90 dias não individualizado. Não é cotação para 70–75 dias, cobertura, franquia, repatriação e trabalho remoto não verificados. Não extrapolar proporcionalmente."
+    },
+    {
+      "id": "assist_90d_context",
+      "name": "Assist Card — levantamento de 90 dias",
+      "category": "insurance",
+      "currency": "BRL",
+      "amount": 4180.6,
+      "unit": "person_90_days",
+      "source_url": "https://segurank.com/pt/guides/quanto-custa-seguro-viagem-2026/",
+      "checked_at": "2026-12-08",
+      "conditions": "Levantamento secundário de preços de cotadores, Europa, 35 anos; seção histórica 06/11/2026, plano de 90 dias não individualizado. Não é cotação para 70–75 dias, cobertura, franquia, repatriação e trabalho remoto não verificados. Não extrapolar proporcionalmente."
     }
   ]
 }
