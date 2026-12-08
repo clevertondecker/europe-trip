@@ -21,7 +21,8 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 HERE = Path(__file__).resolve().parent
-from contract import BASES, CASES, HEADINGS, case_key
+from contract import BASES, CASES, HEADINGS, case_key, case_base_count
+from contrast import evaluate_contrast
 
 
 def free_port():
@@ -119,7 +120,7 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         for index in range(len(HEADINGS)):
             expect(section(index)).to_be_visible(timeout=120_000)
         settled()
-        count = 2 if case == "partial" else int(case)
+        count = case_base_count(case)
         expected_bases = list(BASES[:count])
         oracle = json.loads((out / (case + ".json")).read_text(encoding="utf-8"))
         if set(oracle) != set(expected_bases):
@@ -144,6 +145,20 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         expect(page.get_by_test_id("stAlert").filter(
             has_text="Indicadores DATA51C3 indisponíveis")).to_have_count(0)
         result["expected_fields"] = oracle
+        if case == "rail":
+            checks = json.loads((out / "rail-highlights.json").read_text(encoding="utf-8"))
+            # Both layouts retain one evidence group per set of claims. Match
+            # each whole direction/route claim in its own direct child.
+            evidence = page.locator(".ux136d-tradeoffs .ux136d-evidence > div")
+            for claim in checks:
+                line = evidence.filter(has_text=claim["destinations"]).filter(
+                    has_text=claim["role"]).filter(has_text=claim["duration"]).filter(
+                    has_text=claim["base"]).filter(has_text=claim["semantics"])
+                expect(line).to_have_count(1)
+                expect(line).to_be_visible()
+                if claim["grouped"]:
+                    expect(line).to_contain_text("por destino, não somada")
+            result["rail_highlights"] = checks
         return cards
 
     try:
@@ -195,6 +210,18 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         if width < 600 and any(abs(c["x"] - result["cards"][0]["x"]) > 3 for c in result["cards"]):
             result["warnings"].append("Cards do not stack in mobile viewport")
 
+        result["contrast"] = evaluate_contrast(page)
+        # Measure the real sticky header rather than assuming the first 24px
+        # of the viewport are unobstructed. Preserve raw viewport images.
+        header = page.get_by_test_id("stHeader")
+        main_top = main.evaluate("(el) => el.getBoundingClientRect().top")
+        header_bottom = header.evaluate("(el) => el.getBoundingClientRect().bottom") if header.count() else main_top
+        overlay = max(0, header_bottom - main_top)
+        visible_height = result["geometry"]["clientHeight"] - overlay
+        if visible_height <= 160:
+            raise RuntimeError("Fixed header leaves insufficient visible viewport")
+        result["header_overlap_px"] = round(overlay, 2)
+        result["section_framing"] = {}
         # Real viewport screenshots, tiled with overlap inside Streamlit's
         # scroll container. No CSS overrides to expand or hide content.
         for index, heading in enumerate(HEADINGS):
@@ -206,16 +233,23 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
             else:
                 end = result["geometry"]["scrollHeight"]
             result["sections"][heading] = round(end - top)
-            start = max(0, top - 24)
+            start = max(0, top - overlay - 24)
             for tile in range(30):
-                actual = main.evaluate("(el, y) => { el.scrollTop = y; return el.scrollTop; }", start)
+                main.evaluate("(el, y) => { el.scrollTop = y; }", start)
                 page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                actual = main.evaluate("(el) => el.scrollTop")
+                if tile == 0:
+                    rect = anchor.bounding_box()
+                    if rect is None or rect["y"] < header_bottom - 2:
+                        raise RuntimeError("Section heading occluded by fixed header: " + heading)
+                    result["section_framing"][heading] = {"heading_y": round(rect["y"], 2),
+                                                          "header_bottom": round(header_bottom, 2)}
                 filename = f"{index+1:02d}-{tile+1:02d}.png"
                 page.screenshot(path=folder / filename, animations="disabled", caret="hide")
                 result["images"].append(f"{key}/{filename}")
                 if actual + result["geometry"]["clientHeight"] >= end - 2:
                     break
-                next_start = actual + result["geometry"]["clientHeight"] - 80
+                next_start = actual + visible_height - 80
                 if next_start <= start + 1:
                     raise RuntimeError("Unable to scroll through comparison")
                 start = next_start

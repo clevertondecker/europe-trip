@@ -78,3 +78,35 @@ class UX136DPresentationTests(TestCase):
         self.assertIn("Interlaken</strong> · Retorno",html)
         self.assertIn("56 min a menos",html)
         self.assertNotIn("Wengen, Interlaken</strong> · Retorno",html)
+
+    def test_ux136e_prioritizes_logistics_without_changing_scope(self):
+        bases,names,rows,preview,samples=self.fixture()
+        facts={r["base_id"]:logistics_facts(r) for r in rows}
+        cards=summary_cards_html(bases,names,facts,preview,samples,None,{})
+        assert_ux136d_cards([cards],names,preview,{"rows":rows})
+        self.assertEqual(cards.count('<div class="ux136e-cost-grid">'),2)
+        for base in bases:
+            card=cards.split(f'data-base="{base}">',1)[1].split("</article>",1)[0]
+            self.assertLess(card.index('data-field="near_pct"'),card.index('data-field="housing_range"'))
+            self.assertLess(card.index('data-field="housing_range"'),card.index('data-field="subtotal"'))
+        html=pair_summary_html({"base_ids":bases},names,facts,preview,samples,{},[],None,{})
+        self.assertLess(html.index('class="ux136e-panel ux136e-rail"'),html.index('class="ux136e-secondary"'))
+        self.assertLess(html.index("Moradia"),html.index("Economia"))
+        self.assertIn("Sem destaque logístico material comparável",html)
+        self.assertIn("Despesas omitidas podem inverter a diferença",html)
+        self.assertNotIn('class="ux136e-pair-facts"',html)
+        multi=pair_summary_html({"base_ids":bases},names,{**facts,"c":None},preview,samples,{},[],None,{})
+        self.assertIn('class="ux136e-pair-facts"',multi)
+        self.assertIn("1/2 próximos",multi)
+        self.assertIn("1/3 próximos",multi)
+
+    def test_ux136e_indicative_evidence_has_no_numeric_advantage(self):
+        from ux136d_summary_presentation import _highlights_html
+        neutral={"destination_id":"d","role":"outbound","left":"a","right":"b",
+                 "left_minutes":60,"right_minutes":90,
+                 "semantics":"minimum","right_semantics":"sample"}
+        html=_highlights_html([],neutral,{"a":"A","b":"B"},{"d":{"name":"D","priority":"interested"}})
+        self.assertIn('class="ux136e-neutral"',html)
+        self.assertIn("Comparabilidade limitada",html)
+        self.assertNotIn("a menos",html)
+        self.assertNotIn('class="ux136e-delta"',html)

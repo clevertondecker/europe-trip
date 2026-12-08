@@ -861,7 +861,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
         if compact:
             with review_slot:
                 st.markdown("#### Continuar planejamento")
-                review_target,planning_target=st.columns(2,gap="medium")
+                with st.container(key="ux136e_actions"):
+                    review_target,planning_target=st.columns(2,gap="small")
         else:
             review_target=review_slot if review_slot is not None else st.container()
         with review_target:
@@ -874,7 +875,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 st.button("Revisar esta cidade-base no meu plano",
                           key="ux114_open_review",type="primary",
                           on_click=_open_base_review,
-                          args=(preferred,tuple(checked["scope"]["destination_ids"])))
+                          args=(preferred,tuple(checked["scope"]["destination_ids"])),
+                          **({"width":"stretch"} if compact else {}))
                 st.caption("Abre a revisão existente. Nada muda até você confirmar "
                            "explicitamente a alteração e salvar o roteiro.")
             elif 2<=len(selected)<=5:
@@ -887,7 +889,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             with planning_target:
                 st.markdown("**Organizar meus destinos**")
                 render_planning_handoff(plan,interests=wishes,discovery=discovery,research=research,
-                                        button_type="secondary" if eligible else "primary")
+                                        button_type="secondary" if eligible else "primary",compact=True)
         else:
             st.divider()
             st.markdown("#### Próximo passo")
