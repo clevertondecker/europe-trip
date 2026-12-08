@@ -5,6 +5,10 @@ on:
     paths:
       - '**.py'
       - '.streamlit/**'
+      - 'assets/**'
+      - '**.css'
+      - '**.json'
+      - '**.csv'
       - 'requirements*.txt'
       - '.github/workflows/visual-qa.yml'
   workflow_dispatch:
@@ -15,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   comparison-browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +37,8 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: candidate/requirements.txt
+      - name: Initialize evidence directory
+        run: mkdir -p visual-report && printf 'Visual QA setup started\n' > visual-report/setup.txt
       - name: Install isolated QA dependencies
         run: |
           python -m pip install -r candidate/requirements.txt 'playwright==1.56.0'
