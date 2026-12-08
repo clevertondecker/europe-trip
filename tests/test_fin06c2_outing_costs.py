@@ -125,6 +125,19 @@ for name in ("low","high"):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.number_input(key="fin04a_low_test").value,100.8)
         self.assertEqual(app.number_input(key="fin04a_high_test").value,100.8)
+        # A new partial estimate must not silently overwrite the existing range.
+        app.number_input(key="fin04a_extra_test_riquewihr_local_transport_riquewihr_fluo_4h_qty").set_value(1).run()
+        next(c for c in app.checkbox if c.key.startswith("fin04a_confirm_extra_")).check().run()
+        self.assertTrue(next(b for b in app.button if b.key.startswith("fin04a_copy_extra_")).disabled)
+        self.assertEqual(app.number_input(key="fin04a_low_test").value,100.8)
+        self.assertEqual(app.number_input(key="fin04a_high_test").value,100.8)
+        next(c for c in app.checkbox if c.key.startswith("fin04a_replace_extra_")).check().run()
+        button=next(b for b in app.button if b.key.startswith("fin04a_copy_extra_"))
+        self.assertFalse(button.disabled)
+        button.click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.number_input(key="fin04a_low_test").value,50.4)
+        self.assertEqual(app.number_input(key="fin04a_high_test").value,50.4)
 
 
     def test_amsterdam_comparison_only_and_independent_return(self):
