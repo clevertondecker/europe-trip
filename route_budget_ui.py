@@ -456,7 +456,15 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
     signature=sha256(repr((scope,chosen,eur_fx,chf_fx)).encode()).hexdigest()[:16]
     confirmed=st.checkbox("Verifiquei que não duplica bilhetes, passes, refeições nem moradia já contabilizados.",
                           key="fin04a_confirm_extra_"+signature)
-    if st.button("Transferir para faixa hipotética",key="fin04a_copy_extra_"+signature,disabled=not confirmed):
+    existing=tuple(st.session_state.get("fin04a_"+field+"_"+scope+"_shadow") for field in ("low","high"))
+    replacing=any(v is not None for v in existing) and existing!=(low,high)
+    replace_confirmed=True
+    if replacing:
+        st.warning("Já existe uma faixa hipotética preenchida. A transferência substitui seus dois valores; não soma os adicionais à faixa anterior.")
+        replace_signature=sha256(repr((signature,existing)).encode()).hexdigest()[:16]
+        replace_confirmed=st.checkbox("Confirmo a substituição da faixa anterior.",key="fin04a_replace_extra_"+replace_signature)
+    if st.button("Substituir faixa hipotética" if replacing else "Transferir para faixa hipotética",
+                 key="fin04a_copy_extra_"+signature,disabled=not (confirmed and replace_confirmed)):
         for field,value in (("low",low),("high",high)):
             st.session_state["fin04a_"+field+"_"+scope+"_shadow"]=float(value)
         st.caption("Faixa preenchida como hipótese editável; não altera decisões adotadas ou valores persistidos.")
