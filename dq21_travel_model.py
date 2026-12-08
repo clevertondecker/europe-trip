@@ -26,7 +26,45 @@ def load_travel_extension(path:Path=FILE)->dict:
     for sample in j["ground_samples"]:
         if sample["base_id"] not in BASES or sample["full_door_to_door"] or sample["minutes"]<=0:
             raise ValueError("Trecho de acesso inválido")
+    # FIN06C3: fare advertisements outside the trip scope are context only.
+    from evidence_validation import is_https_url, parse_iso_date
+    from math import isfinite
+    seen=set()
+    for row in j.get("fare_context", []):
+        if (not row["id"] or row["id"] in seen or row["direction"]!="roundtrip"
+                or row["unit"]!="person_roundtrip" or row["currency"]!="BRL"
+                or type(row["amount"]) not in (int,float) or not isfinite(row["amount"]) or row["amount"]<=0
+                or not is_https_url(row["source_url"]) or not row["conditions"]
+                or (row["end"] is not None and parse_iso_date(row["start"])>=parse_iso_date(row["end"]))
+                or (row["end"] is None and (type(row.get("duration_days")) is not int or row["duration_days"]<=0))):
+            raise ValueError("Referência aérea contextual inválida")
+        parse_iso_date(row["checked_at"])
+        parse_iso_date(row["start"])
+        seen.add(row["id"])
+    for row in j.get("fare_context_notes", []):
+        if not is_https_url(row["source_url"]) or not row["name"] or not row["note"]:
+            raise ValueError("Condições aéreas inválidas")
+        parse_iso_date(row["checked_at"])
+    lead_ids=set()
+    for row in j.get("itinerary_leads", []):
+        if (not row["id"] or row["id"] in lead_ids or not row["label"]
+                or not isinstance(row["segments"],list) or len(row["segments"])<3
+                or any(not isinstance(s,str) or not s.strip() for s in row["segments"])
+                or not row["source_urls"] or not all(is_https_url(url) for url in row["source_urls"])
+                or not row["conditions"] or row["complete_couple_total_brl"] is not None):
+            raise ValueError("Itinerário exploratório inválido ou indevidamente precificado")
+        lead_ids.add(row["id"])
     return j
+
+
+def airfare_research_context():
+    """Never substitute an incomplete/out-of-window observation for a whole trip."""
+    j=load_travel_extension()
+    return {"observations":deepcopy(j.get("fare_context",[])),
+            "conditions":deepcopy(j.get("fare_context_notes",[])),
+            "itinerary_leads":deepcopy(j.get("itinerary_leads",[])),
+            "complete_couple_total_brl":None, "eligible_for_simulation":False}
+
 
 def evaluate_travel_options(*,italy_variant:str|None=None,
                             italy_exit_airport:str|None=None,
@@ -427,3 +465,58 @@ def connectivity_coverage(result=None):
             "direct_return_bases":count(lambda o:any(r["kind"]=="published_direct" for r in o["brazil_return"])),
             "price_references":len(result["price_references"]),"rail_corridors":len(result["rail_corridors"]),
             "confirmed_2027":0}
+
+
+AIRFARE_COST_FIELDS=("international_outbound","between_stages","international_return","extra_baggage","airport_ground")
+
+
+def manual_airfare_delta(costs,provision_brl,*,confirmed=False):
+    """Whole BRL inputs for the existing integer adjustment; not a quote.
+    Explicit zero is a declaration of inclusion elsewhere or non-use.
+    """
+    from decimal import Decimal
+    if set(costs)!=set(AIRFARE_COST_FIELDS) or type(confirmed) is not bool:
+        raise ValueError("Escopo aéreo inválido")
+    if type(provision_brl) not in (int,float) or not Decimal(str(provision_brl)).is_finite() or provision_brl<0:
+        raise ValueError("Provisão aérea inválida")
+    for value in costs.values():
+        if value is not None and (type(value) is not int or not 0<=value<=100000):
+            raise ValueError("Informe valores inteiros em reais para o casal")
+    missing=[key for key in AIRFARE_COST_FIELDS if costs[key] is None]
+    total=sum(value for value in costs.values() if value is not None)
+    if not missing and (costs["international_outbound"]<=0 or costs["international_return"]<=0):
+        raise ValueError("Ida e retorno internacionais exigem valor positivo; divida o bilhete compartilhado sem duplicá-lo")
+    delta=round(total-provision_brl) if not missing and confirmed else None
+    if delta is not None and not -int(provision_brl)<=delta<=100000:
+        raise ValueError("Ajuste fora dos limites da simulação")
+    return {"partial_brl":total,"missing":missing,"eligible":delta is not None,
+            "delta_brl":delta,"complete_hypothesis_brl":total if delta is not None else None,
+            "quote_confirmed":False}
+
+
+def invalidate_airfare_handoff(state,scope):
+    """Only a copied structured adjustment is scope-bound; manual edits stay manual."""
+    prior=state.get("fin06c3_airfare_handoff")
+    if not isinstance(prior,dict):
+        return False
+    if state.get("unified_flight_extra",0)!=prior.get("delta"):
+        state.pop("fin06c3_airfare_handoff",None)
+        return False
+    if prior.get("scope")!=scope:
+        state["unified_flight_extra"]=0
+        state.pop("fin06c3_airfare_handoff",None)
+        return True
+    return False
+
+
+def airfare_handoff_scope(identity,plan,italy_days,stay,base,scenario,provision,italy_hypothesis):
+    """Bind to actual applied Italian expense scope, not transient widget order."""
+    from hashlib import sha256
+    from italy_honeymoon_model import priced_visit_scope
+    relevant=None
+    if italy_hypothesis is not None:
+        relevant={k:italy_hypothesis.get(k) for k in ("variant","window","snapshot",
+            "airport_allocations","priced_visit_scope","components_eur","fx","replacement_brl")}
+    scope=(identity,plan["plan_id"],plan["departure_date"],italy_days,stay,base,scenario,provision,
+           plan.get("italy_proposal"),priced_visit_scope([v for v in plan.get("flexible_visits",[]) if v["stage"]=="Itália"]),relevant)
+    return sha256(json.dumps(scope,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:20]

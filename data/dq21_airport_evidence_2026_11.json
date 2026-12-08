@@ -112,5 +112,146 @@
     "total_couple_cost"
   ],
   "italy_exit_country": "Italy",
-  "italy_exit_decision_confirmed": false
+  "italy_exit_decision_confirmed": false,
+  "fare_context": [
+    {
+      "id": "tap_fln_fco_may",
+      "carrier": "TAP",
+      "origin": "FLN",
+      "destination": "FCO",
+      "direction": "roundtrip",
+      "start": "2027-05-17",
+      "end": "2027-06-02",
+      "amount": 5270,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.flytap.com/pt_br/passagens-de-florianopolis",
+      "checked_at": "2026-12-08",
+      "conditions": "Economy, tarifa desde; bagagem, conexão, taxas opcionais e disponibilidade não verificadas. Período e duração incompatíveis; não somar a outro ida e volta."
+    },
+    {
+      "id": "tap_fln_ory_apr",
+      "carrier": "TAP",
+      "origin": "FLN",
+      "destination": "ORY",
+      "direction": "roundtrip",
+      "start": "2027-04-26",
+      "end": "2027-05-10",
+      "amount": 6027,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.flytap.com/pt_br/passagens-de-florianopolis",
+      "checked_at": "2026-12-08",
+      "conditions": "Economy, tarifa desde; bagagem e conexão não verificadas. Período e duração incompatíveis; não representa multidestino."
+    },
+    {
+      "id": "lh_fln_fco_sep_14d",
+      "carrier": "Lufthansa",
+      "origin": "FLN",
+      "destination": "FCO",
+      "direction": "roundtrip",
+      "start": "2027-09-22",
+      "end": null,
+      "duration_days": 14,
+      "amount": 7810,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.lufthansa.com/lhg/br/pt/o-d/cy-cy/florianopolis-roma",
+      "checked_at": "2026-12-08",
+      "conditions": "Calendário de menor tarifa: setembro 2027, partida 22/09, pesquisa padrão de 14 dias para um viajante Economy. Data de retorno exata, bilhetes, conexões, bagagem e disponibilidade não exibidos. R$15.620 aritméticos para dois, não itinerário setembro–novembro."
+    },
+    {
+      "id": "tap_fln_fra_mar",
+      "carrier": "TAP",
+      "origin": "FLN",
+      "destination": "FRA",
+      "direction": "roundtrip",
+      "start": "2027-03-10",
+      "end": "2027-03-27",
+      "amount": 6160,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.flytap.com/pt_br/passagens-de-florianopolis-para-frankfurt",
+      "checked_at": "2026-12-08",
+      "conditions": "Tarifa desde, março 2027. Duração, sentido e época não equivalentes à viagem; bagagem e conexões não verificadas."
+    }
+  ],
+  "fare_context_notes": [
+    {
+      "name": "TAP — famílias tarifárias e bagagem",
+      "source_url": "https://www.flytap.com/pt-br/reservas/tarifas-tap",
+      "checked_at": "2026-12-08",
+      "note": "Discount não inclui mala despachada; Basic intercontinental inclui bagagem de porão. Não atribuir família tarifária aos preços anunciados."
+    },
+    {
+      "name": "easyJet — Nápoles–Basel",
+      "source_url": "https://www.easyjet.com/en/cheap-flights/Naples/Basel-Mulhouse-Freiburg",
+      "checked_at": "2026-12-08",
+      "note": "Rota anunciada; preço e calendário compatível com a saída italiana em setembro 2027 não verificados. Malas e traslado à base pendentes."
+    },
+    {
+      "name": "Lufthansa — bagagem e parceiros",
+      "source_url": "https://www.lufthansa.com/lhg/br/pt/o-d/cy-cy/florianopolis-roma",
+      "checked_at": "2026-12-08",
+      "note": "Franquia depende da tarifa e da rota; voos podem ser operados por parceiros. Calendário de 14 dias não substitui multidestino com estadia longa."
+    },
+    {
+      "name": "Trenitalia — EuroCity Itália–Suíça",
+      "source_url": "https://www.trenitalia.com/it/eurocity/eurocity-per-la-svizzera.html",
+      "checked_at": "2026-12-08",
+      "note": "Conexões a partir de Milão; trecho terrestre Itália–base é alternativa ao voo, não suplemento cumulativo. Horário completo, preço, bagagem e pernoite eventual ainda a confirmar."
+    }
+  ],
+  "itinerary_leads": [
+    {
+      "id": "open_jaw",
+      "label": "Multidestino FLN–Roma / Frankfurt–FLN",
+      "segments": [
+        "FLN → FCO (TAP/Lufthansa, conexão a confirmar)",
+        "NAP → BSL (easyJet, rota; setembro não cotado) ou percurso terrestre",
+        "Aeroporto → base e base → FRA (LOG02B)",
+        "FRA → FLN (conexão a confirmar)"
+      ],
+      "source_urls": [
+        "https://www.flytap.com/pt_br/passagens-de-florianopolis",
+        "https://www.easyjet.com/en/cheap-flights/Naples/Basel-Mulhouse-Freiburg",
+        "https://www.lufthansa.com/lhg/br/pt/o-d/cy-cy/frankfurt-florianopolis"
+      ],
+      "conditions": "Hipótese de aeroportos para cotação; origem e destino brasileiros ainda não aprovados. Bagagens, bilhete multidestino, datas, preços e traslados pendentes.",
+      "complete_couple_total_brl": null
+    },
+    {
+      "id": "hub_roundtrip",
+      "label": "Ida e volta por Frankfurt, com Itália separada",
+      "segments": [
+        "FLN ↔ FRA (um único bilhete ida/volta, janela longa pendente)",
+        "FRA → FCO (conexão independente ou protegida a verificar)",
+        "NAP → região da base (aéreo ou terrestre)",
+        "Base → FRA (LOG02B)"
+      ],
+      "source_urls": [
+        "https://www.flytap.com/pt_br/passagens-de-florianopolis-para-frankfurt",
+        "https://www.lufthansa.com/lhg/br/pt/o-d/cy-cy/florianopolis-frankfurt"
+      ],
+      "conditions": "Não confundir tarifa de 14–17 dias com 70–75 dias. Confirmar proteção de conexão, malas, transfer e trecho interno.",
+      "complete_couple_total_brl": null
+    },
+    {
+      "id": "land_transfer",
+      "label": "Entrada em Roma e saída terrestre para a base",
+      "segments": [
+        "FLN → FCO (conexão a confirmar)",
+        "Costa → Salerno/Nápoles → Milano Centrale → Basel SBB (sequência de pesquisa)",
+        "Basel → base; base → FRA ou ZRH (LOG02B)",
+        "FRA ou ZRH → Brasil → aeroporto final"
+      ],
+      "source_urls": [
+        "https://www.trenitalia.com/it/eurocity/eurocity-per-la-svizzera.html",
+        "https://www.sncf-connect.com/en-en/train/route/basel/strasbourg",
+        "https://www.swiss.com/lhg/br/pt/o-d/cy-cy/zurique-sao-paulo"
+      ],
+      "conditions": "Não é conexão confirmada para as datas. Requer cotações dos trechos, conexão, bagagem, possível pernoite e atribuição única entre Itália e Passagens.",
+      "complete_couple_total_brl": null
+    }
+  ]
 }

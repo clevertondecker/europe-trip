@@ -38,3 +38,25 @@ def calculate_scenario(scenario: dict, rent_increase_eur: float = 0, charged_mon
 
 def get_scenario(data: dict, scenario_id: str) -> dict:
     return next(s for s in data["budget_scenarios"] if s["id"] == scenario_id)
+
+def general_expense_references(data=None):
+    """Optional public evidence; never part of historical component arithmetic."""
+    from copy import deepcopy
+    from math import isfinite
+    from evidence_validation import is_https_url, parse_iso_date
+    rows=(load_data() if data is None else data).get("general_expense_references", [])
+    seen=set()
+    for row in rows:
+        if (not row["id"] or row["id"] in seen or row["category"]!="insurance"
+                or not row["name"] or not row["conditions"] or not is_https_url(row["source_url"])):
+            raise ValueError("Referência geral inválida")
+        parse_iso_date(row["checked_at"])
+        amount=row["amount"]
+        if amount is None:
+            if row["currency"] is not None or row["unit"]!="unknown":
+                raise ValueError("Preço desconhecido não possui moeda ou unidade")
+        elif (type(amount) not in (int,float) or not isfinite(amount) or amount<=0
+              or (row["currency"],row["unit"]) not in {("USD","person_28_days"),("BRL","person_90_days")}):
+            raise ValueError("Preço contextual inválido")
+        seen.add(row["id"])
+    return deepcopy(rows)
