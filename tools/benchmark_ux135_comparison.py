@@ -36,6 +36,7 @@ TARGETS = (
     ("rec09_base_fit_model", "compose_base_decision"),
     ("ux113_comparison_panorama_ui", "project_comparison_panorama"),
     ("log01d_fare_planning_model", "project_fare_planning"),
+    ("practical_trip_comparison_model", "project_selected_logistics"),
 )
 RECOMMENDATION_TARGET = "rec03a_suggestions_ui.recommend_bases"
 BINARY_POLICY = "rec10_binary"
@@ -108,6 +109,7 @@ class Probe:
         return {"wall_ms": round(elapsed, 3), "output_fingerprints": {
             name: sorted({fingerprint(value) for value in values})
             for name, values in self.outputs.items()
+            if name!="practical_trip_comparison_model.project_selected_logistics"
         }, "binary_recommendation_fingerprints": sorted({
             fingerprint(binary_recommendation_projection(value))
             for value in self.outputs.get(RECOMMENDATION_TARGET, [])
@@ -202,6 +204,33 @@ def normalize_ux136_chrome(markdown,captions):
     return markdown,[v for v in captions if not redundant_caption(v)]
 
 
+def _city_card_fields(app,names,*,summary):
+    """Inspect actual card blocks: a value must belong to its displayed city."""
+    suffix="** · subtotal DATA47E"
+    def value(v):
+        return v.endswith(suffix) if summary else v.startswith("### €") or v=="### Pendente"
+    def walk(node):
+        yield node
+        for child in getattr(node,"children",{}).values():
+            yield from walk(child)
+    cards={}
+    by_name={name:base for base,name in names.items()}
+    for node in walk(app._tree):
+        children=list(getattr(node,"children",{}).values())
+        md=[c.value for c in children if getattr(c,"type",None)=="markdown"]
+        totals=[v for v in md if value(v)]
+        if not totals:
+            continue
+        headings=[v[2:-2] for v in md if v.startswith("**") and v.endswith("**") and v[2:-2] in by_name]
+        if len(headings)!=1 or len(totals)!=1 or by_name[headings[0]] in cards:
+            raise RuntimeError("UX136BC missing, duplicate or ambiguous city card")
+        cards[by_name[headings[0]]]=(totals[0].split("**")[1] if summary else totals[0][4:],
+                                    md,[c.value for c in children if getattr(c,"type",None)=="caption"])
+    if set(cards)!=set(names):
+        raise RuntimeError("UX136BC card cities differ from scope")
+    return cards
+
+
 def assert_ux136bc_render_contract(app,outputs):
     """Check changed renderers against actual DATA47E outputs on both checkouts."""
     from formatting import eur
@@ -215,13 +244,38 @@ def assert_ux136bc_render_contract(app,outputs):
     rows=summary["rows"]
     expected=[eur(r["shared_eur"],missing="Pendente") for r in rows.values()]
     new=Path("comparison_cost_presentation.py").is_file()
+    if new:
+        from base_research_expanded_model import load_research
+        names={c["id"]:c["name"] for c in load_research(include_candidates=True)["cities"] if c["id"] in rows}
+        cards=_city_card_fields(app,names,summary=summary_view)
+        if {base:card[0] for base,card in cards.items()}!={base:eur(row["shared_eur"],missing="Pendente") for base,row in rows.items()}:
+            raise RuntimeError("UX136BC city-linked amounts differ from DATA47E")
     if summary_view:
         if new:
-            actual=[v.split("**")[1] for v in md if v.endswith("** · subtotal DATA47E")]
-            if actual!=expected:
-                raise RuntimeError("UX136BC summary amounts differ from DATA47E")
-            if sum("destinos não locais até 1h30 de ida" in v for v in md)!=len(rows):
-                raise RuntimeError("UX136BC summary logistics scope missing")
+            from practical_trip_comparison_ui import distribution,mandatory_pending,overnight_candidates
+            practical=outputs.get("practical_trip_comparison_model.project_selected_logistics",[])
+            if len(practical)!=1:
+                raise RuntimeError("UX136BC must consume exactly one logistics projection")
+            if {row["base_id"] for row in practical[0]["rows"]}!=set(cards):
+                raise RuntimeError("UX136BC logistics cities differ from financial scope")
+            from comparison_cost_presentation import housing_range_text
+            for row in practical[0]["rows"]:
+                base=row["base_id"]
+                _,values,captions=cards[base]
+                d=distribution(row)
+                n=row["coverage"]["nonlocal"]
+                ida=sum(x["mandatory"] and x["state"]!="local" and x["outbound"]["state"]!="classified" for x in row["destinations"])
+                ret=sum(x["state"]!="local" and x["inbound"]["state"]=="classified" for x in row["destinations"])
+                if f'**{d["near"]}/{n}** destinos não locais até 1h30 de ida' not in values:
+                    raise RuntimeError("UX136BC proximity differs for "+base)
+                for expected_caption in (
+                    f'{d["far"]} mais distantes · {d["local"]} locais · {d["unknown"]} sem referência · {d["divergent"]} divergentes',
+                    f'{ret}/{n} retornos com referência · {len(overnight_candidates(row))} a considerar pernoite',
+                    f"Imperdíveis pendentes: ida {ida} · retorno {len(mandatory_pending(row))}"):
+                    if expected_caption not in captions:
+                        raise RuntimeError("UX136BC logistics indicator differs for "+base)
+                if "**"+housing_range_text(summary["housing_sensitivity"][base])+"**" not in values:
+                    raise RuntimeError("UX136BC summary housing range differs for "+base)
             if any("Critério" in t.value.columns for t in app.dataframe):
                 raise RuntimeError("UX136BC old summary matrix still displayed")
         else:
@@ -232,16 +286,22 @@ def assert_ux136bc_render_contract(app,outputs):
                 raise RuntimeError("Legacy summary amounts differ from DATA47E")
     else:
         if new:
-            actual=[v[4:] for v in md if v.startswith("### €") or v=="### Pendente"]
-            if actual!=expected:
-                raise RuntimeError("UX136BC cost cards differ from DATA47E")
+            from formatting import html_safe
+            from comparison_cost_presentation import housing_range_text
             charts=[v for v in md if 'class="ux136bc-housing-ranges"' in v]
             if len(charts)!=1:
                 raise RuntimeError("UX136BC housing range missing or duplicated")
-            for sample in summary["housing_sensitivity"].values():
-                bounds=sample["stay_range_eur"]
-                if bounds and any(eur(v,missing="Pendente") not in charts[0] for v in bounds):
-                    raise RuntimeError("UX136BC housing range lost a documented endpoint")
+            import re
+            matches=list(re.finditer(r'<div data-base="([^"]+)"',charts[0]))
+            if len(matches)!=len(rows) or {m.group(1) for m in matches}!=set(rows):
+                raise RuntimeError("UX136BC housing chart scope differs")
+            for i,m in enumerate(matches):
+                base=m.group(1)
+                part=charts[0][m.start():matches[i+1].start() if i+1<len(matches) else len(charts[0])]
+                sample=summary["housing_sensitivity"][base]
+                if ("<strong>"+html_safe(names[base])+"</strong>" not in part
+                        or "<span>"+html_safe(housing_range_text(sample))+f' · {sample["count"]} anúncio(s)</span>' not in part):
+                    raise RuntimeError("UX136BC housing range/city association differs for "+base)
             for label in ("Configurar hospedagem","Configurar alimentação","Configurar transporte e demais despesas"):
                 group=[e for e in app.expander if e.label==label]
                 if len(group)!=1 or group[0].proto.expanded:
@@ -269,6 +329,8 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
     from rec03b_handoffs import CHOICE
     selected=set(app.session_state[CHOICE])
     names={c["name"] for c in load_research(include_candidates=True)["cities"] if c["id"] in selected}
+    from trip01_supplemental_discovery import build_exploration_discovery
+    destination_names={d["name"] for d in build_exploration_discovery()["destinations"] if d["id"] in DESTINATIONS}
     money=r"€ [\d.,]+"
     def contextual_name(v):
         return any(v=="**"+n+"**" for n in names)
@@ -280,7 +342,12 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                 or re.fullmatch(r"\*\*(?:"+money+r"|Pendente)\*\* · subtotal DATA47E",v)
                 or re.fullmatch(r"\*\*"+money+r"(?: – "+money+r")?\*\*",v)
                 or v=="**Sem faixa pesquisada**"
-                or re.fullmatch(r".+ · (Ida|Retorno): .+ · .+ a menos \(.+\)\.",v))
+                or re.fullmatch(r".+ · (Ida|Retorno): .+ · .+ a menos \(.+\)\.",v)
+                or re.fullmatch(r"\*\*.+ · (?:\d+h\d{2}|\d+ min|\d+h) a menos\*\*",v)
+                or any(v.startswith("**"+n+"** · ") for n in names)
+                or (v.startswith("**★ ") and v.endswith((" · Ida**"," · Retorno**")))
+                or (v.startswith("**") and v.endswith("**") and
+                    all(x.removeprefix("★ ") in destination_names for x in v[2:-2].split(", ")))))
     def cost_md(v):
         return (contextual_name(v) or v in ("**Premissas editáveis**","**Personalizar estimativas DATA47E**",
                   "**Premissas ativas · DATA47E**","**Composição das despesas**")
@@ -318,6 +385,8 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                 or re.match(r"^\d+ anúncio\(s\) qualificado\(s\)",v)
                 or v=="Moradia pesquisada"
                 or v.startswith(("Logística · ", "Custos · moradia · ", "Rotina · "))
+                or v=="Comparabilidade limitada · sem diferença quantitativa validada."
+                or (v.startswith(("Ida · ","Retorno · ")) and v.endswith((".", " · diferença por destino, não somada.")))
                 or (v.endswith("; comparação limitada.") and " · " in v)
                 or (" nas rubricas equivalentes do par. Inclui: " in v))
     def cost_caption(v):
@@ -331,6 +400,8 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                        (v.startswith(n+" · ") and " · complementos manuais:" in v) for n in names))
     markdown=[v for v in markdown if not (summary_md(v) if summary else cost_md(v))]
     captions=[v for v in captions if not (summary_caption(v) if summary else cost_caption(v))]
+    if costs:
+        captions=[v for v in captions if v!="Referências e hipóteses desta pesquisa REC08; não alteram a prévia DATA47E nem confirmam valores no orçamento oficial FIN06B."]
     # Normalize only legacy REC08 terminology; all remaining details compared.
     for old,new in (
         ("Hipóteses adotadas ou referências documentais","Hipóteses exploratórias REC08 ou referências documentais"),

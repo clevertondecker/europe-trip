@@ -7,6 +7,36 @@ from ux44_finance_comparison_model import CATEGORIES
 
 
 class PresentationTest(TestCase):
+    def test_highlights_keep_material_claims_and_group_only_equivalent_region(self):
+        from rec09_base_fit_ui import summary_highlights
+        def claim(dest,delta,mandatory=True,role="outbound"):
+            return {"destination_id":dest,"delta_minutes":delta,"mandatory":mandatory,
+                    "role":role,"semantics":"minimum","favored":"b","peer":"a"}
+        claims=[claim("interlaken",58),claim("wengen",58,False),claim("basel",35)]
+        limited=[{"destination_id":"paris"}]
+        groups,neutral=summary_highlights(claims,limited)
+        self.assertEqual([[d["destination_id"] for d in g] for g in groups],[["interlaken","wengen"],["basel"]])
+        self.assertIsNone(neutral)
+        groups,neutral=summary_highlights(claims[:2],limited)
+        self.assertEqual(len(groups),1)
+        self.assertEqual(neutral,limited[0])
+        groups,neutral=summary_highlights([claim("interlaken",58),claim("wengen",58,role="inbound")],limited)
+        self.assertEqual(len(groups),2)
+        self.assertIsNone(neutral)
+
+    def test_housing_sample_extraction_matches_original_range_contract(self):
+        from rec08_economic_comparison_model import housing_sample_sensitivity
+        options={"a":[{"monthly_eur":1000,"amount_eur":2000},{"monthly_eur":1500,"amount_eur":3000}],
+                 "b":[]}
+        before=deepcopy(options)
+        samples=housing_sample_sensitivity(options)
+        self.assertEqual(samples["a"]["count"],2)
+        self.assertEqual(tuple(samples["a"]["monthly_range_eur"]),(1000,1500))
+        self.assertEqual(tuple(samples["a"]["stay_range_eur"]),(2000,3000))
+        self.assertEqual(samples["a"]["sample_spread_eur"],1000)
+        self.assertIsNone(samples["b"]["stay_range_eur"])
+        self.assertEqual(options,before)
+
     def test_complete_individual_not_equivalent_group(self):
         p={"all_baskets_complete":True,"shared_categories":["groceries"],
            "excluded_non_equivalent":["housing"],"rows":{

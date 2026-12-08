@@ -281,6 +281,31 @@ class UX135Tests(unittest.TestCase):
             self.assertEqual(len(summary_card_values(app)),2)
             self.assertEqual(sum("Indicadores DATA51C3 indisponíveis" in c.value for c in app.caption),2)
 
+    def test_invalid_cost_input_preserves_qualified_housing_ranges(self):
+        app=AppTest.from_string(APP,default_timeout=120).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.segmented_control(key="ux135_area").set_value("Custos").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        before=next(m.value for m in app.markdown if 'class="ux136bc-housing-ranges"' in m.value)
+        next(w for w in app.selectbox if w.key.endswith("_colmar")).set_value("__manual__").run()
+        next(w for w in app.text_input if w.key.endswith("_colmar_manual")).set_value("invalid").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Resultado indisponível" in w.value for w in app.warning))
+        self.assertFalse(cost_card_values(app))
+        self.assertEqual(next(m.value for m in app.markdown if 'class="ux136bc-housing-ranges"' in m.value),before)
+        app.segmented_control(key="ux135_area").set_value("Resumo").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Prévia financeira inválida" in w.value for w in app.warning))
+        self.assertFalse(summary_card_values(app))
+        self.assertEqual(sum("anúncio(s) qualificado(s)" in c.value for c in app.caption),2)
+        self.assertEqual(sum("destinos não locais até 1h30 de ida" in m.value for m in app.markdown),2)
+        app.segmented_control(key="ux135_area").set_value("Custos").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_manual")).value,"invalid")
+        next(w for w in app.text_input if w.key.endswith("_colmar_manual")).set_value("1000").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(len(cost_card_values(app)),2)
+
     def test_logistics_summary_matches_canonical_rows(self):
         from unittest.mock import patch
         from practical_trip_comparison_model import project_selected_logistics
