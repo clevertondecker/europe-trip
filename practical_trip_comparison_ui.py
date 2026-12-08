@@ -207,8 +207,8 @@ def balanced_groups(groups,limit=3):
     return selected
 
 
-def indicative_examples(projection,*,limit=2):
-    """Reuse C2A compatibility gates. Show actual times, never nonquantitative delta."""
+def _indicative_candidates(projection):
+    """Reuse C2A compatibility gates; never compute a nonquantitative delta."""
     from itertools import combinations
     from practical_trip_comparison_model import comparison
     options=[]
@@ -225,9 +225,14 @@ def indicative_examples(projection,*,limit=2):
     # Prefer qualitative over descriptive, then deterministic destination order.
     options.sort(key=lambda d:(d["level"]!="qualitative",d["destination_id"],
                                d["role"]!="outbound",d["left"],d["right"]))
+    return options
+
+
+def indicative_examples(projection,*,limit=2):
+    """Retain the existing compact, one-example-per-destination contract."""
     result=[]
     seen=set()
-    for d in options:
+    for d in _indicative_candidates(projection):
         if d["destination_id"] not in seen and len(result)<limit:
             result.append(d)
             seen.add(d["destination_id"])
@@ -256,12 +261,12 @@ def highlight_cards(projection,*,limit=4):
     rows=contrast_rows(projection)
     # More candidates than display slots: avoid losing a standalone contrast
     # merely because an earlier candidate belongs inside a quantitative card.
-    indicative=indicative_examples(projection,limit=len(projection["destinations"]))
+    indicative=_indicative_candidates(projection)
     priorities={d["id"]:d["priority"] for d in projection["destinations"]}
     indicative=[{**d,"mandatory":priorities[d["destination_id"]]=="must_visit"} for d in indicative]
     cards=[]
     consumed=set()
-    standalone_target=min(2,len(indicative),max(0,limit-1) if rows else limit)
+    standalone_target=min(2,len({d["destination_id"] for d in indicative}),max(0,limit-1) if rows else limit)
     quantitative_limit=limit-standalone_target
     for group in balanced_groups(grouped_contrasts(rows),limit=len(rows)):
         seed=next((d for d in group if _claim_key(d) not in consumed),None)
@@ -283,22 +288,31 @@ def highlight_cards(projection,*,limit=4):
         destinations={d["destination_id"] for d in regional} if is_region else {seed["destination_id"]}
         related=[d for d in rows if frozenset((d["left"],d["right"]))==pair
                  and d["destination_id"] in destinations and _claim_key(d) not in consumed]
-        # Add at most one limited direction per destination (the existing
-        # indicative selector already enforces that); do not use its delta.
+        # Attach eligible limited directions to the same pair/destination.
+        # Their bars remain neutral and no delta is shown.
         related.extend(d for d in indicative if frozenset((d["left"],d["right"]))==pair
                        and d["destination_id"] in destinations and _claim_key(d) not in consumed)
         related.sort(key=lambda d:(not d["mandatory"],d["destination_id"],d["role"]!="outbound"))
         consumed.update(_claim_key(d) for d in related)
         cards.append({"kind":"quantitative","rows":related,"region":is_region,
                       "shared":regional if is_region else []})
+    # Prefer different destinations in standalone cards. Pair-specific
+    # directions can be presented together, without any cross-pair comparison.
+    shown_destinations={d["destination_id"] for card in cards for d in card["rows"]}
     for d in indicative:
         if len(cards)>=limit or sum(c["kind"]=="indicative" for c in cards)>=standalone_target:
             break
-        if _claim_key(d) in consumed:
+        if _claim_key(d) in consumed or d["destination_id"] in shown_destinations:
             continue
-        cards.append({"kind":"indicative","rows":[d],"region":False,"shared":[]})
-        consumed.add(_claim_key(d))
-    # Keep the display deliberately small; unused slots are harmless.
+        pair=frozenset((d["left"],d["right"]))
+        related=[x for x in indicative if frozenset((x["left"],x["right"]))==pair
+                 and x["destination_id"]==d["destination_id"] and _claim_key(x) not in consumed]
+        related.sort(key=lambda x:x["role"]!="outbound")
+        cards.append({"kind":"indicative","rows":related,"region":False,"shared":[]})
+        consumed.update(_claim_key(x) for x in related)
+        shown_destinations.add(d["destination_id"])
+    # Keep the display deliberately small; unused slots are harmless when
+    # limited contrasts overlap quantitative cards.
     return cards
 
 
