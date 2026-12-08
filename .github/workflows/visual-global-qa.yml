@@ -1,0 +1,68 @@
+name: Visual QA — global
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/visual_qa/global_qa/**'
+      - 'tests/test_qa02a_global.py'
+      - '.github/workflows/visual-global-qa.yml'
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        options: [desktop, mobile, ultrawide, notebook, dark]
+        default: desktop
+      area:
+        type: choice
+        options: [all, Explorar, Planejar, Orçamento]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: visual-global-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install QA dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Capture in isolated network namespace
+        env:
+          PROFILE: ${{ inputs.profile || 'desktop' }}
+          AREA: ${{ inputs.area || 'all' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/visual-global-report"
+          ns="qa02-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          set +e
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.capture --repo "$PWD" --output "$RUNNER_TEMP/visual-global-report" --profile "$PROFILE" --area "$AREA"
+          capture_status=$?
+          "$python_bin" -m tools.visual_qa.global_qa.report "$RUNNER_TEMP/visual-global-report"
+          report_status=$?
+          set -e
+          printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0
+      - name: Preserve global evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-global-report
+          path: ${{ runner.temp }}/visual-global-report/
+          retention-days: 14
+          if-no-files-found: error

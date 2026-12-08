@@ -1,0 +1,28 @@
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from tools.visual_qa.global_qa.scenarios import SCENARIOS, inventory
+from tools.visual_qa.global_qa.isolation import app_environment, require_isolation
+from tools.visual_qa.global_qa.report import validate
+from ux64_navigation_model import PUBLIC_TASKS
+
+class GlobalQAContractTest(unittest.TestCase):
+    def test_public_inventory(self):
+        self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
+        self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
+        with self.assertRaises(ValueError):
+            inventory({"Explorar":("New",)})
+
+    def test_no_credentials_in_app_env(self):
+        with patch.dict("os.environ",{"GITHUB_TOKEN":"secret","GOOGLE_APPLICATION_CREDENTIALS":"private"}):
+            env=app_environment(Path("/tmp/qa-home"),Path("/repo"),Path("/out"))
+        self.assertNotIn("GITHUB_TOKEN",env)
+        self.assertNotIn("GOOGLE_APPLICATION_CREDENTIALS",env)
+        self.assertEqual(env["HOME"],"/tmp/qa-home")
+
+    def test_fail_closed_network(self):
+        with patch("sys.platform","linux"),patch("socket.if_nameindex",return_value=[(1,"lo"),(2,"eth0")]):
+            with self.assertRaises(RuntimeError): require_isolation(Path("/repo"))
+
+    def test_empty_manifest_rejected(self):
+        self.assertTrue(validate(Path("."),{"sha":"a"*40,"profile":"desktop","area":"all","expected":[],"cases":[]}))

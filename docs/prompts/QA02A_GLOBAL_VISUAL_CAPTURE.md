@@ -1,0 +1,21 @@
+# QA02A — Captura visual global
+Objetivo: ampliar QA01 para executar app.py real, preservar os 22 cenários existentes e produzir evidências para QA02B. Sem mudança estética, financeira, logística, de dados oficiais ou de navegação produtiva.
+
+## Primeira etapa (em implementação)
+- Inventário das 11 atividades públicas e quatro subabas de comparação.
+- Sessão sintética com wishlist e seleção inicial Strasbourg/Mulhouse após confirmação pelo botão real.
+- Workflow independente, namespace de rede Linux apenas loopback, permissões somente leitura e ambiente Python sem credenciais.
+- Capturas de viewport integral em tiles; relatório HTML, manifesto e diagnóstico das cores computadas.
+- Referência cromática desejada: **Cobertura dos dados**, tom azul claro, em vez de fundo bege. Registrar superfícies, textos, bordas, controles, tokens CSS e diferenças por página/tema. Não alterar a paleta no QA02A.
+
+## Próximas etapas no mesmo PR
+1. Validar primeiro workflow real e corrigir a navegação/identificação de conteúdo.
+2. Fixtures de roteiro preenchido, vazio, parcial, Itália 10/15 dias, temporada europeia e estados financeiros.
+3. Cobrir fluxos secundários: perfis, filtros, mapa, diagnósticos/pendências, itinerário, Itália (timeline, experiências, hospedagem), organizador por visitas/calendários/grupos, despesas, cotações, simulações e guias.
+4. Capturar desktop e mobile das telas prioritárias, ultrawide 3440x1440, notebook e tema escuro representativos; matriz explícita de cobertura.
+5. Reusar e ampliar QA01 contraste, enquadramento, overflow e cobertura; validar conteúdo real por tela, não apenas aba selecionada. Baseline/candidate controlados quando aplicável.
+6. Relatório consolidado, limites e testes de segurança e integridade; baixar ZIP e abrir imagens reais antes de concluir.
+7. Revisão rigorosa, CI verde, sem merge até aceite.
+
+## Limitações iniciais
+Bloqueio de recursos externos (mapas, fontes e fotografias externas indisponíveis): registrar como limitação, não como defeito da interface. Avaliar cache de recursos públicos controlados posteriormente, sem liberar rede da aplicação. Primeiro cenário tem wishlist, não visitas oficiais preenchidas. Não reivindicar auditoria completa ou cobertura de todas as subabas até comprovação. QA02B fará avaliação estética, backlog priorizado e seleção de execução por arquivos.
