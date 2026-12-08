@@ -151,7 +151,7 @@ class QuickComparisonAppTests(unittest.TestCase):
         self.assertEqual(sum('class="ux97-table"' in x.value for x in app.markdown),1)
         documentary=next(e for e in app.expander if e.label=="Matriz documental de ida e cobertura")
         self.assertTrue(any('class="ux97-table"' in m.value for m in documentary.get("markdown")))
-        self.assertFalse(documentary.proto.expandable.expanded)
+        self.assertFalse(documentary.proto.expanded)
         self.assertFalse(any("Destino desejado" in x.value.columns for x in app.dataframe))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
@@ -209,7 +209,7 @@ class QuickComparisonAppTests(unittest.TestCase):
             self.assertEqual(sum('class="ux97-table"' in x.value for x in app.markdown),1)
             documentary=next(e for e in app.expander if e.label=="Matriz documental de ida e cobertura")
             self.assertTrue(any('class="ux97-table"' in m.value for m in documentary.get("markdown")))
-            self.assertFalse(documentary.proto.expandable.expanded)
+            self.assertFalse(documentary.proto.expanded)
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 
