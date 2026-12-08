@@ -69,15 +69,17 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
         return report
-    if result is None:
+    orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"]) if result is None else set()
+    def render_orphans():
         from financial_adoption_model import remove_fare
-        orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"])
         if orphaned:
             with st.expander("Referências de passeios fora do roteiro atual"):
                 st.caption("Decisões preservadas para revisão, não incluídas no cálculo.")
                 for dest in sorted(orphaned):
                     st.button("Remover referência de "+dest,key="fin06b1_orphan_"+context+"_"+dest,
                               on_click=remove_fare,args=(st.session_state,plan,dest))
+    if not dashboard:
+        render_orphans()
     for kind, item in (() if dashboard else report.get("adoption_status", {}).items()):
         label = LABELS[kind]
         if item["state"] == "review":
@@ -172,6 +174,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_quote_handoff import plan_scope
     open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
     with (details_container if details_container is not None else nullcontext()):
+        if dashboard:
+            render_orphans()
         if dashboard and core_adopted:
             with st.expander("Hipóteses adotadas no orçamento atual"):
                 st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las.")

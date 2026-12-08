@@ -147,6 +147,17 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             self.assertEqual(app.button(key="fin05d_open_quotes").label, "Consultar cotações")
             self.assertFalse(any(b.key=="ux38_load" for b in app.button))
             self.assertIn("59 noites", markup)
+            # FIN06B2: the KPI block precedes the single actionable distribution.
+            rows = [m.value for m in app.markdown if 'class="fin06b2-expense"' in m.value]
+            expected_groups = dashboard_projection(expected)["groups"]
+            self.assertEqual(len(rows), len(expected_groups))
+            self.assertEqual(len(set(rows)), len(rows))
+            self.assertLess(markup.index("Despesas sem reserva"), markup.index('class="fin06b2-expense"'))
+            self.assertEqual(sum('class="fin06b2-priority"' in m.value for m in app.markdown),
+                             min(3,len(dashboard_projection(expected)["priorities"])))
+            for key in ("flight","italy","food","housing","outings"):
+                self.assertEqual(sum(b.key=="fin06b1_card_"+key for b in app.button),1)
+            self.assertTrue(any(x.label=="Todas as prioridades e orientações" for x in app.expander))
             self.assertTrue(any("não foi recalculado" in w.value for w in app.warning))
             scope = app.session_state["fin04a_scope"]
             self.assertEqual(sum(c.key=="fin04a_range_"+scope for c in app.checkbox),1)
@@ -189,6 +200,10 @@ render_financial_dashboard(report, plan, dashboard_projection(report))
         self.assertIn("width:", markup)
         self.assertIn(money_brl(-100), markup)
         self.assertIn("Inclui deduções/ajustes", markup)
+        rows = [m.value for m in app.markdown if 'class="fin06b2-expense"' in m.value]
+        self.assertTrue(any(money_brl(-100) in row for row in rows))
+        # Signed charts must not show a misleading proportion of the subtotal.
+        self.assertFalse(any('font-weight:400">· ' in row for row in rows))
         self.assertTrue(any("não receitas" in x.value for x in app.caption))
         with patch("route_budget_ui.route_budget_projection", side_effect=ValueError("teste de composição")), \
              patch("quote_research_ui._store", return_value=None):

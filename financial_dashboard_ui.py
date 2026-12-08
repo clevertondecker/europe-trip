@@ -130,10 +130,10 @@ def _row_markup(report, plan, view, group, status, reference_view):
 def _render_decision_cards(report, plan, view, reference_view=None):
     from financial_review_handoff import request_review
     from financial_adoption_model import remove_adoption
-    st.markdown(section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
-                                 "Revise as rubricas diretamente nesta distribuição.", variant="compact"),
-                unsafe_allow_html=True)
-    st.markdown('<div aria-label="Distribuição financeira"></div>', unsafe_allow_html=True)
+    st.markdown('<div aria-label="Distribuição financeira">' +
+                section_heading("RECURSOS DA VIAGEM", "Para onde vai o dinheiro?",
+                                "Revise as rubricas diretamente nesta distribuição.", variant="compact") +
+                '</div>', unsafe_allow_html=True)
     statuses = report.get("adoption_status", {})
     # Render all projected groups exactly once, including reserve and signed
     # adjustments. Do not invent a catch-all amount or add up a second ledger.
@@ -144,22 +144,29 @@ def _render_decision_cards(report, plan, view, reference_view=None):
             key = group["key"]
             status = statuses.get(key, {})
             with st.container(key="fin06b2_row_"+key, gap="small"):
+                # Every bar has the same available width, even on rows
+                # without an action or with a secondary removal button.
+                content, actions = st.columns([5, 3], gap="small", vertical_alignment="center")
+                content.markdown(_row_markup(report, plan, view, group, status, reference_view),
+                                 unsafe_allow_html=True)
                 if key in ACTIONS:
-                    if status:
-                        content, action, remove = st.columns([5, 2, 1.3], gap="small", vertical_alignment="center")
-                    else:
-                        content, action = st.columns([5, 2], gap="small", vertical_alignment="center")
-                    content.markdown(_row_markup(report, plan, view, group, status, reference_view),
-                                     unsafe_allow_html=True)
-                    action.button("Revisar hipótese" if status else ACTIONS[key][1],
-                                  key="fin06b1_card_"+key, icon=ICONS[key],
-                                  on_click=request_review, args=(st.session_state,plan,key), width="stretch")
-                    if status:
-                        remove.button("Remover", key="fin06b1_remove_"+key,
-                                      on_click=remove_adoption, args=(st.session_state,plan,key), width="stretch")
+                    with actions:
+                        if status:
+                            action, remove = st.columns([3, 2], gap="small")
+                        else:
+                            action = actions
+                        action.button("Revisar hipótese" if status else ACTIONS[key][1],
+                                      key="fin06b1_card_"+key, icon=ICONS[key],
+                                      on_click=request_review, args=(st.session_state,plan,key), width="stretch")
+                        if status:
+                            remove.button("Remover", key="fin06b1_remove_"+key,
+                                          on_click=remove_adoption, args=(st.session_state,plan,key), width="stretch")
+                elif key == "reserve":
+                    actions.caption("Já incluída no subtotal")
+                elif key == "reconciliation":
+                    actions.caption("Ajuste, não despesa")
                 else:
-                    st.markdown(_row_markup(report, plan, view, group, status, reference_view),
-                                unsafe_allow_html=True)
+                    actions.caption("Detalhes na composição abaixo")
     if view["signed_bars"]:
         st.caption("Barras à esquerda do zero são ajustes/deduções, não receitas. Escala comum a todas as parcelas.")
     elif not view["proportional"]:
@@ -185,8 +192,11 @@ def _render_compact_priorities(report, view):
             else:
                 detail = item["fact"].split(". ", 1)[0].rstrip(".") + "."
             with column:
-                st.markdown("**" + item["title"] + "**")
-                st.caption(detail)
+                st.markdown(
+                    '<div class="fin06b2-priority" style="padding:3px 0">'
+                    f'<strong>{html_safe(item["title"])}</strong>'
+                    f'<small style="display:block;line-height:1.4;margin-top:3px">{html_safe(detail)}</small></div>',
+                    unsafe_allow_html=True)
         st.caption("Use as ações ao lado das rubricas para revisar essas pendências.")
     # Secondary actions retain their original keys and navigation callbacks.
     sim, quotes = st.columns(2, gap="small")
@@ -200,6 +210,12 @@ def _render_compact_priorities(report, view):
 
 def render_financial_dashboard(report, plan, view, *, reference_view=None, durability=None):
     """Presentation only; caller owns the subtotal, range and widgets."""
+    # Only the dashboard's keyed containers receive these visual refinements.
+    st.markdown("""<style>
+    .st-key-fin06b2_total [data-testid="stMetricValue"] {font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.15}
+    .st-key-fin06b2_expenses .fin06b2-expense {border-bottom:1px solid rgba(120,140,145,.18)}
+    .st-key-fin06b2_expenses button {font-size:.875rem;white-space:normal}
+    </style>""", unsafe_allow_html=True)
     cards = kpi_cards([
         {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
          "hint": "Parcelas consideradas", "icon": "▤"},
