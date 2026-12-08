@@ -181,10 +181,14 @@ class SelectedVisualAppTests(unittest.TestCase):
         app.checkbox(key="rec03a_inline_sources").check().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(app.checkbox(key="rec03a_inline_sources").value)
-        # UX97 is the only displayed travel-time comparison table.
-        # Raw projection data and native documentary sources still exist.
+        # One main practical table; the documentary matrix stays collapsed.
+        # Native sources and selection remain available.
         self.assertFalse(any(x.key=="rec03a_inline_matrix" for x in app.checkbox))
-        self.assertEqual(sum("ux97-table" in m.value for m in app.markdown),1)
+        self.assertEqual(sum('class="ux97-table data51c3-table"' in m.value for m in app.markdown),1)
+        self.assertEqual(sum('class="ux97-table"' in m.value for m in app.markdown),1)
+        documentary=next(e for e in app.expander if e.label=="Matriz documental de ida e cobertura")
+        self.assertTrue(any('class="ux97-table"' in m.value for m in documentary.get("markdown")))
+        self.assertFalse(documentary.proto.expandable.expanded)
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 

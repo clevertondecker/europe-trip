@@ -3,6 +3,7 @@ import streamlit as st
 from formatting import html_safe as safe
 from rail_reference_projection_model import format_minutes
 from evidence_validation import is_https_url
+from ux97_comparison_visual_ui import destination_country_label
 
 EFFORT = {"low":"Baixo esforço","moderate":"Moderado","high":"Elevado",
           "consider_overnight":"Considerar pernoite"}
@@ -17,7 +18,7 @@ OMISSIONS = {"local_access":"acesso local em alguma base","missing_direction":"s
 
 def _direction_label(d):
     if d["state"]!="classified":
-        return "Contexto insuficiente" if d["state"]=="context_insufficient" else "Não avaliado"
+        return "Contexto insuficiente" if d["state"]=="context_insufficient" else "Sem tempo pesquisado"
     label = f'{format_minutes(d["minutes"])} · {SEMANTICS[d["semantics"]]}'
     return label
 
@@ -42,12 +43,14 @@ def practical_matrix_html(projection,names):
     headers="".join(f'<th scope="col">{safe(names[b])}</th>' for b in bases)
     body=[]
     for dest in projection["destinations"]:
-        label=("★ " if dest["priority"]=="must_visit" else "")+dest["name"]
+        star=('<span class="ux97-star" aria-label="Imperdível">★ </span>'
+              if dest["priority"]=="must_visit" else "")
+        label=destination_country_label(dest["name"],dest.get("country"))
         columns=[]
         for base in bases:
             c=cells[base,dest["id"]]
             if c["state"]=="local":
-                content="Acesso local a verificar"
+                content="Acesso local pendente"
             else:
                 content=_direction_html(c["outbound"],"outbound")+_direction_html(c["inbound"],"inbound")
                 if c["state"]=="two_directions_incompatible":
@@ -55,10 +58,10 @@ def practical_matrix_html(projection,names):
                 elif c["state"]=="bilateral_approximate" and c["effort"] is None:
                     content+='<small>Classe conjunta indeterminada</small>'
             columns.append(f'<td><div class="ux97-cell">{content}</div></td>')
-        body.append(f'<tr><th scope="row" class="ux97-destination">{safe(label)}</th>'+''.join(columns)+'</tr>')
+        body.append(f'<tr><th scope="row" class="ux97-destination">{star}{safe(label)}</th>'+''.join(columns)+'</tr>')
     return ('<div class="ux97-panel"><div class="ux97-section-title">Esforço por destino</div>'
             '<div class="ux97-scroll" role="region" tabindex="0" aria-label="Matriz de esforço por sentido">'
-            f'<table class="ux97-table" style="min-width:{max(520,160+190*len(bases))}px">'
+            f'<table class="ux97-table data51c3-table" style="min-width:{max(520,160+190*len(bases))}px">'
             '<thead><tr><th scope="col">Destino</th>'+headers+'</tr></thead><tbody>'+''.join(body)+
             '</tbody></table></div><p class="ux97-footnote">★ Imperdível · referências por sentido, não horários reais. '
             'Pernoite a considerar não significa obrigatório. Ausência de tempo não significa inviabilidade.</p></div>')

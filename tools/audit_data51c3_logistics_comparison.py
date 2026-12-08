@@ -1,6 +1,5 @@
 """DATA51C3 offline public decision report, using the exact C2A matrix."""
 import argparse
-from collections import Counter
 import json
 import subprocess
 
@@ -50,14 +49,57 @@ def public_report(report):
     # Keep all A/B and flag outsiders with a documented advantage. No exclusion
     # by missing coverage, and no final shortlist solely on partial pairwise evidence.
     outsiders=sorted({x["base_id"] for x in report["outsider_advantages"]})
+    recommended={r["base_id"] for r in rows if r["group"]=="A"}
+    mandatory={d for d,p in priorities.items() if p=="must_visit"}
+    peer_tradeoffs=[]
+    for c in report["comparisons"]:
+        if not {c["left"],c["right"]} <= recommended:
+            continue
+        left,right=c["left"],c["right"]
+        observed=set(c["mandatory_quantitative_ids"])
+        evidence_stability=stable[left,right]
+        def material(side):
+            return [{"destination_id":d["destination_id"],"role":d["role"],
+                     "delta_minutes":d["delta_minutes"],"semantics":d["semantics"],
+                     "survives_bilateral_filter":[side,d["destination_id"],d["role"]] not in evidence_stability["lost_by_scenario"]["bilateral_only"],
+                     "survives_without_samples":[side,d["destination_id"],d["role"]] not in evidence_stability["lost_by_scenario"]["without_samples"]}
+                    for d in c[side+"_advantages"]]
+        peer_tradeoffs.append({"left":left,"right":right,
+            "mandatory_quantitative":sorted(observed),
+            "mandatory_without_quantitative":sorted(mandatory-observed),
+            "left_advantages":material("left"),"right_advantages":material("right"),
+            "local_access":c["local_access"]})
+    evidence_by_base={}
+    for base in sorted(recommended):
+        peers=[c for c in peer_tradeoffs if base in (c["left"],c["right"])]
+        advantages=[]; disadvantages=[]; gaps=[]
+        for c in peers:
+            side="left" if c["left"]==base else "right"
+            other="right" if side=="left" else "left"
+            advantages.extend(x["destination_id"] for x in c[side+"_advantages"])
+            disadvantages.extend(x["destination_id"] for x in c[other+"_advantages"])
+            gaps.extend(c["mandatory_without_quantitative"])
+        evidence_by_base[base]={"advantage_destinations":sorted(set(advantages)),
+            "disadvantage_destinations":sorted(set(disadvantages)),
+            "mandatory_with_comparison_gaps":sorted(set(gaps)),
+            "peers_with_two_mandatory_comparable":sum(len(c["mandatory_quantitative"])>=2 for c in peers)}
+    has_tradeoffs=any(c["left_advantages"] or c["right_advantages"] for c in peer_tradeoffs)
+    conflicting=sum(bool(c["left_advantages"] and c["right_advantages"]) for c in peer_tradeoffs)
+    missing=sum(bool(c["mandatory_without_quantitative"]) for c in peer_tradeoffs)
+    decision={"status":"compare_tradeoffs_before_economic_selection" if has_tradeoffs else "inconclusive",
+              "shortlist":None,"new_research_authorized":False,
+              "recommended_retained":sorted(recommended),
+              "peer_pairs":len(peer_tradeoffs),"pairs_with_advantages_both_ways":conflicting,
+              "pairs_with_mandatory_gaps":missing,"evidence_by_base":evidence_by_base,
+              "reason":(f"{conflicting}/{len(peer_tradeoffs)} recommended pairs have material contrasts both ways; "
+                        f"{missing}/{len(peer_tradeoffs)} lack a quantitative reference for at least one mandatory destination. "
+                        "Retain candidates; compare documented tradeoffs with housing, rather than force a universal order.")}
     return {"coverage":report["coverage"],"priorities":priorities,
         "profiles":profiles,"demonstration_bases":demo_ids,"demonstration_baskets":baskets,
         "recommended_bases":[r["base_id"] for r in rows if r["group"]=="A"],
         "promising_bases":[r["base_id"] for r in rows if r["group"]=="B"],
         "outsiders_with_advantages":outsiders,
-        "decision":{"status":"compare_tradeoffs_before_economic_selection",
-                    "shortlist":None,"new_research_authorized":False,
-                    "reason":"Partial pairwise evidence supports concrete contrasts, not a universal ordering. Keep the candidates and compare same-scope logistics with housing in DATA51D."}}
+        "peer_tradeoffs":peer_tradeoffs,"decision":decision}
 
 
 def main():

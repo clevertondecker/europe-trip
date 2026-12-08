@@ -151,13 +151,15 @@ def practical_panel_nodes(app):
         yield node
         for child in getattr(node, "children", {}).values():
             yield from walk(child)
+    if not any(x.value == DATA51C3_TITLE for x in app.markdown):
+        return set()
     matches = [node for node in walk(app._tree) if any(
         getattr(child, "type", None) == "markdown" and child.value == DATA51C3_TITLE
         for child in getattr(node, "children", {}).values())]
     if len(matches) > 1:
         raise RuntimeError("Duplicate DATA51C3 panel")
     if not matches:
-        return set()
+        raise RuntimeError("DATA51C3 panel title not isolated")
     nodes = list(walk(matches[0]))
     matrices = [x.value for x in nodes if getattr(x, "type", None)=="markdown"
                 and DATA51C3_MATRIX in x.value]
