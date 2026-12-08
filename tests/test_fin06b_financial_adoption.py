@@ -139,44 +139,72 @@ class FinancialAdoptionTests(unittest.TestCase):
         self.assertEqual(self.project()["partial_total_brl"], baseline["partial_total_brl"])
 
     def test_directional_adoption_explicit_reversible_and_reconciled(self):
-        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        plan = add_undated_choices(self.plan, self.catalog, ["colmar"], FRANCE_STAGE)
         baseline = self.project(plan)
-        refs = baseline["destination_details"]["paris"]["directional_references"]
-        out = next(r for r in refs["outbound"]["references"] if r["couple_eur"] == 50)
-        back = next(r for r in refs["inbound"]["references"] if r["couple_eur"] == 80)
-        self.assertIsNone(baseline["destination_details"]["paris"]["known_brl"])
-        adopt_fare(self.state, plan, "paris", {"outbound": out, "inbound": None})
+        refs = baseline["destination_details"]["colmar"]["directional_references"]
+        out = next(r for r in refs["outbound"]["references"] if r["couple_eur"] == 58)
+        self.assertIsNone(refs["inbound"]["range_eur"])
+        self.assertIsNone(baseline["destination_details"]["colmar"]["known_brl"])
+        adopt_fare(self.state, plan, "colmar", {"outbound": out, "inbound": None})
         partial = self.project(plan)
-        self.assertEqual(partial["destination_details"]["paris"]["known_brl"], Decimal("315.00"))
-        self.assertTrue(partial["destination_details"]["paris"]["pending"])
-        adopt_fare(self.state, plan, "paris", {"outbound": out, "inbound": back})
-        result = self.project(plan)
-        self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"], Decimal("819.00"))
-        self.assertEqual(result["destination_details"]["paris"]["known_brl"], Decimal("819.00"))
-        self.check_reconciliation(result)
-        with self.assertRaises(ValueError):
-            adopt_fare(self.state, plan, "paris", {"outbound": {**out, "couple_eur": 51}, "inbound": back})
-        self.assertEqual(self.project(plan)["partial_total_brl"], result["partial_total_brl"])
-        removed = remove_choice(plan, self.catalog, "paris")
-        self.assertNotIn("paris", self.project(removed)["destination_details"])
-        remove_fare(self.state, plan, "paris")
+        self.assertEqual(partial["destination_details"]["colmar"]["known_brl"], Decimal("365.40"))
+        self.assertTrue(partial["destination_details"]["colmar"]["pending"])
+        # Only the outbound price is documented for this real pair. Exercise
+        # both directions through a synthetic source record, never production data.
+        from rec08_economic_comparison_model import _itinerary_rail_sources
+        sources = deepcopy(_itinerary_rail_sources())
+        original = next(r for r in sources["fares"]["references"]
+                        if r["origin_id"]=="metz" and r["destination_id"]=="colmar"
+                        and r["status"]=="observed_calendar")
+        sources["fares"]["return_references"].append({
+            **original, "origin_id":"colmar", "destination_id":"metz",
+            "amount_minor":4000, "source_url":"https://www.sncf-connect.com/train/trajet/colmar/metz",
+            "evidence_note":"Synthetic return for test only, not observed evidence"})
+        with patch("rec08_economic_comparison_model._itinerary_rail_sources", return_value=sources):
+            full_refs = self.project(plan)["destination_details"]["colmar"]["directional_references"]
+            back = next(r for r in full_refs["inbound"]["references"] if r["couple_eur"] == 80)
+            adopt_fare(self.state, plan, "colmar", {"outbound": out, "inbound": back})
+            result = self.project(plan)
+            self.assertEqual(result["partial_total_brl"] - baseline["partial_total_brl"], Decimal("869.40"))
+            self.assertEqual(result["destination_details"]["colmar"]["known_brl"], Decimal("869.40"))
+            self.check_reconciliation(result)
+            with self.assertRaises(ValueError):
+                adopt_fare(self.state, plan, "colmar", {"outbound": {**out, "couple_eur": 59}, "inbound": back})
+            self.assertEqual(self.project(plan)["partial_total_brl"], result["partial_total_brl"])
+        # Removing the synthetic evidence requires review, not a guessed return.
+        self.assertEqual(self.project(plan)["destination_details"]["colmar"]["fare_adoption_state"], "review")
+        removed = remove_choice(plan, self.catalog, "colmar")
+        self.assertNotIn("colmar", self.project(removed)["destination_details"])
+        remove_fare(self.state, plan, "colmar")
         self.assertEqual(self.project(plan)["partial_total_brl"], baseline["partial_total_brl"])
 
+    def test_financial_metadata_is_opt_in(self):
+        from log01d_fare_planning_model import project_fare_planning, itinerary_fare_references
+        from rec08_economic_comparison_model import project_itinerary_intercity
+        plan = add_undated_choices(self.plan, self.catalog, ["colmar"], FRANCE_STAGE)
+        raw = project_itinerary_intercity(plan, ["colmar"])
+        legacy = project_fare_planning(raw)["cities"]["metz"]["visits"]["colmar"]
+        finance = itinerary_fare_references(plan, ["colmar"])["colmar"]
+        self.assertEqual(legacy["outbound"]["range_eur"], finance["outbound"]["range_eur"])
+        self.assertNotIn("origin_station", legacy["outbound"]["references"][0])
+        self.assertIn("origin_station", finance["outbound"]["references"][0])
+        self.assertIn("destination_station", finance["outbound"]["references"][0])
+
     def test_grouped_fare_requires_review_and_is_not_adoptable(self):
-        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
-        refs = self.project(plan)["destination_details"]["paris"]["directional_references"]
+        plan = add_undated_choices(self.plan, self.catalog, ["colmar"], FRANCE_STAGE)
+        refs = self.project(plan)["destination_details"]["colmar"]["directional_references"]
         choices = {"outbound": refs["outbound"]["references"][0], "inbound": None}
-        adopt_fare(self.state, plan, "paris", choices)
+        adopt_fare(self.state, plan, "colmar", choices)
         from ux48_weekend_groups_model import empty_groups, create_group
         groups = create_group(empty_groups(plan), plan, self.catalog,
-                              name="Synthetic trip", destinations=["paris", "nancy"], nights=1)
+                              name="Synthetic trip", destinations=["colmar", "nancy"], nights=1)
         report = self.project(plan, groups=groups)
-        self.assertEqual(report["destination_details"]["paris"]["fare_adoption_state"], "review")
-        self.assertTrue(report["destination_details"]["paris"]["grouping_unresolved"])
-        self.assertIsNone(report["destination_details"]["paris"]["known_brl"])
+        self.assertEqual(report["destination_details"]["colmar"]["fare_adoption_state"], "review")
+        self.assertTrue(report["destination_details"]["colmar"]["grouping_unresolved"])
+        self.assertIsNone(report["destination_details"]["colmar"]["known_brl"])
         self.state["ux48_weekend_groups"] = groups
         with self.assertRaises(ValueError):
-            adopt_fare(self.state, plan, "paris", choices)
+            adopt_fare(self.state, plan, "colmar", choices)
 
     def test_simulation_compatible_adoptions_are_read_only_and_independent(self):
         from financial_adoption_model import simulation_adoptions
@@ -217,10 +245,10 @@ class FinancialAdoptionTests(unittest.TestCase):
         adopt_italy(self.state, self.plan, italy_fixture(self.plan))
         adopt_food(self.state, self.plan, base_id=self.plan["base_city"], window=housing_window(self.plan),
                    scenario_id=self.plan["budget_scenario"], fx=6.7, common_basket=True)
-        self.plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
-        refs = self.project()["destination_details"]["paris"]["directional_references"]
-        adopt_fare(self.state, self.plan, "paris", {"outbound": refs["outbound"]["references"][0],
-                                                   "inbound": refs["inbound"]["references"][0]})
+        self.plan = add_undated_choices(self.plan, self.catalog, ["colmar"], FRANCE_STAGE)
+        refs = self.project()["destination_details"]["colmar"]["directional_references"]
+        adopt_fare(self.state, self.plan, "colmar", {"outbound": refs["outbound"]["references"][0],
+                                                   "inbound": None})
         expected = self.project()
         common = """
 import streamlit as st
@@ -337,7 +365,7 @@ render_route_budget(load_data(),False,plan)
 
     def test_directional_editor_requires_explicit_action(self):
         from streamlit.testing.v1 import AppTest
-        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        plan = add_undated_choices(self.plan, self.catalog, ["colmar"], FRANCE_STAGE)
         script = """
 import streamlit as st
 from data_model import load_data
@@ -351,11 +379,11 @@ render_route_budget(load_data(),False,st.session_state["test_plan"])
         self.assertFalse(app.exception, [e.message for e in app.exception])
         before = next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas")
         from hashlib import sha256
-        refs = self.project(plan)["destination_details"]["paris"]["directional_references"]
+        refs = self.project(plan)["destination_details"]["colmar"]["directional_references"]
         suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
-                             plan["italy_days"], "paris", refs)).encode()).hexdigest()[:14]
+                             plan["italy_days"], "colmar", refs)).encode()).hexdigest()[:14]
         prefix = "fin06b_fare_summary_" + suffix
-        idx = next(i for i,r in enumerate(refs["outbound"]["references"]) if r["couple_eur"]==50)
+        idx = next(i for i,r in enumerate(refs["outbound"]["references"]) if r["couple_eur"]==58)
         app.selectbox(key=prefix+"_outbound").set_value(idx).run()
         self.assertFalse(app.exception, [e.message for e in app.exception])
         self.assertNotIn(KEY, app.session_state)
@@ -363,7 +391,7 @@ render_route_budget(load_data(),False,st.session_state["test_plan"])
         app.button(key=prefix+"_apply").click().run()
         self.assertFalse(app.exception, [e.message for e in app.exception])
         self.assertNotEqual(next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas"),before)
-        self.assertIn("paris",app.session_state[KEY]["records"]["fares"])
+        self.assertIn("colmar",app.session_state[KEY]["records"]["fares"])
         app.button(key=prefix+"_remove").click().run()
         self.assertFalse(app.exception, [e.message for e in app.exception])
         self.assertEqual(next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas"),before)

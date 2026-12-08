@@ -119,7 +119,7 @@ def contrast_rows(projection):
         for side,other in (("left","right"),("right","left")):
             for d in c[side+"_advantages"]:
                 key=(c["left"],c["right"],d["destination_id"],d["role"])
-                rows[key]={**d,"favored":c[side],"peer":c[other],
+                rows[key]={**d,"left":c["left"],"right":c["right"],"favored":c[side],"peer":c[other],
                            "mandatory":priorities[d["destination_id"]]=="must_visit"}
     return sorted(rows.values(),key=lambda d:(not d["mandatory"],-abs(d["delta_minutes"]),
                   d["destination_id"],d["role"],d["favored"],d["peer"]))
@@ -207,8 +207,8 @@ def balanced_groups(groups,limit=3):
     return selected
 
 
-def indicative_examples(projection,*,limit=2):
-    """Reuse C2A compatibility gates. Show actual times, never nonquantitative delta."""
+def _indicative_candidates(projection):
+    """Reuse C2A compatibility gates; never compute a nonquantitative delta."""
     from itertools import combinations
     from practical_trip_comparison_model import comparison
     options=[]
@@ -225,44 +225,194 @@ def indicative_examples(projection,*,limit=2):
     # Prefer qualitative over descriptive, then deterministic destination order.
     options.sort(key=lambda d:(d["level"]!="qualitative",d["destination_id"],
                                d["role"]!="outbound",d["left"],d["right"]))
+    return options
+
+
+def indicative_examples(projection,*,limit=2):
+    """Retain the existing compact, one-example-per-destination contract."""
     result=[]
     seen=set()
-    for d in options:
+    for d in _indicative_candidates(projection):
         if d["destination_id"] not in seen and len(result)<limit:
             result.append(d)
             seen.add(d["destination_id"])
     return result
 
 
+JUNGFRAU = frozenset(("interlaken","wengen","lauterbrunnen"))
+
+
+def _claim_key(d):
+    return (frozenset((d["left"],d["right"])),d["destination_id"],d["role"])
+
+
+def _regional_key(d):
+    return (d["favored"],d["peer"],d["role"],d["semantics"],abs(d["delta_minutes"]))
+
+
+def highlight_cards(projection,*,limit=4):
+    """Select compact destination cards, preserving each comparison's level.
+
+    Regional grouping is independent of which direction is encountered first.
+    Only identical material advantages support a regional statement.
+    """
+    if not 1<=limit<=4:
+        raise ValueError("Limite de destaques inválido")
+    rows=contrast_rows(projection)
+    # More candidates than display slots: avoid losing a standalone contrast
+    # merely because an earlier candidate belongs inside a quantitative card.
+    indicative=_indicative_candidates(projection)
+    priorities={d["id"]:d["priority"] for d in projection["destinations"]}
+    indicative=[{**d,"mandatory":priorities[d["destination_id"]]=="must_visit"} for d in indicative]
+    cards=[]
+    consumed=set()
+    standalone_target=min(2,len({d["destination_id"] for d in indicative}),max(0,limit-1) if rows else limit)
+    quantitative_limit=limit-standalone_target
+    for group in balanced_groups(grouped_contrasts(rows),limit=len(rows)):
+        seed=next((d for d in group if _claim_key(d) not in consumed),None)
+        if seed is None or len(cards)>=quantitative_limit:
+            continue
+        pair=frozenset((seed["left"],seed["right"]))
+        # Discover a regional group through ANY direction of the seed.
+        # Otherwise an earlier return could split identical outbound claims.
+        regional=[]
+        if seed["destination_id"] in JUNGFRAU:
+            candidates=[d for d in rows if d["destination_id"]==seed["destination_id"]
+                        and frozenset((d["left"],d["right"]))==pair and _claim_key(d) not in consumed]
+            for candidate in candidates:
+                matches=[d for d in rows if d["destination_id"] in JUNGFRAU
+                         and _regional_key(d)==_regional_key(candidate) and _claim_key(d) not in consumed]
+                if len({d["destination_id"] for d in matches})>1 and len(matches)>len(regional):
+                    regional=matches
+        is_region=bool(regional)
+        destinations={d["destination_id"] for d in regional} if is_region else {seed["destination_id"]}
+        related=[d for d in rows if frozenset((d["left"],d["right"]))==pair
+                 and d["destination_id"] in destinations and _claim_key(d) not in consumed]
+        # Attach eligible limited directions to the same pair/destination.
+        # Their bars remain neutral and no delta is shown.
+        related.extend(d for d in indicative if frozenset((d["left"],d["right"]))==pair
+                       and d["destination_id"] in destinations and _claim_key(d) not in consumed)
+        related.sort(key=lambda d:(not d["mandatory"],d["destination_id"],d["role"]!="outbound"))
+        consumed.update(_claim_key(d) for d in related)
+        cards.append({"kind":"quantitative","rows":related,"region":is_region,
+                      "shared":regional if is_region else []})
+    # Prefer different destinations in standalone cards. Pair-specific
+    # directions can be presented together, without any cross-pair comparison.
+    shown_destinations={d["destination_id"] for card in cards for d in card["rows"]}
+    for d in indicative:
+        if len(cards)>=limit or sum(c["kind"]=="indicative" for c in cards)>=standalone_target:
+            break
+        if _claim_key(d) in consumed or d["destination_id"] in shown_destinations:
+            continue
+        pair=frozenset((d["left"],d["right"]))
+        related=[x for x in indicative if frozenset((x["left"],x["right"]))==pair
+                 and x["destination_id"]==d["destination_id"] and _claim_key(x) not in consumed]
+        related.sort(key=lambda x:x["role"]!="outbound")
+        cards.append({"kind":"indicative","rows":related,"region":False,"shared":[]})
+        consumed.update(_claim_key(x) for x in related)
+        shown_destinations.add(d["destination_id"])
+    # Keep the display deliberately small; unused slots are harmless when
+    # limited contrasts overlap quantitative cards.
+    return cards
+
+
+def _duration_bars(d,names,scale,*,quantitative):
+    # One shared scale for all displayed directions, including neutral cards.
+    # Equal visual treatment for non-equivalent references is intentional.
+    parts=[]
+    for side,semantics in (("left",d["semantics"]),("right",d["right_semantics"])):
+        base=d[side]
+        minutes=d[side+"_minutes"]
+        favored=quantitative and base==d["favored"]
+        color="#39846b" if favored else "#8796a7"
+        amount=safe(format_minutes(minutes))
+        name=safe(names[base])
+        kind=safe(SHORT_SEMANTICS[semantics])
+        width=min(100,100*minutes/scale)
+        parts.append(
+            '<div style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(42px,1.15fr) auto;'
+            'align-items:center;gap:6px;margin:4px 0;font-size:.82rem">'
+            f'<span style="overflow-wrap:anywhere">{name}</span>'
+            f'<div aria-hidden="true" style="height:8px;border-radius:4px;background:rgba(135,150,167,.14)">'
+            f'<div style="height:100%;width:{width:.2f}%;border-radius:4px;background:{color}"></div></div>'
+            f'<span style="text-align:right;white-space:nowrap"><strong>{amount}</strong> '
+            f'<small title="{safe(SEMANTICS[semantics])}">{kind}</small></span></div>')
+    return "".join(parts)
+
+
+def highlights_html(cards,names,destinations):
+    """Accessible static cards: visible values and status, not color alone."""
+    if not cards:
+        return ""
+    dests={d["id"]:d for d in destinations}
+    scale=max(max(d["left_minutes"],d["right_minutes"]) for card in cards for d in card["rows"])
+    if scale<=0:
+        raise ValueError("Duração de destaque inválida")
+    content=[]
+    for card in cards:
+        quantitative=card["kind"]=="quantitative"
+        mixed=quantitative and any(d["level"]!="quantitative" for d in card["rows"])
+        seed=card["rows"][0]
+        shared={_claim_key(d) for d in card["shared"]}
+        distinct=list(dict.fromkeys(d["destination_id"] for d in card["rows"]))
+        def destination_label(dest):
+            item=dests[dest]
+            star='<span aria-label="Imperdível" title="Imperdível">★ </span>' if item["priority"]=="must_visit" else ""
+            return star+safe(destination_country_label(item["name"],item.get("country")))
+        if card["region"]:
+            heading="🇨🇭 Região de Jungfrau"
+        else:
+            heading=destination_label(seed["destination_id"])
+        status=("Referências por sentido" if mixed else "Referências comparáveis" if quantitative
+                else "Comparabilidade limitada · sem delta validado")
+        body=[f'<div style="font-size:.75rem;opacity:.82">{safe(status)}</div>']
+        if shared:
+            group=card["shared"][0]
+            body.append(f'<div style="font-size:.85rem;font-weight:600;color:#39846b;margin:5px 0">'
+                        f'{safe(ROLE[group["role"]])}: {safe(names[group["favored"]])} · '
+                        f'{safe(format_minutes(abs(group["delta_minutes"])))} a menos por destino</div>'
+                        '<small>Diferenças individuais, não somadas.</small>')
+        for dest in distinct:
+            if card["region"]:
+                body.append(f'<div style="font-weight:600;margin-top:8px">{destination_label(dest)}</div>')
+            for d in card["rows"]:
+                if d["destination_id"]!=dest:
+                    continue
+                qualified=d["level"]=="quantitative"
+                label=ROLE[d["role"]]+(" · comparação limitada" if mixed and not qualified else "")
+                body.append(f'<div style="border-top:1px solid rgba(135,150,167,.23);margin-top:6px;padding-top:5px">'
+                            f'<small style="font-weight:600">{safe(label)}</small>'
+                            +_duration_bars(d,names,scale,quantitative=qualified))
+                if qualified and _claim_key(d) not in shared:
+                    body.append(f'<div style="font-size:.8rem;color:#39846b;font-weight:600">'
+                                f'{safe(names[d["favored"]])} · '
+                                f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
+                body.append("</div>")
+        content.append('<section class="ux136a-highlight" style="border:1px solid rgba(135,150,167,.38);'
+                       'border-radius:9px;padding:12px;min-width:0;align-self:start">'
+                       f'<div style="font-size:1rem;font-weight:700">{heading}</div>'
+                       +"".join(body)+"</section>")
+    return ('<div class="ux136a-highlights" style="display:grid;'
+            'grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;align-items:start">'
+            +"".join(content)+'</div><p style="font-size:.75rem;opacity:.8;margin:8px 0 0">'
+            '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis. '
+            'Referências indicativas, não horários confirmados de 2027.</p>')
+
+
 def _render_contrasts(projection,names,dest_names):
     rows=contrast_rows(projection)
     st.markdown("**Principais diferenças**")
-    if not rows:
-        st.caption("Ainda não há diferenças quantitativas materiais demonstradas entre estas cidades.")
-    def line(d):
-        return (f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: '
-                f'{names[d["favored"]]} tem referência {format_minutes(abs(d["delta_minutes"]))} menor '
-                f'que {names[d["peer"]]} ({SEMANTICS[d["semantics"]]}).')
-    for group in balanced_groups(grouped_contrasts(rows)):
-        d=group[0]
-        if len(group)==1:
-            st.write(line(d))
-        else:
-            labels=", ".join(dest_names[x["destination_id"]] for x in group)
-            st.write(f'{labels} · {ROLE[d["role"]].lower()}: {names[d["favored"]]} tem referências '
-                     f'{format_minutes(abs(d["delta_minutes"]))} menores que {names[d["peer"]]} '
-                     f'({SEMANTICS[d["semantics"]]}; diferenças individuais, não somadas).')
-    indicative=indicative_examples(projection)
-    if indicative:
-        st.caption("Outras referências dos imperdíveis · comparação limitada, sem diferença quantitativa validada")
-        for d in indicative:
-            st.write(f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: '
-                     f'{names[d["left"]]} {format_minutes(d["left_minutes"])} ({SEMANTICS[d["semantics"]]}) · '
-                     f'{names[d["right"]]} {format_minutes(d["right_minutes"])} ({SEMANTICS[d["right_semantics"]]}).')
+    cards=highlight_cards(projection)
+    if cards:
+        st.markdown(highlights_html(cards,names,projection["destinations"]),unsafe_allow_html=True)
+    else:
+        st.caption("Ainda não há diferenças materiais ou contrastes indicativos suficientes neste escopo. Consulte os destinos abaixo.")
     if rows:
         with st.expander("Todas as diferenças comparáveis",expanded=False):
             for d in rows:
-                st.write(line(d))
+                st.write(f'{dest_names[d["destination_id"]]} · {ROLE[d["role"]].lower()}: '
+                         f'{names[d["favored"]]} tem referência {format_minutes(abs(d["delta_minutes"]))} menor '
+                         f'que {names[d["peer"]]} ({SEMANTICS[d["semantics"]]}).')
 
 
 def _render_basket(projection,names,dest_names):

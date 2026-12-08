@@ -470,6 +470,18 @@ def run_fixture(n, repeats, probe):
             matrix=next(x.value for x in app.markdown if DATA51C3_MATRIX in x.value)
             if matrix.count('<th scope="col">')!=n+1 or matrix.count('<th scope="row"')!=len(DESTINATIONS):
                 raise RuntimeError("DATA51C3 effort matrix scope changed")
+            # UX136A adds a bounded visual panel, but the legacy revision
+            # has only text highlights. Validate the new panel separately
+            # without relaxing model fingerprints or existing table checks.
+            import practical_trip_comparison_ui as practical_ui
+            if hasattr(practical_ui,"highlight_cards"):
+                cards=[x.value for x in app.markdown if 'class="ux136a-highlights"' in x.value]
+                if len(cards)>1 or any(not 1<=html.count('class="ux136a-highlight"')<=4 for html in cards):
+                    raise RuntimeError("UX136A highlights are duplicated or unbounded")
+                if not cards and not any("Ainda não há diferenças materiais ou contrastes indicativos suficientes" in x.value
+                                         for x in app.caption):
+                    raise RuntimeError("UX136A highlights and empty state both missing")
+
         if Path("log02b3_connectivity_ui.py").is_file():
             if not any(m.value==LOG02B3_TITLE for m in app.markdown):
                 raise RuntimeError("LOG02B3 summary missing")

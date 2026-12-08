@@ -3,7 +3,8 @@ from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import Mock
 
-from practical_trip_comparison_model import common_baskets, outing, project_selected_logistics
+from practical_trip_comparison_model import (common_baskets, outing, project_selected_logistics,
+    comparison, comparison_summary)
 from rec12c_grouped_outings_model import project_independent_references, outside_matrix_pairs, _index
 from tools.audit_data51a_decision_readiness import public_scope
 from recommendation_scope_model import confirm_scope
@@ -12,7 +13,8 @@ from trip01_supplemental_discovery import build_exploration_discovery
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06
 from practical_trip_comparison_ui import (practical_matrix_html, distribution, distribution_html,
-    contrast_rows, grouped_contrasts, balanced_groups, indicative_examples, mandatory_pending, overnight_candidates)
+    contrast_rows, grouped_contrasts, balanced_groups, indicative_examples, mandatory_pending, overnight_candidates,
+    highlight_cards, highlights_html)
 from ux87_inline_base_comparison_ui import project_inline_comparison
 
 
@@ -133,6 +135,96 @@ class CompactPresentationTest(TestCase):
         self.assertIn("aria-label=\"Imperdível\"",html)
 
 
+class VisualHighlightsTest(TestCase):
+    @staticmethod
+    def projection(bases, cells, priorities):
+        from itertools import combinations
+        rows=[{"base_id":b,"destinations":cells[b]} for b in bases]
+        return {"base_ids":bases,"rows":rows,"destinations":[
+            {"id":d,"name":d.title(),"country":"Suíça" if d!="paris" else "França",
+             "priority":"must_visit" if priority else "desired"}
+            for d,priority in priorities.items()],
+            "comparisons":[comparison_summary(comparison(a,b)) for a,b in combinations(rows,2)]}
+
+    @staticmethod
+    def route(base,dest,go,back,*,mandatory=False,back_kind="published_route_minimum",go_kind="published_route_minimum"):
+        outgoing=reference(base,dest,go,go_kind)
+        incoming=reference(dest,base,back or go,back_kind)
+        if back is None:
+            incoming.update(status="unknown",minutes=None)
+        return outing({"destination_id":dest,"mandatory":mandatory,"local":False,
+                       "outbound":outgoing,"inbound":incoming,"bilateral":back is not None,
+                       "semantic_blockers":[]},{},{})
+
+    def test_regional_group_survives_larger_return_and_mixed_priority(self):
+        p=self.projection(["a","b"],{
+            "a":[self.route("a","interlaken",192,240,mandatory=True),
+                 self.route("a","wengen",260,None),
+                 self.route("a","paris",103,None,mandatory=True)],
+            "b":[self.route("b","interlaken",134,150,mandatory=True),
+                 self.route("b","wengen",202,None),
+                 self.route("b","paris",162,None,mandatory=True,go_kind="service_duration")]},
+            {"interlaken":True,"wengen":False,"paris":True})
+        before=deepcopy(p)
+        cards=highlight_cards(p)
+        self.assertEqual(p,before)
+        self.assertEqual(len(cards),2)
+        region=next(c for c in cards if c["region"])
+        self.assertEqual({d["destination_id"] for d in region["shared"]},{"interlaken","wengen"})
+        self.assertEqual({abs(d["delta_minutes"]) for d in region["shared"]},{58})
+        self.assertEqual({d["role"] for d in region["shared"]},{"outbound"})
+        self.assertEqual(len(region["rows"]),3)
+        html=highlights_html(cards,{"a":"Strasbourg","b":"Mulhouse"},p["destinations"])
+        self.assertIn("Região de Jungfrau",html)
+        self.assertIn("58 min a menos por destino",html)
+        self.assertIn("Diferenças individuais, não somadas.",html)
+        self.assertIn("Retorno",html)
+        neutral=next(c for c in cards if c["kind"]=="indicative")
+        neutral_html=highlights_html([neutral],{"a":"Strasbourg","b":"Mulhouse"},p["destinations"])
+        self.assertNotIn("background:#39846b",neutral_html)
+        self.assertNotIn("a menos",neutral_html)
+        self.assertIn("sem delta validado",neutral_html)
+        self.assertIn("1h43",neutral_html)
+        self.assertIn("2h42",neutral_html)
+
+    def test_mixed_directions_share_card_without_neutral_delta(self):
+        p=self.projection(["a","b"],{
+            "a":[self.route("a","paris",80,100,mandatory=True)],
+            "b":[self.route("b","paris",150,200,mandatory=True,back_kind="service_duration")]},
+            {"paris":True})
+        cards=highlight_cards(p)
+        self.assertEqual(len(cards),1)
+        self.assertEqual({d["role"] for d in cards[0]["rows"]},{"outbound","inbound"})
+        self.assertEqual({d["level"] for d in cards[0]["rows"]},{"quantitative","descriptive_only"})
+        html=highlights_html(cards,{"a":"A <script>","b":"B"},p["destinations"])
+        self.assertIn("Retorno · comparação limitada",html)
+        self.assertEqual(html.count("background:#39846b"),1)
+        self.assertEqual(html.count("a menos"),1)
+        self.assertNotIn("<script>",html)
+        self.assertIn("&lt;script&gt;",html)
+
+    def test_five_bases_limit_and_unique_claims(self):
+        bases=["a","b","c","d","e"]
+        priorities={"paris":True,"wengen":True,"interlaken":False,"x":False,"y":False}
+        cells={b:[self.route(b,d,60+i*40,80+i*40,mandatory=required)
+                  for d,required in priorities.items()] for i,b in enumerate(bases)}
+        p=self.projection(bases,cells,priorities)
+        for limit in range(1,5):
+            cards=highlight_cards(p,limit=limit)
+            self.assertLessEqual(len(cards),limit)
+            claims=[(frozenset((d["left"],d["right"])),d["destination_id"],d["role"])
+                    for c in cards for d in c["rows"]]
+            self.assertEqual(len(claims),len(set(claims)))
+            self.assertTrue(all(set(pair)<=set(bases) for pair,_,_ in claims))
+            self.assertIn("ux136a-highlights",highlights_html(cards,{b:b for b in bases},p["destinations"]))
+
+    def test_no_material_difference_no_cards(self):
+        p=self.projection(["a","b"],{b:[self.route(b,"paris",80,None,mandatory=True)]
+                                      for b in ("a","b")},{"paris":True})
+        self.assertEqual(highlight_cards(p),[])
+        self.assertEqual(highlights_html([],{},[]),"")
+
+
 class LiveScopeTest(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -196,6 +288,10 @@ class LiveScopeTest(TestCase):
             self.assertIn("ux136-distribution",distribution_html(projected["rows"],{b:b for b in bases}))
             keys=[(frozenset((d["favored"],d["peer"])),d["destination_id"],d["role"]) for d in contrast_rows(projected)]
             self.assertEqual(len(keys),len(set(keys)))
+            cards=highlight_cards(projected)
+            self.assertLessEqual(len(cards),4)
+            highlights_html(cards,{b:b for b in bases},projected["destinations"])
+            self.assertEqual(projected,before)
             with self.assertRaises(ValueError):
                 project_selected_logistics(result,{**scope,"destination_ids":[]},bases,
                     result["destinations"],rec06_overlay=self.overlay)
