@@ -165,6 +165,13 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         st.session_state[draft_key]={"scope":scope,"values":dict(rendered)}
         return value
     with st.expander("Etapa Itália · substituir a provisão histórica (opcional)",expanded=expanded):
+        if expanded and not exploratory and not disabled:
+            from financial_adoption_model import decisions
+            prior=decisions(st.session_state,plan).get("italy",{}).get("inputs")
+            if prior:
+                fx=tracked(st.number_input,"Câmbio da hipótese italiana (R$/€)",min_value=0.01,max_value=1000.,
+                           value=float(prior["fx"]),step=0.05,key="fin03b_review_fx_"+scope)
+                st.caption("Câmbio próprio da hipótese italiana; não altera as demais rubricas.")
         if disabled:
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
             return None

@@ -277,9 +277,8 @@ def empty_financial_archive(plan):
     return {"schema_version": VERSION, "plan_id": plan["plan_id"], "records": {}}
 
 
-def export_financial_decisions(state, plan):
-    from financial_adoption_model import decisions
-    records = decisions(state, plan)
+def archive_records(records, plan):
+    """The same input-only contract at adoption and export boundaries."""
     clean = {}
     for kind, rec in records.items():
         if kind in ("housing", "italy"):
@@ -291,6 +290,11 @@ def export_financial_decisions(state, plan):
         else:
             raise ValueError("Categoria financeira desconhecida")
     return validate_financial_archive({**empty_financial_archive(plan), "records": clean}, plan)
+
+
+def export_financial_decisions(state, plan):
+    from financial_adoption_model import decisions
+    return archive_records(decisions(state, plan), plan)
 
 
 def restore_financial_records(section, plan):

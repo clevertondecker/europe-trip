@@ -114,12 +114,18 @@ def review_focus(state,plan):
 def enter_simulations(state,plan):
     """Default once per plan/window; respect explicit read-only mode and handoffs."""
     scope=plan_scope(plan,state.get("rec03a_identity"))
-    if state.get(ENTRY)==scope:
+    previous=state.get(ENTRY)
+    if previous==scope:
         return
     state[ENTRY]=scope
-    if state.get(REQUEST) or simulation_draft(state,plan) or state.get(ACTIVE) or state.get("ux_mode_value")=="Simulação":
+    active=state.get(ACTIVE)
+    if state.get(REQUEST) or simulation_draft(state,plan) or (isinstance(active,dict) and active.get("scope")==scope):
         return
-    _start_current(state,plan,preserve_range=True)
+    # REC04 explicitly sets a context before the first visit; a bare mode flag
+    # is insufficient after a change of plan/window.
+    if previous is None and state.get("rec03a_rec04_context") and state.get("ux_mode_value")=="Simulação":
+        return
+    _start_current(state,plan,preserve_range=previous is None)
 
 
 def housing_review(state,plan):

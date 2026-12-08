@@ -153,9 +153,39 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
         if selected is None or selected not in applicable:
             return None
         row=applicable[selected]
+        # Restore only original inputs for an explicit, matching handoff.
+        # Never restore approval checkboxes or another property's values.
+        prior=None
+        if quote_ctx and quote_ctx.get("id")==selected:
+            from financial_adoption_model import decisions
+            from financial_adoption_archive import housing_inputs
+            original=decisions(st.session_state,plan).get("housing",{}).get("inputs")
+            if original and original["scenario_id"]==scenario_id and original["window"]==window and original["row"]["id"]==selected:
+                if housing_inputs({**original,"row":row})==original:
+                    prior=original
+                else:
+                    st.warning("A referência anterior mudou. Revise as condições; os complementos anteriores não serão reaplicados.")
+        if prior:
+            eur_fx=tracked(st.number_input,"Câmbio da hipótese de moradia (R$/€)",min_value=0.01,max_value=1000.,value=float(prior["eur_fx"]),step=0.05,key=ns+"review_eur")
+            chf_fx=tracked(st.number_input,"Câmbio da hipótese de moradia (R$/CHF)",min_value=0.01,max_value=1000.,value=float(prior["chf_fx"]),step=0.05,key=ns+"review_chf")
+            st.caption("Câmbio próprio da hipótese de moradia, independente das demais despesas.")
         token=evidence_token({k:v for k,v in row.items() if k!="related_observations"},
                              window,[context,eur_fx,chf_fx,tax_provision,scenario_id])[:24]
         key=ns+token+"_"
+        if prior and not st.session_state.get(key+"review_seeded"):
+            defaults={key+"billing":"Meses inteiros cobrados" if prior["charged_months"] is not None else "Proporcional a 30 noites",
+                      key+"tax_mode":"Substituir parcela identificada" if prior["included_fee_brl"] else "Manter provisão de taxas (conservador)",
+                      key+"covered":float(prior["included_fee_brl"])}
+            if prior["charged_months"] is not None:
+                defaults[key+"months"]=prior["charged_months"]
+            for field,value in prior["supplements"].items():
+                if value is not None:
+                    defaults[key+field+"_enabled"]=True
+                    defaults[key+field]=float(value)
+            for name,value in defaults.items():
+                if name not in st.session_state:
+                    st.session_state[name]=value
+            st.session_state[key+"review_seeded"]=True
         st.caption("Fonte consultada em "+str(row["checked_at"] or "data desconhecida"))
         if row["source_url"]:
             st.link_button("Abrir fonte",row["source_url"])
@@ -254,4 +284,4 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                 st.caption("Para adoção no orçamento, selecione uma referência com imóvel inteiro e capacidade documentados.")
         return {**h,"included_fee_brl":covered,"name":row["name"],"kind":row["kind"],
                 "source_url":row["source_url"],"checked_at":row["checked_at"],"currency":row["currency"],
-                "unit":row["unit"],"charged_months":months}
+                "unit":row["unit"],"charged_months":months,"review_eur_fx":eur_fx,"review_chf_fx":chf_fx}

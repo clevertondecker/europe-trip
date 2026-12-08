@@ -53,6 +53,8 @@ def decisions(state, plan):
 def _save(state, plan, kind, record):
     records = decisions(state, plan)
     records[kind] = {"scope": _scope(plan, kind), **deepcopy(record)}
+    from financial_adoption_archive import archive_records
+    archive_records({kind: records[kind]}, plan)
     _publish(state, plan, records)
 
 
@@ -291,6 +293,8 @@ def adopt_fare(state, plan, dest, choices):
     records = decisions(state, plan)
     fares = records.setdefault("fares", {})
     fares[dest] = {"scope": _fare_scope(plan, dest, reference, groups), "choices": deepcopy(choices)}
+    from financial_adoption_archive import archive_records
+    archive_records({"fares": {dest: fares[dest]}}, plan)
     _publish(state, plan, records)
 
 
