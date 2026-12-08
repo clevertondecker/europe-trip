@@ -15,7 +15,7 @@ Alterar prioritariamente ux136d_summary_presentation.py e composição de rec09_
 
 ## Aceite
 1. Protótipo aprovado; números estáticos são somente referência do cenário UX136D (5+2=7 anúncios).
-2. QA01 com baseline main atualizada e candidato; 9 cenários por versão, incluindo 2/3/5 cidades, sidebar expandida/recolhida, mobile, tema escuro e falha financeira parcial. Abrir visual-report/index.html e confrontar capturas reais com este protótipo. Se as fontes estiverem em fallback, registrar a limitação.
+2. QA01 com baseline main atualizada e candidato; 11 cenários por versão, incluindo 2/3/5 cidades, sidebar expandida/recolhida, mobile, tema escuro falha financeira parcial e cenário ferroviário Wengen/Interlaken em desktop e mobile. Abrir visual-report/index.html e confrontar capturas reais com este protótipo. Se as fontes estiverem em fallback, registrar a limitação.
 3. Comparar alturas das seções com baseline controlada; reduzir densidade e repetição, sem meta de altura obtida por ocultar ressalvas ou reduzir legibilidade. Verificar que a logística domina a síntese e que as diferenças são compreensíveis rapidamente; não declarar tempo de leitura sem teste humano.
 4. Preservar evidência por sentido, denominadores, escopo financeiro, amostras, estados ausentes, zero legítimo e todas as ações oficiais. Sem overflow novo, clipping, erro de renderização ou associação incorreta.
 5. CI convencional e benchmark aprovados; revisão técnica e visual. Sem merge somente por CI verde.

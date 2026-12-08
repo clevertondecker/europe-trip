@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 HERE = Path(__file__).resolve().parent
-from contract import BASES, CASES, HEADINGS, case_key
+from contract import BASES, CASES, HEADINGS, case_key, case_base_count
 
 
 def free_port():
@@ -119,7 +119,7 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         for index in range(len(HEADINGS)):
             expect(section(index)).to_be_visible(timeout=120_000)
         settled()
-        count = 2 if case == "partial" else int(case)
+        count = case_base_count(case)
         expected_bases = list(BASES[:count])
         oracle = json.loads((out / (case + ".json")).read_text(encoding="utf-8"))
         if set(oracle) != set(expected_bases):
@@ -144,6 +144,20 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         expect(page.get_by_test_id("stAlert").filter(
             has_text="Indicadores DATA51C3 indisponíveis")).to_have_count(0)
         result["expected_fields"] = oracle
+        if case == "rail":
+            checks = json.loads((out / "rail-highlights.json").read_text(encoding="utf-8"))
+            # Both layouts retain one evidence group per set of claims. Match
+            # each whole direction/route claim in its own direct child.
+            evidence = page.locator(".ux136d-tradeoffs .ux136d-evidence > div")
+            for claim in checks:
+                line = evidence.filter(has_text=claim["destinations"]).filter(
+                    has_text=claim["role"]).filter(has_text=claim["duration"]).filter(
+                    has_text=claim["base"]).filter(has_text=claim["semantics"])
+                expect(line).to_have_count(1)
+                expect(line).to_be_visible()
+                if claim["grouped"]:
+                    expect(line).to_contain_text("por destino, não somada")
+            result["rail_highlights"] = checks
         return cards
 
     try:

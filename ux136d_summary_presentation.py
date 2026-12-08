@@ -10,7 +10,7 @@ STYLE="""<style>
 .ux136d-summary,.ux136d-tradeoffs{container-type:inline-size}
 .ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ux136d-summary .ux136d-city,.ux136d-tradeoffs .ux136e-panel,.ux136d-pending{border:1px solid rgba(128,140,151,.38);border-radius:12px;padding:14px;min-width:0;background:rgba(128,140,151,.035)}
-.ux136d-summary .ux136d-city{display:flex;flex-direction:column;gap:6px}
+.ux136d-summary .ux136d-city{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
 .ux136d-summary .ux136d-name{font-weight:750;font-size:1.22rem;line-height:1.25;margin-bottom:2px}
 .ux136d-summary .ux136d-near{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ux136d-summary .ux136d-number{font-size:2rem;line-height:1.08;font-weight:750;font-variant-numeric:tabular-nums}
@@ -42,7 +42,14 @@ STYLE="""<style>
 @container (max-width:680px){.ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:400px){.ux136d-tradeoffs .ux136d-evidence,.ux136d-tradeoffs .ux136e-claims.ux136e-split,.ux136d-tradeoffs .ux136e-pair-facts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary,.ux136d-tradeoffs .ux136d-evidence,.ux136d-tradeoffs .ux136e-claims.ux136e-split,.ux136d-tradeoffs .ux136e-pair-facts,.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:6px}}
+@container (max-width:340px){.ux136d-summary .ux136e-cost-grid{grid-template-columns:minmax(0,1fr);gap:6px}}
 @media(max-width:390px){.ux136d-summary .ux136e-cost-grid{grid-template-columns:minmax(0,1fr)}}
+/* Native planning actions: keep widget identity and avoid global overrides. */
+.st-key-ux136e_actions [data-testid="stVerticalBlock"]{gap:.45rem}
+.st-key-ux136e_actions [data-testid="stHorizontalBlock"]{gap:.75rem}
+.st-key-ux136e_actions [data-testid="stCaptionContainer"]{line-height:1.35}
+.st-key-ux136e_actions [data-testid="stButton"] button{white-space:normal;text-align:center}
+.st-key-ux136e_actions [data-testid="stColumn"]{min-width:0}
 </style>"""
 
 

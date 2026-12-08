@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from PIL import Image
-from tools.visual_qa.contract import BASES, CASES, HEADINGS, case_key
+from tools.visual_qa.contract import BASES, CASES, HEADINGS, case_key, case_base_count
 from tools.visual_qa.report import validate
 
 
@@ -24,13 +24,14 @@ class VisualEvidenceTest(unittest.TestCase):
                 name = f"{i:02d}-01.png"
                 Image.new("RGB", (width, height)).save(folder / name)
                 images.append(f"{key}/{name}")
-            bases = BASES[:2 if case == "partial" else int(case)]
+            bases = BASES[:case_base_count(case)]
             self.report["cases"].append({
                 "case": key, "viewport": [width, height], "theme": theme,
                 "sidebar": sidebar, "errors": [], "images": images,
                 "sections": dict.fromkeys(HEADINGS, 300),
                 "cards": [{"base": b} for b in bases],
                 "expected_fields": dict.fromkeys(bases, {"name": "synthetic"}),
+                "rail_highlights": [{"role": "Ida"}, {"role": "Retorno"}] if case == "rail" else [],
             })
 
     def check(self, report=None, sha=None):
@@ -66,6 +67,11 @@ class VisualEvidenceTest(unittest.TestCase):
 
     def test_wrong_city_association(self):
         self.report["cases"][0]["cards"].reverse()
+        self.assertTrue(self.check())
+
+    def test_missing_rail_evidence(self):
+        row = next(c for c in self.report["cases"] if c["case"].startswith("rail-"))
+        row["rail_highlights"] = []
         self.assertTrue(self.check())
 
     def test_browser_error(self):
