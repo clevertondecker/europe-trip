@@ -55,10 +55,14 @@ def cost_card_values(app):
             if getattr(m,"type",None)=="markdown" and m.value.startswith("### €")]
 
 
+def summary_fields(app):
+    from tools.benchmark_ux135_comparison import ux136d_cards
+    return {base:card["fields"] for base,card in ux136d_cards([m.value for m in app.markdown]).items()}
+
+
 def summary_card_values(app):
-    return [m.value.split("**")[1] for m in card_nodes(app,"ux136bc_summary_cards")
-            if getattr(m,"type",None)=="markdown" and m.value.startswith("**€")
-            and m.value.endswith("** · subtotal DATA47E")]
+    return [fields["subtotal"] for fields in summary_fields(app).values()
+            if fields["subtotal"].startswith("€")]
 
 
 class UX135Tests(unittest.TestCase):
@@ -262,9 +266,9 @@ class UX135Tests(unittest.TestCase):
             app=AppTest.from_string(APP,default_timeout=120).run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertTrue(any("Comparação econômica indisponível" in m.value for m in app.info))
-            self.assertEqual(sum("destinos não locais até 1h30 de ida" in m.value for m in app.markdown),2)
+            self.assertEqual(sum("near" in fields for fields in summary_fields(app).values()),2)
             self.assertFalse(cost_card_values(app))
-            self.assertTrue(any("Prévia DATA47E indisponível" in c.value for c in app.caption))
+            self.assertTrue(any("Estimativas indisponíveis. Não há conclusão sobre custos." in m.value for m in app.markdown))
             app.segmented_control(key="ux135_area").set_value("Logística").run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertTrue(any("ux97-table" in m.value for m in app.markdown))
@@ -279,7 +283,7 @@ class UX135Tests(unittest.TestCase):
             app=AppTest.from_string(APP,default_timeout=120).run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertEqual(len(summary_card_values(app)),2)
-            self.assertEqual(sum("Indicadores DATA51C3 indisponíveis" in c.value for c in app.caption),2)
+            self.assertEqual(sum(fields.get("logistics_state")=="Indicadores logísticos indisponíveis" for fields in summary_fields(app).values()),2)
 
     def test_invalid_cost_input_preserves_qualified_housing_ranges(self):
         app=AppTest.from_string(APP,default_timeout=120).run()
@@ -297,8 +301,8 @@ class UX135Tests(unittest.TestCase):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertTrue(any("Prévia financeira inválida" in w.value for w in app.warning))
         self.assertFalse(summary_card_values(app))
-        self.assertEqual(sum("anúncio(s) qualificado(s)" in c.value for c in app.caption),2)
-        self.assertEqual(sum("destinos não locais até 1h30 de ida" in m.value for m in app.markdown),2)
+        self.assertEqual(sum("sample_count" in fields for fields in summary_fields(app).values()),2)
+        self.assertEqual(sum("near" in fields for fields in summary_fields(app).values()),2)
         app.segmented_control(key="ux135_area").set_value("Custos").run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(next(w for w in app.text_input if w.key.endswith("_colmar_manual")).value,"invalid")
@@ -325,7 +329,9 @@ class UX135Tests(unittest.TestCase):
                 summary=captured[-1]
                 for row in summary["rows"]:
                     d=distribution(row)
-                    self.assertTrue(any(f'**{d["near"]}/{row["coverage"]["nonlocal"]}** destinos não locais até 1h30 de ida'==m.value for m in app.markdown))
+                    fields=summary_fields(app)[row["base_id"]]
+                    self.assertEqual(fields["near"],f'{d["near"]}/{row["coverage"]["nonlocal"]}')
+                    self.assertEqual(fields["mandatory"].split(" · retorno ")[-1],str(len(mandatory_pending(row))))
                 self.assertEqual(len(summary_card_values(app)),n)
                 app.segmented_control(key="ux135_area").set_value("Logística").run()
                 self.assertFalse(app.exception,[x.message for x in app.exception])
