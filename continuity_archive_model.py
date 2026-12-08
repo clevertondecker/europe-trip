@@ -182,14 +182,20 @@ def _unique_object(pairs):
     return result
 
 
-def import_archive(blob:bytes,catalog:dict)->dict:
+def import_archive_with_version(blob:bytes,catalog:dict)->tuple[dict,int]:
+    """Version is preview metadata only, never persisted in the normalized document."""
     if not isinstance(blob,bytes) or not 0<len(blob)<=MAX_FILE_BYTES:
         raise ValueError("Arquivo vazio ou muito grande")
     try:
         raw=json.loads(blob.decode("utf-8"),object_pairs_hook=_unique_object)
     except (UnicodeError,json.JSONDecodeError) as exc:
         raise ValueError("JSON de recuperação inválido") from exc
-    return validate_archive(raw,catalog)
+    normalized=validate_archive(raw,catalog)
+    return normalized,raw["schema_version"]
+
+
+def import_archive(blob:bytes,catalog:dict)->dict:
+    return import_archive_with_version(blob,catalog)[0]
 
 
 def persisted_data_fingerprint(archive:dict)->str:

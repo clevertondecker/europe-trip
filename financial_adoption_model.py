@@ -198,7 +198,15 @@ def resolve_adoptions(plan, records, tax_provision):
         elif kind in ("housing", "italy", "food"):
             try:
                 if kind == "housing" and record.get("source_version") is not None and record["source_version"] != housing_source_version():
-                    reason = "Inventário público de moradia atualizado; revise a referência"
+                    # A change elsewhere in the inventory is not a price change.
+                    # Revalidate the exact original row against the current adapter.
+                    try:
+                        if "inputs" not in record:
+                            raise ValueError("Entrada original indisponível")
+                        record = materialize_record(kind, record, plan, tax_provision)
+                        value = record["value"]
+                    except (ValueError, KeyError, TypeError, OSError):
+                        reason = "Referência pública de moradia alterada ou indisponível; revise a hipótese"
                 elif kind == "italy" and record.get("source_version") != _digest(load_honeymoon()):
                     reason = "Pesquisa italiana atualizada; revise a hipótese"
                 elif kind == "housing" and value is None and record.get("source_version") is None:

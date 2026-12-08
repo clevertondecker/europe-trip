@@ -429,11 +429,13 @@ def render_continuity_panel(plan:dict,catalog:dict)->None:
         if uploaded is not None:
             if st.button("Pré-visualizar recuperação",key="ux36_preview_button"):
                 try:
-                    imported=import_archive(uploaded.getvalue(),catalog)
+                    from continuity_archive_model import import_archive_with_version
+                    imported,original_version=import_archive_with_version(uploaded.getvalue(),catalog)
                     review=preview_restore(plan,imported,catalog,
                                            current_archive=_private_archive(plan,catalog))
                     st.session_state["ux36_review"]={
-                        "archive":imported,"preview":review,"identity":st.session_state.get("rec03a_identity")}
+                        "archive":imported,"preview":review,"source_version":original_version,
+                        "identity":st.session_state.get("rec03a_identity")}
                     st.session_state.pop("ux36_restore_ack",None)
                     st.rerun()
                 except (ValueError,TypeError,KeyError) as exc:
@@ -460,6 +462,10 @@ def render_continuity_panel(plan:dict,catalog:dict)->None:
                 return
             summary=pending["preview"]
             st.markdown("#### Antes de recuperar")
+            if pending.get("source_version")==1:
+                st.caption("Backup versão 1: não contém decisões financeiras; será lido no formato atual.")
+            elif pending.get("source_version")==2:
+                st.caption("Backup versão 2: inclui seção de decisões financeiras.")
             st.caption("Revisão local atual: "+str(summary["current_revision"])+
                        " · Revisão da cópia: "+str(summary["incoming_revision"]))
             st.caption("Lugares selecionados: "+str(summary["places_before"])+

@@ -44,6 +44,8 @@ def _start_current(state, plan, *, preserve_range=False):
     revoke_italy_approval(state)
     state.pop("_unified_previous_style",None)
     state.pop("ux94_simulation_city",None)
+    state.pop("fin06b1_review_fx",None)
+    state.pop("fin06b1_food_fx",None)
     for key in (SIM_DRAFT,ACTIVE,PENDING,"fin05c_distribution_draft","rec03a_rec04_context"):
         state.pop(key,None)
     state.update(ux_mode="Simulação",ux_mode_value="Simulação",ux127_custom_simulation=True,
