@@ -69,10 +69,10 @@ class TripExpensesTests(unittest.TestCase):
                                    row["room_eur"]+row["fee_allowance_eur"])
             self.assertEqual(preview["airfare_covered_sample_eur"],0)
         self.assertEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],rows[3]["preview"]["manual_plus_known_reference_eur"])
-        self.assertAlmostEqual(rows[0]["preview"]["known_tickets_eur"],257.8)
-        self.assertAlmostEqual(rows[0]["preview"]["manual_plus_known_reference_eur"],2995.8)
-        self.assertAlmostEqual(rows[1]["preview"]["manual_plus_known_reference_eur"],3585.8)
-        self.assertAlmostEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],4420.8)
+        self.assertAlmostEqual(rows[0]["preview"]["known_tickets_eur"],261.8)
+        self.assertAlmostEqual(rows[0]["preview"]["manual_plus_known_reference_eur"],3119.8)
+        self.assertAlmostEqual(rows[1]["preview"]["manual_plus_known_reference_eur"],3709.8)
+        self.assertAlmostEqual(rows[2]["preview"]["manual_plus_known_reference_eur"],4574.8)
 
     def test_new_housing_context_not_promoted(self):
         from italy_housing_model import stay_reference, validate_italy_housing
@@ -84,3 +84,24 @@ class TripExpensesTests(unittest.TestCase):
         bad["local_transport_evidence"].append(deepcopy(bad["local_transport_evidence"][0]))
         with self.assertRaises(ValueError):
             validate_italy_housing(bad)
+
+
+    def test_september_air_calendar_and_leads_never_become_full_quote(self):
+        air=airfare_research_context()
+        row=next(r for r in air["observations"] if r["id"]=="lh_fln_fco_sep_14d")
+        self.assertEqual((row["amount"],row["start"],row["duration_days"],row["end"]),(7810,"2027-09-22",14,None))
+        self.assertEqual(len(air["itinerary_leads"]),3)
+        self.assertTrue(all(r["complete_couple_total_brl"] is None for r in air["itinerary_leads"]))
+        self.assertFalse(air["eligible_for_simulation"])
+
+    def test_vatican_published_2027_tariff_only_if_selected(self):
+        p=load_honeymoon()
+        snap=flexible_proposal_snapshot(p,"balanced",rome_nights=4,coast_nights=5,
+            naples_nights=0,coast_base="maiori",reset_editorial=True)
+        empty=ticket_sample(p,"balanced",snapshot=snap,visits=[])
+        chosen=ticket_sample(p,"balanced",snapshot=snap,visits=[{"destination_id":"italy_rome","attractions":["italy_rome__2"]}])
+        self.assertNotIn("vatican_online",{r["id"] for r in empty["items"]})
+        row=next(r for r in chosen["items"] if r["id"]=="vatican_online")
+        self.assertEqual((row["couple_sample_eur"],row["effective_from"]),(54,"2027-01-01"))
+        self.assertAlmostEqual(chosen["known_sample_subtotal_eur"]-empty["known_sample_subtotal_eur"],54)
+        self.assertFalse(chosen["ticket_prices_valid_for_2027"])

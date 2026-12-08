@@ -282,7 +282,7 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
         except (OSError, ValueError, KeyError, TypeError):
             st.warning("Exemplo documental indisponível; continue com as hipóteses manuais.")
         else:
-            st.caption("Exemplo fixo, não sua seleção: Optimus B&B €120 (sem período), Pensione Reale €180 (setembro 2026), "
+            st.caption("Exemplo fixo, não sua seleção: Optimus B&B €150 (duas observações sem período: €120/150), Pensione Reale €180 (setembro 2026), "
                        "taxa Roma €12/casal/noite e provisão editorial de €8/casal/noite na costa. "
                        "Cafés incluídos; perfil equilibrado, três atrações de Roma, Amalfi e Positano, "
                        "dois BIT por pessoa/noite de Roma e transfer terrestre até NAP. Sem voos.")
@@ -295,7 +295,7 @@ def render_duration_comparison(payload,variant,distribution,values,remaining,all
                 "Subtotal parcial":eur(r["preview"]["manual_plus_known_reference_eur"],missing="—"),
                 "Subtotal em R$":brl(r["preview"]["manual_plus_known_reference_eur"]*fx,missing="—"),
                 "Total adotável":"Não — pendências"} for r in examples],hide_index=True,width="stretch")
-            st.caption("Pendências: "+ "; ".join(examples[0]["missing"])+". Não representa diferença de economia vs provisção histórica. "
+            st.caption("Pendências: "+ "; ".join(examples[0]["missing"])+". Não representa economia ou diferença de escopo equivalente à provisão histórica. "
                        "Ajuste os valores nas hipóteses existentes abaixo; nenhuma aplicação automática.")
     st.caption("Cesta de visitas fixa. Hipóteses de diária e alimentação são recalculadas por noite/dia; "
                "bilhetes e ingressos não são multiplicados. Confirme taxas por estadia, cafés e "

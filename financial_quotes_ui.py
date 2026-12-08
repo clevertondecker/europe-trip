@@ -239,7 +239,14 @@ def render_trip_expense_references():
     for row in air["observations"]:
         st.markdown(f'{row["carrier"]} · {row["origin"]} ↔ {row["destination"]} · '
                     f'{money_brl(row["amount"])} por pessoa ida e volta · [fonte]({row["source_url"]})')
-        st.caption(f'{row["start"]} a {row["end"]} · {row["checked_at"]} · {row["conditions"]}')
+        period=(f'{row["start"]} a {row["end"]}' if row["end"] is not None
+                else f'Partida {row["start"]}; pesquisa padrão {row["duration_days"]} dias, retorno não exibido')
+        st.caption(f'{period} · {row["checked_at"]} · {row["conditions"]}')
+    st.markdown("**Itinerários para cotação — nenhuma opção precificada integralmente**")
+    for lead in air["itinerary_leads"]:
+        st.markdown("**"+lead["label"]+"** · total do casal a pesquisar")
+        st.caption(" → ".join(lead["segments"])+" · "+lead["conditions"])
+        st.markdown(" · ".join(f"[Fonte {i+1}]({url})" for i,url in enumerate(lead["source_urls"])))
     for row in air["conditions"]:
         st.markdown(f'[{row["name"]}]({row["source_url"]})')
         st.caption(row["note"])

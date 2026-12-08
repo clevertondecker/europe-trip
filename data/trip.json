@@ -404,7 +404,7 @@
       "unit": "person_28_days",
       "source_url": "https://safetywing.com/nomad-insurance",
       "checked_at": "2026-12-08",
-      "conditions": "Página principal: 10–39 anos, até 364 dias, limite global US$250 mil; evacuação médica limite vitalício US$100 mil. FAQ indexada apresentou US$67,72; preço não conciliado. Verificar contrato, repatriação ao país de residência, franquia, atividade de trabalho remoto, países, elegibilidade e preço específico de 70–75 dias. Não converter nem multiplicar como cotação."
+      "conditions": "Página principal reconferida: US$62,72/28 dias por pessoa de 10–39 anos. Limite global anunciado US$250 mil; evacuação médica US$100 mil vitalício. FAQ: contratação de 5–364 dias, idades até 69, sem franquia para sinistros cobertos; condições e exclusões aplicáveis. Não é cotação de 70–75 dias; valor divergente anteriormente registrado US$67,72, não usar como preço final."
     },
     {
       "id": "ua_longstay",
@@ -449,6 +449,28 @@
       "source_url": "https://segurank.com/pt/guides/quanto-custa-seguro-viagem-2026/",
       "checked_at": "2026-12-08",
       "conditions": "Levantamento secundário de preços de cotadores, Europa, 35 anos; seção histórica 06/11/2026, plano de 90 dias não individualizado. Não é cotação para 70–75 dias, cobertura, franquia, repatriação e trabalho remoto não verificados. Não extrapolar proporcionalmente."
+    },
+    {
+      "id": "safetywing_contract_context",
+      "name": "SafetyWing — FAQ de elegibilidade e duração",
+      "category": "insurance",
+      "currency": null,
+      "amount": null,
+      "unit": "unknown",
+      "source_url": "https://safetywing.com/nomad-insurance/faq",
+      "checked_at": "2026-12-08",
+      "conditions": "Essential atende viajantes fora do país principal de residência, com exceções territoriais e etárias; pagamento antecipado de datas específicas 5–364 dias e ausência de franquia anunciada. Cobertura de doença/lesão inesperada sujeita a termos. Confirmar apólice, repatriação médica, país de residência, trabalho remoto específico e datas de ambos; FAQ não comprova cobertura individual."
+    },
+    {
+      "id": "assistcard_contract_context",
+      "name": "Assist Card — condições e documentação",
+      "category": "insurance",
+      "currency": null,
+      "amount": null,
+      "unit": "unknown",
+      "source_url": "https://www.assistcard.com/br/faq",
+      "checked_at": "2026-12-08",
+      "conditions": "Voucher e apólice contêm condições e coberturas contratadas; não usar promoções de até 30 dias para viagem de 70–75 dias. Cotação longa específica e condições de repatriação, franquia e trabalho remoto pendentes."
     }
   ]
 }

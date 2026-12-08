@@ -120,9 +120,11 @@
           }
         }
       ],
-      "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027.",
+      "notes": "Recepção 8h30–19h30; confirmar acesso ao quarto, preço e condições 2027. Reconferência 08/12: tabela 2026 permanece €180/190; FAQ municipal limita a taxa a dez noites e depende da categoria. Valor 2027 e classificação tributária não confirmados.",
       "extra_sources": [
-        "https://www.pensionerealemaiori.it/en/room.html"
+        "https://www.pensionerealemaiori.it/en/room.html",
+        "https://www.pensionerealemaiori.it/it/servizi.html",
+        "https://www.comune.maiori.sa.it/area_faq/pagsistema.html"
       ]
     },
     {
@@ -1606,9 +1608,9 @@
           "id": "optimus_bb_double",
           "room": "Doppia con bagno privato",
           "nightly_eur_min": 120,
-          "nightly_eur_max": 120,
+          "nightly_eur_max": 150,
           "status": "generic_undated",
-          "period": "Tabela direta; mês selecionado não identificável na consulta",
+          "period": "Duas observações da tabela direta, mês selecionado não identificável",
           "breakfast": "included",
           "tax": {
             "per_person_night_eur": 6,
@@ -1620,12 +1622,14 @@
             "cap_status": "unknown",
             "status": "operator_advertised_unverified"
           },
-          "conditions": "€120 direto por quarto/noite, IVA incluído; Booking €130–150 é canal distinto. Taxa €6/pessoa/noite separada. Chegada depois das 22h +€20; não aplicar automaticamente. Preço de setembro não comprovado.",
+          "conditions": "€120 na primeira leitura e €150 na reconferência da página italiana, ambos por quarto/noite direto e IVA incluído; sem mês identificável. Taxa anunciada €6/pessoa/noite; chegada após 22h +€20. Não são limites de mercado nem preços de setembro.",
           "cancellation": null
         }
       ],
-      "notes": "Não é cotação sazonal; condições de cancelamento, ruído e disponibilidade devem ser confirmadas.",
-      "extra_sources": []
+      "notes": "Tarifas divergentes sem período resolvido; manter contexto. Para sensibilidade conservadora usar €150 explicitamente, não como cotação.",
+      "extra_sources": [
+        "https://optimusbb.com/"
+      ]
     },
     {
       "id": "villa_maria_minori",
@@ -1668,7 +1672,7 @@
           "cancellation": "Reembolso se cancelado com pelo menos 15 dias de antecedência; após isso perde sinal de 30%; no-show cobra total."
         }
       ],
-      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia.",
+      "notes": "Banheiro privativo e acesso com malas/escadas não confirmados. Não habilitar como referência elegível até confirmar banheiro. Não presumir proximidade a pé da praia. A página oficial de quartos confirma terraços e encosta, mas não explicita banheiro privativo; não elevar elegibilidade.",
       "extra_sources": [
         "https://www.agriturismovillamaria.it/en/rooms/"
       ]

@@ -418,13 +418,15 @@ def researched_duration_examples(payload, housing, fx):
         # Room-only evidence remains separate from the editorial tax allowances.
         rref=stay_reference(room,rome_offer,rome_nights)
         cref=stay_reference(coast,coast_offer,coast_nights)
+        # Rome: higher of two undated direct observations, not a September quote.
+        rome_nightly=rome_offer["nightly_eur_max"]
         # Rome: operator tax per person/night; no late arrival assumed.
         # Coast: €8/couple/night explicit illustrative allowance, NOT a tariff.
         # Additional fees remain unknown and block completeness.
         rome_fees=rome_offer["tax"]["per_person_night_eur"]*2*rome_nights
         coast_fees=8*coast_nights
         stays={
-            "rome":{"city":"rome","nightly_eur":rome_offer["nightly_eur_min"],"mandatory_fees_eur":rome_fees,
+            "rome":{"city":"rome","nightly_eur":rome_nightly,"mandatory_fees_eur":rome_fees,
                     "breakfast_included":rome_offer["breakfast"]=="included","breakfasts_covered":rome_nights},
             "coast":{"city":"maiori","nightly_eur":coast_offer["nightly_eur_min"],"mandatory_fees_eur":coast_fees,
                      "breakfast_included":coast_offer["breakfast"]=="included","breakfasts_covered":coast_nights},
@@ -437,7 +439,8 @@ def researched_duration_examples(payload, housing, fx):
         compared=compare_fin03b_hypotheses(payload,[{"label":label,"snapshot":snap,"values":vals,
             "remaining_allowance_eur":None,"airport_allocations":{"fco_termini":"italy"}}],visits,fx)[0]
         rows.append({**compared,"europe_days":europe,"total_days":days+europe,
-                     "room_eur":rref["room_reference_range_eur"][0]+cref["room_reference_range_eur"][0],
+                     "room_eur":rref["room_reference_range_eur"][1]+cref["room_reference_range_eur"][0],
+                     "room_low_context_eur":rref["room_reference_range_eur"][0]+cref["room_reference_range_eur"][0],
                      "fee_allowance_eur":rome_fees+coast_fees,"coast_fee_allowance_eur":coast_fees,
                      "breakfasts_included":days-1,"rome_nights":rome_nights,"coast_nights":coast_nights,
                      "missing":["Tarifas e disponibilidade 2027","Taxa costeira e suplementos reais",

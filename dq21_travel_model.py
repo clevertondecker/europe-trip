@@ -35,14 +35,25 @@ def load_travel_extension(path:Path=FILE)->dict:
                 or row["unit"]!="person_roundtrip" or row["currency"]!="BRL"
                 or type(row["amount"]) not in (int,float) or not isfinite(row["amount"]) or row["amount"]<=0
                 or not is_https_url(row["source_url"]) or not row["conditions"]
-                or parse_iso_date(row["start"])>=parse_iso_date(row["end"])):
+                or (row["end"] is not None and parse_iso_date(row["start"])>=parse_iso_date(row["end"]))
+                or (row["end"] is None and (type(row.get("duration_days")) is not int or row["duration_days"]<=0))):
             raise ValueError("Referência aérea contextual inválida")
         parse_iso_date(row["checked_at"])
+        parse_iso_date(row["start"])
         seen.add(row["id"])
     for row in j.get("fare_context_notes", []):
         if not is_https_url(row["source_url"]) or not row["name"] or not row["note"]:
             raise ValueError("Condições aéreas inválidas")
         parse_iso_date(row["checked_at"])
+    lead_ids=set()
+    for row in j.get("itinerary_leads", []):
+        if (not row["id"] or row["id"] in lead_ids or not row["label"]
+                or not isinstance(row["segments"],list) or len(row["segments"])<3
+                or any(not isinstance(s,str) or not s.strip() for s in row["segments"])
+                or not row["source_urls"] or not all(is_https_url(url) for url in row["source_urls"])
+                or not row["conditions"] or row["complete_couple_total_brl"] is not None):
+            raise ValueError("Itinerário exploratório inválido ou indevidamente precificado")
+        lead_ids.add(row["id"])
     return j
 
 
@@ -51,6 +62,7 @@ def airfare_research_context():
     j=load_travel_extension()
     return {"observations":deepcopy(j.get("fare_context",[])),
             "conditions":deepcopy(j.get("fare_context_notes",[])),
+            "itinerary_leads":deepcopy(j.get("itinerary_leads",[])),
             "complete_couple_total_brl":None, "eligible_for_simulation":False}
 
 
