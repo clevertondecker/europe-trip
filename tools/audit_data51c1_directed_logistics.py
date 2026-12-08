@@ -17,6 +17,9 @@ from base_research_expanded_model import load_research
 from trip01_supplemental_discovery import build_exploration_discovery
 from tools.audit_rec12_recommendations import MUST, INTERESTED
 
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_LEDGER = ROOT / "docs/audits/data51c1_round1_attempts_2026_12.json"
+
 MAX_ROUNDS = 3
 MAX_PER_ROUND = 40
 MAX_PAIRS = 120
@@ -184,6 +187,7 @@ def admission_path(key, catalog):
     if directed_route_scope(*raw,set(bases.values()),set(dests.values()))!=role:
         raise ValueError("Admission catalog role mismatch")
     return {"role":role,"origin_id":raw[0],"destination_id":raw[1],
+            "multimodal_limitation":"retained GTFS requires rail legs followed by a final bus leg; bus-first options not supported",
             "eligible_for_research":True,
             "required_review":"existing_REC06_validators" if role=="base_to_destination" else
             "explicit_return_reviewed_composition_or_corroborated_direct_dated_service_or_reviewed_multimodal"}
@@ -369,6 +373,7 @@ def audit(report, ledger=()):
             "Station/date/type matching only identifies semantic review candidates; no duration sum.",
             "Group C is selective; all cities retain uniform outbound core triage.",
             "Research plan is not evidence or admission. No 2027 operation confirmed.",
+            "Retained official multimodal contract requires rail then final bus; bus-first returns need a separate validated contract.",
             "No source calls from this audit. No policy, ranking or private plan changes."]}
 
 
@@ -383,14 +388,30 @@ def summary(report):
         "rec12d2_gate":{k:v for k,v in report["rec12d2_gate"].items() if k!="hypothesis_diagnostics"}}
 
 
-def main():
+def parse_args(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--format",choices=("json","summary"),default="summary")
-    parser.add_argument("--ledger",type=Path,help="Optional JSON list of documented external attempts")
-    args=parser.parse_args()
-    revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=Path(__file__).resolve().parents[1],text=True).strip()
-    report=audit(run_audit(revision=revision,paris_mandatory=True),
-                 json.loads(args.ledger.read_text()) if args.ledger else ())
+    history=parser.add_mutually_exclusive_group()
+    history.add_argument("--ledger",type=Path,help="Override the official research ledger (JSON object or legacy list)")
+    history.add_argument("--without-ledger",action="store_true",
+                         help="Counterfactual empty research history; does not restore historical source data")
+    return parser.parse_args(argv)
+
+
+def cli_ledger(args):
+    if args.without_ledger:
+        return ()
+    # Fail closed if the official ledger is missing or invalid; never reopen the budget.
+    ledger=json.loads((args.ledger or DEFAULT_LEDGER).read_text(encoding="utf-8"))
+    ledger_state(ledger)
+    return ledger
+
+
+def main(argv=None):
+    args=parse_args(argv)
+    ledger=cli_ledger(args)
+    revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    report=audit(run_audit(revision=revision,paris_mandatory=True),ledger)
     print(encode(summary(report) if args.format=="summary" else report))
 
 
