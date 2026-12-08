@@ -676,8 +676,11 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
     grocery_research = None
     if researched_groceries:
         from city_market import routine_grocery_reference, routine_grocery_period_amount
-        grocery_research = routine_grocery_reference()
-        grocery_research["amount"] = routine_grocery_period_amount(projection["basket"]["nights"])
+        try:
+            grocery_research = routine_grocery_reference()
+            grocery_research["amount"] = routine_grocery_period_amount(projection["basket"]["nights"])
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            raise ValueError("Cesta pesquisada indisponível; selecione outra premissa") from exc
     local=scenario_dining_references(projection)
     local_active=bool(use_local_dining and all(local.values()))
     frequencies=({key:frequency for key,(_,frequency) in STAY_SCENARIOS.items()}

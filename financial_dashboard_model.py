@@ -51,7 +51,7 @@ def _state(row, price_state):
     if origin in (PROVISION, PROVISION + " reprecificada"):
         return "Provisão"
     if origin in (MANUAL, MANUAL + " + ajuste manual", *HOUSING_ORIGINS.values(),
-                  "Hipótese de moradia adotada", "Cesta histórica comum REC08"):
+                  "Hipótese de moradia adotada", "Cesta histórica comum REC08", "Cesta ilustrativa FIN06C1"):
         return "Hipótese utilizada"
     if origin in (MANUAL + " + provisão", "Hipótese manual + bilhetes históricos",
                   PROVISION + " + ajuste manual", PROVISION + " reprecificada + ajuste manual"):

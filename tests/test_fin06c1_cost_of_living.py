@@ -148,3 +148,69 @@ render_grocery_price_examples()
             self.assertIn(caveat, aube["limitations"])
         self.assertFalse(aube["utilities_fully_included"])
         self.assertFalse(any("21368" in x["finance_id"] for x in options["colmar"]))
+
+
+    def test_adoption_archive_roundtrip_and_digest_revalidation(self):
+        from unittest.mock import patch
+        from trip_plan_model import new_plan
+        from city_market import routine_grocery_reference
+        from rec08_economic_comparison_model import housing_window
+        from financial_adoption_model import adopt_food, decisions, resolve_adoptions, grocery_origin
+        from financial_adoption_archive import export_financial_decisions, restore_financial_records
+        from financial_dashboard_model import _state
+        plan = new_plan()
+        state = {"rec03a_identity": "fin06c1-fixture"}
+        kwargs = dict(base_id=plan["base_city"], window=housing_window(plan),
+                      scenario_id=plan["budget_scenario"], fx=6.3)
+        self.assertEqual(decisions(state, plan), {})
+        adopt_food(state, plan, researched_basket=True, **kwargs)
+        record = decisions(state, plan)["food"]
+        reference = routine_grocery_reference()
+        self.assertEqual(record["value"]["reference"], reference)
+        self.assertEqual(record["value"]["groceries_eur_day"], reference["weekly_eur_couple"]/7)
+        restored = restore_financial_records(export_financial_decisions(state, plan), plan)
+        active, status = resolve_adoptions(plan, restored, 0)
+        self.assertIn("food", active)
+        self.assertEqual(status["food"]["state"], "adopted")
+        label, _ = grocery_origin(("manual", "fixture"), reference)
+        self.assertEqual(label, "Cesta ilustrativa FIN06C1")
+        self.assertEqual(_state({"key":"groceries","origin":label,"amount_brl":1}, "empty"), "Hipótese utilizada")
+        with patch("city_market.routine_grocery_reference", return_value={**reference, "basket_digest":"0"*64}):
+            active, status = resolve_adoptions(plan, restored, 0)
+            self.assertNotIn("food", active)
+            self.assertEqual(status["food"]["state"], "review")
+        with self.assertRaises(ValueError):
+            adopt_food(state, plan, researched_basket=True, common_basket=True, **kwargs)
+
+    def test_live_data_changes_are_scoped_to_target_cities_and_components(self):
+        import json
+        from copy import deepcopy
+        from pathlib import Path
+        from data26a_housing_evidence_model import project_housing_evidence
+        from rec08_economic_comparison_model import load_economic_sources, scenario_housing_options
+        research = load_research(include_candidates=True)
+        actual_sources = load_economic_sources(research)
+        baseline = deepcopy(actual_sources)
+        path = Path(__file__).resolve().parents[1] / "data" / "housing_quote_observations_2027.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["monthly_offers"] = [row for row in payload["monthly_offers"]
+                                     if row["listing_id"] not in ("21368", "45041")]
+        baseline["monthly_housing"] = project_housing_evidence(payload, research=research)["monthly_offers"]
+        baseline["market"]["urban_references"]["metz"]["eligibility"] = "Período de cobrança não confirmado"
+        bases = ["metz", "colmar", "mulhouse", "strasbourg", "lille"]
+        old = project_economics(bases, ["paris"], research=research, sources=baseline)
+        new = project_economics(bases, ["paris"], research=research, sources=actual_sources)
+        for base in bases:
+            a, b = old["cities"][base], new["cities"][base]
+            self.assertEqual(a["documented_ranges_brl"], b["documented_ranges_brl"])
+            self.assertEqual(a["intercity"], b["intercity"])
+            self.assertEqual(a["groceries_hypothesis"], b["groceries_hypothesis"])
+            self.assertEqual(a["dining_reference"], b["dining_reference"])
+            if base not in ("metz", "colmar", "mulhouse"):
+                self.assertEqual(a, b)
+        self.assertIsNone(scenario_urban_reference(old["cities"]["metz"], old["basket"]))
+        self.assertIsNotNone(scenario_urban_reference(new["cities"]["metz"], new["basket"]))
+        old_options, new_options = scenario_housing_options(old), scenario_housing_options(new)
+        self.assertEqual(old_options["colmar"], new_options["colmar"])
+        self.assertEqual(len(new_options["mulhouse"]), len(old_options["mulhouse"])+1)
+        self.assertTrue(any("45041" in row["finance_id"] for row in new_options["mulhouse"]))

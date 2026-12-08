@@ -1620,7 +1620,8 @@ elif page == "Orçamento":
                         try:
                             basket_reference=routine_grocery_reference()
                         except (OSError, ValueError, KeyError, TypeError):
-                            st.warning("Cesta pesquisada indisponível; desmarque para informar consumo manual.")
+                            basket_reference=None
+                            st.warning("Cesta pesquisada indisponível; a prévia mantém a provisão histórica. Desmarque para informar consumo manual.")
                         else:
                             grocery_override=basket_reference["weekly_eur_couple"]/7
                             st.caption(f"€{grocery_override:.2f}/dia · €{grocery_override*stay:.2f} por {stay} dias de consumo do casal (cálculo sem arredondamento intermediário).")

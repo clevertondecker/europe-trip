@@ -910,7 +910,7 @@ def render_stay_scenarios(projection,plan=None):
         active_keys.add(key+"_grocery_examples")
         if st.checkbox("Consultar referências de custo de vida",key=key+"_grocery_examples"):
             render_grocery_price_examples()
-        g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
+        g=st.checkbox("Usar hipótese comum de supermercado",value=True,key=key+"_grocery")
         if g:
             active_keys.update((key+"_grocery_override",key+"_researched_grocery"))
             reference=next(iter(projection["cities"].values()))["groceries_hypothesis"]["amount_eur"]

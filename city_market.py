@@ -188,7 +188,8 @@ def routine_cost_examples(payload=None):
         raise ValueError("Cesta não corresponde ao catálogo")
     menus = deepcopy(payload["routine_restaurants"])
     recurring = deepcopy(payload["recurring_examples"])
-    allowed_cities = set(RESEARCH_BASE_IDS)
+    from base_research_expanded_model import load_research
+    allowed_cities = {row['id'] for row in load_research(include_candidates=True)['cities']}
     identities = set()
     for row in menus + recurring:
         is_menu = "price_per_person" in row
