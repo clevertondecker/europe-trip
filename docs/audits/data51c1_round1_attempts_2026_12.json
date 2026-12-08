@@ -905,7 +905,7 @@
         "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
         "https://www.sncf-connect.com/train/horaires/selestat/colmar"
       ],
-      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission."
+      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission. Retificação 08/12/2026: revisão visual da página 1 do PDF original: coluna Déc., M8 está branca (linha inativa), ao contrário de Nov., D8 laranja. Dias 12 e 13 de dezembro estão laranja. O cálculo 76 min de 08/12 é INVÁLIDO, não uma amostra de serviço; nenhuma admissão anterior. Horários da linha 500 não validados para setembro de 2027."
     },
     {
       "round": 2,
@@ -1294,6 +1294,329 @@
         "https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy"
       ],
       "notes": "DATA51C1 rodada 3E: TER 96214, 08/12/2026, Basel SBB 08:21–Selestat 09:17, 56 min. SNCF Search snapshot dated 08/12: direct row 08:21–09:17 TER 96214; additional official Basel–Marne-la-Vallée dated 08/12 L21–23,43–49; Trayn L26–36; arrival 09:17, departure 09:19. Reabertura da página direta devolveu 03/10; descartar essa versão, preservar captura da busca de 08/12 e confirmação do serviço na página oficial https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy. Mesmo feed SNCF; não confirmação independente, mínimo, frequência de fim de semana, retorno pós-passeio, operação futura ou 2027. Auditoria CI f1c3e4d: retorno unknown, ida qualificada, sem referência produtiva precedente. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "kehl",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.rome2rio.com/s/Riquewihr/Kehl",
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "Fluo 08/12 L22,37,44,55: Poste 17:24–Colmar Gare SNCF 17:56 (32 min), aviso de perturbação. Rome2Rio L29,59–85: 115 min via tram D até Kehl Rathaus, sem data/serviços completos; tabela Colmar–Strasbourg reabriu 09/12, não combinar com ônibus 08/12. Contrato GTFS multimodal não satisfeito."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "metz",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.sncf-connect.com/train/horaires/colmar/metz",
+        "https://www.rome2rio.com/pt/s/Riquewihr/Metz"
+      ],
+      "notes": "Fluo 08/12 Poste 17:24–Colmar Gare SNCF 17:56 (L44/55); SNCF 08/12 L152–175: 18:06 opção com 10 min antes do trem e 10 min Strasbourg, não aprovada; TGV 5500 19:44–21:09 é opção ferroviária posterior, sem prova de transferência e GTFS integrado. Nenhuma duração integral admitida."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.sncf-connect.com/train/horaires/colmar/mulhouse",
+        "https://www.rome2rio.com/Bus/Riquewihr/Mulhouse"
+      ],
+      "notes": "Fluo 08/12 Poste 17:24–Colmar Gare SNCF 17:56; SNCF 08/12 L275–278 TER 96233 18:23–18:44, espera nominal 27 min. Corredor contextual 80 min, aviso de perturbação e sem identidade/transferência GTFS retida; não admitir."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "kehl",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Strasbourg abriu 09/12, Strasbourg–Kehl 08/12; datas diferentes. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "metz",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/metz"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Metz abriu 30/10, não 12/12. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "mulhouse",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/mulhouse"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Mulhouse abriu 08/12, dia sem linha 500. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "vianden",
+      "destination_id": "metz",
+      "strategy": "multimodal_corridor_and_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Vianden/Metz",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.sncf-connect.com/train/horaires/luxembourg/metz"
+      ],
+      "notes": "Rome2Rio L29–31: opção 195 min começa Diekirch, não Vianden; alternativa 240 min de ônibus e 211 min multimodal até Metz sem data/serviços completos. SNCF apenas trecho Luxemburgo–Metz. RGTR 181 tem obras Tandel até 18/12 e desvios Diekirch. Sem GTFS integrado."
+    },
+    {
+      "round": 3,
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "strategy": "multimodal_corridor_and_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.rome2rio.com/s/Vianden/Moselle"
+      ],
+      "notes": "SNCF TGV 9879 Luxemburgo 11:15–Mulhouse 13:54 (L97–101), trecho parcial. Resultado Rome2Rio encontrado para Moselle, não destino exato; passa por Mulhouse, não prova itinerário integral. RGTR 181 perturbada, sem transferência GTFS retida."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "strategy": "official_full_option_date_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/amsterdam/mulhouse",
+        "https://www.thetrainline.com/train-times/amsterdam-to-mulhouse",
+        "https://www.rome2rio.com/Train/Amsterdam/Mulhouse"
+      ],
+      "notes": "SNCF L21–39: página aberta 15/09/2026, 06:10–13:44 454 min, Eurostar 9310, Paris Nord→Est, 13 min Strasbourg; data histórica, Eurostar fora do contrato, transferência urbana sem prova. Secundárias não corroboram a mesma opção datada."
+    },
+    {
+      "round": 3,
+      "origin_id": "lauterbrunnen",
+      "destination_id": "mulhouse",
+      "strategy": "dated_secondary_and_station_identity_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.thetrainline.com/train-times/lauterbrunnen-to-mulhouse",
+        "https://www.rome2rio.com/s/Lauterbrunnen/Mulhouse"
+      ],
+      "notes": "Trainline L231–244: tabela 10/03/2026, exemplo 10:01–13:09 (188 min, 3 trocas), sem identidade dos serviços. Rome2Rio indica Interlaken Ost e Basel SBB; não confundir West/Ost, não extrapolar operação durante obras. Sem admissão."
+    },
+    {
+      "round": 3,
+      "origin_id": "baden_baden",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Baden-Baden/Vianden-Castle",
+        "https://www.thetrainline.com/en/train-times/baden-baden-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Rome2Rio L74–81: 335 min indicativos para o castelo, sem data/serviços; resumo ferroviário até Luxemburgo não completa Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 05/12, 06:11 Belfort-Montbéliard TGV–12:51 Luxemburgo via Paris, troca Gare de Lyon/Est; não Belfort-Ville nem Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "dijon",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–35: página 07/12, 07:27–12:51 Luxemburgo via Paris, estações diferentes; falta trecho integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "haguenau",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.thetrainline.com/train-times/haguenau-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Trainline identifica operadores até Luxemburgo; não há opção datada integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "saverne",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/saverne-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Trainline identifica operadores até Luxemburgo; não há opção datada integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "thionville",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Thionville/Vianden",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Rome2Rio L33–41: 107 min via Luxemburgo e Ettelbruck até Vianden Gemeng; não identifica relógios datados/serviços específicos. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "angers",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/angers/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–33: 03/12, Angers Saint-Laud 07:44–12:51 Luxemburgo, troca Montparnasse/Est; sem itinerário integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "lorrach",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/lorrach/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Página SNCF do trecho ferroviário indisponível; busca pelo par integral não trouxe opção exata. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "arras",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Página SNCF do trecho ferroviário indisponível; busca pelo par integral não trouxe opção exata. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "annecy",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/annecy/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 02/12, Annecy 05:29–12:51 Luxemburgo via Paris; sem trecho final auditável. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "besancon",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/besancon/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 06/11, Besançon Viotte 06:37–12:51 Luxemburgo via Paris; sem trecho final auditável. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "angers",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/angers/fribourg-en-brisgau",
+        "https://www.thetrainline.com/train-times/angers-to-freiburg-breisgau-hbf"
+      ],
+      "notes": "SNCF integral indisponível; Trainline resumo 342 min mínimo e 477 min médio, sem serviço datado. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "arras",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/fribourg-en-brisgau",
+        "https://www.rome2rio.com/s/Arras/Freiburg-im-Breisgau"
+      ],
+      "notes": "SNCF integral indisponível; Rome2Rio resultado aponta Paris Nord e não identifica opção ferroviária datada integral; excluir resultados Fribourg suíço. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "liege",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/liege/fribourg-en-brisgau",
+        "https://www.thetrainline.com/train-times/liege-to-freiburg-breisgau-hbf"
+      ],
+      "notes": "SNCF integral indisponível; Trainline identifica operadores DB, Eurostar, FlixTrain e SNCF sem evidência datada completa. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "namur",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/namur/fribourg-en-brisgau",
+        "https://www.rome2rio.com/s/Namur/Freiburg-im-Breisgau"
+      ],
+      "notes": "SNCF integral indisponível; Rome2Rio L32–43: 425 min via Liège e Frankfurt Airport, sem data e serviço exato, ICE/DB fora do contrato. Nenhuma promoção."
     }
   ],
   "closed_rounds": [

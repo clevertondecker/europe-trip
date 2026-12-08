@@ -142,7 +142,7 @@
         "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
         "https://www.sncf-connect.com/train/horaires/selestat/colmar"
       ],
-      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission."
+      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission. Retificação 08/12/2026: revisão visual da página 1 do PDF original: coluna Déc., M8 está branca (linha inativa), ao contrário de Nov., D8 laranja. Dias 12 e 13 de dezembro estão laranja. O cálculo 76 min de 08/12 é INVÁLIDO, não uma amostra de serviço; nenhuma admissão anterior. Horários da linha 500 não validados para setembro de 2027."
     },
     {
       "origin_id": "vianden",

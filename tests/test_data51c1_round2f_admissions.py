@@ -32,8 +32,18 @@ class Data51c1Round2FTest(TestCase):
         self.assertEqual(direct["duration_min"], 78)
         self.assertEqual(direct["source_crosscheck"]["agreement_kind"], "exact_dated_service")
         self.assertEqual(direct["service_date"], "2026-12-08")
+        # The round 2F candidates were not admitted at that time. Later
+        # exact dated retries may qualify them, but only via their own manifest.
+        later_3e = json.loads((ROOT / "data51c1_round3e_admissions_2026_12.json").read_text())
+        later_rows = {(item["record"]["base_id"], item["record"]["destination_id"]): item["record"]
+                      for item in later_3e["admissions"]}
         for dest in ("saint_louis", "selestat"):
-            self.assertNotIn(("basel", dest), live)
+            key = ("basel", dest)
+            self.assertIn(key, later_rows)
+            self.assertEqual(live[key], later_rows[key])
+            self.assertEqual(live[key]["source_crosscheck"]["agreement_kind"], "exact_dated_service")
+            self.assertTrue(any(a["origin_id"] == "basel" and a["destination_id"] == dest
+                                and a["outcome"] == "candidate" for a in ledger["attempts"]))
         # A later, separate retry establishes Mulhouse with a different dated terminal train.
         if ("basel", "mulhouse") in live:
             later = json.loads((ROOT / "data51c1_round3c_admissions_2026_12.json").read_text())
