@@ -55,3 +55,52 @@ Nenhum ajuste para bater R$60/70 mil. Exemplo sintético com 59 noites, Metz: hi
 Rodada inicial limitada à reconferência de 1 imóvel existente, triagem de 1 lead, 1 lacuna urbana, 3 itens de varejo, 2 restaurantes; não exaurir pesquisa. Restam cesta semanal com quantidades (e fontes de pão, outras proteínas/laticínios, café, higiene), cardápios dos quatro municípios, integração da escolha de referência alimentar sem forçar adoção, revalidação dirigida de moradias com poucas opções, telefonia/lavanderia/coworking e relatos de estadias prolongadas. Não ampliar C2/C3 antes de avaliar C1. Testes determinísticos adicionados; CI e navegador pendentes. Sem execução local nesta rodada.
 
 Amostras de varejo agora acessíveis sob controle opcional em Minha comparação > Custos > Configurar alimentação e Orçamento > Simulações > Informar consumo. A tabela preserva fonte, embalagem, preço, data e condição; nenhum total de cesta é inferido. O teste AppTest da apresentação read-only verifica datas e ausência de ações de adoção. O valor de €137,06 permanece intocado.
+
+
+## Rodada 2 — 08/12/2026
+
+O catálogo existente passa de 7 para 16 exemplos de varejo e de 6 para 10 exemplos de refeições. As quatro observações de novembro mantêm a data original; as nove adições de dezembro têm data individual. Os links, embalagens e preços constam de `data/grocery_weekend_evidence_2026_11.json` e são reutilizados pela tabela read-only. Nenhuma localização de loja foi demonstrada. O conjunto mistura datas e não equivale a uma cotação simultânea.
+
+### Cesta experimental de sete dias, duas pessoas
+
+Hipótese explícita de consumo e não recomendação nutricional, não inferida da planilha privada nem de hábitos observados. Composição parcial de compras domésticas, sem refeições fora. Embalagens fracionadas representam consumo econômico; a compra inicial de embalagens inteiras é separada. Nenhuma extrapolação para 2027 ou adoção na UI.
+
+| Produto / embalagem | Embalagens consumidas | Preço por embalagem EUR | Subtotal de consumo EUR |
+|---|---:|---:|---:|
+| Leite 1 L | 4 | 1,05 | 4,20 |
+| Massa 500 g | 2 | 0,70 | 1,40 |
+| Arroz 1 kg | 1 | 1,75 | 1,75 |
+| Ovos 12 un | 2 | 2,99 | 5,98 |
+| Frango 1 kg | 3 | 8,29 | 24,87 |
+| Banana 1 kg | 2 | 1,99 | 3,98 |
+| Cenoura 1 kg | 1 | 1,19 | 1,19 |
+| Pão 500 g | 3 | 0,89 | 2,67 |
+| Café 250 g | 1 | 2,55 | 2,55 |
+| Iogurte 4 × 125 g | 3 | 0,65 | 1,95 |
+| Lentilhas 500 g | 1 | 1,55 | 1,55 |
+| Azeite 1 L | 0.25 | 6,69 | 1,67 |
+| Maçã 1 kg | 2 | 2,69 | 5,38 |
+| Atum 140 g drenado | 4 | 1,79 | 7,16 |
+| Batata 2,5 kg | 1 | 3,99 | 3,99 |
+| Manteiga 250 g | 0.5 | 2,99 | 1,50 |
+| **Subtotal parcial** | | | **71,79** |
+
+Compra das embalagens inteiras para essa hipótese, sem estoque inicial: €78,30. Azeite e manteiga geram estoque remanescente, não despesa semanal repetida. Faltam verduras adicionais, temperos, outras proteínas, bebidas e snacks, e validação de quantidades com o casal; não considerar o saldo frente aos €137,06 como economia. Não somar higiene ou refeições ao subtotal de alimentação sem verificar sobreposição.
+
+### Cardápios: escopos e dias
+
+| Base | Operador | Prato principal por pessoa | Casal | Dia qualificado |
+|---|---|---:|---:|---|
+| Metz | [56 Maison Chapelle](https://www.56maisonchapelle.fr/menu) | €18,00 | €36,00 | sábado e domingo almoço; domingo à noite fechado |
+| Strasbourg | [Tonneau](https://www.restaurant-tonneau.fr/) | €19,90 | €39,80 | sábado; domingo fechado fora de dezembro |
+| Mulhouse | [Auberge du Zoo](https://www.auberge-zoo.com/carte-dimanche) | €19,50 | €39,00 | carta de domingo, jantar documentado; não inferir almoço |
+| Colmar | [Meistermann](https://www.meistermann.com/carte-menus/) | €20,50 | €41,00 | sábado e domingo almoço; domingo à noite fechado |
+
+Pratos de escopo semelhante (principal, sem entrada, sobremesa e bebidas), mas não amostra estatística nem ranking. Os preços de menus de dias úteis de Tonneau (€9,90 prato), Meistermann (€15 prato) e [Mealtin'Potes](https://www.mealtinpotes.fr/) (€18 prato, terça a sexta almoço) não são transferidos ao fim de semana. Em todos os casos reconfirmar operação, menu e preço em 2027. Cobertura de domingo de Mulhouse ainda não resolve almoço.
+
+### Despesas recorrentes: primeira evidência adicional
+
+- [Free Mobile](https://mobile.free.fr/): Série Free 150 GB na França continental, €12,99/mês por linha no primeiro ano, sem fidelização, depois migração para Free 5G+; 30 GB na Europa/DOM, sem presumir inclusão da Suíça. Duas linhas: €25,98 por mês de cobrança. Free 5G+ €19,99/mês por linha, 350 GB na França continental e 35 GB em destinos publicados; confirmar lista, taxas de SIM, meios de pagamento, endereço e elegibilidade do visitante. Não presumir contratação em 2027 nem adicionar a provisão existente.
+- [Carrefour papel higiênico](https://www.carrefour.fr/r/hygiene-et-beaute/papiers/papier-wc): Confort Doux 12 rolos €2,99; exemplo de higiene separado de alimentos e sem frequência presumida. Limpeza/lavanderia e coworking permanecem pendentes de qualificação.
+
+Próximo incremento: fechar itens faltantes e quantidades da cesta, confirmar almoço dominical Mulhouse, qualificar mais alternativas imobiliárias em Colmar/Mulhouse e custos recorrentes adicionais. Nenhum ajuste nas fórmulas, persistência, valor adotado ou abertura de C2/C3. CI e navegador ainda não validados nesta rodada.
