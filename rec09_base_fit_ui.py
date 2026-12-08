@@ -281,106 +281,42 @@ def summary_highlights(claims,limited):
     return chosen,limited[0] if limited and len(chosen)<2 else None
 
 
-def _render_summary_highlights(claims,limited,names,dests):
-    from practical_trip_comparison_ui import ROLE,SEMANTICS
-    from rail_reference_projection_model import format_minutes
-    chosen,neutral=summary_highlights(claims,limited)
-    if not chosen and neutral is None:
-        st.caption("Sem destaque logístico material comparável para este par.")
-        return
-    # A compact row of at most two cards, not the full logistics matrix.
-    columns=st.columns(len(chosen)+int(neutral is not None))
-    for col,group in zip(columns,chosen):
-        d=group[0]
-        with col,st.container(border=True):
-            st.markdown("**"+", ".join(("★ " if x["mandatory"] else "")+dests[x["destination_id"]] for x in group)+"**")
-            st.markdown("**"+names[d["favored"]]+" · "+format_minutes(abs(d["delta_minutes"]))+" a menos**")
-            st.caption(ROLE[d["role"]]+" · "+SEMANTICS[d["semantics"]]+
-                       (" · diferença por destino, não somada." if len(group)>1 else "."))
-    if neutral is not None:
-        d=neutral
-        with columns[-1],st.container(border=True):
-            st.markdown("**★ "+dests[d["destination_id"]]+" · "+ROLE[d["role"]]+"**")
-            for side,kind in (("left","semantics"),("right","right_semantics")):
-                st.markdown("**"+names[d[side]]+"** · "+format_minutes(d[side+"_minutes"])+" ("+SEMANTICS[d[kind]]+")")
-            st.caption("Comparabilidade limitada · sem diferença quantitativa validada.")
-
-
 def render_decision_summary(projection,*,practical=None,preview=None,origins=None,decision=None,basket=None,coworking=None,samples=None):
-    """UX136BC: independent logistics and financial projections, no new ranking."""
+    """UX136D: compact visual comparison of the existing projections."""
     from itertools import combinations
-    from practical_trip_comparison_ui import (distribution, overnight_candidates, mandatory_pending,
-        contrast_rows, _indicative_candidates, ROLE, SEMANTICS)
-    from rail_reference_projection_model import format_minutes
-    from comparison_cost_presentation import equivalent_amounts, scope_label, render_scope, render_housing_value
+    from practical_trip_comparison_ui import contrast_rows,_indicative_candidates,ROLE
+    from ux136d_summary_presentation import logistics_facts,summary_cards_html,pair_summary_html,pending_summary_html
     from ux_widget_state import select_comparison_pair
     bases=projection["base_ids"]
     names=projection["names"]
-    dests={d["id"]:d["name"] for d in projection["destinations"]}
+    destinations={d["id"]:d for d in projection["destinations"]}
+    dests={k:d["name"] for k,d in destinations.items()}
     rows={row["base_id"]:row for row in (practical or {}).get("rows",[])}
-    amounts=equivalent_amounts(preview,bases)
+    facts={base:logistics_facts(rows.get(base)) for base in bases}
+    work={base:((decision or {}).get("cities",{}).get(base,{}).get("stay",{}).get("coworking")
+                or (coworking or {}).get(base)) for base in bases}
     st.markdown("#### O que pesa na decisão")
     if basket:
-        st.caption(f'{len(dests)} destinos · {basket["nights"]} noites · {basket["travelers"]} adultos · '
+        st.caption(f'{basket["nights"]} noites · {basket["travelers"]} adultos · '
                    f'{basket["checkin"]} a {basket["checkout"]} · sem ranking global.')
     else:
-        st.caption(f"{len(dests)} destinos · período financeiro indisponível.")
-    with st.container(key="ux136bc_summary_cards"):
-        for offset in range(0,len(bases),2):
-            group=bases[offset:offset+2]
-            for col,base in zip(st.columns(len(group)),group):
-                with col,st.container(border=True):
-                    st.markdown("**"+names[base]+"**")
-                    row=rows.get(base)
-                    if row is not None:
-                        c=distribution(row)
-                        st.markdown(f'**{c["near"]}/{row["coverage"]["nonlocal"]}** destinos não locais até 1h30 de ida')
-                        st.caption(f'{c["far"]} mais distantes · {c["local"]} locais · {c["unknown"]} sem referência · {c["divergent"]} divergentes')
-                        pending_ida=sum(x["mandatory"] and x["state"]!="local" and x["outbound"]["state"]!="classified"
-                                       for x in row["destinations"])
-                        inbound=sum(x["state"]!="local" and x["inbound"]["state"]=="classified" for x in row["destinations"])
-                        st.caption(f'{inbound}/{row["coverage"]["nonlocal"]} retornos com referência · {len(overnight_candidates(row))} a considerar pernoite')
-                        st.caption(f"Imperdíveis pendentes: ida {pending_ida} · retorno {len(mandatory_pending(row))}")
-                    else:
-                        st.caption("Indicadores DATA51C3 indisponíveis.")
-                    st.caption("Moradia pesquisada")
-                    render_housing_value(preview,base,origins,samples=samples)
-                    st.caption(scope_label(preview,bases))
-                    st.markdown("**"+eur(amounts.get(base),missing="Pendente")+"** · subtotal DATA47E")
-                    stay=(decision or {}).get("cities",{}).get(base,{}).get("stay",{})
-                    work=stay.get("coworking") or (coworking or {}).get(base)
-                    from ux113_comparison_panorama_ui import coworking_night_status
-                    st.caption("Coworking: "+(work["name"]+" · " if work else "")+coworking_night_status(work))
-        render_scope(preview,bases)
-        st.caption("Aluguel: amostras qualificadas, não cotação nem faixa representativa do mercado; pró-rata de 30 noites. Não somar à cesta.")
-    # Keep the existing pair widget, even when one domain is unavailable.
+        st.caption("Período financeiro indisponível.")
+    st.markdown(summary_cards_html(bases,names,facts,preview,samples,origins,work,
+                                   work_available=coworking is not None),unsafe_allow_html=True)
     pairs=[{"base_ids":[a,b]} for a,b in combinations(bases,2)]
     pair=select_comparison_pair(pairs,names,"ux135_summary_pair")
-    st.markdown("#### Diferenças relevantes")
+    st.markdown("#### O que diferencia as cidades?")
     if pair is not None:
         a,b=pair["base_ids"]
         st.markdown("**"+names[a]+" × "+names[b]+"**")
         key=frozenset((a,b))
         claims=[d for d in contrast_rows(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
         limited=[d for d in _indicative_candidates(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
-        _render_summary_highlights(claims,limited,names,dests)
-        financial=next((f for f in (preview or {}).get("pairs",[]) if set(f["base_ids"])==key),None)
-        if financial:
-            delta=financial["difference_eur"]
-            first,second=financial["base_ids"]
-            low,high=(first,second) if delta<0 else (second,first)
-            st.caption((names[low]+" · "+eur(abs(delta),missing="Pendente")+" a menos que "+names[high] if delta else "Mesmo subtotal")
-                       +" nas rubricas equivalentes do par. Inclui: "+", ".join(LABELS[k] for k in financial["shared_categories"])
-                       +" · Fora: "+(", ".join(LABELS[k] for k in financial["omitted_categories"]) or "nenhuma")
-                       +(". Omissões podem inverter a diferença." if financial["unmodeled_difference_can_reverse"] else ". Cesta hipotética."))
-        else:
-            st.caption("Sem subtotal equivalente para este par.")
-        sample_map=samples if samples is not None else (preview or {}).get("housing_sensitivity",{})
-        x,y=(sample_map.get(z,{}).get("stay_range_eur") for z in (a,b))
-        if x and y and max(x[0],y[0])<=min(x[1],y[1]):
-            st.caption("As faixas amostrais de aluguel se sobrepõem; não determinam qual cidade será mais barata.")
+        chosen,neutral=summary_highlights(claims,limited)
+        st.markdown(pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,destinations,
+                                      work_available=coworking is not None),unsafe_allow_html=True)
     st.markdown("#### O que ainda pode mudar a decisão")
-    st.caption("Confirmar retorno, última milha e horários de 2027; moradia e despesas omitidas; internet estável e dois espaços de trabalho. Proximidade não confirma bate-volta.")
+    st.markdown(pending_summary_html(bases,names,facts,preview,samples),unsafe_allow_html=True)
     if practical or preview:
         with st.expander("Pendências por cidade",expanded=False):
             for base in bases:

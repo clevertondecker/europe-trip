@@ -250,7 +250,7 @@ def _render_summary(projection,research,plan,recommendation,practical):
             pass
     render_decision_summary(projection,practical=practical,preview=preview,origins=origins,decision=decision,
         basket=basket,samples=samples,
-        coworking={c["id"]:c.get("coworking") for c in (round2 or {}).get("cities",[])})
+        coworking={c["id"]:c.get("coworking") for c in round2["cities"]} if round2 is not None else None)
 
 
 def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None, area="Resumo", practical=None) -> None:
