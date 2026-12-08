@@ -54,7 +54,7 @@ jobs:
           baseline_status=$?
           python candidate/tools/visual_qa/capture.py --repo candidate --output visual-report/candidate
           candidate_status=$?
-          python candidate/tools/visual_qa/report.py visual-report
+          python candidate/tools/visual_qa/report.py visual-report --baseline-sha "$(git -C baseline rev-parse HEAD)" --candidate-sha "$(git -C candidate rev-parse HEAD)"
           report_status=$?
           printf 'Baseline: %s\nCandidate: %s\nReport: %s\n' "$baseline_status" "$candidate_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
           echo 'Download visual-report, extract the ZIP and open index.html. Human visual approval remains separate.' >> "$GITHUB_STEP_SUMMARY"
