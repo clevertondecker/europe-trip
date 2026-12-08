@@ -10,7 +10,7 @@ on:
     inputs:
       profile:
         type: choice
-        options: [desktop, mobile, ultrawide, notebook, dark]
+        options: [desktop, mobile, ultrawide, notebook]
         default: desktop
       area:
         type: choice
@@ -25,6 +25,10 @@ jobs:
   capture:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.area != 'all' && format('["{0}"]', inputs.area) || '["Explorar","Planejar","Orçamento"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +45,7 @@ jobs:
       - name: Capture in isolated network namespace
         env:
           PROFILE: ${{ inputs.profile || 'desktop' }}
-          AREA: ${{ inputs.area || 'all' }}
+          AREA: ${{ matrix.area }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/visual-global-report"
@@ -62,7 +66,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-global-report
+          name: visual-global-report-${{ matrix.area }}-${{ inputs.profile || 'desktop' }}
           path: ${{ runner.temp }}/visual-global-report/
           retention-days: 14
           if-no-files-found: error

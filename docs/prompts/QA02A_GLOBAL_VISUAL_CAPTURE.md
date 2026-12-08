@@ -26,3 +26,7 @@ Bloqueio de recursos externos (mapas, fontes e fotografias externas indisponíve
 - Auditoria de contraste reutiliza o algoritmo QA01 com escopo global opcional; achados preexistentes são diagnóstico, não gate estético.
 - Evidência incremental por cenário; asserções mais fortes de conteúdo em cada subaba da comparação.
 - Ainda falta confirmar todas as rotas, os estados específicos, a matriz de resoluções, os assets externos e a revisão visual por meio da CI. Nenhuma alegação de captura bem-sucedida antes do artefato.
+
+## Terceira etapa — foco em utilidade e densidade, desktop claro
+Tema escuro adiado no QA02A, mantendo QA01 intacto. Não reduzir a auditoria à paleta: registrar indicadores descritivos de densidade, ações primárias acima da dobra, hierarquia, quantidade de controles/abas/expanders, tabelas, gráficos, texto repetido e largura útil. Não usar contagens como score automático; QA02B inspecionará os screenshots e os fluxos.
+Ampliar comparação 3/5, catálogo/sugestões, descoberta filtrada/vazia/detalhada, cobertura transporte/atrações, pesquisa/decisões, geração de roteiro Itália e 15 dias, simulação alternativa. Separar execução por área para reduzir tempo e preservar artefatos independentes. Provar a captura antes de declarar cobertura. Continuam pendentes recursos visuais externos e perfis/distribuição de visitas/detalhes financeiros não exercitados.

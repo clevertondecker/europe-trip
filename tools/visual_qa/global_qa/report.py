@@ -12,7 +12,8 @@ def validate(root, manifest):
     rows=manifest.get("cases",[])
     profile=manifest.get("profile")
     area=manifest.get("area")
-    expected=[s.id for s in SCENARIOS if area=="all" or s.area==area]
+    requested=manifest.get("requested_scenarios")
+    expected=[s.id for s in SCENARIOS if (area=="all" or s.area==area) and (not requested or s.id in requested)]
     if not expected or manifest.get("expected")!=expected or [r.get("id") for r in rows]!=expected:
         errors.append("Missing, duplicated or unexpected scenarios")
     if not re.fullmatch(r"[a-f0-9]{40}",manifest.get("sha","")):
@@ -24,11 +25,18 @@ def validate(root, manifest):
             errors.append(ident+": invalid viewport")
         if not row.get("diagnostics",{}).get("surfaces"):
             errors.append(ident+": missing rendered palette")
+        if not row.get("diagnostics",{}).get("ux"):
+            errors.append(ident+": missing UX geometry evidence")
         if not row.get("contrast",{}).get("measured"):
             errors.append(ident+": missing text contrast evidence")
         scenario=next((s for s in SCENARIOS if s.id==ident),None)
         if scenario is None or row.get("fixture")!=scenario.fixture or row.get("navigation_steps")!=[list(step) for step in scenario.steps]:
             errors.append(ident+": scenario fixture or navigation mismatch")
+        tiles=row.get("tiles",[])
+        if not tiles or tiles[0]["top"]!=0 or tiles[-1]["top"]+tiles[-1]["height"]<tiles[-1]["total"]-2:
+            errors.append(ident+": incomplete scroll evidence")
+        if len(tiles)!=len(row.get("images",[])):
+            errors.append(ident+": tile/image mismatch")
         images=row.get("images",[])
         if not images or images!=[f"screens/{ident}/{n:03d}.png" for n in range(1,len(images)+1)]:
             errors.append(ident+": invalid image sequence")

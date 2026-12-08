@@ -62,7 +62,7 @@ def server(repo, output, theme, fixture):
 def capture(browser,url,output,scenario,profile):
     width,height,theme=PROFILES[profile]
     row={"id":scenario.id,"area":scenario.area,"task":scenario.task,"subtab":scenario.subtab,
-         "profile":profile,"viewport":[width,height],"theme":theme,"fixture":scenario.fixture,
+         "base_count":scenario.base_count,"profile":profile,"viewport":[width,height],"theme":theme,"fixture":scenario.fixture,
          "images":[],"errors":[],"warnings":[]}
     started=time.monotonic()
     folder=output/"screens"/scenario.id
@@ -78,10 +78,10 @@ def capture(browser,url,output,scenario,profile):
             req.abort()
     ctx.route("**/*",route)
     page=ctx.new_page()
-    page.set_default_timeout(120_000)
+    page.set_default_timeout(35_000)
     page.on("pageerror",lambda error:row["errors"].append(str(error)))
     try:
-        page.goto(url+"/",wait_until="domcontentloaded")
+        page.goto(url+"/?qa02_bases="+str(scenario.base_count),wait_until="domcontentloaded")
         settled(page)
         # The application starts with its real sidebar expanded; navigate
         # before collapsing it on narrow screens.
@@ -90,6 +90,8 @@ def capture(browser,url,output,scenario,profile):
             button=page.locator('[data-testid="stSidebarCollapseButton"] button,button[data-testid="stSidebarCollapseButton"]')
             if button.count() and button.first.is_visible(): button.first.click()
         page.evaluate("async () => {await document.fonts.ready}")
+        page.get_by_test_id("stMain").evaluate("(el)=>{el.scrollTop=0}")
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         row["diagnostics"]=inspect(page)
         row["contrast"]=evaluate_contrast(page,global_scope=True)
         row["navigation_steps"]=[list(step) for step in scenario.steps]
@@ -102,6 +104,7 @@ def capture(browser,url,output,scenario,profile):
         overlap=max(0,bottom-top)
         step=g["height"]-overlap-80
         if step<=100: raise RuntimeError("Insufficient visible viewport")
+        row["tiles"]=[]
         for tile in range(80):
             main.evaluate("(el,y)=>{el.scrollTop=y}",tile*step)
             page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
@@ -109,7 +112,10 @@ def capture(browser,url,output,scenario,profile):
             name=f"screens/{scenario.id}/{tile+1:03d}.png"
             page.screenshot(path=output/name,animations="disabled",caret="hide")
             row["images"].append(name)
+            row["tiles"].append(pos)
             if pos["top"]+pos["height"]>=pos["total"]-2: break
+            if tile and pos["top"]<=row["tiles"][-2]["top"]:
+                raise RuntimeError("Scrolling stopped before reaching page bottom")
         else: raise RuntimeError("Screenshot tile limit exceeded")
         settled(page)
     except Exception as exc:
@@ -131,6 +137,7 @@ def main():
     parser.add_argument("--repo",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--profile",choices=PROFILES,default="desktop")
+    parser.add_argument("--scenario",action="append",choices=[s.id for s in SCENARIOS])
     parser.add_argument("--area",choices=("all","Explorar","Planejar","Orçamento"),default="all")
     args=parser.parse_args()
     repo,out=args.repo.resolve(),args.output.resolve()
@@ -141,10 +148,11 @@ def main():
     sys.path.insert(0,str(repo))
     from ux64_navigation_model import PUBLIC_TASKS
     public=inventory(PUBLIC_TASKS)
-    selected=[s for s in SCENARIOS if args.area=="all" or s.area==args.area]
+    selected=[s for s in SCENARIOS if (args.area=="all" or s.area==args.area) and (not args.scenario or s.id in args.scenario)]
+    if not selected: raise ValueError("No scenarios selected")
     manifest={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
         "profile":args.profile,"area":args.area,"public_inventory":public,
-        "expected":[s.id for s in selected],"cases":[],"errors":[],
+        "requested_scenarios":args.scenario,"expected":[s.id for s in selected],"cases":[],"errors":[],
         "limitations":["All external browser assets blocked, including map tiles, photos and remote fonts.",
                        "Fixtures contain synthetic session-only visits, never user-approved official plans.",
                        "Contrast audit covers solid DOM text, not images, gradients, canvas or full accessibility."]}

@@ -28,7 +28,7 @@ def open_scenario(page, scenario):
         page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
         settled(page)
         segment(page,"ux112_active_view","Minha comparação")
-        expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(2)
+        expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(scenario.base_count)
         segment(page,"ux135_area",scenario.subtab)
         if scenario.subtab != "Resumo":
             expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(0)
@@ -38,6 +38,29 @@ def open_scenario(page, scenario):
         elif kind=="button":
             page.locator(".st-key-"+key).get_by_role("button").click()
             settled(page)
+        elif kind=="confirm_scope":
+            page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
+            settled(page)
+        elif kind=="fill":
+            field=page.locator(".st-key-"+key).get_by_role("textbox")
+            field.fill(label)
+            field.press("Enter")
+            settled(page)
+        elif kind=="expand":
+            expander=page.get_by_test_id("stExpander").filter(has_text=label).first
+            summary=expander.locator("summary").first
+            if expander.locator("details").first.get_attribute("open") is None:
+                summary.click()
+            settled(page)
+        elif kind=="check":
+            page.locator(".st-key-"+key).get_by_role("checkbox").check()
+            settled(page)
+        elif kind=="slider":
+            slider=page.get_by_role("slider",name=key,exact=True)
+            slider.focus()
+            slider.press("End")
+            settled(page)
+            expect(slider).to_have_attribute("aria-valuenow",label)
         elif kind=="tab":
             tab=page.get_by_role("tab",name=label,exact=True)
             tab.click()
@@ -50,6 +73,8 @@ def open_scenario(page, scenario):
         expect(main.get_by_text(scenario.marker,exact=True).first).to_be_visible(timeout=120_000)
     if scenario.marker_css:
         expect(main.locator(scenario.marker_css).first).to_be_visible(timeout=120_000)
+    if scenario.id in {"italy-generated","italy-fifteen"}:
+        expect(main.get_by_text("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.",exact=True)).to_be_visible()
     if scenario.fixture=="partial":
         expect(main.get_by_test_id("stAlert").filter(has_text="Prévia financeira inválida ou indisponível")).to_have_count(1)
     settled(page)

@@ -6,11 +6,11 @@ import sys
 
 repo = Path(os.environ["QA02_REPO"]).resolve()
 sys.path.insert(0, str(repo))
-from isolation import require_isolation
+from tools.visual_qa.global_qa.isolation import require_isolation
 require_isolation(repo)
 
 import streamlit as st
-from fixtures import build_fixture
+from tools.visual_qa.global_qa.fixtures import build_fixture
 from unittest.mock import patch
 from rec03b_handoffs import CHOICE
 
@@ -19,12 +19,15 @@ if not state.get("_qa02_initialized"):
     plan,wishes=build_fixture(os.environ["QA02_FIXTURE"])
     state["advisor_plan"] = plan
     state["ux502_interests"] = wishes
+    count=int(st.query_params.get("qa02_bases","2"))
+    if count not in (2,3,5): raise ValueError("Invalid QA comparison size")
+    state["_qa02_base_count"]=count
     state["_qa02_initialized"] = True
 
 # Initial comparison selection is a fixture, not a replacement for navigation.
 # The scope must first be confirmed via the real browser button.
 if state.get("rec03a_scope", {}).get("confirmed") and not state.get("_qa02_comparison_seeded"):
-    state[CHOICE] = ["strasbourg", "mulhouse"]
+    state[CHOICE] = ["strasbourg", "mulhouse", "colmar", "lille", "metz"][:state["_qa02_base_count"]]
     state["_qa02_comparison_seeded"] = True
 
 if os.environ["QA02_FIXTURE"]=="partial":
