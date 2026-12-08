@@ -60,7 +60,8 @@ def _direction(calendar, legacy):
                          "source_url":r["source_url"],"observed_date":r["travel_date"],
                          "checked_at":r["researched_at"],"basis":"calendar_from",
                          "brand":r.get("commercial_brand"),"fare_class":r.get("fare_class"),
-                         "conditions":r.get("evidence_note"),"eligibility_verified":False})
+                         "conditions":r.get("evidence_note"),"eligibility_verified":False,
+                          "origin_station":r.get("origin_station"),"destination_station":r.get("destination_station")})
         else:
             rejected.append({"reason":"unqualified_calendar","source_url":r.get("source_url")})
     # A generic duplicate of a known special fare must not re-enter via a
@@ -81,7 +82,8 @@ def _direction(calendar, legacy):
                             "source_url":r["fare_source_url"],"observed_date":None,
                             "checked_at":r["evidence_date"],"basis":"historical_from",
                             "source_scope":r.get("fare_source_scope"),
-                            "conditions":r["fare_original_notes"],"eligibility_verified":False})
+                            "conditions":r["fare_original_notes"],"eligibility_verified":False,
+                             "origin_station":r.get("origin_station"),"destination_station":r.get("destination_station")})
     if not refs:
         refs=legacy_refs
     refs=list({tuple(r.items()):r for r in refs}.values())

@@ -31,7 +31,7 @@ def outing_amount_label(report):
 def render_route_budget(data, source_live, plan, *, context="summary", result=None,
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
-                        summary_in_comparison=False):
+                        summary_in_comparison=False, use_adopted_fares=True):
     if not summary_in_comparison:
         st.markdown("#### Quanto custará nossa viagem?")
         if context == "simulation" and result is not None:
@@ -39,7 +39,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         else:
             st.caption("Roteiro atual · dois adultos · a meta não limita o cálculo.")
     from financial_adoption_model import decisions, remove_adoption, LABELS
-    adopted = decisions(st.session_state, plan)
+    adopted = decisions(st.session_state, plan) if result is None or use_adopted_fares else {}
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     if core_adopted:
         with st.expander("Hipóteses adotadas no orçamento atual"):
@@ -52,7 +52,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
             manual_outing_delta=manual_outing_delta, catalog_excess=catalog_excess,
-            eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted)
+            eur_fx=eur_fx, chf_fx=chf_fx, target=target, adoptions=adopted, groups=st.session_state.get("ux48_weekend_groups"))
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
@@ -204,7 +204,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     st.caption(f'{item["item"]} · {item["currency"]} {item["known_eur"]:g} · '
                                f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}')
                 _render_directional_choice(plan, dest, detail, context, adopted,
-                                           editable=result is None)
+                                           editable=result is None and not detail["grouping_unresolved"])
             for row in report["rows"]:
                 if row["key"] != "excursions":
                     st.text(row["label"] + " — " + row["detail"])
@@ -270,6 +270,8 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
     existing = adopted.get("fares", {}).get(dest)
     if detail["fare_adoption_state"] == "review":
         st.warning("Hipótese anterior incompatível; selecione novamente as referências.")
+    if detail.get("grouping_unresolved"):
+        st.warning("Viagem agrupada: não adote bilhetes independentes sem revisar o percurso.")
     if not refs:
         return
     choices = {}
@@ -294,12 +296,19 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
             idx = st.selectbox(label + " — referência a adotar", [None, *range(len(candidates))],
                                format_func=label_option, key=key + "_" + direction)
             choices[direction] = candidates[idx] if idx is not None else None
+            if choices[direction] is not None:
+                item = choices[direction]
+                st.caption("Consulta: " + str(item["checked_at"]) + " · " +
+                           str(item.get("brand") or "marca não documentada") + " · classe " +
+                           str(item.get("fare_class") or "não documentada"))
+                st.caption("Estações: " + str(item.get("origin_station") or "não documentada") +
+                           " → " + str(item.get("destination_station") or "não documentada"))
+                st.caption("Condições: " + str(item.get("conditions") or "não documentadas") +
+                           " · tarifa inicial, elegibilidade e disponibilidade não verificadas.")
     if refs.get("two_direction_eur"):
         low, high = refs["two_direction_eur"]
         st.caption(f"Soma indicativa de sentidos independentes: €{low:g}–{high:g}; datas e condições podem diferir.")
-    if not editable:
-        return
-    if any(choices.values()):
+    if editable and any(choices.values()):
         st.caption("A escolha substitui toda a tarifa ilustrativa anterior deste destino; sentido não escolhido permanece pendente.")
         if st.button("Adotar referência de transporte · " + detail["name"], key=key + "_apply"):
             try:
@@ -308,6 +317,6 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
                 st.warning(str(exc))
             else:
                 st.rerun()
-    if existing:
+    if existing and (editable or (context != "simulation" and detail.get("grouping_unresolved"))):
         st.button("Remover hipótese de transporte · " + detail["name"], key=key + "_remove",
                   on_click=remove_fare, args=(st.session_state, plan, dest))

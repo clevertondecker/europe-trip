@@ -52,7 +52,7 @@ def _render_housing(data, plan, finance_live, collection):
     try:
         from financial_adoption_model import decisions
         report = current_itinerary_projection(data, finance_live, plan,
-                                              adoptions=decisions(st.session_state, plan))
+                                              adoptions=decisions(st.session_state, plan), groups=st.session_state.get("ux48_weekend_groups"))
         rent = next((r["amount_brl"] for r in report["rows"] or [] if r["key"] == "rent"), None)
         if report["available"] and rent is not None:
             if alternative:

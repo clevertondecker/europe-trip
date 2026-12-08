@@ -394,7 +394,7 @@ def _compact_budget(plan:dict,catalog:dict,trip_data:dict,
     try:
         from financial_adoption_model import decisions
         report = current_itinerary_projection(trip_data, finance_live, plan, catalog=catalog,
-                                              adoptions=decisions(st.session_state,plan))
+                                              adoptions=decisions(st.session_state,plan), groups=st.session_state.get("ux48_weekend_groups"))
     except (ValueError, KeyError, TypeError):
         st.warning("Estimativa do roteiro indisponível; revise as premissas em Orçamento.")
     else:

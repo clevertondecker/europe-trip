@@ -91,7 +91,7 @@ def itinerary_cost_composition(data, source_live, plan, result, *, active=None):
 def itinerary_projection_inputs(data, source_live, plan, *, result=None, composition=None,
                                 manual_outing_delta=0, catalog_excess=0,
                                 eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
-                                target=None, catalog=None, adoptions=None):
+                                target=None, catalog=None, adoptions=None, groups=None):
     """Single composition path for all standard and hypothetical route estimates."""
     status = {}
     if result is None:
@@ -104,7 +104,7 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         raise ValueError("Composição da simulação indisponível")
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
-                catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"))
+                catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"), groups=groups)
     return result,kwargs
 
 
@@ -134,7 +134,7 @@ def outing_hypothesis_scope(identity, plan, report):
 def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                             pending_range=None, target=None, composition=None,
-                            manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None):
+                            manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None, groups=None):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -146,6 +146,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     for fx in (eur_fx, chf_fx):
         if type(fx) not in (int, float) or not isfinite(fx) or fx <= 0:
             raise ValueError("Câmbio inválido")
+    from financial_adoption_model import grouped_journey
     costs = planned_outing_costs(plan, catalog, routes)
     available = costs.get("available", True)
     references, fare_status, fare_error = {}, {}, None
@@ -156,7 +157,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             references = itinerary_fare_references(plan, costs["destination_ids"])
         except (ValueError, OSError, KeyError):
             fare_error = "Referências direcionais indisponíveis; referências históricas mantidas."
-        overrides, fare_status = resolve_fares(plan, costs["destination_ids"], references, fare_adoptions)
+        overrides, fare_status = resolve_fares(plan, costs["destination_ids"], references, fare_adoptions, groups)
         if overrides:
             costs = planned_outing_costs(plan, catalog, routes, fare_overrides=overrides)
             available = costs.get("available", True)
@@ -222,6 +223,8 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         pending = [readable(p) for p in entry["pending"]]
         if dest in overnight:
             pending.append("Pernoite a verificar: " + overnight[dest])
+        if grouped_journey(plan, dest, groups):
+            pending.append("Viagem agrupada: tarifas independentes são apenas ilustração; percurso e custo conjunto pendentes.")
         if fare_status.get(dest) == "review":
             pending.append("Hipótese direcional incompatível; referência histórica mantida até revisão.")
         destination_details[dest] = {
@@ -231,10 +234,14 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                                  if attraction_index[key]["ticket"]["status"] == "not_applicable"),
             "pending": tuple(pending), "conditional": tuple(readable(p) for p in entry["conditional"]),
             "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
+            "grouping_unresolved": grouped_journey(plan, dest, groups),
         }
         previous_brl = cumulative_brl
     if available and previous_brl != known_brl:
         raise ValueError("Composição dos passeios por destino não reconciliada")
+    for dest in ids:
+        if grouped_journey(plan, dest, groups):
+            missing.append("Percurso e custo agrupados a revisar: " + names[dest])
     for dest, status in fare_status.items():
         if status == "review":
             missing.append("Hipótese de transporte a revisar: " + names.get(dest, dest))

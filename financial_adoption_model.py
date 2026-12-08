@@ -185,10 +185,31 @@ def resolve_adoptions(plan, records, tax_provision):
 
 
 
-def _fare_scope(plan, dest, reference):
+def simulation_adoptions(plan, records, tax_provision, *, use_adopted):
+    """Resolve against the hypothetical plan, without writing session decisions."""
+    return resolve_adoptions(plan, records, tax_provision) if use_adopted else ({}, {})
+
+
+def group_signature(plan, dest, groups=None):
+    """Only financial fields of the existing UX48 sidecar, never notes or title."""
+    if not groups or groups.get("plan_id") != plan["plan_id"]:
+        return None
+    for group in groups["groups"]:
+        ids = tuple(_canonical(d) for d in group["destinations"])
+        if dest in ids:
+            return (ids, group["base_city"], group["period"], group["start_date"], group["nights"])
+    return None
+
+
+def grouped_journey(plan, dest, groups=None):
+    signature = group_signature(plan, dest, groups)
+    return signature is not None and (len(signature[0]) > 1 or signature[1] != plan["base_city"])
+
+
+def _fare_scope(plan, dest, reference, groups=None):
     return (plan["base_city"], housing_window(plan), dest, reference["kind"],
             sorted(day for day, value in plan.get("assignments", {}).items()
-                   if _canonical(value) == dest))
+                   if _canonical(value) == dest), group_signature(plan, dest, groups))
 
 
 def _canonical(value):
@@ -205,6 +226,9 @@ def adopt_fare(state, plan, dest, choices):
     dest = _canonical(dest)
     if dest not in ids:
         raise ValueError("Selecione o destino no roteiro antes de adotar tarifa")
+    groups = state.get("ux48_weekend_groups")
+    if grouped_journey(plan, dest, groups):
+        raise ValueError("Viagem agrupada: revise o percurso antes de adotar bilhetes independentes")
     reference = itinerary_fare_references(plan, ids).get(dest)
     if not reference or reference["kind"] == "grouping_unresolved" or reference["status"] == "local_intercity_only":
         raise ValueError("Escopo de deslocamento incompatível")
@@ -215,7 +239,7 @@ def adopt_fare(state, plan, dest, choices):
             raise ValueError("Referência direcional não disponível; revise a fonte")
     records = decisions(state, plan)
     fares = records.setdefault("fares", {})
-    fares[dest] = {"scope": _fare_scope(plan, dest, reference), "choices": deepcopy(choices)}
+    fares[dest] = {"scope": _fare_scope(plan, dest, reference, groups), "choices": deepcopy(choices)}
     state[KEY] = {"owner": _owner(state, plan), "records": records}
 
 
@@ -227,14 +251,15 @@ def remove_fare(state, plan, dest):
     state[KEY] = {"owner": _owner(state, plan), "records": records}
 
 
-def resolve_fares(plan, destination_ids, references, records):
+def resolve_fares(plan, destination_ids, references, records, groups=None):
     active, status = {}, {}
     for dest in destination_ids:
         saved = (records or {}).get(dest)
         if saved is None:
             continue
         current = references.get(dest)
-        if (current is None or saved["scope"] != _fare_scope(plan, dest, current)
+        if (current is None or grouped_journey(plan, dest, groups)
+                or saved["scope"] != _fare_scope(plan, dest, current, groups)
                 or any(choice is not None and choice not in (current.get(direction) or {}).get("references", [])
                        for direction, choice in saved["choices"].items())):
             status[dest] = "review"
