@@ -132,6 +132,49 @@ class UX135Tests(unittest.TestCase):
         check()
         self.assertNotIn("data47e_inputs",app.session_state)
 
+    def test_fin06b_state_and_official_budget_are_not_changed_by_comparison(self):
+        from financial_adoption_model import KEY,decisions
+        from data_model import load_data
+        from route_budget_model import current_itinerary_projection
+        from attractions_model import load_attractions
+        script=APP.replace('    s["ux36_cloud_dirty"]=False',
+            '    s["ux36_cloud_dirty"]=False\n'
+            '    from financial_adoption_model import adopt_food\n'
+            '    from rec08_economic_comparison_model import housing_window\n'
+            '    p=s["advisor_plan"]\n'
+            '    adopt_food(s,p,base_id=p["base_city"],window=housing_window(p),scenario_id=p["budget_scenario"],fx=6.3,groceries_eur_day=20,use_budget_dining=True)')
+        app=AppTest.from_string(script,default_timeout=120).run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        plan=deepcopy(app.session_state["advisor_plan"])
+        saved=deepcopy(app.session_state[KEY])
+        state={"rec03a_identity":app.session_state["rec03a_identity"],KEY:saved}
+        data=load_data()
+        catalog=load_attractions()
+        def official(p,records):
+            return current_itinerary_projection(data,False,p,catalog=catalog,adoptions=decisions(records,p))
+        before=official(plan,state)
+        self.assertEqual(before["adoption_status"]["food"]["state"],"adopted")
+        app.segmented_control(key="ux135_area").set_value("Custos").run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        next(w for w in app.number_input if w.key.endswith("_dinner")).set_value(75.0).run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        for area in ("Logística","Resumo","Custos"):
+            app.segmented_control(key="ux135_area").set_value(area).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(app.session_state[KEY],saved)
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+        after=official(plan,{"rec03a_identity":app.session_state["rec03a_identity"],KEY:app.session_state[KEY]})
+        self.assertEqual(before,after)
+        # The same records become incompatible when official scenario changes.
+        # Merely viewing a comparison must not mutate or adopt them.
+        different=next(b for b in ("colmar","strasbourg","metz") if b!=plan["base_city"])
+        changed={**plan,"base_city":different}
+        app.session_state["advisor_plan"]=changed
+        app.segmented_control(key="ux135_area").set_value("Resumo").run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertEqual(app.session_state[KEY],saved)
+        self.assertEqual(official(changed,state)["adoption_status"]["food"]["state"],"review")
+
     def test_default_preview_matches_existing_model(self):
         from base_research_expanded_model import load_research
         from rec08_economic_comparison_model import project_economics,compare_stay_scenarios,stay_scenario_summary

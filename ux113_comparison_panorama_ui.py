@@ -213,25 +213,26 @@ def _render_summary(projection,research,plan,recommendation,practical):
         _LOG.exception("UX136BC economic projection unavailable")
         st.info("Comparação econômica indisponível; indicadores logísticos preservados.")
     if economic is not None:
-        from rec08_economic_comparison_ui import preview_stay_scenarios,_context
         try:
+            from rec08_economic_comparison_ui import preview_stay_scenarios
             preview,origins=preview_stay_scenarios(economic,plan,with_origins=True)
-        except (KeyError,ValueError,TypeError,AttributeError):
+        except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
             st.warning("Prévia financeira inválida ou indisponível. Revise as premissas em Custos.")
         if recommendation is not None and round2 is not None:
-            from rec08_economic_comparison_model import planning_entries,compare_explicit_hypotheses
-            from rec09_base_fit_model import compose_base_decision
-            from ux105_base_city_context import context_for_base
             state=st.session_state
             hypotheses=None
             try:
+                from rec08_economic_comparison_ui import _context
+                from rec08_economic_comparison_model import planning_entries,compare_explicit_hypotheses
                 context=_context(economic)
                 if state.get("rec08_hypotheses_context")==context and (state.get("rec08_hypotheses") or state.get("rec08_common_grocery")):
                     hypotheses=compare_explicit_hypotheses(economic,planning_entries(
                         economic,state.get("rec08_hypotheses",{}),state.get("rec08_common_grocery")))
-            except (KeyError,ValueError,TypeError):
+            except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
                 st.warning("Hipóteses exploratórias REC08 inválidas; revise em Custos.")
             try:
+                from rec09_base_fit_model import compose_base_decision
+                from ux105_base_city_context import context_for_base
                 decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses,
                     local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
             except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):

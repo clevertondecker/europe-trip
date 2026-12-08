@@ -950,7 +950,7 @@ def render_stay_scenarios(projection,plan=None):
         st.markdown("**Premissas ativas · DATA47E**")
         st.caption(f'{current["label"]} · {current["dinners"]} jantares no período · '
                    +("referências locais revisadas" if report["dining_mode"]=="local_reviewed"
-                     else "preço comum hipotético")
+                     else "preço comum hipotético de "+eur(values.get(key+"_dinner"),missing="Pendente")+" por jantar")
                    +" · "+("supermercado comum" if g else "supermercado não incluído")
                    +" · "+("passes urbanos documentados quando disponíveis" if urban else "sem passes urbanos automáticos"))
         for base in bases:
@@ -959,7 +959,12 @@ def render_stay_scenarios(projection,plan=None):
             housing="sem hipótese de moradia" if row["housing_eur"] is None else (
                 "moradia "+eur(row["housing_eur"],missing="Pendente")+" ("+
                 ("manual" if (prov.get("housing") or {}).get("basis")=="manual_hypothesis" else "anúncio selecionado")+")")
-            supplements=[LABELS[k] for k in _SCENARIO_EXTRAS if (prov.get(k) or {}).get("basis")=="manual_hypothesis"]
+            supplements=[LABELS[k]+" "+eur(comparison["cities"][base]["categories"][k]["amount_eur"],missing="Pendente")
+                         for k in _SCENARIO_EXTRAS if (prov.get(k) or {}).get("basis")=="manual_hypothesis"
+                         and comparison["cities"][base]["categories"][k] is not None]
+            # Fully included utilities are model-generated zero, not a manual supplement.
+            if (prov.get("housing") or {}).get("housing_origin",{}).get("utilities_fully_included"):
+                supplements=[v for v in supplements if not v.startswith(LABELS["utilities_internet"]+" ")]
             st.caption(names[base]+" · "+housing+" · complementos manuais: "+(", ".join(supplements) or "nenhum"))
     with st.expander("Fontes das hipóteses de alimentação e transporte",expanded=False):
         for base,city in comparison["cities"].items():
