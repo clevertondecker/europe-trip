@@ -28,3 +28,10 @@ Decisão de implementação: distribuição e revisão unificadas, não dois blo
 visíveis; prioridade curta indica a ação junto à rubrica. Detalhe completo
 mantido em expansores. Usar native Streamlit columns/buttons e HTML escapado
 somente para conteúdo visual de leitura. Nenhuma mudança nos modelos.
+
+## Ajustes após review de 4889816
+
+- Recuperação de remoções explícitas (inclusive tarifas por destino) quando a projeção ou distribuição falhar; sem botões duplicados no fluxo normal.
+- Largura 75:25, escala comum e ordem por materialidade da projeção; botões nativos e remoção secundária, sem colunas de ações aninhadas.
+- Estados concisos, cobertura mista explícita, textos auxiliares não repetidos. Primeira prioridade do modelo perto dos KPIs, outras duas abaixo, orientações completas recolhidas.
+- CSS restrito à visão financeira no stylesheet existente, sem ocultar controles, com wrap responsivo. AppTests de recuperação e de ausência de duplicidade. A validação visual real continua necessária.

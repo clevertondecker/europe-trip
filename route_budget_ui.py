@@ -42,13 +42,25 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_adoption_model import decisions, remove_adoption, LABELS
     adopted = decisions(st.session_state, plan) if result is None or use_adopted_fares else {}
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
-    if core_adopted and not dashboard:
-        with st.expander("Hipóteses adotadas no orçamento atual"):
+    def render_recovery_controls():
+        """Allow explicit removal even if projection/grouping fails."""
+        if not core_adopted and not adopted.get("fares"):
+            return
+        from financial_adoption_model import remove_fare
+        with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
             st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
+            if dashboard:
+                st.caption("A estimativa está indisponível. Você pode remover uma decisão específica sem alterar o roteiro.")
             for kind in core_adopted:
                 label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
                           on_click=remove_adoption, args=(st.session_state, plan, kind))
+            if dashboard:
+                for dest in sorted(adopted.get("fares",{})):
+                    st.button("Remover referência de "+dest, key="fin06b2_recovery_fare_"+dest,
+                              on_click=remove_fare, args=(st.session_state,plan,dest))
+    if not dashboard and core_adopted:
+        render_recovery_controls()
     try:
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
@@ -57,6 +69,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
+        if dashboard:
+            render_recovery_controls()
         return None
     # One ephemeral scope shared by both views. Restore/account change also
     # clears these keys through the existing REC03A lifecycle.
@@ -68,6 +82,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.session_state["fin04a_scope"] = scope
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
+        if dashboard:
+            render_recovery_controls()
         return report
     orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"]) if result is None else set()
     def render_orphans():
@@ -106,9 +122,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             view = dashboard_projection(report)
         except ValueError as exc:
             st.warning("Distribuição indisponível: " + str(exc))
+            render_recovery_controls()
             return None
         if view is None:
             st.warning("Composição do roteiro indisponível.")
+            render_recovery_controls()
             return None
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
     if not summary_in_comparison:
@@ -118,7 +136,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                            f'{report["italy_days"]} dias na Itália + {report["base_days"]} dias na base')
                 st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
                 st.caption("Estimativa parcial · " + str(report["reference_source"]) +
-                           " · inclui reserva · preços de 2027 a validar.")
+                           " · inclui reserva · preços de 2027 a validar. Não é custo final.")
         else:
             st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
                        f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '

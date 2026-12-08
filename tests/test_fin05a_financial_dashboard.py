@@ -153,8 +153,14 @@ render_budget_summary(load_data(), st.session_state["test_plan"], False)
             self.assertEqual(len(rows), len(expected_groups))
             self.assertEqual(len(set(rows)), len(rows))
             self.assertLess(markup.index("Despesas sem reserva"), markup.index('class="fin06b2-expense"'))
+            priorities=dashboard_projection(expected)["priorities"]
             self.assertEqual(sum('class="fin06b2-priority"' in m.value for m in app.markdown),
-                             min(3,len(dashboard_projection(expected)["priorities"])))
+                             max(0,min(3,len(priorities))-1))
+            self.assertEqual(markup.count('class="fin06b2-primary-note"'),int(bool(priorities)))
+            if priorities:
+                self.assertLess(markup.index('class="fin06b2-primary-note"'),markup.index('class="fin06b2-expense"'))
+                self.assertIn(priorities[0]["title"],markup)
+            self.assertFalse(any(c.value=="Detalhes na composição abaixo" for c in app.caption))
             for key in ("flight","italy","food","housing","outings"):
                 self.assertEqual(sum(b.key=="fin06b1_card_"+key for b in app.button),1)
             self.assertTrue(any(x.label=="Todas as prioridades e orientações" for x in app.expander))
