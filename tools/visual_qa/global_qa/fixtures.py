@@ -7,7 +7,7 @@ WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
 
 def build_fixture(name):
     from trip_plan_model import new_plan, validate_plan
-    from trip01_supplemental_discovery import build_exploration_discovery
+    from trip01_supplemental_discovery import build_trip_discovery
     from ux502_destination_interests_model import empty_interests, set_interest
     from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, destinations, upsert_choice, UNASSIGNED
     from attractions_model import load_attractions
@@ -20,7 +20,7 @@ def build_fixture(name):
     if name=="empty":
         validate_plan(plan)
         return plan,wishes
-    discovery=build_exploration_discovery()
+    discovery=build_trip_discovery()
     ids={outing_destination_id(d["id"]):d["id"] for d in discovery["destinations"]}
     for dest in WISHES:
         wishes=set_interest(wishes,ids[outing_destination_id(dest)],
@@ -36,7 +36,7 @@ def build_fixture(name):
         eligible=[d for d in choices if d["stage"]==stage and d["attractions"] and outing_destination_id(d["id"]) in ids]
         eligible.sort(key=lambda d:(preferred.index(d["id"]) if d["id"] in preferred else len(preferred),d["id"]))
         if len({outing_destination_id(d["id"]) for d in eligible})<2:
-            raise RuntimeError("Fixture needs at least two catalog destinations per stage")
+            raise RuntimeError("Fixture needs at least two catalog destinations for stage: "+stage)
         seen=set()
         for d in eligible:
             identity=outing_destination_id(d["id"])
@@ -44,7 +44,8 @@ def build_fixture(name):
             seen.add(identity)
             plan=upsert_choice(plan,catalog,d["id"],[d["attractions"][0]["id"]],
                                period if len(seen)==1 else UNASSIGNED)
-            wishes=set_interest(wishes,ids[identity],"interested",discovery)
+            if identity not in {outing_destination_id(w["destination_id"]) for w in wishes["items"]}:
+                wishes=set_interest(wishes,ids[identity],"interested",discovery)
             if len(seen)==2: break
     validate_plan(plan)
     return plan,wishes
