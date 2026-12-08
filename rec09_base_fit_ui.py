@@ -297,8 +297,10 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
                 or (coworking or {}).get(base)) for base in bases}
     st.markdown("#### O que pesa na decisão")
     if basket:
+        from datetime import date
+        start,end=(date.fromisoformat(str(basket[k])).strftime("%d/%m/%Y") for k in ("checkin","checkout"))
         st.caption(f'{basket["nights"]} noites · {basket["travelers"]} adultos · '
-                   f'{basket["checkin"]} a {basket["checkout"]} · sem ranking global.')
+                   f'{start} a {end} · sem ranking global.')
     else:
         st.caption("Período financeiro indisponível.")
     st.markdown(summary_cards_html(bases,names,facts,preview,samples,origins,work,

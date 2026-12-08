@@ -239,13 +239,21 @@ def pending_summary_html(bases,names,facts,preview,samples):
         missing_samples=[names[b] for b in bases if b in samples and not samples[b]["stay_range_eur"]]
         if missing_samples:
             issues.append(_line("Moradia",safe("Pesquisar amostras qualificadas: "+", ".join(missing_samples)+".")))
+    if samples is None:
+        issues.append(_line("Moradia","Recuperar as referências de aluguel indisponíveis."))
     if preview is None:
         issues.append(_line("Despesas","Recuperar ou corrigir as estimativas em Custos."))
     else:
         missing={b:preview["rows"][b]["missing_categories"] for b in bases}
         if any(missing.values()):
-            issues.append(_line("Despesas",safe("Completar rubricas pendentes: "+"; ".join(
-                names[b]+" ("+", ".join(LABELS[k] for k in missing[b])+")" for b in bases if missing[b])+".")))
+            # Group identical omissions, not a repeated list per city.
+            groups={}
+            for base,categories in missing.items():
+                if categories:
+                    groups.setdefault(tuple(categories),[]).append(names[base])
+            issues.append(_line("Despesas",safe("Completar: "+"; ".join(
+                ", ".join(cities)+" — "+", ".join(LABELS[k] for k in categories)
+                for categories,cities in groups.items())+".")))
         if preview.get("excluded_non_equivalent"):
             issues.append(_line("Comparabilidade","Verificar condições e inclusões de moradia/contas antes de comparar."))
     # General 2027 checks are not a claim that a model field is missing.
