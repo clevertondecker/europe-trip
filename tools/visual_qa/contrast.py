@@ -18,14 +18,14 @@ def contrast_ratio(foreground, background):
     a,b = sorted((luminance(foreground), luminance(background)))
     return (b+.05)/(a+.05)
 
-def evaluate_contrast(page):
-    samples = page.evaluate("""() => {
+def evaluate_contrast(page, *, global_scope=False):
+    samples = page.evaluate("""(globalScope) => {
         const main=document.querySelector('[data-testid="stMain"]');
         const roots=[...main.querySelectorAll('.ux136d-summary,.ux136d-tradeoffs,.ux136d-pending')];
         const heads=[...main.querySelectorAll('h4')].filter(e =>
             ['O que pesa na decisão','O que diferencia as cidades?','O que ainda pode mudar a decisão','Continuar planejamento'].includes(e.textContent.trim()));
         const extras=[...main.querySelectorAll('.st-key-ux114_preferred_base,.st-key-ux114_open_review,.st-key-rec03a_handoff_planning')];
-        const rootSet=[...roots,...heads,...extras];
+        const rootSet=globalScope?[main,...document.querySelectorAll('[data-testid="stSidebar"]')]:[...roots,...heads,...extras];
         const seen=new Set(), samples=[];
         // Normalize any computed CSS color through an actual canvas pixel.
         const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -56,13 +56,13 @@ def evaluate_contrast(page):
                 }
                 if(hidden) continue;
                 const style=getComputedStyle(el);
-                samples.push({text:text.slice(0,180),scope:roots.some(r=>r.contains(el))?'summary':heads.includes(el)||heads.some(r=>r.contains(el))?'heading':'control',
+                samples.push({text:text.slice(0,180),scope:globalScope?(main.contains(el)?'main':'sidebar'):roots.some(r=>r.contains(el))?'summary':heads.includes(el)||heads.some(r=>r.contains(el))?'heading':'control',
                     foreground:rgba(style.color),layers,opacity,unsupported,
                     fontSize:parseFloat(style.fontSize),fontWeight:parseInt(style.fontWeight)||400});
             }
         }
         return samples;
-    }""")
+    }""",global_scope)
     issues=[]; measured=0; unsupported=0; minimum=None
     for sample in samples:
         if sample["unsupported"]:

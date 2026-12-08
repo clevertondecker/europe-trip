@@ -1,0 +1,164 @@
+"""Drive native controls; verify content rather than assuming clicks succeeded."""
+import re
+from playwright.sync_api import expect
+from .scenarios import AREAS
+
+def settled(page):
+    expect(page.get_by_test_id("stApp")).to_have_attribute("data-test-script-state", "notRunning", timeout=120_000)
+    expect(page.get_by_test_id("stException")).to_have_count(0)
+    expect(page.get_by_test_id("stAlert").filter(has_text="Não foi possível carregar a análise")).to_have_count(0)
+    expect(page.get_by_test_id("stAlert").filter(has_text="A pesquisa está temporariamente indisponível")).to_have_count(0)
+
+def segment(page,key,label):
+    control=page.locator(".st-key-"+key)
+    button=control.get_by_role("button",name=label,exact=True)
+    if button.count() and button.first.get_attribute("aria-pressed")=="true":
+        return
+    control.get_by_text(label, exact=True).click()
+    settled(page)
+
+def set_slider_value(page, label, requested):
+    # The native slider thumb does not reliably expose numeric ARIA
+    # attributes in this Streamlit version. Use the actual application's
+    # duration/night summary as the post-rerun oracle instead.
+    if label!="Duração da lua de mel":
+        raise ValueError("Unsupported duration slider: "+label)
+    widget=page.get_by_test_id("stSlider").filter(
+        has=page.get_by_text(label,exact=True)).filter(visible=True)
+    expect(widget).to_have_count(1)
+    slider=widget.get_by_role("slider")
+    expect(slider).to_have_count(1)
+    expect(slider).to_be_visible()
+    summary=page.get_by_test_id("stMain").get_by_text(
+        re.compile(r"^\d+ dias · \d+ noites · chegada e saída dependem dos voos\.$")).filter(visible=True)
+    expect(summary).to_have_count(1)
+    target=int(requested)
+    # Domain bounds come from the production honeymoon slider (10–15).
+    if not 10<=target<=15:
+        raise ValueError("Requested honeymoon duration outside supported range")
+    match=re.fullmatch(r"(\d+) dias · (\d+) noites · chegada e saída dependem dos voos\.",summary.inner_text().strip())
+    if match is None:
+        raise RuntimeError("Missing visible honeymoon duration")
+    current,nights=map(int,match.groups())
+    if not 10<=current<=15 or nights!=current-1:
+        raise RuntimeError("Inconsistent initial honeymoon duration")
+    for _ in range(abs(target-current)):
+        delta=1 if target>current else -1
+        slider.scroll_into_view_if_needed()
+        slider.press("ArrowRight" if delta>0 else "ArrowLeft")
+        current+=delta
+        # This text is generated from the real st.slider return value,
+        # not from the thumb, its endpoints, or synthetic session state.
+        expect(summary).to_have_text(
+            f"{current} dias · {current-1} noites · chegada e saída dependem dos voos.",
+            timeout=15_000)
+        settled(page)
+    expect(summary).to_have_text(
+        f"{target} dias · {target-1} noites · chegada e saída dependem dos voos.")
+
+def close_mobile_sidebar(page):
+    if page.viewport_size["width"]>=600:
+        return
+    # An offscreen sidebar can still be "visible" to Playwright. Measure
+    # intersection with the viewport instead; do not capture an overlay
+    # hiding the main content or use CSS overrides to hide it.
+    intersects = """() => {
+      const side=document.querySelector('[data-testid="stSidebar"]');
+      if(!side) return false;
+      const r=side.getBoundingClientRect(), s=getComputedStyle(side);
+      return s.display!=='none' && s.visibility!=='hidden' &&
+        r.width>2 && r.right>2 && r.left<innerWidth-2;
+    }"""
+    if page.evaluate(intersects):
+        button=page.locator('[data-testid="stSidebarCollapseButton"] button,button[data-testid="stSidebarCollapseButton"]').filter(visible=True)
+        expect(button.first).to_be_visible(timeout=15_000)
+        button.first.click()
+    page.wait_for_function("() => !("+intersects+")()",timeout=15_000)
+
+def open_public_area(page, area):
+    # A synchronous visibility probe can see the shell before the sidebar
+    # renders and incorrectly conclude that the sidebar is collapsed.
+    target=page.locator(".st-key-ux64_sidebar_nav_"+str(AREAS.index(area))).get_by_role("button")
+    opener=page.locator('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="collapsedControl"]')
+    if page.viewport_size["width"] >= 600:
+        expect(target).to_be_visible(timeout=35_000)
+    else:
+        expect(target.or_(opener).filter(visible=True).first).to_be_visible(timeout=35_000)
+        if not target.is_visible():
+            opener.filter(visible=True).first.click()
+            expect(target).to_be_visible(timeout=35_000)
+    target.click()
+    settled(page)
+    close_mobile_sidebar(page)
+
+def open_scenario(page, scenario):
+    open_public_area(page, scenario.area)
+    segment(page,"ux64_public_task",scenario.task)
+    if scenario.subtab:
+        page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
+        settled(page)
+        segment(page,"ux112_active_view","Minha comparação")
+        expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(scenario.base_count)
+        segment(page,"ux135_area",scenario.subtab)
+        if scenario.subtab != "Resumo":
+            expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(0)
+    for kind,key,label in scenario.steps:
+        if kind=="segment":
+            segment(page,key,label)
+        elif kind=="button":
+            page.locator(".st-key-"+key).get_by_role("button").click()
+            settled(page)
+        elif kind=="confirm_scope":
+            page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
+            settled(page)
+        elif kind=="fill":
+            field=page.locator(".st-key-"+key).get_by_role("textbox")
+            field.fill(label)
+            field.press("Enter")
+            settled(page)
+        elif kind=="expand":
+            expander=page.get_by_test_id("stExpander").filter(has_text=label).first
+            summary=expander.locator("summary").first
+            if expander.locator("details").first.get_attribute("open") is None:
+                summary.click()
+            settled(page)
+        elif kind=="check":
+            page.locator(".st-key-"+key).get_by_role("checkbox").check()
+            settled(page)
+        elif kind=="slider":
+            set_slider_value(page,key,label)
+        elif kind=="tab":
+            tab=page.get_by_role("tab",name=label,exact=True)
+            tab.click()
+            expect(tab).to_have_attribute("aria-selected","true")
+            settled(page)
+        else:
+            raise ValueError("Unknown navigation step")
+    main=page.get_by_test_id("stMain")
+    if scenario.marker:
+        expect(main.get_by_text(scenario.marker,exact=True).first).to_be_visible(timeout=120_000)
+    if scenario.marker_css:
+        expect(main.locator(scenario.marker_css).first).to_be_visible(timeout=120_000)
+    if scenario.id in {"italy-generated","italy-fifteen"}:
+        expect(main.get_by_text("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.",exact=True)).to_be_visible()
+    if scenario.id=="italy-fifteen":
+        # Streamlit can reuse 15 existing DOM nodes while rerendering
+        # their contents. A count assertion followed by a synchronous
+        # snapshot can observe a transient mix of old and new headings.
+        # Wait for the ordered texts as one condition, not just the count.
+        settled(page)
+        expect(main.get_by_text(re.compile(
+            r"^15 dias · 14 noites · \d+ hospedagens$")).filter(visible=True)
+        ).to_have_count(1,timeout=30_000)
+        days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
+        expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,16)]
+        expect(days).to_have_text(expected,timeout=30_000)
+        settled(page)
+        # Recheck the exact ordered sequence after the app settles.
+        expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="organize-groups-filled":
+        expect(main.get_by_text(re.compile(r"1 pernoite\(s\) hipotético\(s\)")).filter(visible=True)).to_have_count(1)
+        expect(main.get_by_text("Escapada de fim de semana · QA",exact=True).first).to_be_visible()
+    if scenario.fixture=="partial":
+        expect(main.get_by_test_id("stAlert").filter(has_text="Prévia financeira inválida ou indisponível")).to_have_count(1)
+    settled(page)

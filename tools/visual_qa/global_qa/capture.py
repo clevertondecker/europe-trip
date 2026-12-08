@@ -1,0 +1,190 @@
+"""Initial QA02A executable: real public navigation, screenshots and palette evidence."""
+from __future__ import annotations
+import argparse
+import contextlib
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+import urllib.request
+
+from playwright.sync_api import sync_playwright, expect
+from .scenarios import SCENARIOS, PROFILES, inventory, select_scenarios
+from .isolation import require_isolation, app_environment
+from .navigation import open_scenario, settled, close_mobile_sidebar
+from .diagnostics import inspect
+from .fixtures import FIXTURES
+from tools.visual_qa.contrast import evaluate_contrast
+
+HERE=Path(__file__).resolve().parent
+
+@contextlib.contextmanager
+def server(repo, output, theme, fixture):
+    require_isolation(repo)
+    with tempfile.TemporaryDirectory(prefix="qa02-home-") as tmp:
+        home=Path(tmp)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0))
+            port=sock.getsockname()[1]
+        cmd=[sys.executable,"-m","streamlit","run",str(HERE/"app_entry.py"),
+             "--server.headless=true","--server.address=127.0.0.1",f"--server.port={port}",
+             "--server.fileWatcherType=none"]
+        if theme=="dark":
+            cmd+=["--theme.base=dark","--theme.backgroundColor=#101820",
+                  "--theme.secondaryBackgroundColor=#202c36","--theme.textColor=#e6edf3",
+                  "--theme.primaryColor=#74b9d6"]
+        with (output/("server-"+fixture+".log")).open("w",encoding="utf-8") as log:
+            env=app_environment(home,repo,output)
+            env["QA02_FIXTURE"]=fixture
+            proc=subprocess.Popen(cmd,cwd=repo,env=env,stdout=log,stderr=subprocess.STDOUT)
+            url=f"http://127.0.0.1:{port}"
+            try:
+                for _ in range(120):
+                    if proc.poll() is not None: raise RuntimeError("Streamlit exited during startup")
+                    try:
+                        with urllib.request.urlopen(url+"/_stcore/health",timeout=1) as response:
+                            if response.status==200: break
+                    except OSError:
+                        time.sleep(.5)
+                else: raise RuntimeError("Streamlit health timeout")
+                yield url
+            finally:
+                proc.terminate()
+                try: proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+
+def capture(browser,url,output,scenario,profile):
+    width,height,theme=PROFILES[profile]
+    row={"id":scenario.id,"area":scenario.area,"task":scenario.task,"subtab":scenario.subtab,
+         "base_count":scenario.base_count,"profile":profile,"viewport":[width,height],"theme":theme,"fixture":scenario.fixture,
+         "images":[],"errors":[],"warnings":[]}
+    started=time.monotonic()
+    folder=output/"screens"/scenario.id
+    folder.mkdir(parents=True,exist_ok=True)
+    ctx=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,
+        color_scheme=theme,locale="pt-BR",timezone_id="America/Sao_Paulo",service_workers="block")
+    blocked=set()
+    def route(req):
+        if req.request.url.startswith(url+"/"):
+            req.continue_()
+        else:
+            blocked.add(req.request.resource_type)
+            req.abort()
+    ctx.route("**/*",route)
+    page=ctx.new_page()
+    page.set_default_timeout(35_000)
+    page.on("pageerror",lambda error:row["errors"].append(str(error)))
+    try:
+        page.goto(url+"/?qa02_bases="+str(scenario.base_count),wait_until="domcontentloaded")
+        # The shell can briefly report notRunning before the first delta.
+        expect(page.locator(".st-key-ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1,timeout=120_000)
+        settled(page)
+        # The application starts with its real sidebar expanded; navigate
+        # before collapsing it on narrow screens.
+        open_scenario(page,scenario)
+        close_mobile_sidebar(page)
+        page.evaluate("async () => {await document.fonts.ready}")
+        page.get_by_test_id("stMain").evaluate("(el)=>{el.scrollTop=0}")
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        row["diagnostics"]=inspect(page)
+        row["contrast"]=evaluate_contrast(page,global_scope=True)
+        row["navigation_steps"]=[list(step) for step in scenario.steps]
+        g=row["diagnostics"]["geometry"]
+        if g["scrollWidth"]>g["width"]+2: row["warnings"].append("Horizontal main overflow")
+        main=page.get_by_test_id("stMain")
+        top=main.evaluate("(el)=>el.getBoundingClientRect().top")
+        header=page.get_by_test_id("stHeader")
+        bottom=header.evaluate("(el)=>el.getBoundingClientRect().bottom") if header.count() else top
+        overlap=max(0,bottom-top)
+        row["header_overlap"]=overlap
+        step=g["height"]-overlap-80
+        if step<=100: raise RuntimeError("Insufficient visible viewport")
+        row["tiles"]=[]
+        for tile in range(80):
+            main.evaluate("(el,y)=>{el.scrollTop=y}",tile*step)
+            page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+            pos=main.evaluate("(el)=>({top:el.scrollTop,height:el.clientHeight,total:el.scrollHeight})")
+            name=f"screens/{scenario.id}/{tile+1:03d}.png"
+            page.screenshot(path=output/name,animations="disabled",caret="hide")
+            row["images"].append(name)
+            row["tiles"].append(pos)
+            if pos["top"]+pos["height"]>=pos["total"]-2: break
+            if tile and pos["top"]<=row["tiles"][-2]["top"]:
+                raise RuntimeError("Scrolling stopped before reaching page bottom")
+        else: raise RuntimeError("Screenshot tile limit exceeded")
+        settled(page)
+    except Exception as exc:
+        row["errors"].append(str(exc))
+        row["failure_traceback"]=traceback.format_exc()
+        try:
+            name=f"screens/{scenario.id}/failure.png"
+            page.screenshot(path=output/name,timeout=5000)
+            row["images"].append(name)
+        except Exception:
+            row["warnings"].append("Failure screenshot unavailable")
+    finally:
+        row["blocked_resource_types"]=sorted(blocked)
+        row["seconds"]=round(time.monotonic()-started,2)
+        ctx.close()
+    return row
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo",type=Path,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--profile",choices=PROFILES,default="desktop")
+    parser.add_argument("--scenario",action="append",choices=[s.id for s in SCENARIOS])
+    parser.add_argument("--priority-only",action="store_true")
+    parser.add_argument("--area",choices=("all","Explorar","Planejar","Orçamento"),default="all")
+    args=parser.parse_args()
+    repo,out=args.repo.resolve(),args.output.resolve()
+    out.mkdir(parents=True,exist_ok=True)
+    require_isolation(repo)
+    if out==repo or repo in out.parents:
+        raise RuntimeError("Evidence output must be outside checkout")
+    before=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
+    if before: raise RuntimeError("QA requires clean tracked checkout")
+    sys.path.insert(0,str(repo))
+    from ux64_navigation_model import PUBLIC_TASKS
+    public=inventory(PUBLIC_TASKS)
+    selected=select_scenarios(args.profile,args.area,args.scenario,priority_only=args.priority_only)
+    manifest={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
+        "profile":args.profile,"area":args.area,"public_inventory":public,
+        "requested_scenarios":args.scenario,"priority_only":args.priority_only,"expected":[s.id for s in selected],"cases":[],"errors":[],
+        "limitations":["All external browser assets blocked, including map tiles, photos and remote fonts.",
+                       "Fixtures contain synthetic session-only visits, never user-approved official plans.",
+                       "Contrast audit covers solid DOM text, not images, gradients, canvas or full accessibility."]}
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch()
+            manifest["browser"]=browser.version
+            try:
+                for fixture in FIXTURES:
+                    group=[s for s in selected if s.fixture==fixture]
+                    if not group: continue
+                    with server(repo,out,PROFILES[args.profile][2],fixture) as url:
+                        for scenario in group:
+                            row=capture(browser,url,out,scenario,args.profile)
+                            manifest["cases"].append(row)
+                            print(scenario.id,"screens",len(row["images"]),"errors",len(row["errors"]),flush=True)
+                            # Save incremental evidence for an interrupted job.
+                            (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+                manifest["cases"].sort(key=lambda row: manifest["expected"].index(row["id"]))
+            finally: browser.close()
+        after=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
+        if after!=before: manifest["errors"].append("Tracked checkout mutated")
+    except Exception as exc:
+        manifest["errors"].append(str(exc))
+    finally:
+        (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+    return int(bool(manifest["errors"] or any(r["errors"] for r in manifest["cases"]) or len(manifest["cases"])!=len(selected)))
+
+if __name__=="__main__":
+    raise SystemExit(main())
