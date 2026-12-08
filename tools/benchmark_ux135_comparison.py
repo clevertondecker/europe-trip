@@ -104,6 +104,7 @@ class Probe:
             elapsed = (perf_counter() - start) * 1000
             self.active = False
         check(app)
+        assert_ux136bc_render_contract(app,self.outputs)
         return {"wall_ms": round(elapsed, 3), "output_fingerprints": {
             name: sorted({fingerprint(value) for value in values})
             for name, values in self.outputs.items()
@@ -201,6 +202,162 @@ def normalize_ux136_chrome(markdown,captions):
     return markdown,[v for v in captions if not redundant_caption(v)]
 
 
+def assert_ux136bc_render_contract(app,outputs):
+    """Check changed renderers against actual DATA47E outputs on both checkouts."""
+    from formatting import eur
+    md=[x.value for x in app.markdown]
+    summaries=outputs.get("rec08_economic_comparison_model.stay_scenario_summary",[])
+    summary_view="#### O que pesa na decisão" in md
+    costs_view=any(v.startswith("**Resultado comparável · ") for v in md)
+    if not (summary_view or costs_view) or not summaries:
+        return
+    summary=summaries[0] # current profile calculated first in both views
+    rows=summary["rows"]
+    expected=[eur(r["shared_eur"],missing="Pendente") for r in rows.values()]
+    new=Path("comparison_cost_presentation.py").is_file()
+    if summary_view:
+        if new:
+            actual=[v.split("**")[1] for v in md if v.endswith("** · subtotal DATA47E")]
+            if actual!=expected:
+                raise RuntimeError("UX136BC summary amounts differ from DATA47E")
+            if sum("destinos não locais até 1h30 de ida" in v for v in md)!=len(rows):
+                raise RuntimeError("UX136BC summary logistics scope missing")
+            if any("Critério" in t.value.columns for t in app.dataframe):
+                raise RuntimeError("UX136BC old summary matrix still displayed")
+        else:
+            old=next(t.value for t in app.dataframe if "Critério" in t.value.columns)
+            actual=list(old.loc[old["Critério"]=="Custo de planejamento"].iloc[0,1:])
+            if actual!=[v+" · subtotal equivalente" if r["shared_eur"] is not None else "Sem subtotal equivalente"
+                        for v,r in zip(expected,rows.values())]:
+                raise RuntimeError("Legacy summary amounts differ from DATA47E")
+    else:
+        if new:
+            actual=[v[4:] for v in md if v.startswith("### €") or v=="### Pendente"]
+            if actual!=expected:
+                raise RuntimeError("UX136BC cost cards differ from DATA47E")
+            charts=[v for v in md if 'class="ux136bc-housing-ranges"' in v]
+            if len(charts)!=1:
+                raise RuntimeError("UX136BC housing range missing or duplicated")
+            for sample in summary["housing_sensitivity"].values():
+                bounds=sample["stay_range_eur"]
+                if bounds and any(eur(v,missing="Pendente") not in charts[0] for v in bounds):
+                    raise RuntimeError("UX136BC housing range lost a documented endpoint")
+            for label in ("Configurar hospedagem","Configurar alimentação","Configurar transporte e demais despesas"):
+                group=[e for e in app.expander if e.label==label]
+                if len(group)!=1 or group[0].proto.expanded:
+                    raise RuntimeError("UX136BC assumptions not collapsed: "+label)
+        else:
+            old=next(t.value for t in app.dataframe if "Subtotal equivalente (€)" in t.value.columns)
+            if list(old["Subtotal equivalente (€)"])!=[r["shared_eur"] for r in rows.values() if r["shared_eur"] is not None]:
+                raise RuntimeError("Legacy cost table differs from DATA47E")
+
+
+def normalize_ux136bc(markdown,captions,tables,infos,app):
+    """Normalize only replaced presentation fields, never model outputs.
+
+    Same harness runs on base and HEAD. Old transposed summary and subtotal/
+    housing tables have explicit replacement contracts above. Component,
+    profile, documentary and source tables remain in parity; warnings/errors
+    and links are not relaxed. No exclusion of the whole active area.
+    """
+    import re
+    summary="#### O que pesa na decisão" in markdown
+    costs="#### Comparar o custo da estadia" in markdown
+    if not (summary or costs):
+        return markdown,captions,tables,infos,False
+    from base_research_expanded_model import load_research
+    from rec03b_handoffs import CHOICE
+    selected=set(app.session_state[CHOICE])
+    names={c["name"] for c in load_research(include_candidates=True)["cities"] if c["id"] in selected}
+    money=r"€ [\d.,]+"
+    def contextual_name(v):
+        return any(v=="**"+n+"**" for n in names)
+    def summary_md(v):
+        return (contextual_name(v)
+                or any(v=="**"+a+" × "+b+"**" for a in names for b in names if a!=b)
+                or v in ("**Diferença nas despesas equivalentes do grupo**","**Exemplos das próximas pesquisas**")
+                or re.fullmatch(r"\*\*\d+/\d+\*\* destinos não locais até 1h30 de ida",v)
+                or re.fullmatch(r"\*\*(?:"+money+r"|Pendente)\*\* · subtotal DATA47E",v)
+                or re.fullmatch(r"\*\*"+money+r"(?: – "+money+r")?\*\*",v)
+                or v=="**Sem faixa pesquisada**"
+                or re.fullmatch(r".+ · (Ida|Retorno): .+ · .+ a menos \(.+\)\.",v))
+    def cost_md(v):
+        return (contextual_name(v) or v in ("**Premissas editáveis**","**Personalizar estimativas DATA47E**",
+                  "**Premissas ativas · DATA47E**","**Composição das despesas**")
+                or re.fullmatch(r"### (?:"+money+r"|Pendente)",v)
+                or v.startswith('<div class="ux136bc-housing-ranges">'))
+    summary_prefixes=(
+        "Prévia ", "Prévia DATA47E · ", "Aluguel/contas com inclusões diferentes",
+        "Diferença entre menor e maior subtotal:", "Fora do subtotal:",
+        "Mesmo subtotal para todas as cidades nestas rubricas.",
+        "Sem subtotal equivalente para todo o grupo;",
+        "Logística: retorno, última milha", "Confirmar retorno, última milha",
+        "Amostra das pendências já priorizadas", "Há vantagens por dimensão",
+        "Aluguel: amostras qualificadas", "Imperdíveis pendentes:", "Coworking:",
+        "Hipótese DATA47E · ", "Ida · imperdíveis sem referência:",
+        "Retorno · imperdíveis sem referência:", "Despesas pendentes:",
+        "Dados insuficientes para recomendar uma base definitiva.",
+        "REC09 legado · mínimos ponderados de ida", "As faixas amostrais de aluguel se sobrepõem",
+        "Sem destaque logístico material comparável", "Sem subtotal equivalente para este par.")
+    cost_prefixes=(
+        "Comparação apenas das mesmas rubricas:", "Sem subtotal equivalente para todo o grupo;",
+        "Cestas hipotéticas completas para estas premissas", "Caução separada:",
+        "Sensibilidade apenas do aluguel anunciado", "Diferença entre menor e maior subtotal equivalente:",
+        "Rubricas fora do subtotal podem ter valores individuais", "Frequência dos três perfis",
+        "Complementar despesas ainda não pesquisadas",)
+    common_prefixes=("Incluídas: ", "Comparação parcial: despesas ausentes ou não equivalentes",
+                     "Moradia/contas não equivalentes:", "Prévia DATA47E · ")
+    def scope_caption(v):
+        return v.startswith(common_prefixes) or v in (
+            "Subtotal equivalente parcial","Cesta hipotética equivalente","Sem subtotal equivalente")
+    def summary_caption(v):
+        return (scope_caption(v) or v.startswith(summary_prefixes)
+                or re.match(r"^\d+ destinos · \d+ noites · \d+ adultos",v)
+                or re.match(r"^\d+ mais distantes · \d+ locais",v)
+                or re.match(r"^\d+/\d+ retornos com referência",v)
+                or re.match(r"^\d+ anúncio\(s\) qualificado\(s\)",v)
+                or v=="Moradia pesquisada"
+                or v.startswith(("Logística · ", "Custos · moradia · ", "Rotina · "))
+                or (v.endswith("; comparação limitada.") and " · " in v)
+                or (" nas rubricas equivalentes do par. Inclui: " in v))
+    def cost_caption(v):
+        return (scope_caption(v) or v.startswith(cost_prefixes)
+                or re.match(r"^R\$ [\d.,]+ · câmbio de planejamento$",v)
+                or re.match(r"^\d+ jantares do casal no período\. Não é custo total",v)
+                or re.match(r"^\d+ noites · amostras de aluguel anunciado",v)
+                or (" jantares do casal no período; " in v and "Moradia permanece" in v)
+                or (" jantares no período · " in v and "supermercado" in v)
+                or any(v.startswith(n+" · hipótese DATA47E ") or
+                       (v.startswith(n+" · ") and " · complementos manuais:" in v) for n in names))
+    markdown=[v for v in markdown if not (summary_md(v) if summary else cost_md(v))]
+    captions=[v for v in captions if not (summary_caption(v) if summary else cost_caption(v))]
+    # Normalize only legacy REC08 terminology; all remaining details compared.
+    for old,new in (
+        ("Hipóteses adotadas ou referências documentais","Hipóteses exploratórias REC08 ou referências documentais"),
+        ("cesta hipotética completa adotada (separada da prévia)","cesta hipotética completa REC08 (separada da prévia DATA47E)"),
+        ("cesta hipotética adotada, não da prévia","cesta hipotética exploratória REC08, não da prévia DATA47E"),
+        ("Hipóteses adotadas parciais, separadas da prévia","Hipóteses exploratórias REC08 parciais, separadas da prévia DATA47E")):
+        captions=[v.replace(old,new) for v in captions]
+    normalized=[]
+    for t in tables:
+        cols=set(t.columns)
+        if summary and ("Critério" in cols or cols=={"Cidade","Rubricas pendentes"}):
+            continue
+        if costs and ("Subtotal equivalente (€)" in cols or "Faixa de aluguel no período (€)" in cols):
+            continue
+        if costs and "Componente" in cols and "Comparabilidade" in cols:
+            t=t.drop(columns=["Comparabilidade"]).copy()
+            for name in names & set(t.columns):
+                t[name]=t[name].map(lambda x:x.replace(" · incluídas no aluguel","") if isinstance(x,str) else x)
+        normalized.append(t)
+    infos=[v for v in infos if not (
+        (summary and v=="Dados insuficientes para recomendar uma base definitiva. Compare as diferenças e confirme as condições do imóvel e das viagens.")
+        or (costs and v.startswith(("Comparação parcial: fora do subtotal equivalente — ",
+                                   "Comparação parcial: ainda faltam despesas.",
+                                   "Moradia/contas omitidas do subtotal equivalente"))))]
+    return markdown,captions,normalized,infos,True
+
+
 def render_fingerprint(app, *, legacy=False):
     # Full timings include the new panel. Legacy parity excludes ONLY its
     # exact default summary components, never warnings/errors/old tables.
@@ -220,10 +377,14 @@ def render_fingerprint(app, *, legacy=False):
         markdown.remove(LOG02B3_TITLE)
         captions.remove(notes[0])
         tables=[t for t in tables if tuple(t.columns)!=LOG02B3_COLUMNS]
+    infos=[x.value for x in app.info if id(x) not in excluded]
+    moved=False
+    if legacy:
+        markdown,captions,tables,infos,moved=normalize_ux136bc(markdown,captions,tables,infos,app)
     payload={
         "markdown":markdown,
         "captions":captions,
-        "info":[x.value for x in app.info if id(x) not in excluded],
+        "info":infos,
         "warnings":[x.value for x in app.warning],
         "errors":[x.value for x in app.error],
         "links":[(x.proto.label,x.proto.url) for x in app.get("link_button") if id(x) not in excluded],
@@ -232,7 +393,7 @@ def render_fingerprint(app, *, legacy=False):
     # The documentary matrix and coverage moved together after the travel
     # panels. In logistics only, compare full multisets of visible content;
     # duplicates, missing content, warnings and errors still fail parity.
-    if legacy and any(DATA51C3_MATRIX in x.value for x in app.markdown):
+    if legacy and (moved or any(DATA51C3_MATRIX in x.value for x in app.markdown)):
         payload={k:sorted(v) for k,v in payload.items()}
     return fingerprint(payload)
 
@@ -375,8 +536,8 @@ def compare_reports(before,after):
             new_ms=new["wall_ms"]["median"]
             # A 250 ms additive budget leaves headroom for the additional
             # summary on the same runner without allowing unbounded growth.
-            if name=="open_logistica" and new_ms>old_ms+250:
-                raise RuntimeError(f"Logistics median regression: {n} bases / {old_ms} -> {new_ms} ms")
+            if name in ("open_logistica","open_resumo","open_custos","open_rotina","change_pair","change_rent","change_profile") and new_ms>old_ms+250:
+                raise RuntimeError(f"Comparison median regression: {n} bases / {name} / {old_ms} -> {new_ms} ms")
             rows.append({"bases":n,"operation":name,"before_ms":old_ms,"after_ms":new_ms,
                          "delta_ms":round(new_ms-old_ms,3),
                          "calls_before":{k:v["calls"]["median"] for k,v in old["functions"].items()},
