@@ -156,4 +156,12 @@ class PracticalEffortTests(TestCase):
         self.assertEqual(other["coverage"]["total"],report["coverage"]["total"])
         self.assertEqual(report["priorities"]["paris"],"must_visit")
         self.assertEqual(other["priorities"]["paris"],"interested")
+        self.assertEqual(report["coverage"]["bilateral_approximate"],112)
+        self.assertEqual(report["coverage"]["bilateral_effort"]["joint_class_indeterminate"],94)
+        from tools.audit_data51c3_logistics_comparison import public_report
+        c3=public_report(report)
+        self.assertEqual(len(c3["profiles"]),34)
+        self.assertEqual(c3["coverage"],report["coverage"])
+        self.assertFalse(c3["decision"]["new_research_authorized"])
         print("DATA51C2A_RESULT "+encode(summary(report)),flush=True)
+        print("DATA51C3_RESULT "+encode(c3),flush=True)
