@@ -465,3 +465,45 @@ def connectivity_coverage(result=None):
             "direct_return_bases":count(lambda o:any(r["kind"]=="published_direct" for r in o["brazil_return"])),
             "price_references":len(result["price_references"]),"rail_corridors":len(result["rail_corridors"]),
             "confirmed_2027":0}
+
+
+AIRFARE_COST_FIELDS=("international_outbound","between_stages","international_return","extra_baggage","airport_ground")
+
+
+def manual_airfare_delta(costs,provision_brl,*,confirmed=False):
+    """Whole BRL inputs for the existing integer adjustment; not a quote.
+    Explicit zero is a declaration of inclusion elsewhere or non-use.
+    """
+    from decimal import Decimal
+    if set(costs)!=set(AIRFARE_COST_FIELDS) or type(confirmed) is not bool:
+        raise ValueError("Escopo aéreo inválido")
+    if type(provision_brl) not in (int,float) or not Decimal(str(provision_brl)).is_finite() or provision_brl<0:
+        raise ValueError("Provisão aérea inválida")
+    for value in costs.values():
+        if value is not None and (type(value) is not int or not 0<=value<=100000):
+            raise ValueError("Informe valores inteiros em reais para o casal")
+    missing=[key for key in AIRFARE_COST_FIELDS if costs[key] is None]
+    total=sum(value for value in costs.values() if value is not None)
+    if not missing and (costs["international_outbound"]<=0 or costs["international_return"]<=0):
+        raise ValueError("Ida e retorno internacionais exigem valor positivo; divida o bilhete compartilhado sem duplicá-lo")
+    delta=round(total-provision_brl) if not missing and confirmed else None
+    if delta is not None and not -int(provision_brl)<=delta<=100000:
+        raise ValueError("Ajuste fora dos limites da simulação")
+    return {"partial_brl":total,"missing":missing,"eligible":delta is not None,
+            "delta_brl":delta,"complete_hypothesis_brl":total if delta is not None else None,
+            "quote_confirmed":False}
+
+
+def invalidate_airfare_handoff(state,scope):
+    """Only a copied structured adjustment is scope-bound; manual edits stay manual."""
+    prior=state.get("fin06c3_airfare_handoff")
+    if not isinstance(prior,dict):
+        return False
+    if state.get("unified_flight_extra",0)!=prior.get("delta"):
+        state.pop("fin06c3_airfare_handoff",None)
+        return False
+    if prior.get("scope")!=scope:
+        state["unified_flight_extra"]=0
+        state.pop("fin06c3_airfare_handoff",None)
+        return True
+    return False

@@ -313,7 +313,10 @@ def global_duration_rows(compared,scenario,french,plan,fx,*,rent_month=None):
     for item in compared:
         p=item["preview"]
         # Include the actual remaining trip duration, not only generic reference periods.
-        for days in sorted({30,45,60,plan["total_days"]-item["days"]}):
+        periods={30,45,60,plan["total_days"]-item["days"]}
+        if item["days"]==15:
+            periods.add(55)
+        for days in sorted(periods):
             total_days=item["days"]+days
             compatible=(65<=total_days<=75 and
                         plan["vacation_days"]>item["days"]+plan["setup_days"])
@@ -447,5 +450,36 @@ def researched_duration_examples(payload, housing, fx):
                                 "Cartão/transportes locais adicionais, malas, alternativas de ferry",
                                 "Provisão restante e experiências opcionais"],
                      "room_sources":[rome_offer.get("source_url",room["source_url"]),coast["source_url"]],
+                     "room_names":[room["name"],coast["name"]],
+                     "room_daily_eur":[rome_nightly,coast_offer["nightly_eur_min"]],
+                     "room_periods":[rome_offer["period"],coast_offer["period"]],
+                     "rome_tax_rate_couple":rome_offer["tax"]["per_person_night_eur"]*2,
+                     "rome_tax_source":rome_offer["tax"]["source_url"],
+                     "food_profile":dict(profile),"local_ticket_eur":local["amount_eur"],
+                     "local_source":local["source_url"],"transfer_eur":transfer["eur_per_vehicle"],
+                     "transfer_source":transfer["source_url"],
                      "reference_only":True})
+    return rows
+
+
+def researched_global_examples(examples,scenario,french,plan,fx):
+    """Sensitivity only: substitute the partial Italy amount, retaining other
+    historical provisions. Never label this a complete or adoptable total."""
+    from unified_budget import scenario_total, italy_reference_amount
+    rows=[]
+    for row in examples:
+        days=row["europe_days"]
+        partial=round(row["preview"]["manual_plus_known_reference_eur"]*fx,2)
+        args=dict(french_days=days,outings_weekly=0,outing_couple_eur=0,
+                  fx_brl_per_eur=fx,use_budget_dining=True,reprice_euro_components=True,
+                  lodging_nights=days-1)
+        baseline=scenario_total(scenario,french,**args)
+        result=scenario_total(scenario,french,italy_override_brl=partial,**args)
+        rows.append({"label":row["label"],"italy_days":row["days"],"europe_days":days,
+            "total_days":row["total_days"],"historical_italy_brl":italy_reference_amount(scenario),
+            "partial_italy_brl":partial,"historical_comparison_brl":baseline["total"],
+            "partial_sensitivity_brl":result["total"],
+            "europe_components_brl":round(sum(result["new_components"].values()),2),
+            "calendar_compatible":65<=row["total_days"]<=75 and plan["vacation_days"]>row["days"]+plan["setup_days"],
+            "complete_total_brl":None,"adoptable":False})
     return rows

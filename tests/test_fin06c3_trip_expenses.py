@@ -105,3 +105,82 @@ class TripExpensesTests(unittest.TestCase):
         self.assertEqual((row["couple_sample_eur"],row["effective_from"]),(54,"2027-01-01"))
         self.assertAlmostEqual(chosen["known_sample_subtotal_eur"]-empty["known_sample_subtotal_eur"],54)
         self.assertFalse(chosen["ticket_prices_valid_for_2027"])
+
+
+    def test_airfare_manual_scope_and_unknowns(self):
+        from dq21_travel_model import manual_airfare_delta, invalidate_airfare_handoff, AIRFARE_COST_FIELDS
+        amounts=dict(zip(AIRFARE_COST_FIELDS,(7000,2000,8500,400,300)))
+        partial=manual_airfare_delta({**amounts,"extra_baggage":None},16920,confirmed=True)
+        self.assertIsNone(partial["delta_brl"])
+        self.assertFalse(manual_airfare_delta(amounts,16920)["eligible"])
+        result=manual_airfare_delta(amounts,16920,confirmed=True)
+        self.assertEqual(result["complete_hypothesis_brl"],18200)
+        self.assertEqual(result["delta_brl"],1280)
+        self.assertFalse(result["quote_confirmed"])
+        state={"unified_flight_extra":1280,"fin06c3_airfare_handoff":{"scope":"a","delta":1280}}
+        self.assertFalse(invalidate_airfare_handoff(state,"a"))
+        self.assertTrue(invalidate_airfare_handoff(state,"b"))
+        self.assertEqual(state["unified_flight_extra"],0)
+        state={"unified_flight_extra":500,"fin06c3_airfare_handoff":{"scope":"a","delta":1280}}
+        self.assertFalse(invalidate_airfare_handoff(state,"b"))
+        self.assertEqual(state["unified_flight_extra"],500)
+        with self.assertRaises(ValueError):
+            manual_airfare_delta({**amounts,"extra_baggage":True},16920,confirmed=True)
+
+    def test_global_partial_sensitivity_uses_original_budget(self):
+        from italy_housing_model import researched_duration_examples, researched_global_examples, global_duration_rows
+        from data_model import get_scenario
+        from unified_budget import resolve_french_budget
+        from trip_plan_model import new_plan
+        plan=new_plan()
+        scenario=get_scenario(load_data(),"70k")
+        french=resolve_french_budget(scenario,False)
+        examples=researched_duration_examples(load_honeymoon(),load_italy_housing(),6.3)
+        rows=researched_global_examples(examples,scenario,french,plan,6.3)
+        self.assertEqual([r["total_days"] for r in rows],[70,72,75,70])
+        for row in rows:
+            self.assertIsNone(row["complete_total_brl"])
+            self.assertFalse(row["adoptable"])
+            self.assertAlmostEqual(row["partial_sensitivity_brl"]-row["historical_comparison_brl"],
+                                   row["partial_italy_brl"]-row["historical_italy_brl"],places=2)
+        self.assertEqual(rows[2]["partial_italy_brl"],rows[3]["partial_italy_brl"])
+        self.assertGreater(rows[2]["partial_sensitivity_brl"],rows[3]["partial_sensitivity_brl"])
+        other={**plan,"total_days":75}
+        actual=global_duration_rows([examples[2]],scenario,french,other,6.3)
+        self.assertIn(55,{r["france_days"] for r in actual})
+
+    def test_italy_source_update_preserves_archive_and_requires_reapproval(self):
+        from unittest.mock import patch
+        from attractions_model import load_attractions
+        from tools.audit_fin06a_financial_traceability import consumer_fixture
+        from tests.test_fin06b_financial_adoption import italy_fixture
+        from financial_adoption_model import adopt_italy, decisions, resolve_adoptions
+        from financial_adoption_archive import export_financial_decisions, restore_financial_records, publish_restored
+        from route_budget_model import current_itinerary_projection
+        from financial_dashboard_model import dashboard_projection
+        catalog=load_attractions()
+        plan=consumer_fixture(catalog)
+        inputs=italy_fixture(plan)
+        old=load_honeymoon()
+        for row in old["prices"]:
+            if row["id"]=="vatican_online":
+                row["eur_per_person"]=25
+        state={"rec03a_identity":"fin06c3"}
+        with patch("financial_adoption_model.load_honeymoon",return_value=old):
+            adopt_italy(state,plan,inputs)
+        archive=export_financial_decisions(state,plan)
+        active,status=resolve_adoptions(plan,decisions(state,plan),1000)
+        self.assertNotIn("italy",active)
+        self.assertEqual(status["italy"]["state"],"review")
+        fresh={"rec03a_identity":"fin06c3"}
+        publish_restored(fresh,plan,restore_financial_records(archive,plan))
+        self.assertEqual(export_financial_decisions(fresh,plan),archive)
+        adopt_italy(fresh,plan,inputs)
+        result=current_itinerary_projection(load_data(),False,plan,catalog=catalog,adoptions=decisions(fresh,plan))
+        self.assertTrue(result["italy_hypothesis_adopted"])
+        self.assertEqual(sum(row["amount_brl"] for row in result["rows"]),result["partial_total_brl"])
+        dashboard_projection(result)
+        revised={**plan,"italy_days":15,"total_days":75}
+        active,status=resolve_adoptions(revised,decisions(fresh,revised),1000)
+        self.assertNotIn("italy",active)
+        self.assertEqual(status["italy"]["state"],"review")

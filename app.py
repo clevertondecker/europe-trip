@@ -1713,7 +1713,18 @@ elif page == "Orçamento":
             if st.checkbox("Consultar referências de passagens, seguro e instalação",key="fin06c3_sim_context"):
                 from financial_quotes_ui import render_trip_expense_references
                 render_trip_expense_references()
+            from hashlib import sha256
+            from dq21_travel_model import invalidate_airfare_handoff
+            air_scope=sha256(repr((st.session_state.get("rec03a_identity"),active_plan()["plan_id"],
+                active_plan()["departure_date"],simulated_italy_days,stay,selected_base_id,scenario_id,flight_budget)).encode()).hexdigest()[:20]
+            if not custom:
+                st.session_state.pop("fin06c3_airfare_handoff",None)
+            elif invalidate_airfare_handoff(st.session_state,air_scope):
+                st.info("Itinerário ou provisão alterados: ajuste aéreo preparado removido desta alternativa. Revise os trechos.")
             with st.expander("Alterações adicionais às outras verbas", expanded=focus=="flight"):
+                if custom and len(flight_components)==1:
+                    from financial_quotes_ui import render_airfare_hypothesis
+                    render_airfare_hypothesis(air_scope,flight_budget)
                 st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
                 ratio=stay/french["french_days"]
@@ -1734,7 +1745,7 @@ elif page == "Orçamento":
                 extra1,extra2,extra3,extra4=st.columns(4,gap="small")
                 with extra1:
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
-                                                 max_value=25000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
+                                                 max_value=100000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
                     if len(flight_components)==1:
                         st.caption("Total aéreo hipotético do casal: "+money_brl(flight_budget+flight_delta)+". Não é cotação nem adoção persistida.")
                 with extra2:

@@ -99,3 +99,13 @@ Tentativa de reconfirmar tarifas sazonais SWISS FLN–FCO e easyJet NAP–BSL n�
 Impacto do Optimus €120→150: +€120 em A/B e +€150 em C/D. Vaticano +€4/casal quando selecionado. Não preencher provisão restante com zero. Não aplicar automaticamente qualquer hipótese. Diferenças aritméticas versus R$14.636: +R$5.018,74 / +R$8.735,74 / +R$14.185,24, não comparação de escopo equivalente.
 
 **Fechamento de coleta:** encerrada a rodada de pesquisa delimitada; não confundida com confirmação de preços, critério de aceite integral ou autorização de merge. Pendências externas que exigem cotação real: hospedagens de setembro 2027; itinerário completo e bagagens quando base/aeroportos e datas forem escolhidos; seguro contratual de 70–75 dias para dois; quantidades de instalação; valores opcionais. Não há benefício em colecionar mais anúncios de duração incompatível. Próximos passos do PR são validar integração, jornada FIN03B/FIN06B1, CI e usabilidade. FIN06D não deve ser aberto antes dessa avaliação. Nenhuma reserva, dado privado ou mudança de schema.
+
+
+## Correções do review final
+
+- Ajustadas três expectativas FIN03B pela diferença de €4/casal do Vaticano (R$25,20 a 6,30), sem alterar asserções de reconciliação.
+- Preparação explícita de diárias e perfil Roma/Maiori no editor ITA03 existente, com taxas e cafés ainda a confirmar; cópia existente para FIN03B. Transporte complementar pode ser preparado separadamente após declarar atribuição à Itália. Nenhuma alteração automática da seleção de visitas, do plano ou do archive.
+- Passagens: hipótese manual estruturada por trecho, bagagens e acessos adicionais, com confirmação de escopo, valor desconhecido bloqueando transferência e delta encaminhado ao controle existente; escopo da alternativa revalidado quando cidade, período ou referência mudar. Não é cotação e não persiste como decisão oficial. Sobreposição depende de declaração do usuário, inclusive traslados FIN03B.
+- Sensibilidade A–D via scenario_total, com temporada ajustada e provisão italiana substituída pelo subtotal parcial apenas para ilustração; total completo continua desconhecido. Comparador manual inclui 55 dias quando Itália tem 15.
+- Textos do exemplo derivados do catálogo, fontes e taxas publicadas separadas de provisões editoriais; painéis de passagens/seguro/instalação em abas, composição opcional de itens FIN06C1 por quantidade, sem coworking ou lavanderia automática.
+- Novos testes de escopo aéreo, sensibilidade global, revalidação do digest, archive e ledger. CI e validação visual do novo HEAD ainda não confirmadas.
