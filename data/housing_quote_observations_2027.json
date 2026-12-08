@@ -3956,9 +3956,9 @@
       "base_id": "colmar",
       "listing_id": "21368",
       "name": "Appartement meublé Colmar – 46 m²",
-      "source_url": "https://www.morningcroissant.fr/appartement/appartement-meuble-colmar-21368",
-      "source_locator": "Description, Détails, Loyer et Modalités; unité-type et photos non contractuelles.",
-      "snapshot_age": "Page consultée le 08/12/2026; actualité de l'annonce non confirmée.",
+      "source_url": "https://www.morningcroissant.fr/appartement/appartement-tout-equipe-a-louer-21368",
+      "source_locator": "L27–48, L49–114, L116–136; L337–341 regras.",
+      "snapshot_age": "Página individual consultada em 08/12/2026; indexação de uma semana.",
       "capacity": 2,
       "size_m2": 46,
       "rent_monthly": 790,
@@ -4006,8 +4006,8 @@
       "base_id": "mulhouse",
       "listing_id": "45041",
       "name": "Suite Aube – Maison Barfusser",
-      "source_url": "https://www.morningcroissant.fr/appartement/suite-aube-45041",
-      "source_locator": "Description, Détails, Loyer, Modalités e regras de energia/seguro.",
+      "source_url": "https://www.morningcroissant.fr/appartement/electricite-et-internet-inclus-45041",
+      "source_locator": "L45–108, L109–203, L417–431.",
       "snapshot_age": "Snapshot indexado antigo; não é confirmação de anúncio ativo.",
       "capacity": 4,
       "size_m2": 48,
@@ -4030,7 +4030,12 @@
       "source_status": "indexed_snapshot",
       "source_rechecked_at": null,
       "evidence_issues": [],
-      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade."
+      "notes": "Unidade distinta da Suite Coton. Excesso de eletricidade acima de 500 kWh/mês pode ser faturado; seguro obrigatório; enxoval opcional EUR 35/pessoa. Preço mensal anunciado, sem garantia de vigência, dois postos de trabalho ou disponibilidade. Reserva anunciada até seis meses antes; um espaço de trabalho com Ethernet e fibra anunciado, sem confirmação independente.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      }
     }
   ]
 }

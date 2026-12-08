@@ -586,7 +586,7 @@
       "days": [
         "sun"
       ],
-      "source_url": "https://www.le34.fr/",
+      "source_url": "https://www.le-34-mulhouse.fr/carte-menus/",
       "status": "operator_menu_2026",
       "checked_at": "2026-12-08",
       "notes": "Almoço dominical anunciado; mediante reserva. Sem sobremesa ou bebidas; reconfirmar menu e horário em 2027."
@@ -722,6 +722,36 @@
       "source_url": "https://le-fief.com/presentation-tarifs/",
       "checked_at": "2026-12-08",
       "notes": "HT (sem IVA), por pessoa; não equiparar ao plano residente."
+    },
+    {
+      "city": "franca",
+      "category": "Telefonia",
+      "venue": "Free Mobile",
+      "unit": "Série Free 150 GB / linha / mês",
+      "amount_eur": 12.99,
+      "source_url": "https://mobile.free.fr/",
+      "checked_at": "2026-12-08",
+      "notes": "Primeiros 12 meses, depois migração para Free 5G+; confirmar SIM, elegibilidade de visitante e roaming."
+    },
+    {
+      "city": "franca",
+      "category": "Telefonia",
+      "venue": "Free Mobile",
+      "unit": "Free 5G+ 350 GB / linha / mês",
+      "amount_eur": 19.99,
+      "source_url": "https://mobile.free.fr/fiche-forfait-free",
+      "checked_at": "2026-12-08",
+      "notes": "Sem desconto Freebox presumido; confirmar SIM, elegibilidade e países de roaming."
+    },
+    {
+      "city": "franca",
+      "category": "Limpeza",
+      "venue": "Carrefour",
+      "unit": "detergente de louça 500 ml",
+      "amount_eur": 0.79,
+      "source_url": "https://www.carrefour.fr/r/entretien-et-nettoyage/vaisselle/liquides-vaisselle?page=1",
+      "checked_at": "2026-12-08",
+      "notes": "Exemplo de catálogo, preço varia por loja; não aplicar desconto de múltiplas unidades."
     }
   ]
 }

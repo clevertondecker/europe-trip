@@ -61,6 +61,23 @@ jobs:
             python tools/benchmark_ux135_comparison.py --compare "${RUNNER_TEMP}/ux135c-before-$n.json" "${RUNNER_TEMP}/ux135c-after-$n.json" --output "${RUNNER_TEMP}/ux135c-delta-$n.json"
             if [[ "$candidate_repo" != "$PWD" ]]; then
               python tools/benchmark_ux135_comparison.py --bases "$n" --repeats 5 --output "${RUNNER_TEMP}/ux135c-live-$n.json"
+              python - "${RUNNER_TEMP}/ux135c-before-$n.json" "${RUNNER_TEMP}/ux135c-live-$n.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          before, live = [json.loads(Path(p).read_text()) for p in sys.argv[1:]]
+          if before["fixtures"].keys() != live["fixtures"].keys():
+              raise RuntimeError("Live benchmark fixture mismatch")
+          limited = {"open_logistica", "open_resumo", "open_custos", "open_rotina", "change_pair", "change_rent", "change_profile"}
+          for n, fixture in before["fixtures"].items():
+              updated = live["fixtures"][n]
+              if fixture.keys() != updated.keys():
+                  raise RuntimeError("Live benchmark operation mismatch")
+              for name, old in fixture.items():
+                  delta = updated[name]["wall_ms"]["median"] - old["wall_ms"]["median"]
+                  if name in limited and delta > 250:
+                      raise RuntimeError(f"Live median regression: {n} bases / {name} / +{delta:.1f} ms")
+          print("Live catalog performance gate OK (parity checked separately on identical inputs)")
+          PY
             fi
           done
       - name: Preserve measured results
