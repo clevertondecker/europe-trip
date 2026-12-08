@@ -1,0 +1,122 @@
+"""DATA51C2A: real public projection parity and focused editorial regressions."""
+from copy import deepcopy
+import json
+from unittest import TestCase
+
+from tools.audit_data51a_decision_readiness import run_audit, encode
+from tools.audit_data51c1_directed_logistics import bilateral_report, DEFAULT_LEDGER
+from tools.audit_data51c2a_practical_trip_readiness import (
+    audit, comparison, direction, effort, outing, read_internal_evidence, summary,
+)
+
+
+def ref(a,b,minutes=90,kind="published_route_minimum",**kw):
+    return {"origin_id":a,"destination_id":b,"status":"indicative",
+        "minutes":minutes,"source_url":"https://example.org/route",
+        "origin_station":a,"destination_station":b,"duration_kind":kind,
+        "mode":"rail","scope":"station_named_in_route_page",
+        "service_date":"2026-12-08","valid_for_2027":False,
+        "return_verified":False, **kw}
+
+
+def cell(go,back,dest="b"):
+    return {"destination_id":dest,"local":False,"mandatory":True,
+            "outbound":go,"inbound":back,"bilateral":True,
+            "semantic_blockers":["service_dates_not_aligned"]}
+
+
+class PracticalEffortTests(TestCase):
+    def test_thresholds_and_directional_states(self):
+        self.assertEqual([effort(v) for v in (90,91,150,151,210,211)],
+                         ["low","moderate","moderate","high","high","consider_overnight"])
+        a,b=ref("a","b"),ref("b","a",150)
+        both=outing(cell(a,{**b,"service_date":"2026-12-09"}),{}, {})
+        self.assertEqual(both["state"],"bilateral_approximate")
+        self.assertEqual(both["effort"],"moderate")
+        self.assertEqual(both["total_reference"]["kind"],"sum_of_published_minima")
+        self.assertEqual(both["total_reference"]["minutes"],240)
+        for go,back,expected in ((a,{**b,"status":"unknown"},"outbound_only"),
+                                 ({**a,"status":"unknown"},b,"inbound_only")):
+            result=outing(cell(go,back),{}, {})
+            self.assertEqual(result["state"],expected)
+            self.assertIsNone(result["effort"])
+            self.assertIsNone(result["total_reference"])
+        mixed=outing(cell(a,{**b,"duration_kind":"service_duration"}),{}, {})
+        self.assertIsNone(mixed["total_reference"])
+        self.assertIn("mixed_duration_semantics_no_sum",mixed["alerts"])
+        missing=outing(cell({**a,"status":"unknown"},{**b,"status":"unknown"}),{}, {})
+        self.assertEqual(missing["state"],"unknown")
+
+    def test_station_and_partial_journey_guards(self):
+        a=ref("a","interlaken",120,destination_station="Interlaken West")
+        b=ref("interlaken","a",130,origin_station="Interlaken Ost")
+        result=outing(cell(a,b,"interlaken"),{}, {})
+        self.assertEqual(result["state"],"two_directions_incompatible")
+        self.assertIsNone(result["total_reference"])
+        self.assertEqual(direction(ref("a","vianden",60))["state"],"context_insufficient")
+        self.assertEqual(direction(ref("a","b",60,status="corridor_context"))["state"],"context_insufficient")
+        local=outing({"destination_id":"a","mandatory":True,"local":True},{},{})
+        self.assertEqual(local["state"],"local")
+        self.assertIsNone(local["effort"])
+
+    def test_comparison_does_not_reward_missing_direction(self):
+        a=outing(cell(ref("a","b"),ref("b","a")),{}, {})
+        c=outing(cell(ref("c","b",150),ref("b","c",150,status="unknown")),{}, {})
+        x=comparison({"base_id":"a","destinations":[a]},{"base_id":"c","destinations":[c]})
+        self.assertEqual([d["role"] for d in x["common"][0]["directions"]],["outbound"])
+        self.assertEqual(x["not_comparable"][0]["missing_roles"],["inbound"])
+
+    def test_real_context_is_not_promoted(self):
+        selected,contexts=read_internal_evidence()
+        key=("thionville","freiburg")
+        original=selected[key]
+        self.assertEqual(original["duration_min"],168)
+        self.assertEqual(original["source_crosscheck"]["status"],"pending")
+        self.assertEqual(contexts[key][0]["record"]["duration_min"],262)
+        result=direction(ref(*key,168,status="unusable_reference",evidence_present=True),
+                         original,contexts[key])
+        self.assertEqual(result["state"],"context_insufficient")
+        self.assertIsNone(result["minutes"])
+        self.assertIn("material_context_divergence",result["alerts"])
+        self.assertFalse(result["context"][0]["counts_as_selected"])
+
+    def test_live_scope_and_report(self):
+        selected,contexts=read_internal_evidence()
+        ledger=json.loads(DEFAULT_LEDGER.read_text(encoding="utf-8"))
+        source=run_audit(revision="data51c2a",paris_mandatory=True)
+        before=encode(source)
+        report=audit(source,selected=selected,contexts=contexts,ledger=ledger)
+        self.assertEqual(encode(source),before)
+        self.assertEqual(encode(report),encode(audit(source,selected=selected,contexts=contexts,ledger=ledger)))
+        base_rows=bilateral_report(source)
+        self.assertEqual([(r["base_id"],r["group"]) for r in base_rows],
+                         [(r["base_id"],r["group"]) for r in report["rows"]])
+        self.assertEqual(len(report["rows"]),34)
+        self.assertEqual(report["coverage"]["total"],442)
+        self.assertEqual(report["coverage"]["nonlocal"],438)
+        self.assertEqual(report["coverage"]["documentary_bilateral"],127)
+        for row,original in zip(report["rows"],base_rows):
+            self.assertEqual(row["coverage"]["nonlocal"],original["nonlocal"])
+            self.assertEqual(sum(row["coverage"]["states"].values()),13)
+            self.assertEqual(row["coverage"]["documentary_bilateral"],original["bilateral_qualified"])
+            for c,o in zip(row["destinations"],original["destinations"]):
+                self.assertEqual(c["destination_id"],o["destination_id"])
+                if c["state"]=="local":
+                    continue
+                for role in ("outbound","inbound"):
+                    self.assertEqual(c[role]["reference"],o[role])
+                    self.assertFalse(c[role]["valid_for_2027"])
+                    if c[role]["state"]=="classified":
+                        self.assertTrue(c[role]["reference"]["source_url"])
+                        self.assertEqual(c[role]["minutes"],o[role]["minutes"])
+                if c["state"]!="bilateral_approximate":
+                    self.assertIsNone(c["effort"])
+                    self.assertIsNone(c["total_reference"])
+        self.assertFalse(source["rec12d2_gate"]["implementation_authorized"])
+        self.assertEqual(report["decision"]["research_candidates"],[])
+        original=run_audit(revision="data51c2a")
+        other=audit(original,selected=selected,contexts=contexts,ledger=ledger)
+        self.assertEqual(other["coverage"]["total"],report["coverage"]["total"])
+        self.assertEqual(report["priorities"]["paris"],"must_visit")
+        self.assertEqual(other["priorities"]["paris"],"interested")
+        print("DATA51C2A_RESULT "+encode(summary(report)),flush=True)
