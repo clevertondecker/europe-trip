@@ -1,0 +1,18 @@
+# UX137B — Exploração e descoberta
+## Escopo
+B01–B08. `ux501_destination_discovery_ui.py` (st.columns por linha, linha 338 no baseline), renderizadores de wishlist encontrados por import, `ux132_coverage_page.py`, módulos de cobertura e `map_presentation_ui.py`/app.py. Não tocar motor de comparação.
+## Implementação
+- Descobrir: reduzir cabeçalho/filtros antes de resultados, busca principal, etapa preservada; cards adaptativos sem esticar resultado único, foto/legenda apropriadas, CTA e nome integral, paginação contextual e reset de filtros no vazio. Atrações com fonte e status de disponibilidade, sem inventar dados. Preservar 12 por página salvo justificativa.
+- Minha lista: layout operacional compacto por etapa/prioridade, distinguir já incluído/compatível/pendente, editar prioridade/remover/reconsiderar sem perda de estado; ação de montar roteiro clara, backup acessível sem avisos repetidos.
+- Cobertura: indicadores gerais compactos; domínio/recorte e detalhe juntos; filtros avançados recolhidos, pendências acionáveis, tabela responsiva, fontes e metodologia sob demanda. Não misturar denominadores ou criar ranking por cobertura.
+- Mapa: mapa/legenda e seleção de destino próximos, filtros principais simplificados; interação mobile sem hover obrigatório. Mantenha categorias independentes, não criar linhas de rota nem confundir marcador com reserva.
+## Aceite específico
+- M/discover e M/discover-italy: 390 px, uma coluna legível, nenhum nome/CTA quebrado por letras, detalhe acessível. D/discover: primeiro card e ação entram na primeira dobra se possível; medir baseline y1125; D/discover-filtered e último card não viram mídia gigante. Testar zero/um/dois resultados e paginação, alternância de etapa sem perda de filtro.
+- Wishlist vazia/preenchida: contagens, prioridades, elegibilidade, handoff e import/export invariantes; menor altura do que 5314 px mobile na fixture de 7 desejos sem ocultar informação essencial.
+- Cobertura base/transporte/atração/pendência: mesmas fontes, contagens, filtros e semântica; detalhe legível em M/U. Mapa validar fallback local e teste manual autorizado de mapa real, se disponível.
+## Contrato comum
+Atue como Staff Software Engineer e UX/UI especializado em Streamlit e jornada de planejamento. Leia `docs/qa/QA02B_VISUAL_AUDIT.md` e o baseline de evidências. Comece na main atualizada após QA02A/QA02B e UX137A (exceto A). Compare alterações recentes; não sobreponha trabalhos. Antes de editar, verifique renderizadores e state keys reais, selecione casos e obtenha evidência antes; arquivos citados são pontos de partida, não lista exaustiva. Implemente mudanças pequenas e reutilizáveis, preserve APIs, IDs/keys e callbacks quando possível; não duplique modelos/read models. Sem CSS para esconder conteúdo/forçar aprovação, sem valores inventados, sem mudanças nas regras de negócio, sem alterar o plano sem confirmação.
+## Validação comum
+- Testes unitários e AppTest/integração existentes; regressão de navegação, estado, confirmação, fontes e cálculos pertinentes.
+- Capturas antes/depois com mesmos fixtures, viewport e versões de dados; desktop 1440×900, mobile 390×844, ultrawide 3440×1440 nos casos prioritários, notebook 1280×800 em tela densa se relevante. Inspecionar imagens reais, não só CI. Verificar ação/título visíveis, texto/valores sem cortes, ausência de overflow global; scroll local de tabela explícito permitido.
+- Registrar arquivos e decisões, baseline/novo SHA, indicadores antes/depois e evidências por achado. Métricas são diagnóstico, não objetivo cego. Não remover explicações essenciais nem aumentar risco de interpretação. QA01 e testes convencionais verdes. Corrigir P1/P2 introduzidos antes de merge. Sem merge automático sem revisão.

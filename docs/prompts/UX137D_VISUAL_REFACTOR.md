@@ -1,0 +1,19 @@
+# UX137D — Planejamento e organização
+## Escopo
+D01–D08. `app.py`, `ux_planning_journey_ui.py`, `itinerary_flow_ui.py`, `smart_calendar_ui.py`, `ux120_organizer_navigation.py`, `ux48_weekend_groups_ui.py`, `travel_dashboard_ui.py` e renderizador das pesquisas a localizar. Editor de visita/grupo aberto: capturar baseline pontual.
+## Implementação
+- Visão geral: etapas, próxima ação, pendências e subtotal parcial em leitura compacta; detalhes e configuração secundários; números por etapa, viagem e rascunho separados.
+- Meus destinos: lista de gestão com foto menor, filtros/agrupamento por etapa e status, ações no item, inclusão de desejos compatíveis explícita; vazio com ação única; preservar acesso ao catálogo e edição.
+- Organizar: controles de etapa e modo perto do título; eliminar duplicidade de hero/KPIs/CTA; fila por estado, período, data. Manter organização opcional e dias protegidos.
+- Calendário semanal e completo: validar o roteamento atual (Completo mostra workspace, não calendário evidente). Investigar antes de mudar; mostrar calendário reconhecível usando modelo existente ou propor renomeação explícita se objetivo for outro; não mascarar discrepância com título QA. Agenda/cartões no mobile, tabela acessível, navegação por semana/período, propostas separadas de compromissos.
+- Grupos: agenda compacta de fins de semana livre/descanso/viagem, ação contextual criar/editar, grupo com percurso, data, pernoite e estado; sem replicar motor de conflitos. Estados vazio/preenchido, desabilitado com motivo.
+- Pesquisas/decisões: separar consulta por propósito, prioridades e fonte oficial, somente leitura. Sem inventar status.
+## Aceite específico
+- D/overview, destinations/empty, tasks/decisions, organize Italy/Europa, week/full e groups vazio/preenchido; M/overview, destinations, organize, week/groups; U/overview, destinations, full. Primeiras ações e lista/calendário mais cedo, sem ocultar status. Testar transição etapa/mode, editor, conflito, descanso, pernoite, confirmação e backup; plano e grupos reconciliados pelo código existente.
+- QA-B3: validar cenário completo por conteúdo específico, medir geometria final e comparação visual. Se calendário completo exigir mudança de domínio, separar decisão antes de implementar.
+## Contrato comum
+Atue como Staff Software Engineer e UX/UI especializado em Streamlit e jornada de planejamento. Leia `docs/qa/QA02B_VISUAL_AUDIT.md` e o baseline de evidências. Comece na main atualizada após QA02A/QA02B e UX137A (exceto A). Compare alterações recentes; não sobreponha trabalhos. Antes de editar, verifique renderizadores e state keys reais, selecione casos e obtenha evidência antes; arquivos citados são pontos de partida, não lista exaustiva. Implemente mudanças pequenas e reutilizáveis, preserve APIs, IDs/keys e callbacks quando possível; não duplique modelos/read models. Sem CSS para esconder conteúdo/forçar aprovação, sem valores inventados, sem mudanças nas regras de negócio, sem alterar o plano sem confirmação.
+## Validação comum
+- Testes unitários e AppTest/integração existentes; regressão de navegação, estado, confirmação, fontes e cálculos pertinentes.
+- Capturas antes/depois com mesmos fixtures, viewport e versões de dados; desktop 1440×900, mobile 390×844, ultrawide 3440×1440 nos casos prioritários, notebook 1280×800 em tela densa se relevante. Inspecionar imagens reais, não só CI. Verificar ação/título visíveis, texto/valores sem cortes, ausência de overflow global; scroll local de tabela explícito permitido.
+- Registrar arquivos e decisões, baseline/novo SHA, indicadores antes/depois e evidências por achado. Métricas são diagnóstico, não objetivo cego. Não remover explicações essenciais nem aumentar risco de interpretação. QA01 e testes convencionais verdes. Corrigir P1/P2 introduzidos antes de merge. Sem merge automático sem revisão.
