@@ -134,7 +134,7 @@ def corridor_candidates(base,destination,products):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
     if {base,destination}=={"mulhouse","freiburg"}:
-        ids.add("dual_1")
+        ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
         ids.add("db_luxemburg_spezial")
     return [p["id"] for p in products if p["id"] in ids]

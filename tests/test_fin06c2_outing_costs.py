@@ -83,3 +83,42 @@ class OutingCostResearchTests(unittest.TestCase):
             complementary_range([(cts,0)],6,7)
         with self.assertRaises(ValueError):
             complementary_range([],6,7)
+
+
+    def test_riquewihr_ticket_is_not_per_leg_and_scope_is_explicit(self):
+        from outing_cost_evidence import complementary_range
+        bus=planning_references_for_destination("riquewihr")[0]
+        self.assertEqual(bus["unit"],"person_ticket")
+        self.assertEqual(bus["couple_unit_min"],8)
+        self.assertEqual(complementary_range([(bus,1)],6.3,7.1),(50.4,50.4))
+        self.assertEqual(complementary_range([(bus,2)],6.3,7.1),(100.8,100.8))
+        self.assertFalse(bus["included_in_budget"])
+
+    def test_prepare_complementary_handoff_requires_confirmation(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+import streamlit as st
+from outing_cost_evidence import planning_references_for_destination
+from route_budget_ui import _prepare_complementary_range
+from ux_widget_state import widget_state
+report={"base_id":"colmar","destination_details":{"riquewihr":{
+    "grouping_unresolved":False,
+    "complementary_references":planning_references_for_destination("riquewihr")}}}
+_prepare_complementary_range(report,"test",6.3,7.1)
+for name in ("low","high"):
+    st.number_input(name,min_value=0.,value=None,
+        **widget_state("fin04a_"+name+"_test",None,lambda x:x is None or x>=0))
+""",default_timeout=60).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        app.checkbox(key="fin04a_prepare_test").check().run()
+        select=app.selectbox(key="fin04a_extra_test_riquewihr_local_transport")
+        select.set_value(select.options[1]).run()
+        app.number_input(key="fin04a_extra_test_riquewihr_local_transport_riquewihr_fluo_4h_qty").set_value(2).run()
+        self.assertIsNone(app.number_input(key="fin04a_low_test").value)
+        button=next(b for b in app.button if b.key.startswith("fin04a_copy_extra_"))
+        self.assertTrue(button.disabled)
+        next(c for c in app.checkbox if c.key.startswith("fin04a_confirm_extra_")).check().run()
+        next(b for b in app.button if b.key.startswith("fin04a_copy_extra_")).click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.number_input(key="fin04a_low_test").value,100.8)
+        self.assertEqual(app.number_input(key="fin04a_high_test").value,100.8)

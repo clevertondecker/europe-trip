@@ -46,8 +46,11 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
                 or (destinations is not None and row["destination_id"] not in destinations)
                 or row["category"] not in {"local_transport","extra_hotel"}
                 or row["currency"] not in {"EUR","CHF"}
-                or row["unit"] not in {"person_day","group_day","person_oneway","room_night"}
-                or not is_https_url(row["source_url"]) or not row["validity_period"] or not row["notes"]):
+                or row["unit"] not in {"person_day","group_day","person_oneway","person_ticket","room_night"}
+                or not is_https_url(row["source_url"])
+                or not isinstance(row.get("additional_source_urls",[]),list)
+                or any(not is_https_url(u) for u in row.get("additional_source_urls",[]))
+                or not row["validity_period"] or not row["notes"]):
             raise ValueError("Referência complementar inválida")
         parse_iso_date(row["verified_at"])
         for v in (row["amount"],row.get("amount_max",row["amount"])):
@@ -98,7 +101,7 @@ def planning_references_for_destination(destination_id, data=None):
     for row in data.get("planning_references",[]):
         if outing_destination_id(row["destination_id"])!=destination_id:
             continue
-        multiplier=2 if row["unit"] in {"person_day","person_oneway"} else 1
+        multiplier=2 if row["unit"] in {"person_day","person_oneway","person_ticket"} else 1
         result.append({**row,"couple_unit_min":float(Decimal(str(row["amount"]))*multiplier),
                        "couple_unit_max":float(Decimal(str(row.get("amount_max",row["amount"])))*multiplier),
                        "included_in_budget":False})

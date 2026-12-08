@@ -14,7 +14,7 @@ COUNTRIES = {"paris":"FR", "colmar":"FR", "reims":"FR", "dijon":"FR", "basel":"C
              "bern":"CH", "interlaken":"CH", "freiburg":"DE", "luxembourg_city":"LU",
              "brussels":"BE", "bruges_be":"BE", "amsterdam":"NL"}
 DOMAINS = {"sncf-connect.com", "ter.sncf.com", "ouigo.com", "bahn.de", "sbb.ch", "cfl.lu",
-           "belgiantrain.be", "b-europe.com", "nsinternational.com", "eurostar.com", "tgv-lyria.com"}
+           "belgiantrain.be", "b-europe.com", "nsinternational.com", "eurostar.com", "tgv-lyria.com", "rvf.de"}
 GAPS = {"research_pending", "source_no_price", "technical_failure", "ambiguous_destination",
         "insufficient_conditions", "non_rail_offer", "unavailable_on_date", "historical_not_reproduced"}
 HISTORICAL = {"corroborated_price", "divergent_price", "not_reproduced", "not_reproduced_nonrail"}

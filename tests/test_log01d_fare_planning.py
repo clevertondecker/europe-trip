@@ -103,7 +103,9 @@ render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"]
         self.assertEqual(by_id["dual_1"]["couple_amount"],29.60)
         self.assertEqual(by_id["fluo_group_weekend"]["couple_amount"],40)
         self.assertNotIn("dual_2_family",by_id)
-        self.assertEqual(corridor_candidates("freiburg","mulhouse",products),["dual_1"])
+        self.assertEqual(set(corridor_candidates("freiburg","mulhouse",products)),{"dual_1","dual_2_rvf","dual_2_combi_rvf"})
+        self.assertEqual(by_id["dual_2_rvf"]["couple_amount"],28.10)
+        self.assertEqual(by_id["dual_2_combi_rvf"]["couple_amount"],35.10)
         self.assertFalse(corridor_candidates("luxembourg","trier",products))
 
 

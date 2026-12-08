@@ -1088,6 +1088,22 @@
       "verified_at": "2026-12-08",
       "validity_period": "01/11–23/12, tabela sazonal sem ano explícito",
       "notes": "Alternativa sazonal do mesmo quarto; café, taxas e serviço incluídos segundo operador; não somar às demais temporadas."
+    },
+    {
+      "id": "riquewihr_fluo_4h",
+      "destination_id": "riquewihr",
+      "category": "local_transport",
+      "amount": 4,
+      "currency": "EUR",
+      "unit": "person_ticket",
+      "source_url": "https://www.fluo.grandest.fr/tarifs/?_sft_frequences=occasionnel&_sft_profils=grand-public&_sft_reseaux=68-haut-rhin",
+      "additional_source_urls": [
+        "https://www.tourisme-colmar.com/en/practical/travel-and-mobility/public-transport",
+        "https://www.fluo.grandest.fr/nouveaux-numeros/"
+      ],
+      "verified_at": "2026-12-08",
+      "validity_period": "Bilhete unitário 4h, rede regular Cars Fluo Haut-Rhin; tarifa consultada 2026.",
+      "notes": "Colmar–Riquewihr–Ribeauvillé via linha regional indicada pelo turismo local. €4 por adulto por bilhete de 4h, não por trecho. Um bilhete do casal €8; duas janelas €16 se necessário. Confirmar horário/linha, integração gratuita com TER elegível e passes Alsa+; não cobrar se já coberto. Não representa custo interurbano integral de todas as bases."
     }
   ]
 }

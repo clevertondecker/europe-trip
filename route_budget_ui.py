@@ -279,12 +279,14 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}')
                 if detail.get("complementary_references"):
                     st.markdown("**Referências complementares — ainda não somadas**")
-                    labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","room_night":"quarto/noite"}
+                    labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
                     for ref in detail["complementary_references"]:
                         lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
                         price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
                         st.markdown(f'[{ref["id"]}]({ref["source_url"]}) · {ref["currency"]} {price} / {labels[ref["unit"]]}')
                         st.caption(ref["validity_period"]+" · "+ref["verified_at"]+" · "+ref["notes"])
+                        for i,url in enumerate(ref.get("additional_source_urls",[]),1):
+                            st.markdown(f"[Fonte complementar {i}]({url})")
                     st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
                 _render_directional_choice(plan, dest, detail, context, adopted,
                                            editable=result is None and not detail["grouping_unresolved"])

@@ -2490,7 +2490,9 @@
       "name": "Ticket Dual 2 — família",
       "operator": "TER Fluo",
       "source_url": "https://www.ter.sncf.com/grand-est/tarifs-cartes/tarifs-transfrontaliers/tickets-Dual",
-      "additional_source_urls": [],
+      "additional_source_urls": [
+        "https://www.rvf.de/fr/fahrkarten/einzel-und-tageskarten/dual-fahrkarte"
+      ],
       "checked_at": "2026-11-28",
       "amount_minor": 2810,
       "currency": "EUR",
@@ -2506,7 +2508,7 @@
         "rail"
       ],
       "reservations": null,
-      "conditions": "Fonte especifica 2 adultos acompanhados de 2 crianças de 4–11 anos; não assumir que o casal sem crianças pode usar esta fórmula.",
+      "conditions": "Fonte especifica 2 adultos acompanhados de 2 crianças de 4–11 anos; não assumir que o casal sem crianças pode usar esta fórmula. A página RVF tem regra diferente (até 2 crianças); a alternativa alemã é registrada separadamente, sem inferir equivalência dos canais.",
       "valid_for_2027": false
     },
     {
@@ -2616,7 +2618,7 @@
       "operator": "SBB",
       "source_url": "https://www.sbb.ch/en/offers/saver-day-pass?lang=en",
       "additional_source_urls": [],
-      "checked_at": "2026-11-28",
+      "checked_at": "2026-12-08",
       "amount_minor": 5200,
       "currency": "CHF",
       "price_kind": "from",
@@ -2634,7 +2636,7 @@
         "boat"
       ],
       "reservations": null,
-      "conditions": "Sem cartão Half Fare; compra antecipada 1 dia a 6 meses, quotas variáveis; reembolso gratuito em 30 min com login, depois excepcional.",
+      "conditions": "Sem cartão Half Fare; compra antecipada 1 dia a 6 meses, quotas variáveis; reembolso gratuito em 30 min com login, depois excepcional. Reconfirmado: CHF52 desde por adulto sem Half Fare; CHF29 exige cartão. Cotações de setembro de 2027 ainda fora da janela de 6 meses em 08/12/2026.",
       "valid_for_2027": false
     },
     {
@@ -2659,6 +2661,58 @@
       ],
       "reservations": null,
       "conditions": "Adultos 26–64: desconto de 30% na parte belga; segunda classe dentro de Luxemburgo gratuita; preço total depende do percurso; mínimo belga 2,60 EUR em segunda classe. Não presumir Train+.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "dual_2_rvf",
+      "name": "DuAL 2 — RVF (canal alemão)",
+      "operator": "RVF",
+      "source_url": "https://www.rvf.de/fr/fahrkarten/einzel-und-tageskarten/dual-fahrkarte",
+      "additional_source_urls": [],
+      "checked_at": "2026-12-08",
+      "amount_minor": 2810,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "group_day",
+      "group_min": 2,
+      "group_max": 4,
+      "couple_use": "group_allowed",
+      "fare_class": null,
+      "validity": "Da validação até 03h da manhã seguinte.",
+      "geography": "Rede RVF e trem Neuenburg am Rhein–Mulhouse. Não inclui rede urbana de Mulhouse.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "RVF anuncia dois adultos e até duas crianças de 4–11 anos. Compra nas máquinas DB (RVF/ofertas França) ou ponto de venda DB. Não assumir compra na França nem cobertura ICE/TGV; confirmar trajeto, condições e validade de 2027. Alternativa ao DuAL 1 e demais DuAL; não acumular.",
+      "valid_for_2027": false
+    },
+    {
+      "id": "dual_2_combi_rvf",
+      "name": "DuAL 2 combi — RVF (canal alemão)",
+      "operator": "RVF",
+      "source_url": "https://www.rvf.de/fr/fahrkarten/einzel-und-tageskarten/dual-fahrkarte",
+      "additional_source_urls": [],
+      "checked_at": "2026-12-08",
+      "amount_minor": 3510,
+      "currency": "EUR",
+      "price_kind": "fixed",
+      "price_unit": "group_day",
+      "group_min": 2,
+      "group_max": 4,
+      "couple_use": "group_allowed",
+      "fare_class": null,
+      "validity": "Da validação até 03h da manhã seguinte.",
+      "geography": "Rede RVF e trem Neuenburg am Rhein–Mulhouse; inclui rede urbana de Mulhouse.",
+      "modes": [
+        "rail",
+        "bus",
+        "tram"
+      ],
+      "reservations": null,
+      "conditions": "RVF anuncia dois adultos e até duas crianças de 4–11 anos. Compra nas máquinas DB (RVF/ofertas França) ou ponto de venda DB. Não assumir compra na França nem cobertura ICE/TGV; confirmar trajeto, condições e validade de 2027. Alternativa ao DuAL 1 e demais DuAL; não acumular.",
       "valid_for_2027": false
     }
   ],
