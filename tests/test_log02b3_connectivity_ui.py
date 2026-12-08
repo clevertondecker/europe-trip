@@ -123,6 +123,10 @@ render_comparison_access(["mulhouse","strasbourg"],{"mulhouse":"Mulhouse","stras
         def total():
             return next(m.value for m in app.markdown if "page-stat__label'>Total simulado" in m.value)
         clean()
+        self.assertTrue(app.checkbox(key="ux127_custom_simulation").value)
+        # Compare fallback and return against the same read-only mode.
+        app.checkbox(key="ux127_custom_simulation").uncheck().run()
+        clean()
         baseline=total()
         self.assertTrue(any("Escopo e limitações" in t.value.columns for t in app.dataframe))
         with patch.dict(sys.modules,{"budget_composition_model":None,"budget_composition_ui":None}):

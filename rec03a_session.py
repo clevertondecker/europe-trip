@@ -32,7 +32,7 @@ def clear_recommendation_context(state, *, clear_finance=False):
         if isinstance(key, str) and (
             (key.startswith("rec03a_") and key != IDENTITY)
             or key.startswith(("ux111_", "ux112_", "ux114_", "ux128_source_", "rec08_", "data47e_", "housing01_", "ux135_"))
-            or (clear_finance and key.startswith(("fin02_", "fin03b_", "fin04a_", "fin05c_", "fin05d_", "fin06b_")))
+            or (clear_finance and key.startswith(("fin02_", "fin03b_", "fin04a_", "fin05c_", "fin05d_", "fin06b_", "fin06b1_")))
         ):
             state.pop(key, None)
     if clear_finance:
@@ -64,6 +64,12 @@ def identity_token(account_state, user=None):
 
 def sync_identity(state, token):
     if state.get(IDENTITY) != token:
+        if IDENTITY in state:
+            # A previous identity must not provide a generation or save acknowledgement.
+            for key in list(state):
+                if isinstance(key,str) and key.startswith("ux36_") and key!="ux36_cloud_dirty":
+                    state.pop(key,None)
+            state.pop("ux75_private_autosave_toggle",None)
         clear_recommendation_context(state,clear_finance=True)
         state[IDENTITY] = token
 

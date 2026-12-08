@@ -139,11 +139,21 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         french_budget=french_budget, exploratory=True)
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False):
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False):
     scope=italy_session_scope(plan)
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
     saved=stored.get("values",{}) if stored.get("scope")==scope else {}
+    if expanded and not exploratory and not saved:
+        from financial_adoption_model import decisions
+        previous=decisions(st.session_state,plan).get("italy",{}).get("inputs",{})
+        if previous:
+            variant=previous["variant"]
+            prefix="fin03b_"+scope+"_"+variant+"_"
+            saved={"fin03b_variant_"+scope:variant,
+                   **{prefix+k:float(v) for k,v in previous["values"].items() if v is not None},
+                   **{prefix+"airport_"+k:v for k,v in previous["allocations"].items()},
+                   prefix+"remaining_allowance":float(previous["remaining"])}
     rendered={}
     st.session_state[draft_key]={"scope":scope,"values":rendered}
     def tracked(widget,*args,**kwargs):
@@ -154,7 +164,14 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         rendered[key]=value
         st.session_state[draft_key]={"scope":scope,"values":dict(rendered)}
         return value
-    with st.expander("Etapa Itália · substituir a provisão histórica (opcional)"):
+    with st.expander("Etapa Itália · substituir a provisão histórica (opcional)",expanded=expanded):
+        if expanded and not exploratory and not disabled:
+            from financial_adoption_model import decisions
+            prior=decisions(st.session_state,plan).get("italy",{}).get("inputs")
+            if prior:
+                fx=tracked(st.number_input,"Câmbio da hipótese italiana (R$/€)",min_value=0.01,max_value=1000.,
+                           value=float(prior["fx"]),step=0.05,key="fin03b_review_fx_"+scope)
+                st.caption("Câmbio próprio da hipótese italiana; não altera as demais rubricas.")
         if disabled:
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
             return None
@@ -175,7 +192,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
             return None
         st.caption("Casal · referência selecionada "+scenario["label"]+" · Itália "+brl(reference,missing=REQUIRED)
                    +" · câmbio "+brl(fx,decimals=5,missing=REQUIRED)+"/€. "
-                   "Adoção somente nesta simulação; não altera datas, roteiro, planilha ou reservas.")
+                   "Usar nesta simulação não altera o orçamento atual. A adoção explícita pode atualizar o orçamento; não altera datas, roteiro, planilha ou reservas.")
         variants={s["id"]:s for s in data["scenarios"]}
         proposed=(plan.get("italy_proposal") or {}).get("variant")
         default=proposed if proposed in variants else "balanced"

@@ -43,7 +43,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
     if core_adopted:
         with st.expander("Hipóteses adotadas no orçamento atual"):
-            st.caption("Escolhas da sessão, independentes das simulações. Não são reservas; permanecem apenas nesta sessão.")
+            st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
             for kind in core_adopted:
                 label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
@@ -68,14 +68,23 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
         return report
+    if result is None:
+        from financial_adoption_model import remove_fare
+        orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"])
+        if orphaned:
+            with st.expander("Referências de passeios fora do roteiro atual"):
+                st.caption("Decisões preservadas para revisão, não incluídas no cálculo.")
+                for dest in sorted(orphaned):
+                    st.button("Remover referência de "+dest,key="fin06b1_orphan_"+context+"_"+dest,
+                              on_click=remove_fare,args=(st.session_state,plan,dest))
     for kind, item in report.get("adoption_status", {}).items():
         label = LABELS[kind]
         if item["state"] == "review":
             st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
             if context != "simulation":
-                from ux64_navigation_model import select_public_task
-                st.button("Revisar " + label + " em Simulações", key="fin06b_review_"+context+"_"+kind,
-                          on_click=select_public_task, args=(st.session_state,"Orçamento","Simulações"))
+                from financial_review_handoff import request_review
+                st.button("Revisar " + label, key="fin06b_review_"+context+"_"+kind,
+                          on_click=request_review, args=(st.session_state,plan,kind))
         else:
             st.caption(label + ": hipótese adotada no orçamento da viagem · " + item["name"]
                        + " · câmbio da adoção preservado; não é cotação confirmada.")
@@ -115,7 +124,19 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     state = report["price_state"]
     outing_label = outing_amount_label(report)
     if dashboard:
-        render_financial_dashboard(report, plan, view)
+        reference_view=None
+        if adopted:
+            try:
+                from route_budget_model import current_itinerary_projection
+                reference_view=dashboard_projection(current_itinerary_projection(data,source_live,plan,groups=st.session_state.get("ux48_weekend_groups")))
+            except (ValueError,KeyError,TypeError):
+                pass
+        if adopted:
+            from attractions_model import load_attractions
+            from continuity_ui import resolve_private_status, _private_store
+            durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
+            st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
+        render_financial_dashboard(report, plan, view, reference_view=reference_view)
     elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)
         reserve_col.caption("Reserva de emergência (já incluída)")
@@ -143,6 +164,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Itália: hipótese adotada para a duração atual, incluída no subtotal.")
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
+    from financial_quote_handoff import plan_scope
+    open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
     with (details_container if details_container is not None else nullcontext()):
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
@@ -178,7 +201,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.warning("O ajuste manual anterior de passeios (" +
                        money_brl(report["removed_manual_outing_delta_brl"]) +
                        ") não foi transferido automaticamente. " + guidance)
-        with st.expander("Origem, substituição e referências dos passeios"):
+        with st.expander("Origem, substituição e referências dos passeios",expanded=open_outings):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
                        " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +
@@ -192,6 +215,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 st.dataframe([{"Item": r["item"], "Moeda": r["currency"],
                                "Valor de referência": r["known_eur"], "Condição": r["condition"]}
                               for r in report["breakdown"]], hide_index=True, width="stretch")
+            if report.get("destination_details"):
+                st.dataframe([{"Destino":d["name"],"Parcelas consideradas":money_brl(d["known_brl"]) if d["known_brl"] is not None else "A pesquisar",
+                               "Atividades selecionadas":len(d["attraction_ids"]),
+                               "Transporte":"Hipótese adotada" if d["fare_adoption_state"]=="adopted" else "Revisar" if d["fare_adoption_state"]=="review" else "Referência / pendente",
+                               "Pendências":len(d["pending"])} for d in report["destination_details"].values()],hide_index=True,width="stretch")
             for dest, detail in report.get("destination_details", {}).items():
                 st.markdown("**" + detail["name"] + "**")
                 value = detail["known_brl"]
@@ -297,8 +325,10 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
                     return "Não incorporar este sentido"
                 item = options[i]
                 return f'€{item["couple_eur"]:g} · {item.get("observed_date") or "data histórica"} · {item["source_url"]}'
+            prior=(existing or {}).get("choices",{}).get(direction)
+            default=1+candidates.index(prior) if prior in candidates else 0
             idx = st.selectbox(label + " — referência a adotar", [None, *range(len(candidates))],
-                               format_func=label_option, key=key + "_" + direction)
+                               index=default,format_func=label_option, key=key + "_" + direction)
             choices[direction] = candidates[idx] if idx is not None else None
             if choices[direction] is not None:
                 item = choices[direction]

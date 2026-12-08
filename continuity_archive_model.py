@@ -21,7 +21,9 @@ from ux41_favorites_model import validate_favorites
 from ux502_destination_interests_model import empty_interests,validate_interests
 from ux48_weekend_groups_model import validate_groups,empty_groups
 
-ARCHIVE_SCHEMA=1
+from financial_adoption_archive import empty_financial_archive, validate_financial_archive
+
+ARCHIVE_SCHEMA=2
 ARCHIVE_KIND="nossa-europa-local-archive"
 MAX_FILE_BYTES=450_000
 MAX_DRAFTS=12
@@ -87,7 +89,8 @@ def make_archive(plan:dict,catalog:dict,context:dict|None=None,
                  calendar_drafts:list[dict]|None=None,
                  city_favorites:list[str]|None=None,
                  weekend_groups:dict|None=None,
-                 destination_interests:dict|None=None)->dict:
+                 destination_interests:dict|None=None,
+                 financial_adoptions:dict|None=None)->dict:
     validate_flow_backup(plan,catalog)
     continuation=validate_continuation(context or {},plan,catalog)
     studies=city_studies or []
@@ -112,6 +115,8 @@ def make_archive(plan:dict,catalog:dict,context:dict|None=None,
         "city_favorites":validate_favorites(city_favorites or [],load_research()),
         "destination_interests":validate_interests(
             destination_interests if destination_interests is not None else empty_interests()),
+        "financial_adoptions":validate_financial_archive(
+            financial_adoptions if financial_adoptions is not None else empty_financial_archive(plan),plan),
         "weekend_groups":validate_groups(
             weekend_groups if weekend_groups is not None else empty_groups(plan),plan,catalog),
     }
@@ -125,10 +130,13 @@ def validate_archive(document:dict,catalog:dict)->dict:
               "continuation","city_studies","calendar_drafts"}
     if (not isinstance(document,dict) or
         not required<=set(document) or
-        set(document)-required-{"city_favorites","weekend_groups","destination_interests"}):
+        set(document)-required-{"city_favorites","weekend_groups","destination_interests","financial_adoptions"}):
         raise ValueError("Formato do arquivo desconhecido")
-    if document["schema_version"]!=ARCHIVE_SCHEMA or document["kind"]!=ARCHIVE_KIND:
+    version=document["schema_version"]
+    if type(version) is not int or version not in (1,ARCHIVE_SCHEMA) or document["kind"]!=ARCHIVE_KIND:
         raise ValueError("Versão incompatível do arquivo de continuidade")
+    if (version == 1 and "financial_adoptions" in document) or (version == ARCHIVE_SCHEMA and "financial_adoptions" not in document):
+        raise ValueError("Seção financeira incompatível com a versão do arquivo")
     if document["storage"]!="local_file_only":
         raise ValueError("Arquivo declara tipo de armazenamento incompatível")
     try:
@@ -149,7 +157,8 @@ def validate_archive(document:dict,catalog:dict)->dict:
     fav=validate_favorites(document.get("city_favorites",[]),load_research())
     wishes=validate_interests(document.get("destination_interests",empty_interests()))
     weekends=validate_groups(document.get("weekend_groups",empty_groups(plan)),plan,catalog)
-    return {**document,"plan":plan,"continuation":context,
+    financial=validate_financial_archive(document.get("financial_adoptions",empty_financial_archive(plan)),plan)
+    return {**document,"schema_version":ARCHIVE_SCHEMA,"financial_adoptions":financial,"plan":plan,"continuation":context,
             "city_studies":deepcopy(studies),
             "calendar_drafts":deepcopy(calendars),
             "city_favorites":fav,
@@ -164,14 +173,29 @@ def export_archive(archive:dict,catalog:dict)->bytes:
     return raw
 
 
-def import_archive(blob:bytes,catalog:dict)->dict:
+def _unique_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("Campo duplicado no arquivo de recuperação")
+        result[key]=value
+    return result
+
+
+def import_archive_with_version(blob:bytes,catalog:dict)->tuple[dict,int]:
+    """Version is preview metadata only, never persisted in the normalized document."""
     if not isinstance(blob,bytes) or not 0<len(blob)<=MAX_FILE_BYTES:
         raise ValueError("Arquivo vazio ou muito grande")
     try:
-        raw=json.loads(blob.decode("utf-8"))
+        raw=json.loads(blob.decode("utf-8"),object_pairs_hook=_unique_object)
     except (UnicodeError,json.JSONDecodeError) as exc:
         raise ValueError("JSON de recuperação inválido") from exc
-    return validate_archive(raw,catalog)
+    normalized=validate_archive(raw,catalog)
+    return normalized,raw["schema_version"]
+
+
+def import_archive(blob:bytes,catalog:dict)->dict:
+    return import_archive_with_version(blob,catalog)[0]
 
 
 def persisted_data_fingerprint(archive:dict)->str:
@@ -188,6 +212,15 @@ def _interest_diff(before:dict,after:dict)->dict:
             "priority_changed":sum(old[k]!=new[k] for k in set(old)&set(new))}
 
 
+def financial_diff(before, after):
+    def flatten(section):
+        return {**{k:v for k,v in section["records"].items() if k!="fares"},
+                **{"fare:"+k:v for k,v in section["records"].get("fares",{}).items()}}
+    old,new=flatten(before),flatten(after)
+    return {"added":sorted(set(new)-set(old)), "removed":sorted(set(old)-set(new)),
+            "changed":sorted(k for k in set(old)&set(new) if old[k]!=new[k])}
+
+
 def preview_restore(current:dict,archive:dict,catalog:dict,
                     current_archive:dict|None=None)->dict:
     validate_plan(current)
@@ -200,12 +233,13 @@ def preview_restore(current:dict,archive:dict,catalog:dict,
     existing=(validate_archive(current_archive,catalog)
               if current_archive is not None else None)
     auxiliary_fields=(sorted(k for k in
-        ("destination_interests","weekend_groups","city_favorites",
+        ("financial_adoptions","destination_interests","weekend_groups","city_favorites",
          "city_studies","calendar_drafts")
         if existing is not None and existing.get(k)!=incoming.get(k)))
     wish_changes=(_interest_diff(existing["destination_interests"],
                                  incoming["destination_interests"])
                   if existing is not None else None)
+    financial_changes=financial_diff(existing["financial_adoptions"], incoming["financial_adoptions"]) if existing is not None else None
     has_changes=bool(changed or auxiliary_fields)
     relation=("same_plan_older" if same_id and other["revision"]<current["revision"]
               else "same_plan_same_revision_conflict" if same_id and
@@ -224,6 +258,7 @@ def preview_restore(current:dict,archive:dict,catalog:dict,
         "changed_fields":changed,
         "auxiliary_changed_fields":auxiliary_fields,
         "wishlist_changes":wish_changes,
+        "financial_changes":financial_changes,
         "expected_current_decisions_fingerprint":(
             persisted_data_fingerprint(existing) if existing is not None else None),
         "places_before":len(selected_rows(current,catalog)),
