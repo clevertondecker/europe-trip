@@ -13,7 +13,7 @@ from financial_quote_handoff import open_financial_quotes
 def render_budget_summary(data:dict,plan:dict,finance_live:bool)->None:
     st.markdown(page_header(
         "Visão financeira", "NOSSA EUROPA 2027 · ORÇAMENTO",
-        "Veja as despesas consideradas para o roteiro e o que ainda precisa ser pesquisado.",
+        "Quanto custará nossa viagem? Revise as despesas e as pendências do roteiro.",
         tag="Estimativa do roteiro", variant="compact",
     ),unsafe_allow_html=True)
     official=official_budget_for_plan(data,finance_live,plan)
