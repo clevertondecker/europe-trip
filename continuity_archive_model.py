@@ -173,11 +173,20 @@ def export_archive(archive:dict,catalog:dict)->bytes:
     return raw
 
 
+def _unique_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("Campo duplicado no arquivo de recuperação")
+        result[key]=value
+    return result
+
+
 def import_archive(blob:bytes,catalog:dict)->dict:
     if not isinstance(blob,bytes) or not 0<len(blob)<=MAX_FILE_BYTES:
         raise ValueError("Arquivo vazio ou muito grande")
     try:
-        raw=json.loads(blob.decode("utf-8"))
+        raw=json.loads(blob.decode("utf-8"),object_pairs_hook=_unique_object)
     except (UnicodeError,json.JSONDecodeError) as exc:
         raise ValueError("JSON de recuperação inválido") from exc
     return validate_archive(raw,catalog)

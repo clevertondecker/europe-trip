@@ -101,6 +101,8 @@ from financial_quote_handoff import (apply_reference_request, restore_simulation
     remember_simulation, ACTIVE as FIN05D_ACTIVE)
 if apply_reference_request(st.session_state,active_plan()):
     st.session_state["ux127_custom_simulation"]=True
+from financial_review_handoff import apply_review, review_focus, confirm_reset, cancel_review
+_fin06b1_pending_review=apply_review(st.session_state,active_plan())
 # Legacy outing handoffs must reach the single editor rather than the summary.
 if ((st.session_state.get("ux_area"),st.session_state.get("ux_section"))==("Meu roteiro","Meu planejamento")
         and st.session_state.get("ux45_origin") and st.session_state.get("flow_edit_target")):
@@ -1423,9 +1425,17 @@ elif page == "Orçamento":
         def _ux127_custom_changed():
             st.session_state["ux_mode"] = ("Simulação" if st.session_state["ux127_custom_simulation"] else "Oficial")
             _ux_mode_changed()
+        focus=review_focus(st.session_state,active_plan())
+        if _fin06b1_pending_review:
+            st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
+            a,b=st.columns(2)
+            a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
+            b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
         custom=st.checkbox("Personalizar premissas da simulação",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
+        if custom:
+            st.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",on_click=confirm_reset,args=(st.session_state,active_plan()))
         # Keep the mode switch above the result; render after inputs resolve.
         comparison_slot = st.container(key="fin05c_comparison")
         route_estimate_slot = st.container(key="fin04b_primary_estimate")
@@ -1468,8 +1478,9 @@ elif page == "Orçamento":
             variant="compact",
         ),unsafe_allow_html=True)
         reference_context=st.session_state.get(FIN05D_ACTIVE)
-        if custom and reference_context:
-            st.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
+        if custom and (reference_context or focus in ("food","italy","flight")):
+            if reference_context:
+                st.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
             advanced, basic = st.tabs(["Personalizar gastos","Principal"])
         else:
             basic, advanced = st.tabs(["Principal","Personalizar gastos"])
@@ -1548,6 +1559,9 @@ elif page == "Orçamento":
         inherited_housing=inherited.get("housing",{}).get("value")
         inherited_italy=inherited.get("italy",{}).get("value")
         with advanced:
+            if focus=="food":
+                st.markdown("#### Revisar alimentação do roteiro atual")
+                st.caption("Informe seu consumo e compare. Adotar é uma ação separada.")
             use_budget_dining=st.checkbox("Usar verba da planilha para restaurantes e bares",value=True,
                                          key="ux127_use_budget_dining",disabled=not custom or inherited_food is not None)
             preset = st.segmented_control("Estilo",["Econômico","Equilibrado","Mais ativo","Personalizado"],
@@ -1673,7 +1687,7 @@ elif page == "Orçamento":
             except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
                 logging.getLogger(__name__).exception("LOG02B3 budget references unavailable")
                 st.caption("Referências de chegada e retorno indisponíveis; a verba de passagens não foi alterada.")
-            with st.expander("Alterações adicionais às outras verbas"):
+            with st.expander("Alterações adicionais às outras verbas", expanded=focus=="flight"):
                 st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
                 ratio=stay/french["french_days"]
@@ -1752,6 +1766,7 @@ elif page == "Orçamento":
                 else:
                     italy_hypothesis=render_italy_budget_hypothesis(scenario,active_plan(),fx,disabled=not custom,
                                                                      french_budget=french,
+                        expanded=focus=="italy",
                         allow_current_adoption=custom and simulated_italy_days==active_plan()["italy_days"]
                         and scenario_id==active_plan()["budget_scenario"])
         route_details_slot = st.container(key="fin04b_route_details")

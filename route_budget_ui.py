@@ -143,6 +143,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.caption("Itália: hipótese adotada para a duração atual, incluída no subtotal.")
     if not dashboard and base_country(plan["base_city"]) != "França":
         st.warning("Base fora da França: provisões herdadas de moradia, alimentação e transporte não são preços locais confirmados.")
+    from financial_quote_handoff import plan_scope
+    open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
     with (details_container if details_container is not None else nullcontext()):
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
@@ -178,7 +180,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             st.warning("O ajuste manual anterior de passeios (" +
                        money_brl(report["removed_manual_outing_delta_brl"]) +
                        ") não foi transferido automaticamente. " + guidance)
-        with st.expander("Origem, substituição e referências dos passeios"):
+        with st.expander("Origem, substituição e referências dos passeios",expanded=open_outings):
             st.caption("Rubrica de passeios retirada integralmente: " + money_brl(report["removed_outing_amount_brl"]) +
                        " · provisão proporcional de partida: " + money_brl(report["inherited_outing_provision_brl"]) +
                        " · ajuste manual anterior: " + money_brl(report["removed_manual_outing_delta_brl"]) +

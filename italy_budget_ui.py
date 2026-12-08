@@ -139,7 +139,7 @@ def render_alternative_italy_budget(scenario, plan, fx, days, *, french_budget=N
         french_budget=french_budget, exploratory=True)
 
 
-def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False):
+def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french_budget=None, exploratory=False, allow_current_adoption=False, expanded=False):
     scope=italy_session_scope(plan)
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
@@ -154,7 +154,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
         rendered[key]=value
         st.session_state[draft_key]={"scope":scope,"values":dict(rendered)}
         return value
-    with st.expander("Etapa Itália · substituir a provisão histórica (opcional)"):
+    with st.expander("Etapa Itália · substituir a provisão histórica (opcional)",expanded=expanded):
         if disabled:
             st.caption("Personalize a simulação para testar uma hipótese italiana. A referência oficial não muda.")
             return None

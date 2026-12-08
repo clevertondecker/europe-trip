@@ -36,8 +36,51 @@ def render_financial_priorities(priorities, *, official=False):
         st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 
 
+def _render_decision_cards(report, plan, view):
+    from financial_review_handoff import request_review
+    from financial_adoption_model import remove_adoption
+    st.markdown("#### Revise as estimativas da sua viagem")
+    st.caption("Hipóteses e provisões, não preços contratados. Salve as decisões pelo controle privado do planejamento.")
+    cards = (("flight","Passagens","Revisar estimativa"),
+             ("italy","Lua de mel","Revisar custos italianos"),
+             ("food","Alimentação","Personalizar consumo"),
+             ("housing","Moradia","Consultar imóveis"),
+             ("outings","Passeios","Consultar custos por destino"))
+    statuses=report.get("adoption_status",{})
+    for key,title,action in cards:
+        group=view["by_key"].get(key)
+        if group is None:
+            continue
+        status=statuses.get(key,{})
+        with st.container(border=True):
+            left,right=st.columns([3,2])
+            left.markdown("**"+title+"**")
+            right.markdown("**"+_amount(group)+"**")
+            if status.get("state")=="review":
+                left.caption("Precisa de revisão · provisão mantida")
+                st.caption(status["reason"])
+            elif status.get("state")=="adopted":
+                left.caption("Hipótese adotada · "+" · ".join(group["states"]))
+                st.caption(status["name"])
+            else:
+                left.caption(" · ".join(group["states"]))
+            if key=="housing":
+                st.caption(str(housing_window(plan)["nights"])+" noites · taxas e deduções no detalhamento")
+            if key=="outings":
+                st.caption(str(len(report["destination_ids"]))+" destinos · despesas sem preço permanecem pendentes")
+            if key=="flight":
+                st.caption("Revisão exploratória; adoção de passagens não disponível.")
+            if status:
+                cols=st.columns([3,1])
+                cols[0].button("Revisar hipótese",key="fin06b1_card_"+key,on_click=request_review,args=(st.session_state,plan,key))
+                cols[1].button("Remover",key="fin06b1_remove_"+key,on_click=remove_adoption,args=(st.session_state,plan,key))
+            else:
+                st.button(action,key="fin06b1_card_"+key,on_click=request_review,args=(st.session_state,plan,key))
+
+
 def render_financial_dashboard(report, plan, view):
     """Render only presentation; caller owns the subtotal, range and widgets."""
+    _render_decision_cards(report,plan,view)
     cards = kpi_cards([
         {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
          "hint": "Parcelas consideradas", "icon": "▤"},
