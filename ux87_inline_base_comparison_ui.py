@@ -150,13 +150,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         st.warning("Não foi possível comparar essas cidades com os dados atuais. "
                    "Revise o escopo ou tente novamente.")
         return
-    st.markdown(section_heading(
-        "SUA COMPARAÇÃO", "Comparando " +
-        ", ".join(projection["names"][base] for base in selected),
-        f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis. '
-        "Referências de ida; retorno e horários de 2027 não confirmados.",
-        variant="compact",
-    ), unsafe_allow_html=True)
+    st.caption(f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis · mesma seleção em todas as áreas')
     from ux_widget_state import navigation_widget_state
     from ux113_comparison_panorama_ui import render_comparison_panorama
     areas=("Resumo","Logística","Custos","Rotina")
@@ -192,32 +186,41 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
             practical = project_selected_logistics(recommendation,scope,selected,
                 projection["destinations"],rec06_overlay=rec06_overlay)
             with practical_slot.container():
-                render_practical_logistics(practical,projection["names"])
+                render_practical_logistics(practical,projection["names"],include_sources=False)
             practical_rendered = True
         except Exception:
             _LOG.exception("DATA51C3 practical comparison unavailable")
             practical_slot.empty()
             st.info("Comparação de esforço indisponível; referências documentais de ida preservadas.")
-    if practical_rendered:
-        with st.expander("Matriz documental de ida e cobertura",expanded=False):
-            _render_choice_context(projection)
-            st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
-    else:
+    if not practical_rendered:
         _render_choice_context(projection)
         st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
     render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
-    _render_logistics_details(projection,selected)
+    with st.expander("Fontes e qualidade das informações",expanded=False):
+        if practical_rendered:
+            source_slot=st.empty()
+            try:
+                from practical_trip_comparison_ui import render_practical_sources
+                with source_slot.container():
+                    render_practical_sources(practical,projection["names"])
+            except Exception:
+                _LOG.exception("DATA51C3 source presentation unavailable")
+                source_slot.empty()
+                st.info("Detalhes de ida e retorno indisponíveis; fontes documentais preservadas abaixo.")
+            _render_choice_context(projection)
+            st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
+        _render_logistics_details(projection,selected,grouped=True)
     return review_slot
 
 
-def _render_logistics_details(projection,selected):
+def _render_logistics_details(projection,selected,*,grouped=False):
     from ux97_comparison_visual_ui import summary_panel_html
-    with st.expander("Cobertura da pesquisa · métricas documentais",expanded=False):
+    with (st.container() if grouped else st.expander("Cobertura da pesquisa · métricas documentais",expanded=False)):
         st.markdown(summary_panel_html(projection),unsafe_allow_html=True)
 
     # Keep historical explanatory information, without making the main
     # decision screen a long chain of paragraphs and counters.
-    with st.expander("O que sabemos e o que falta · detalhes",expanded=False):
+    with (st.container() if grouped else st.expander("O que sabemos e o que falta · detalhes",expanded=False)):
         total = len(projection["destinations"])
         # Compare the same dimension across all selected bases before showing
         # per-city details. Text wraps naturally for 2–5 cities and small screens.
@@ -276,7 +279,7 @@ def _render_logistics_details(projection,selected):
                    "preços de 2027 ainda precisam de confirmação. "
                    "Mínimos de ida não são duração total da viagem.")
     
-    st.caption("ⓘ nas células indica ressalva documental. Fontes e divergências estão disponíveis abaixo.")
+    st.caption("ⓘ nas referências documentais indica ressalva. Consulte as fontes se necessário.")
     # Sources no longer depend on first opening the technical matrix.
     if st.checkbox("Consultar fontes e ressalvas dos trajetos",
                    key="rec03a_inline_sources"):

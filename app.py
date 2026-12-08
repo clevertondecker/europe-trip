@@ -668,9 +668,15 @@ elif page == "Comparar cidades":
     # UX85: the recommended task and its results come before technical tools.
     # Both legacy widgets retain their keys, callbacks and optional access.
     _rec_activity = render_recommendation_activity(plan=active_plan())
-    render_contextual_shortcuts("comparison")
-    st.button("Consultar estudos e referências de cidades-base",
-              key="ux125b_open_base_studies",on_click=_ux125b_open_base_studies)
+    if st.session_state.get("ux112_active_view_shadow")=="Minha comparação":
+        with st.expander("Outras ações e estudos",expanded=False):
+            render_contextual_shortcuts("comparison")
+            st.button("Consultar estudos e referências de cidades-base",
+                      key="ux125b_open_base_studies",on_click=_ux125b_open_base_studies)
+    else:
+        render_contextual_shortcuts("comparison")
+        st.button("Consultar estudos e referências de cidades-base",
+                  key="ux125b_open_base_studies",on_click=_ux125b_open_base_studies)
 
 elif page == "Roteiro":
     itinerary = load_itinerary()

@@ -237,7 +237,7 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
     if area=="Logística":
         try:
             from log02b3_connectivity_ui import render_comparison_access
-            render_comparison_access(projection["base_ids"],projection["names"],plan)
+            render_comparison_access(projection["base_ids"],projection["names"],plan,compact=True)
         except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
             _LOG.exception("LOG02B3 arrival and return unavailable")
             st.info("Pesquisa de chegada e retorno indisponível; a matriz de destinos permanece válida.")
@@ -247,7 +247,7 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         economic=project_comparison_economics(projection,research,plan)
         if area=="Logística":
             from log01d_fare_planning_ui import render_fare_planning
-            render_fare_planning(economic)
+            render_fare_planning(economic,compact=True)
             return
         if area=="Custos":
             from rec08_economic_comparison_ui import render_from_comparison

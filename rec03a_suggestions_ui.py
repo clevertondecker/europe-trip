@@ -748,32 +748,36 @@ def render_suggestions(*,plan,discovery=None,research=None):
         st.button("Tentar novamente",key="rec03a_retry")
         return
 
-    st.markdown(section_heading(
-        "SEUS DESTINOS", f'Temporada europeia · {len(result["destinations"])} destinos',
-        "Este conjunto foi confirmado para pesquisa, não para o roteiro oficial.",
-        variant="compact",
-    ),unsafe_allow_html=True)
-    from ux99_base_cards_presentation import scope_chips
-    st.markdown(scope_chips([x["id"] for x in result["destinations"]],names),
-                unsafe_allow_html=True)
-    a,b=st.columns(2)
-    a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
-    b.button("Minha lista",key="rec03a_back_wishlist",
-             on_click=_go,args=("wishlist",))
-    st.caption("Os dados mostram mínimos de ida pesquisados. "
-               "Retorno, última milha, horários e custos de 2027 não confirmados.")
-    if result["state"]=="insufficient_evidence":
-        st.info("Ainda não há referências suficientes para uma comparação conclusiva.")
-    elif result["state"]=="partial_evidence":
-        st.info("As evidências são parciais. Não há grupo completo equivalente.")
-    if result["has_local_only"]:
-        st.caption("Destinos locais têm acesso urbano ainda não confirmado.")
-
     # Only expose distinct research modes once their shared prerequisite is
     # satisfied. The shadow remains untouched while editing the scope.
     modes=("Explorar alternativas","Minha comparação")
     view=st.segmented_control("Área da pesquisa",list(modes),
                               **navigation_widget_state("ux112_active_view", modes)) or st.session_state["ux112_active_view_shadow"]
+
+    scope_container=(st.expander(f'Destinos da comparação · {len(result["destinations"])} selecionados · '
+                    f'{sum(d["priority"]=="must_visit" for d in result["destinations"])} imperdíveis',expanded=False)
+                     if view=="Minha comparação" else st.container())
+    with scope_container:
+        st.markdown(section_heading(
+            "SEUS DESTINOS", f'Temporada europeia · {len(result["destinations"])} destinos',
+            "Este conjunto foi confirmado para pesquisa, não para o roteiro oficial.",
+            variant="compact",
+        ),unsafe_allow_html=True)
+        from ux99_base_cards_presentation import scope_chips
+        st.markdown(scope_chips([x["id"] for x in result["destinations"]],names),
+                    unsafe_allow_html=True)
+        a,b=st.columns(2)
+        a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
+        b.button("Minha lista",key="rec03a_back_wishlist",
+                 on_click=_go,args=("wishlist",))
+        st.caption("Os dados mostram mínimos de ida pesquisados. "
+                   "Retorno, última milha, horários e custos de 2027 não confirmados.")
+        if result["state"]=="insufficient_evidence":
+            st.info("Ainda não há referências suficientes para uma comparação conclusiva.")
+        elif result["state"]=="partial_evidence":
+            st.info("As evidências são parciais. Não há grupo completo equivalente.")
+        if result["has_local_only"]:
+            st.caption("Destinos locais têm acesso urbano ainda não confirmado.")
 
     options=[c["base_id"] for c in result["candidates"]]
     by_id={c["base_id"]:c for c in result["candidates"]}
@@ -781,7 +785,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
     selected=selected_card_bases(st.session_state,options)
     from rec03b_handoffs import reconcile_comparison_selection
     reconcile_comparison_selection(st.session_state,selected)
-    st.caption("Compare até cinco cidades; a base oficial só muda após uma confirmação explícita.")
+    if view=="Explorar alternativas":
+        st.caption("Compare até cinco cidades; a base oficial só muda após uma confirmação explícita.")
     if view=="Explorar alternativas":
         st.markdown(section_heading(
             "EXPLORAR ALTERNATIVAS", "Cidades-base para investigar",
@@ -833,11 +838,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if remaining:
                 st.caption("Pesquisa insuficiente, compatibilidade não demonstrada ou baixa compatibilidade: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
-        st.markdown(section_heading(
-            "MINHA COMPARAÇÃO", "Comparar minhas cidades",
-            "Os mesmos destinos em cada alternativa. A seleção não altera seu roteiro oficial.",
-            variant="compact",
-        ),unsafe_allow_html=True)
+        st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)
         review_slot=None
@@ -874,7 +875,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if unsupported:
                 st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
                            ", ".join(cities[base]["name"] for base in unsupported)+".")
-        st.markdown("#### Continuar montando meu roteiro")
+        st.divider()
+        st.markdown("#### Próximo passo")
         render_planning_handoff(plan,interests=wishes,
                                 discovery=discovery,research=research)
 
