@@ -307,10 +307,24 @@ class ComparisonVisualIntegrationTests(unittest.TestCase):
             name=next(x["name"] for x in load_research(include_candidates=True)["cities"] if x["id"]==base)
             self.assertIn(name,app.button(key="ux111_remove_"+base).label)
         self.assertEqual(app.button(key="ux112_open_exploration").label,"+ Cidade")
-        self.assertEqual(app.button(key="rec03a_handoff_planning").proto.type,"primary")
+        # UX136D prioritizes the official base review only in the valid
+        # summary. Planning remains primary when no review is available
+        # or in the unchanged detail areas.
+        from trip_plan_model import BASES
+        eligible=[base for base in choices if base in BASES and base!=plan["base_city"]]
+        review_buttons=[b for b in app.button if b.key=="ux114_open_review"]
+        self.assertEqual(len(review_buttons),int(bool(eligible)))
+        compact=app.segmented_control(key="ux135_area").value=="Resumo"
+        if compact:
+            self.assertEqual(sum(m.value=="#### Continuar planejamento" for m in app.markdown),1)
+        expected_type="secondary" if compact and eligible else "primary"
+        if review_buttons:
+            self.assertEqual(review_buttons[0].proto.type,"primary")
+        self.assertEqual(app.button(key="rec03a_handoff_planning").proto.type,expected_type)
         self.assertEqual(len(app.session_state[CHOICE]),5)
         if app.segmented_control(key="ux135_area").value!="Logística":
             app.segmented_control(key="ux135_area").set_value("Logística").run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("ux97-table" in x.value for x in app.markdown))
+        self.assertEqual(app.button(key="rec03a_handoff_planning").proto.type,"primary")
         self._assert_unchanged(app,plan,wishes)
