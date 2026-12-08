@@ -16,14 +16,18 @@ import subprocess
 import sys
 import time
 import urllib.request
+from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright, expect
 
 HERE = Path(__file__).resolve().parent
-CASES = [(str(n), width, height, "light")
-         for n in (2, 3, 5) for width, height in ((1440, 900), (390, 844))]
-CASES += [("2", 1440, 900, "dark"), ("partial", 1440, 900, "light")]
-NAMES = ("Strasbourg", "Mulhouse", "Colmar", "Lille", "Metz")
+CASES = [(str(n), width, height, "light", sidebar)
+         for n in (2, 3, 5) for width, height, sidebar in
+         ((1440, 900, "expanded"), (390, 844, "collapsed"))]
+CASES += [("2", 1440, 900, "dark", "expanded"),
+          ("partial", 1440, 900, "light", "expanded"),
+          ("2", 1440, 900, "light", "collapsed")]
+BASES = ("strasbourg", "mulhouse", "colmar", "lille", "metz")
 HEADINGS = ("O que pesa na decisão", "O que diferencia as cidades?",
             "O que ainda pode mudar a decisão", "Continuar planejamento")
 
@@ -37,7 +41,7 @@ def free_port():
 @contextlib.contextmanager
 def server(repo, out, theme):
     port = free_port()
-    env = dict(os.environ, QA_REPO=str(repo), PYTHONHASHSEED="0",
+    env = dict(os.environ, QA_REPO=str(repo), QA_ORACLE=str(out), PYTHONHASHSEED="0",
                STREAMLIT_BROWSER_GATHER_USAGE_STATS="false")
     # Never load external credentials from the workflow or the user's home.
     # Hosted runners have no production secrets; the fixture bypasses app.py.
@@ -75,47 +79,106 @@ def server(repo, out, theme):
                 proc.wait()
 
 
-def capture_case(browser, url, out, case, width, height, theme):
-    key = f"{case}-{width}-{theme}"
+def capture_case(browser, url, out, case, width, height, theme, sidebar):
+    key = f"{case}-{width}-{theme}-{sidebar}"
     folder = out / key
     folder.mkdir(exist_ok=True)
-    result = {"case": key, "viewport": [width, height], "theme": theme,
+    result = {"case": key, "viewport": [width, height], "theme": theme, "sidebar": sidebar,
               "images": [], "errors": [], "warnings": [], "sections": {}}
     context = browser.new_context(viewport={"width": width, "height": height},
                                   device_scale_factor=1, color_scheme=theme,
                                   locale="pt-BR", timezone_id="America/Sao_Paulo",
                                   reduced_motion="reduce", service_workers="block")
-    # Keep browser requests on the ephemeral Streamlit origin.
-    context.route("**/*", lambda route: route.continue_()
-                  if route.request.url.startswith(url + "/") else route.abort())
+    # Only the local origin and the production CSS font providers are allowed.
+    # Never allow external images, telemetry or arbitrary navigation.
+    def route_request(route):
+        request = route.request
+        target = urlparse(request.url)
+        if request.url.startswith(url + "/") or (
+                target.scheme == "https" and target.hostname in
+                {"fonts.googleapis.com", "fonts.gstatic.com"} and
+                request.resource_type in {"stylesheet", "font"}):
+            route.continue_()
+        else:
+            route.abort()
+    context.route("**/*", route_request)
     page = context.new_page()
     page.set_default_timeout(120_000)
     page.on("pageerror", lambda error: result["errors"].append(str(error)))
-    try:
-        page.goto(url + "/?case=" + case, wait_until="domcontentloaded")
-        page.get_by_role("button", name="Confirmar destinos e analisar", exact=True).click()
-        page.get_by_text("Minha comparação", exact=True).click()
-        for heading in HEADINGS:
-            expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible(timeout=120_000)
+    def settled():
+        expect(page.get_by_test_id("stApp")).to_have_attribute(
+            "data-test-script-state", "notRunning", timeout=120_000)
         expect(page.get_by_test_id("stException")).to_have_count(0)
         expect(page.get_by_test_id("stAlert").filter(has_text="Não foi possível carregar a análise")).to_have_count(0)
+        expect(page.get_by_test_id("stAlert").filter(has_text="A pesquisa está temporariamente indisponível")).to_have_count(0)
+
+    def nav(key, label):
+        page.locator(".st-key-" + key).get_by_text(label, exact=True).click()
+
+    def section(index):
+        # New renderers can keep semantic section IDs even if titles change.
+        semantic = page.locator('[data-qa-section="' +
+            ("cards", "tradeoffs", "pending", "actions")[index] + '"]')
+        if semantic.count():
+            return semantic
+        return page.get_by_role("heading", name=HEADINGS[index], exact=True)
+
+    def verify_summary():
+        for index in range(len(HEADINGS)):
+            expect(section(index)).to_be_visible(timeout=120_000)
+        settled()
         count = 2 if case == "partial" else int(case)
-        for name in NAMES[:count]:
-            expect(page.get_by_role("button", name="✕ " + name, exact=True)).to_be_visible()
-        cards = page.locator("article[data-base]")
+        expected_bases = list(BASES[:count])
+        oracle = json.loads((out / (case + ".json")).read_text(encoding="utf-8"))
+        if set(oracle) != set(expected_bases):
+            raise RuntimeError("Unexpected canonical base selection")
+        cards = page.locator('[data-base]:has([data-field="name"])')
         expect(cards).to_have_count(count)
-        for name in NAMES[:count]:
-            expect(cards.filter(has_text=name)).to_have_count(1)
-        page.evaluate("document.fonts.ready")
-        # Exercise the real navigation and ensure the same selected bases
-        # return to the summary. No official-plan confirmation is clicked.
-        page.get_by_text("Logística", exact=True).first.click()
-        expect(page.get_by_role("heading", name="O que pesa na decisão", exact=True)).to_have_count(0)
-        page.get_by_text("Resumo", exact=True).first.click()
-        expect(cards).to_have_count(count)
-        expect(page.get_by_role("heading", name=HEADINGS[-1], exact=True)).to_be_visible()
+        if cards.evaluate_all("(els) => els.map(el => el.dataset.base)") != expected_bases:
+            raise RuntimeError("Unexpected card order or duplicate base")
+        for base, fields in oracle.items():
+            card = cards.filter(has=page.locator('[data-field="name"]')).and_(
+                page.locator(f'[data-base="{base}"]'))
+            expect(card).to_have_count(1)
+            for field, value in fields.items():
+                cell = card.locator(f'[data-field="{field}"]')
+                expect(cell).to_be_visible()
+                expect(cell).to_have_text(value)
+            expect(page.locator(".st-key-ux111_remove_" + base).get_by_role("button")).to_be_visible()
+        preview_warning = page.get_by_test_id("stAlert").filter(
+            has_text="Prévia financeira inválida ou indisponível")
+        expect(preview_warning).to_have_count(1 if case == "partial" else 0)
+        expect(page.get_by_test_id("stAlert").filter(
+            has_text="Comparação econômica indisponível")).to_have_count(0)
+        expect(page.get_by_test_id("stAlert").filter(
+            has_text="Indicadores DATA51C3 indisponíveis")).to_have_count(0)
+        result["expected_fields"] = oracle
+        return cards
+
+    try:
+        page.goto(url + "/?case=" + case + "&sidebar=" + sidebar, wait_until="domcontentloaded")
+        page.get_by_role("button", name="Confirmar destinos e analisar", exact=True).click()
+        expect(page.locator(".st-key-ux112_active_view")).to_be_visible()
+        settled()
+        nav("ux112_active_view", "Minha comparação")
+        cards = verify_summary()
+        # The app can fall back to system fonts offline. Record actual loaded
+        # font faces, not document.fonts.check() alone (which accepts fallback).
+        result["fonts"] = page.evaluate("""async () => {
+            await document.fonts.ready;
+            return Array.from(document.fonts).filter(f => f.status === 'loaded')
+                .map(f => f.family + ':' + f.weight).sort();
+        }""")
+        nav("ux135_area", "Logística")
+        expect(cards).to_have_count(0)
+        settled()
+        nav("ux135_area", "Resumo")
+        cards = verify_summary()
+        expect(page.locator(".st-key-rec03a_handoff_planning").get_by_role("button")).to_be_visible()
         main = page.get_by_test_id("stMain")
         expect(main).to_be_visible()
+        side = page.get_by_test_id("stSidebar")
+        expect(side).to_have_attribute("aria-expanded", "true" if sidebar == "expanded" else "false")
         result["geometry"] = main.evaluate("""el => ({
             clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
             clientHeight: el.clientHeight, scrollHeight: el.scrollHeight
@@ -133,10 +196,10 @@ def capture_case(browser, url, out, case, width, height, theme):
         # Real viewport screenshots, tiled with overlap inside Streamlit's
         # scroll container. No CSS overrides to expand or hide content.
         for index, heading in enumerate(HEADINGS):
-            anchor = page.get_by_role("heading", name=heading, exact=True)
+            anchor = section(index)
             top = anchor.evaluate("(el, main) => el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop", main.element_handle())
             if index + 1 < len(HEADINGS):
-                next_anchor = page.get_by_role("heading", name=HEADINGS[index + 1], exact=True)
+                next_anchor = section(index + 1)
                 end = next_anchor.evaluate("(el, main) => el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop", main.element_handle())
             else:
                 end = result["geometry"]["scrollHeight"]
@@ -186,9 +249,9 @@ def main():
             try:
                 for theme in ("light", "dark"):
                     with server(repo, out, theme) as url:
-                        for case, width, height, selected_theme in CASES:
+                        for case, width, height, selected_theme, sidebar in CASES:
                             if theme == selected_theme:
-                                result = capture_case(browser, url, out, case, width, height, theme)
+                                result = capture_case(browser, url, out, case, width, height, theme, sidebar)
                                 report["cases"].append(result)
                                 print(result["case"], "errors:", len(result["errors"]), "warnings:", len(result["warnings"]), flush=True)
             finally:
