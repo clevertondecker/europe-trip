@@ -880,7 +880,7 @@ def render_stay_scenarios(projection,plan=None):
                         if o.get("deposit_eur") is not None:
                             st.caption("Caução anunciada: "+eur(o["deposit_eur"],missing="Pendente")+" (fora do custo).")
                         st.caption("Disponibilidade, espaço para trabalhar, taxas e contrato a confirmar.")
-                        if o.get("monthly_data47b"):
+                        if o.get("monthly_data47b") or o.get("rec06_caveats"):
                             st.caption(o["limitations"])
     with st.expander("Configurar alimentação",expanded=False):
         active_keys.update(key+"_"+suffix for suffix in _SCENARIO_COMMON)

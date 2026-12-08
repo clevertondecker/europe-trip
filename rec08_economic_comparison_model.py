@@ -450,7 +450,7 @@ def planning_references(row,basket):
     nights=basket["nights"]
     options=[]
     from housing_finance_model import (listing_key, monthly_stay_amount, monthly_finance_rows,
-                                       missing_supplement_fields, evidence_token)
+                                       missing_supplement_fields, evidence_token, rec06_monthly_caveats)
     window=[basket.get("checkin"),basket.get("checkout")]
     seen=set()
     for x in row["housing"]["rec06_listings"]:
@@ -465,12 +465,15 @@ def planning_references(row,basket):
             if x["short_stay_surcharge_eur_month"] is not None:
                 continue  # unresolved short-stay applicability
             monthly=x["monthly_eur_incl_charges"]
+        context=rec06_monthly_caveats(x,row["housing"].get("monthly_references",[]))
         options.append({"name":x["name"],"monthly_eur":monthly,
                         "amount_eur":round(monthly_stay_amount(monthly,nights),2),"source_url":x["source_url"],
                         "finance_id":"historical_rec06:"+str(listing_key(x["source_url"])),"finance_window":window,
                         "basis":"planning_estimate","size_m2":x["size_m2"],"bedrooms":x["bedrooms"],
                         "cleaning_eur":x["cleaning_eur"],"deposit_eur":x["deposit_eur"],
-                        "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027."})
+                        "limitations":"Pró-rata de 30 noites; verificar contrato, contas, taxas e 2027." +
+                            (" " + " ".join(context["caveats"]) if context else ""),
+                        **({"rec06_caveats":context["caveats"]} if context else {})})
     for option in monthly_finance_rows(row["housing"].get("monthly_references", []), basket, seen):
         # REC08/UX44's existing explicit hypothesis contract is EUR-only.
         # FIN02 retains original currencies; no implicit FX assumption here.
@@ -556,7 +559,7 @@ def scenario_housing_options(projection):
     an alias that REC08 suppressed, or use preliminary/expanded offers.
     A sample range is not a market average. No automatic selection.
     """
-    from housing_finance_model import listing_key, monthly_finance_rows
+    from housing_finance_model import listing_key, monthly_finance_rows, rec06_monthly_caveats
     result={}
     basket=projection["basket"]
     for base,row in projection["cities"].items():
@@ -579,11 +582,13 @@ def scenario_housing_options(projection):
                 if (source is None or (source.get("advertised_capacity") or 0)<2
                         or not (source.get("housing_monthly_terms") or {}).get("applicable")):
                     continue
+                context=rec06_monthly_caveats(source,housing.get("monthly_references",[]))
                 options.append({**option,"scenario_price_basis":"rec06_precedence",
                     "checked_at":source["checked_at"],
                     "identity_source_url":eligible[identity]["source_url"],
-                    "utilities_included":list(source.get("utilities_included",[])),
-                    "utilities_excluded":list(source.get("utilities_excluded",[])),
+                    "utilities_included":context.get("utilities_included",list(source.get("utilities_included",[]))),
+                    "utilities_excluded":context.get("utilities_excluded",list(source.get("utilities_excluded",[]))),
+                    **({"utilities_fully_included":False} if context else {}),
                     "limitations":option["limitations"]+
                         " Referência histórica detalhada prevalece sobre anúncio da mesma unidade; "
                         "sobretaxa de curta duração considerada quando aplicável."})

@@ -125,3 +125,5 @@ Próximo incremento: fechar itens faltantes e quantidades da cesta, confirmar al
 - Suite Aube: condições específicas estruturadas na ressalva de preço e propagadas ao FIN02/REC08; custos obrigatórios desconhecidos continuam pendentes. Colmar 21368 permanece preliminar.
 - Observações com identidade estável e finalidade explícita, localizador da evidência e estado de reconferência. Preços sem reconferência independente identificados como tais; não inferir preço atual. Painel optativo em abas com síntese e fontes.
 - Contratos de rotina reforçados e testes negativos, conversões, preservação de rubricas não relacionadas e propagação de ressalvas. CI e revisão visual ainda pendentes.
+
+Correção de CI (precedência REC06): Suite Aube 45041 já estava no catálogo REC06. A identidade DATA47B habilita a opção, mas não duplica nem substitui o preço detalhado REC06. As ressalvas da mesma unidade são propagadas em REC08 e FIN02; eletricidade condicionada não é tratada como integralmente incluída. Teste mantém a exigência original e cobre ambos os consumidores, unicidade, preço, taxas e utilidades pendentes.

@@ -147,7 +147,27 @@ render_grocery_price_examples()
         for caveat in ("Seguro residencial obrigatório", "500 kWh", "€80", "seis meses"):
             self.assertIn(caveat, aube["limitations"])
         self.assertFalse(aube["utilities_fully_included"])
+        self.assertEqual(aube["scenario_price_basis"], "rec06_precedence")
+        self.assertEqual(aube["monthly_eur"], 1240)
+        self.assertNotIn("electricity", aube["utilities_included"])
+        self.assertNotIn("electricity", aube["utilities_excluded"])
+        self.assertEqual(sum("45041" in x["finance_id"] for x in options["mulhouse"]), 1)
         self.assertFalse(any("21368" in x["finance_id"] for x in options["colmar"]))
+        from data26a_housing_evidence_model import project_housing_evidence
+        from housing_finance_model import housing_finance_options, missing_supplement_fields
+        from rec06_base_research_model import load_rec06
+        from rec08_economic_comparison_model import housing_window
+        research = load_research(include_candidates=True)
+        rows = housing_finance_options(housing_window(), research, project_housing_evidence(research=research), load_rec06())
+        matches = [row for row in rows if "45041" in row["id"]]
+        self.assertEqual(len(matches), 1)
+        row = matches[0]
+        self.assertEqual(row["kind"], "historical_rec06")
+        self.assertEqual(row["amount"], 1240)
+        self.assertIn("Seguro residencial obrigatório", " ".join(row["limitations"]))
+        self.assertNotIn("electricity", row["utilities_included"])
+        self.assertIn("utilities_total", missing_supplement_fields(row))
+        self.assertFalse(row["complete_expense"])
 
 
     def test_adoption_archive_roundtrip_and_digest_revalidation(self):
