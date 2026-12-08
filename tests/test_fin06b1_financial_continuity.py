@@ -177,6 +177,41 @@ class FinancialReviewNavigationTests(unittest.TestCase):
         self.assertEqual(state["scenario_base_selected"],"strasbourg")
         self.assertEqual(decisions(state,changed),{})
 
+    def test_valid_rec04_handoff_after_scope_change_preserves_candidate(self):
+        from financial_review_handoff import enter_simulations
+        from financial_quote_handoff import remember_simulation,SIM_DRAFT
+        from rec04_simulation_handoff import request_simulation,apply_simulation_request,valid_context
+        plan=consumer_fixture(load_attractions())
+        state={"rec03a_identity":"owner-fixture","advisor_plan":deepcopy(plan),"rec03a_scope":("old",)}
+        enter_simulations(state,plan)
+        state["unified_flight_extra"]=500
+        remember_simulation(state,plan,plan["base_city"],plan["total_days"]-plan["italy_days"],True)
+        changed={**plan,"base_city":"strasbourg"}
+        state["advisor_plan"]=deepcopy(changed)
+        state["rec03a_scope"]=("new",)
+        request_simulation(state,"mulhouse")
+        self.assertTrue(apply_simulation_request(state))
+        enter_simulations(state,changed)
+        self.assertEqual(state["scenario_base_selected"],"mulhouse")
+        self.assertEqual(valid_context(state)["city_id"],"mulhouse")
+        self.assertNotIn(SIM_DRAFT,state)
+        self.assertNotIn("unified_flight_extra",state)
+        self.assertEqual(state["advisor_plan"],changed)
+
+    def test_food_review_fx_survives_widget_cleanup_in_same_draft(self):
+        from financial_review_handoff import enter_simulations
+        from financial_quote_handoff import remember_simulation,restore_simulation
+        plan=consumer_fixture(load_attractions())
+        state={"rec03a_identity":"owner-fixture","advisor_plan":deepcopy(plan)}
+        enter_simulations(state,plan)
+        state.update(fin06b1_review_fx=6.7,fin06b1_food_fx=7.15)
+        remember_simulation(state,plan,plan["base_city"],plan["total_days"]-plan["italy_days"],True)
+        state.pop("fin06b1_food_fx")
+        restore_simulation(state,plan)
+        self.assertEqual(state["fin06b1_food_fx"],7.15)
+        self.assertEqual(state["fin06b1_review_fx"],6.7)
+        self.assertEqual(decisions(state,plan),{})
+
     def test_review_starts_current_context_without_adopting(self):
         from financial_review_handoff import request_review, apply_review, review_focus
         plan=consumer_fixture(load_attractions())

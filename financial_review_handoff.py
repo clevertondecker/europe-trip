@@ -121,9 +121,16 @@ def enter_simulations(state,plan):
     active=state.get(ACTIVE)
     if state.get(REQUEST) or simulation_draft(state,plan) or (isinstance(active,dict) and active.get("scope")==scope):
         return
-    # REC04 explicitly sets a context before the first visit; a bare mode flag
-    # is insufficient after a change of plan/window.
-    if previous is None and state.get("rec03a_rec04_context") and state.get("ux_mode_value")=="Simulação":
+    from rec04_simulation_handoff import valid_context, CONTEXT
+    handoff=valid_context(state)
+    if handoff is not None:
+        if previous is not None:
+            # Clear the obsolete alternative, then keep the explicit candidate
+            # selected in the new, validated recommendation context.
+            _start_current(state,plan)
+            city=handoff["city_id"]
+            state.update(scenario_base_selected=city,scenario_sidebar=city,ux_last_candidate=city)
+            state[CONTEXT]=handoff
         return
     _start_current(state,plan,preserve_range=previous is None)
 

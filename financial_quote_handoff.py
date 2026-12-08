@@ -16,6 +16,7 @@ GENERAL_INPUTS = ("unified_scenario", "ux127_use_budget_dining", "unified_style"
                   "unified_outings", "unified_outing_cost", "unified_fx", "fin01_chf_fx",
                   "fin01_fx_override", "fin01_grocery_override", "fin01_grocery_daily", "fin06b_common_grocery", "fin06b_simulation_basis", "fin06b_inherit_housing",
                   "fin06b_inherit_italy", "fin06b_inherit_food",
+                  "fin06b1_review_fx", "fin06b1_food_fx",
                   "fin01_reserve_override", "fin01_reserve", "fin01_compare_target",
                   "fin01_target", "unified_flight_extra", "budget_use_attraction_cost")
 LOCAL_INPUTS = ("unified_override_rent", "unified_rent_extra", "unified_transit_extra",
