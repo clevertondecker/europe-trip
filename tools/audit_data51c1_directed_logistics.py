@@ -11,6 +11,7 @@ import subprocess
 
 from destination_identity import canonical_destination_id
 from evidence_validation import is_https_url
+from directed_outing_evidence_model import QUALIFIED, pair, qualified, describe, semantic_blockers
 from tools.audit_data51a_decision_readiness import run_audit, encode
 from rec06_base_research_model import directed_route_scope
 from base_research_expanded_model import load_research
@@ -26,7 +27,6 @@ MAX_PAIRS = 120
 MAX_STRATEGIES = 2
 MANDATORY = frozenset(("paris", "interlaken", "obernai", "strasbourg"))
 EXTRA_BASES = frozenset(("angers", "freiburg", "lorrach", "luxembourg_city", "nancy"))
-from directed_outing_evidence_model import QUALIFIED, pair, qualified, describe, semantic_blockers
 BLOCKED = frozenset(("unknown", "unusable_reference", "corridor_context"))
 OUTCOMES = frozenset(("candidate", "admitted", "context_only", "rejected", "no_evidence", "source_unavailable", "contract_blocked"))
 

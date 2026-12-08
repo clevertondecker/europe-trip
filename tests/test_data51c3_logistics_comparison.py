@@ -12,6 +12,7 @@ from trip01_supplemental_discovery import build_exploration_discovery
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06
 from practical_trip_comparison_ui import practical_matrix_html
+from ux87_inline_base_comparison_ui import project_inline_comparison
 
 
 def reference(a,b,minutes=90,kind="published_route_minimum",**extra):
@@ -77,10 +78,10 @@ class LiveScopeTest(TestCase):
             scope=confirm_scope(interests,["obernai","strasbourg"],self.discovery)
         recommendation=recommend_bases(interests,scope,discovery=self.discovery,
             research=self.research,projection_options={"rec06_overlay":self.overlay})
-        return scope,recommendation
+        return interests,scope,recommendation
 
     def test_exact_outside_matrix_and_no_rejected_bypass(self):
-        scope,result=self.result(reduced=True)
+        _,scope,result=self.result(reduced=True)
         bases=["colmar","strasbourg"]
         lookup=Mock(return_value={})
         refs=project_independent_references(result,bases,lookup=lookup)
@@ -97,9 +98,11 @@ class LiveScopeTest(TestCase):
     def test_variable_scope_two_and_five_bases(self):
         for reduced,bases in ((True,["colmar","strasbourg"]),
                               (False,["colmar","metz","mulhouse","strasbourg","freiburg"])):
-            scope,result=self.result(reduced=reduced)
+            interests,scope,result=self.result(reduced=reduced)
             original=deepcopy(result)
-            projected=project_selected_logistics(result,scope,bases,result["destinations"],
+            ui_projection=project_inline_comparison(interests,scope,bases,discovery=self.discovery,
+                research=self.research,rec06_overlay=self.overlay)
+            projected=project_selected_logistics(result,scope,bases,ui_projection["destinations"],
                                                 rec06_overlay=self.overlay)
             self.assertEqual(projected["base_ids"],bases)
             self.assertEqual(result,original)

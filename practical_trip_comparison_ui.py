@@ -1,5 +1,4 @@
 """DATA51C3 presentation of the live selected logistics scope."""
-from itertools import chain
 import streamlit as st
 from formatting import html_safe as safe
 from rail_reference_projection_model import format_minutes
@@ -189,16 +188,22 @@ def _render_sources(projection,names,dest_names):
                     st.caption("Referências divergentes: não usar como uma duração típica.")
                 if "station_identity_incomplete" in d["alerts"] or "scope_unresolved" in d["alerts"]:
                     st.caption("Escopo/estações não completamente documentados.")
+                label_prefix=names[row["base_id"]]+" · "+ROLE[role].lower()
+                seen=set()
                 if is_https_url(ref.get("source_url")):
-                    st.link_button("Fonte de "+ROLE[role].lower(),ref["source_url"])
+                    st.link_button(label_prefix+" · fonte selecionada",ref["source_url"])
+                    seen.add(ref["source_url"])
                 for observation in d["context"]:
                     x=observation["observation"]
                     st.caption("Contexto não selecionado: "+format_minutes(x["duration_min"])+" · "+str(x.get("notes") or observation["reason"]))
-                    if is_https_url(x.get("source_url")):
-                        st.link_button("Fonte contextual",x["source_url"])
+                    url=x.get("source_url")
+                    if is_https_url(url) and url not in seen:
+                        st.link_button(label_prefix+" · contexto "+str(len(seen)+1),url)
+                        seen.add(url)
                 for url in ref.get("documentary_sources",[]):
-                    if url!=ref.get("source_url") and is_https_url(url):
-                        st.link_button("Referência documental",url)
+                    if url not in seen and is_https_url(url):
+                        st.link_button(label_prefix+" · documento "+str(len(seen)+1),url)
+                        seen.add(url)
         contrasts=[]
         for c in projection["comparisons"]:
             for d in c["qualitative_contrasts"]:
