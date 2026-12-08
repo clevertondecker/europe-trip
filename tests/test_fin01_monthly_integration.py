@@ -153,9 +153,9 @@ st.session_state["fin01_result"]=render_housing_evidence(plan,"metz",housing_win
         ident=sha256(("https://www.morningcroissant.fr/appartement/studio-mise-au-vert-netflix-36362|Studio Mise au vert").encode()).hexdigest()
         widget(app.selectbox,"Referência de imóvel").set_value(ident).run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
-        self.assertTrue(widget(app.button,"Adotar esta estimativa").disabled)
+        self.assertTrue(widget(app.button,"Usar esta estimativa de moradia nesta pesquisa").disabled)
         widget(app.checkbox,"Confirmo a hipótese para dois adultos").check().run()
-        widget(app.button,"Adotar esta estimativa").click().run()
+        widget(app.button,"Usar esta estimativa de moradia nesta pesquisa").click().run()
         self.assertFalse(app.exception,[e.message for e in app.exception])
         saved=app.session_state["rec08_hypotheses"]["metz"]
         self.assertEqual(saved["housing"]["housing_origin"]["finance_id"],"monthly_data47b:morningcroissant:36362")

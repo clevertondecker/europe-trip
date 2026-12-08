@@ -199,7 +199,7 @@ class RecommendationAppTests(unittest.TestCase):
         self.assertFalse(any("ux97-table" in m.value for m in a.markdown))
         self.assertTrue(any("O que pesa na decisão" in m.value for m in a.markdown))
         self.assertFalse(any("Síntese da decisão indisponível" in x.value for x in a.info))
-        self.assertTrue(any("Dados insuficientes para recomendar uma base definitiva" in x.value for x in a.info))
+        self.assertTrue(any("Dados insuficientes para recomendar uma base definitiva" in x.value for x in a.caption))
         a.segmented_control(key="ux135_area").set_value("Logística")
         self.run_ok(a)
         self.assertTrue(any("ux97-table" in m.value for m in a.markdown))
