@@ -38,6 +38,7 @@ def logistics_facts(row):
         return None
     counts=distribution(row)
     return {**counts,"n":row["coverage"]["nonlocal"],
+            "scope_ids":frozenset(c["destination_id"] for c in row["destinations"]),
             "ret":sum(c["state"]!="local" and c["inbound"]["state"]=="classified" for c in row["destinations"]),
             "overnight":len(overnight_candidates(row)),
             "ida":sum(c["mandatory"] and c["state"]!="local" and c["outbound"]["state"]!="classified" for c in row["destinations"]),
@@ -185,7 +186,11 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
         def logistics(base,f):
             near=f'{f["near"]}/{f["n"]} próximos' if f["n"] else "proximidade não se aplica"
             return f'{names[base]}: {near}, {f["overnight"]} candidatos a pernoite, {f["ret"]}/{f["n"]} retornos classificáveis' if f["n"] else f'{names[base]}: {near}'
-        log=logistics(a,x)+" · "+logistics(b,y)+". Menos candidatos observados não comprovam menor esforço; retornos e lacunas precisam ser considerados."
+        log=logistics(a,x)+" · "+logistics(b,y)+"."
+        if x["scope_ids"]==y["scope_ids"] and x["n"] and y["n"] and x["near"]!=y["near"]:
+            more=a if x["near"]>y["near"] else b
+            log+=" "+names[more]+f': {abs(x["near"]-y["near"])} destino(s) não local(is) próximo(s) a mais nas referências atuais.'
+        log+=" Menos candidatos observados não comprovam menor esforço; retornos e lacunas precisam ser considerados."
     else:
         log="Comparação logística indisponível para o par."
     highlights=_highlights_html(chosen,neutral,names,dests)

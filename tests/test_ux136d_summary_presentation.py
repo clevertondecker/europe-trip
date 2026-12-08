@@ -59,3 +59,22 @@ class UX136DPresentationTests(TestCase):
         self.assertIn("€ 150,00",html)
         self.assertIn("Faixas amostrais sobrepostas",html)
         self.assertIn("não comprovam menor esforço",html)
+
+
+    def test_selected_highlights_consolidate_without_generalizing_return(self):
+        from ux136d_summary_presentation import _highlights_html
+        dests={d:{"name":d.title(),"priority":"must_visit" if d=="wengen" else "interested"}
+               for d in ("wengen","interlaken")}
+        def claim(dest,role,delta,semantics):
+            return {"destination_id":dest,"mandatory":dest=="wengen","role":role,
+                    "delta_minutes":delta,"semantics":semantics,"favored":"a","peer":"b"}
+        # Keep semantically distinct lines, not an aggregate delta.
+        selected=[[claim("wengen","outbound",58,"minimum"),claim("interlaken","outbound",58,"minimum")],
+                  [claim("interlaken","inbound",56,"sample")]]
+        html=_highlights_html(selected,None,{"a":"A","b":"B"},dests)
+        self.assertEqual(html.count('class="ux136d-evidence"'),1)
+        self.assertIn("★ Wengen, Interlaken",html)
+        self.assertIn("58 min a menos",html)
+        self.assertIn("Interlaken</strong> · Retorno",html)
+        self.assertIn("56 min a menos",html)
+        self.assertNotIn("Wengen, Interlaken</strong> · Retorno",html)

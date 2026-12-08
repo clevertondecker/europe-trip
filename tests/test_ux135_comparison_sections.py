@@ -110,7 +110,7 @@ class UX135Tests(unittest.TestCase):
         self.assertFalse(any(w.key and w.key.endswith("_colmar_manual") for w in app.text_input))
         self.assertEqual(app.session_state["data47e_inputs"],raw)
         self.assertEqual(summary_card_values(app),expected)
-        self.assertTrue(any("Prévia DATA47E · Confortável" in c.value for c in app.caption))
+        self.assertTrue(any("Confortável · " in m.value and 'data-field="financial_scope"' in m.value for m in app.markdown))
         view("Logística")
         self.assertTrue(text("ux97-table"))
         self.assertTrue(text("Deslocamentos interurbanos"))
