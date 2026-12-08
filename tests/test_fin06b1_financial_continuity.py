@@ -49,6 +49,20 @@ class FinancialContinuityTests(unittest.TestCase):
         return make_archive(self.plan,self.catalog,
             financial_adoptions=export_financial_decisions(self.state,self.plan))
 
+    def test_invalid_candidate_cannot_replace_adopted_decision(self):
+        args=dict(base_id=self.plan["base_city"],window=housing_window(self.plan),
+                  scenario_id=self.plan["budget_scenario"],groceries_eur_day=20)
+        adopt_food(self.state,self.plan,fx=6.7,**args)
+        before=deepcopy(self.state)
+        with self.assertRaises(ValueError):
+            adopt_food(self.state,self.plan,fx=1001.,**args)
+        self.assertEqual(self.state,before)
+        self.assertEqual(export_financial_decisions(self.state,self.plan)["records"]["food"]["eur_fx"],6.7)
+        broken={**self.housing,"eur_fx":1001.}
+        with self.assertRaises(ValueError):
+            adopt_housing(self.state,self.plan,broken,self.tax)
+        self.assertEqual(self.state,before)
+
     def test_four_categories_roundtrip_input_only_and_parity(self):
         self.adopt_all()
         original = self.project(self.state,self.plan)
@@ -146,6 +160,23 @@ class FinancialContinuityTests(unittest.TestCase):
 
 
 class FinancialReviewNavigationTests(unittest.TestCase):
+    def test_stale_simulation_mode_does_not_reuse_other_scope(self):
+        from financial_review_handoff import enter_simulations
+        from financial_quote_handoff import remember_simulation,SIM_DRAFT
+        plan=consumer_fixture(load_attractions())
+        state={"rec03a_identity":"owner-fixture","advisor_plan":deepcopy(plan)}
+        enter_simulations(state,plan)
+        state["unified_flight_extra"]=500
+        remember_simulation(state,plan,plan["base_city"],plan["total_days"]-plan["italy_days"],True)
+        enter_simulations(state,plan)
+        self.assertEqual(state["unified_flight_extra"],500)
+        changed={**plan,"base_city":"strasbourg"}
+        enter_simulations(state,changed)
+        self.assertNotIn(SIM_DRAFT,state)
+        self.assertNotIn("unified_flight_extra",state)
+        self.assertEqual(state["scenario_base_selected"],"strasbourg")
+        self.assertEqual(decisions(state,changed),{})
+
     def test_review_starts_current_context_without_adopting(self):
         from financial_review_handoff import request_review, apply_review, review_focus
         plan=consumer_fixture(load_attractions())

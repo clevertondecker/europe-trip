@@ -131,6 +131,11 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 reference_view=dashboard_projection(current_itinerary_projection(data,source_live,plan,groups=st.session_state.get("ux48_weekend_groups")))
             except (ValueError,KeyError,TypeError):
                 pass
+        if adopted:
+            from attractions_model import load_attractions
+            from continuity_ui import resolve_private_status, _private_store
+            durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
+            st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
         render_financial_dashboard(report, plan, view, reference_view=reference_view)
     elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)

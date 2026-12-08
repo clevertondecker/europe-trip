@@ -1889,8 +1889,8 @@ elif page == "Orçamento":
                     groceries_override=grocery_override,use_budget_dining=use_budget_dining,
                     outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
                     excursions_delta=excursions_delta,reserve_override=reserve_override,food_fx=food_fx,
-                    housing_fx=inherited.get("housing",{}).get("eur_fx"),
-                    housing_chf_fx=inherited.get("housing",{}).get("chf_fx")) if custom else {}
+                    housing_fx=inherited.get("housing",{}).get("eur_fx",(adopted_housing or {}).get("review_eur_fx")),
+                    housing_chf_fx=inherited.get("housing",{}).get("chf_fx",(adopted_housing or {}).get("review_chf_fx"))) if custom else {}
                 if custom and (common_basket or (inherited_food is not None and inherited_food.get("reference"))):
                     from financial_adoption_model import grocery_origin
                     origins["groceries"]=grocery_origin(origins["groceries"],

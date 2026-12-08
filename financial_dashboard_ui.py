@@ -65,12 +65,17 @@ def _render_decision_cards(report, plan, view, reference_view=None):
             else:
                 left.caption(" · ".join(group["states"]))
             prior=(reference_view or {}).get("by_key",{}).get(key)
-            if prior is not None and group["amount_brl"]!=prior["amount_brl"]:
+            if prior is not None and (group["amount_brl"]!=prior["amount_brl"] or (key=="housing" and status.get("state")=="adopted")):
                 delta=group["amount_brl"]-prior["amount_brl"]
                 right.caption("Referência sem adoções: "+_amount(prior))
                 right.caption(("+" if delta>0 else "−")+money_brl(abs(delta))+" · diferença de parcelas consideradas")
                 if key=="housing":
-                    st.caption("Comparação da rubrica de moradia; deduções de taxas ficam em Ajustes de cálculo.")
+                    from money_units import money_delta
+                    deduction=sum((money_delta(r["amount_brl"]) for r in report["rows"]
+                                   if r["key"]=="covered_fees" and r["amount_brl"] is not None),money_delta(0))
+                    st.caption("Ajuste de taxas já provisionadas: "+money_brl(deduction)+
+                               " · impacto líquido da moradia: "+money_brl(delta+deduction)+
+                               ". Caução fora das despesas.")
             if key=="housing":
                 st.caption(str(housing_window(plan)["nights"])+" noites · taxas e deduções no detalhamento")
             if key=="outings":
