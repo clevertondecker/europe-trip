@@ -144,3 +144,63 @@ def resolve_adoptions(plan, records, tax_provision):
                         "conditions": deepcopy(record.get("conditions")),
                         "amount_brl": value["known_expense_brl"] if kind == "housing" else value["replacement_brl"]}
     return active, status
+
+
+
+def _fare_scope(plan, dest, reference):
+    return (plan["base_city"], housing_window(plan), dest, reference["kind"],
+            sorted(day for day, value in plan.get("assignments", {}).items()
+                   if _canonical(value) == dest))
+
+
+def _canonical(value):
+    from destination_identity import outing_destination_id
+    return outing_destination_id(value)
+
+
+def adopt_fare(state, plan, dest, choices):
+    """Choose one actual historical observation per direction, never a midpoint."""
+    from attractions_model import load_attractions
+    from itinerary_flow_model import selected_rows_for_stage, FRANCE_STAGE
+    from log01d_fare_planning_model import itinerary_fare_references
+    ids = [row["id"] for row in selected_rows_for_stage(plan, load_attractions(), FRANCE_STAGE)]
+    dest = _canonical(dest)
+    if dest not in ids:
+        raise ValueError("Selecione o destino no roteiro antes de adotar tarifa")
+    reference = itinerary_fare_references(plan, ids).get(dest)
+    if not reference or reference["kind"] == "grouping_unresolved" or reference["status"] == "local_intercity_only":
+        raise ValueError("Escopo de deslocamento incompatível")
+    if set(choices) != {"outbound", "inbound"} or not any(choices.values()):
+        raise ValueError("Escolha pelo menos uma referência direcional")
+    for direction, selected in choices.items():
+        if selected is not None and selected not in (reference.get(direction) or {}).get("references", []):
+            raise ValueError("Referência direcional não disponível; revise a fonte")
+    records = decisions(state, plan)
+    fares = records.setdefault("fares", {})
+    fares[dest] = {"scope": _fare_scope(plan, dest, reference), "choices": deepcopy(choices)}
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def remove_fare(state, plan, dest):
+    records = decisions(state, plan)
+    records.get("fares", {}).pop(_canonical(dest), None)
+    if not records.get("fares"):
+        records.pop("fares", None)
+    state[KEY] = {"owner": _owner(state, plan), "records": records}
+
+
+def resolve_fares(plan, destination_ids, references, records):
+    active, status = {}, {}
+    for dest in destination_ids:
+        saved = (records or {}).get(dest)
+        if saved is None:
+            continue
+        current = references.get(dest)
+        if (current is None or saved["scope"] != _fare_scope(plan, dest, current)
+                or any(choice is not None and choice not in (current.get(direction) or {}).get("references", [])
+                       for direction, choice in saved["choices"].items())):
+            status[dest] = "review"
+        else:
+            active[dest] = deepcopy(saved["choices"])
+            status[dest] = "adopted"
+    return active, status

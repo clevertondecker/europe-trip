@@ -87,7 +87,7 @@ def itinerary_projection_inputs(data, source_live, plan, *, result=None, composi
         raise ValueError("Composição da simulação indisponível")
     kwargs=dict(composition=composition,manual_outing_delta=manual_outing_delta,
                 catalog_excess=catalog_excess,eur_fx=eur_fx,chf_fx=chf_fx,target=target,
-                catalog=catalog, adoption_status=status)
+                catalog=catalog, adoption_status=status, fare_adoptions=(adoptions or {}).get("fares"))
     return result,kwargs
 
 
@@ -117,7 +117,7 @@ def outing_hypothesis_scope(identity, plan, report):
 def route_budget_projection(plan, result, *, catalog=None, routes=None,
                             eur_fx=REFERENCE_EUR_BRL, chf_fx=REFERENCE_CHF_BRL,
                             pending_range=None, target=None, composition=None,
-                            manual_outing_delta=0, catalog_excess=0, adoption_status=None):
+                            manual_outing_delta=0, catalog_excess=0, adoption_status=None, fare_adoptions=None):
     """Distinct, partial planning projection from a reconciled cost basis.
 
     The target is used only after calculating the amount. The return fare is
@@ -131,6 +131,18 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             raise ValueError("Câmbio inválido")
     costs = planned_outing_costs(plan, catalog, routes)
     available = costs.get("available", True)
+    references, fare_status, fare_error = {}, {}, None
+    if available and costs.get("destination_ids"):
+        from log01d_fare_planning_model import itinerary_fare_references
+        from financial_adoption_model import resolve_fares
+        try:
+            references = itinerary_fare_references(plan, costs["destination_ids"])
+        except (ValueError, OSError, KeyError):
+            fare_error = "Referências direcionais indisponíveis; referências históricas mantidas."
+        overrides, fare_status = resolve_fares(plan, costs["destination_ids"], references, fare_adoptions)
+        if overrides:
+            costs = planned_outing_costs(plan, catalog, routes, fare_overrides=overrides)
+            available = costs.get("available", True)
     known = costs["known_by_currency"]
     known_brl = _nonnegative_cents(convert_known_brl(known, eur_fx, chf_fx))
     original_outings = _nonnegative_cents(result["new_components"]["excursions"])
@@ -179,6 +191,38 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         missing.append("Retornos, última milha e despesas complementares dos passeios a validar")
     missing = [readable(item) for item in missing]
     conditional = [readable(item) for item in conditional]
+    # The same package_cost breakdown drives both aggregate and per-destination
+    # amounts. Cumulative cent rounding allocates the same aggregate exactly.
+    destination_details = {}
+    cumulative = {"EUR": Decimal(0), "CHF": Decimal(0)}
+    previous_brl = Decimal("0.00")
+    for dest in sorted(ids):
+        entry = costs.get("destination_details", {})[dest]
+        rows = entry["breakdown"]
+        for row in rows:
+            cumulative[row["currency"]] += amount(row["known_eur"])
+        cumulative_brl = _nonnegative_cents(convert_known_brl(cumulative, eur_fx, chf_fx))
+        pending = [readable(p) for p in entry["pending"]]
+        if dest in overnight:
+            pending.append("Pernoite a verificar: " + overnight[dest])
+        if fare_status.get(dest) == "review":
+            pending.append("Hipótese direcional incompatível; referência histórica mantida até revisão.")
+        destination_details[dest] = {
+            "name": names[dest], "travelers": 2, "attraction_ids": tuple(entry["attraction_ids"]),
+            "breakdown": tuple(rows), "known_brl": cumulative_brl - previous_brl if rows else None,
+            "free_visits": tuple(attraction_index[key]["name"] for key in entry["attraction_ids"]
+                                 if attraction_index[key]["ticket"]["status"] == "not_applicable"),
+            "pending": tuple(pending), "conditional": tuple(readable(p) for p in entry["conditional"]),
+            "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
+        }
+        previous_brl = cumulative_brl
+    if available and previous_brl != known_brl:
+        raise ValueError("Composição dos passeios por destino não reconciliada")
+    for dest, status in fare_status.items():
+        if status == "review":
+            missing.append("Hipótese de transporte a revisar: " + names.get(dest, dest))
+    if fare_error:
+        missing.append(fare_error)
     if not available:
         missing.append("Seleção do roteiro indisponível; revise os destinos antigos")
     elif not ids:
@@ -198,7 +242,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
                            "amount_brl": known_brl,
                            "delta_brl": known_brl - outing_rows[0]["original_brl"],
                            "origin": "Referências parciais do roteiro",
-                           "detail": "Uma ida e volta ilustrativa por destino; custos pendentes não somados."})
+                           "detail": "Referências direcionais adotadas ou ida e volta histórica ilustrativa; custos pendentes não somados."})
             if sum(row["amount_brl"] for row in ledger) != partial:
                 raise ValueError("Composição FIN04A não reconciliada")
 
@@ -231,6 +275,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
         "removed_catalog_excess_brl": excess,
         "destination_names": tuple(names[dest] for dest in ids),
         "basket": basket,
+        "destination_details": destination_details,
         "free_visits": free_visits,
         "price_state": price_state,
         "rows": ledger,
