@@ -1601,6 +1601,9 @@ elif page == "Orçamento":
             if st.checkbox("Informar consumo de supermercado (€ por dia, casal)",key="fin01_grocery_override",disabled=not custom or inherited_food is not None) and custom and inherited_food is None:
                 from financial_adoption_model import common_grocery_reference
                 basket_reference=common_grocery_reference()
+                if st.checkbox("Consultar preços unitários de supermercado",key="fin06c1_grocery_examples"):
+                    from rec08_economic_comparison_ui import render_grocery_price_examples
+                    render_grocery_price_examples()
                 common_basket=st.checkbox(
                     f'Usar cesta histórica comum REC08 (€{basket_reference["weekly_eur_couple"]:g}/semana para dois)',
                     key="fin06b_common_grocery")

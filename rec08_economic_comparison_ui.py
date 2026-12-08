@@ -4,6 +4,23 @@ from housing_finance_model import monthly_group_applicable_count
 from data26a_housing_evidence_model import monthly_price_scope_label
 from city_research_round2 import dining_aggregate_usable, dining_reference_label, dinner_menu_sample, dinner_menu_evidence_label, dinner_menu_evidence_sources, dinner_menu_range_label, dinner_menu_component_label
 
+def render_grocery_price_examples():
+    """Read-only context for choosing the existing consumption hypothesis."""
+    from city_market import grocery_price_examples
+    st.caption("Amostras unitárias de supermercado · não formam uma cesta semanal, "
+               "não são específicas de cidade e não entram automaticamente no orçamento.")
+    try:
+        examples = grocery_price_examples()
+    except (OSError, ValueError, KeyError, TypeError):
+        st.caption("Amostras de supermercado indisponíveis.")
+        return
+    st.dataframe([{"Produto": row["item"], "Embalagem / unidade": row["quantity"],
+                   "Preço (€)": row["amount_eur"], "Consulta": row["checked_at"],
+                   "Fonte": row["source_url"], "Condições": row["notes"]}
+                  for row in examples], hide_index=True, width="stretch",
+                 column_config={"Fonte": st.column_config.LinkColumn("Fonte")})
+
+
 def _amount(value):
     return "Não documentado" if value is None else f"{value:,.2f}"
 
@@ -857,6 +874,9 @@ def render_stay_scenarios(projection,plan=None):
             {k:st.number_input(label+" · jantares por 30 noites",min_value=0,max_value=30,
                                    value=n,step=1,key=key+"_freq_"+k)
                   for k,(label,n) in STAY_SCENARIOS.items()}
+        active_keys.add(key+"_grocery_examples")
+        if st.checkbox("Consultar preços unitários de supermercado",key=key+"_grocery_examples"):
+            render_grocery_price_examples()
         g=st.checkbox("Usar cesta histórica comum de supermercado",value=True,key=key+"_grocery")
         if g:
             active_keys.add(key+"_grocery_override")
