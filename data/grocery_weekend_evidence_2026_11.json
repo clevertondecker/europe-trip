@@ -75,6 +75,105 @@
       "status": "observed_retail_example",
       "checked_at": "2026-12-08",
       "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+    },
+    {
+      "item": "Pain de mie Extra Moelleux nature Carrefour Classic",
+      "category": "pães",
+      "quantity": "500 g",
+      "amount_eur": 0.89,
+      "source_url": "https://www.carrefour.fr/r/pains-et-patisseries/pains-de-mie/pains-de-mie-nature",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Café Moulu Classique Carrefour Classic",
+      "category": "café",
+      "quantity": "250 g",
+      "amount_eur": 2.55,
+      "source_url": "https://www.carrefour.fr/p/cafe-moulu-classique-carrefour-classic-3270190007920",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Yaourts Nature Carrefour Classic",
+      "category": "laticínios",
+      "quantity": "4 x 125 g",
+      "amount_eur": 0.65,
+      "source_url": "https://www.carrefour.fr/p/yaourts-nature-nature-carrefour-classic-3560071016944",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Lentilles Vertes Carrefour Classic",
+      "category": "leguminosas",
+      "quantity": "500 g",
+      "amount_eur": 1.55,
+      "source_url": "https://www.carrefour.fr/p/lentilles-vertes-carrefour-classic-3560071456702",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Huile d'olive SIMPL",
+      "category": "óleos",
+      "quantity": "1 L",
+      "amount_eur": 6.69,
+      "source_url": "https://www.carrefour.fr/s?q=Huile+d%27olive+1L",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Pommes Golden Delicious vrac",
+      "category": "frutas",
+      "quantity": "1 kg",
+      "amount_eur": 2.69,
+      "source_url": "https://www.carrefour.fr/r/fruits-et-legumes/fruits/pommes-poires-et-raisins",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Thon Entier au Naturel Carrefour Classic",
+      "category": "peixes",
+      "quantity": "140 g drenados",
+      "amount_eur": 1.79,
+      "source_url": "https://www.carrefour.fr/s?q=thon+entier+au+naturel",
+      "source_type": "retailer_category_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Pommes de terre Frites",
+      "category": "legumes",
+      "quantity": "2,5 kg",
+      "amount_eur": 3.99,
+      "source_url": "https://www.carrefour.fr/p/pommes-de-terre-frites-3276555813946",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
+    },
+    {
+      "item": "Beurre extra fin doux Carrefour Classic",
+      "category": "laticínios",
+      "quantity": "250 g",
+      "amount_eur": 2.99,
+      "source_url": "https://www.carrefour.fr/p/beurre-extra-fin-doux-carrefour-classic-3560071598501",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço exibido no varejo online; loja não identificada, não específico de cidade, sem desconto de fidelidade presumido; reconfirmar em 2027."
     }
   ],
   "weekend_restaurants": [
@@ -159,6 +258,64 @@
       "source_url": "https://www.restaurant-hug.fr/carte-menu/",
       "status": "operator_menu_2026",
       "notes": "Restaurante aberto sábado; não abre domingo. Verificar se prato está disponível no dia."
+    },
+    {
+      "city": "metz",
+      "venue": "56 Maison Chapelle",
+      "menu": "Vol-au-vent, prato principal",
+      "price_per_person": 18,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.56maisonchapelle.fr/menu",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Domingo somente almoço; preço à la carte, não menu do dia; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "mulhouse",
+      "venue": "Auberge du Zoo",
+      "menu": "Choucroute alsaciana, prato principal",
+      "price_per_person": 19.5,
+      "currency": "EUR",
+      "days": [
+        "sun"
+      ],
+      "source_url": "https://www.auberge-zoo.com/carte-dimanche",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Carta específica de domingo; serviço de jantar anunciado; não pressupor almoço; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "strasbourg",
+      "venue": "Restaurant Tonneau",
+      "menu": "Escalope de volaille, prato principal",
+      "price_per_person": 19.9,
+      "currency": "EUR",
+      "days": [
+        "sat"
+      ],
+      "source_url": "https://www.restaurant-tonneau.fr/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Carta regular; domingo fechado fora de dezembro, não aplicar exceção à viagem; bebidas e sobremesa à parte. Reconfirmar em 2027."
+    },
+    {
+      "city": "colmar",
+      "venue": "Meistermann",
+      "menu": "Spätzle com creme e cogumelos, prato principal",
+      "price_per_person": 20.5,
+      "currency": "EUR",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "source_url": "https://www.meistermann.com/carte-menus/",
+      "status": "operator_menu_2026",
+      "checked_at": "2026-12-08",
+      "notes": "Domingo somente almoço; carta regular, não plat du jour de dias úteis; bebidas e sobremesa à parte. Reconfirmar em 2027."
     }
   ],
   "fare_options": [
@@ -178,9 +335,9 @@
     }
   ],
   "gaps": [
-    "Preços de carnes, legumes, frutas, pão e refeições prontas locais ainda sem amostragem comparável.",
+    "Amostras de carnes, legumes, frutas, pão e laticínios existem; outras proteínas, verduras, snacks e refeições prontas ainda sem amostragem comparável por loja.",
     "Preços podem depender do Carrefour Drive escolhido e não representam exatamente Mulhouse/Strasbourg/Metz/Nancy.",
-    "Domingos em Mulhouse sem cardápio com valor e disponibilidade simultaneamente verificados.",
+    "Mulhouse: carta dominical com preço e jantar publicado; almoço dominical ainda pendente.",
     "Falta tarifa normal de trem em quase todas as rotas, e retorno na data de 2027.",
     "Alimentação diária inclui consumo variável, café, bebidas, snacks e jantar ainda sem amostra."
   ]
