@@ -144,6 +144,16 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
     draft_key="fin03b_core_draft"
     stored=st.session_state.get(draft_key,{})
     saved=stored.get("values",{}) if stored.get("scope")==scope else {}
+    if expanded and not exploratory and not saved:
+        from financial_adoption_model import decisions
+        previous=decisions(st.session_state,plan).get("italy",{}).get("inputs",{})
+        if previous:
+            variant=previous["variant"]
+            prefix="fin03b_"+scope+"_"+variant+"_"
+            saved={"fin03b_variant_"+scope:variant,
+                   **{prefix+k:float(v) for k,v in previous["values"].items() if v is not None},
+                   **{prefix+"airport_"+k:v for k,v in previous["allocations"].items()},
+                   prefix+"remaining_allowance":float(previous["remaining"])}
     rendered={}
     st.session_state[draft_key]={"scope":scope,"values":rendered}
     def tracked(widget,*args,**kwargs):

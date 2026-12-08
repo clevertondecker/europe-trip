@@ -19,6 +19,8 @@ def _name(city):
 
 
 def _render_housing(data, plan, finance_live, collection):
+    from financial_review_handoff import housing_review
+    review=housing_review(st.session_state,plan)
     draft = simulation_draft(st.session_state, plan)
     official_days = plan["total_days"] - plan["italy_days"]
     contexts = ["Roteiro atual", "Alternativa simulada"] if draft else ["Roteiro atual"]
@@ -74,6 +76,10 @@ def _render_housing(data, plan, finance_live, collection):
     if alternative:
         st.info(f"Pesquisa para alternativa de {_name(default_city)}, {days} dias. "
                 "Ao escolher outra cidade, a alternativa será atualizada apenas ao encaminhar uma referência.")
+    if review and not alternative:
+        st.session_state["fin05d_filter_shadow"]="Todas as referências"
+        st.session_state["fin05d_selected_shadow"]=review["id"]
+        st.caption("Revisão da hipótese de moradia anterior. Se a referência não estiver disponível, selecione outra e confirme novamente.")
     market = []
     if st.checkbox("Incluir minhas pesquisas assistidas (HOUSING01)",
                    **widget_state("fin05d_market", False, lambda v: type(v) is bool)):
@@ -150,6 +156,8 @@ def _render_housing(data, plan, finance_live, collection):
         st.dataframe([{k:r[k] for k in ("Referência","Imóvel","Identidade","Origem","Consulta","Fonte")}
                       for r in table], hide_index=True, width="stretch")
     options = {r["id"]: r for r in visible}
+    if review and review["id"] not in options:
+        st.warning("Referência anterior não disponível na lista atual. Se for privada, carregue-a explicitamente.")
     chosen = st.selectbox("Consultar uma referência", [None, *options],
                           format_func=lambda x:"Selecione um imóvel" if x is None else
                               reference_labels[x] + " · " + options[x]["name"] + " · " + LABELS[options[x]["kind"]],

@@ -30,13 +30,13 @@ def render_financial_priorities(priorities, *, official=False):
         st.caption(status)
         action = item["action"]
         if official and item["key"] in ("italy", "flight"):
-            action = "Em Simulações, ative Personalizar premissas da simulação. " + action
+            action = "Use o cartão correspondente acima para abrir a revisão. " + action
         st.caption(item["fact"] + " " + action)
     if not priorities:
         st.caption("Nenhuma prioridade específica identificada; consulte as limitações na memória de cálculo.")
 
 
-def _render_decision_cards(report, plan, view):
+def _render_decision_cards(report, plan, view, reference_view=None):
     from financial_review_handoff import request_review
     from financial_adoption_model import remove_adoption
     st.markdown("#### Revise as estimativas da sua viagem")
@@ -64,6 +64,13 @@ def _render_decision_cards(report, plan, view):
                 st.caption(status["name"])
             else:
                 left.caption(" · ".join(group["states"]))
+            prior=(reference_view or {}).get("by_key",{}).get(key)
+            if prior is not None and group["amount_brl"]!=prior["amount_brl"]:
+                delta=group["amount_brl"]-prior["amount_brl"]
+                right.caption("Referência sem adoções: "+_amount(prior))
+                right.caption(("+" if delta>0 else "−")+money_brl(abs(delta))+" · diferença de parcelas consideradas")
+                if key=="housing":
+                    st.caption("Comparação da rubrica de moradia; deduções de taxas ficam em Ajustes de cálculo.")
             if key=="housing":
                 st.caption(str(housing_window(plan)["nights"])+" noites · taxas e deduções no detalhamento")
             if key=="outings":
@@ -78,9 +85,9 @@ def _render_decision_cards(report, plan, view):
                 st.button(action,key="fin06b1_card_"+key,on_click=request_review,args=(st.session_state,plan,key))
 
 
-def render_financial_dashboard(report, plan, view):
+def render_financial_dashboard(report, plan, view, *, reference_view=None):
     """Render only presentation; caller owns the subtotal, range and widgets."""
-    _render_decision_cards(report,plan,view)
+    _render_decision_cards(report,plan,view,reference_view)
     cards = kpi_cards([
         {"name": "Despesas sem reserva", "value": money_brl(view["expenses_brl"]),
          "hint": "Parcelas consideradas", "icon": "▤"},
