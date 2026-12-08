@@ -1,6 +1,6 @@
 # FIN06A — Rastreabilidade financeira e fundamento das estimativas
 
-**Estado:** rodada final ampliada; CI do HEAD `406a41c` aprovada (run 48046973444), anterior aos novos testes. Aceite do novo HEAD depende dos receipts executados abaixo.  
+**Estado:** rodada final executada com sucesso no HEAD `f127bd9c1c3e345530c1c6262b36860953886106`; resultados reais consolidados abaixo. A alteração exclusivamente documental posterior requer CI do HEAD final.  
 **Base auditada:** `a8ef164d164772d6e0c6414ab063d14f22fb6c0a` (main na abertura da auditoria).  
 **Escopo:** snapshot versionado, produtores/consumidores Python e catálogos versionados. Não foram consultados planos, cotações privadas, credenciais ou valores da planilha privada em tempo real. Nenhuma pesquisa de mercado nova.
 
@@ -182,7 +182,7 @@ Minha lista usa `ux502_destination_interests_model` e `ux502_interests` na sess�
 
 O AppTest reutiliza o padrão de CONS01 e renderiza `_compact_budget`, `render_budget_summary`, `render_budget_details`, `_render_housing` e `render_route_budget` com o mesmo fixture público (Metz, 10+60, cinco destinos, Cité du Train, FX 6,30/7,10, snapshot 70k, sem hipóteses locais). Em Simulações, usa o renderer real com result/composition equivalentes ao padrão; não aciona o formulário completo da app ou a jornada de confirmação de hipóteses. Cotações exibe somente a provisão de aluguel. O editor de cotações privadas no detalhamento é isolado por patch; os cálculos e renderizadores não são substituídos. A quantidade de destinos é verificada no fixture e no ledger, não inventada como métrica de Cotações.
 
-| Consumidor | Métrica esperada (antes da nova execução) | Escopo |
+| Consumidor | Métrica observada (AppTest) | Escopo |
 |---|---:|---|
 | Planejar | R$66.986,88 | Subtotal, 5 destinos |
 | Visão financeira | R$66.986,88 | Subtotal, 5 destinos |
@@ -193,7 +193,7 @@ O AppTest reutiliza o padrão de CONS01 e renderiza `_compact_budget`, `render_b
 
 ### Duração italiana isolada
 
-| Cenário | Itália / temporada / total (dias) | Hipótese | Comportamento a verificar |
+| Cenário | Itália / temporada / total (dias) | Hipótese | Comportamento confirmado |
 |---|---|---|---|
 | Original | 10 / 60 / 70 | Histórica | Base de comparação |
 | Redistribuição | 15 / 55 / 70 | Histórica | Itália fixa, quatro parcelas europeias proporcionais |
@@ -243,7 +243,7 @@ Consulta e período de validade são distintos. Preços de atrações e passes p
 - **Risco:** usar preço mensal proporcional como condição de contrato, ou amostra secundária de restaurante como média. FIN02/REC08 já possuem proteções, mas premissas devem permanecer explícitas.
 - **Risco UX:** centavos e subtotal baixo podem parecer preço fechado mesmo com avisos. FIN06D deve evidenciar quantias conhecidas, provisões e pendências.
 - **Proteções confirmadas no código:** reserva única, caução separada, dedução de taxas limitada, moedas convertidas uma vez, preços desconhecidos com pendências, gratuidade explícita, metas após cálculo, reconciliação sem inventar rubricas. Snapshot 60k contém diferença conhecida de R$1 documentada em FIN03A; não é despesa.
-- **Bugs comprovados:** nenhum bug novo de cálculo demonstrado por execução nesta versão inicial. Lacunas de fundamento e integração não devem ser registradas como defeitos corrigidos. CI e diagnóstico runtime ainda devem validar o replay.
+- **Bugs comprovados:** nenhum bug novo de cálculo demonstrado por execução nesta versão inicial. Lacunas de fundamento e integração não devem ser registradas como defeitos corrigidos. CI e diagnóstico runtime confirmaram o replay no commit indicado na seção 13.
 
 ## 12. Priorização e próximos PRs (não implementados aqui)
 
@@ -291,6 +291,47 @@ Reutilizar regressões `test_unified_budget`, `test_drive_sync`, `test_fin02_hou
 
 O novo teste `test_cli_executed_and_diagnostic_receipt` executa o comando CLI em subprocesso, analisa JSON e imprime `FIN06A_CLI_OBSERVED` com valores, destinos, grupos e pendências. O AppTest imprime `FIN06A_UI_OBSERVED` após verificar métricas reais. Esses markers pertencem aos logs do shard, não são logs fabricados nesta documentação.
 
-**Execução anterior verificada:** GitHub Actions run [48046973444](https://github.com/clevertondecker/europe-trip/actions/runs/48046973444), HEAD 406a41c, conclusão success. A execução anterior não valida a rodada final. A execução local não está disponível neste ambiente (DNS do GitHub indisponível); os comandos e testes são executados na CI existente, sem alterar a workflow. O novo HEAD precisa de verificação e transcrição dos receipts.
+**Execução anterior verificada:** GitHub Actions run [48046973444](https://github.com/clevertondecker/europe-trip/actions/runs/48046973444), HEAD 406a41c, conclusão success. A execução anterior não valida a rodada final. A execução local não está disponível neste ambiente (DNS do GitHub indisponível); os comandos e testes são executados na CI existente, sem alterar a workflow. A rodada ampliada foi executada e seus receipts são transcritos a seguir.
 
-**Pendências de aceite:** validar execução do replay ampliado, AppTest e CI final; confirmar os rótulos/unidades históricos do workbook se houver acesso autorizado, sem exportar dados privados. A origem individual de preços antigos permanece desconhecida. Não afirmar que a captura privada foi reproduzida exatamente. Manter PR draft, sem merge.
+**Pendências de aceite:** validar CI do HEAD exclusivamente documental final; confirmar os rótulos/unidades históricos do workbook se houver acesso autorizado, sem exportar dados privados. A origem individual de preços antigos permanece desconhecida. Não afirmar que a captura privada foi reproduzida exatamente. Manter PR draft, sem merge.
+
+
+### 14. Resultados efetivamente executados — rodada final
+
+**Fonte:** snapshot versionado 14/11/2026, cenário 70k, fixture público sintético; FX EUR 6,30 e CHF 7,10, nenhum workbook/roteiro privado. **Commit executado:** `f127bd9c1c3e345530c1c6262b36860953886106`. **CI:** [48048643849](https://github.com/clevertondecker/europe-trip/actions/runs/48048643849), conclusão success, checks e validate aprovados; quatro shards com 628, 544, 585 e 589 testes executados, respectivamente (2.346 testes ao todo). [Log shard 3](https://github.com/clevertondecker/europe-trip/actions/runs/48048643849/job/147416514308) contém oito testes FIN06A aprovados e markers `FIN06A_CLI_OBSERVED` e `FIN06A_UI_OBSERVED`. CLI executado por subprocesso Python conforme seção 13; regressões executadas pela descoberta completa unittest. Não se afirma execução local.
+
+| Operação canônica / cenário | Esperado (BRL) | Observado (BRL) | Pendências de passeio antes → depois |
+|---|---:|---:|---|
+| Roteiro vazio | 66.183,00 | 66.183,00 | Não selecionado (1 aviso) |
+| Incluir Nancy | 66.359,40 | 66.359,40 | 1 → 2: atividades, retorno/última milha |
+| Incluir Interlaken sem tarifa | 66.359,40 | 66.359,40 | 2 → 5: acrescem atividades, transporte e pernoite |
+| Incluir Mulhouse | 66.359,40 | 66.359,40 | 5 → 7: atividades e transporte de Mulhouse |
+| Selecionar Cité du Train | 66.561,00 | 66.561,00 | 7 → 6: atividade de Mulhouse definida; transporte pendente |
+| Retirar ingresso | 66.359,40 | 66.359,40 | 6 → 7: atividade de Mulhouse volta a definir |
+| Retirar todos os destinos | 66.183,00 | 66.183,00 | 7 → 1: nenhum passeio selecionado |
+| Mudar somente meta de 60k para 70k | 66.359,40 | 66.359,40 | 2 → 2 |
+
+As operações confirmaram revisões sucessivas, sincronia packages/flexible_visits, IDs canônicos e manutenção de Nancy em Minha lista após remoção do roteiro. Sem divergência entre valores esperados e observados. Pendência desconhecida não é tarifa zero; o aviso de seleção vazia não é despesa. Em todos esses casos permanecem seis pendências gerais: validade 2027, aéreo/seguro/diversos, Itália histórica, encargos de moradia, cobertura complementar de passeios e caução.
+
+| Itália / temporada / total | Hipótese | Itália (BRL) | Moradia | Alimentação | Urbano | Subtotal |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 10/60/70 | Histórica | 14.636,00 | 10.937,00 | 13.832,00 | 1.158,00 | 66.183,00 |
+| 15/55/70 | Histórica | 14.636,00 | 10.025,58 | 12.679,34 | 1.061,50 | 64.022,42 |
+| 15/55/70 | FIN03B injetada | 21.059,64 | 10.025,58 | 12.679,34 | 1.061,50 | 70.446,06 |
+| 15/60/75 | Histórica | 14.636,00 | 10.937,00 | 13.832,00 | 1.158,00 | 66.183,00 |
+| 15/60/75 | FIN03B injetada | 21.059,64 | 10.937,00 | 13.832,00 | 1.158,00 | 72.606,64 |
+
+Valores acima observados no CLI. As invariantes esperadas foram aprovadas: redistribuição reduz provisões europeias em R$2.160,58; ampliação sem hipótese mantém subtotal; substituição italiana incrementa R$6.423,64 nos dois cenários de 15 dias. Não é previsão de preço. Sem hipótese há uma pendência adicional explícita de duração incompatível (7 gerais); com hipótese há 9 gerais, incluindo validar hospedagem/taxas/alimentação, deslocamentos e atividades. Em todos os cinco cenários, nenhum passeio europeu foi selecionado; permanece o aviso correspondente. Aéreo, reserva e outras despesas permanecem invariantes.
+
+| Consumidor | Esperado | Observado no AppTest | Destinos do fixture | Premissas / resultado |
+|---|---:|---:|---:|---|
+| Planejar | 66.986,88 | 66.986,88 | 5 | Equivalentes; passou |
+| Visão financeira | 66.986,88 | 66.986,88 | 5 | Equivalentes; passou |
+| Simulações (renderer) | 66.986,88 | 66.986,88 | 5 | Equivalentes; passou |
+| Memória atual | 66.986,88 | 66.986,88 | 5 | Equivalentes; passou |
+| Cotações | 10.937,00 | 10.937,00 | 5 | Somente aluguel; passou |
+| Memória histórica | 69.683,00 | 69.683,00 | 5 | Escopo histórico distinto; diferença esperada |
+
+O subtotal da cesta de paridade contém R$803,88 de passeios conhecidos (Nancy, Strasbourg, Cité du Train) e não é preço completo dos cinco destinos. AppTest verificou métricas dos renderizadores reais; não percorreu o formulário completo de Simulações, nem confirmou adoção de hipóteses na UI ou acessou cotações privadas. As regressões FIN02, FIN03B, FIN04A, FIN05A/C/D e CONS01 participam da suite integral; nenhuma modificação produtiva foi realizada. Não foi comprovada inconsistência de soma sob premissas equivalentes. As limitações de integração permanecem para FIN06B; FIN06C depende das lacunas após reaproveitamento. A precisão dos preços históricos e a cobertura 2027 não foram certificadas.
+
+**Conclusão de aceite:** evidências de cálculo e renderização registradas; pronto para revisão final após a CI da consolidação documental. Manter draft e não realizar merge sem autorização.
