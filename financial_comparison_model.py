@@ -74,7 +74,8 @@ def compare_route_estimates(current, alternative):
             "partial_delta_brl": total_delta,
             "expense_delta_brl": right["expenses_brl"] - left["expenses_brl"],
             "reserve_delta_brl": right["reserve_brl"] - left["reserve_brl"],
-            "assumptions_differ": (current["rows"] != alternative["rows"] or any(
+            "assumptions_differ": (current["rows"] != alternative["rows"] or
+                current.get("breakdown") != alternative.get("breakdown") or any(
                 current[k] != alternative[k] for k in ("base_id","base_days","italy_days","reference_label",
                     "reference_source","fx_eur","fx_chf","italy_hypothesis_adopted","deposit_brl"))),
             "unallocated_delta_brl": total_delta - shown_delta,

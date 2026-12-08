@@ -166,10 +166,14 @@ def resolve_adoptions(plan, records, tax_provision):
                       if kind in ("housing", "food") else "Datas, duração, distribuição ou visitas italianas alteradas")
         elif kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
             reason = "Provisão de taxas alterada; revise a dedução"
-        elif kind == "italy" and value["source_date"] != load_honeymoon()["retrieved_at"]:
-            reason = "Pesquisa italiana atualizada; revise a hipótese"
-        elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
-            reason = "Cesta histórica atualizada; revise a hipótese"
+        elif kind in ("italy", "food"):
+            try:
+                if kind == "italy" and value["source_date"] != load_honeymoon()["retrieved_at"]:
+                    reason = "Pesquisa italiana atualizada; revise a hipótese"
+                elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
+                    reason = "Cesta histórica atualizada; revise a hipótese"
+            except (OSError, ValueError, KeyError, TypeError):
+                reason = "Fonte da hipótese indisponível; revise antes de reutilizar"
         if reason is None:
             active[kind] = record
         status[kind] = {"state": "review" if reason else "adopted", "reason": reason,

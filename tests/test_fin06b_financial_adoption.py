@@ -232,10 +232,10 @@ render_route_budget(load_data(),False,plan)
             self.assertNotIn(KEY, app.session_state)
             next(w for w in app.button if w.label == "Adotar moradia no orçamento da viagem").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
-            self.assertIn("housing", decisions(app.session_state, self.plan))
+            self.assertIn("housing", decisions({k: app.session_state[k] for k in (KEY, "rec03a_identity") if k in app.session_state}, self.plan))
             app.button(key="fin06b_remove_summary_housing").click().run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
-            self.assertNotIn("housing", decisions(app.session_state, self.plan))
+            self.assertNotIn("housing", decisions({k: app.session_state[k] for k in (KEY, "rec03a_identity") if k in app.session_state}, self.plan))
 
 
 if __name__ == "__main__":
