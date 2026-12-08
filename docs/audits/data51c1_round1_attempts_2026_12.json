@@ -1269,6 +1269,31 @@
         "https://www.sncf-connect.com/en-en/train/timetables/freiburg/strasbourg"
       ],
       "notes": "09/12 table L184–194: DB 6 Freiburg 11:27–Offenburg 11:56; TER 87430 departs 12:35, Kehl intermediate clock 12:53 (86 min nominal), 39 min wait. DB service not approved and exact arrival at intermediate Kehl not corroborated. Second strategy exhausted; no admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "basel",
+      "destination_id": "saint_louis",
+      "strategy": "alternative_exact_dated_intermediate_arrival_review",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/saint-louis",
+        "https://trayn.fr/train/96128/"
+      ],
+      "notes": "DATA51C1 rodada 3E: TER 96128, 08/12/2026, Basel SBB 17:08–Saint-Louis 17:16, 8 min. SNCF L21–23,153–156; Trayn L29–41; exact arrival and departure at St-Louis. Mesmo feed SNCF; não confirmação independente, mínimo, frequência de fim de semana, retorno pós-passeio, operação futura ou 2027. Auditoria CI f1c3e4d: retorno unknown, ida qualificada, sem referência produtiva precedente. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "basel",
+      "destination_id": "selestat",
+      "strategy": "alternative_exact_dated_intermediate_arrival_review",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/fr-ch/train/trajet/bale/selestat",
+        "https://trayn.fr/train/96214/",
+        "https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy"
+      ],
+      "notes": "DATA51C1 rodada 3E: TER 96214, 08/12/2026, Basel SBB 08:21–Selestat 09:17, 56 min. SNCF Search snapshot dated 08/12: direct row 08:21–09:17 TER 96214; additional official Basel–Marne-la-Vallée dated 08/12 L21–23,43–49; Trayn L26–36; arrival 09:17, departure 09:19. Reabertura da página direta devolveu 03/10; descartar essa versão, preservar captura da busca de 08/12 e confirmação do serviço na página oficial https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy. Mesmo feed SNCF; não confirmação independente, mínimo, frequência de fim de semana, retorno pós-passeio, operação futura ou 2027. Auditoria CI f1c3e4d: retorno unknown, ida qualificada, sem referência produtiva precedente. CI pending."
     }
   ],
   "closed_rounds": [
