@@ -6,7 +6,7 @@ from unittest import TestCase
 from tools.audit_data51a_decision_readiness import run_audit, encode
 from tools.audit_data51c1_directed_logistics import bilateral_report, DEFAULT_LEDGER
 from tools.audit_data51c2a_practical_trip_readiness import (
-    audit, comparison, direction, effort, outing, read_internal_evidence, summary,
+    audit, comparison, comparison_summary, decision_gate, direction, effort, outing, read_internal_evidence, semantics, summary,
 )
 
 
@@ -44,6 +44,7 @@ class PracticalEffortTests(TestCase):
         mixed=outing(cell(a,{**b,"duration_kind":"service_duration"}),{}, {})
         self.assertIsNone(mixed["total_reference"])
         self.assertIn("mixed_duration_semantics_no_sum",mixed["alerts"])
+        self.assertIsNone(mixed["effort"])
         missing=outing(cell({**a,"status":"unknown"},{**b,"status":"unknown"}),{}, {})
         self.assertEqual(missing["state"],"unknown")
 
@@ -79,6 +80,42 @@ class PracticalEffortTests(TestCase):
         self.assertIsNone(result["minutes"])
         self.assertIn("material_context_divergence",result["alerts"])
         self.assertFalse(result["context"][0]["counts_as_selected"])
+
+    def test_material_difference_inside_class_and_qualitative_comparison(self):
+        a=outing(cell(ref("a","b",100),ref("b","a",100)),{}, {})
+        b=outing(cell(ref("c","b",145),ref("b","c",145)),{}, {})
+        left={"base_id":"a","destinations":[a]}
+        right={"base_id":"c","destinations":[b]}
+        result=comparison_summary(comparison(left,right))
+        self.assertEqual(len(result["left_advantages"]),2)
+        self.assertEqual(result["left_advantages"][0]["delta_minutes"],-45)
+        c=outing(cell(ref("c","b",200,destination_station=None),
+                      ref("b","c",200,origin_station=None)),{}, {})
+        result=comparison_summary(comparison(left,{"base_id":"c","destinations":[c]}))
+        self.assertEqual(result["quantitative_directions"],0)
+        self.assertEqual(result["qualitative_directions"],2)
+        self.assertEqual(len(result["qualitative_contrasts"]),2)
+        self.assertEqual(result["left_advantages"],[])
+        self.assertIsNone(result["qualitative_contrasts"][0]["delta_minutes"])
+
+    def test_legacy_semantics_are_bound_to_producer_scope(self):
+        for kind in ("historical","operator_published_2026","secondary_timetable_reference_2026"):
+            self.assertEqual(semantics(kind,"historical_station_to_station"),"minimum")
+            self.assertEqual(semantics(kind,"unknown"),"unknown")
+        self.assertEqual(semantics("dated_weekday_service_2026"),"sample")
+
+    def test_decision_is_derived_not_fixed(self):
+        rows=[{"base_id":x,"group":"A"} for x in ("a","b")]
+        comparison={"left":"a","right":"b","mandatory_comparable_ids":["paris","obernai"],
+                    "mandatory_quantitative_ids":["paris"]}
+        stable=[{"left":"a","right":"b","stable_duration_advantages":[]}]
+        self.assertEqual(decision_gate(rows,[comparison],stable,[])["status"],"go_comparison")
+        incomplete={**comparison,"mandatory_comparable_ids":["paris"]}
+        self.assertEqual(decision_gate(rows,[incomplete],stable,[])["status"],"inconclusive")
+        gap={"new_strategy_verified":True,"decision_effect_supported":True}
+        result=decision_gate(rows,[incomplete],stable,[gap])
+        self.assertEqual(result["status"],"go_conditioned_c2b")
+        self.assertFalse(result["pilot_authorized"])
 
     def test_live_scope_and_report(self):
         selected,contexts=read_internal_evidence()
