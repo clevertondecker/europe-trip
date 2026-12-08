@@ -6,7 +6,18 @@ from rail_reference_projection_model import format_minutes
 from ux44_finance_comparison_model import CATEGORIES, LABELS
 
 STYLE="""<style>
-.ux136d-summary,.ux136d-tradeoffs,.ux136d-pending{color:inherit;font-size:.9rem;line-height:1.42;overflow-wrap:anywhere}
+.ux136d-summary,.ux136d-tradeoffs,.ux136d-pending{color:inherit;font-size:.9rem;line-height:1.38;overflow-wrap:anywhere}
+/* The legacy global stylesheet forces light surfaces. On the summary only,
+   let the actual Streamlit theme supply the background and foreground. */
+[data-testid="stAppViewContainer"]:has(.ux136d-summary){background:transparent!important}
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stSidebar"]{background:transparent!important;border-color:color-mix(in srgb,currentColor 18%,transparent)!important}
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stSidebar"] .sidebar-brand strong,
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stSidebar"] .sidebar-brand span{color:inherit}
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stMain"] [data-testid="stExpander"]{background:transparent;border-color:color-mix(in srgb,currentColor 22%,transparent)}
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stMain"] [data-baseweb="select"]{color:inherit!important}
+[data-testid="stAppViewContainer"]:has(.ux136d-summary) [data-testid="stMain"] h4{color:inherit!important}
+.st-key-ux136e_actions button[kind="primary"]{background:#163a4d;color:#fff;border-color:#163a4d}
+.st-key-ux136e_actions button[kind="primary"]:hover{background:#23536a;color:#fff;border-color:#23536a}
 .ux136d-summary,.ux136d-tradeoffs{container-type:inline-size}
 .ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ux136d-summary .ux136d-city,.ux136d-tradeoffs .ux136e-panel,.ux136d-pending{border:1px solid rgba(128,140,151,.38);border-radius:12px;padding:14px;min-width:0;background:rgba(128,140,151,.035)}
@@ -14,7 +25,7 @@ STYLE="""<style>
 .ux136d-summary .ux136d-name{font-weight:750;font-size:1.22rem;line-height:1.25;margin-bottom:2px}
 .ux136d-summary .ux136d-near{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ux136d-summary .ux136d-number{font-size:2rem;line-height:1.08;font-weight:750;font-variant-numeric:tabular-nums}
-.ux136d-summary .ux136d-muted,.ux136d-tradeoffs .ux136e-muted,.ux136d-tradeoffs small,.ux136d-pending small{font-size:.84rem;line-height:1.42;opacity:.92}
+.ux136d-summary .ux136d-muted,.ux136d-tradeoffs .ux136e-muted,.ux136d-tradeoffs small,.ux136d-pending small{font-size:.84rem;line-height:1.38}
 .ux136d-summary .ux136d-kpis,.ux136d-summary .ux136e-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid rgba(128,140,151,.25);padding-top:8px;margin-top:2px}
 .ux136d-summary .ux136d-kpis strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
 .ux136d-summary .ux136d-money{font-size:1.06rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
@@ -22,20 +33,25 @@ STYLE="""<style>
 .ux136d-summary .ux136d-work strong,.ux136d-summary .ux136d-work .ux136d-muted{display:inline}
 .ux136d-summary .ux136d-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 3px;font-size:.82rem}
 .ux136d-summary .ux136d-common{margin:4px 0;font-size:.84rem;line-height:1.42}
-.ux136d-tradeoffs{display:grid;gap:10px}
-.ux136d-tradeoffs .ux136e-panel-title{display:block;font-size:.94rem;font-weight:700;margin-bottom:5px}
+.ux136d-tradeoffs{display:grid;gap:8px}
+.ux136d-tradeoffs .ux136e-panel{padding:10px 12px}
+.ux136d-tradeoffs .ux136e-rail{padding:10px 12px}
+.ux136d-tradeoffs .ux136e-panel-title{display:block;font-size:.94rem;font-weight:700;margin-bottom:3px}
 .ux136d-tradeoffs .ux136e-rail{border-left:4px solid #328b80}
-.ux136d-tradeoffs .ux136e-claims{display:grid;gap:8px;margin:8px 0}
+.ux136d-tradeoffs .ux136e-claims{display:grid;gap:5px;margin:4px 0}
 .ux136d-tradeoffs .ux136e-claims.ux136e-split{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ux136d-tradeoffs .ux136e-neutral{border-top:1px solid rgba(128,140,151,.25);padding-top:9px}
 .ux136d-tradeoffs .ux136e-pair-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
 .ux136d-tradeoffs .ux136e-pair-facts strong{display:block}
-.ux136d-tradeoffs .ux136d-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid rgba(128,140,151,.25);padding:9px 0 2px}
+.ux136d-tradeoffs .ux136d-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid rgba(128,140,151,.25);padding:5px 0 1px}
 .ux136d-tradeoffs .ux136d-evidence:has(> :only-child){grid-template-columns:minmax(0,1fr)}
-.ux136d-tradeoffs .ux136e-delta{display:block;font-size:1.24rem;line-height:1.25;font-weight:750;font-variant-numeric:tabular-nums;margin-bottom:3px}
-.ux136d-tradeoffs .ux136e-favored{display:block;font-size:.84rem;font-weight:650}
-.ux136d-tradeoffs .ux136e-qualifier{font-size:.84rem;margin-top:5px}
-.ux136d-tradeoffs .ux136e-work-row{display:flex;gap:12px;flex-wrap:wrap;padding:7px 2px;align-items:baseline}
+.ux136d-tradeoffs .ux136e-delta{display:block;font-size:1.18rem;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.ux136d-tradeoffs .ux136e-favored{display:inline;font-size:.84rem;font-weight:650}
+.ux136d-tradeoffs .ux136d-evidence .ux136e-delta{display:inline;margin-right:6px}
+.ux136d-tradeoffs .ux136d-evidence small{display:inline}
+.ux136d-tradeoffs .ux136e-evidence-meta{line-height:1.35;margin-top:2px}
+.ux136d-tradeoffs .ux136e-qualifier{font-size:.84rem;margin-top:3px}
+.ux136d-tradeoffs .ux136e-work-row{display:flex;gap:12px;flex-wrap:wrap;padding:2px 2px;align-items:baseline}
 .ux136d-pending{padding:4px 12px}
 .ux136d-pending .ux136d-line{display:grid;grid-template-columns:minmax(100px,.9fr) minmax(0,4fr);gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,140,151,.25)}
 .ux136d-pending .ux136d-line:last-child{border-bottom:0}
@@ -189,9 +205,9 @@ def _highlights_html(chosen,neutral,names,dests):
             d=claims[0]
             namestr=", ".join(("★ " if x["mandatory"] else "")+dests[x["destination_id"]]["name"] for x in claims)
             lines.append('<div><strong class="ux136e-delta">'+safe(format_minutes(abs(d["delta_minutes"]))+" a menos")+
-                '</strong><span class="ux136e-favored">'+safe(names[d["favored"]])+'</span>'+
-                '<div><strong>'+safe(namestr)+'</strong> · '+safe(ROLE[d["role"]])+'</div>'+
-                '<small>('+safe(SEMANTICS[d["semantics"]])+(" · por destino, não somada" if len(claims)>1 else "")+')</small></div>')
+                '</strong> <span class="ux136e-favored">'+safe(names[d["favored"]])+'</span>'+
+                '<div class="ux136e-evidence-meta"><strong>'+safe(namestr)+'</strong> · '+safe(ROLE[d["role"]])+
+                ' <small>('+safe(SEMANTICS[d["semantics"]])+(" · por destino, não somada" if len(claims)>1 else "")+')</small></div></div>')
         parts.append('<div class="ux136d-evidence">'+''.join(lines)+'</div>')
     if neutral is not None:
         d=neutral

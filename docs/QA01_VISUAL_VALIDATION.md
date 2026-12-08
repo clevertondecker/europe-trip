@@ -30,3 +30,7 @@ Para comparar dois checkouts, execute o mesmo capture.py do candidato com --repo
 ## Aceite inicial
 
 QA01 somente está operacional após workflow real produzir os onze cenários completos de cada checkout e o relatório abrir corretamente. Nenhum ganho visual da UX136E é reivindicado por este PR.
+
+
+## UX136E — contraste e enquadramento
+A captura mede a área realmente visível abaixo do cabeçalho fixo e registra a posição inicial de cada seção. O relatório também registra contraste calculado do texto nos cards, síntese, pendências, títulos e controles de ação. Limiares AA: 4,5:1 para texto normal e 3:1 para texto grande. O baseline pode exibir falhas existentes; o candidato não pode apresentar falhas nos elementos medidos. A auditoria trabalha com cores sólidas computadas e não equivale a certificação WCAG completa (gradientes, imagens, pseudo-elementos e outros estados não são cobertos). A inspeção visual permanece necessária.
