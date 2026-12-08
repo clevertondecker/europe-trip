@@ -29,13 +29,15 @@ from trip_plan_model import new_plan
 from ux502_destination_interests_model import empty_interests, set_interest
 from formatting import eur
 from comparison_cost_presentation import equivalent_amounts, housing_range_text
-from practical_trip_comparison_ui import distribution, overnight_candidates
+from practical_trip_comparison_ui import (distribution, overnight_candidates, contrast_rows,
+                                          _indicative_candidates, ROLE, SEMANTICS)
+from rail_reference_projection_model import format_minutes
+from contract import BASES, case_base_count
 import rec09_base_fit_ui as summary
 import rec08_economic_comparison_ui as economy
 
-BASES = ("strasbourg", "mulhouse", "colmar", "lille", "metz")
 DESTINATIONS = ("paris", "colmar", "basel", "strasbourg", "obernai")
-if case not in {"2", "3", "5", "partial"} or sidebar not in {"expanded", "collapsed"}:
+if case not in {"2", "3", "5", "partial", "rail"} or sidebar not in {"expanded", "collapsed"}:
     st.error("Unknown visual QA case")
     st.stop()
 
@@ -45,12 +47,14 @@ if "advisor_plan" not in s:
     s["advisor_plan"] = {**new_plan(), "plan_id": "trip-qa01-fixture"}
     s["rec03a_identity"] = "qa01-fixture"
     wishes = empty_interests()
-    for dest in DESTINATIONS:
-        wishes = set_interest(wishes, dest, "interested", discovery)
+    # Separate fixture exercises both directions of the Jungfrau highlights
+    # without replacing any of the nine original scenarios.
+    for dest in ("wengen", "interlaken") if case == "rail" else DESTINATIONS:
+        wishes = set_interest(wishes, dest, "must_visit" if case == "rail" else "interested", discovery)
     s["ux502_interests"] = wishes
 
 if s.get("rec03a_scope", {}).get("confirmed") and not s.get("_qa01_seeded"):
-    s[CHOICE] = list(BASES[:2 if case == "partial" else int(case)])
+    s[CHOICE] = list(BASES[:case_base_count(case)])
     s["_qa01_seeded"] = True
 
 # Browser assertions compare visible fields against canonical projections,
@@ -85,6 +89,32 @@ def observe(projection, **kwargs):
             "subtotal": eur(amounts.get(base), missing="Pendente"),
             "housing_range": housing_range_text(samples[base]) if base in samples else "Faixa indisponível",
         }
+    if case == "rail":
+        # Derive assertions from the real versioned projection, not the
+        # prototype's fixed example times. Require both directions to be
+        # represented by material highlights, or report an explicit gap.
+        destinations = {d["id"]: d for d in projection["destinations"]}
+        if not {"wengen", "interlaken"} <= set(destinations):
+            raise RuntimeError("QA rail fixture lost Wengen or Interlaken")
+        practical = kwargs["practical"]
+        chosen, _ = summary.summary_highlights(contrast_rows(practical), _indicative_candidates(practical))
+        roles = {group[0]["role"] for group in chosen}
+        if not {"outbound", "inbound"} <= roles:
+            raise RuntimeError("QA rail fixture lacks material highlights in both directions")
+        checks = []
+        for group in chosen:
+            first = group[0]
+            checks.append({
+                "destinations": ", ".join(("★ " if claim["mandatory"] else "") +
+                    destinations[claim["destination_id"]]["name"] for claim in group),
+                "role": ROLE[first["role"]],
+                "duration": format_minutes(abs(first["delta_minutes"])) + " a menos",
+                "base": projection["names"][first["favored"]],
+                "semantics": SEMANTICS[first["semantics"]],
+                "grouped": len(group) > 1,
+            })
+        rail_path = Path(os.environ["QA_ORACLE"]) / "rail-highlights.json"
+        rail_path.write_text(json.dumps(checks, ensure_ascii=False), encoding="utf-8")
     render_summary(projection, **kwargs)
     path = Path(os.environ["QA_ORACLE"]) / (case + ".json")
     temp = path.with_suffix(".tmp")

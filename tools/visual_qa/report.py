@@ -8,9 +8,9 @@ from pathlib import Path
 from PIL import Image
 
 if __package__:
-    from .contract import CASES, HEADINGS, BASES, case_key
+    from .contract import CASES, HEADINGS, BASES, case_key, case_base_count
 else:
-    from contract import CASES, HEADINGS, BASES, case_key
+    from contract import CASES, HEADINGS, BASES, case_key, case_base_count
 
 
 def read(root, version):
@@ -50,11 +50,26 @@ def validate(root, version, report, expected_sha=None):
         if set(row.get("sections", {})) != set(HEADINGS) or any(
                 not isinstance(v, (int, float)) or v <= 0 for v in row.get("sections", {}).values()):
             errors.append(label + "Missing or invalid section geometry")
-        count = 2 if case == "partial" else int(case)
+        count = case_base_count(case)
         if [c.get("base") for c in row.get("cards", [])] != list(BASES[:count]):
             errors.append(label + "Missing or misordered city cards")
         if set(row.get("expected_fields", {})) != set(BASES[:count]):
             errors.append(label + "Missing projection evidence")
+        if case == "rail" and not row.get("rail_highlights"):
+            errors.append(label + "Missing direction-specific rail evidence")
+        contrast = row.get("contrast", {})
+        if not isinstance(contrast.get("measured"), int) or contrast.get("measured", 0) <= 0:
+            errors.append(label + "Missing measured text contrast")
+        if set(row.get("section_framing", {})) != set(HEADINGS):
+            errors.append(label + "Missing screenshot framing evidence")
+        if any(v["heading_y"] < v["header_bottom"] - 2 for v in row.get("section_framing", {}).values()):
+            errors.append(label + "Section heading occluded")
+        # Existing low-contrast baseline is evidence, not a capture failure.
+        # The candidate must resolve the summary/heading contrast problems.
+        if version == "candidate":
+            critical = [issue for issue in contrast.get("issues", []) if issue["scope"] in {"summary","heading","control"}]
+            if critical:
+                errors.append(label + "Text contrast below WCAG AA: " + str(critical[:5]))
         images = row.get("images", [])
         if len(images) != len(set(images)):
             errors.append(label + "Duplicate image references")
@@ -103,7 +118,7 @@ def render(root, baseline_sha=None, candidate_sha=None):
                 row = cases[version].get(key, {})
                 parts.append(f'<div class="panel"><h3>{version} · seção {section}</h3>')
                 if section == 1:
-                    parts.append("<pre>" + escape(json.dumps({k: row.get(k) for k in ("errors", "warnings", "sections", "geometry", "cards", "fonts", "sidebar_width")}, ensure_ascii=False, indent=2)) + "</pre>")
+                    parts.append("<pre>" + escape(json.dumps({k: row.get(k) for k in ("errors", "warnings", "sections", "geometry", "cards", "fonts", "sidebar_width", "rail_highlights", "contrast", "section_framing", "header_overlap_px")}, ensure_ascii=False, indent=2)) + "</pre>")
                 for image in row.get("images", []):
                     if Path(image).name.startswith(f"{section:02d}-") or (section == 1 and image.endswith("failure.png")):
                         src = escape(version + "/" + image, quote=True)
