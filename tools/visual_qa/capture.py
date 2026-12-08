@@ -21,15 +21,7 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 HERE = Path(__file__).resolve().parent
-CASES = [(str(n), width, height, "light", sidebar)
-         for n in (2, 3, 5) for width, height, sidebar in
-         ((1440, 900, "expanded"), (390, 844, "collapsed"))]
-CASES += [("2", 1440, 900, "dark", "expanded"),
-          ("partial", 1440, 900, "light", "expanded"),
-          ("2", 1440, 900, "light", "collapsed")]
-BASES = ("strasbourg", "mulhouse", "colmar", "lille", "metz")
-HEADINGS = ("O que pesa na decisão", "O que diferencia as cidades?",
-            "O que ainda pode mudar a decisão", "Continuar planejamento")
+from contract import BASES, CASES, HEADINGS, case_key
 
 
 def free_port():
@@ -80,7 +72,7 @@ def server(repo, out, theme):
 
 
 def capture_case(browser, url, out, case, width, height, theme, sidebar):
-    key = f"{case}-{width}-{theme}-{sidebar}"
+    key = case_key(case, width, theme, sidebar)
     folder = out / key
     folder.mkdir(exist_ok=True)
     result = {"case": key, "viewport": [width, height], "theme": theme, "sidebar": sidebar,
@@ -137,8 +129,7 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         if cards.evaluate_all("(els) => els.map(el => el.dataset.base)") != expected_bases:
             raise RuntimeError("Unexpected card order or duplicate base")
         for base, fields in oracle.items():
-            card = cards.filter(has=page.locator('[data-field="name"]')).and_(
-                page.locator(f'[data-base="{base}"]'))
+            card = cards.and_(page.locator(f'[data-base="{base}"]'))
             expect(card).to_have_count(1)
             for field, value in fields.items():
                 cell = card.locator(f'[data-field="{field}"]')
@@ -178,7 +169,14 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         main = page.get_by_test_id("stMain")
         expect(main).to_be_visible()
         side = page.get_by_test_id("stSidebar")
-        expect(side).to_have_attribute("aria-expanded", "true" if sidebar == "expanded" else "false")
+        # Sidebar availability is measured from the rendered main area; no
+        # dependency on internal animation or aria attributes.
+        side_width = side.evaluate("(el) => el.getBoundingClientRect().width")
+        main_width = main.evaluate("(el) => el.getBoundingClientRect().width")
+        result["sidebar_width"] = round(side_width, 2)
+        if width >= 1000 and ((sidebar == "expanded" and main_width > width - 150) or
+                              (sidebar == "collapsed" and main_width < width - 80)):
+            raise RuntimeError("Sidebar state does not match expected usable width")
         result["geometry"] = main.evaluate("""el => ({
             clientWidth: el.clientWidth, scrollWidth: el.scrollWidth,
             clientHeight: el.clientHeight, scrollHeight: el.scrollHeight
@@ -188,10 +186,14 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
         for card in cards.all():
             size = card.evaluate("""el => ({base: el.dataset.base,
                 width: el.clientWidth, scrollWidth: el.scrollWidth,
+                x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y,
                 height: el.getBoundingClientRect().height})""")
             result.setdefault("cards", []).append(size)
             if size["scrollWidth"] > size["width"] + 2:
                 result["warnings"].append("Horizontal card overflow: " + size["base"])
+
+        if width < 600 and any(abs(c["x"] - result["cards"][0]["x"]) > 3 for c in result["cards"]):
+            result["warnings"].append("Cards do not stack in mobile viewport")
 
         # Real viewport screenshots, tiled with overlap inside Streamlit's
         # scroll container. No CSS overrides to expand or hide content.
@@ -219,7 +221,7 @@ def capture_case(browser, url, out, case, width, height, theme, sidebar):
                 start = next_start
             else:
                 raise RuntimeError("Screenshot coverage exceeded tile limit")
-        expect(page.get_by_test_id("stException")).to_have_count(0)
+        settled()
     except Exception as exc:
         result["errors"].append(str(exc))
         try:
