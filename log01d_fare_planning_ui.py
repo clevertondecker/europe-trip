@@ -19,6 +19,11 @@ def render_fare_planning(projection,*,compact=False):
                    "faixas aritméticas de referências, não cotações, limites de mercado ou horários compatíveis de 2027. "
                    "Elegibilidade comercial e preço para dois adultos não confirmados. "
                    "Não inclui atrações, última milha, urbano, pernoites ou taxas não documentadas.")
+        if len(result["cities"])>1 and st.checkbox("Comparar escopo monetário comum a todas as bases",key="fin06c2_common_fares"):
+            common=result["shared_scope"]
+            st.caption("Somente interurbano bilateral indicativo ou visita local. Mesmos destinos: "+(", ".join(common["destination_ids"]) or "nenhum")+". Omitidos: "+(", ".join(common["omitted_destination_ids"]) or "nenhum")+".")
+            st.dataframe([{"Base":names[b],"Interurbano comum (casal)":_range(v)} for b,v in common["subtotals_eur"].items()],hide_index=True,width="stretch")
+            st.caption("Não é custo completo, ranking ou economia confirmada. Atrações, urbano e pernoites ficam separados.")
         if result["pairs"]:
             st.markdown("**Comparação nas mesmas viagens**")
             st.dataframe([{"Bases":names[p["base_ids"][0]]+" × "+names[p["base_ids"][1]],

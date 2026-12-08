@@ -1010,5 +1010,84 @@
       "confidence": "unknown",
       "notes": "Não há preço completo verificável para o casal no período de 2027; não considerar gratuito."
     }
+  ],
+  "planning_references": [
+    {
+      "id": "cts_trio",
+      "destination_id": "strasbourg",
+      "category": "local_transport",
+      "amount": 10.2,
+      "currency": "EUR",
+      "unit": "group_day",
+      "group_min": 1,
+      "group_max": 3,
+      "source_url": "https://www.cts-strasbourg.eu/fr/acheter/nos-titres/titres-occasionnels/24h-trio/",
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa publicada; 24h desde validação",
+      "notes": "1–3 pessoas; €0,20 no primeiro suporte físico, TER apenas Départ Immédiat; não acumular passe mensal, Alsa+ ou bilhetes cobertos. Não prova necessidade."
+    },
+    {
+      "id": "basel_zone_day",
+      "destination_id": "basel",
+      "category": "local_transport",
+      "amount": 9.9,
+      "currency": "CHF",
+      "unit": "person_day",
+      "source_url": "https://www.tnw.ch/en/tickets-preise/billette/tageskarte/die-neue-zonen-tageskarte-gueltig-ab-13-dezember-2026",
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa publicada a partir de 13/12/2026; vigência 2027 a confirmar",
+      "notes": "Adulto integral, uma zona (10 para Basel); não inclui outras zonas, BaselCard ou desconto Half Fare. Confirmar trajeto."
+    },
+    {
+      "id": "hk_l500",
+      "destination_id": "haut_koenigsbourg",
+      "category": "local_transport",
+      "amount": 3,
+      "currency": "EUR",
+      "unit": "person_oneway",
+      "source_url": "https://www.haut-koenigsbourg.fr/infos-pratiques/la-navette-du-haut-koenigsbourg-l500/",
+      "verified_at": "2026-12-08",
+      "validity_period": "Calendário 2026 até 03/01/2027; não setembro de 2027",
+      "notes": "Sélestat gare → castelo; por trecho, dinheiro; operação sazonal. Ingresso reduzido €6/adulto com ticket L500 em vez de €12; alternativa, não somar ambos. Não duplicar trecho se já incluso em transporte interurbano."
+    },
+    {
+      "id": "bernerhof_sep_low",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 240,
+      "amount_max": 310,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/05–30/09, tabela sazonal sem ano explícito",
+      "notes": "Quarto twin para dois, café, serviço, taxas e IVA anunciados incluídos; feriados/eventos excluídos. Não inferir noites nem disponibilidade. Não duplicar café ou moradia principal."
+    },
+    {
+      "id": "bernerhof_oct",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 180,
+      "amount_max": 240,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/10–31/10, tabela sazonal sem ano explícito",
+      "notes": "Alternativa sazonal do mesmo quarto; não somar à diária de setembro; taxas/serviço/café anunciados incluídos, feriados e eventos excluídos."
+    },
+    {
+      "id": "bernerhof_nov",
+      "destination_id": "interlaken",
+      "category": "extra_hotel",
+      "amount": 160,
+      "amount_max": 200,
+      "currency": "CHF",
+      "unit": "room_night",
+      "source_url": "https://bernerhof-interlaken.ch/en/standard-twin-double-rooms/",
+      "verified_at": "2026-12-08",
+      "validity_period": "01/11–23/12, tabela sazonal sem ano explícito",
+      "notes": "Alternativa sazonal do mesmo quarto; café, taxas e serviço incluídos segundo operador; não somar às demais temporadas."
+    }
   ]
 }

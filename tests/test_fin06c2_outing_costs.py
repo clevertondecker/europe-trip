@@ -1,0 +1,69 @@
+"""FIN06C2: bounded directional and supplemental evidence, no auto-adoption."""
+import unittest
+from copy import deepcopy
+from data26b1_fare_reference_model import load_fare_references, validate_fare_references
+from outing_cost_evidence import load_outing_evidence, planning_references_for_destination, validate_evidence
+from log01d_fare_planning_model import project_fare_planning
+from rec08_economic_comparison_model import _rail, comparison_basket, _itinerary_rail_sources
+from tools.audit_rec12_recommendations import MUST, INTERESTED
+
+
+class OutingCostResearchTests(unittest.TestCase):
+    def test_scoped_observations_and_independent_returns(self):
+        fares=load_fare_references()
+        rows=fares["additional_directional_references"]
+        self.assertEqual(len(rows),19)
+        by_pair={(r["origin_id"],r["destination_id"]):r for r in rows}
+        self.assertEqual(by_pair["colmar","basel"]["amount_minor"],1800)
+        self.assertEqual(by_pair["basel","colmar"]["amount_minor"],1800)
+        self.assertEqual(by_pair["mulhouse","strasbourg"]["amount_minor"],1100)
+        self.assertEqual(by_pair["strasbourg","mulhouse"]["amount_minor"],1600)
+        self.assertTrue(all(not r["valid_for_2027"] for r in rows))
+        bad=deepcopy(fares)
+        bad["additional_directional_references"].append(deepcopy(rows[0]))
+        with self.assertRaises(ValueError):
+            validate_fare_references(bad)
+        bad=deepcopy(fares)
+        bad["additional_directional_references"][0]["source_url"]=rows[1]["source_url"]
+        with self.assertRaises(ValueError):
+            validate_fare_references(bad)
+
+    def test_rec12_coverage_and_common_scope(self):
+        bases=("metz","mulhouse","strasbourg","colmar")
+        ids=list(MUST+INTERESTED)
+        basket=comparison_basket(ids)
+        sources=_itinerary_rail_sources()
+        def run(src):
+            return project_fare_planning({"base_ids":bases,"cities":{
+                b:{"intercity":_rail(b,basket,{b},src)} for b in bases}})
+        old=deepcopy(sources)
+        old["fares"].pop("additional_directional_references",None)
+        before,after=run(old),run(sources)
+        for base in bases:
+            self.assertGreaterEqual(len(after["cities"][base]["paired_destination_ids"]),
+                                    len(before["cities"][base]["paired_destination_ids"]))
+        common=after["shared_scope"]
+        self.assertEqual(set(common["destination_ids"])|set(common["omitted_destination_ids"]),set(ids))
+        self.assertIn("paris",common["destination_ids"])
+        self.assertIn("strasbourg",common["destination_ids"])
+        self.assertIn("colmar",common["destination_ids"])
+        self.assertEqual(after["cities"]["mulhouse"]["visits"]["strasbourg"]["two_direction_eur"],[54,54])
+        self.assertFalse(after["applied_to_official_budget"])
+        print("FIN06C2_REC12", {b:{"before":len(before["cities"][b]["paired_destination_ids"]),
+              "after":len(after["cities"][b]["paired_destination_ids"])} for b in bases},common)
+
+    def test_unit_references_do_not_auto_sum(self):
+        evidence=load_outing_evidence()
+        cts=planning_references_for_destination("strasbourg",evidence)[0]
+        self.assertEqual(cts["couple_unit_min"],10.2)
+        basel=planning_references_for_destination("basel",evidence)[0]
+        self.assertEqual(basel["couple_unit_min"],19.8)
+        hotel=planning_references_for_destination("interlaken",evidence)
+        self.assertEqual(hotel[0]["couple_unit_min"],240)
+        self.assertEqual(hotel[0]["couple_unit_max"],310)
+        self.assertTrue(all(not r["included_in_budget"] for r in hotel))
+        self.assertEqual(planning_references_for_destination("metz",evidence),[])
+        bad=deepcopy(evidence)
+        bad["planning_references"][0]["group_max"]=1
+        with self.assertRaises(ValueError):
+            validate_evidence(bad)

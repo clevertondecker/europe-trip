@@ -37,6 +37,30 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
                     and item["source_url"].startswith("https://")
                     and item.get("verified_at") and item.get("validity_period")):
                 raise ValueError("Price without dated verifiable source")
+    # Unit references are alternatives, not incurred costs. They are kept
+    # in the existing supplemental catalog and excluded from legacy sums.
+    from evidence_validation import is_https_url, parse_iso_date
+    seen=set()
+    for row in data.get("planning_references",[]):
+        if (not row["id"] or row["id"] in seen
+                or (destinations is not None and row["destination_id"] not in destinations)
+                or row["category"] not in {"local_transport","extra_hotel"}
+                or row["currency"] not in {"EUR","CHF"}
+                or row["unit"] not in {"person_day","group_day","person_oneway","room_night"}
+                or not is_https_url(row["source_url"]) or not row["validity_period"] or not row["notes"]):
+            raise ValueError("Referência complementar inválida")
+        parse_iso_date(row["verified_at"])
+        for v in (row["amount"],row.get("amount_max",row["amount"])):
+            if type(v) not in (int,float) or not Decimal(str(v)).is_finite() or v<=0:
+                raise ValueError("Preço complementar inválido")
+        if row.get("amount_max",row["amount"])<row["amount"]:
+            raise ValueError("Faixa complementar inválida")
+        if ((row["category"]=="extra_hotel") != (row["unit"]=="room_night")
+                or row["unit"]=="group_day" and
+                (type(row.get("group_min")) is not int or type(row.get("group_max")) is not int
+                 or not 1<=row["group_min"]<=2<=row["group_max"])):
+            raise ValueError("Escopo de unidade complementar inválido")
+        seen.add(row["id"])
     return data
 
 def load_outing_evidence(path:Path=FILE,catalog:dict|None=None)->dict:
@@ -63,3 +87,19 @@ def evidence_for_outing(destination_id:str,attraction_ids:list[str],
             "source_metadata":[{"category":x["category"],"source":x.get("source_url"),
                                 "validity_period":x.get("validity_period")}
                                for x in items if x.get("source_url")]}
+
+
+def planning_references_for_destination(destination_id, data=None):
+    """Normalize only unit prices for two; never assume number of units/nights."""
+    from destination_identity import outing_destination_id
+    data=load_outing_evidence() if data is None else validate_evidence(data)
+    destination_id=outing_destination_id(destination_id)
+    result=[]
+    for row in data.get("planning_references",[]):
+        if outing_destination_id(row["destination_id"])!=destination_id:
+            continue
+        multiplier=2 if row["unit"] in {"person_day","person_oneway"} else 1
+        result.append({**row,"couple_unit_min":float(Decimal(str(row["amount"]))*multiplier),
+                       "couple_unit_max":float(Decimal(str(row.get("amount_max",row["amount"])))*multiplier),
+                       "included_in_budget":False})
+    return result

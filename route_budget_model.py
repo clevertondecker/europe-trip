@@ -209,6 +209,13 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     # The same package_cost breakdown drives both aggregate and per-destination
     # amounts. Cumulative cent rounding allocates the same aggregate exactly.
     destination_details = {}
+    from outing_cost_evidence import load_outing_evidence, planning_references_for_destination
+    try:
+        supplementary=load_outing_evidence(catalog=catalog) if ids else {"schema_version":1,"items":[]}
+    except (OSError,ValueError,KeyError,TypeError):
+        supplementary={"schema_version":1,"items":[]}
+        if ids:
+            missing.append("Referências complementares indisponíveis; última milha e pernoites a revisar")
     cumulative = {"EUR": Decimal(0), "CHF": Decimal(0)}
     previous_brl = Decimal("0.00")
     for dest in sorted(ids):
@@ -232,6 +239,10 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "pending": tuple(pending), "conditional": tuple(readable(p) for p in entry["conditional"]),
             "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
             "grouping_unresolved": grouped_journey(plan, dest, groups),
+            "complementary_references": planning_references_for_destination(dest,supplementary),
+            "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
+                "Pernoite externo: necessidade, noites e preço a confirmar; não duplicar moradia principal",
+                "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),
         }
         previous_brl = cumulative_brl
     if available and previous_brl != known_brl:

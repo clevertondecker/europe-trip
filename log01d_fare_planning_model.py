@@ -170,7 +170,14 @@ def project_fare_planning(projection, *, financial_metadata=False):
                       "omitted_destination_ids":sorted((set(first)|set(second))-set(shared)),
                       "subtotals_eur":{a:av,b:bv},
                       "difference_range_eur":[_rounded(av[0]-bv[1]),_rounded(av[1]-bv[0])] if shared else None})
-    return {"cities":cities,"pairs":pairs,"regional_products":products,
+    # One intersection across every selected base, in addition to existing
+    # pairwise comparisons. No ordering, no extrapolation and no ranking.
+    common=[d for d in next(iter(cities.values()),{}).get("visits",{}) if
+        all(d in c["visits"] and c["visits"][d]["two_direction_eur"] is not None
+            and c["visits"][d]["kind"]==next(iter(cities.values()))["visits"][d]["kind"] for c in cities.values())]
+    shared_scope={"destination_ids":common,"subtotals_eur":{b:_sum_ranges([c["visits"][d]["two_direction_eur"] for d in common]) for b,c in cities.items()},
+        "omitted_destination_ids":sorted({d for c in cities.values() for d in c["visits"]}-set(common))}
+    return {"cities":cities,"pairs":pairs,"regional_products":products,"shared_scope":shared_scope,
             "valid_for_2027":False,"official_plan_modified":False,"applied_to_official_budget":False}
 
 

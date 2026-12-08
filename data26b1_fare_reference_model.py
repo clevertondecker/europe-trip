@@ -123,6 +123,38 @@ def _validate_return_references(rows, checked):
         seen[key] = r["amount_minor"]
 
 
+def _validate_additional_directions(rows, checked):
+    """FIN06C2 bounded directions; preserve the original DATA26B1 denominator."""
+    priority={"metz","mulhouse","strasbourg","colmar"}
+    endpoints=priority|{"paris","basel","obernai"}
+    seen=set()
+    for r in rows:
+        origin,dest=pair(r)
+        travel,research=_day(r["travel_date"]),_day(r["researched_at"])
+        countries=lambda ident: "CH" if ident=="basel" else "FR"
+        slug=lambda ident: "bale" if ident=="basel" else ident
+        parsed=urlsplit(r["source_url"])
+        expected=f"/train/trajet/{slug(origin)}/{slug(dest)}"
+        if (origin==dest or not {origin,dest}<=endpoints or not {origin,dest}&priority
+                or r["origin_country"]!=countries(origin) or r["destination_country"]!=countries(dest)
+                or not official_source(r["source_url"]) or parsed.hostname!="www.sncf-connect.com"
+                or parsed.path not in {expected,"/fr-ch"+expected} or parsed.query or parsed.fragment
+                or research>travel or research>checked or r["source_capture_date"] is not None
+                or type(r["amount_minor"]) is not int or r["amount_minor"]<=0
+                or r["currency"]!="EUR" or type(r["passengers"]) is not int or r["passengers"]!=1
+                or r["direction"]!="oneway" or r["fare_class"]!="second"
+                or r["kind"]!="advertised_from" or r["transport_mode"]!="rail_label"
+                or r["status"]!="observed_calendar" or r["valid_for_2027"] is not False
+                or any(r[k] is not None for k in ("discount_eligibility","mandatory_fees_included",
+                    "availability","service_id","review","passenger_profile","actual_operator"))
+                or not r["commercial_brand"] or not r["evidence_note"] or not r["distributor"]):
+            raise ValueError("Referência FIN06C2 direcional inválida")
+        key=(origin,dest,travel,research,r["commercial_brand"])
+        if key in seen:
+            raise ValueError("Referência FIN06C2 duplicada ou conflitante")
+        seen.add(key)
+
+
 def _validate_regional_products(rows, checked):
     """Published product conditions, never fare quotes or a savings calculator."""
     fields = {"id", "name", "operator", "source_url", "additional_source_urls",
@@ -241,6 +273,7 @@ def validate_fare_references(data):
         if pair(check) not in universe or not official_source(check["source_url"]) or _day(check["researched_at"]) > checked or not check["note"]:
             raise ValueError("Consulta alternativa inválida")
     _validate_return_references(data.get("return_references", []), checked)
+    _validate_additional_directions(data.get("additional_directional_references", []), checked)
     _validate_regional_products(data.get("regional_products", []), checked)
     return data
 
