@@ -165,7 +165,40 @@ def practical_panel_nodes(app):
                 and DATA51C3_MATRIX in x.value]
     if len(matrices)!=1:
         raise RuntimeError("DATA51C3 panel must render exactly one effort matrix")
+    source_title="**Fontes de ida e retorno · DATA51C3**"
+    sources=[node for node in walk(app._tree) if any(
+        getattr(child,"type",None)=="markdown" and child.value==source_title
+        for child in getattr(node,"children",{}).values())]
+    if len(sources)>1:
+        raise RuntimeError("Duplicate practical source panel")
+    if sources:
+        nodes.extend(walk(sources[0]))
     return {id(x) for x in nodes}
+
+
+def normalize_ux136_chrome(markdown,captions):
+    """Explicit presentational migration: normalize only changed comparison chrome.
+
+    Do not ignore tables, links, diagnostic alerts or domain content. The new
+    controls and exact scope are tested independently in the AppTest fixture.
+    """
+    import re
+    def redundant_heading(value):
+        return (value.startswith('<div class="journey-section-title ui-section-heading ')
+                and ('<span>MINHA COMPARAÇÃO</span><h2>Comparar minhas cidades</h2>' in value
+                     or '<span>SUA COMPARAÇÃO</span><h2>Comparando ' in value))
+    markdown=[v for v in markdown if not (redundant_heading(v)
+                 or v.startswith('<div class="ux96-selection-strip">')
+                 or v in ("#### Comparar minhas cidades","#### Continuar montando meu roteiro","#### Próximo passo"))]
+    def redundant_caption(v):
+        return (v=="Compare até cinco cidades; a base oficial só muda após uma confirmação explícita."
+                or re.fullmatch(r"\d+ vaga\(s\) restantes · pesquisa, não roteiro oficial",v)
+                or re.fullmatch(r"\d+ de 5 cidades · seleção não altera o roteiro oficial",v)
+                or re.fullmatch(r"\d+ destinos · \d+ imperdíveis · mesma seleção em todas as áreas",v)
+                or v in ("ⓘ nas células indica ressalva documental. Fontes e divergências estão disponíveis abaixo.",
+                         "ⓘ nas referências documentais indica ressalva. Consulte as fontes se necessário.")
+                or (v.startswith("✓ ") and v.endswith((" adicionada à comparação."," removida da comparação."))))
+    return markdown,[v for v in captions if not redundant_caption(v)]
 
 
 def render_fingerprint(app, *, legacy=False):
@@ -175,6 +208,8 @@ def render_fingerprint(app, *, legacy=False):
     markdown=[x.value for x in app.markdown if id(x) not in excluded]
     captions=[x.value for x in app.caption if id(x) not in excluded]
     tables=[x.value for x in app.dataframe if id(x) not in excluded]
+    if legacy:
+        markdown,captions=normalize_ux136_chrome(markdown,captions)
     if legacy and LOG02B3_TITLE in markdown:
         if markdown.count(LOG02B3_TITLE)!=1:
             raise RuntimeError("Duplicate LOG02B3 section")
@@ -185,7 +220,7 @@ def render_fingerprint(app, *, legacy=False):
         markdown.remove(LOG02B3_TITLE)
         captions.remove(notes[0])
         tables=[t for t in tables if tuple(t.columns)!=LOG02B3_COLUMNS]
-    return fingerprint({
+    payload={
         "markdown":markdown,
         "captions":captions,
         "info":[x.value for x in app.info if id(x) not in excluded],
@@ -193,7 +228,13 @@ def render_fingerprint(app, *, legacy=False):
         "errors":[x.value for x in app.error],
         "links":[(x.proto.label,x.proto.url) for x in app.get("link_button") if id(x) not in excluded],
         "tables":[x.to_json(orient="split",date_format="iso") for x in tables],
-    })
+    }
+    # The documentary matrix and coverage moved together after the travel
+    # panels. In logistics only, compare full multisets of visible content;
+    # duplicates, missing content, warnings and errors still fail parity.
+    if legacy and any(DATA51C3_MATRIX in x.value for x in app.markdown):
+        payload={k:sorted(v) for k,v in payload.items()}
+    return fingerprint(payload)
 
 
 def install_probes(stack,probe,root):

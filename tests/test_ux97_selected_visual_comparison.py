@@ -186,12 +186,36 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertFalse(any(x.key=="rec03a_inline_matrix" for x in app.checkbox))
         self.assertEqual(sum('class="ux97-table data51c3-table"' in m.value for m in app.markdown),1)
         self.assertEqual(sum('class="ux97-table"' in m.value for m in app.markdown),1)
-        documentary=next(e for e in app.expander if e.label=="Matriz documental de ida e cobertura")
+        documentary=next(e for e in app.expander if e.label=="Fontes e qualidade das informações")
         self.assertTrue(any('class="ux97-table"' in m.value for m in documentary.get("markdown")))
         self.assertFalse(documentary.proto.expanded)
+        self.assertTrue(any("Fontes de ida e retorno · DATA51C3" in m.value for m in documentary.get("markdown")))
+        self.assertTrue(any("ux97-metrics" in m.value for m in documentary.get("markdown")))
+        self.assertTrue(any(w.key=="rec03a_inline_sources" for w in documentary.get("checkbox")))
+        for label in ("Chegada e retorno da Europa · aeroportos e conexões","Estimativas de transporte · tarifas e fontes"):
+            self.assertFalse(next(e for e in app.expander if e.label==label).proto.expanded)
+        self.assertFalse(any(e.label=="Fontes de ida e retorno, contrastes e incerteza" for e in app.expander))
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 
+        # Filters change only the displayed rows/directions.
+        original_scope=deepcopy(app.session_state["rec03a_scope"])
+        selected_before=deepcopy(app.session_state[CHOICE])
+        returns=next(w for w in app.checkbox if w.key and w.key.startswith("ux136_return_"))
+        returns.uncheck().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        matrix=next(m.value for m in app.markdown if "data51c3-table" in m.value)
+        self.assertNotIn("Retorno",matrix)
+        self.assertEqual(app.session_state["rec03a_scope"],original_scope)
+        self.assertEqual(app.session_state[CHOICE],selected_before)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_must_")).check().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        matrix=next(m.value for m in app.markdown if "data51c3-table" in m.value)
+        self.assertIn("Nenhum destino imperdível neste escopo",matrix)
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_must_")).uncheck().run()
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_return_")).check().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
         # A renderer that fails after writing a partial panel must not break
         # the existing comparison, selection, sources or official plan.
         from unittest.mock import patch
