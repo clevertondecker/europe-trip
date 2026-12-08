@@ -67,7 +67,7 @@ def audit():
     add("target_60k", known, target=60000)
     add("target_70k", known, target=70000)
     add("dated_visit", {**deepcopy(known), "assignments": {"2027-10-02": "nancy"}})
-    add("same_day_destinations", changed(packages={"nancy": [], "strasbourg": []}))
+    add("two_destinations", changed(packages={"nancy": [], "strasbourg": []}))
     add("wishlist_only", changed(mandatory_destinations=["nancy"]))
 
     # Reuse the exact simulation/ledger contracts. All input values below
@@ -108,21 +108,28 @@ def audit():
         ("fifteen_days", 5, 8, 1, "maiori"),
         ("other_coast", 5, 8, 1, "salerno"),
         ("redistributed_nights", 6, 7, 1, "maiori"),
+        ("paid_italy_attraction", 5, 8, 1, "maiori"),
     ):
         snapshot = flexible_proposal_snapshot(italy_data, "balanced", rome_nights=rome,
-                    coast_nights=coast, naples_nights=naples, coast_base=base)
-        sample = ticket_sample(italy_data, "balanced", snapshot=snapshot)
+                    coast_nights=coast, naples_nights=naples, coast_base=base,
+                    reset_editorial=True)
+        visits = ([{"destination_id": "italy_rome", "attractions": ["italy_rome__1"]}]
+                  if name == "paid_italy_attraction" else [])
+        sample = ticket_sample(italy_data, "balanced", snapshot=snapshot, visits=visits)
         allocations = {row["id"]: "italy" for row in sample["items"]
                        if row["id"] in AIRPORT_TICKET_IDS}
         preview = italy_budget_preview(italy_data, "balanced", values, REFERENCE_EUR_BRL,
                     italy_days=snapshot["days"], remaining_allowance_eur=100,
-                    airport_allocations=allocations, snapshot=snapshot)
+                    airport_allocations=allocations, snapshot=snapshot, visits=visits)
         italy_cases[name] = {k: preview[k] for k in (
             "eligible", "replacement_brl", "components_eur", "coverage_items",
             "missing_inputs", "window", "coast_base")}
         if name == "fifteen_days" and preview["eligible"]:
             custom("italy_15_with_hypothesis", shorter,
                    italy_override_brl=preview["replacement_brl"], italy=preview)
+
+    if "italy_15_with_hypothesis" not in reports:
+        raise AssertionError("Synthetic compatible Italy hypothesis was not eligible")
 
     def summary(report):
         dashboard = dashboard_projection(report)
