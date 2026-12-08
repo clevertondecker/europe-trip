@@ -142,8 +142,9 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         return
     try:
         from rec06_base_research_model import load_rec06
+        rec06_overlay = load_rec06()
         projection = project_inline_comparison(
-            interests, scope, selected, discovery=discovery, research=research, rec06_overlay=load_rec06())
+            interests, scope, selected, discovery=discovery, research=research, rec06_overlay=rec06_overlay)
     except (ValueError, KeyError, TypeError, ImportError, OSError):
         _LOG.exception("UX87 comparison projection failed")
         st.warning("Não foi possível comparar essas cidades com os dados atuais. "
@@ -153,7 +154,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         "SUA COMPARAÇÃO", "Comparando " +
         ", ".join(projection["names"][base] for base in selected),
         f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis. '
-        "Referências de ida; retorno e horários de 2027 não confirmados.",
+        "Referências documentais; horários de 2027 e viabilidade operacional não confirmados.",
         variant="compact",
     ), unsafe_allow_html=True)
     from ux_widget_state import navigation_widget_state
@@ -181,8 +182,24 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
         return review_slot
     from ux97_comparison_visual_ui import selected_matrix_html
-    _render_choice_context(projection)
-    st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
+    practical = None
+    if recommendation is not None:
+        try:
+            from practical_trip_comparison_model import project_selected_logistics
+            practical = project_selected_logistics(recommendation,scope,selected,
+                projection["destinations"],rec06_overlay=rec06_overlay)
+        except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+            _LOG.exception("DATA51C3 practical comparison unavailable")
+            st.info("Comparação de esforço indisponível; referências documentais de ida preservadas.")
+    if practical is not None:
+        from practical_trip_comparison_ui import render_practical_logistics
+        render_practical_logistics(practical,projection["names"])
+        with st.expander("Matriz documental de ida e cobertura",expanded=False):
+            _render_choice_context(projection)
+            st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
+    else:
+        _render_choice_context(projection)
+        st.markdown(selected_matrix_html(projection),unsafe_allow_html=True)
     render_comparison_panorama(projection,research,recommendation=recommendation,area=area)
     _render_logistics_details(projection,selected)
     return review_slot
