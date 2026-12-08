@@ -759,6 +759,16 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
         # basket is supplied; differences only for identical categories.
         results[key]={"label":label,"dinners":count,"dinners_per_30_nights":frequency,
                       "comparison":comparison}
+    sensitivity=housing_sample_sensitivity(options)
+    return {"scenarios":results,"housing_options":options,"housing_sensitivity":sensitivity,
+            "basket":deepcopy(projection["basket"]),
+            "dining_mode":"local_reviewed" if local_active else "common_hypothesis",
+            "local_dining_missing":[base for base,ref in local.items() if ref is None],
+            "official_plan_modified":False,"applied_to_official_budget":False}
+
+
+def housing_sample_sensitivity(options):
+    """Qualified sample spread, independent of editable financial assumptions."""
     # Sample spread, not market distribution. No implicit selection,
     # minimum adoption, or extrapolation to full living cost.
     sensitivity={}
@@ -768,11 +778,7 @@ def _compare_stay_scenarios(projection, options, *, housing_ids=None, housing_mo
         sensitivity[base]={"count":len(items),"monthly_range_eur":_range(monthly),
             "stay_range_eur":_range(amounts),
             "sample_spread_eur":round(max(amounts)-min(amounts),2) if len(amounts)>1 else None}
-    return {"scenarios":results,"housing_options":options,"housing_sensitivity":sensitivity,
-            "basket":deepcopy(projection["basket"]),
-            "dining_mode":"local_reviewed" if local_active else "common_hypothesis",
-            "local_dining_missing":[base for base,ref in local.items() if ref is None],
-            "official_plan_modified":False,"applied_to_official_budget":False}
+    return sensitivity
 
 
 def _scenario_shared_scope(cities):

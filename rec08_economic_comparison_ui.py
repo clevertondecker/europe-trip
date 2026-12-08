@@ -480,7 +480,7 @@ def _render_hypothesis_summary(projection):
     for base,row in out["cities"].items():
         estimated=[LABELS[k] for k,v in row["input_provenance"].items() if v["basis"]=="planning_estimate"]
         if estimated:
-            st.caption(projection["cities"][base]["name"]+": estimativas adotadas — "+", ".join(estimated)+".")
+            st.caption(projection["cities"][base]["name"]+": estimativas exploratórias REC08 — "+", ".join(estimated)+".")
 
 
 def render_manual_basket(projection, *, read_only=False, include_fares=True):
@@ -492,7 +492,8 @@ def render_manual_basket(projection, *, read_only=False, include_fares=True):
     if include_fares:
         from log01d_fare_planning_ui import render_fare_planning
         render_fare_planning(projection)
-    with st.expander("Estimativas e hipóteses para a estadia (opcional)",expanded=False):
+    with st.expander("Estimativas exploratórias — REC08 (opcional)",expanded=False):
+        st.caption("Referências e hipóteses desta pesquisa REC08; não alteram a prévia DATA47E nem confirmam valores no orçamento oficial FIN06B.")
         if read_only:
             st.caption("Hipóteses da mesma pesquisa, somente leitura. A simulação oficial permanece separada.")
             if state.get("rec08_hypotheses") or state.get("rec08_common_grocery"):
@@ -521,8 +522,8 @@ def render_manual_basket(projection, *, read_only=False, include_fares=True):
             state["rec08_common_grocery"]=accepted_estimate(g["amount_eur"],g["source_url"],
                 "Cesta histórica comum proporcional às noites; não preço local.")
             state[common_key]=str(g["amount_eur"])
-        st.caption(f'Cesta comum de supermercado: €{g["amount_eur"]:,.2f} para o período, se adotada.')
-        st.button("Adotar referência comum de supermercado",key=key+"_adopt_common",on_click=adopt_common)
+        st.caption(f'Cesta comum de supermercado: €{g["amount_eur"]:,.2f} para o período, se usada na pesquisa REC08.')
+        st.button("Usar referência comum de supermercado nesta pesquisa",key=key+"_adopt_common",on_click=adopt_common)
         st.text_input("Supermercado comum (€ total)",key=common_key,on_change=save_common)
         base=st.selectbox("Cidade a editar",projection["base_ids"],
                           format_func=lambda b:projection["cities"][b]["name"],key=key+"_editor")
@@ -544,16 +545,16 @@ def render_manual_basket(projection, *, read_only=False, include_fares=True):
                 st.caption(f'€{opt["amount_eur"]:,.2f} para o período como aluguel pró-rata. '+opt["limitations"])
                 st.markdown("[Fonte da amostra]("+opt["source_url"]+")")
                 if opt.get("market_observation"):
-                    st.caption("Ao adotar, taxas obrigatórias ficam incluídas na moradia (zero adicional); contas/internet ficam desconhecidas até confirmação. Informe apenas despesas adicionais não incluídas. A caução observada é referência separada, não uma condição confirmada da viagem.")
-                    st.button("Adotar referência Airbnb",key=key+"_"+base+"_adopt_housing",
+                    st.caption("Ao usar nesta pesquisa REC08, taxas obrigatórias ficam incluídas na moradia (zero adicional); contas/internet ficam desconhecidas até confirmação. Informe apenas despesas adicionais não incluídas. A caução observada é referência separada, não uma condição confirmada da viagem.")
+                    st.button("Usar referência Airbnb nesta pesquisa",key=key+"_"+base+"_adopt_housing",
                               on_click=_adopt_market,args=(base,opt,key))
                 else:
                     if opt.get("requires_confirmation"):
-                        st.caption("Capacidade e estadia ainda não confirmadas. Adote apenas como hipótese se considerar adequada ao casal.")
+                        st.caption("Capacidade e estadia ainda não confirmadas. Use apenas como hipótese exploratória REC08 se considerar adequada ao casal.")
                     confirmed = (not opt.get("monthly_data47b") or st.checkbox(
                         "Confirmo a hipótese para dois adultos e o período; não é cotação.",
                         key=key+"_"+base+"_monthly_ack_"+opt["reference_token"]))
-                    st.button("Adotar esta estimativa de moradia",key=key+"_"+base+"_adopt_housing",
+                    st.button("Usar esta estimativa de moradia nesta pesquisa",key=key+"_"+base+"_adopt_housing",
                               on_click=_adopt_housing_reference,args=(base,opt,key),disabled=not confirmed)
                 if opt["cleaning_eur"] is not None:
                     st.caption(f'Limpeza anunciada: €{opt["cleaning_eur"]:g}; demais taxas continuam pendentes.')
@@ -563,19 +564,19 @@ def render_manual_basket(projection, *, read_only=False, include_fares=True):
         if urban and urban["hypothetical_couple_eur"] is not None:
             st.caption(f'Exemplo de passes: €{urban["hypothetical_couple_eur"]:g} para dois adultos, '
                        'sem desconto de acompanhante; elegibilidade pendente.')
-            st.button("Adotar hipótese de passes",key=key+"_"+base+"_adopt_urban",on_click=_adopt,
+            st.button("Usar hipótese de passes nesta pesquisa",key=key+"_"+base+"_adopt_urban",on_click=_adopt,
                 args=(base,"urban_transport",urban["hypothetical_couple_eur"],urban["source_url"],
                       "Dois passes por período, elegibilidade e 2027 não confirmados.",key))
         if (row["dining_reference"] and row["dining_reference"]["amount_eur_two"] is not None
                 and not dining_aggregate_usable(row["dining_reference"])):
-            st.caption("Referência de alimentação limitada ou divergente; adoção da fonte indisponível. "
+            st.caption("Referência de alimentação limitada ou divergente; uso da fonte como hipótese REC08 indisponível. "
                        "Você ainda pode informar uma hipótese manual independente.")
         if dining_aggregate_usable(row["dining_reference"]):
             dining=row["dining_reference"]
             st.caption(f'Restaurante: €{dining["amount_eur_two"]:g} por jantar do casal.')
             count=st.number_input("Jantares do casal no período (hipótese comum)",min_value=0,max_value=300,
                                   step=1,key=key+"_dining_count")
-            st.button("Adotar hipótese de restaurantes",key=key+"_"+base+"_adopt_dining",on_click=_adopt,
+            st.button("Usar hipótese de restaurantes nesta pesquisa",key=key+"_"+base+"_adopt_dining",on_click=_adopt,
                       args=(base,"dining",round(count*dining["amount_eur_two"],2),dining["source_url"],
                             f"{count} jantares de referência para dois, sem preço de 2027.",key))
         sample = dinner_menu_sample(row["dining_reference"])
@@ -616,7 +617,7 @@ def render_manual_basket(projection, *, read_only=False, include_fares=True):
         origin=(saved.get("housing") or {}).get("housing_origin") or {}
         included=origin.get("utilities_fully_included") is True
         if included:
-            st.caption("Contas e internet já incluídas na referência adotada; nenhum custo adicional nesta hipótese.")
+            st.caption("Contas e internet já incluídas na referência exploratória REC08; nenhum custo adicional nesta hipótese.")
         elif origin.get("kind")=="monthly_data47b":
             st.caption("Informe somente contas adicionais não incluídas no preço anunciado; confira as condições da fonte.")
         for k in fields:
@@ -738,12 +739,12 @@ def _calculate_stay_report(projection,key,values,*,options=None):
     return report,values.get(key+"_style","balanced")
 
 
-def preview_stay_scenarios(projection,plan=None,*,with_origins=False):
+def preview_stay_scenarios(projection,plan=None,*,with_origins=False,options=None):
     """Recompute without mounting financial widgets; invalid input has no preview."""
     from rec08_economic_comparison_model import stay_scenario_summary,scenario_housing_options
     # The local options belong only to this projection/rerun, never session state.
     reconcile_scenario_context(projection,plan,st.session_state)
-    options=scenario_housing_options(projection)
+    options=scenario_housing_options(projection) if options is None else options
     key,values=_scenario_saved_inputs(projection,plan,st.session_state,options=options)
     report,style=_calculate_stay_report(projection,key,values,options=options)
     summary=stay_scenario_summary(report,style)
@@ -889,13 +890,19 @@ def render_stay_scenarios(projection,plan=None):
     try:
         report,style=_calculate_stay_report(projection,key,values,options=options)
     except (ValueError,TypeError,AttributeError) as exc:
-        result_slot.warning("Resultado indisponível. Revise as hipóteses: "+str(exc))
+        from rec08_economic_comparison_model import housing_sample_sensitivity
+        from comparison_cost_presentation import render_housing_ranges
+        with result_slot:
+            st.warning("Resultado indisponível. Revise as hipóteses: "+str(exc))
+            render_housing_ranges(housing_sample_sensitivity(options),
+                {base:projection["cities"][base]["name"] for base in projection["base_ids"]},
+                projection["base_ids"],b["nights"])
         assumptions_slot.caption("Premissas inválidas: corrija os campos abaixo. Nenhum resultado anterior foi reaproveitado.")
         return
     current=report["scenarios"][style]
     comparison=current["comparison"]
     summary=stay_scenario_summary(report,style)
-    from comparison_cost_presentation import equivalent_amounts,scope_label,render_scope,housing_ranges_html
+    from comparison_cost_presentation import equivalent_amounts,scope_label,render_scope,render_housing_ranges
     bases=projection["base_ids"]
     names={base:projection["cities"][base]["name"] for base in bases}
     amounts=equivalent_amounts(summary,bases)
@@ -918,11 +925,7 @@ def render_stay_scenarios(projection,plan=None):
             if amounts and len(amounts)>1:
                 spread=round(max(amounts.values())-min(amounts.values()),2)
                 st.caption("Diferença entre menor e maior subtotal equivalente: "+eur(spread,missing="Pendente")+".")
-        st.markdown("**Quanto a moradia pode mudar o custo**")
-        st.markdown(housing_ranges_html(summary,names,bases),unsafe_allow_html=True)
-        st.caption(f'{b["nights"]} noites · amostras de aluguel anunciado com pró-rata de 30 noites. '
-                   "Não representam o mercado nem disponibilidade em 2027; imóveis, condições, contas e taxas podem diferir. "
-                   "Não some a faixa ao subtotal.")
+        render_housing_ranges(summary["housing_sensitivity"],names,bases,b["nights"])
         for base in bases:
             city=comparison["cities"][base]
             value=summary["rows"][base]["housing_eur"]

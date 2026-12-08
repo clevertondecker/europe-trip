@@ -201,7 +201,7 @@ def _render_logistics_fallback(projection):
 
 def _render_summary(projection,research,plan,recommendation,practical):
     from rec09_base_fit_ui import render_decision_summary
-    economic=preview=origins=decision=round2=None
+    economic=preview=origins=decision=round2=samples=None
     try:
         round2=load_round2()
     except (KeyError,ValueError,TypeError,OSError,ImportError):
@@ -215,7 +215,10 @@ def _render_summary(projection,research,plan,recommendation,practical):
     if economic is not None:
         try:
             from rec08_economic_comparison_ui import preview_stay_scenarios
-            preview,origins=preview_stay_scenarios(economic,plan,with_origins=True)
+            from rec08_economic_comparison_model import scenario_housing_options,housing_sample_sensitivity
+            options=scenario_housing_options(economic)
+            samples=housing_sample_sensitivity(options)
+            preview,origins=preview_stay_scenarios(economic,plan,with_origins=True,options=options)
         except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
             st.warning("Prévia financeira inválida ou indisponível. Revise as premissas em Custos.")
         if recommendation is not None and round2 is not None:
@@ -246,7 +249,7 @@ def _render_summary(projection,research,plan,recommendation,practical):
         except (KeyError,ValueError,TypeError,AttributeError,ImportError):
             pass
     render_decision_summary(projection,practical=practical,preview=preview,origins=origins,decision=decision,
-        basket=basket,
+        basket=basket,samples=samples,
         coworking={c["id"]:c.get("coworking") for c in (round2 or {}).get("cities",[])})
 
 

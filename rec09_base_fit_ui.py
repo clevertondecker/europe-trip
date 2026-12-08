@@ -259,7 +259,54 @@ def _render_legacy_details(decision,destinations,names,pair,*,include_work_detai
                    "Ausência de informação não significa inadequação.")
 
 
-def render_decision_summary(projection,*,practical=None,preview=None,origins=None,decision=None,basket=None,coworking=None):
+def summary_highlights(claims,limited):
+    """At most two material groups, with a neutral example only in unused space."""
+    from practical_trip_comparison_ui import JUNGFRAU
+    groups={}
+    for d in claims:
+        key=(d["favored"],d["peer"],d["role"],d["semantics"],abs(d["delta_minutes"]),
+             "jungfrau" if d["destination_id"] in JUNGFRAU else d["destination_id"])
+        groups.setdefault(key,[]).append(d)
+    ranked=sorted(groups.values(),key=lambda g:(not any(d["mandatory"] for d in g),
+                                                -abs(g[0]["delta_minutes"])))
+    chosen=[]
+    for mandatory in (True,False):
+        candidates=[g for g in ranked if any(d["mandatory"] for d in g)==mandatory]
+        for g in candidates:
+            if len(chosen)<2 and g[0]["favored"] not in {x[0]["favored"] for x in chosen}:
+                chosen.append(g)
+        for g in candidates:
+            if len(chosen)<2 and g not in chosen:
+                chosen.append(g)
+    return chosen,limited[0] if limited and len(chosen)<2 else None
+
+
+def _render_summary_highlights(claims,limited,names,dests):
+    from practical_trip_comparison_ui import ROLE,SEMANTICS
+    from rail_reference_projection_model import format_minutes
+    chosen,neutral=summary_highlights(claims,limited)
+    if not chosen and neutral is None:
+        st.caption("Sem destaque logístico material comparável para este par.")
+        return
+    # A compact row of at most two cards, not the full logistics matrix.
+    columns=st.columns(len(chosen)+int(neutral is not None))
+    for col,group in zip(columns,chosen):
+        d=group[0]
+        with col,st.container(border=True):
+            st.markdown("**"+", ".join(("★ " if x["mandatory"] else "")+dests[x["destination_id"]] for x in group)+"**")
+            st.markdown("**"+names[d["favored"]]+" · "+format_minutes(abs(d["delta_minutes"]))+" a menos**")
+            st.caption(ROLE[d["role"]]+" · "+SEMANTICS[d["semantics"]]+
+                       (" · diferença por destino, não somada." if len(group)>1 else "."))
+    if neutral is not None:
+        d=neutral
+        with columns[-1],st.container(border=True):
+            st.markdown("**★ "+dests[d["destination_id"]]+" · "+ROLE[d["role"]]+"**")
+            for side,kind in (("left","semantics"),("right","right_semantics")):
+                st.markdown("**"+names[d[side]]+"** · "+format_minutes(d[side+"_minutes"])+" ("+SEMANTICS[d[kind]]+")")
+            st.caption("Comparabilidade limitada · sem diferença quantitativa validada.")
+
+
+def render_decision_summary(projection,*,practical=None,preview=None,origins=None,decision=None,basket=None,coworking=None,samples=None):
     """UX136BC: independent logistics and financial projections, no new ranking."""
     from itertools import combinations
     from practical_trip_comparison_ui import (distribution, overnight_candidates, mandatory_pending,
@@ -297,12 +344,13 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
                     else:
                         st.caption("Indicadores DATA51C3 indisponíveis.")
                     st.caption("Moradia pesquisada")
-                    render_housing_value(preview,base,origins)
+                    render_housing_value(preview,base,origins,samples=samples)
                     st.caption(scope_label(preview,bases))
                     st.markdown("**"+eur(amounts.get(base),missing="Pendente")+"** · subtotal DATA47E")
                     stay=(decision or {}).get("cities",{}).get(base,{}).get("stay",{})
                     work=stay.get("coworking") or (coworking or {}).get(base)
-                    st.caption("Coworking: "+(work["name"] if work else "Pesquisa pendente"))
+                    from ux113_comparison_panorama_ui import coworking_night_status
+                    st.caption("Coworking: "+(work["name"]+" · " if work else "")+coworking_night_status(work))
         render_scope(preview,bases)
         st.caption("Aluguel: amostras qualificadas, não cotação nem faixa representativa do mercado; pró-rata de 30 noites. Não somar à cesta.")
     # Keep the existing pair widget, even when one domain is unavailable.
@@ -315,32 +363,7 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
         key=frozenset((a,b))
         claims=[d for d in contrast_rows(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
         limited=[d for d in _indicative_candidates(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
-        chosen=[]
-        # Keep mandatory claims first, then balance equally important claims.
-        for mandatory in (True,False):
-            candidates=[d for d in claims if d["mandatory"]==mandatory]
-            for d in candidates:
-                if d["favored"] not in {x["favored"] for x in chosen} and len(chosen)<2:
-                    chosen.append(d)
-            for d in candidates:
-                if len(chosen)>=2:
-                    break
-                if d not in chosen:
-                    chosen.append(d)
-        # A different kind of evidence can add more context than repeating
-        # the same advantage. Never crowd out a mandatory claim for optional data.
-        if limited and len(chosen)==2 and len({d["favored"] for d in chosen})==1:
-            chosen=chosen[:1]
-        for d in chosen:
-            st.write(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: {names[d["favored"]]} · '
-                     f'{format_minutes(abs(d["delta_minutes"]))} a menos ({SEMANTICS[d["semantics"]]}).')
-        if limited and len(chosen)<2 and len({d["favored"] for d in chosen})<2:
-            d=limited[0]
-            st.caption(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: '
-                       f'{names[d["left"]]} {format_minutes(d["left_minutes"])} ({SEMANTICS[d["semantics"]]}) · '
-                       f'{names[d["right"]]} {format_minutes(d["right_minutes"])} ({SEMANTICS[d["right_semantics"]]}); comparação limitada.')
-        if not claims and not limited:
-            st.caption("Sem destaque logístico material comparável para este par.")
+        _render_summary_highlights(claims,limited,names,dests)
         financial=next((f for f in (preview or {}).get("pairs",[]) if set(f["base_ids"])==key),None)
         if financial:
             delta=financial["difference_eur"]
@@ -352,8 +375,8 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
                        +(". Omissões podem inverter a diferença." if financial["unmodeled_difference_can_reverse"] else ". Cesta hipotética."))
         else:
             st.caption("Sem subtotal equivalente para este par.")
-        samples=(preview or {}).get("housing_sensitivity",{})
-        x,y=(samples.get(z,{}).get("stay_range_eur") for z in (a,b))
+        sample_map=samples if samples is not None else (preview or {}).get("housing_sensitivity",{})
+        x,y=(sample_map.get(z,{}).get("stay_range_eur") for z in (a,b))
         if x and y and max(x[0],y[0])<=min(x[1],y[1]):
             st.caption("As faixas amostrais de aluguel se sobrepõem; não determinam qual cidade será mais barata.")
     st.markdown("#### O que ainda pode mudar a decisão")

@@ -44,11 +44,11 @@ def housing_range_text(sample):
     return eur(low,missing="Pendente") if low==high else eur(low,missing="Pendente")+" – "+eur(high,missing="Pendente")
 
 
-def render_housing_value(summary,base,origins=None):
-    if summary is None:
+def render_housing_value(summary,base,origins=None,*,samples=None):
+    if summary is None and samples is None:
         st.caption("Faixa de moradia indisponível nesta prévia.")
         return
-    sample=summary.get("housing_sensitivity",{}).get(base,{})
+    sample=(samples if samples is not None else summary["housing_sensitivity"]).get(base,{})
     st.markdown("**"+housing_range_text(sample)+"**")
     st.caption(f'{sample.get("count",0)} anúncio(s) qualificado(s) · aluguel para o período')
     value=(summary or {}).get("rows",{}).get(base,{}).get("housing_eur")
@@ -81,6 +81,14 @@ def housing_ranges_html(summary,names,bases):
             track=f'<div aria-hidden="true" style="height:10px;position:relative;background:rgba(135,150,167,.18);border-radius:4px;margin:6px 2px">{mark}</div>'
         else:
             track='<div style="height:10px;margin:6px 2px;border-bottom:1px dashed rgba(135,150,167,.45)"></div>'
-        parts.append('<div style="margin:10px 0">'+heading+track+'</div>')
+        parts.append(f'<div data-base="{safe(base)}" style="margin:10px 0">'+heading+track+'</div>')
     axis=f'<div style="display:flex;justify-content:space-between;font-size:.75rem;opacity:.8"><span>€ 0</span><span>{safe(eur(upper,missing="Pendente"))}</span></div>' if any(samples[b]["stay_range_eur"] for b in bases) else ""
     return '<div class="ux136bc-housing-ranges">'+"".join(parts)+axis+"</div>"
+
+
+def render_housing_ranges(samples,names,bases,nights):
+    st.markdown("**Quanto a moradia pode mudar o custo**")
+    st.markdown(housing_ranges_html({"housing_sensitivity":samples},names,bases),unsafe_allow_html=True)
+    st.caption(f"{nights} noites · amostras de aluguel anunciado com pró-rata de 30 noites. "
+               "Não representam o mercado nem disponibilidade em 2027; imóveis, condições, contas e taxas podem diferir. "
+               "Não some a faixa ao subtotal.")
