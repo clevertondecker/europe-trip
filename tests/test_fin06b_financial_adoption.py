@@ -294,5 +294,80 @@ render_route_budget(load_data(),False,plan)
             self.assertNotIn("housing", decisions({k: app.session_state[k] for k in (KEY, "rec03a_identity") if k in app.session_state}, self.plan))
 
 
+    def test_full_app_food_adoption_and_simulation_starting_point(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+        root = Path(__file__).resolve().parents[1]
+        with patch("quote_research_ui._store", return_value=None):
+            app = AppTest.from_file(str(root/"app.py"), default_timeout=120).run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            plan = deepcopy(app.session_state["advisor_plan"])
+            app.button(key="ux64_sidebar_nav_2").click().run()
+            app.segmented_control(key="ux64_public_task").set_value("Simulações").run()
+            app.checkbox(key="ux127_custom_simulation").check().run()
+            app.selectbox(key="ux94_simulation_city").set_value(plan["base_city"]).run()
+            app.button(key="fin01_use_plan_duration").click().run()
+            app.checkbox(key="fin01_grocery_override").check().run()
+            app.number_input(key="fin01_grocery_daily").set_value(20.).run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertNotIn(KEY, app.session_state)
+            app.button(key="fin06b_adopt_food").click().run()
+            app.run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            original = deepcopy(app.session_state[KEY])
+            def totals():
+                return {m.label:m.value for m in app.metric}
+            self.assertEqual(app.radio(key="fin06b_simulation_basis").value, "Orçamento adotado")
+            self.assertTrue(app.checkbox(key="fin06b_inherit_food").value)
+            self.assertEqual(totals()["Subtotal das despesas consideradas"], totals()["Subtotal parcial · roteiro atual"])
+            app.radio(key="fin06b_simulation_basis").set_value("Referência histórica").run()
+            app.checkbox(key="fin01_grocery_override").uncheck().run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertNotEqual(totals()["Subtotal das despesas consideradas"], totals()["Subtotal parcial · roteiro atual"])
+            self.assertEqual(app.session_state[KEY], original)
+            app.radio(key="fin06b_simulation_basis").set_value("Orçamento adotado").run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertEqual(totals()["Subtotal das despesas consideradas"], totals()["Subtotal parcial · roteiro atual"])
+            expected = totals()["Subtotal parcial · roteiro atual"]
+            app.segmented_control(key="ux64_public_task").set_value("Visão financeira").run()
+            self.assertFalse(app.exception, [e.message for e in app.exception])
+            self.assertEqual(totals()["Subtotal das despesas consideradas"], expected)
+            self.assertEqual(app.session_state[KEY], original)
+            self.assertEqual(app.session_state["advisor_plan"], plan)
+
+    def test_directional_editor_requires_explicit_action(self):
+        from streamlit.testing.v1 import AppTest
+        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        script = """
+import streamlit as st
+from data_model import load_data
+from route_budget_ui import render_route_budget
+render_route_budget(load_data(),False,st.session_state["test_plan"])
+"""
+        app = AppTest.from_string(script, default_timeout=120)
+        app.session_state["test_plan"] = deepcopy(plan)
+        app.session_state["rec03a_identity"] = self.state["rec03a_identity"]
+        app.run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        before = next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas")
+        from hashlib import sha256
+        refs = self.project(plan)["destination_details"]["paris"]["directional_references"]
+        suffix = sha256(repr((plan["base_city"], plan["departure_date"], plan["total_days"],
+                             plan["italy_days"], "paris", refs)).encode()).hexdigest()[:14]
+        prefix = "fin06b_fare_summary_" + suffix
+        idx = next(i for i,r in enumerate(refs["outbound"]["references"]) if r["couple_eur"]==50)
+        app.selectbox(key=prefix+"_outbound").set_value(idx).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertNotIn(KEY, app.session_state)
+        self.assertTrue(any("Condições:" in c.value and "elegibilidade" in c.value for c in app.caption))
+        app.button(key=prefix+"_apply").click().run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertNotEqual(next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas"),before)
+        self.assertIn("paris",app.session_state[KEY]["records"]["fares"])
+        app.button(key=prefix+"_remove").click().run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertEqual(next(m.value for m in app.metric if m.label == "Subtotal das despesas consideradas"),before)
+
+
 if __name__ == "__main__":
     unittest.main()
