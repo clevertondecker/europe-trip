@@ -150,13 +150,7 @@ def render_inline_comparison(interests, scope, selected, *, discovery, research,
         st.warning("Não foi possível comparar essas cidades com os dados atuais. "
                    "Revise o escopo ou tente novamente.")
         return
-    st.markdown(section_heading(
-        "SUA COMPARAÇÃO", "Comparando " +
-        ", ".join(projection["names"][base] for base in selected),
-        f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis. '
-        "Referências de ida; retorno e horários de 2027 não confirmados.",
-        variant="compact",
-    ), unsafe_allow_html=True)
+    st.caption(f'{len(projection["destinations"])} destinos · {sum(d["priority"]=="must_visit" for d in projection["destinations"])} imperdíveis · mesma seleção em todas as áreas')
     from ux_widget_state import navigation_widget_state
     from ux113_comparison_panorama_ui import render_comparison_panorama
     areas=("Resumo","Logística","Custos","Rotina")
@@ -276,7 +270,7 @@ def _render_logistics_details(projection,selected):
                    "preços de 2027 ainda precisam de confirmação. "
                    "Mínimos de ida não são duração total da viagem.")
     
-    st.caption("ⓘ nas células indica ressalva documental. Fontes e divergências estão disponíveis abaixo.")
+    st.caption("ⓘ nas referências documentais indica ressalva. Consulte as fontes se necessário.")
     # Sources no longer depend on first opening the technical matrix.
     if st.checkbox("Consultar fontes e ressalvas dos trajetos",
                    key="rec03a_inline_sources"):

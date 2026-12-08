@@ -126,16 +126,18 @@ def _switch_comparison_view(view):
 def render_selection_toolbar(options,cities,*,navigation=None):
     """Selection feedback adjacent to cards, not another multiselect."""
     selected=selected_card_bases(st.session_state,options)
-    with st.container(key="ux111-selection-toolbar",border=True):
+    with st.container(key="ux111-selection-toolbar",border=navigation!="compare"):
         scope=st.session_state.get(SCOPE)
-        if isinstance(scope,dict) and isinstance(scope.get("destination_ids"),list):
+        if navigation=="compare":
+            st.caption(f"{len(selected)} de 5 cidades · seleção não altera o roteiro oficial")
+        elif isinstance(scope,dict) and isinstance(scope.get("destination_ids"),list):
             from ux96_comparison_visual_ui import selected_context
             st.markdown(selected_context(selected,cities,len(scope["destination_ids"])),
                         unsafe_allow_html=True)
         else:
             st.markdown("**Cidades selecionadas · "+str(len(selected))+" de 5**")
         feedback=st.session_state.get("ux111_last_selection")
-        if (isinstance(feedback,tuple) and len(feedback)==2
+        if (navigation!="compare" and isinstance(feedback,tuple) and len(feedback)==2
                 and feedback[0] in options
                 and (feedback[0] in selected)==feedback[1]):
             st.caption(("✓ "+cities[feedback[0]]["name"]+" adicionada à comparação."
@@ -143,11 +145,12 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                         "✓ "+cities[feedback[0]]["name"]+" removida da comparação."))
         if selected:
             if len(selected)<=5:
-                st.caption(str(5-len(selected))+" vaga(s) restantes · pesquisa, não roteiro oficial")
+                if navigation!="compare":
+                    st.caption(str(5-len(selected))+" vaga(s) restantes · pesquisa, não roteiro oficial")
             else:
                 st.caption("Seleção antiga acima do limite; remova as excedentes para continuar.")
             # The native remove action is explicit and keyboard accessible.
-            columns=st.columns(min(3,len(selected)))
+            columns=st.columns(min(5,len(selected))+(1 if navigation=="compare" else 0))
             for i,base in enumerate(selected):
                 with columns[i%len(columns)]:
                     st.button("✕ "+cities[base]["name"],
@@ -168,8 +171,9 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                           key="ux112_open_comparison",type="primary",
                           on_click=_switch_comparison_view,args=("Minha comparação",))
         elif navigation=="compare":
-            st.button("+ Explorar outras cidades",key="ux112_open_exploration",
-                      on_click=_switch_comparison_view,args=("Explorar alternativas",))
+            target=columns[-1] if selected else st
+            target.button("+ Cidade",key="ux112_open_exploration",help="Explorar outras cidades",
+                      on_click=_switch_comparison_view,args=("Explorar alternativas",),width="stretch")
         else:
             if 2<=len(selected)<=5:
                 st.markdown('<a class="ux111-primary-action" href="#ux111-comparison">'

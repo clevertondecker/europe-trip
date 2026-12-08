@@ -231,48 +231,49 @@ def _render_evidence(city,report):
             st.dataframe(rows,hide_index=True,width="stretch")
 
 
-def render_comparison_access(base_ids,names,plan=None):
+def render_comparison_access(base_ids,names,plan=None,*,compact=False):
     arrival_month,return_month=period_months(plan)
     report=project_access(base_ids)
-    st.markdown("#### Chegada e retorno da Europa")
-    st.caption("LOG02B3 · Rotas e amostras de acesso, não bilhetes de 2027. "
-               "Roma e Nápoles são alternativas; Guarulhos é referência internacional. "
-               "Tempos entre pontos de transporte, não porta a porta; 2 × tarifa individual não é cotação do casal. "
-               "Sem alerta conhecido não significa serviço confirmado.")
-    st.dataframe(summary_rows(report,names,arrival_month,return_month),hide_index=True,width="stretch")
-    # An expander alone is not lazy in Streamlit. No detail tables until
-    # an explicit selection, and never mount every city's evidence at once.
-    scope=sha256("|".join(base_ids).encode()).hexdigest()[:12]
-    selected=st.selectbox("Detalhar aeroportos e fontes de uma cidade",list(base_ids),
-                          index=None,placeholder="Escolha uma cidade (opcional)",
-                          format_func=lambda b:names[b],key="log02b3_detail_"+scope)
-    if selected in base_ids:
-        c=next(c for c in report["cities"] if c["base_id"]==selected)
-        with st.expander("Aeroportos, acesso terrestre e fontes",expanded=True):
-            st.markdown("**"+names[c["base_id"]]+"**")
-            st.dataframe(detail_rows(c,arrival_month,return_month),hide_index=True,width="stretch")
-            st.caption("Tempos entre pontos de transporte, não desde o imóvel nem até o embarque. "
-                       "Não somamos serviços independentes; aeroportos sem evidência continuam pendentes.")
-            _render_evidence(c,report)
-    if st.checkbox("Ver referências de passagens e corredores ferroviários",key="log02b3_fares_"+scope):
-        fares=fare_rows(report,names)
-        if fares:
-            st.dataframe(fares,hide_index=True,width="stretch")
-        else:
-            st.info("Sem preços de ida para os pares aeroportuários documentados nesta seleção.")
-        st.caption("Ofertas de datas distintas, com diferentes conexões e bagagens não verificadas. "
-                   "Valor do casal é duas vezes a tarifa individual, não oferta simultânea para dois. "
-                   "Não são preços médios, comparação simultânea ou custo integral.")
-        rail=[]
-        for r in report["rail"]:
-            rail.append({"Corredor":r["origin"]+" → "+r["destination"],
-                         "Duração":minutes(r["minutes"]) if r["minutes"] is not None else UNKNOWN,
-                         "Tipo":BASES_OF_TIME.get(r["minutes_basis"],UNKNOWN),
-                         "Fonte":_source_text([report["sources"][s] for s in r["source_ids"]])})
-        st.markdown("**Corredores ferroviários compartilhados**")
-        st.caption("Alternativas gerais Itália → cidades de conexão; a última perna até cada base não foi validada.")
-        if rail:
-            st.dataframe(rail,hide_index=True,width="stretch")
+    with (st.expander("Chegada e retorno da Europa · aeroportos e conexões",expanded=False) if compact else st.container()):
+        st.markdown("#### Chegada e retorno da Europa")
+        st.caption("LOG02B3 · Rotas e amostras de acesso, não bilhetes de 2027. "
+                   "Roma e Nápoles são alternativas; Guarulhos é referência internacional. "
+                   "Tempos entre pontos de transporte, não porta a porta; 2 × tarifa individual não é cotação do casal. "
+                   "Sem alerta conhecido não significa serviço confirmado.")
+        st.dataframe(summary_rows(report,names,arrival_month,return_month),hide_index=True,width="stretch")
+        # An expander alone is not lazy in Streamlit. No detail tables until
+        # an explicit selection, and never mount every city's evidence at once.
+        scope=sha256("|".join(base_ids).encode()).hexdigest()[:12]
+        selected=st.selectbox("Detalhar aeroportos e fontes de uma cidade",list(base_ids),
+                              index=None,placeholder="Escolha uma cidade (opcional)",
+                              format_func=lambda b:names[b],key="log02b3_detail_"+scope)
+        if selected in base_ids:
+            c=next(c for c in report["cities"] if c["base_id"]==selected)
+            with (st.container() if compact else st.expander("Aeroportos, acesso terrestre e fontes",expanded=True)):
+                st.markdown("**"+names[c["base_id"]]+"**")
+                st.dataframe(detail_rows(c,arrival_month,return_month),hide_index=True,width="stretch")
+                st.caption("Tempos entre pontos de transporte, não desde o imóvel nem até o embarque. "
+                           "Não somamos serviços independentes; aeroportos sem evidência continuam pendentes.")
+                _render_evidence(c,report)
+        if st.checkbox("Ver referências de passagens e corredores ferroviários",key="log02b3_fares_"+scope):
+            fares=fare_rows(report,names)
+            if fares:
+                st.dataframe(fares,hide_index=True,width="stretch")
+            else:
+                st.info("Sem preços de ida para os pares aeroportuários documentados nesta seleção.")
+            st.caption("Ofertas de datas distintas, com diferentes conexões e bagagens não verificadas. "
+                       "Valor do casal é duas vezes a tarifa individual, não oferta simultânea para dois. "
+                       "Não são preços médios, comparação simultânea ou custo integral.")
+            rail=[]
+            for r in report["rail"]:
+                rail.append({"Corredor":r["origin"]+" → "+r["destination"],
+                             "Duração":minutes(r["minutes"]) if r["minutes"] is not None else UNKNOWN,
+                             "Tipo":BASES_OF_TIME.get(r["minutes_basis"],UNKNOWN),
+                             "Fonte":_source_text([report["sources"][s] for s in r["source_ids"]])})
+            st.markdown("**Corredores ferroviários compartilhados**")
+            st.caption("Alternativas gerais Itália → cidades de conexão; a última perna até cada base não foi validada.")
+            if rail:
+                st.dataframe(rail,hide_index=True,width="stretch")
 
 
 def render_budget_access(base_id,base_name,window,fx,provision):
