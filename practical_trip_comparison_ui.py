@@ -246,44 +246,59 @@ def _regional_key(d):
 
 
 def highlight_cards(projection,*,limit=4):
-    """Small visual selection from existing comparisons; never a new score.
+    """Select compact destination cards, preserving each comparison's level.
 
-    A region can group equal individual advantages across priorities. The
-    original destination priority remains on every item, and no delta is summed.
+    Regional grouping is independent of which direction is encountered first.
+    Only identical material advantages support a regional statement.
     """
     if not 1<=limit<=4:
         raise ValueError("Limite de destaques inválido")
     rows=contrast_rows(projection)
-    indicative=indicative_examples(projection,limit=min(2,max(0,limit-1)) if rows else min(2,limit))
-    # Preserve space for limited comparisons; no forced or synthetic contrast.
-    quantitative_limit=limit-len(indicative)
+    # More candidates than display slots: avoid losing a standalone contrast
+    # merely because an earlier candidate belongs inside a quantitative card.
+    indicative=indicative_examples(projection,limit=len(projection["destinations"]))
+    priorities={d["id"]:d["priority"] for d in projection["destinations"]}
+    indicative=[{**d,"mandatory":priorities[d["destination_id"]]=="must_visit"} for d in indicative]
     cards=[]
     consumed=set()
+    standalone_target=min(2,len(indicative),max(0,limit-1) if rows else limit)
+    quantitative_limit=limit-standalone_target
     for group in balanced_groups(grouped_contrasts(rows),limit=len(rows)):
         seed=next((d for d in group if _claim_key(d) not in consumed),None)
         if seed is None or len(cards)>=quantitative_limit:
             continue
-        regional=[d for d in rows if seed["destination_id"] in JUNGFRAU
-                  and d["destination_id"] in JUNGFRAU and _regional_key(d)==_regional_key(seed)
-                  and _claim_key(d) not in consumed]
-        is_region=len({d["destination_id"] for d in regional})>1
-        destinations={d["destination_id"] for d in regional} if is_region else {seed["destination_id"]}
         pair=frozenset((seed["left"],seed["right"]))
+        # Discover a regional group through ANY direction of the seed.
+        # Otherwise an earlier return could split identical outbound claims.
+        regional=[]
+        if seed["destination_id"] in JUNGFRAU:
+            candidates=[d for d in rows if d["destination_id"]==seed["destination_id"]
+                        and frozenset((d["left"],d["right"]))==pair and _claim_key(d) not in consumed]
+            for candidate in candidates:
+                matches=[d for d in rows if d["destination_id"] in JUNGFRAU
+                         and _regional_key(d)==_regional_key(candidate) and _claim_key(d) not in consumed]
+                if len({d["destination_id"] for d in matches})>1 and len(matches)>len(regional):
+                    regional=matches
+        is_region=bool(regional)
+        destinations={d["destination_id"] for d in regional} if is_region else {seed["destination_id"]}
         related=[d for d in rows if frozenset((d["left"],d["right"]))==pair
                  and d["destination_id"] in destinations and _claim_key(d) not in consumed]
+        # Add at most one limited direction per destination (the existing
+        # indicative selector already enforces that); do not use its delta.
+        related.extend(d for d in indicative if frozenset((d["left"],d["right"]))==pair
+                       and d["destination_id"] in destinations and _claim_key(d) not in consumed)
         related.sort(key=lambda d:(not d["mandatory"],d["destination_id"],d["role"]!="outbound"))
         consumed.update(_claim_key(d) for d in related)
         cards.append({"kind":"quantitative","rows":related,"region":is_region,
                       "shared":regional if is_region else []})
-    priorities={d["id"]:d["priority"] for d in projection["destinations"]}
     for d in indicative:
-        if len(cards)>=limit:
+        if len(cards)>=limit or sum(c["kind"]=="indicative" for c in cards)>=standalone_target:
             break
         if _claim_key(d) in consumed:
             continue
-        d={**d,"mandatory":priorities[d["destination_id"]]=="must_visit"}
         cards.append({"kind":"indicative","rows":[d],"region":False,"shared":[]})
         consumed.add(_claim_key(d))
+    # Keep the display deliberately small; unused slots are harmless.
     return cards
 
 
@@ -322,18 +337,20 @@ def highlights_html(cards,names,destinations):
     content=[]
     for card in cards:
         quantitative=card["kind"]=="quantitative"
+        mixed=quantitative and any(d["level"]!="quantitative" for d in card["rows"])
         seed=card["rows"][0]
         shared={_claim_key(d) for d in card["shared"]}
         distinct=list(dict.fromkeys(d["destination_id"] for d in card["rows"]))
         def destination_label(dest):
             item=dests[dest]
-            star='★ ' if item["priority"]=="must_visit" else ""
-            return safe(star+destination_country_label(item["name"],item.get("country")))
+            star='<span aria-label="Imperdível" title="Imperdível">★ </span>' if item["priority"]=="must_visit" else ""
+            return star+safe(destination_country_label(item["name"],item.get("country")))
         if card["region"]:
             heading="🇨🇭 Região de Jungfrau"
         else:
             heading=destination_label(seed["destination_id"])
-        status="Referências comparáveis" if quantitative else "Comparabilidade limitada · sem delta validado"
+        status=("Referências por sentido" if mixed else "Referências comparáveis" if quantitative
+                else "Comparabilidade limitada · sem delta validado")
         body=[f'<div style="font-size:.75rem;opacity:.82">{safe(status)}</div>']
         if shared:
             group=card["shared"][0]
@@ -347,10 +364,12 @@ def highlights_html(cards,names,destinations):
             for d in card["rows"]:
                 if d["destination_id"]!=dest:
                     continue
+                qualified=d["level"]=="quantitative"
+                label=ROLE[d["role"]]+(" · comparação limitada" if mixed and not qualified else "")
                 body.append(f'<div style="border-top:1px solid rgba(135,150,167,.23);margin-top:6px;padding-top:5px">'
-                            f'<small style="font-weight:600">{safe(ROLE[d["role"]])}</small>'
-                            +_duration_bars(d,names,scale,quantitative=quantitative))
-                if quantitative and _claim_key(d) not in shared:
+                            f'<small style="font-weight:600">{safe(label)}</small>'
+                            +_duration_bars(d,names,scale,quantitative=qualified))
+                if qualified and _claim_key(d) not in shared:
                     body.append(f'<div style="font-size:.8rem;color:#39846b;font-weight:600">'
                                 f'{safe(names[d["favored"]])} · '
                                 f'{safe(format_minutes(abs(d["delta_minutes"])))} a menos</div>')
@@ -360,7 +379,7 @@ def highlights_html(cards,names,destinations):
                        f'<div style="font-size:1rem;font-weight:700">{heading}</div>'
                        +"".join(body)+"</section>")
     return ('<div class="ux136a-highlights" style="display:grid;'
-            'grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;align-items:start">'
+            'grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px;align-items:start">'
             +"".join(content)+'</div><p style="font-size:.75rem;opacity:.8;margin:8px 0 0">'
             '★ Imperdível · escala comum dos tempos exibidos · verde apenas para diferenças comparáveis. '
             'Referências indicativas, não horários confirmados de 2027.</p>')
