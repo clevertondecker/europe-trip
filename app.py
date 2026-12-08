@@ -1522,20 +1522,42 @@ elif page == "Orçamento":
                 st.caption(f"A provisão histórica é para {french['french_days']} dias; a estimativa usa {stay} dias na base.")
             st.caption("Aluguel não pesquisado, retornos e bilhetes de 2027 "
                        "não devem ser interpretados como custo zero.")
+        from financial_adoption_model import decisions, simulation_adoptions, LABELS
+        saved_adoptions=decisions(st.session_state,active_plan())
+        reuse_adopted=False
+        inherited={}
+        if custom and saved_adoptions:
+            with basic:
+                reuse_adopted=st.radio("Premissas de partida da alternativa",
+                    ["Orçamento adotado", "Referência histórica"], key="fin06b_simulation_basis")=="Orçamento adotado"
+                hypothetical={**window_plan,"base_city":selected_base_id,"budget_scenario":scenario_id}
+                compatible, adoption_status=simulation_adoptions(hypothetical,saved_adoptions,
+                    french["reference_tax_provision_brl"],use_adopted=reuse_adopted)
+                for kind, item in adoption_status.items():
+                    if item["state"]=="review":
+                        st.caption(LABELS[kind]+": "+item["reason"]+". Provisão histórica até revisão.")
+                for kind, record in compatible.items():
+                    if st.checkbox("Preservar hipótese adotada de "+LABELS[kind],value=True,
+                        key="fin06b_inherit_"+kind):
+                        inherited[kind]=record
+                st.caption("Hipóteses preservadas mantêm os valores e câmbios revisados. Desmarque uma categoria para testar outra premissa sem alterar a adoção.")
+        inherited_food=inherited.get("food",{}).get("value")
+        inherited_housing=inherited.get("housing",{}).get("value")
+        inherited_italy=inherited.get("italy",{}).get("value")
         with advanced:
             use_budget_dining=st.checkbox("Usar verba da planilha para restaurantes e bares",value=True,
-                                         key="ux127_use_budget_dining",disabled=not custom)
+                                         key="ux127_use_budget_dining",disabled=not custom or inherited_food is not None)
             preset = st.segmented_control("Estilo",["Econômico","Equilibrado","Mais ativo","Personalizado"],
                 default="Equilibrado",key="unified_style",selection_mode="single",
-                disabled=not custom or use_budget_dining)
+                disabled=not custom or use_budget_dining or inherited_food is not None)
             profiles={"Econômico":(1,35),"Equilibrado":(2,60),"Mais ativo":(4,75)}
             if preset in profiles and st.session_state.get("_unified_previous_style") != preset:
                 st.session_state["unified_outings"] = profiles[preset][0]
                 st.session_state["unified_outing_cost"] = profiles[preset][1]
             st.session_state["_unified_previous_style"] = preset
-            outings = st.slider("Saídas por semana",0,7,value=2,key="unified_outings",disabled=not custom or use_budget_dining)
+            outings = st.slider("Saídas por semana",0,7,value=2,key="unified_outings",disabled=not custom or use_budget_dining or inherited_food is not None)
             spend = st.slider("Gasto por saída (€ para o casal)",15,150,value=60,step=5,
-                              key="unified_outing_cost",disabled=not custom or use_budget_dining)
+                              key="unified_outing_cost",disabled=not custom or use_budget_dining or inherited_food is not None)
             reference_fx=french["reference_fx_eur"]
             fx_override=st.checkbox("Aplicar hipótese cambial aos custos",key="fin01_fx_override",disabled=not custom)
             input_fx = st.number_input("Câmbio efetivo simulado (R$/€)",0.1,20.0,reference_fx or REFERENCE_EUR_BRL,0.05,
@@ -1553,7 +1575,7 @@ elif page == "Orçamento":
                 st.warning("Câmbio de origem não documentado; provisões em reais não serão reprecificadas.")
             grocery_override=None
             common_basket=False
-            if st.checkbox("Informar consumo de supermercado (€ por dia, casal)",key="fin01_grocery_override",disabled=not custom) and custom:
+            if st.checkbox("Informar consumo de supermercado (€ por dia, casal)",key="fin01_grocery_override",disabled=not custom or inherited_food is not None) and custom and inherited_food is None:
                 from financial_adoption_model import common_grocery_reference
                 basket_reference=common_grocery_reference()
                 common_basket=st.checkbox(
@@ -1567,7 +1589,7 @@ elif page == "Orçamento":
                     grocery_override=st.number_input("Supermercado diário do casal (€)",min_value=0.,max_value=300.,
                         value=round(french["amounts"]["groceries"]/french["french_days"]/(reference_fx or REFERENCE_EUR_BRL),2),
                         step=1.,key="fin01_grocery_daily")
-            if custom and (grocery_override is not None or not use_budget_dining) and (
+            if custom and inherited_food is None and (grocery_override is not None or not use_budget_dining) and (
                     selected_base_id==active_plan()["base_city"] and stay==planned_days
                     and simulated_italy_days==active_plan()["italy_days"]
                     and scenario_id==active_plan()["budget_scenario"]):
@@ -1582,6 +1604,13 @@ elif page == "Orçamento":
                         st.warning(str(exc))
                     else:
                         st.success("Hipóteses de consumo adotadas para esta sessão; não são preços locais confirmados.")
+            food_fx=fx
+            if inherited_food is not None:
+                grocery_override=inherited_food["groceries_eur_day"]
+                use_budget_dining=inherited_food["use_budget_dining"]
+                outings,spend=inherited_food["outings"],inherited_food["spend"]
+                food_fx=inherited["food"]["eur_fx"]
+                st.caption(f"Alimentação adotada preservada · câmbio R$ {food_fx:g}/€; parcelas não adotadas continuam como provisões.")
             reserve_override=None
             if st.checkbox("Personalizar reserva de emergência",key="fin01_reserve_override",disabled=not custom) and custom:
                 reserve_override=st.number_input("Reserva de emergência (R$)",min_value=0.,max_value=100000.,
@@ -1604,7 +1633,7 @@ elif page == "Orçamento":
                 outing_couple_eur=0,fx_brl_per_eur=fx,use_budget_dining=True,
                 reprice_euro_components=fx_override,lodging_nights=window["nights"],
                 compare_historical_cap=False)["new_components"]["rent"] if custom else None
-            adopted_housing=render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
+            adopted_housing=inherited_housing if inherited_housing is not None else render_housing_evidence(active_plan(),selected_base_id,window,fx,chf_fx,
                 french["reference_tax_provision_brl"],disabled=not custom, rent_reference=rent_reference, scenario_id=scenario_id,
                 allow_current_adoption=custom and selected_base_id==active_plan()["base_city"]
                 and stay==planned_days and simulated_italy_days==active_plan()["italy_days"]
@@ -1708,7 +1737,10 @@ elif page == "Orçamento":
                            "A provisão histórica foi mantida; os demais custos continuam disponíveis. "
                            "Se persistir após atualizar a página, reinicie o aplicativo.")
             else:
-                if custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
+                if inherited_italy is not None:
+                    italy_hypothesis=inherited_italy
+                    st.caption("Hipótese italiana adotada preservada. Desmarque a categoria nas premissas de partida para editar a alternativa.")
+                elif custom and needs_exploratory_italy(active_plan(),simulated_italy_days):
                     italy_hypothesis=render_alternative_italy_budget(scenario,active_plan(),fx,
                         simulated_italy_days,french_budget=french)
                     if italy_hypothesis is None:
@@ -1761,7 +1793,7 @@ elif page == "Orçamento":
                                f"Excedente conhecido somado uma vez: {money_brl(catalog_extra)}.")
         result=scenario_total(
             scenario,french,french_days=stay,outings_weekly=outings,
-            outing_couple_eur=spend,fx_brl_per_eur=fx,
+            outing_couple_eur=spend,fx_brl_per_eur=fx,food_fx_brl_per_eur=food_fx,
             rent_override_eur_month=quoted_rent,flight_delta_brl=flight_delta,
             rent_override_total_brl=adopted_housing["rent_brl"] if adopted_housing is not None else None,
             excursions_delta_brl=excursions_delta+catalog_extra,local_transport_delta_brl=transit_delta,
@@ -1832,7 +1864,12 @@ elif page == "Orçamento":
                     quoted_rent=quoted_rent,charged_months=charged_months,window=window,
                     groceries_override=grocery_override,use_budget_dining=use_budget_dining,
                     outings=outings,spend=spend,rent_delta=rent_delta,transit_delta=transit_delta,
-                    excursions_delta=excursions_delta,reserve_override=reserve_override) if custom else {}
+                    excursions_delta=excursions_delta,reserve_override=reserve_override,food_fx=food_fx,
+                    housing_fx=inherited.get("housing",{}).get("eur_fx"),
+                    housing_chf_fx=inherited.get("housing",{}).get("chf_fx")) if custom else {}
+                if inherited_food is not None and inherited_food.get("reference"):
+                    from financial_adoption_model import grocery_origin
+                    origins["groceries"]=grocery_origin(origins["groceries"],inherited_food["reference"])
                 composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
                     housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
                     country=selected_country if custom else official["base_country"],italy_days=simulated_italy_days,
@@ -1857,14 +1894,14 @@ elif page == "Orçamento":
                                 eur_fx=fx if custom and fx_override else REFERENCE_EUR_BRL,
                                 chf_fx=chf_fx if custom and fx_override else REFERENCE_CHF_BRL,
                                 target=target if custom else None, details_container=route_details_slot,
-                                summary_in_comparison=custom)
+                                summary_in_comparison=custom,use_adopted_fares=reuse_adopted)
         if custom:
             from route_budget_model import current_itinerary_projection
             from financial_comparison_ui import render_financial_comparison
             try:
                 from financial_adoption_model import decisions
                 current_report = current_itinerary_projection(data, live_finance, current_plan,
-                    adoptions=decisions(st.session_state,current_plan))
+                    adoptions=decisions(st.session_state,current_plan), groups=st.session_state.get("ux48_weekend_groups"))
             except ValueError:
                 current_report = None
             with comparison_slot:
