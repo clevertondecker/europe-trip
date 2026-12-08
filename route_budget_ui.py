@@ -32,7 +32,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         composition=None, manual_outing_delta=0, catalog_excess=0,
                         eur_fx=6.3, chf_fx=7.1, target=None, details_container=None,
                         summary_in_comparison=False, use_adopted_fares=True):
-    if not summary_in_comparison:
+    dashboard = context == "dashboard"
+    if not summary_in_comparison and not dashboard:
         st.markdown("#### Quanto custará nossa viagem?")
         if context == "simulation" and result is not None:
             st.caption("Alternativa simulada · dois adultos · não altera o roteiro salvo.")
@@ -41,13 +42,25 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_adoption_model import decisions, remove_adoption, LABELS
     adopted = decisions(st.session_state, plan) if result is None or use_adopted_fares else {}
     core_adopted = {k: v for k, v in adopted.items() if k in LABELS} if result is None else {}
-    if core_adopted:
-        with st.expander("Hipóteses adotadas no orçamento atual"):
+    def render_recovery_controls():
+        """Allow explicit removal even if projection/grouping fails."""
+        if not core_adopted and not adopted.get("fares"):
+            return
+        from financial_adoption_model import remove_fare
+        with st.expander("Hipóteses adotadas no orçamento atual", expanded=dashboard):
             st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las em outra sessão.")
+            if dashboard:
+                st.caption("A estimativa está indisponível. Você pode remover uma decisão específica sem alterar o roteiro.")
             for kind in core_adopted:
                 label = LABELS[kind]
                 st.button("Remover hipótese de " + label, key="fin06b_remove_" + context + "_" + kind,
                           on_click=remove_adoption, args=(st.session_state, plan, kind))
+            if dashboard:
+                for dest in sorted(adopted.get("fares",{})):
+                    st.button("Remover referência de "+dest, key="fin06b2_recovery_fare_"+dest,
+                              on_click=remove_fare, args=(st.session_state,plan,dest))
+    if not dashboard and core_adopted:
+        render_recovery_controls()
     try:
         basis, kwargs = itinerary_projection_inputs(
             data, source_live, plan, result=result, composition=composition,
@@ -56,6 +69,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         report = route_budget_projection(plan, basis, **kwargs)
     except ValueError as exc:
         st.warning("Estimativa do roteiro indisponível: " + str(exc))
+        if dashboard:
+            render_recovery_controls()
         return None
     # One ephemeral scope shared by both views. Restore/account change also
     # clears these keys through the existing REC03A lifecycle.
@@ -67,17 +82,21 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         st.session_state["fin04a_scope"] = scope
     if not report["available"]:
         st.warning("Seleção desatualizada. Estimativa do roteiro indisponível; consulte a referência histórica separadamente.")
+        if dashboard:
+            render_recovery_controls()
         return report
-    if result is None:
+    orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"]) if result is None else set()
+    def render_orphans():
         from financial_adoption_model import remove_fare
-        orphaned = set(adopted.get("fares",{}))-set(report["destination_ids"])
         if orphaned:
             with st.expander("Referências de passeios fora do roteiro atual"):
                 st.caption("Decisões preservadas para revisão, não incluídas no cálculo.")
                 for dest in sorted(orphaned):
                     st.button("Remover referência de "+dest,key="fin06b1_orphan_"+context+"_"+dest,
                               on_click=remove_fare,args=(st.session_state,plan,dest))
-    for kind, item in report.get("adoption_status", {}).items():
+    if not dashboard:
+        render_orphans()
+    for kind, item in (() if dashboard else report.get("adoption_status", {}).items()):
         label = LABELS[kind]
         if item["state"] == "review":
             st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
@@ -96,7 +115,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                         st.caption(item["conditions"]["contract_terms"])
                     if item["conditions"]["cancellation_terms"]:
                         st.caption(item["conditions"]["cancellation_terms"])
-    dashboard = context == "dashboard"
     if dashboard:
         from financial_dashboard_model import dashboard_projection
         from financial_dashboard_ui import render_financial_dashboard
@@ -104,20 +122,27 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
             view = dashboard_projection(report)
         except ValueError as exc:
             st.warning("Distribuição indisponível: " + str(exc))
+            render_recovery_controls()
             return None
         if view is None:
             st.warning("Composição do roteiro indisponível.")
+            render_recovery_controls()
             return None
     city = hypothetical_city_name(plan["base_city"], base_options(include_candidates=True))
     if not summary_in_comparison:
-        st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
-                   f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
-                   f'{len(report["destination_ids"])} destinos europeus selecionados.')
-        st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
-        st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
-    if dashboard:
-        st.caption("Estimativa parcial · " + str(report["reference_source"]) +
-                   " · preços e disponibilidade de 2027 a validar.")
+        if dashboard:
+            with st.container(key="fin06b2_total", border=True, gap="small"):
+                st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias · dois adultos · '
+                           f'{report["italy_days"]} dias na Itália + {report["base_days"]} dias na base')
+                st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+                st.caption("Estimativa parcial · " + str(report["reference_source"]) +
+                           " · inclui reserva · preços de 2027 a validar. Não é custo final.")
+        else:
+            st.caption(f'{city} · {report["base_days"] + report["italy_days"]} dias de viagem · '
+                       f'{report["base_days"]} dias na base · {report["italy_days"]} dias na Itália · '
+                       f'{len(report["destination_ids"])} destinos europeus selecionados.')
+            st.metric("Subtotal das despesas consideradas", money_brl(report["partial_total_brl"]))
+            st.caption("Inclui reserva. Não é custo final, mínimo garantido ou economia confirmada.")
     # Populate only after validating the optional inputs in the details section.
     # On every rerun this slot starts empty, preventing stale or invalid ranges.
     range_summary_slot = None if summary_in_comparison else st.container(key="fin04b_range_summary")
@@ -131,12 +156,12 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 reference_view=dashboard_projection(current_itinerary_projection(data,source_live,plan,groups=st.session_state.get("ux48_weekend_groups")))
             except (ValueError,KeyError,TypeError):
                 pass
+        durability=None
         if adopted:
             from attractions_model import load_attractions
             from continuity_ui import resolve_private_status, _private_store
             durability=resolve_private_status(plan,load_attractions(),store_available=_private_store() is not None)
-            st.caption("Salvamento do conjunto de decisões: "+durability["label"]+" · "+durability["hint"])
-        render_financial_dashboard(report, plan, view, reference_view=reference_view)
+        render_financial_dashboard(report, plan, view, reference_view=reference_view, durability=durability)
     elif not summary_in_comparison:
         reserve_col, outing_col = st.columns(2)
         reserve_col.caption("Reserva de emergência (já incluída)")
@@ -167,6 +192,23 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
     from financial_quote_handoff import plan_scope
     open_outings = dashboard and st.session_state.get("fin06b1_outings_open")==plan_scope(plan,st.session_state.get("rec03a_identity"))
     with (details_container if details_container is not None else nullcontext()):
+        if dashboard:
+            render_orphans()
+        if dashboard and core_adopted:
+            with st.expander("Hipóteses adotadas no orçamento atual"):
+                st.caption("Decisões independentes das simulações. Não são reservas. Use o salvamento privado para recuperá-las.")
+                for kind in core_adopted:
+                    item=report.get("adoption_status",{}).get(kind,{})
+                    st.markdown("**"+LABELS[kind]+"**")
+                    if item.get("state")=="review":
+                        st.caption(item["reason"]+". Provisão histórica mantida até revisão.")
+                    elif item:
+                        st.caption(item["name"]+" · câmbio da adoção preservado.")
+                    for note in (item.get("conditions") or {}).get("limitations",[]):
+                        st.caption(note)
+                    for field in ("contract_terms","cancellation_terms"):
+                        if (item.get("conditions") or {}).get(field):
+                            st.caption(item["conditions"][field])
         with st.expander("Composição detalhada das despesas", expanded=context == "details"):
             st.caption("Premissas de consumo: " + str(report["reference_label"]) + " · " + report["reference_source"] +
                        " · somente os passeios são recalculados diretamente pelos destinos; demais valores são provisões ou hipóteses adotadas.")

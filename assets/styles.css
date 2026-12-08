@@ -1175,3 +1175,31 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux121_stages div[class*="st-key-ux100_photo_"] [data-testid="stImage"] img,
  .st-key-ux121_stages .ux100-photo-fallback{aspect-ratio:16/9;height:auto;}
 }
+
+/* FIN06B2 — financial overview only. Native actions, no fixed row heights. */
+.st-key-fin06b2_total [data-testid="stMetricValue"] {
+ font-size:clamp(1.85rem,4vw,3rem);font-weight:700;line-height:1.15;
+ font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;
+}
+.st-key-fin06b2_expenses [data-testid="stVerticalBlock"]{gap:.35rem;}
+.st-key-fin06b2_expenses [data-testid="stColumn"]{min-width:0;}
+.st-key-fin06b2_expenses .fin06b2-expense{border-bottom:1px solid rgba(120,140,145,.18);overflow-wrap:anywhere;}
+.st-key-fin06b2_expenses button{font-size:.85rem;white-space:normal;overflow-wrap:anywhere;}
+.st-key-fin06b2_expenses .fin06b2-meta{display:block;line-height:1.35;margin-top:2px;}
+.st-key-fin06b2_expenses .fin06b2-state--adopted{font-weight:650;color:#266653;}
+.st-key-fin06b2_expenses .fin06b2-state--review{font-weight:650;color:#7B4A16;}
+.st-key-fin05a_dashboard .fin06b2-primary-note{
+ border-left:3px solid var(--petrol);padding:.4rem .65rem;line-height:1.35;
+}
+.st-key-fin05a_dashboard .fin06b2-primary-note small{display:block;margin-top:3px;}
+@media(max-width:900px){
+ .st-key-fin06b2_expenses [data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
+ .st-key-fin06b2_expenses [data-testid="stColumn"]{flex:1 1 min(100%,210px);min-width:0;}
+}
+@media(max-width:640px){
+ .st-key-fin06b2_expenses [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
+ .st-key-fin06b2_expenses [data-testid="stHorizontalBlock"]{gap:.3rem;}
+ .st-key-fin06b2_expenses button{width:100%;}
+ .st-key-fin06b2_kpis [data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
+ .st-key-fin06b2_kpis [data-testid="stColumn"]{flex:1 1 min(100%,145px);min-width:0;}
+}
