@@ -130,7 +130,8 @@ def render_housing_inputs(plan,distribution,key,fields,*,simulation_only=False):
         with st.expander("Referências de gastronomia e lazer"):
             for item in data["food_evidence"]:
                 st.markdown("**"+item["name"]+"** · "+item["city"].title()+" · [fonte]("+item["source_url"]+")")
-                st.caption(" · ".join(x["name"]+" "+eur(x["eur"],missing="Desconhecido")+" por pessoa" for x in item["items"])+". "+item["note"])
+                units={"person_dish":"por prato/pessoa","person_drink":"por bebida/pessoa","person_meal":"por menu/pessoa","person_cover":"por pessoa (coperto)","shared_bottle":"por garrafa"}
+                st.caption(" · ".join(x["name"]+" "+eur(x["eur"],missing="Desconhecido")+" "+units[x["unit"]] for x in item["items"])+". "+item["note"])
             for item in data.get("leisure_evidence",[]):
                 st.markdown("**"+item["name"]+"** · "+eur(item["eur"],missing="Desconhecido")+" · "+item["unit"]+" · [fonte]("+item["source_url"]+")")
                 st.caption(item["period"]+" · "+item["note"])

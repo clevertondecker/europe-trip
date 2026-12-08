@@ -124,7 +124,7 @@ def validate_italy_housing(payload):
             raise ValueError("Fonte de alimentação inválida")
         parse_iso_date(row["checked_at"])
         for item in row["items"]:
-            if item["unit"]!="person_dish" or _optional_amount(item["eur"]) is None:
+            if item["unit"] not in {"person_dish","person_drink","person_meal","person_cover","shared_bottle"} or _optional_amount(item["eur"]) is None:
                 raise ValueError("Preço de prato inválido")
     for item in payload.get("leisure_evidence",[]):
         if not is_https_url(item["source_url"]) or _optional_amount(item["eur"]) is None or not item["unit"] or not item["period"]:

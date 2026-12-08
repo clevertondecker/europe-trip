@@ -26,7 +26,33 @@ def load_travel_extension(path:Path=FILE)->dict:
     for sample in j["ground_samples"]:
         if sample["base_id"] not in BASES or sample["full_door_to_door"] or sample["minutes"]<=0:
             raise ValueError("Trecho de acesso inválido")
+    # FIN06C3: fare advertisements outside the trip scope are context only.
+    from evidence_validation import is_https_url, parse_iso_date
+    from math import isfinite
+    seen=set()
+    for row in j.get("fare_context", []):
+        if (not row["id"] or row["id"] in seen or row["direction"]!="roundtrip"
+                or row["unit"]!="person_roundtrip" or row["currency"]!="BRL"
+                or type(row["amount"]) not in (int,float) or not isfinite(row["amount"]) or row["amount"]<=0
+                or not is_https_url(row["source_url"]) or not row["conditions"]
+                or parse_iso_date(row["start"])>=parse_iso_date(row["end"])):
+            raise ValueError("Referência aérea contextual inválida")
+        parse_iso_date(row["checked_at"])
+        seen.add(row["id"])
+    for row in j.get("fare_context_notes", []):
+        if not is_https_url(row["source_url"]) or not row["name"] or not row["note"]:
+            raise ValueError("Condições aéreas inválidas")
+        parse_iso_date(row["checked_at"])
     return j
+
+
+def airfare_research_context():
+    """Never substitute an incomplete/out-of-window observation for a whole trip."""
+    j=load_travel_extension()
+    return {"observations":deepcopy(j.get("fare_context",[])),
+            "conditions":deepcopy(j.get("fare_context_notes",[])),
+            "complete_couple_total_brl":None, "eligible_for_simulation":False}
+
 
 def evaluate_travel_options(*,italy_variant:str|None=None,
                             italy_exit_airport:str|None=None,

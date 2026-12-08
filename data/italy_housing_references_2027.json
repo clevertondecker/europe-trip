@@ -1736,6 +1736,74 @@
       "source_url": "https://www.ristorantemarinagrande.com/en/Menu_food.php",
       "checked_at": "2026-12-06",
       "note": "Menu de primavera, ano não indicado; não representa tarifa de setembro. Confirmar menu e preços vigentes."
+    },
+    {
+      "city": "rome",
+      "name": "Bar del Cinque — Trastevere",
+      "items": [
+        {
+          "name": "Cappuccino",
+          "eur": 4,
+          "unit": "person_drink"
+        },
+        {
+          "name": "Cornetto simples",
+          "eur": 2,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Café da manhã italiano (café, suco e cornetto)",
+          "eur": 10,
+          "unit": "person_meal"
+        },
+        {
+          "name": "Café da manhã americano",
+          "eur": 13,
+          "unit": "person_meal"
+        }
+      ],
+      "source_url": "https://www.bardelcinque.it/",
+      "checked_at": "2026-12-08",
+      "note": "Menu do operador, vigência não explicitada. Café e cornetto à la carte são alternativa ao menu completo; não somar ambos. Coperto/serviço a confirmar."
+    },
+    {
+      "city": "maiori",
+      "name": "Enjoy Bistrot",
+      "items": [
+        {
+          "name": "Spaghetti al pomodoro",
+          "eur": 12,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Spaghetti alle vongole",
+          "eur": 19,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Orata all’acqua pazza",
+          "eur": 20,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Dessert di Casa Infante",
+          "eur": 7,
+          "unit": "person_dish"
+        },
+        {
+          "name": "Água mineral grande",
+          "eur": 3,
+          "unit": "shared_bottle"
+        },
+        {
+          "name": "Coperto",
+          "eur": 2.5,
+          "unit": "person_cover"
+        }
+      ],
+      "source_url": "https://enjoybistrot.it/menu-ristorazione/",
+      "checked_at": "2026-12-08",
+      "note": "Menu direto, período não publicado. Água grande pode ser compartilhada; coperto por pessoa. Não comprova preço setembro 2027."
     }
   ],
   "food_profiles": [

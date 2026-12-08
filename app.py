@@ -1710,6 +1710,9 @@ elif page == "Orçamento":
             except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
                 logging.getLogger(__name__).exception("LOG02B3 budget references unavailable")
                 st.caption("Referências de chegada e retorno indisponíveis; a verba de passagens não foi alterada.")
+            if st.checkbox("Consultar referências de passagens, seguro e instalação",key="fin06c3_sim_context"):
+                from financial_quotes_ui import render_trip_expense_references
+                render_trip_expense_references()
             with st.expander("Alterações adicionais às outras verbas", expanded=focus=="flight"):
                 st.caption("Ajustes negativos reduzem a provisão considerada; não comprovam economia. Nenhuma despesa final "
                            "pode ficar abaixo de zero; os valores continuam hipóteses.")
@@ -1732,6 +1735,8 @@ elif page == "Orçamento":
                 with extra1:
                     flight_delta=st.number_input("Variação em voos (R$)",min_value=-int(flight_budget),
                                                  max_value=25000,value=0,step=250,key="unified_flight_extra",disabled=not custom)
+                    if len(flight_components)==1:
+                        st.caption("Total aéreo hipotético do casal: "+money_brl(flight_budget+flight_delta)+". Não é cotação nem adoção persistida.")
                 with extra2:
                     excursions_delta=st.number_input("Variação em passeios históricos (R$)",
                                                      help="Afeta apenas a referência histórica. Para despesas pendentes do roteiro, use a faixa de adicionais dos passeios.",

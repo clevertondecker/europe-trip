@@ -211,6 +211,8 @@ def render_financial_quotes(data, plan, finance_live):
         resume.button("Voltar à simulação em andamento",key="fin05d_resume_simulation",
                       on_click=select_public_task,args=(st.session_state,"Orçamento","Simulações"))
     public, private = st.tabs(["Moradia · referências", "Minhas cotações"])
+    if st.checkbox("Consultar passagens, seguro e despesas gerais",key="fin06c3_quote_context"):
+        render_trip_expense_references()
     # Load only on explicit UX38 action. Share its already authenticated
     # collection with the reference selector, not a second private store.
     with private:
@@ -218,3 +220,37 @@ def render_financial_quotes(data, plan, finance_live):
         render_quotes_details(plan, collection_context=context)
     with public:
         _render_housing(data, plan, finance_live, context[1])
+
+
+def render_trip_expense_references():
+    """Read-only research in Cotações and Simulações; no independent budget."""
+    from dq21_travel_model import airfare_research_context
+    from data_model import general_expense_references
+    from city_market import routine_cost_examples
+    try:
+        air=airfare_research_context()
+        insurance=general_expense_references()
+        routine=routine_cost_examples()
+    except (OSError, ValueError, KeyError, TypeError):
+        st.warning("Referências de viagem temporariamente indisponíveis.")
+        return
+    st.caption("Valores contextuais; nenhuma cotação completa para a janela de 2027. Não alteram o orçamento.")
+    st.markdown("**Passagens — anúncios em outras datas**")
+    for row in air["observations"]:
+        st.markdown(f'{row["carrier"]} · {row["origin"]} ↔ {row["destination"]} · '
+                    f'{money_brl(row["amount"])} por pessoa ida e volta · [fonte]({row["source_url"]})')
+        st.caption(f'{row["start"]} a {row["end"]} · {row["checked_at"]} · {row["conditions"]}')
+    for row in air["conditions"]:
+        st.markdown(f'[{row["name"]}]({row["source_url"]})')
+        st.caption(row["note"])
+    st.caption("Para simular um itinerário completo, confira Brasil → Itália, Itália → base (aéreo ou terrestre), base → Brasil, bagagens, conexões e os traslados atribuídos a Passagens em FIN03B. Não some tarifas incompatíveis.")
+    st.markdown("**Seguro e taxas — ainda sem cotação completa**")
+    for row in insurance:
+        value="Preço a pesquisar" if row["amount"] is None else f'US$ {row["amount"]:.2f} / pessoa / 28 dias'
+        st.markdown(f'[{row["name"]}]({row["source_url"]}) · {value}')
+        st.caption(row["checked_at"]+" · "+row["conditions"])
+    st.markdown("**Instalação e rotina — referências FIN06C1**")
+    st.dataframe([{"Local":r["venue"],"Cidade":r["city"],"Unidade":r["unit"],"EUR":r["amount_eur"],
+                   "Fonte":r["source_url"],"Condições":r["notes"]} for r in routine["recurring"]],
+                 hide_index=True,width="stretch",column_config={"Fonte":st.column_config.LinkColumn("Fonte")})
+    st.caption("Despesas opcionais não são totais da instalação. Exclua contas, higiene, internet e serviços já incluídos. Caução e reserva continuam separadas.")

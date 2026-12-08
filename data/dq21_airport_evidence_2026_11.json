@@ -112,5 +112,51 @@
     "total_couple_cost"
   ],
   "italy_exit_country": "Italy",
-  "italy_exit_decision_confirmed": false
+  "italy_exit_decision_confirmed": false,
+  "fare_context": [
+    {
+      "id": "tap_fln_fco_may",
+      "carrier": "TAP",
+      "origin": "FLN",
+      "destination": "FCO",
+      "direction": "roundtrip",
+      "start": "2027-05-17",
+      "end": "2027-06-02",
+      "amount": 5270,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.flytap.com/pt_br/passagens-de-florianopolis",
+      "checked_at": "2026-12-08",
+      "conditions": "Economy, tarifa desde; bagagem, conexão, taxas opcionais e disponibilidade não verificadas. Período e duração incompatíveis; não somar a outro ida e volta."
+    },
+    {
+      "id": "tap_fln_ory_apr",
+      "carrier": "TAP",
+      "origin": "FLN",
+      "destination": "ORY",
+      "direction": "roundtrip",
+      "start": "2027-04-26",
+      "end": "2027-05-10",
+      "amount": 6027,
+      "currency": "BRL",
+      "unit": "person_roundtrip",
+      "source_url": "https://www.flytap.com/pt_br/passagens-de-florianopolis",
+      "checked_at": "2026-12-08",
+      "conditions": "Economy, tarifa desde; bagagem e conexão não verificadas. Período e duração incompatíveis; não representa multidestino."
+    }
+  ],
+  "fare_context_notes": [
+    {
+      "name": "TAP — famílias tarifárias e bagagem",
+      "source_url": "https://www.flytap.com/pt-br/reservas/tarifas-tap",
+      "checked_at": "2026-12-08",
+      "note": "Discount não inclui mala despachada; Basic intercontinental inclui bagagem de porão. Não atribuir família tarifária aos preços anunciados."
+    },
+    {
+      "name": "easyJet — Nápoles–Basel",
+      "source_url": "https://www.easyjet.com/en/cheap-flights/Naples/Basel-Mulhouse-Freiburg",
+      "checked_at": "2026-12-08",
+      "note": "Rota anunciada; preço e calendário compatível com a saída italiana em setembro 2027 não verificados. Malas e traslado à base pendentes."
+    }
+  ]
 }
