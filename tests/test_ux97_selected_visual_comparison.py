@@ -181,10 +181,33 @@ class SelectedVisualAppTests(unittest.TestCase):
         app.checkbox(key="rec03a_inline_sources").check().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(app.checkbox(key="rec03a_inline_sources").value)
-        # UX97 is the only displayed travel-time comparison table.
-        # Raw projection data and native documentary sources still exist.
+        # One main practical table; the documentary matrix stays collapsed.
+        # Native sources and selection remain available.
         self.assertFalse(any(x.key=="rec03a_inline_matrix" for x in app.checkbox))
-        self.assertEqual(sum("ux97-table" in m.value for m in app.markdown),1)
+        self.assertEqual(sum('class="ux97-table data51c3-table"' in m.value for m in app.markdown),1)
+        self.assertEqual(sum('class="ux97-table"' in m.value for m in app.markdown),1)
+        documentary=next(e for e in app.expander if e.label=="Matriz documental de ida e cobertura")
+        self.assertTrue(any('class="ux97-table"' in m.value for m in documentary.get("markdown")))
+        self.assertFalse(documentary.proto.expanded)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        self.assertEqual(app.session_state["ux502_interests"],wishes)
+
+        # A renderer that fails after writing a partial panel must not break
+        # the existing comparison, selection, sources or official plan.
+        from unittest.mock import patch
+        import streamlit as st
+        selected=deepcopy(app.session_state[CHOICE])
+        def broken_render(*args, **kwargs):
+            st.markdown("DATA51C3_TEST_PARTIAL_RENDER")
+            raise ValueError("simulated practical renderer failure")
+        with patch("practical_trip_comparison_ui.render_practical_logistics",side_effect=broken_render):
+            app.run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        self.assertTrue(any("Comparação de esforço indisponível" in x.value for x in app.info))
+        self.assertEqual(sum('class="ux97-table"' in m.value for m in app.markdown),1)
+        self.assertFalse(any("DATA51C3_TEST_PARTIAL_RENDER" in m.value for m in app.markdown))
+        self.assertFalse(any("data51c3-table" in m.value for m in app.markdown))
+        self.assertEqual(app.session_state[CHOICE],selected)
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 

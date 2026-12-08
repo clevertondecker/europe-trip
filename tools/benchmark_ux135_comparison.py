@@ -141,12 +141,40 @@ LOG02B3_COLUMNS=("Cidade-base","Aeroportos desde Roma","Aeroportos desde Nápole
                  "Acesso terrestre na chegada","Acesso terrestre no retorno","Retorno · 2 × tarifa individual")
 
 
+DATA51C3_TITLE = "#### Onde cada cidade se destaca?"
+DATA51C3_MATRIX = 'aria-label="Matriz de esforço por sentido"'
+
+
+def practical_panel_nodes(app):
+    """Find the single isolated new panel by its direct title child."""
+    def walk(node):
+        yield node
+        for child in getattr(node, "children", {}).values():
+            yield from walk(child)
+    if not any(x.value == DATA51C3_TITLE for x in app.markdown):
+        return set()
+    matches = [node for node in walk(app._tree) if any(
+        getattr(child, "type", None) == "markdown" and child.value == DATA51C3_TITLE
+        for child in getattr(node, "children", {}).values())]
+    if len(matches) > 1:
+        raise RuntimeError("Duplicate DATA51C3 panel")
+    if not matches:
+        raise RuntimeError("DATA51C3 panel title not isolated")
+    nodes = list(walk(matches[0]))
+    matrices = [x.value for x in nodes if getattr(x, "type", None)=="markdown"
+                and DATA51C3_MATRIX in x.value]
+    if len(matrices)!=1:
+        raise RuntimeError("DATA51C3 panel must render exactly one effort matrix")
+    return {id(x) for x in nodes}
+
+
 def render_fingerprint(app, *, legacy=False):
     # Full timings include the new panel. Legacy parity excludes ONLY its
     # exact default summary components, never warnings/errors/old tables.
-    markdown=[x.value for x in app.markdown]
-    captions=[x.value for x in app.caption]
-    tables=[x.value for x in app.dataframe]
+    excluded = practical_panel_nodes(app) if legacy else set()
+    markdown=[x.value for x in app.markdown if id(x) not in excluded]
+    captions=[x.value for x in app.caption if id(x) not in excluded]
+    tables=[x.value for x in app.dataframe if id(x) not in excluded]
     if legacy and LOG02B3_TITLE in markdown:
         if markdown.count(LOG02B3_TITLE)!=1:
             raise RuntimeError("Duplicate LOG02B3 section")
@@ -160,10 +188,10 @@ def render_fingerprint(app, *, legacy=False):
     return fingerprint({
         "markdown":markdown,
         "captions":captions,
-        "info":[x.value for x in app.info],
+        "info":[x.value for x in app.info if id(x) not in excluded],
         "warnings":[x.value for x in app.warning],
         "errors":[x.value for x in app.error],
-        "links":[(x.proto.label,x.proto.url) for x in app.get("link_button")],
+        "links":[(x.proto.label,x.proto.url) for x in app.get("link_button") if id(x) not in excluded],
         "tables":[x.to_json(orient="split",date_format="iso") for x in tables],
     })
 
@@ -394,6 +422,13 @@ def run_fixture(n, repeats, probe):
         record("open_logistica", lambda: view(app, "Logística"))
         if not any("ux97-table" in x.value for x in app.markdown):
             raise RuntimeError("Logistics matrix missing")
+        if Path("practical_trip_comparison_ui.py").is_file():
+            panels=practical_panel_nodes(app)
+            if not panels:
+                raise RuntimeError("DATA51C3 effort panel missing; fallback is not a successful benchmark")
+            matrix=next(x.value for x in app.markdown if DATA51C3_MATRIX in x.value)
+            if matrix.count('<th scope="col">')!=n+1 or matrix.count('<th scope="row"')!=len(DESTINATIONS):
+                raise RuntimeError("DATA51C3 effort matrix scope changed")
         if Path("log02b3_connectivity_ui.py").is_file():
             if not any(m.value==LOG02B3_TITLE for m in app.markdown):
                 raise RuntimeError("LOG02B3 summary missing")

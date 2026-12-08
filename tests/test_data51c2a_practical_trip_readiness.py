@@ -156,4 +156,18 @@ class PracticalEffortTests(TestCase):
         self.assertEqual(other["coverage"]["total"],report["coverage"]["total"])
         self.assertEqual(report["priorities"]["paris"],"must_visit")
         self.assertEqual(other["priorities"]["paris"],"interested")
+        self.assertEqual(report["coverage"]["bilateral_approximate"],112)
+        self.assertEqual(report["coverage"]["bilateral_effort"]["joint_class_indeterminate"],94)
+        from tools.audit_data51c3_logistics_comparison import public_report
+        c3=public_report(report)
+        self.assertEqual(len(c3["profiles"]),34)
+        self.assertEqual(c3["coverage"],report["coverage"])
+        self.assertFalse(c3["decision"]["new_research_authorized"])
+        self.assertEqual(c3["decision"]["peer_pairs"],28)
+        self.assertEqual(set(c3["decision"]["evidence_by_base"]),set(c3["recommended_bases"]))
+        self.assertEqual(c3["decision"]["pairs_with_advantages_both_ways"],
+                         sum(bool(p["left_advantages"] and p["right_advantages"]) for p in c3["peer_tradeoffs"]))
+        self.assertEqual(c3["decision"]["pairs_with_mandatory_gaps"],
+                         sum(bool(p["mandatory_without_quantitative"]) for p in c3["peer_tradeoffs"]))
         print("DATA51C2A_RESULT "+encode(summary(report)),flush=True)
+        print("DATA51C3_RESULT "+encode(c3),flush=True)
