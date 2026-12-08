@@ -162,9 +162,65 @@ class FinancialAdoptionTests(unittest.TestCase):
         remove_fare(self.state, plan, "paris")
         self.assertEqual(self.project(plan)["partial_total_brl"], baseline["partial_total_brl"])
 
+    def test_grouped_fare_requires_review_and_is_not_adoptable(self):
+        plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        refs = self.project(plan)["destination_details"]["paris"]["directional_references"]
+        choices = {"outbound": refs["outbound"]["references"][0], "inbound": None}
+        adopt_fare(self.state, plan, "paris", choices)
+        from ux48_weekend_groups_model import empty_groups, create_group
+        groups = create_group(empty_groups(plan), plan, self.catalog,
+                              name="Synthetic trip", destinations=["paris", "nancy"], nights=1)
+        report = self.project(plan, groups=groups)
+        self.assertEqual(report["destination_details"]["paris"]["fare_adoption_state"], "review")
+        self.assertTrue(report["destination_details"]["paris"]["grouping_unresolved"])
+        self.assertIsNone(report["destination_details"]["paris"]["known_brl"])
+        self.state["ux48_weekend_groups"] = groups
+        with self.assertRaises(ValueError):
+            adopt_fare(self.state, plan, "paris", choices)
+
+    def test_simulation_compatible_adoptions_are_read_only_and_independent(self):
+        from financial_adoption_model import simulation_adoptions
+        plan = deepcopy(self.plan)
+        inputs = italy_fixture(plan)
+        adopt_housing(self.state, plan, housing_fixture(plan), self.tax)
+        adopt_italy(self.state, plan, inputs)
+        adopt_food(self.state, plan, base_id=plan["base_city"], window=housing_window(plan),
+                   scenario_id=plan["budget_scenario"], fx=6.7, common_basket=True)
+        before = deepcopy(self.state)
+        records = decisions(self.state, plan)
+        active, _ = simulation_adoptions(plan, records, self.tax, use_adopted=True)
+        self.assertEqual(set(active), {"housing", "italy", "food"})
+        alternative = {**plan, "base_city": "strasbourg"}
+        active, status = simulation_adoptions(alternative, records, self.tax, use_adopted=True)
+        self.assertEqual(set(active), {"italy"})
+        self.assertEqual(status["housing"]["state"], "review")
+        self.assertEqual(status["food"]["state"], "review")
+        self.assertEqual(simulation_adoptions(plan, records, self.tax, use_adopted=False), ({}, {}))
+        self.assertEqual(self.state, before)
+        report = self.project(plan)
+        self.check_reconciliation(report)
+        self.assertEqual(self.ledger(report, "groceries"), Decimal("7871.16"))
+
+    def test_same_date_italy_source_revision_and_housing_version_are_checked(self):
+        plan = deepcopy(self.plan)
+        adopt_italy(self.state, plan, italy_fixture(plan))
+        adopt_housing(self.state, plan, housing_fixture(plan), self.tax)
+        payload = load_honeymoon()
+        with patch("financial_adoption_model.load_honeymoon", return_value={**payload, "review_fixture": True}):
+            self.assertEqual(self.project(plan)["adoption_status"]["italy"]["state"], "review")
+        with patch("financial_adoption_model.housing_source_version", return_value="changed"):
+            self.assertEqual(self.project(plan)["adoption_status"]["housing"]["state"], "review")
+
     def test_real_consumers_read_adopted_session_projection(self):
         from streamlit.testing.v1 import AppTest
         adopt_housing(self.state, self.plan, housing_fixture(self.plan), self.tax)
+        adopt_italy(self.state, self.plan, italy_fixture(self.plan))
+        adopt_food(self.state, self.plan, base_id=self.plan["base_city"], window=housing_window(self.plan),
+                   scenario_id=self.plan["budget_scenario"], fx=6.7, common_basket=True)
+        self.plan = add_undated_choices(self.plan, self.catalog, ["paris"], FRANCE_STAGE)
+        refs = self.project()["destination_details"]["paris"]["directional_references"]
+        adopt_fare(self.state, self.plan, "paris", {"outbound": refs["outbound"]["references"][0],
+                                                   "inbound": refs["inbound"]["references"][0]})
         expected = self.project()
         common = """
 import streamlit as st

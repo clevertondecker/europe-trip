@@ -1537,6 +1537,9 @@ elif page == "Orçamento":
                     if item["state"]=="review":
                         st.caption(LABELS[kind]+": "+item["reason"]+". Provisão histórica até revisão.")
                 for kind, record in compatible.items():
+                    if kind=="housing" and reference_context:
+                        st.caption("Imóvel encaminhado de Cotações será analisado nesta alternativa; adoção atual preservada no roteiro.")
+                        continue
                     if st.checkbox("Preservar hipótese adotada de "+LABELS[kind],value=True,
                         key="fin06b_inherit_"+kind):
                         inherited[kind]=record
