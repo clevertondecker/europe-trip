@@ -110,6 +110,7 @@ class Probe:
             name: sorted({fingerprint(value) for value in values})
             for name, values in self.outputs.items()
             if name!="practical_trip_comparison_model.project_selected_logistics"
+            or app.segmented_control(key="ux135_area").value=="Logística"
         }, "binary_recommendation_fingerprints": sorted({
             fingerprint(binary_recommendation_projection(value))
             for value in self.outputs.get(RECOMMENDATION_TARGET, [])
@@ -347,7 +348,7 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                 or any(v.startswith("**"+n+"** · ") for n in names)
                 or (v.startswith("**★ ") and v.endswith((" · Ida**"," · Retorno**")))
                 or (v.startswith("**") and v.endswith("**") and
-                    all(x.removeprefix("★ ") in destination_names for x in v[2:-2].split(", ")))))
+                    all(x.removeprefix("★ ") in destination_names for x in v[2:-2].split(", "))))
     def cost_md(v):
         return (contextual_name(v) or v in ("**Premissas editáveis**","**Personalizar estimativas DATA47E**",
                   "**Premissas ativas · DATA47E**","**Composição das despesas**")
@@ -386,7 +387,7 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                 or v=="Moradia pesquisada"
                 or v.startswith(("Logística · ", "Custos · moradia · ", "Rotina · "))
                 or v=="Comparabilidade limitada · sem diferença quantitativa validada."
-                or (v.startswith(("Ida · ","Retorno · ")) and v.endswith((".", " · diferença por destino, não somada.")))
+                or re.fullmatch(r"(?:Ida|Retorno) · (?:mínimo|amostra|opção publicada|semântica incerta)(?: · diferença por destino, não somada)?\.",v)
                 or (v.endswith("; comparação limitada.") and " · " in v)
                 or (" nas rubricas equivalentes do par. Inclui: " in v))
     def cost_caption(v):
