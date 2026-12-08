@@ -39,3 +39,8 @@ Execução 48151435034: 42/43 cenários aprovados, Explorar 22/22, Orçamento 6/
 
 ## Sexta etapa — oráculo de duração baseado no conteúdo
 Execução 48154187076: 42/43 aprovados. O manifesto do cenário italy-fifteen registra TypeError ao converter atributo ARIA ausente para int. Remover a dependência desses atributos numéricos e usar a legenda real "N dias · N-1 noites · chegada e saída dependem dos voos." como oráculo de cada interação por teclado, limitado ao intervalo produtivo de 10–15 dias. Preservar a geração pela ação real e a asserção dos 15 dias da timeline. Acrescentar traceback ao manifesto de falhas para localizar erros futuros. Nenhuma alteração na aplicação produtiva. Nova CI ainda necessária.
+
+## Sétima etapa — matriz de resoluções em tema claro
+Execução desktop 48156503813, HEAD 8e7d666: 43/43 aprovados, 156 screenshots válidos (78 Explorar, 55 Planejar, 23 Orçamento), QA01 e testes convencionais aprovados. Artefatos 16213601073, 16214640774, 16214200701.
+Adicionar à CI do PR 23 cenários mobile prioritários (todas as onze atividades públicas, quatro abas comparativas, estados da Itália, calendário e simulação) e 14 ultrawide (telas de decisão e densidade). Total previsto: 80 combinações cenário/resolução, distribuídas em nove jobs. Desktop permanece completo. Execução manual mantém a seleção de todas as telas e notebook sob demanda. Tema escuro adiado; QA01 permanece intacto.
+O manifesto diferencia seleção prioritária e completa e o validador recompõe a matriz declarada. No mobile fechar a sidebar via controle real antes de interagir com o conteúdo e verificar que não encobre o viewport. Não alterar CSS produtivo para facilitar screenshots. Validar por CI; a matriz representa uma decisão de escopo, não uma auditoria visual concluída.

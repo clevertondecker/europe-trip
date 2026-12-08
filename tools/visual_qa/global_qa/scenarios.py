@@ -63,6 +63,42 @@ PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),
             "ultrawide": (3440, 1440, "light"), "notebook": (1280, 800, "light"),
             "dark": (1440, 900, "dark")}
 
+# Representative visual states, not a Cartesian product. Desktop remains
+# exhaustive; manual runs can request all scenarios for any light profile.
+PRIORITY_SCENARIOS = {
+    "mobile": frozenset({
+        "discover","discover-italy","discover-details","wishlist","compare",
+        "compare-catalog","comparison-summary","comparison-five",
+        "comparison-logistics","comparison-costs","comparison-routine",
+        "coverage","map","overview","destinations","italy-generated",
+        "organize","organize-calendar-week","organize-groups",
+        "finance","quotes","simulations","simulations-custom",
+    }),
+    "ultrawide": frozenset({
+        "discover","compare-catalog","comparison-summary","comparison-five",
+        "comparison-logistics","comparison-costs","coverage","map",
+        "overview","destinations","italy-generated","organize-calendar-full",
+        "finance","simulations-custom",
+    }),
+}
+
+def select_scenarios(profile, area, requested=None, *, priority_only=False):
+    if profile not in PROFILES or area not in ("all", *AREAS):
+        raise ValueError("Unknown capture profile or area")
+    valid = {s.id for s in SCENARIOS}
+    if requested is not None and (not requested or not set(requested)<=valid):
+        raise ValueError("Unknown or empty requested scenarios")
+    if priority_only and profile not in PRIORITY_SCENARIOS:
+        raise ValueError("Priority matrix is defined only for mobile and ultrawide")
+    allowed = PRIORITY_SCENARIOS[profile] if priority_only else valid
+    if not allowed<=valid:
+        raise ValueError("Priority matrix contains unknown scenario IDs")
+    selected = [s for s in SCENARIOS if (area=="all" or s.area==area)
+                and s.id in allowed and (requested is None or s.id in requested)]
+    if not selected:
+        raise ValueError("No scenarios selected")
+    return selected
+
 def inventory(public_tasks):
     expected = {(area, task) for area, tasks in public_tasks.items() for task in tasks}
     covered = {(s.area, s.task) for s in SCENARIOS}

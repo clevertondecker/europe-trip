@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 from PIL import Image
-from .scenarios import SCENARIOS, PROFILES
+from .scenarios import SCENARIOS, PROFILES, select_scenarios
 
 def validate(root, manifest):
     errors=list(manifest.get("errors",[]))
@@ -13,7 +13,11 @@ def validate(root, manifest):
     profile=manifest.get("profile")
     area=manifest.get("area")
     requested=manifest.get("requested_scenarios")
-    expected=[s.id for s in SCENARIOS if (area=="all" or s.area==area) and (not requested or s.id in requested)]
+    try:
+        expected=[s.id for s in select_scenarios(profile,area,requested,priority_only=manifest.get("priority_only",False))]
+    except ValueError as exc:
+        expected=[]
+        errors.append(str(exc))
     if not expected or manifest.get("expected")!=expected or [r.get("id") for r in rows]!=expected:
         errors.append("Missing, duplicated or unexpected scenarios")
     if not re.fullmatch(r"[a-f0-9]{40}",manifest.get("sha","")):
@@ -54,7 +58,9 @@ def render(root):
     manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
     errors=validate(root,manifest)
     rows=manifest.get("cases",[])
-    summary={"sha":manifest.get("sha"),"scenarios":len(rows),"screenshots":sum(len(r["images"]) for r in rows),
+    summary={"sha":manifest.get("sha"),"profile":manifest.get("profile"),
+             "area":manifest.get("area"),"priority_only":manifest.get("priority_only",False),
+             "scenarios":len(rows),"screenshots":sum(len(r["images"]) for r in rows),
              "contrast_findings":sum(len(r.get("contrast",{}).get("issues",[])) for r in rows),
              "failures":errors,"seconds":round(sum(r.get("seconds",0) for r in rows),2)}
     (root/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")

@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from tools.visual_qa.global_qa.scenarios import SCENARIOS, inventory
+from tools.visual_qa.global_qa.scenarios import SCENARIOS, inventory, select_scenarios, PRIORITY_SCENARIOS
 from tools.visual_qa.global_qa.isolation import app_environment, require_isolation
 from tools.visual_qa.global_qa.report import validate
 from ux64_navigation_model import PUBLIC_TASKS
@@ -13,6 +13,22 @@ class GlobalQAContractTest(unittest.TestCase):
         self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
+
+    def test_priority_profiles(self):
+        desktop=select_scenarios("desktop","all")
+        self.assertEqual(desktop,list(SCENARIOS))
+        for profile,count in (("mobile",23),("ultrawide",14)):
+            subset=select_scenarios(profile,"all",priority_only=True)
+            self.assertEqual(len(subset),count)
+            self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
+            self.assertEqual({s.area for s in subset},set(PUBLIC_TASKS))
+            self.assertEqual(select_scenarios(profile,"all"),desktop)
+        mobile=select_scenarios("mobile","all",priority_only=True)
+        self.assertEqual({(s.area,s.task) for s in mobile},set(inventory(PUBLIC_TASKS)))
+        with self.assertRaises(ValueError):
+            select_scenarios("desktop","all",priority_only=True)
+        with self.assertRaises(ValueError):
+            select_scenarios("mobile","all",["unknown"],priority_only=True)
 
     def test_fixtures_use_canonical_models(self):
         from tools.visual_qa.global_qa.fixtures import build_fixture

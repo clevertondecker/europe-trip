@@ -14,9 +14,9 @@ import traceback
 import urllib.request
 
 from playwright.sync_api import sync_playwright, expect
-from .scenarios import SCENARIOS, PROFILES, inventory
+from .scenarios import SCENARIOS, PROFILES, inventory, select_scenarios
 from .isolation import require_isolation, app_environment
-from .navigation import open_scenario, settled
+from .navigation import open_scenario, settled, close_mobile_sidebar
 from .diagnostics import inspect
 from .fixtures import FIXTURES
 from tools.visual_qa.contrast import evaluate_contrast
@@ -89,9 +89,7 @@ def capture(browser,url,output,scenario,profile):
         # The application starts with its real sidebar expanded; navigate
         # before collapsing it on narrow screens.
         open_scenario(page,scenario)
-        if width<600:
-            button=page.locator('[data-testid="stSidebarCollapseButton"] button,button[data-testid="stSidebarCollapseButton"]')
-            if button.count() and button.first.is_visible(): button.first.click()
+        close_mobile_sidebar(page)
         page.evaluate("async () => {await document.fonts.ready}")
         page.get_by_test_id("stMain").evaluate("(el)=>{el.scrollTop=0}")
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
@@ -142,6 +140,7 @@ def main():
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--profile",choices=PROFILES,default="desktop")
     parser.add_argument("--scenario",action="append",choices=[s.id for s in SCENARIOS])
+    parser.add_argument("--priority-only",action="store_true")
     parser.add_argument("--area",choices=("all","Explorar","Planejar","Orçamento"),default="all")
     args=parser.parse_args()
     repo,out=args.repo.resolve(),args.output.resolve()
@@ -152,11 +151,10 @@ def main():
     sys.path.insert(0,str(repo))
     from ux64_navigation_model import PUBLIC_TASKS
     public=inventory(PUBLIC_TASKS)
-    selected=[s for s in SCENARIOS if (args.area=="all" or s.area==args.area) and (not args.scenario or s.id in args.scenario)]
-    if not selected: raise ValueError("No scenarios selected")
+    selected=select_scenarios(args.profile,args.area,args.scenario,priority_only=args.priority_only)
     manifest={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
         "profile":args.profile,"area":args.area,"public_inventory":public,
-        "requested_scenarios":args.scenario,"expected":[s.id for s in selected],"cases":[],"errors":[],
+        "requested_scenarios":args.scenario,"priority_only":args.priority_only,"expected":[s.id for s in selected],"cases":[],"errors":[],
         "limitations":["All external browser assets blocked, including map tiles, photos and remote fonts.",
                        "Fixtures contain synthetic session-only visits, never user-approved official plans.",
                        "Contrast audit covers solid DOM text, not images, gradients, canvas or full accessibility."]}

@@ -56,6 +56,25 @@ def set_slider_value(page, label, requested):
     expect(summary).to_have_text(
         f"{target} dias · {target-1} noites · chegada e saída dependem dos voos.")
 
+def close_mobile_sidebar(page):
+    if page.viewport_size["width"]>=600:
+        return
+    # An offscreen sidebar can still be "visible" to Playwright. Measure
+    # intersection with the viewport instead; do not capture an overlay
+    # hiding the main content or use CSS overrides to hide it.
+    intersects = """() => {
+      const side=document.querySelector('[data-testid="stSidebar"]');
+      if(!side) return false;
+      const r=side.getBoundingClientRect(), s=getComputedStyle(side);
+      return s.display!=='none' && s.visibility!=='hidden' &&
+        r.width>2 && r.right>2 && r.left<innerWidth-2;
+    }"""
+    if page.evaluate(intersects):
+        button=page.locator('[data-testid="stSidebarCollapseButton"] button,button[data-testid="stSidebarCollapseButton"]').filter(visible=True)
+        expect(button.first).to_be_visible(timeout=15_000)
+        button.first.click()
+    page.wait_for_function("() => !("+intersects+")()",timeout=15_000)
+
 def open_public_area(page, area):
     # A synchronous visibility probe can see the shell before the sidebar
     # renders and incorrectly conclude that the sidebar is collapsed.
@@ -70,6 +89,7 @@ def open_public_area(page, area):
             expect(target).to_be_visible(timeout=35_000)
     target.click()
     settled(page)
+    close_mobile_sidebar(page)
 
 def open_scenario(page, scenario):
     open_public_area(page, scenario.area)
