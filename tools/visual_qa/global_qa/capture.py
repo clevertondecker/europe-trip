@@ -82,6 +82,8 @@ def capture(browser,url,output,scenario,profile):
     page.on("pageerror",lambda error:row["errors"].append(str(error)))
     try:
         page.goto(url+"/?qa02_bases="+str(scenario.base_count),wait_until="domcontentloaded")
+        # The shell can briefly report notRunning before the first delta.
+        expect(page.locator(".st-key-ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1,timeout=120_000)
         settled(page)
         # The application starts with its real sidebar expanded; navigate
         # before collapsing it on narrow screens.

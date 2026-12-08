@@ -16,13 +16,23 @@ def segment(page,key,label):
     control.get_by_text(label, exact=True).click()
     settled(page)
 
-def open_scenario(page, scenario):
-    sidebar=page.locator(".st-key-ux64_sidebar_nav_"+str(AREAS.index(scenario.area)))
-    if not sidebar.get_by_role("button").is_visible():
-        opener=page.locator('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"]').first
-        opener.click()
-    sidebar.get_by_role("button").click()
+def open_public_area(page, area):
+    # A synchronous visibility probe can see the shell before the sidebar
+    # renders and incorrectly conclude that the sidebar is collapsed.
+    target=page.locator(".st-key-ux64_sidebar_nav_"+str(AREAS.index(area))).get_by_role("button")
+    opener=page.locator('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="collapsedControl"]')
+    if page.viewport_size["width"] >= 600:
+        expect(target).to_be_visible(timeout=35_000)
+    else:
+        expect(target.or_(opener).filter(visible=True).first).to_be_visible(timeout=35_000)
+        if not target.is_visible():
+            opener.filter(visible=True).first.click()
+            expect(target).to_be_visible(timeout=35_000)
+    target.click()
     settled(page)
+
+def open_scenario(page, scenario):
+    open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
     if scenario.subtab:
         page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
