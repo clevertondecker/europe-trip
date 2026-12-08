@@ -48,7 +48,7 @@ class FareReferencesTest(unittest.TestCase):
     def test_distinct_capture_can_have_another_price(self):
         data = copy.deepcopy(self.data)
         row = copy.deepcopy(next(r for r in data["references"] if r["status"] == "observed_calendar"
-                                 and r["travel_date"] > data["checked_at"]))
+                                 and r["travel_date"] > r["researched_at"]))
         row["source_capture_date"] = row["researched_at"]
         row["amount_minor"] += 100
         data["references"].append(row)

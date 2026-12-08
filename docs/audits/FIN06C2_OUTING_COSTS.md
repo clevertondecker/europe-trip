@@ -125,3 +125,5 @@ visual dos novos controles. FIN06D não deve ser aberto para ocultar essas lacun
 - Cobertura de calendários direcionais mantém 15/50. Sete referências complementares e 14 produtos regionais (duas alternativas RVF). Não confundir ganho de opções de passes com cobertura completa de ida/retorno.
 - AppTest adicional verifica transferência para faixa existente só após confirmação explícita e quantidade de bilhetes; testes de unidade, alternativas e condições atualizados. Nenhuma mudança persistida.
 - HEAD 1269f48: benchmark UX135C e Visual QA aprovados; CI integral ainda em execução na consulta. Validação do novo HEAD pendente. 
+
+CI 1269f48: shards 0, 1, 3 e checks aprovados; shard 2 teve um erro em 634 testes, StopIteration no teste de capturas distintas, pois o catálogo atualizado em 08/12 contém observações históricas anteriores ao novo checked_at. Corrigido o critério do fixture para comparar data da viagem com a data da própria pesquisa, mantendo a validação de capturas distintas e preços divergentes. Benchmark e QA01 aprovados nesse HEAD; nova CI pendente.
