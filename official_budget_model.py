@@ -64,7 +64,7 @@ def official_budget_projection(data, source_live, plan, costs):
             "source": french["source"]}
 
 
-def planned_outing_costs(plan, catalog=None, routes=None):
+def planned_outing_costs(plan, catalog=None, routes=None, *, fare_overrides=None):
     """Canonical France outing scope and conservative fallback, for both modes."""
     from attractions_model import load_attractions, load_base_routes, package_cost
     from itinerary_flow_model import selected_rows, FRANCE_STAGE
@@ -84,7 +84,7 @@ def planned_outing_costs(plan, catalog=None, routes=None):
             raise ValueError("Passeios do plano ausentes no catálogo atual")
         chosen = [item for row in rows for item in row["attractions"]]
         costs = package_cost(catalog, routes, plan["base_city"], chosen,
-                             planned_destination_ids=selected)
+                             planned_destination_ids=selected, fare_overrides=fare_overrides)
         costs = {**costs, "destination_ids": selected}
     except ValueError:
         # A legacy selection may no longer be valid. Keep the spreadsheet's

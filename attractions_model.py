@@ -410,8 +410,12 @@ def attraction_cost(ticket: dict, people: int = 2) -> float | None:
 def package_cost(attractions: dict, routes: dict, base: str,
                  chosen_attraction_ids: list[str], travelers: int = 2, *,
                  planned_destination_ids: list[str] | None = None,
-                 reference_resolver=None) -> dict:
-    """One round-trip intercity fare per destination, never per attraction."""
+                 reference_resolver=None, fare_overrides=None) -> dict:
+    """One intercity estimate per destination, never per attraction.
+
+    Optional explicit LOG01D directional hypotheses replace the legacy return
+    illustration; they never add a second fare for the same destination.
+    """
     if travelers < 1 or travelers > 20:
         raise ValueError("Número de viajantes inválido")
     if len(set(chosen_attraction_ids)) != len(chosen_attraction_ids):
@@ -435,7 +439,12 @@ def package_cost(attractions: dict, routes: dict, base: str,
     missing = []
     conditional = []
     breakdown = []
+    details = {}
+    fare_overrides = fare_overrides or {}
+    if set(fare_overrides) - set(grouped) or (fare_overrides and travelers != 2):
+        raise ValueError("Hipótese de tarifa fora da cesta ou quantidade de viajantes")
     for dest, items in grouped.items():
+        start = (len(breakdown), len(missing), len(conditional))
         try:
             route = (route_for(routes,base,dest) if reference_resolver is None else
                      route_for(routes,base,dest,reference_resolver=reference_resolver))
@@ -443,6 +452,26 @@ def package_cost(attractions: dict, routes: dict, base: str,
             route = None  # Newly researched city: no historical rail fare.
         if canonical_destination_id(base) == canonical_destination_id(dest):
             missing.append(f"Transporte urbano em {dest}")
+        elif dest in fare_overrides:
+            # Producer receives already scoped reference selections for two,
+            # one per direction; do not multiply by travelers or double a leg.
+            chosen = fare_overrides[dest]
+            for direction, label in (("outbound", "ida"), ("inbound", "retorno")):
+                ref = chosen.get(direction)
+                if ref is None:
+                    missing.append(f"Transporte {label} entre {base} e {dest}")
+                    continue
+                from money_units import amount
+                price = float(amount(ref["couple_eur"], strictly_positive=True))
+                amounts["EUR"] += price
+                breakdown.append({"item": f"Transporte {label}: {base} / {dest}",
+                                  "currency": "EUR", "known_eur": price,
+                                  "condition": "Hipótese direcional histórica, não cotação",
+                                  "destination_id": dest, "kind": "rail_direction",
+                                  "direction": direction, "travelers": travelers,
+                                  "source_url": ref["source_url"], "checked_at": ref["checked_at"],
+                                  "observed_date": ref.get("observed_date"), "reference": ref})
+            conditional.append(f"{base} ↔ {dest}: referências direcionais históricas, condições e disponibilidade não confirmadas")
         elif route is None or route["fare_eur_person_oneway"] is None:
             missing.append(f"Transporte entre {base} e {dest}")
         else:
@@ -450,7 +479,12 @@ def package_cost(attractions: dict, routes: dict, base: str,
             price = round(route["fare_eur_person_oneway"]*travelers*2,2)
             amounts["EUR"] += price
             breakdown.append({"item":f"Transporte {base} ↔ {dest}", "currency":"EUR",
-                              "known_eur":price, "condition":route["fare_type"]})
+                              "known_eur":price, "condition":route["fare_type"],
+                              "destination_id":dest, "kind":"legacy_roundtrip", "travelers":travelers,
+                              "source_url":route.get("source_url"), "checked_at":route.get("retrieved_at"),
+                              "departure_point":route.get("departure_point"),
+                              "arrival_point":route.get("arrival_point"),
+                              "return_illustrative":True})
             if route["fare_type"]=="discount_carte_fluo":
                 conditional.append(f"{base} ↔ {dest}: Carte Fluo não incluída")
         if not items:
@@ -463,12 +497,20 @@ def package_cost(attractions: dict, routes: dict, base: str,
                 currency=item["ticket"]["currency"]
                 amounts[currency] += price
                 breakdown.append({"item":item["name"],"currency":currency,
-                                  "known_eur":price,"condition":item["ticket"]["status"]})
+                                  "known_eur":price,"condition":item["ticket"]["status"],
+                                  "destination_id":dest,"kind":"admission","attraction_id":item["id"],
+                                  "travelers":travelers,"source_urls":item.get("source_urls",[]),
+                                  "checked_at":item.get("checked_at"),
+                                  "ticket":item["ticket"]})
+        details[dest] = {"breakdown": breakdown[start[0]:],
+                         "pending": sorted(set(missing[start[1]:])),
+                         "conditional": sorted(set(conditional[start[2]:])),
+                         "attraction_ids": [a["id"] for a in items]}
     return {"known_by_currency":{k:round(v,2) for k,v in amounts.items()},
             "missing":sorted(set(missing)),
             "conditional":sorted(set(conditional)),
             "by_destination":{k:[a["id"] for a in v] for k,v in grouped.items()},
-            "breakdown":breakdown,
+            "breakdown":breakdown, "destination_details":details,
             "complete":not missing and bool(grouped),
             "selected_count":len(chosen_attraction_ids)}
 

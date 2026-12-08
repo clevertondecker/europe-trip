@@ -168,3 +168,13 @@ def project_fare_planning(projection):
                       "difference_range_eur":[_rounded(av[0]-bv[1]),_rounded(av[1]-bv[0])] if shared else None})
     return {"cities":cities,"pairs":pairs,"regional_products":products,
             "valid_for_2027":False,"official_plan_modified":False,"applied_to_official_budget":False}
+
+
+def itinerary_fare_references(plan, destination_ids):
+    """Directional historical prices for the selected TripPlan; no new pricing."""
+    if not destination_ids:
+        return {}
+    from rec08_economic_comparison_model import project_itinerary_intercity
+    projection = project_itinerary_intercity(plan, destination_ids)
+    base = outing_destination_id(plan["base_city"])
+    return project_fare_planning(projection)["cities"][base]["visits"]

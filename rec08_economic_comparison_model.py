@@ -1,5 +1,6 @@
 """REC08: shared, read-only economic evidence, never an official budget."""
 from collections import defaultdict
+from functools import lru_cache
 from calendar import monthrange
 from copy import deepcopy
 from datetime import date, timedelta
@@ -225,6 +226,27 @@ def _urban(base,basket,sources):
         return {**deepcopy(standard),"kind":"monthly_pass","amount_eur":standard["fare_eur_month_person"],
                 "hypothetical_couple_eur":None,"hypothetical_periods":None}
     return None
+
+@lru_cache(maxsize=1)
+def _itinerary_rail_sources():
+    """Only versioned public rail evidence; shared REC08 producer, no market/session data."""
+    from data26b_rail_fare_evidence_model import load_rail_fares
+    from data26b1_fare_reference_model import load_fare_references
+    from rail_evidence_unified_model import load_rail_evidence
+    return {"legacy_rail": load_rail_evidence(include_fare_provenance=True),
+            "rail_quotes": load_rail_fares(), "fares": load_fare_references()}
+
+
+def project_itinerary_intercity(plan, destination_ids):
+    """Narrow REC08 projection for the canonical selected route, not all base research."""
+    base = outing_destination_id(plan["base_city"])
+    basket = comparison_basket(destination_ids, plan)
+    sources = _itinerary_rail_sources()
+    rail = _rail(base, basket, {base}, sources)
+    return {"base_ids": [base], "cities": {base: {"intercity": rail}},
+            "regional_products": relevant_products(sources["fares"].get("regional_products", []),
+                                                   [base], basket["destination_ids"])}
+
 
 def load_economic_sources(research):
     from city_market import project_market_evidence
