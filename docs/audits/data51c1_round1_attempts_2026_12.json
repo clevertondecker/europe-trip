@@ -1233,6 +1233,42 @@
         "https://trayn.fr/train/96128/"
       ],
       "notes": "DATA51C1: TER 96128 direto, 09/12/2026, Basel SBB 17:08–Mulhouse 17:39; SNCF cabeçalho L21–23 e opção L250–259 (reconsulta mudou data para 09/12); Trayn L42–68, L65 explicita 09/12 e relógios dos extremos, Mulhouse é terminus. Não utilizar tabela intermediária de 04/12 nem misturar data 08/12. Mesmo feed SNCF, não confirmação independente, operação, mínimo, tarifa, frequência ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "kehl",
+      "strategy": "official_route_and_secondary_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/trajet/amsterdam/kehl",
+        "https://www.rome2rio.com/Train/Amsterdam/Kehl",
+        "https://www.thetrainline.com/train-times/amsterdam-to-kehl"
+      ],
+      "notes": "SNCF route search shows 11:10–17:32, 382 min, Eurostar + DB SNCF + TER, but cached page lacks verified service date; Eurostar outside current composition contract. Rome2Rio reports via Köln/Karlsruhe/Offenburg about 392 min without dated exact services; Trainline table dated 27/10, not current. No admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "metz",
+      "strategy": "official_full_option_date_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/amsterdam/metz",
+        "https://www.sncf-connect.com/train/horaires/amsterdam/metz"
+      ],
+      "notes": "Search snippet indicated 08/12 but opened English timetable L21–26 dated 02/11/2026, 06:10–12:03, 353 min Eurostar/TGV. Date mismatch and Eurostar outside current contract. No admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "destination_id": "kehl",
+      "strategy": "alternative_dated_operator_table_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/freiburg/strasbourg"
+      ],
+      "notes": "09/12 table L184–194: DB 6 Freiburg 11:27–Offenburg 11:56; TER 87430 departs 12:35, Kehl intermediate clock 12:53 (86 min nominal), 39 min wait. DB service not approved and exact arrival at intermediate Kehl not corroborated. Second strategy exhausted; no admission."
     }
   ],
   "closed_rounds": [
