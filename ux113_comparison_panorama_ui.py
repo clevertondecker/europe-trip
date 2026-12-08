@@ -199,9 +199,66 @@ def _render_logistics_fallback(projection):
                "Consulte Logística para comparar as fontes; sem conclusão financeira ou ranking.")
 
 
-def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None, area="Resumo") -> None:
+def _render_summary(projection,research,plan,recommendation,practical):
+    from rec09_base_fit_ui import render_decision_summary
+    economic=preview=origins=decision=round2=samples=None
+    try:
+        round2=load_round2()
+    except (KeyError,ValueError,TypeError,OSError,ImportError):
+        _LOG.exception("UX136BC routine context unavailable")
+    try:
+        from rec08_economic_comparison_ui import project_comparison_economics
+        economic=project_comparison_economics(projection,research,plan)
+    except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+        _LOG.exception("UX136BC economic projection unavailable")
+        st.info("Comparação econômica indisponível; indicadores logísticos preservados.")
+    if economic is not None:
+        try:
+            from rec08_economic_comparison_ui import preview_stay_scenarios
+            from rec08_economic_comparison_model import scenario_housing_options,housing_sample_sensitivity
+            options=scenario_housing_options(economic)
+            samples=housing_sample_sensitivity(options)
+            preview,origins=preview_stay_scenarios(economic,plan,with_origins=True,options=options)
+        except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+            st.warning("Prévia financeira inválida ou indisponível. Revise as premissas em Custos.")
+        if recommendation is not None and round2 is not None:
+            state=st.session_state
+            hypotheses=None
+            try:
+                from rec08_economic_comparison_ui import _context
+                from rec08_economic_comparison_model import planning_entries,compare_explicit_hypotheses
+                context=_context(economic)
+                if state.get("rec08_hypotheses_context")==context and (state.get("rec08_hypotheses") or state.get("rec08_common_grocery")):
+                    hypotheses=compare_explicit_hypotheses(economic,planning_entries(
+                        economic,state.get("rec08_hypotheses",{}),state.get("rec08_common_grocery")))
+            except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+                st.warning("Hipóteses exploratórias REC08 inválidas; revise em Custos.")
+            try:
+                from rec09_base_fit_model import compose_base_decision
+                from ux105_base_city_context import context_for_base
+                decision=compose_base_decision(recommendation,economic,round2,hypotheses=hypotheses,
+                    local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
+            except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
+                _LOG.exception("UX136BC REC09 details unavailable")
+                st.caption("Detalhes legados REC09 indisponíveis; síntese preservada.")
+    basket=economic["basket"] if economic else None
+    if basket is None:
+        try:
+            from rec08_economic_comparison_model import comparison_basket
+            basket=comparison_basket([d["id"] for d in projection["destinations"]],plan)
+        except (KeyError,ValueError,TypeError,AttributeError,ImportError):
+            pass
+    render_decision_summary(projection,practical=practical,preview=preview,origins=origins,decision=decision,
+        basket=basket,samples=samples,
+        coworking={c["id"]:c.get("coworking") for c in (round2 or {}).get("cities",[])})
+
+
+def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None, area="Resumo", practical=None) -> None:
     """One active comparison area; each domain can fail independently."""
     plan=st.session_state.get("advisor_plan")
+    if area=="Resumo":
+        _render_summary(projection,research,plan,recommendation,practical)
+        return
     if area=="Rotina":
         try:
             panorama=project_comparison_panorama(projection,research,load_round2())
@@ -252,34 +309,6 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         if area=="Custos":
             from rec08_economic_comparison_ui import render_from_comparison
             render_from_comparison(projection,research,plan,result=economic,include_fares=False)
-        elif area=="Resumo" and recommendation is not None:
-            from rec08_economic_comparison_ui import preview_stay_scenarios,_context
-            from rec08_economic_comparison_model import planning_entries,compare_explicit_hypotheses
-            from rec09_base_fit_model import compose_base_decision
-            from rec09_base_fit_ui import render_base_fit
-            from ux105_base_city_context import context_for_base
-            state=st.session_state
-            context=_context(economic)
-            preview=None
-            try:
-                preview=preview_stay_scenarios(economic,plan)
-            except (KeyError,ValueError,TypeError,AttributeError):
-                st.warning("Prévia financeira inválida ou indisponível. Revise as premissas em Custos.")
-            hypotheses=None
-            if state.get("rec08_hypotheses_context")==context and (state.get("rec08_hypotheses") or state.get("rec08_common_grocery")):
-                try:
-                    hypotheses=compare_explicit_hypotheses(economic,planning_entries(
-                        economic,state.get("rec08_hypotheses",{}),state.get("rec08_common_grocery")))
-                except (KeyError,ValueError,TypeError):
-                    st.warning("Hipóteses adotadas inválidas; revise em Custos.")
-            decision=compose_base_decision(recommendation,economic,load_round2(),hypotheses=hypotheses,
-                local_context={b:context_for_base(b) or {} for b in economic["base_ids"]})
-            render_base_fit(decision,{d["id"]:d["name"] for d in projection["destinations"]},preview=preview,include_work_details=False)
-            return
-        elif area=="Resumo":
-            st.info("Síntese integrada indisponível; consulte Logística e Custos.")
-            _render_logistics_fallback(projection)
-            return
     except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
         _LOG.exception("UX135 economic or decision projection unavailable")
         st.info("Comparação econômica indisponível; referências de pesquisa preservadas.")

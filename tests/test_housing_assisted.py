@@ -248,7 +248,7 @@ else:
             ref=widget(recovered,"selectbox","Referência de imóvel (não é cotação)")
             ref.select(stable_id(rows[0])).run()
             check(recovered)
-            widget(recovered,"button","Adotar referência Airbnb").click().run()
+            widget(recovered,"button","Usar referência Airbnb nesta pesquisa").click().run()
             check(recovered)
             hypothesis=recovered.session_state["rec08_hypotheses"]["mulhouse"]
             self.assertEqual(hypothesis["housing"]["housing_origin"]["observation_id"],stable_id(rows[0]))

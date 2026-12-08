@@ -73,7 +73,7 @@ st.write("Par: "+"/".join(selected["base_ids"]))
 
     def test_actual_summary_pair_changes_only_presentation(self):
         from streamlit.testing.v1 import AppTest
-        from test_ux135_comparison_sections import APP
+        from test_ux135_comparison_sections import APP,summary_card_values,cost_card_values
         script=APP.replace('render_inline_comparison(interests,scope,["colmar","strasbourg"],',
                            'render_inline_comparison(interests,scope,["colmar","strasbourg","mulhouse","lille","metz"],')
         app=AppTest.from_string(script,default_timeout=120).run()
@@ -81,19 +81,19 @@ st.write("Par: "+"/".join(selected["base_ids"]))
         self.assertTrue(any("Diferenças relevantes" in m.value for m in app.markdown))
         self.assertEqual(len(app.selectbox(key="ux135_summary_pair").options),10)
         before={k:deepcopy(app.session_state[k]) for k in ("advisor_plan","ux502_interests","rec03a_scope","data47e_inputs")}
-        table=next(x.value for x in app.dataframe if "Critério" in x.value.columns).copy()
-        self.assertEqual(len(table.columns),6)
+        values=summary_card_values(app)
+        self.assertEqual(len(values),5)
+        self.assertFalse(any("Critério" in x.value.columns for x in app.dataframe))
         app.selectbox(key="ux135_summary_pair").select_index(9).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("Lille × Metz" in m.value for m in app.markdown))
-        current=next(x.value for x in app.dataframe if "Critério" in x.value.columns)
-        self.assertTrue(table.equals(current))
+        self.assertEqual(summary_card_values(app),values)
         for key,value in before.items():
             self.assertEqual(app.session_state[key],value)
         app.segmented_control(key="ux135_area").set_value("Custos").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
         self.assertTrue(any("Resultado comparável" in m.value for m in app.markdown))
-        self.assertTrue(any("Subtotal equivalente (€)" in x.value.columns for x in app.dataframe))
+        self.assertEqual(cost_card_values(app),values)
         self.assertTrue(any(w.key=="ux135_cost_pair" for w in app.selectbox))
         app.segmented_control(key="ux135_area").set_value("Resumo").run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
@@ -125,11 +125,11 @@ st.write("Par: "+"/".join(selected["base_ids"]))
                 captions=" ".join(c.args[0] for c in ui.caption.call_args_list)
                 self.assertTrue("Mesmo subtotal" in captions or "Sem subtotal equivalente" in captions)
 
-    def test_real_chart_updates_on_scenario_change(self):
+    def test_summary_cards_update_on_scenario_change(self):
         import streamlit as st
         from unittest.mock import patch
         from streamlit.testing.v1 import AppTest
-        from test_ux135_comparison_sections import APP
+        from test_ux135_comparison_sections import APP,summary_card_values,cost_card_values
         with patch("rec09_base_fit_ui.st.bar_chart",wraps=st.bar_chart) as chart:
             app=AppTest.from_string(APP,default_timeout=120).run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
@@ -143,14 +143,14 @@ st.write("Par: "+"/".join(selected["base_ids"]))
                 next(w for w in app.selectbox if w.key.endswith("_"+base+"_utility_scope")).set_value("excluded").run()
                 self.assertFalse(app.exception,[x.message for x in app.exception])
             def compare_chart():
-                expected=next(x.value for x in app.dataframe if "Subtotal equivalente (€)" in x.value.columns)
+                expected=cost_card_values(app)
+                self.assertEqual(len(expected),2)
                 chart.reset_mock()
                 app.segmented_control(key="ux135_area").set_value("Resumo").run()
                 self.assertFalse(app.exception,[x.message for x in app.exception])
-                chart.assert_called_once()
-                actual=chart.call_args.args[0]
-                self.assertEqual({r["Cidade"]:r["Subtotal equivalente (€)"] for r in actual},
-                    expected.set_index("Cidade")["Subtotal equivalente (€)"].to_dict())
+                chart.assert_not_called()
+                actual=summary_card_values(app)
+                self.assertEqual(actual,expected)
                 return actual
             first=compare_chart()
             app.segmented_control(key="ux135_area").set_value("Custos").run()
