@@ -709,7 +709,7 @@
       "name": "T2 proche gare",
       "source_url": "https://www.morningcroissant.fr/appartement/proche-gare-t2-45m2-parking-38959",
       "checked_at": "2026-12-03",
-      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses",
+      "source_locator": "Détails — Logement entier, Meublé, Capacité, Superficie, Chambres, Cuisine; Loyer — hors charges, charges comprises, dépôt; Modalités — durée minimum et maximum; Description — prestations incluses/non incluses; reconferência de página individual: descrição, detalhes, loyer e modalités; pré-aviso de 1 mês; equipamento lista Wi-Fi e máquina de lavar.",
       "snapshot_age": "6 days",
       "price_basis": "advertised_calendar_month_with_listed_charges",
       "currency": "EUR",
@@ -733,7 +733,7 @@
       "mandatory_fees_complete": null,
       "internet_verified": null,
       "workspace_verified": null,
-      "notes": "Water, electricity, heating, internet and parking included; description near Metz station.",
+      "notes": "Water, electricity, heating, internet and parking included; description near Metz station. Reconferência 08/12/2026: apartamento com quarto separado e cozinha aberta, supermercado e padaria próximos; internet anunciada, velocidade e dois postos não verificados. Pré-aviso de 1 mês; taxa de plataforma/limpeza não comprovada.",
       "location": {
         "municipality": "Metz",
         "country": "França",
@@ -745,8 +745,8 @@
         "heating": true,
         "internet": true
       },
-      "source_status": "indexed_snapshot",
-      "source_rechecked_at": null,
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-08",
       "evidence_issues": [],
       "seasonal_surcharges": []
     },

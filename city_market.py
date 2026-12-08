@@ -125,3 +125,21 @@ def example_train_couple_return(fare_eur_leg_person: float | None) -> float | No
     No card ownership, dated fare, transfers or actual seats are implied.
     """
     return None if fare_eur_leg_person is None else round(fare_eur_leg_person * 4, 2)
+
+
+def grocery_price_examples():
+    """Existing retail examples, not a complete weekly basket or a local price."""
+    payload = json.loads((DATA_FILE.parent / "grocery_weekend_evidence_2026_11.json").read_text(encoding="utf-8"))
+    seen, rows = set(), []
+    for item in payload["groceries"]:
+        name, price = item["item"], item["amount_eur"]
+        if (name in seen or not isinstance(name, str) or not name.strip()
+                or type(price) not in (int, float) or not isfinite(price) or price <= 0
+                or not isinstance(item["quantity"], str) or not item["quantity"].strip()
+                or not is_https_url(item["source_url"])):
+            raise ValueError("Amostra de supermercado inválida")
+        seen.add(name)
+        checked = item.get("checked_at", payload["checked_at"])
+        parse_iso_date(checked)
+        rows.append({**deepcopy(item), "checked_at": checked, "city_specific": False})
+    return rows

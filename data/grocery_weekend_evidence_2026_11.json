@@ -42,6 +42,39 @@
       "source_type": "retailer_category_live",
       "status": "observed_retail_example",
       "notes": "Embalagem com 12 ovos."
+    },
+    {
+      "item": "Filets de poulet, barquette",
+      "category": "carnes",
+      "quantity": "1 kg",
+      "amount_eur": 8.29,
+      "source_url": "https://www.carrefour.fr/p/filets-de-poulet-5413458017578",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+    },
+    {
+      "item": "Bananes Cavendish vrac",
+      "category": "frutas",
+      "quantity": "1 kg",
+      "amount_eur": 1.99,
+      "source_url": "https://www.carrefour.fr/p/bananes-cavendish-vrac-3000000033272",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
+    },
+    {
+      "item": "Carottes, sachet",
+      "category": "legumes",
+      "quantity": "1 kg",
+      "amount_eur": 1.19,
+      "source_url": "https://www.carrefour.fr/p/carottes-3276554571540",
+      "source_type": "retailer_product_live",
+      "status": "observed_retail_example",
+      "checked_at": "2026-12-08",
+      "notes": "Preço anunciado Drive/entrega; loja não identificada, não específico de cidade; sem desconto de fidelidade presumido. Não é cotação de 2027."
     }
   ],
   "weekend_restaurants": [

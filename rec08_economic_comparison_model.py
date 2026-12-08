@@ -611,9 +611,10 @@ def scenario_urban_reference(row,basket):
         return None
     if urban.get("hypothetical_couple_eur") is not None:
         return deepcopy(urban)
-    # The three retained standard references explicitly state civil months.
-    # Lille/Metz monthly products do not establish the billing period.
-    if (row.get("base_id") in ("nancy","mulhouse","strasbourg")
+    # The retained standard references explicitly state civil months.
+    # FIN06C1: Metz was rechecked at the operator on 2026-12-08.
+    # Lille remains pending because the billing period is not established.
+    if (row.get("base_id") in ("nancy","mulhouse","strasbourg","metz")
             and urban.get("kind")=="monthly_pass"
             and "Mês civil" in urban.get("eligibility","")
             and urban.get("amount_eur") is not None):
