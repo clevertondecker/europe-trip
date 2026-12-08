@@ -19,7 +19,12 @@ CLASSES = ("low", "moderate", "high", "consider_overnight")
 MINIMUM_KINDS = frozenset(("historical_minimum", "published_day_minimum",
     "published_route_minimum", "published_minimum", "published_city_minimum",
     "legacy_historical", "historical_time"))
-SAMPLE_KINDS = frozenset(("service_duration", "dated_service", "composed_schedule_elapsed"))
+SAMPLE_KINDS = frozenset(("service_duration", "dated_service", "composed_schedule_elapsed",
+    "dated_weekday_service_2026"))
+# Legacy labels describe the historical projection's minimum_oneway_min field.
+LEGACY_MINIMUM_KINDS = frozenset(("historical", "operator_published_2026",
+    "secondary_timetable_reference_2026", "official_operator_timetable_2026",
+    "operator_overview_not_date_specific"))
 OPTION_KINDS = frozenset(("published_option_duration",))
 RAIL_SCOPES = frozenset(("historical_station_to_station", "station_to_station",
     "station_named_in_route_page", "reviewed_named_station_chain", "city_level_ambiguous"))
@@ -37,8 +42,8 @@ def effort(minutes, limits=LIMITS):
     return CLASSES[sum(minutes > threshold for threshold in limits)]
 
 
-def semantics(kind):
-    if kind in MINIMUM_KINDS:
+def semantics(kind, scope=None):
+    if kind in MINIMUM_KINDS or (scope == "historical_station_to_station" and kind in LEGACY_MINIMUM_KINDS):
         return "minimum"
     if kind in SAMPLE_KINDS:
         return "sample"
@@ -97,7 +102,7 @@ def direction(ref, selected=None, contexts=(), limits=LIMITS):
     alerts = set()
     mode = ref.get("mode")
     family = scope_family(ref)
-    semantic = semantics(ref.get("duration_kind"))
+    semantic = semantics(ref.get("duration_kind"), ref.get("scope"))
     extra = {}
     # Supplement only an exact selected observation, not a route with a different
     # source or duration. The original projection remains authoritative.
@@ -226,10 +231,12 @@ def outing(cell, selected, contexts, limits=LIMITS):
         state = "two_directions_incompatible" if reasons else "bilateral_approximate"
         if not reasons:
             maximum = max(go["minutes"], back["minutes"])
-            if not any("material_context_divergence" in x["alerts"] for x in directions):
+            if go["semantics"] != back["semantics"] or go["semantics"] == "unknown":
+                alerts.add("mixed_or_unknown_duration_semantics_no_joint_class")
+                if go["semantics"] != back["semantics"]:
+                    alerts.add("mixed_duration_semantics_no_sum")
+            elif not any("material_context_divergence" in x["alerts"] for x in directions):
                 classification = effort(maximum, limits)
-            if go["semantics"] != back["semantics"]:
-                alerts.add("mixed_duration_semantics_no_sum")
             label = sum_label(go, back)
             if label:
                 total = {"minutes": go["minutes"] + back["minutes"], "kind": label,
@@ -258,7 +265,7 @@ def counts(cells):
             "classifiable": sum(has_direction(c) for c in nonlocal_cells),
             "documentary_bilateral": sum(c["documentary_bilateral"] for c in nonlocal_cells),
             "bilateral_approximate": sum(c["state"] == "bilateral_approximate" for c in nonlocal_cells),
-            "bilateral_effort": dict(sorted(Counter(c["effort"] or "divergent" for c in nonlocal_cells
+            "bilateral_effort": dict(sorted(Counter(c["effort"] or "joint_class_indeterminate" for c in nonlocal_cells
                 if c["state"] == "bilateral_approximate").items())),
             "directional_effort": {role: dict(sorted(Counter(c[role]["effort"] for c in nonlocal_cells
                 if c[role]["state"] == "classified").items())) for role in ("outbound", "inbound")},
@@ -267,21 +274,31 @@ def counts(cells):
             "mandatory_bilateral_approximate": sum(c["state"] == "bilateral_approximate" for c in required)}
 
 
-def comparable(a, b, role, *, exclude_samples=False):
+def comparison_level(a, b, role, *, exclude_samples=False):
+    """Qualitative contrasts never masquerade as quantitative advantages."""
     if a["state"] != "classified" or b["state"] != "classified":
-        return False
+        return None
     x, y = a["reference"], b["reference"]
     endpoint = "destination_station" if role == "outbound" else "origin_station"
-    # Same destination, same direction, same mode/scope and semantics;
-    # missing station is a limitation, not proof of station equivalence.
-    return bool(a["scope_family"] and a["scope_family"] == b["scope_family"]
-                and a["semantics"] == b["semantics"] != "unknown"
-                and x.get("mode") and x.get("mode") == y.get("mode")
-                and x.get(endpoint) and y.get(endpoint)
-                and station_id(x[endpoint]) == station_id(y[endpoint])
-                and x.get("scope") != "city_level_ambiguous" and y.get("scope") != "city_level_ambiguous"
-                and not any("material_context_divergence" in d["alerts"] for d in (a, b))
-                and not (exclude_samples and a["semantics"] in ("sample", "option")))
+    if (not a["scope_family"] or a["scope_family"] != b["scope_family"]
+            or not x.get("mode") or x.get("mode") != y.get("mode")
+            or any("material_context_divergence" in d["alerts"] for d in (a,b))
+            or not endpoint_compatible(x.get(endpoint), y.get(endpoint))
+            or (exclude_samples and any(d["semantics"] in ("sample","option") for d in (a,b)))):
+        return None
+    place = pair(x["origin_id"], x["destination_id"])[1 if role=="outbound" else 0]
+    if place == "interlaken" and not (x.get(endpoint) and y.get(endpoint)):
+        return None
+    if a["semantics"] != b["semantics"] or a["semantics"] == "unknown":
+        return "descriptive_only"
+    if (x.get(endpoint) and y.get(endpoint)
+            and x.get("scope") != "city_level_ambiguous" and y.get("scope") != "city_level_ambiguous"):
+        return "quantitative"
+    return "qualitative"
+
+
+def comparable(a, b, role, *, exclude_samples=False):
+    return comparison_level(a,b,role,exclude_samples=exclude_samples) == "quantitative"
 
 
 def comparison(left, right, *, bilateral_only=False, exclude_samples=False, limits=LIMITS):
@@ -303,13 +320,15 @@ def comparison(left, right, *, bilateral_only=False, exclude_samples=False, limi
         if not bilateral_only or x["state"] == y["state"] == "bilateral_approximate":
             for role in ("outbound", "inbound"):
                 d, e = x[role], y[role]
-                if comparable(d, e, role, exclude_samples=exclude_samples):
-                    delta = d["minutes"]-e["minutes"]
+                level = comparison_level(d,e,role,exclude_samples=exclude_samples)
+                if level:
+                    delta = d["minutes"]-e["minutes"] if level == "quantitative" else None
                     roles.append({"role": role, "left_minutes": d["minutes"], "right_minutes": e["minutes"],
-                                  "semantics": d["semantics"], "delta_minutes": delta,
+                                  "level": level, "semantics": d["semantics"],
+                                  "right_semantics": e["semantics"], "delta_minutes": delta,
                                   "left_effort": effort(d["minutes"], limits), "right_effort": effort(e["minutes"], limits),
-                                  "material_difference": abs(delta) >= 30})
-        if bilateral_only and len(roles) != 2:
+                                  "material_difference": delta is not None and abs(delta) >= 30})
+        if bilateral_only and (len(roles) != 2 or any(d["level"] == "descriptive_only" for d in roles)):
             roles = []
         if roles:
             common.append({"destination_id": key, "mandatory": x["mandatory"], "directions": roles})
@@ -324,15 +343,80 @@ def comparison(left, right, *, bilateral_only=False, exclude_samples=False, limi
 def comparison_summary(result):
     rows = [(c, d) for c in result["common"] for d in c["directions"]]
     def advantage(c, d):
-        return d["material_difference"] and d["left_effort"] != d["right_effort"]
+        return d["level"] == "quantitative" and d["material_difference"]
+    def contrast(d):
+        return d["level"] == "qualitative" and d["left_effort"] != d["right_effort"]
     return {"left": result["left"], "right": result["right"],
             "common_destinations": len(result["common"]), "common_directions": len(rows),
             "mandatory_common": sum(c["mandatory"] for c in result["common"]),
+            "quantitative_directions": sum(d["level"] == "quantitative" for c,d in rows),
+            "qualitative_directions": sum(d["level"] == "qualitative" for c,d in rows),
+            "descriptive_directions": sum(d["level"] == "descriptive_only" for c,d in rows),
+            "mandatory_comparable_ids": [c["destination_id"] for c in result["common"]
+                if c["mandatory"] and any(d["level"] != "descriptive_only" for d in c["directions"])],
+            "mandatory_quantitative_ids": [c["destination_id"] for c in result["common"]
+                if c["mandatory"] and any(d["level"] == "quantitative" for d in c["directions"])],
+            "qualitative_contrasts": [{"destination_id": c["destination_id"], **d}
+                                      for c,d in rows if contrast(d)],
             "left_advantages": [{"destination_id": c["destination_id"], **d} for c,d in rows
                                 if advantage(c,d) and d["delta_minutes"] < 0],
             "right_advantages": [{"destination_id": c["destination_id"], **d} for c,d in rows
                                  if advantage(c,d) and d["delta_minutes"] > 0],
             "not_comparable": result["not_comparable"], "local_access": result["local_access"]}
+
+
+def advantage_keys(result):
+    return {(side, d["destination_id"], d["role"]) for side in ("left","right")
+            for d in result[side+"_advantages"]}
+
+
+def stability(comparisons, scenarios):
+    variants = {name: {(x["left"],x["right"]): x for x in values}
+                for name,values in scenarios.items()}
+    out = []
+    for c in comparisons:
+        key = (c["left"],c["right"])
+        central = advantage_keys(c)
+        retained = {name: central & advantage_keys(items[key]) for name,items in variants.items()}
+        stable = central & retained["lower_thresholds"] & retained["higher_thresholds"]
+        out.append({"left": key[0], "right": key[1],
+                    "stable_duration_advantages": [list(v) for v in sorted(stable)],
+                    "lost_by_scenario": {name: [list(v) for v in sorted(central-keys)]
+                                         for name,keys in retained.items()}})
+    return out
+
+
+def decision_gate(rows, comparisons, stability_rows, gaps):
+    """Editorial sufficiency for comparison, never a winning-base rule.
+
+    Each recommended base needs a recommended peer sharing two comparable
+    mandatory destinations, including one quantitative reference.
+    """
+    recommended = {r["base_id"] for r in rows if r["group"] == "A"}
+    peers = {key: [] for key in sorted(recommended)}
+    stable = {(x["left"],x["right"]): x for x in stability_rows}
+    for c in comparisons:
+        a,b = c["left"],c["right"]
+        if a not in recommended or b not in recommended:
+            continue
+        if len(c["mandatory_comparable_ids"]) >= 2 and c["mandatory_quantitative_ids"]:
+            data = {"mandatory_common": c["mandatory_comparable_ids"],
+                    "mandatory_quantitative": c["mandatory_quantitative_ids"],
+                    "stable_duration_advantages": stable[(a,b)]["stable_duration_advantages"]}
+            peers[a].append({"peer": b, **data})
+            peers[b].append({"peer": a, **data})
+    unready = [key for key, values in peers.items() if not values]
+    candidates = [g for g in gaps if g.get("new_strategy_verified") is True and g.get("decision_effect_supported") is True][:12]
+    ready = bool(recommended) and not unready
+    status = "go_comparison" if ready else "go_conditioned_c2b" if candidates else "inconclusive"
+    return {"status": status, "shortlist": None,
+            "retained_focused_bases": [r["base_id"] for r in rows if r["group"] in ("A","B")],
+            "recommended_peer_support": peers, "recommended_without_peer_support": unready,
+            "research_candidates": [] if ready else candidates,
+            "unresolved_mandatory_directions": gaps,
+            "reason": ("Each A base has a peer with at least two common mandatory destinations and at least one quantitative direction; comparison can proceed without new research, not a final choice."
+                       if ready else "Some recommended bases lack sufficient common mandatory comparison evidence; retain them, no automatic exclusion or research authorization."),
+            "pilot_authorized": False}
 
 
 def audit(source, *, selected, contexts, ledger, limits=LIMITS):
@@ -359,7 +443,8 @@ def audit(source, *, selected, contexts, ledger, limits=LIMITS):
         variants = [comparison_summary(comparison(a,b,**opts)) for a,b in pairs]
         scenarios[label] = [{"left": v["left"], "right": v["right"],
                              "common_directions": v["common_directions"],
-                             "left_advantages": v["left_advantages"], "right_advantages": v["right_advantages"]}
+                             "left_advantages": v["left_advantages"], "right_advantages": v["right_advantages"],
+                             "qualitative_contrasts": v["qualitative_contrasts"]}
                             for v in variants]
     # No search is authorized here. Expose concrete comparison limitations,
     # but do not pretend a new feasible research strategy has been verified.
@@ -384,6 +469,30 @@ def audit(source, *, selected, contexts, ledger, limits=LIMITS):
                     "reason": "mandatory destination missing directional effort; inspect possible effect before any pilot"})
                 item["occurrences"].append({"base_id": row["base_id"], "destination_id": cell["destination_id"],
                                            "role": role})
+    # Peer durations are not estimates for an unknown direction.
+    for item in gaps.values():
+        contrasts = []
+        for occurrence in item["occurrences"]:
+            for peer in focused:
+                if peer["base_id"] == occurrence["base_id"]:
+                    continue
+                target = next(c for c in peer["destinations"] if c["destination_id"] == occurrence["destination_id"])
+                d = target.get(occurrence["role"])
+                if d and d["state"] == "classified":
+                    contrasts.append({"affected_base": occurrence["base_id"],
+                        "peer": peer["base_id"], "destination_id": target["destination_id"],
+                        "role": occurrence["role"], "peer_minutes": d["minutes"],
+                        "peer_effort": d["effort"], "peer_semantics": d["semantics"],
+                        "peer_source": d["reference"]["source_url"]})
+        item["peer_references"] = contrasts
+        item["decision_effect_supported"] = False
+        item["new_strategy_verified"] = False
+        item["budget_status"] = "two_strategies_used" if len(item["prior_attempts"]) >= 2 else "no_new_strategy_verified"
+        item["reason"] = ("Return or access uncertainty could affect comparison with listed peers, but no plausible duration for the missing direction or new strategy has been established."
+                          if contrasts else "No comparable peer evidence supporting a decision effect.")
+    ordered_gaps = sorted(gaps.values(), key=lambda g: (-len({x["affected_base"] for x in g["peer_references"]}),
+        -len(g["peer_references"]),g["origin_id"],g["destination_id"]))
+    stable_rows = stability(comparisons, scenarios)
     # Record outsiders with concrete advantages, not a promotion.
     by_id = {r["base_id"]: r for r in rows}
     outsiders = []
@@ -403,16 +512,13 @@ def audit(source, *, selected, contexts, ledger, limits=LIMITS):
         targets[key] = {"actual": n, "denominator": d, "target": target, "met": n>=target}
     return {"revision": source["revision"], "priorities": source["scope"]["priorities"],
             "coverage": counts(all_cells), "groups": groups, "rows": rows, "targets": targets,
-            "comparisons": comparisons, "sensitivity": scenarios, "outsider_advantages": outsiders,
+            "comparisons": comparisons, "sensitivity": scenarios, "stability": stable_rows, "outsider_advantages": outsiders,
             "contextual_regressions": [{"origin_id": k[0],"destination_id": k[1],
                 "observations": [{"observation": compact_observation(x["record"]),
                     "original": compact_observation(x["original"]) if x["original"] else None,
                     "manifest": x["manifest"], "reason": x["reason"]} for x in items]}
                 for k,items in sorted(contexts.items())],
-            "decision": {"status": "inconclusive", "shortlist": None,
-                "retained_focused_bases": [r["base_id"] for r in focused],
-                "research_candidates": [], "unresolved_mandatory_directions": list(gaps.values()),
-                "reason": "Pairwise advantages are not a complete common-scope decision; no automatic exclusion or new research authorization."},
+            "decision": decision_gate(rows, comparisons, stable_rows, ordered_gaps),
             "limitations": ["Effort references, not typical durations or weekend schedules.",
                 "No symmetry assumption, guaranteed return, or 2027 validity.",
                 "No productive ranking, budget or itinerary changes.",
@@ -420,10 +526,21 @@ def audit(source, *, selected, contexts, ledger, limits=LIMITS):
 
 
 def summary(report):
-    return {k: report[k] for k in ("revision","coverage","groups","targets","decision")} | {
+    decision = dict(report["decision"])
+    decision["recommended_peer_support"] = {k: [{"peer": v["peer"], "mandatory_common": v["mandatory_common"],
+        "mandatory_quantitative": v["mandatory_quantitative"]} for v in values]
+        for k, values in decision["recommended_peer_support"].items()}
+    decision["unresolved_mandatory_directions"] = [{**g, "peer_references": len(g["peer_references"])}
+        for g in decision["unresolved_mandatory_directions"]]
+    return {k: report[k] for k in ("revision","coverage","groups","targets")} | {"decision": decision,
         "cities": [{k: r[k] for k in ("base_id","group","category","coverage")} for r in report["rows"]],
         "comparison_pairs": len(report["comparisons"]),
         "comparisons_with_common_directions": sum(c["common_directions"]>0 for c in report["comparisons"]),
+        "comparison_directions": {k: sum(c[k] for c in report["comparisons"])
+            for k in ("quantitative_directions","qualitative_directions","descriptive_directions")},
+        "stable_duration_advantages": sum(len(x["stable_duration_advantages"]) for x in report["stability"]),
+        "advantages_by_base": {r["base_id"]: sum(len(c[side+"_advantages"]) for c in report["comparisons"]
+            for side in ("left","right") if c[side] == r["base_id"]) for r in report["rows"]},
         "outsiders_with_advantages": sorted({v["base_id"] for v in report["outsider_advantages"]}),
         "sensitivity": {k: {"common_directions": sum(x["common_directions"] for x in v),
                             "material_advantages": sum(len(x["left_advantages"])+len(x["right_advantages"]) for x in v)}
