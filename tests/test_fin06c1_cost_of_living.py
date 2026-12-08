@@ -38,3 +38,44 @@ render_grocery_price_examples()
         urban=scenario_urban_reference(projection["cities"]["metz"],projection["basket"])
         self.assertEqual(urban["hypothetical_couple_eur"],round(2*45.9*projection["basket"]["calendar_months"],2))
         self.assertIsNone(projection["cities"]["metz"]["documented_ranges_brl"]["urban_transport"])
+
+
+    def test_round_two_observations_preserve_package_and_source(self):
+        rows = {row["item"]: row for row in grocery_price_examples()}
+        expected = {
+            "Pain de mie Extra Moelleux nature Carrefour Classic": ("500 g", 0.89),
+            "Café Moulu Classique Carrefour Classic": ("250 g", 2.55),
+            "Yaourts Nature Carrefour Classic": ("4 x 125 g", 0.65),
+            "Lentilles Vertes Carrefour Classic": ("500 g", 1.55),
+            "Huile d'olive SIMPL": ("1 L", 6.69),
+            "Pommes Golden Delicious vrac": ("1 kg", 2.69),
+            "Thon Entier au Naturel Carrefour Classic": ("140 g drenados", 1.79),
+            "Pommes de terre Frites": ("2,5 kg", 3.99),
+            "Beurre extra fin doux Carrefour Classic": ("250 g", 2.99),
+        }
+        for name, (quantity, price) in expected.items():
+            with self.subTest(item=name):
+                row = rows[name]
+                self.assertEqual((row["quantity"], row["amount_eur"]), (quantity, price))
+                self.assertEqual(row["checked_at"], "2026-12-08")
+                self.assertFalse(row["city_specific"])
+                self.assertTrue(row["source_url"].startswith("https://www.carrefour.fr/"))
+
+    def test_round_two_restaurant_days_and_scope(self):
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / "data" / "grocery_weekend_evidence_2026_11.json"
+        rows = {row["venue"]: row for row in json.loads(path.read_text(encoding="utf-8"))["weekend_restaurants"]}
+        expected = {
+            "56 Maison Chapelle": ("metz", 18, ["sat", "sun"]),
+            "Auberge du Zoo": ("mulhouse", 19.5, ["sun"]),
+            "Restaurant Tonneau": ("strasbourg", 19.9, ["sat"]),
+            "Meistermann": ("colmar", 20.5, ["sat", "sun"]),
+        }
+        for venue, (city, price, days) in expected.items():
+            with self.subTest(venue=venue):
+                row = rows[venue]
+                self.assertEqual((row["city"], row["price_per_person"], row["days"]), (city, price, days))
+                self.assertEqual(row["checked_at"], "2026-12-08")
+        self.assertIn("não pressupor almoço", rows["Auberge du Zoo"]["notes"])
+        self.assertIn("domingo fechado fora de dezembro", rows["Restaurant Tonneau"]["notes"])
