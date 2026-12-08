@@ -58,6 +58,20 @@ def render_housing_value(summary,base,origins=None,*,samples=None):
         st.caption("Hipótese DATA47E · "+label+": "+eur(value,missing="Pendente"))
 
 
+def housing_track_html(bounds,scale):
+    """Shared track; caller supplies the common positive display scale."""
+    if bounds:
+        low,high=bounds
+        left=100*low/scale
+        width=100*(high-low)/scale
+        mark=(f'<span style="position:absolute;left:{left:.6f}%;width:{width:.6f}%;height:100%;background:#647f9c;border-radius:4px"></span>'
+              if high>low else f'<span style="position:absolute;left:{left:.6f}%;height:100%;width:3px;background:#647f9c;transform:translateX(-50%)"></span>')
+        track=f'<div aria-hidden="true" style="height:10px;position:relative;background:rgba(135,150,167,.18);border-radius:4px;margin:6px 2px">{mark}</div>'
+    else:
+        track='<div style="height:10px;margin:6px 2px;border-bottom:1px dashed rgba(135,150,167,.45)"></div>'
+    return track
+
+
 def housing_ranges_html(summary,names,bases):
     """Zero-based common scale, true endpoints; a single price is a point."""
     from formatting import html_safe as safe
@@ -72,15 +86,7 @@ def housing_ranges_html(summary,names,bases):
         label=safe(housing_range_text(sample))
         count=sample["count"]
         heading=f'<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px"><strong>{name}</strong><span>{label} · {count} anúncio(s)</span></div>'
-        if bounds:
-            low,high=bounds
-            left=100*low/scale
-            width=100*(high-low)/scale
-            mark=(f'<span style="position:absolute;left:{left:.6f}%;width:{width:.6f}%;height:100%;background:#647f9c;border-radius:4px"></span>'
-                  if high>low else f'<span style="position:absolute;left:{left:.6f}%;height:100%;width:3px;background:#647f9c;transform:translateX(-50%)"></span>')
-            track=f'<div aria-hidden="true" style="height:10px;position:relative;background:rgba(135,150,167,.18);border-radius:4px;margin:6px 2px">{mark}</div>'
-        else:
-            track='<div style="height:10px;margin:6px 2px;border-bottom:1px dashed rgba(135,150,167,.45)"></div>'
+        track=housing_track_html(bounds,scale)
         parts.append(f'<div data-base="{safe(base)}" style="margin:10px 0">'+heading+track+'</div>')
     axis=f'<div style="display:flex;justify-content:space-between;font-size:.75rem;opacity:.8"><span>€ 0</span><span>{safe(eur(upper,missing="Pendente"))}</span></div>' if any(samples[b]["stay_range_eur"] for b in bases) else ""
     return '<div class="ux136bc-housing-ranges">'+"".join(parts)+axis+"</div>"

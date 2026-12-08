@@ -258,7 +258,7 @@ def render_card_selection_summary(result, cities, *, selection_already_shown=Fal
         render_card_actions(focus,"card")
 
 
-def render_planning_handoff(plan, *, interests, discovery, research):
+def render_planning_handoff(plan, *, interests, discovery, research, button_type="primary"):
     from attractions_model import load_attractions
     from rec03b_handoffs import validate_handoff
     from comparison_destinations_model import from_state
@@ -270,7 +270,7 @@ def render_planning_handoff(plan, *, interests, discovery, research):
     if view["other_stage"]:
         st.caption("Destinos de outra etapa permanecem disponíveis na lista.")
     labels={"build":"Montar roteiro com meus destinos","review":"Revisar meu roteiro","wishlist":"Revisar minha lista"}
-    st.button(labels[view["action"]],key="rec03a_handoff_planning",type="primary",
+    st.button(labels[view["action"]],key="rec03a_handoff_planning",type=button_type,
               on_click=queue_handoff,args=(st.session_state,"planning",[]))
     st.caption("Abre o planejador existente com a etapa europeia em destaque; "
                "a inclusão depende de sua seleção e confirmação. Nenhuma base é escolhida.")

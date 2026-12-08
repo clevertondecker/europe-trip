@@ -232,6 +232,118 @@ def _city_card_fields(app,names,*,summary):
     return cards
 
 
+def ux136d_cards(markdown):
+    """Parse emitted markup, not a browser DOM. All checked fields are visible text."""
+    from html.parser import HTMLParser
+
+    class Cards(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.cards={}
+            self.base=None
+            self.field=None
+            self.tag=None
+
+        def handle_starttag(self,tag,attrs):
+            attrs=dict(attrs)
+            if tag=="article" and attrs.get("class")=="ux136d-city":
+                base=attrs["data-base"]
+                if self.base is not None or base in self.cards:
+                    raise RuntimeError("Duplicate or nested UX136D city")
+                self.base=base
+                self.cards[base]={"fields":{},"segments":{},"range":[]}
+            if self.base is None:
+                return
+            card=self.cards[self.base]
+            if "data-field" in attrs:
+                key=attrs["data-field"]
+                if self.field is not None or key in card["fields"]:
+                    raise RuntimeError("Duplicate or nested UX136D visible field")
+                self.field=key
+                self.tag=tag
+                card["fields"][key]=""
+            if "data-segment" in attrs:
+                key=attrs["data-segment"]
+                if key in card["segments"]:
+                    raise RuntimeError("Duplicate UX136D bar segment")
+                card["segments"][key]=attrs.get("style","")
+            style=attrs.get("style","")
+            if tag=="span" and style.startswith("position:absolute;left:"):
+                card["range"].append(style)
+
+        def handle_data(self,data):
+            if self.base is not None and self.field is not None:
+                self.cards[self.base]["fields"][self.field]+=data
+
+        def handle_endtag(self,tag):
+            if self.field is not None and tag==self.tag:
+                self.field=self.tag=None
+            if tag=="article" and self.base is not None:
+                if self.field is not None:
+                    raise RuntimeError("Unclosed UX136D field")
+                self.base=None
+
+    markup=[v for v in markdown if '<section class="ux136d-summary">' in v]
+    if not markup:
+        return {}
+    if len(markup)!=1:
+        raise RuntimeError("Duplicate UX136D summary")
+    parser=Cards()
+    parser.feed(markup[0])
+    parser.close()
+    if parser.base is not None:
+        raise RuntimeError("Unclosed UX136D city card")
+    return parser.cards
+
+
+def assert_ux136d_cards(markdown,names,summary,practical):
+    from formatting import eur
+    from comparison_cost_presentation import housing_range_text
+    from practical_trip_comparison_ui import distribution,mandatory_pending,overnight_candidates,DISTRIBUTION
+    cards=ux136d_cards(markdown)
+    rows=summary["rows"]
+    if set(cards)!=set(names) or set(cards)!=set(rows):
+        raise RuntimeError("UX136D card scope differs")
+    if {r["base_id"] for r in practical["rows"]}!=set(cards):
+        raise RuntimeError("UX136D logistics scope differs")
+    samples=summary["housing_sensitivity"]
+    upper=max((s["stay_range_eur"][1] for s in samples.values() if s["stay_range_eur"]),default=0)
+    scale=max(upper,1)
+    for row in practical["rows"]:
+        base=row["base_id"]
+        card=cards[base]
+        d=distribution(row)
+        n=row["coverage"]["nonlocal"]
+        ret=sum(x["state"]!="local" and x["inbound"]["state"]=="classified" for x in row["destinations"])
+        ida=sum(x["mandatory"] and x["state"]!="local" and x["outbound"]["state"]!="classified" for x in row["destinations"])
+        expected={"name":names[base],"subtotal":eur(rows[base]["shared_eur"],missing="Pendente"),
+            "near":f'{d["near"]}/{n}' if n else ("Somente destinos locais" if d["local"] else "Sem destinos no escopo"),
+            "near_pct":f'{round(100*d["near"]/n)}%' if n else "Não se aplica",
+            "distribution":" · ".join(f"{label}: {d[k]}" for k,label,_ in DISTRIBUTION if k!="local"),
+            "overnight":str(len(overnight_candidates(row))),"returns":f"{ret}/{n}" if n else "Não se aplica",
+            "local":f'{d["local"]} locais',
+            "mandatory":f"Imperdíveis pendentes: ida {ida} · retorno {len(mandatory_pending(row))}",
+            "housing_range":housing_range_text(samples[base]),
+            "sample_count":f'{samples[base]["count"]} anúncio(s) qualificado(s)'}
+        if any(card["fields"].get(k)!=v for k,v in expected.items()):
+            raise RuntimeError("UX136D visible city-linked value differs for "+base)
+        segments={k:f"flex:{d[k]};background:{color};min-width:0"
+                  for k,_,color in DISTRIBUTION if k!="local" and d[k] and n}
+        if card["segments"]!=segments:
+            raise RuntimeError("UX136D non-local bar differs for "+base)
+        bounds=samples[base]["stay_range_eur"]
+        if bounds:
+            low,high=bounds
+            left=100*low/scale
+            width=100*(high-low)/scale
+            prefix=(f"position:absolute;left:{left:.6f}%;width:{width:.6f}%;" if high>low
+                    else f"position:absolute;left:{left:.6f}%;height:100%;width:3px;")
+            if len(card["range"])!=1 or not card["range"][0].startswith(prefix):
+                raise RuntimeError("UX136D range geometry differs for "+base)
+        elif card["range"]:
+            raise RuntimeError("UX136D missing range displayed as value for "+base)
+
+
 def assert_ux136bc_render_contract(app,outputs):
     """Check changed renderers against actual DATA47E outputs on both checkouts."""
     from formatting import eur
@@ -248,6 +360,16 @@ def assert_ux136bc_render_contract(app,outputs):
     if new:
         from base_research_expanded_model import load_research
         names={c["id"]:c["name"] for c in load_research(include_candidates=True)["cities"] if c["id"] in rows}
+        if summary_view and any('<section class="ux136d-summary">' in v for v in md):
+            practical=outputs.get("practical_trip_comparison_model.project_selected_logistics",[])
+            if len(practical)!=1:
+                raise RuntimeError("UX136D must consume exactly one logistics projection")
+            assert_ux136d_cards(md,names,summary,practical[0])
+            if any("Critério" in t.value.columns for t in app.dataframe):
+                raise RuntimeError("UX136D old summary matrix still displayed")
+            if sum('<section class="ux136d-tradeoffs">' in v for v in md)!=1 or sum('<section class="ux136d-pending">' in v for v in md)!=1:
+                raise RuntimeError("UX136D summary sections missing or duplicated")
+            return
         cards=_city_card_fields(app,names,summary=summary_view)
         if {base:card[0] for base,card in cards.items()}!={base:eur(row["shared_eur"],missing="Pendente") for base,row in rows.items()}:
             raise RuntimeError("UX136BC city-linked amounts differ from DATA47E")
@@ -401,6 +523,18 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
                        (v.startswith(n+" · ") and " · complementos manuais:" in v) for n in names))
     markdown=[v for v in markdown if not (summary_md(v) if summary else cost_md(v))]
     captions=[v for v in captions if not (summary_caption(v) if summary else cost_caption(v))]
+    if summary:
+        # UX136D replaces the already validated UX136BC card/synthesis fields.
+        # Only these exact components and action headings differ; details,
+        # warnings, links, tables and all other areas remain compared.
+        markdown=[v for v in markdown if not (
+            any(marker in v for marker in ('<section class="ux136d-summary">',
+                '<section class="ux136d-tradeoffs">','<section class="ux136d-pending">'))
+            or v in ("#### Próxima ação · revisar a cidade-base","#### Próximo passo",
+                "#### Continuar planejamento","**Revisar cidade-base**","**Organizar meus destinos**"))]
+        markdown=["#### Diferenças relevantes" if v=="#### O que diferencia as cidades?" else v for v in markdown]
+        captions=[v for v in captions if not re.fullmatch(
+            r"\d+ noites · \d+ adultos · \d{2}/\d{2}/\d{4} a \d{2}/\d{2}/\d{4} · sem ranking global\.",v)]
     if costs:
         captions=[v for v in captions if v!="Referências e hipóteses desta pesquisa REC08; não alteram a prévia DATA47E nem confirmam valores no orçamento oficial FIN06B."]
     # Normalize only legacy REC08 terminology; all remaining details compared.

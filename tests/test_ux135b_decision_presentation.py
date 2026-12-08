@@ -78,7 +78,7 @@ st.write("Par: "+"/".join(selected["base_ids"]))
                            'render_inline_comparison(interests,scope,["colmar","strasbourg","mulhouse","lille","metz"],')
         app=AppTest.from_string(script,default_timeout=120).run()
         self.assertFalse(app.exception,[x.message for x in app.exception])
-        self.assertTrue(any("Diferenças relevantes" in m.value for m in app.markdown))
+        self.assertTrue(any("O que diferencia as cidades?" in m.value for m in app.markdown))
         self.assertEqual(len(app.selectbox(key="ux135_summary_pair").options),10)
         before={k:deepcopy(app.session_state[k]) for k in ("advisor_plan","ux502_interests","rec03a_scope","data47e_inputs")}
         values=summary_card_values(app)

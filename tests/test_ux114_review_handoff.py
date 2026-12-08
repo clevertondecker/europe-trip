@@ -248,9 +248,18 @@ render_base_review_scope(ctx)
             app.segmented_control(key="ux135_area").set_value(area).run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertEqual(sum(b.key=="ux114_open_review" for b in app.button),1)
+            self.assertEqual(sum(b.key=="rec03a_handoff_planning" for b in app.button),1)
             self.assertEqual(app.session_state["advisor_plan"],before)
+            headings=[m.value for m in app.markdown]
             if area!="Resumo":
                 self.assertTrue(any(x.label=="Revisar cidade-base no roteiro" for x in app.expander))
+                self.assertNotIn("#### Continuar planejamento",headings)
+            else:
+                self.assertEqual(headings.count("#### Continuar planejamento"),1)
+                self.assertNotIn("#### Próxima ação · revisar a cidade-base",headings)
+                self.assertNotIn("#### Próximo passo",headings)
+                self.assertEqual(app.button(key="ux114_open_review").proto.type,"primary")
+                self.assertEqual(app.button(key="rec03a_handoff_planning").proto.type,"secondary")
         app.selectbox(key="ux114_preferred_base").set_value("nancy").run()
         app.button(key="ux114_open_review").click().run()
         self.assertFalse(app.exception,[x.message for x in app.exception])

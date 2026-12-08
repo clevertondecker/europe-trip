@@ -853,11 +853,19 @@ def render_suggestions(*,plan,discovery=None,research=None):
             st.info("Uma cidade selecionada. Explore e adicione outra para comparar.")
         else:
             st.info("Selecione de duas a cinco cidades na aba Explorar alternativas.")
-        with (review_slot if review_slot is not None else st.container()):
-            st.markdown("#### Próxima ação · revisar a cidade-base")
-            from trip_plan_model import BASES
-            eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
-            unsupported=[base for base in selected if base not in BASES]
+        from trip_plan_model import BASES
+        eligible=[base for base in selected if base in BASES and base!=plan["base_city"]]
+        unsupported=[base for base in selected if base not in BASES]
+        area=st.session_state.get("ux135_area") or st.session_state.get("ux135_area_shadow")
+        compact=review_slot is not None and area=="Resumo"
+        if compact:
+            with review_slot:
+                st.markdown("#### Continuar planejamento")
+                review_target,planning_target=st.columns(2,gap="medium")
+        else:
+            review_target=review_slot if review_slot is not None else st.container()
+        with review_target:
+            st.markdown("**Revisar cidade-base**" if compact else "#### Próxima ação · revisar a cidade-base")
             if eligible and len(selected)<=5:
                 preferred=st.selectbox(
                     "Cidade-base para revisão oficial",eligible,
@@ -875,10 +883,16 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if unsupported:
                 st.caption("Somente pesquisa · sem integração ao roteiro nesta versão do app (não é avaliação logística): "+
                            ", ".join(cities[base]["name"] for base in unsupported)+".")
-        st.divider()
-        st.markdown("#### Próximo passo")
-        render_planning_handoff(plan,interests=wishes,
-                                discovery=discovery,research=research)
+        if compact:
+            with planning_target:
+                st.markdown("**Organizar meus destinos**")
+                render_planning_handoff(plan,interests=wishes,discovery=discovery,research=research,
+                                        button_type="secondary" if eligible else "primary")
+        else:
+            st.divider()
+            st.markdown("#### Próximo passo")
+            render_planning_handoff(plan,interests=wishes,
+                                    discovery=discovery,research=research)
 
 
 
