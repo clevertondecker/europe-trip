@@ -11,7 +11,7 @@ from base_research_expanded_model import load_research
 from trip01_supplemental_discovery import build_exploration_discovery
 from base_recommendation_model import recommend_bases
 from rec06_base_research_model import load_rec06
-from practical_trip_comparison_ui import practical_matrix_html
+from practical_trip_comparison_ui import practical_matrix_html, distribution, distribution_html, contrast_rows
 from ux87_inline_base_comparison_ui import project_inline_comparison
 
 
@@ -118,6 +118,16 @@ class LiveScopeTest(TestCase):
             self.assertIn("Matriz de esforço por sentido",html)
             self.assertIn("Ida",html)
             self.assertIn("Retorno",html)
+            before=deepcopy(projected)
+            filtered=practical_matrix_html(projected,{b:b for b in bases},only_must=True,show_return=False)
+            self.assertNotIn("Retorno",filtered)
+            self.assertEqual(filtered.count('aria-label="Imperdível"'),sum(d["priority"]=="must_visit" for d in projected["destinations"]))
+            self.assertEqual(projected,before)
+            for row in projected["rows"]:
+                self.assertEqual(sum(distribution(row).values()),len(projected["destinations"]))
+            self.assertIn("ux136-distribution",distribution_html(projected["rows"],{b:b for b in bases}))
+            keys=[(frozenset((d["favored"],d["peer"])),d["destination_id"],d["role"]) for d in contrast_rows(projected)]
+            self.assertEqual(len(keys),len(set(keys)))
             with self.assertRaises(ValueError):
                 project_selected_logistics(result,{**scope,"destination_ids":[]},bases,
                     result["destinations"],rec06_overlay=self.overlay)

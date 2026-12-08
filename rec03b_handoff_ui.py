@@ -150,7 +150,8 @@ def render_selection_toolbar(options,cities,*,navigation=None):
             else:
                 st.caption("Seleção antiga acima do limite; remova as excedentes para continuar.")
             # The native remove action is explicit and keyboard accessible.
-            columns=st.columns(min(5,len(selected))+(1 if navigation=="compare" else 0))
+            compact=navigation=="compare" and len(selected)<=5
+            columns=st.columns(len(selected)+1 if compact else min(3,len(selected)))
             for i,base in enumerate(selected):
                 with columns[i%len(columns)]:
                     st.button("✕ "+cities[base]["name"],
@@ -171,7 +172,7 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                           key="ux112_open_comparison",type="primary",
                           on_click=_switch_comparison_view,args=("Minha comparação",))
         elif navigation=="compare":
-            target=columns[-1] if selected else st
+            target=columns[-1] if selected and len(selected)<=5 else st
             target.button("+ Cidade",key="ux112_open_exploration",help="Explorar outras cidades",
                       on_click=_switch_comparison_view,args=("Explorar alternativas",),width="stretch")
         else:

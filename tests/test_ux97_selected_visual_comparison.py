@@ -192,6 +192,24 @@ class SelectedVisualAppTests(unittest.TestCase):
         self.assertEqual(app.session_state["advisor_plan"],plan)
         self.assertEqual(app.session_state["ux502_interests"],wishes)
 
+        # Filters change only the displayed rows/directions.
+        original_scope=deepcopy(app.session_state["rec03a_scope"])
+        selected_before=deepcopy(app.session_state[CHOICE])
+        returns=next(w for w in app.checkbox if w.key and w.key.startswith("ux136_return_"))
+        returns.uncheck().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        matrix=next(m.value for m in app.markdown if "data51c3-table" in m.value)
+        self.assertNotIn("Retorno",matrix)
+        self.assertEqual(app.session_state["rec03a_scope"],original_scope)
+        self.assertEqual(app.session_state[CHOICE],selected_before)
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_must_")).check().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+        matrix=next(m.value for m in app.markdown if "data51c3-table" in m.value)
+        self.assertIn("Nenhum destino imperdível neste escopo",matrix)
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_must_")).uncheck().run()
+        next(w for w in app.checkbox if w.key and w.key.startswith("ux136_return_")).check().run()
+        self.assertFalse(app.exception,[x.message for x in app.exception])
         # A renderer that fails after writing a partial panel must not break
         # the existing comparison, selection, sources or official plan.
         from unittest.mock import patch

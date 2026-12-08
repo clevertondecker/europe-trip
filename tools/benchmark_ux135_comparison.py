@@ -168,6 +168,31 @@ def practical_panel_nodes(app):
     return {id(x) for x in nodes}
 
 
+def normalize_ux136_chrome(markdown,captions):
+    """Explicit presentational migration: normalize only changed comparison chrome.
+
+    Do not ignore tables, links, diagnostic alerts or domain content. The new
+    controls and exact scope are tested independently in the AppTest fixture.
+    """
+    import re
+    def redundant_heading(value):
+        return (value.startswith('<div class="journey-section-title ui-section-heading ')
+                and ('<span>MINHA COMPARAÇÃO</span><h2>Comparar minhas cidades</h2>' in value
+                     or '<span>SUA COMPARAÇÃO</span><h2>Comparando ' in value))
+    markdown=[v for v in markdown if not (redundant_heading(v)
+                 or v.startswith('<div class="ux96-selection-strip">')
+                 or v in ("#### Comparar minhas cidades","#### Continuar montando meu roteiro","#### Próximo passo"))]
+    def redundant_caption(v):
+        return (v=="Compare até cinco cidades; a base oficial só muda após uma confirmação explícita."
+                or re.fullmatch(r"\d+ vaga\(s\) restantes · pesquisa, não roteiro oficial",v)
+                or re.fullmatch(r"\d+ de 5 cidades · seleção não altera o roteiro oficial",v)
+                or re.fullmatch(r"\d+ destinos · \d+ imperdíveis · mesma seleção em todas as áreas",v)
+                or v in ("ⓘ nas células indica ressalva documental. Fontes e divergências estão disponíveis abaixo.",
+                         "ⓘ nas referências documentais indica ressalva. Consulte as fontes se necessário.")
+                or (v.startswith("✓ ") and v.endswith((" adicionada à comparação."," removida da comparação."))))
+    return markdown,[v for v in captions if not redundant_caption(v)]
+
+
 def render_fingerprint(app, *, legacy=False):
     # Full timings include the new panel. Legacy parity excludes ONLY its
     # exact default summary components, never warnings/errors/old tables.
@@ -175,6 +200,8 @@ def render_fingerprint(app, *, legacy=False):
     markdown=[x.value for x in app.markdown if id(x) not in excluded]
     captions=[x.value for x in app.caption if id(x) not in excluded]
     tables=[x.value for x in app.dataframe if id(x) not in excluded]
+    if legacy:
+        markdown,captions=normalize_ux136_chrome(markdown,captions)
     if legacy and LOG02B3_TITLE in markdown:
         if markdown.count(LOG02B3_TITLE)!=1:
             raise RuntimeError("Duplicate LOG02B3 section")

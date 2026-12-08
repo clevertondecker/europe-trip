@@ -754,30 +754,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
     view=st.segmented_control("Área da pesquisa",list(modes),
                               **navigation_widget_state("ux112_active_view", modes)) or st.session_state["ux112_active_view_shadow"]
 
-    if view=="Minha comparação":
-        with st.expander(f'Destinos da comparação · {len(result["destinations"])} selecionados · '
-                         f'{sum(d["priority"]=="must_visit" for d in result["destinations"])} imperdíveis',expanded=False):
-            st.markdown(section_heading(
-                "SEUS DESTINOS", f'Temporada europeia · {len(result["destinations"])} destinos',
-                "Este conjunto foi confirmado para pesquisa, não para o roteiro oficial.",
-                variant="compact",
-            ),unsafe_allow_html=True)
-            from ux99_base_cards_presentation import scope_chips
-            st.markdown(scope_chips([x["id"] for x in result["destinations"]],names),
-                        unsafe_allow_html=True)
-            a,b=st.columns(2)
-            a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
-            b.button("Minha lista",key="rec03a_back_wishlist",
-                     on_click=_go,args=("wishlist",))
-            st.caption("Os dados mostram mínimos de ida pesquisados. "
-                       "Retorno, última milha, horários e custos de 2027 não confirmados.")
-            if result["state"]=="insufficient_evidence":
-                st.info("Ainda não há referências suficientes para uma comparação conclusiva.")
-            elif result["state"]=="partial_evidence":
-                st.info("As evidências são parciais. Não há grupo completo equivalente.")
-            if result["has_local_only"]:
-                st.caption("Destinos locais têm acesso urbano ainda não confirmado.")
-    else:
+    scope_container=(st.expander(f'Destinos da comparação · {len(result["destinations"])} selecionados · '
+                    f'{sum(d["priority"]=="must_visit" for d in result["destinations"])} imperdíveis',expanded=False)
+                     if view=="Minha comparação" else st.container())
+    with scope_container:
         st.markdown(section_heading(
             "SEUS DESTINOS", f'Temporada europeia · {len(result["destinations"])} destinos',
             "Este conjunto foi confirmado para pesquisa, não para o roteiro oficial.",
