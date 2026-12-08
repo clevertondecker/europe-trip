@@ -211,7 +211,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     destination_details = {}
     from outing_cost_evidence import load_outing_evidence, planning_references_for_destination
     try:
-        supplementary=load_outing_evidence(catalog=catalog) if ids else {"schema_version":1,"items":[]}
+        supplementary=load_outing_evidence() if ids else {"schema_version":1,"items":[]}
     except (OSError,ValueError,KeyError,TypeError):
         supplementary={"schema_version":1,"items":[]}
         if ids:
@@ -241,7 +241,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "grouping_unresolved": grouped_journey(plan, dest, groups),
             "complementary_references": planning_references_for_destination(dest,supplementary),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
-                "Pernoite externo: necessidade, noites e preço a confirmar; não duplicar moradia principal",
+                "Pernoite externo, apenas se necessário: confirmar noites e preço; não duplicar moradia principal",
                 "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),
         }
         previous_brl = cumulative_brl

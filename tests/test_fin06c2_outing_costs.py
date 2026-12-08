@@ -3,7 +3,7 @@ import unittest
 from copy import deepcopy
 from data26b1_fare_reference_model import load_fare_references, validate_fare_references
 from outing_cost_evidence import load_outing_evidence, planning_references_for_destination, validate_evidence
-from log01d_fare_planning_model import project_fare_planning
+from log01d_fare_planning_model import project_fare_planning, common_fare_scope
 from rec08_economic_comparison_model import _rail, comparison_basket, _itinerary_rail_sources
 from tools.audit_rec12_recommendations import MUST, INTERESTED
 
@@ -42,7 +42,7 @@ class OutingCostResearchTests(unittest.TestCase):
         for base in bases:
             self.assertGreaterEqual(len(after["cities"][base]["paired_destination_ids"]),
                                     len(before["cities"][base]["paired_destination_ids"]))
-        common=after["shared_scope"]
+        common=common_fare_scope(after["cities"])
         self.assertEqual(set(common["destination_ids"])|set(common["omitted_destination_ids"]),set(ids))
         self.assertIn("paris",common["destination_ids"])
         self.assertIn("strasbourg",common["destination_ids"])
@@ -67,3 +67,17 @@ class OutingCostResearchTests(unittest.TestCase):
         bad["planning_references"][0]["group_max"]=1
         with self.assertRaises(ValueError):
             validate_evidence(bad)
+
+
+    def test_explicit_units_and_no_stacking(self):
+        from outing_cost_evidence import complementary_range
+        cts=planning_references_for_destination("strasbourg")[0]
+        hotel=planning_references_for_destination("interlaken")[0]
+        self.assertEqual(complementary_range([(cts,1),(hotel,2)],6,7),
+                         (3421.2,4401.2))
+        with self.assertRaises(ValueError):
+            complementary_range([(hotel,1),(planning_references_for_destination("interlaken")[1],1)],6,7)
+        with self.assertRaises(ValueError):
+            complementary_range([(cts,0)],6,7)
+        with self.assertRaises(ValueError):
+            complementary_range([],6,7)

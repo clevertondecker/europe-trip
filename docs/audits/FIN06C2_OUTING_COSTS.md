@@ -48,3 +48,41 @@ Inventário: 19 novas observações em 19 pares dirigidos (inclui reconferência
 Comparação compartilhada usa interseção de destinos com referências bilaterais/locais em todas as bases, sem ranking; pares já existentes preservados. O escopo completo não tem cotação; omissões podem alterar conclusão. Para adoção, usar seleção por sentido FIN06B existente; sem seleção, orçamento oficial preservado. As unidades de urbano/última milha/hotel são alternativas não adotadas, consultáveis por destino, podem orientar faixa manual adicional FIN04A; não alimentam automaticamente subtotal.
 ## Pendências
 Ampliar coleta focada apenas nas lacunas materiais de REC12 (Interlaken/Lauterbrunnen, Amsterdam, Belfort/Freiburg, Riquewihr/Vianden e retornos faltantes), revisar passes e preços de ingressos sem duplicação. Quantificar antes/depois real e comparação econômica, incluindo cobertura de condições e necessidades de pernoite. Composição completa, revisão da UI de comparação, regressões adoção/arquivo, AppTest e QA01 ainda a executar. Sem alteração persistida: se for necessário adoção por destino de urbano/hotel, propor extensão mínima e pedir aprovação antes. Sem acesso local ao checkout nesta rodada; CI a verificar. FIN06D somente após completar integração e validar usabilidade.
+
+
+## Rodada 2 — medição específica de calendários e composição complementar
+
+Leitura direta dos registros versionados, filtrando somente observações de calendário
+direcionais qualificadas (sem legados), 13 destinos públicos REC12 por base, 52
+relações, duas locais. Não é cobertura de cotação completa nem resultado do motor
+com legados; o teste de projeção de produção registra esta segunda métrica.
+
+| Base | Bilaterais antes | Bilaterais depois | Um sentido antes/depois | Sem preço antes/depois | Local |
+|---|---:|---:|---:|---:|---:|
+| Metz | 1 | 3 | 1/0 | 11/10 | 0 |
+| Mulhouse | 1 | 4 | 2/0 | 10/9 | 0 |
+| Strasbourg | 1 | 4 | 2/0 | 9/8 | 1 |
+| Colmar | 0 | 3 | 1/0 | 11/9 | 1 |
+
+3/50 → 14/50 bilaterais; escopo comum às quatro bases: 0 → 3 destinos.
+Escopo comum ilustrativo Strasbourg, Colmar e Paris (EUR por casal, ida e retorno
+observados independentemente, zero local apenas interurbano):
+
+| Base | Strasbourg | Colmar | Paris | Parcial comum |
+|---|---:|---:|---:|---:|
+| Metz | 48 | 146 | 130–138 | 324–332 |
+| Mulhouse | 54 | 32 | 206 | 292 |
+| Strasbourg | 0 | 24–34 | 152 | 176–186 |
+| Colmar | 24–34 | 0 | 304 | 328–338 |
+
+Não há equivalência de datas, disponibilidade, condições ou cotação de 2027;
+10 destinos omitidos, além de atrações, última milha e pernoites. Não é ranking.
+A diferença de referência Strasbourg versus Metz é €138–156 neste recorte,
+não economia do roteiro inteiro.
+
+Preparação complementar: uma alternativa por destino/categoria e quantidade explícita,
+transferência confirmada para a faixa FIN04A existente; sem adoção persistida.
+Ajuste histórico FIN06B preservado; retorno de Colmar agora possui observação real,
+teste sintético ainda verifica desaparecimento de uma fonte alternativa. Benchmark
+compara versões com inputs idênticos e também mede candidato com catálogo real;
+sem remover gate de paridade nem de desempenho.

@@ -103,3 +103,24 @@ def planning_references_for_destination(destination_id, data=None):
                        "couple_unit_max":float(Decimal(str(row.get("amount_max",row["amount"])))*multiplier),
                        "included_in_budget":False})
     return result
+
+
+def complementary_range(selections, eur_fx, chf_fx):
+    """Calculate only selected additional units; alternatives never stack."""
+    from decimal import ROUND_HALF_UP
+    rates={"EUR":Decimal(str(eur_fx)), "CHF":Decimal(str(chf_fx))}
+    if any(not x.is_finite() or x<=0 for x in rates.values()):
+        raise ValueError("Câmbio inválido")
+    seen=set()
+    low=high=Decimal("0")
+    for ref, qty in selections:
+        key=(ref["destination_id"],ref["category"])
+        if key in seen or type(qty) is not int or not 1<=qty<=100:
+            raise ValueError("Seleção complementar duplicada ou quantidade inválida")
+        seen.add(key)
+        rate=rates[ref["currency"]]
+        low+=Decimal(str(ref["couple_unit_min"]))*qty*rate
+        high+=Decimal(str(ref["couple_unit_max"]))*qty*rate
+    if not seen:
+        raise ValueError("Nenhuma unidade selecionada")
+    return tuple(float(x.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)) for x in (low,high))

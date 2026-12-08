@@ -279,7 +279,6 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}')
                 if detail.get("complementary_references"):
                     st.markdown("**Referências complementares — ainda não somadas**")
-                    from outing_cost_evidence import planning_references_for_destination
                     labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","room_night":"quarto/noite"}
                     for ref in detail["complementary_references"]:
                         lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
@@ -315,6 +314,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 enabled = st.checkbox("Incluir faixa hipotética",
                                       **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
                 if enabled:
+                    _prepare_complementary_range(report, scope, eur_fx, chf_fx)
                     c1, c2 = st.columns(2)
                     def valid_amount(value):
                         return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
@@ -406,3 +406,47 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
     if existing and (editable or (context != "simulation" and detail.get("grouping_unresolved"))):
         st.button("Remover hipótese de transporte · " + detail["name"], key=key + "_remove",
                   on_click=remove_fare, args=(st.session_state, plan, dest))
+
+
+def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
+    """Copy an explicit unit-based hypothesis into the existing FIN04A range."""
+    from outing_cost_evidence import complementary_range
+    available={}
+    for dest, detail in report.get("destination_details", {}).items():
+        if detail.get("grouping_unresolved"):
+            continue
+        for ref in detail.get("complementary_references", []):
+            # A hotel in the base itself would duplicate the principal stay.
+            if ref["category"]=="extra_hotel" and dest==report.get("base_id"):
+                continue
+            available.setdefault((dest, ref["category"]), []).append(ref)
+    if not available or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
+        return
+    st.caption("Escolha uma alternativa por destino e categoria e informe a quantidade de unidades. Não soma automaticamente passes, descontos ou pernoites.")
+    chosen=[]
+    for (dest, category), refs in sorted(available.items()):
+        key="fin04a_extra_"+scope+"_"+dest+"_"+category
+        labels={"Não incluir":None}
+        for ref in refs:
+            labels[f'{ref["id"]} · {ref["currency"]} {ref["couple_unit_min"]:g}–{ref["couple_unit_max"]:g} · {ref["validity_period"]}']=ref
+        label=st.selectbox(dest+" · "+("Transporte local" if category=="local_transport" else "Pernoite externo"),
+                           list(labels), key=key)
+        ref=labels[label]
+        if ref is not None:
+            st.caption(ref["notes"])
+            qty=st.number_input("Quantidade de unidades para o casal", min_value=0, max_value=100,
+                                value=0, step=1, key=key+"_"+ref["id"]+"_qty")
+            if qty:
+                chosen.append((ref,int(qty)))
+    if not chosen:
+        return
+    low,high=complementary_range(chosen,eur_fx,chf_fx)
+    st.caption("Adicional pesquisado parcial: "+money_brl(low)+" – "+money_brl(high)+". Outros custos podem continuar desconhecidos.")
+    from hashlib import sha256
+    signature=sha256(repr((scope,chosen,eur_fx,chf_fx)).encode()).hexdigest()[:16]
+    confirmed=st.checkbox("Verifiquei que não duplica bilhetes, passes, refeições nem moradia já contabilizados.",
+                          key="fin04a_confirm_extra_"+signature)
+    if st.button("Transferir para faixa hipotética",key="fin04a_copy_extra_"+signature,disabled=not confirmed):
+        for field,value in (("low",low),("high",high)):
+            st.session_state["fin04a_"+field+"_"+scope+"_shadow"]=float(value)
+        st.caption("Faixa preenchida como hipótese editável; não altera decisões adotadas ou valores persistidos.")

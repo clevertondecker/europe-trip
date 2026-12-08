@@ -1,6 +1,6 @@
 """Read-only indicative fare view, kept separate from full outing hypotheses."""
 import streamlit as st
-from log01d_fare_planning_model import project_fare_planning
+from log01d_fare_planning_model import project_fare_planning, common_fare_scope
 
 
 def _range(value):
@@ -20,7 +20,7 @@ def render_fare_planning(projection,*,compact=False):
                    "Elegibilidade comercial e preço para dois adultos não confirmados. "
                    "Não inclui atrações, última milha, urbano, pernoites ou taxas não documentadas.")
         if len(result["cities"])>1 and st.checkbox("Comparar escopo monetário comum a todas as bases",key="fin06c2_common_fares"):
-            common=result["shared_scope"]
+            common=common_fare_scope(result["cities"])
             st.caption("Somente interurbano bilateral indicativo ou visita local. Mesmos destinos: "+(", ".join(common["destination_ids"]) or "nenhum")+". Omitidos: "+(", ".join(common["omitted_destination_ids"]) or "nenhum")+".")
             st.dataframe([{"Base":names[b],"Interurbano comum (casal)":_range(v)} for b,v in common["subtotals_eur"].items()],hide_index=True,width="stretch")
             st.caption("Não é custo completo, ranking ou economia confirmada. Atrações, urbano e pernoites ficam separados.")
