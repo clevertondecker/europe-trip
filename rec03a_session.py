@@ -67,7 +67,7 @@ def sync_identity(state, token):
         if IDENTITY in state:
             # A previous identity must not provide a generation or save acknowledgement.
             for key in list(state):
-                if isinstance(key,str) and key.startswith("ux36_"):
+                if isinstance(key,str) and key.startswith("ux36_") and key!="ux36_cloud_dirty":
                     state.pop(key,None)
             state.pop("ux75_private_autosave_toggle",None)
         clear_recommendation_context(state,clear_finance=True)

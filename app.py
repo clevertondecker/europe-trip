@@ -101,7 +101,7 @@ from financial_quote_handoff import (apply_reference_request, restore_simulation
     remember_simulation, ACTIVE as FIN05D_ACTIVE)
 if apply_reference_request(st.session_state,active_plan()):
     st.session_state["ux127_custom_simulation"]=True
-from financial_review_handoff import apply_review, review_focus, confirm_reset, cancel_review
+from financial_review_handoff import apply_review, review_focus, confirm_reset, cancel_review, enter_simulations
 _fin06b1_pending_review=apply_review(st.session_state,active_plan())
 # Legacy outing handoffs must reach the single editor rather than the summary.
 if ((st.session_state.get("ux_area"),st.session_state.get("ux_section"))==("Meu roteiro","Meu planejamento")
@@ -1418,6 +1418,7 @@ elif page == "Orçamento":
         # Preserve the existing shared candidate and duration in that case.
         # Widget keys are discarded by Streamlit when navigating away. Rehydrate
         # from durable shared context before mounting, including explicit handoffs.
+        enter_simulations(st.session_state,active_plan())
         if restore_simulation(st.session_state,active_plan()):
             st.info("Cidade ou duração alterada: hipóteses locais anteriores foram descartadas. Revise a moradia, taxas e transporte.")
         st.session_state["ux127_custom_simulation"] = (
@@ -1425,13 +1426,13 @@ elif page == "Orçamento":
         def _ux127_custom_changed():
             st.session_state["ux_mode"] = ("Simulação" if st.session_state["ux127_custom_simulation"] else "Oficial")
             _ux_mode_changed()
-        focus=review_focus(st.session_state,active_plan())
+        focus=review_focus(st.session_state,active_plan()) if st.session_state.get("ux_mode_value")=="Simulação" else None
         if _fin06b1_pending_review:
             st.warning("Existe uma alternativa em andamento. Para revisar esta categoria no roteiro atual, confirme a substituição do rascunho. As hipóteses adotadas permanecem.")
             a,b=st.columns(2)
             a.button("Revisar no contexto atual",key="fin06b1_confirm_review",on_click=confirm_reset,args=(st.session_state,active_plan(),_fin06b1_pending_review))
             b.button("Manter alternativa",key="fin06b1_cancel_review",on_click=cancel_review,args=(st.session_state,))
-        custom=st.checkbox("Personalizar premissas da simulação",key="ux127_custom_simulation",
+        custom=st.checkbox("Editar alternativa (desmarque para consultar o roteiro atual)",key="ux127_custom_simulation",
                            on_change=_ux127_custom_changed,
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
         if custom:
@@ -1576,6 +1577,10 @@ elif page == "Orçamento":
             spend = st.slider("Gasto por saída (€ para o casal)",15,150,value=60,step=5,
                               key="unified_outing_cost",disabled=not custom or use_budget_dining or inherited_food is not None)
             reference_fx=french["reference_fx_eur"]
+            review_fx=st.session_state.pop("fin06b1_review_fx",None)
+            if review_fx is not None and 0.1<=review_fx<=20.0:
+                st.session_state["fin01_fx_override"]=True
+                st.session_state["unified_fx"]=float(review_fx)
             fx_override=st.checkbox("Aplicar hipótese cambial aos custos",key="fin01_fx_override",disabled=not custom)
             input_fx = st.number_input("Câmbio efetivo simulado (R$/€)",0.1,20.0,reference_fx or REFERENCE_EUR_BRL,0.05,
                                  key="unified_fx",disabled=not custom or not fx_override,format="%.5f")
@@ -1620,7 +1625,7 @@ elif page == "Orçamento":
                     except ValueError as exc:
                         st.warning(str(exc))
                     else:
-                        st.success("Hipóteses de consumo adotadas para esta sessão; não são preços locais confirmados.")
+                        st.success("Hipóteses de consumo adotadas. Salve o planejamento para recuperá-las; não são preços locais confirmados.")
             food_fx=fx
             if inherited_food is not None:
                 grocery_override=inherited_food["groceries_eur_day"]
@@ -1925,7 +1930,7 @@ elif page == "Orçamento":
                 current_report = None
             with comparison_slot:
                 render_financial_comparison(current_report, alternative_report, primary_summary=True)
-                st.caption("Para voltar ao roteiro atual, desmarque Personalizar premissas da simulação. "
+                st.caption("Para consultar somente o roteiro atual, desmarque Editar alternativa. "
                            "A duração italiana alternativa não altera o roteiro salvo.")
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,
             housing={"basis":[scenario_id,fx,chf_fx,french["reference_tax_provision_brl"]],

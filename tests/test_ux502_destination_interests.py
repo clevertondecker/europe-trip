@@ -182,6 +182,7 @@ class PrivateWishlistPersistenceTests(unittest.TestCase):
         open_public(app,"Explorar","Minha lista")
         app.session_state["ux502_interests"]=deepcopy(self.interests)
         fake=Mock()
+        fake.load.return_value=None  # Initial read confirms no object; conflict simulates a competing create.
         fake.save.side_effect=StorageConflict("stale")
         with patch.object(continuity_ui,"_private_store",return_value=fake), \
              patch("ux502_destination_interests_ui.st.download_button") as download, \
