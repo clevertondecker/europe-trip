@@ -170,3 +170,37 @@ for name in ("low","high"):
         self.assertEqual(before["known_by_currency"],after["known_by_currency"])
         self.assertEqual([r["known_eur"] for r in after["breakdown"] if r.get("attraction_id")=="basel_munster"],[0])
         self.assertFalse(any(r.get("attraction_id")=="basel_munster" for r in before["breakdown"]))
+
+
+    def test_common_scope_does_not_compare_partial_or_grouped_destinations(self):
+        from tests.test_log01d_fare_planning import fare,visit,projection
+        result=project_fare_planning(projection({
+            "a":[visit("p",[fare(1000)],[fare(2000)]),visit("x",[fare(1000)]),
+                 visit("y",[fare(1000)],[fare(1000)],kind="grouping_unresolved")],
+            "b":[visit("p",local=True),visit("x",[fare(500)],[fare(600)]),
+                 visit("y",[fare(1000)],[fare(1000)],kind="grouping_unresolved")]}))
+        common=common_fare_scope(result["cities"])
+        self.assertEqual(common["destination_ids"],["p"])
+        self.assertEqual(common["subtotals_eur"],{"a":[60,60],"b":[0,0]})
+        self.assertEqual(common["differences"][0]["difference_range_eur"],[60,60])
+        self.assertEqual(common["omitted_destination_ids"],["x","y"])
+        x=next(row for row in common["destination_rows"] if row["destination_id"]=="x")
+        self.assertEqual(x["by_base"]["a"]["status"],"one_direction_only")
+        self.assertFalse(x["included"])
+
+    def test_complementary_editor_does_not_offer_local_or_day_trip_hotel(self):
+        from streamlit.testing.v1 import AppTest
+        app=AppTest.from_string("""
+from route_budget_ui import _prepare_complementary_range
+from outing_cost_evidence import planning_references_for_destination
+hotel=planning_references_for_destination("interlaken")
+report={"base_id":"interlaken","destination_details":{"interlaken":{
+    "grouping_unresolved":False,"complementary_references":hotel}}}
+_prepare_complementary_range(report,"local",6.3,7.1)
+report={"base_id":"colmar","destination_details":{"interlaken":{
+    "grouping_unresolved":False,"directional_references":{"kind":"dated_day"},
+    "complementary_references":hotel}}}
+_prepare_complementary_range(report,"day",6.3,7.1)
+""").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertFalse(any(c.key in ("fin04a_prepare_local","fin04a_prepare_day") for c in app.checkbox))

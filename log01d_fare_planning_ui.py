@@ -23,7 +23,25 @@ def render_fare_planning(projection,*,compact=False):
             common=common_fare_scope(result["cities"])
             st.caption("Somente interurbano bilateral indicativo ou visita local. Mesmos destinos: "+(", ".join(common["destination_ids"]) or "nenhum")+". Omitidos: "+(", ".join(common["omitted_destination_ids"]) or "nenhum")+".")
             st.dataframe([{"Base":names[b],"Interurbano comum (casal)":_range(v)} for b,v in common["subtotals_eur"].items()],hide_index=True,width="stretch")
-            st.caption("Não é custo completo, ranking ou economia confirmada. Atrações, urbano e pernoites ficam separados.")
+            def cell(value):
+                if value["status"]=="local_intercity_only":
+                    return "Local (interurbano não aplicável)"
+                if value["status"]=="grouping_unresolved":
+                    return "Percurso agrupado a revisar"
+                if value["range_eur"] is not None:
+                    return _range(value["range_eur"])
+                if value["observed_legs_eur"] is not None:
+                    return _range(value["observed_legs_eur"])+" · um sentido"
+                return "Pendente"
+            st.dataframe([{"Destino":row["destination_id"],
+                **{names[b]:cell(v) for b,v in row["by_base"].items()},
+                "Escopo comum":"Incluído" if row["included"] else "Omitido"}
+                for row in common["destination_rows"]],hide_index=True,width="stretch")
+            if common["differences"]:
+                st.dataframe([{"Diferença (primeira − segunda)":names[d["base_ids"][0]]+" × "+names[d["base_ids"][1]],
+                               "Intervalo (casal)":_range(d["difference_range_eur"])}
+                              for d in common["differences"]],hide_index=True,width="stretch")
+            st.caption("Diferenças calculadas apenas nos destinos incluídos em todas as bases; sinal negativo significa menor subtotal da primeira base neste recorte. Não é custo completo, ranking ou economia confirmada. Atrações, urbano e pernoites ficam separados.")
         if result["pairs"]:
             st.markdown("**Comparação nas mesmas viagens**")
             st.dataframe([{"Bases":names[p["base_ids"][0]]+" × "+names[p["base_ids"][1]],

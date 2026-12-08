@@ -138,3 +138,44 @@ CI 1269f48: shards 0, 1, 3 e checks aprovados; shard 2 teve um erro em 634 teste
 - Novo detalhamento opcional no consumidor FIN04A/FIN06B: valores de ida e retorno realmente adotados, ida/volta legada explicitamente ilustrativa, atrações consideradas, urbano/pernoite pendentes e subtotal reconciliado. Sem motor novo. Testes adicionais de adoção unilateral real, persistência e ingresso regular gratuito. Benchmark com catálogo de atrações também controlado, candidato real medido separadamente. CI final pendente.
 
 Validação confirmada do HEAD 533d78e: CI integral (quatro shards e checks), UX135C e Visual QA aprovados. Main f58dc6a incorporada, preservando os novos gatilhos de benchmark e os inputs controlados; nova rodada deve validar a integração com UX136E/QA01. Sem merge do PR para main.
+
+
+## Encerramento da coleta e refinamento da integração
+
+Limite mantido: 23 observações direcionais de calendário, oito referências unitárias,
+14 produtos regionais (12 anteriores e duas alternativas RVF), uma tarifa de
+ingresso regular documentada. Não houve ampliação indiscriminada de bases.
+Cobertura de calendário em termos disjuntos: 15 bilaterais, 1 unilateral, 34 sem
+observação de calendário; duas relações locais à parte. As três relações em
+comum continuam Paris, Strasbourg e Colmar. O inventário LOG01D agora inclui
+as novas observações e expõe uma medição reproduzível REC12 com os mesmos 13
+destinos, usando também legados qualificados, por `python -m tools.log01d_fare_audit`.
+A medição com legados não deve ser confundida com a leitura direta de calendários.
+
+A comparação LOG01D de escopo comum passa a listar todos os destinos e o
+status por base, inclusive os omitidos; diferenças somente na interseção das
+bases, em euros para dois, sem ranking. Nenhum preço parcial se torna retorno
+nem é usado para afirmar que uma base é mais barata no conjunto completo.
+Detalhamento FIN04A usa exatamente as linhas de transporte/ingresso do ledger,
+inclusive ingressos gratuitos documentados e atrações adicionais pendentes.
+Pernoite não oferecido no editor complementar quando a visita é local ou
+explicitamente de um dia; agrupamentos continuam excluídos da preparação de
+unidades. Alternativas de passes não substituem automaticamente ida/retorno.
+
+Impacto indicativo: nos três destinos comparáveis por calendário, a diferença
+Strasbourg–Metz de €138–156 corresponde a R$869,40–982,80 a câmbio ilustrativo
+de 6,30; não é economia confirmada da viagem. A ida adotável Amsterdam €138
+equivale a R$869,40 com retorno pendente; nenhum total final pode ser inferido.
+Os custos comuns a uma mesma seleção de atrações não diferenciam bases por
+si sós; última milha, descontos, pernoites e agrupamentos podem diferenciá-las.
+
+CI do d32cd01: QA01 e benchmark aprovados, checks aprovados, shards ainda
+pendentes na última consulta antes deste ajuste. AppTests adicionais para
+matriz comum e bloqueio de hotel local/visita de um dia. Sem execução local
+nem inspeção visual manual dos novos controles. As decisões persistidas de
+tarifa seguem FIN06B/B1; adicionais pesquisados continuam na faixa FIN04A
+de sessão. Persistir adicionais por destino ou adotar passe como substituição
+de vários bilhetes exigiria contrato específico e aprovação prévia; não
+implementado. FIN06D deve focar na experiência de revisar/usar referências e
+no tratamento explícito desses contratos, apenas se a necessidade for validada.
+A coleta está encerrada nesta rodada; revisão e confirmação da CI ainda necessárias.

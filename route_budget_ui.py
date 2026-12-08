@@ -421,8 +421,11 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
             continue
         for ref in detail.get("complementary_references", []):
             # A hotel in the base itself would duplicate the principal stay.
-            if ref["category"]=="extra_hotel" and dest==report.get("base_id"):
-                continue
+            if ref["category"]=="extra_hotel":
+                from destination_identity import outing_destination_id
+                if (outing_destination_id(dest)==outing_destination_id(report["base_id"])
+                        or (detail.get("directional_references") or {}).get("kind")=="dated_day"):
+                    continue
             available.setdefault((dest, ref["category"]), []).append(ref)
     if not available or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
         return
@@ -470,16 +473,28 @@ def _render_outing_components(report):
         rows=d["breakdown"]
         legs={direction:amounts([r for r in rows if r.get("kind")=="rail_direction" and r.get("direction")==direction])
               for direction in ("outbound","inbound")}
-        if dest==report["base_id"]:
+        from destination_identity import outing_destination_id
+        local=outing_destination_id(dest)==outing_destination_id(report["base_id"])
+        if local:
             legs=dict.fromkeys(legs,"Não aplicável (interurbano)")
         legacy=[r for r in rows if r.get("kind")=="legacy_roundtrip"]
         admissions=[r for r in rows if r.get("kind")=="admission"]
+        known_admissions=len(admissions)+len(d["free_visits"])
+        admission_text=amounts(admissions) if admissions else (
+            "Sem ingresso aplicável" if d["free_visits"] else "Pendente")
+        if known_admissions<len(d["attraction_ids"]) and known_admissions:
+            admission_text+=" · outras atividades pendentes"
+        refs=d.get("complementary_references",[])
+        local_refs=sum(r["category"]=="local_transport" for r in refs)
+        hotel_refs=sum(r["category"]=="extra_hotel" for r in refs)
+        kind=(d.get("directional_references") or {}).get("kind")
         records.append({"Destino":d["name"],"Ida adotada":legs["outbound"],"Retorno adotado":legs["inbound"],
             "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
-            "Atrações consideradas":amounts(admissions) if admissions else
-                ("Sem ingresso aplicável" if d["free_visits"] and len(d["free_visits"])==len(d["attraction_ids"]) else "Pendente"),
-            "Urbano / última milha":"Revisar cobertura",
-            "Pernoite externo":"A verificar se necessário",
+            "Atrações consideradas":admission_text,
+            "Urbano / última milha":f"{local_refs} referência(s); revisar cobertura" if local_refs else "Revisar cobertura",
+            "Pernoite externo":("Não aplicável à visita local" if local else
+                "Não indicado na visita de um dia" if kind=="dated_day" else
+                f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
             "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
             "Agrupamento":"Revisar" if d["grouping_unresolved"] else "Não confirmado"})
     st.dataframe(records,hide_index=True,width="stretch")

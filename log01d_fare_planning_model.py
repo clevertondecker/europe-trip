@@ -180,10 +180,21 @@ def common_fare_scope(cities):
     common=[d for d in first if all(d in c["visits"]
         and c["visits"][d]["two_direction_eur"] is not None
         and c["visits"][d]["kind"]==first[d]["kind"] for c in cities.values())]
-    return {"destination_ids":common,
-            "subtotals_eur":{b:_sum_ranges([c["visits"][d]["two_direction_eur"]
-                                            for d in common]) for b,c in cities.items()},
-            "omitted_destination_ids":sorted({d for c in cities.values() for d in c["visits"]}-set(common))}
+    all_ids=sorted({d for c in cities.values() for d in c["visits"]})
+    subtotals={b:_sum_ranges([c["visits"][d]["two_direction_eur"] for d in common])
+               for b,c in cities.items()}
+    return {"destination_ids":common,"subtotals_eur":subtotals,
+            "omitted_destination_ids":[d for d in all_ids if d not in common],
+            "destination_rows":[{"destination_id":d,"included":d in common,
+                "by_base":{b:{"status":v["status"],"range_eur":v["two_direction_eur"],
+                    "observed_legs_eur":v["observed_legs_eur"]}
+                    if (v:=c["visits"].get(d)) is not None else
+                    {"status":"pending","range_eur":None,"observed_legs_eur":None}
+                    for b,c in cities.items()}} for d in all_ids],
+            "differences":[{"base_ids":[a,b],
+                "difference_range_eur":[_rounded(subtotals[a][0]-subtotals[b][1]),
+                    _rounded(subtotals[a][1]-subtotals[b][0])]}
+                for a,b in combinations(cities,2) if common]}
 
 
 def itinerary_fare_references(plan, destination_ids):
