@@ -26,6 +26,10 @@ STYLE="""<style>
 .ux136d-tradeoffs .ux136e-panel-title{display:block;font-size:.94rem;font-weight:700;margin-bottom:5px}
 .ux136d-tradeoffs .ux136e-rail{border-left:4px solid #328b80}
 .ux136d-tradeoffs .ux136e-claims{display:grid;gap:8px;margin:8px 0}
+.ux136d-tradeoffs .ux136e-claims.ux136e-split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ux136d-tradeoffs .ux136e-neutral{border-top:1px solid rgba(128,140,151,.25);padding-top:9px}
+.ux136d-tradeoffs .ux136e-pair-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.ux136d-tradeoffs .ux136e-pair-facts strong{display:block}
 .ux136d-tradeoffs .ux136d-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid rgba(128,140,151,.25);padding:9px 0 2px}
 .ux136d-tradeoffs .ux136d-evidence:has(> :only-child){grid-template-columns:minmax(0,1fr)}
 .ux136d-tradeoffs .ux136e-delta{display:block;font-size:1.24rem;line-height:1.25;font-weight:750;font-variant-numeric:tabular-nums;margin-bottom:3px}
@@ -36,8 +40,8 @@ STYLE="""<style>
 .ux136d-pending .ux136d-line{display:grid;grid-template-columns:minmax(100px,.9fr) minmax(0,4fr);gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,140,151,.25)}
 .ux136d-pending .ux136d-line:last-child{border-bottom:0}
 @container (max-width:680px){.ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary{grid-template-columns:minmax(0,1fr)}}
-@container (max-width:400px){.ux136d-tradeoffs .ux136d-evidence{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary,.ux136d-tradeoffs .ux136d-evidence,.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:6px}}
+@container (max-width:400px){.ux136d-tradeoffs .ux136d-evidence,.ux136d-tradeoffs .ux136e-claims.ux136e-split,.ux136d-tradeoffs .ux136e-pair-facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ux136d-summary .ux136d-grid,.ux136d-tradeoffs .ux136e-secondary,.ux136d-tradeoffs .ux136d-evidence,.ux136d-tradeoffs .ux136e-claims.ux136e-split,.ux136d-tradeoffs .ux136e-pair-facts,.ux136d-pending .ux136d-line{grid-template-columns:minmax(0,1fr);gap:6px}}
 @media(max-width:390px){.ux136d-summary .ux136e-cost-grid{grid-template-columns:minmax(0,1fr)}}
 </style>"""
 
@@ -188,9 +192,15 @@ def _highlights_html(chosen,neutral,names,dests):
         title=("★ " if dest["priority"]=="must_visit" else "")+dest["name"]+" · "+ROLE[d["role"]]
         values=" · ".join(names[d[side]]+" "+format_minutes(d[side+"_minutes"])+" ("+SEMANTICS[d[kind]]+")"
                           for side,kind in (("left","semantics"),("right","right_semantics")))
-        parts.append('<div class="ux136d-evidence"><strong>'+safe(title)+'</strong><div>'+safe(values)+
+        parts.append('<div class="ux136e-neutral"><strong>'+safe(title)+'</strong><div>'+safe(values)+
                      '</div><small>Comparabilidade limitada; sem diferença quantitativa validada.</small></div>')
-    return '<div class="ux136e-claims">'+''.join(parts)+'</div>' if parts else ""
+    if not parts:
+        return '<p class="ux136e-muted">Sem destaque logístico material comparável.</p>'
+    # Independent single claims can share a row. A region with multiple
+    # claims retains its own group, and an indicative reference stays distinct.
+    split=neutral is None and len(groups)==2 and all(len(group)==1 for group in groups)
+    css="ux136e-claims ux136e-split" if split else "ux136e-claims"
+    return '<div class="'+css+'">'+''.join(parts)+'</div>'
 
 
 def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests,*,work_available=True):
@@ -207,6 +217,19 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
         log+=" Menos candidatos observados não comprovam menor esforço; retornos e lacunas precisam ser considerados."
     else:
         log="Comparação logística indisponível para o par."
+    # With 3–5 cities the selected pair may be separated by other cards.
+    # Repeat only the compact comparison context, not the entire city cards.
+    pair_context=""
+    if len(facts)>2:
+        def pair_fact(base,f):
+            if f is None:
+                detail="Indicadores indisponíveis"
+            elif not f["n"]:
+                detail="Somente destinos locais" if f["local"] else "Sem destinos no escopo"
+            else:
+                detail=f'{f["near"]}/{f["n"]} próximos · {f["ret"]}/{f["n"]} retornos classificáveis · {f["overnight"]} candidatos a pernoite'
+            return '<div><strong>'+safe(names[base])+'</strong><span class="ux136e-muted">'+safe(detail)+'</span></div>'
+        pair_context='<div class="ux136e-pair-facts">'+pair_fact(a,x)+pair_fact(b,y)+'</div>'
     highlights=_highlights_html(chosen,neutral,names,dests)
     ranges=samples if samples is not None else (preview or {}).get("housing_sensitivity")
     left,right=((ranges or {}).get(z) for z in (a,b))
@@ -245,7 +268,7 @@ def pair_summary_html(pair,names,facts,preview,samples,work,chosen,neutral,dests
     routine=("Ambas: "+wa if wa==wb else names[a]+": "+wa+" · "+names[b]+": "+wb)+"."
     return ('<section class="ux136d-tradeoffs">'+
         '<div class="ux136e-panel ux136e-rail"><strong class="ux136e-panel-title">Logística dos passeios</strong>'+
-        highlights+'<div class="ux136e-qualifier">'+safe(log)+'</div></div>'+
+        pair_context+highlights+'<div class="ux136e-qualifier">'+safe(log)+'</div></div>'+
         '<div class="ux136e-secondary">'+
         '<div class="ux136e-panel"><strong class="ux136e-panel-title">Moradia</strong>'+
         '<strong class="ux136e-delta">'+safe(housing_title)+'</strong><div class="ux136e-muted">'+safe(housing)+'</div></div>'+
