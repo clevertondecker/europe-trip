@@ -64,6 +64,8 @@ def apply_pending_restore(catalog:dict)->None:
             if draft["base_revision"]!=plan["revision"]:
                 draft["base_revision"]=plan["revision"]
             review_calendar_change(plan,draft,catalog)
+        from financial_adoption_archive import restore_financial_records, publish_restored
+        restored_finances=restore_financial_records(pending["archive"]["financial_adoptions"],plan)
         state["advisor_plan"]=plan
         state["advisor_saved_snapshot"]=None
         state["advisor_github_sha"]=None
@@ -96,6 +98,7 @@ def apply_pending_restore(catalog:dict)->None:
         clear_planning_context(state)
         state["ux502_private_saved_revision"]=None
         state["ux48_weekend_groups"]=deepcopy(pending["archive"]["weekend_groups"])
+        publish_restored(state,plan,restored_finances)
         state.pop("ux35_review_proposal",None)
         state.pop("ux36_review",None)
         state.pop("ux36_restore_ack",None)
@@ -149,13 +152,15 @@ def _private_archive(plan, catalog):
     state = st.session_state
     # A fingerprint/archive read must never repair or replace the session sidecar.
     # Canonical plan mutations reconcile before publishing; invalid archives fail.
+    from financial_adoption_archive import export_financial_decisions
     weekends=state.get("ux48_weekend_groups")
     return make_archive(plan, catalog, _safe_context(plan, catalog),
                         list(state.get("ux34_drafts", {}).values()),
                         list(state.get("ux35_proposals", [])),
                         city_favorites=list(state.get("ux41_favorites",[])),
                         weekend_groups=weekends,
-                        destination_interests=state.get("ux502_interests",empty_interests()))
+                        destination_interests=state.get("ux502_interests",empty_interests()),
+                        financial_adoptions=export_financial_decisions(state,plan))
 
 
 def restore_private_on_start(catalog):
@@ -173,10 +178,13 @@ def restore_private_on_start(catalog):
     try:
         loaded = store.load()
         if loaded is None:
+            state.pop("ux36_financial_read_blocked",None)
             return
         raw, generation = loaded
         archive = import_archive(raw, catalog)
         plan, context = archive["plan"], archive["continuation"]
+        from financial_adoption_archive import restore_financial_records, publish_restored
+        restored_finances=restore_financial_records(archive["financial_adoptions"],plan)
         state["advisor_plan"] = deepcopy(plan)
         state["advisor_saved_snapshot"] = None  # private != public GitHub
         state["advisor_github_sha"] = None
@@ -210,12 +218,18 @@ def restore_private_on_start(catalog):
         clear_planning_context(state)
         state["ux502_private_saved_revision"] = state["ux502_interests"]["revision"]
         state["ux48_weekend_groups"] = deepcopy(archive["weekend_groups"])
+        publish_restored(state,plan,restored_finances)
+        state.pop("ux36_financial_read_blocked",None)
         sync_legacy_view(plan, state, include_controls=True)
     except (ValueError, KeyError, TypeError, StorageConflict, StorageUnavailable):
+        state["ux36_financial_read_blocked"]=True
+        state.pop("ux36_cloud_generation",None)
         state["ux36_cloud_status"] = "Erro ao recuperar; use um backup local"
 
 
 def save_private_now(plan, catalog):
+    if st.session_state.get("ux36_financial_read_blocked"):
+        raise StorageUnavailable("Objeto privado não recuperado; gravação bloqueada")
     store = _private_store()
     if store is None:
         raise StorageUnavailable("Login ou bucket privado não configurado")
@@ -286,7 +300,7 @@ def resolve_private_status(plan,catalog,*,store_available,fallback=None):
     except (ValueError,TypeError,KeyError):
         return {**base,"kind":"invalid","hint":"Dados precisam de revisão antes de salvar. Preserve sua sessão."}
     base["fingerprint"]=current
-    base["can_save"]=True
+    base["can_save"]=not state.get("ux36_financial_read_blocked",False)
     if base["kind"] in ("conflict","error"):
         return base
     confirmed=state.get("ux36_saved_decisions_fingerprint")
@@ -393,10 +407,12 @@ def render_continuity_panel(plan:dict,catalog:dict)->None:
             city=list(st.session_state.get("ux34_drafts",{}).values())
             calendars=list(st.session_state.get("ux35_proposals",[]))
         try:
+            from financial_adoption_archive import export_financial_decisions
             archive=make_archive(plan,catalog,_safe_context(plan,catalog),city,calendars,
                                  city_favorites=list(st.session_state.get("ux41_favorites",[])),
                                   weekend_groups=st.session_state.get("ux48_weekend_groups"),
-                                  destination_interests=st.session_state.get("ux502_interests",empty_interests()))
+                                  destination_interests=st.session_state.get("ux502_interests",empty_interests()),
+                                  financial_adoptions=export_financial_decisions(st.session_state,plan))
             raw=export_archive(archive,catalog)
         except (ValueError,TypeError,KeyError) as exc:
             st.warning("Não foi possível incluir esse contexto. "
@@ -458,6 +474,13 @@ def render_continuity_panel(plan:dict,catalog:dict)->None:
                 st.caption("Minha lista: "+str(differences["added"])+" adicionados, "+
                            str(differences["removed"])+" removidos, "+
                            str(differences["priority_changed"])+" prioridades alteradas.")
+            financial=summary.get("financial_changes") or {}
+            if any(financial.values()):
+                st.caption("Decisões financeiras: "+str(len(financial["added"]))+" adicionadas, "+
+                           str(len(financial["changed"]))+" substituídas e "+str(len(financial["removed"]))+" removidas.")
+                if financial["removed"]:
+                    st.warning("A recuperação removerá decisões financeiras atuais ausentes nesta cópia: "+
+                               ", ".join(financial["removed"])+". Baixe uma cópia atual antes de confirmar.")
             if not summary["changed_fields"] and not summary.get("auxiliary_changed_fields"):
                 st.info("Nenhuma diferença nos dados persistidos.")
             if summary["relation"]=="different_plan":

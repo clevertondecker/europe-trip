@@ -78,7 +78,8 @@ def _strings(value):
 
 
 def _window(value):
-    _keys(value, {"checkin", "checkout", "nights"}, {"travelers"})
+    _keys(value, {"checkin", "checkout", "nights", "window_basis", "travelers"})
+    _require(value["window_basis"] == "plan_calendar_assumption" and type(value["travelers"]) is int)
     _date(value["checkin"])
     _date(value["checkout"])
     _require(type(value["nights"]) is int and 1 <= value["nights"] <= 100
