@@ -341,6 +341,7 @@ def render_italy_budget_hypothesis(scenario, plan, fx, *, disabled=False, french
                     except ValueError as exc:
                         st.warning(str(exc))
                     else:
-                        st.success("Hipótese italiana adotada no orçamento atual.")
+                        st.success("Hipótese italiana adotada no orçamento atual: "+brl(total,missing=REQUIRED)+
+                                   ". Diferença para a provisão histórica: "+brl(total-reference,missing=REQUIRED)+".")
             return preview
         return None

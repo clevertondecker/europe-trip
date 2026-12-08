@@ -72,6 +72,10 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
         label = LABELS[kind]
         if item["state"] == "review":
             st.warning(label + ": " + item["reason"] + ". Provisão histórica mantida até revisão.")
+            if context != "simulation":
+                from ux64_navigation_model import select_public_task
+                st.button("Revisar " + label + " em Simulações", key="fin06b_review_"+context+"_"+kind,
+                          on_click=select_public_task, args=(st.session_state,"Orçamento","Simulações"))
         else:
             st.caption(label + ": hipótese adotada no orçamento da viagem · " + item["name"]
                        + " · câmbio da adoção preservado; não é cotação confirmada.")

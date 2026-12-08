@@ -1867,9 +1867,10 @@ elif page == "Orçamento":
                     excursions_delta=excursions_delta,reserve_override=reserve_override,food_fx=food_fx,
                     housing_fx=inherited.get("housing",{}).get("eur_fx"),
                     housing_chf_fx=inherited.get("housing",{}).get("chf_fx")) if custom else {}
-                if inherited_food is not None and inherited_food.get("reference"):
+                if custom and (common_basket or (inherited_food is not None and inherited_food.get("reference"))):
                     from financial_adoption_model import grocery_origin
-                    origins["groceries"]=grocery_origin(origins["groceries"],inherited_food["reference"])
+                    origins["groceries"]=grocery_origin(origins["groceries"],
+                        inherited_food["reference"] if inherited_food is not None else basket_reference)
                 composition=render_budget_composition(scenario,french,result,custom=custom,origins=origins,
                     housing=adopted_housing if custom else None,terms=housing_terms if custom else None,
                     country=selected_country if custom else official["base_country"],italy_days=simulated_italy_days,

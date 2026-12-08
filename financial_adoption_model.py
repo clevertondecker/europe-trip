@@ -5,6 +5,8 @@ remain in FIN02/FIN03B and scenario_total. Incompatible records stay reviewable.
 """
 from copy import deepcopy
 from math import isfinite
+from hashlib import sha256
+import json
 
 from rec08_economic_comparison_model import housing_window
 from housing_finance_model import housing_finance_hypothesis, housing_reconciliation_limit
@@ -66,6 +68,17 @@ def _fx(value):
     return value
 
 
+def _digest(value):
+    return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def housing_source_version():
+    # Conservative invalidation of public references; no private collection read.
+    from data26a_housing_evidence_model import PATH
+    from base_research_expanded_model import DATA
+    return sha256(PATH.read_bytes() + DATA.read_bytes()).hexdigest()
+
+
 def adopt_housing(state, plan, inputs, tax_provision):
     """Only use the reviewed FIN02 inputs, re-evaluate the existing contract."""
     row = inputs["row"]
@@ -90,6 +103,8 @@ def adopt_housing(state, plan, inputs, tax_provision):
              currency=row["currency"], unit=row["unit"],
              charged_months=inputs["charged_months"])
     _save(state, plan, "housing", {"value": h, "eur_fx": eur, "chf_fx": chf,
+        "source_version": housing_source_version() if row["kind"] != "assisted" else None,
+        "source_id": row["id"], "source_fingerprint": _digest({k:v for k,v in row.items() if k != "related_observations"}),
         "conditions": {"limitations": row["limitations"], "contract_terms": row["contract_terms"],
                        "cancellation_terms": row["cancellation_terms"],
                        "utilities_included": row["utilities_included"],
@@ -108,13 +123,14 @@ def adopt_italy(state, plan, inputs):
         raise ValueError("Seleção italiana alterada; revise a hipótese")
     if snapshot is None and visits:
         raise ValueError("Adote uma distribuição italiana antes de incluir seus bilhetes")
-    preview = italy_budget_preview(load_honeymoon(), inputs["variant"], inputs["values"],
+    payload = load_honeymoon()
+    preview = italy_budget_preview(payload, inputs["variant"], inputs["values"],
         _fx(inputs["fx"]), italy_days=plan["italy_days"],
         remaining_allowance_eur=inputs["remaining"], airport_allocations=inputs["allocations"],
         snapshot=snapshot, visits=visits)
     if not preview["eligible"]:
         raise ValueError("Hipótese italiana incompleta")
-    _save(state, plan, "italy", {"value": preview, "eur_fx": inputs["fx"]})
+    _save(state, plan, "italy", {"value": preview, "eur_fx": inputs["fx"], "source_version": _digest(payload)})
 
 
 def common_grocery_reference():
@@ -124,6 +140,13 @@ def common_grocery_reference():
     return {"weekly_eur_couple": common["groceries_eur_week_couple"],
             "source_url": common["source_url"], "checked_at": market["checked_at"],
             "city_specific": False}
+
+
+def grocery_origin(origin, reference):
+    return ("Cesta histórica comum REC08", origin[1] +
+            f' Cesta histórica comum: €{reference["weekly_eur_couple"]:g}/semana/casal; '
+            f'{reference["checked_at"]} · {reference["source_url"]}. '
+            "Não representa preço local confirmado; proporcional aos dias de consumo, não às noites.")
 
 
 def adopt_food(state, plan, *, base_id, window, scenario_id, fx,
@@ -166,9 +189,11 @@ def resolve_adoptions(plan, records, tax_provision):
                       if kind in ("housing", "food") else "Datas, duração, distribuição ou visitas italianas alteradas")
         elif kind == "housing" and value["included_fee_brl"] > housing_reconciliation_limit(value, tax_provision):
             reason = "Provisão de taxas alterada; revise a dedução"
-        elif kind in ("italy", "food"):
+        elif kind in ("housing", "italy", "food"):
             try:
-                if kind == "italy" and value["source_date"] != load_honeymoon()["retrieved_at"]:
+                if kind == "housing" and record.get("source_version") is not None and record["source_version"] != housing_source_version():
+                    reason = "Inventário público de moradia atualizado; revise a referência"
+                elif kind == "italy" and record.get("source_version") != _digest(load_honeymoon()):
                     reason = "Pesquisa italiana atualizada; revise a hipótese"
                 elif kind == "food" and value["reference"] is not None and value["reference"] != common_grocery_reference():
                     reason = "Cesta histórica atualizada; revise a hipótese"

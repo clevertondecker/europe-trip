@@ -77,11 +77,8 @@ def itinerary_cost_composition(data, source_live, plan, result, *, active=None):
                                  use_budget_dining=food.get("use_budget_dining", True),
                                  outings=food.get("outings", 0), spend=food.get("spend", 0))
     if food.get("reference"):
-        origin, detail = origins["groceries"]
-        ref = food["reference"]
-        origins["groceries"] = (origin, detail + f' Cesta histórica comum: €{ref["weekly_eur_couple"]:g}/semana/casal; '
-                                f'{ref["checked_at"]} · {ref["source_url"]}. '
-                                "Não representa preço local confirmado; proporcional aos dias de consumo, não às noites.")
+        from financial_adoption_model import grocery_origin
+        origins["groceries"] = grocery_origin(origins["groceries"], food["reference"])
     terms = {"refundable_deposit_brl": housing["deposit_brl"]} if housing else None
     return compose_budget(scenario, budget, result, custom=True, origins=origins,
                           country=base_country(plan["base_city"]),

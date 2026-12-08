@@ -248,7 +248,8 @@ def render_housing_evidence(plan, base_id, window, eur_fx, chf_fx, tax_provision
                     except ValueError as exc:
                         st.warning(str(exc))
                     else:
-                        st.success("Moradia adotada no orçamento atual; não é uma reserva.")
+                        st.success("Moradia adotada no orçamento atual; não é uma reserva. Parcela líquida considerada: "
+                                   +money_brl(h["known_expense_brl"]-covered)+". Caução fora da despesa.")
             else:
                 st.caption("Para adoção no orçamento, selecione uma referência com imóvel inteiro e capacidade documentados.")
         return {**h,"included_fee_brl":covered,"name":row["name"],"kind":row["kind"],
