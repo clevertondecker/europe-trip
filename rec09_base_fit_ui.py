@@ -299,7 +299,7 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
                     st.caption("Moradia pesquisada")
                     render_housing_value(preview,base,origins)
                     st.caption(scope_label(preview,bases))
-                    st.markdown("**"+eur(amounts.get(base),missing="Pendente")+"**")
+                    st.markdown("**"+eur(amounts.get(base),missing="Pendente")+"** · subtotal DATA47E")
                     stay=(decision or {}).get("cities",{}).get(base,{}).get("stay",{})
                     work=stay.get("coworking") or (coworking or {}).get(base)
                     st.caption("Coworking: "+(work["name"] if work else "Pesquisa pendente"))
@@ -311,22 +311,30 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
     st.markdown("#### Diferenças relevantes")
     if pair is not None:
         a,b=pair["base_ids"]
+        st.markdown("**"+names[a]+" × "+names[b]+"**")
         key=frozenset((a,b))
         claims=[d for d in contrast_rows(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
+        limited=[d for d in _indicative_candidates(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
         chosen=[]
-        for d in claims:
-            if d["favored"] not in {x["favored"] for x in chosen} and len(chosen)<2:
-                chosen.append(d)
-        for d in claims:
-            if len(chosen)>=2:
-                break
-            if d not in chosen:
-                chosen.append(d)
+        # Keep mandatory claims first, then balance equally important claims.
+        for mandatory in (True,False):
+            candidates=[d for d in claims if d["mandatory"]==mandatory]
+            for d in candidates:
+                if d["favored"] not in {x["favored"] for x in chosen} and len(chosen)<2:
+                    chosen.append(d)
+            for d in candidates:
+                if len(chosen)>=2:
+                    break
+                if d not in chosen:
+                    chosen.append(d)
+        # A different kind of evidence can add more context than repeating
+        # the same advantage. Never crowd out a mandatory claim for optional data.
+        if limited and len(chosen)==2 and len({d["favored"] for d in chosen})==1:
+            chosen=chosen[:1]
         for d in chosen:
             st.write(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: {names[d["favored"]]} · '
                      f'{format_minutes(abs(d["delta_minutes"]))} a menos ({SEMANTICS[d["semantics"]]}).')
-        limited=[d for d in _indicative_candidates(practical) if frozenset((d["left"],d["right"]))==key] if practical else []
-        if limited and len({d["favored"] for d in chosen})<2:
+        if limited and len(chosen)<2 and len({d["favored"] for d in chosen})<2:
             d=limited[0]
             st.caption(f'{dests[d["destination_id"]]} · {ROLE[d["role"]]}: '
                        f'{names[d["left"]]} {format_minutes(d["left_minutes"])} ({SEMANTICS[d["semantics"]]}) · '
@@ -337,8 +345,8 @@ def render_decision_summary(projection,*,practical=None,preview=None,origins=Non
         if financial:
             delta=financial["difference_eur"]
             first,second=financial["base_ids"]
-            low=first if delta<0 else second
-            st.caption((names[low]+" · "+eur(abs(delta),missing="Pendente")+" a menos" if delta else "Mesmo subtotal")
+            low,high=(first,second) if delta<0 else (second,first)
+            st.caption((names[low]+" · "+eur(abs(delta),missing="Pendente")+" a menos que "+names[high] if delta else "Mesmo subtotal")
                        +" nas rubricas equivalentes do par. Inclui: "+", ".join(LABELS[k] for k in financial["shared_categories"])
                        +" · Fora: "+(", ".join(LABELS[k] for k in financial["omitted_categories"]) or "nenhuma")
                        +(". Omissões podem inverter a diferença." if financial["unmodeled_difference_can_reverse"] else ". Cesta hipotética."))

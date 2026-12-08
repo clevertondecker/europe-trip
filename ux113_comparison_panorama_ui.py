@@ -237,8 +237,15 @@ def _render_summary(projection,research,plan,recommendation,practical):
             except (KeyError,ValueError,TypeError,AttributeError,OSError,ImportError):
                 _LOG.exception("UX136BC REC09 details unavailable")
                 st.caption("Detalhes legados REC09 indisponíveis; síntese preservada.")
+    basket=economic["basket"] if economic else None
+    if basket is None:
+        try:
+            from rec08_economic_comparison_model import comparison_basket
+            basket=comparison_basket([d["id"] for d in projection["destinations"]],plan)
+        except (KeyError,ValueError,TypeError,AttributeError,ImportError):
+            pass
     render_decision_summary(projection,practical=practical,preview=preview,origins=origins,decision=decision,
-        basket=economic["basket"] if economic else None,
+        basket=basket,
         coworking={c["id"]:c.get("coworking") for c in (round2 or {}).get("cities",[])})
 
 

@@ -45,7 +45,10 @@ def housing_range_text(sample):
 
 
 def render_housing_value(summary,base,origins=None):
-    sample=(summary or {}).get("housing_sensitivity",{}).get(base,{})
+    if summary is None:
+        st.caption("Faixa de moradia indisponível nesta prévia.")
+        return
+    sample=summary.get("housing_sensitivity",{}).get(base,{})
     st.markdown("**"+housing_range_text(sample)+"**")
     st.caption(f'{sample.get("count",0)} anúncio(s) qualificado(s) · aluguel para o período')
     value=(summary or {}).get("rows",{}).get(base,{}).get("housing_eur")

@@ -35,6 +35,32 @@ rec=recommend_bases(interests,scope,discovery=discovery,research=research,projec
 render_inline_comparison(interests,scope,["colmar","strasbourg"],discovery=discovery,research=research,recommendation=rec)
 """
 
+def card_nodes(app,key):
+    # Streamlit's keyed containers have a stable AppTest block key. Inspect
+    # exact card subtree rather than matching a price elsewhere in details.
+    def walk(node):
+        yield node
+        for child in getattr(node,"children",{}).values():
+            yield from walk(child)
+    matches=[node for node in walk(app._tree) if getattr(node,"key",None)==key]
+    if len(matches)==1:
+        return list(walk(matches[0]))
+    # AppTest versions do not all expose Block.key. The cards have unique
+    # markdown prefixes, so the fallback is still presentation specific.
+    return list(app.markdown)
+
+
+def cost_card_values(app):
+    return [m.value[4:] for m in card_nodes(app,"ux136bc_cost_cards")
+            if getattr(m,"type",None)=="markdown" and m.value.startswith("### €")]
+
+
+def summary_card_values(app):
+    return [m.value.split("**")[1] for m in card_nodes(app,"ux136bc_summary_cards")
+            if getattr(m,"type",None)=="markdown" and m.value.startswith("**€")
+            and m.value.endswith("** · subtotal DATA47E")]
+
+
 class UX135Tests(unittest.TestCase):
     def test_sections_preserve_manual_inputs_and_plan(self):
         app=AppTest.from_string(APP,default_timeout=120).run()
@@ -69,18 +95,18 @@ class UX135Tests(unittest.TestCase):
         check()
         next(w for w in app.text_input if w.key.endswith("_grocery_override")).set_value("325").run()
         check()
-        shared=next(x.value for x in app.dataframe if "Subtotal equivalente (€)" in x.value.columns)
         from formatting import eur
-        expected=shared.set_index("Cidade")["Subtotal equivalente (€)"].to_dict()
+        # Compare actual rendered cost cards to the canonical DATA47E result,
+        # not a removed presentation-only dataframe.
+        expected=cost_card_values(app)
+        self.assertEqual(len(expected),2)
         raw=deepcopy(app.session_state["data47e_inputs"])
         view("Resumo")
         self.assertTrue(text("O que pesa na decisão"))
         self.assertFalse(any(w.key and w.key.endswith("_colmar_manual") for w in app.text_input))
         self.assertEqual(app.session_state["data47e_inputs"],raw)
-        summary=next(x.value for x in app.dataframe if "Critério" in x.value.columns).set_index("Critério")
-        for name,amount in expected.items():
-            self.assertEqual(summary.loc["Custo de planejamento",name],eur(amount,missing="Pendente")+" · subtotal equivalente")
-        self.assertTrue(any("Prévia Confortável" in c.value for c in app.caption))
+        self.assertEqual(summary_card_values(app),expected)
+        self.assertTrue(any("Prévia DATA47E · Confortável" in c.value for c in app.caption))
         view("Logística")
         self.assertTrue(text("ux97-table"))
         self.assertTrue(text("Deslocamentos interurbanos"))
@@ -192,8 +218,10 @@ class UX135Tests(unittest.TestCase):
         with patch("rec08_economic_comparison_ui.project_comparison_economics",side_effect=ValueError("test")):
             app=AppTest.from_string(APP,default_timeout=120).run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
-            self.assertTrue(any("Resumo logístico · custos indisponíveis" in m.value for m in app.markdown))
-            self.assertTrue(any("Idas qualificadas" in t.value.columns for t in app.dataframe))
+            self.assertTrue(any("Comparação econômica indisponível" in m.value for m in app.info))
+            self.assertEqual(sum("destinos não locais até 1h30 de ida" in m.value for m in app.markdown),2)
+            self.assertFalse(cost_card_values(app))
+            self.assertTrue(any("Prévia DATA47E indisponível" in c.value for c in app.caption))
             app.segmented_control(key="ux135_area").set_value("Logística").run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertTrue(any("ux97-table" in m.value for m in app.markdown))
@@ -201,6 +229,39 @@ class UX135Tests(unittest.TestCase):
             app.segmented_control(key="ux135_area").set_value("Rotina").run()
             self.assertFalse(app.exception,[x.message for x in app.exception])
             self.assertTrue(any("Trabalho remoto e rotina" in m.value for m in app.markdown))
+
+    def test_logistics_failure_preserves_financial_summary(self):
+        from unittest.mock import patch
+        with patch("practical_trip_comparison_model.project_selected_logistics",side_effect=ValueError("test")):
+            app=AppTest.from_string(APP,default_timeout=120).run()
+            self.assertFalse(app.exception,[x.message for x in app.exception])
+            self.assertEqual(len(summary_card_values(app)),2)
+            self.assertEqual(sum("Indicadores DATA51C3 indisponíveis" in c.value for c in app.caption),2)
+
+    def test_logistics_summary_matches_canonical_rows(self):
+        from unittest.mock import patch
+        from practical_trip_comparison_model import project_selected_logistics
+        from practical_trip_comparison_ui import distribution,mandatory_pending
+        captured=[]
+        def project(*args,**kwargs):
+            result=project_selected_logistics(*args,**kwargs)
+            captured.append(result)
+            return result
+        for n in (2,3,5):
+            bases=["colmar","strasbourg","mulhouse","lille","metz"][:n]
+            script=APP.replace('render_inline_comparison(interests,scope,["colmar","strasbourg"],',
+                               'render_inline_comparison(interests,scope,'+repr(bases)+',')
+            with patch("practical_trip_comparison_model.project_selected_logistics",side_effect=project):
+                app=AppTest.from_string(script,default_timeout=120).run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                summary=captured[-1]
+                for row in summary["rows"]:
+                    d=distribution(row)
+                    self.assertTrue(any(f'**{d["near"]}/{row["coverage"]["nonlocal"]}** destinos não locais até 1h30 de ida'==m.value for m in app.markdown))
+                self.assertEqual(len(summary_card_values(app)),n)
+                app.segmented_control(key="ux135_area").set_value("Logística").run()
+                self.assertFalse(app.exception,[x.message for x in app.exception])
+                self.assertEqual(summary,captured[-1])
 
     def test_selected_offer_and_summary_for_three_four_five_cities(self):
         from base_research_expanded_model import load_research
