@@ -214,7 +214,7 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
     # The same package_cost breakdown drives both aggregate and per-destination
     # amounts. Cumulative cent rounding allocates the same aggregate exactly.
     destination_details = {}
-    from outing_cost_evidence import load_outing_evidence, planning_references_for_destination
+    from outing_cost_evidence import load_outing_evidence, planning_references_for_destination, evidence_for_outing
     try:
         supplementary=load_outing_evidence() if ids else {"schema_version":1,"items":[]}
     except (OSError,ValueError,KeyError,TypeError):
@@ -245,6 +245,9 @@ def route_budget_projection(plan, result, *, catalog=None, routes=None,
             "directional_references": references.get(dest), "fare_adoption_state": fare_status.get(dest),
             "grouping_unresolved": grouped_journey(plan, dest, groups),
             "complementary_references": planning_references_for_destination(dest,supplementary),
+            "selected_ticket_research":tuple(r for r in evidence_for_outing(dest,entry["attraction_ids"],supplementary)["items"]
+                if r["category"]=="ticket" and r.get("attraction_id") in entry["attraction_ids"]
+                and r["status"]=="official_published" and r["amount"] is not None),
             "complementary_pending": ("Última milha e transporte local: quantidade/cobertura a confirmar",
                 "Pernoite externo, apenas se necessário: confirmar noites e preço; não duplicar moradia principal",
                 "Alimentação: não repetir FIN06C1; apenas excedentes não cobertos"),

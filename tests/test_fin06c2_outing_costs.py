@@ -127,50 +127,70 @@ for name in ("low","high"):
         self.assertEqual(app.number_input(key="fin04a_high_test").value,100.8)
 
 
-    def test_amsterdam_one_direction_and_urban_reference(self):
+    def test_amsterdam_comparison_only_and_independent_return(self):
         from attractions_model import load_attractions
         from log01d_fare_planning_model import itinerary_fare_references
         from trip_plan_model import new_plan
         from itinerary_flow_model import add_undated_choices,FRANCE_STAGE
+        from financial_adoption_model import adopt_fare
+        catalog=load_attractions()
+        plan=new_plan(base="strasbourg")
+        refs=itinerary_fare_references(plan,["amsterdam"])["amsterdam"]
+        out=next(r for r in refs["outbound"]["references"] if r["observed_date"]=="2026-12-12")
+        self.assertEqual(out["couple_eur"],138)
+        self.assertIsNone(refs["two_direction_eur"])
+        state={"rec03a_identity":"fin06c2"}
+        with self.assertRaises(ValueError):
+            add_undated_choices(plan,catalog,["amsterdam"],FRANCE_STAGE)
+        with self.assertRaises(ValueError):
+            adopt_fare(state,plan,"amsterdam",{"outbound":out,"inbound":None})
+        self.assertEqual(planning_references_for_destination("amsterdam"),[])
+        evidence=load_outing_evidence(catalog=catalog)
+        refs=planning_references_for_destination("amsterdam",evidence,include_comparison_only=True)
+        self.assertEqual(refs[0]["couple_unit_min"],20)
+        self.assertTrue(refs[0]["comparison_only"])
+
+    def test_basel_documented_free_entry_preserves_historical_catalog(self):
+        from attractions_model import load_attractions
+        from outing_cost_evidence import evidence_for_outing
+        catalog=load_attractions()
+        row=next(a for a in catalog["attractions"] if a["id"]=="basel_munster")
+        self.assertEqual(row["ticket"]["status"],"unknown")
+        evidence=load_outing_evidence(catalog=catalog)
+        before=evidence_for_outing("basel",[],evidence)
+        after=evidence_for_outing("basel",["basel_munster"],evidence)
+        self.assertFalse(any(r.get("attraction_id")=="basel_munster" for r in before["items"]))
+        self.assertEqual([r["amount"] for r in after["items"] if r.get("attraction_id")=="basel_munster"],[0])
+
+    def test_real_new_return_persists_and_removal_reconciles(self):
+        from attractions_model import load_attractions
+        from log01d_fare_planning_model import itinerary_fare_references
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import add_undated_choices,remove_choice,FRANCE_STAGE
         from financial_adoption_model import adopt_fare,decisions
         from financial_adoption_archive import export_financial_decisions,restore_financial_records,publish_restored
         from route_budget_model import current_itinerary_projection
         from data_model import load_data
         from decimal import Decimal
         catalog=load_attractions()
-        plan=add_undated_choices(new_plan(base="strasbourg"),catalog,["amsterdam"],FRANCE_STAGE)
-        refs=itinerary_fare_references(plan,["amsterdam"])["amsterdam"]
-        out=next(r for r in refs["outbound"]["references"] if r["observed_date"]=="2026-12-12")
-        self.assertEqual(out["couple_eur"],138)
+        plan=add_undated_choices(new_plan(base="metz"),catalog,["colmar"],FRANCE_STAGE)
+        refs=itinerary_fare_references(plan,["colmar"])["colmar"]
+        out=next(r for r in refs["outbound"]["references"] if r["couple_eur"]==58)
+        back=next(r for r in refs["inbound"]["references"] if r["couple_eur"]==88)
         state={"rec03a_identity":"fin06c2"}
-        baseline=current_itinerary_projection(load_data(),False,plan,catalog=catalog)
-        adopt_fare(state,plan,"amsterdam",{"outbound":out,"inbound":None})
-        report=current_itinerary_projection(load_data(),False,plan,catalog=catalog,adoptions=decisions(state,plan))
-        detail=report["destination_details"]["amsterdam"]
-        self.assertEqual(detail["known_brl"],Decimal("869.40"))
-        self.assertTrue(any("retorno" in item.lower() for item in detail["pending"]))
-        self.assertEqual(detail["complementary_references"][0]["couple_unit_min"],20)
+        adopt_fare(state,plan,"colmar",{"outbound":out,"inbound":back})
+        def project(p,s):
+            return current_itinerary_projection(load_data(),False,p,catalog=catalog,adoptions=decisions(s,p))
+        report=project(plan,state)
+        self.assertEqual(report["destination_details"]["colmar"]["known_brl"],Decimal("919.80"))
         self.assertEqual(sum(row["amount_brl"] for row in report["rows"]),report["partial_total_brl"])
         archive=export_financial_decisions(state,plan)
         fresh={"rec03a_identity":"fin06c2"}
         publish_restored(fresh,plan,restore_financial_records(archive,plan))
-        restored=current_itinerary_projection(load_data(),False,plan,catalog=catalog,adoptions=decisions(fresh,plan))
-        self.assertEqual(restored["partial_total_brl"],report["partial_total_brl"])
-        self.assertEqual(restored["destination_details"]["amsterdam"]["fare_adoption_state"],"adopted")
-        self.assertEqual(baseline["destination_details"]["amsterdam"]["fare_adoption_state"],None)
-
-    def test_basel_general_admission_is_documented_zero_only_when_selected(self):
-        from attractions_model import load_attractions,load_base_routes,package_cost
-        catalog=load_attractions()
-        row=next(a for a in catalog["attractions"] if a["id"]=="basel_munster")
-        self.assertEqual(row["ticket"]["status"],"operator_published")
-        self.assertEqual(row["ticket"]["amount"],0)
-        before=package_cost(catalog,load_base_routes(),"mulhouse",[],planned_destination_ids=["basel"])
-        after=package_cost(catalog,load_base_routes(),"mulhouse",["basel_munster"])
-        self.assertEqual(before["known_by_currency"],after["known_by_currency"])
-        self.assertEqual([r["known_eur"] for r in after["breakdown"] if r.get("attraction_id")=="basel_munster"],[0])
-        self.assertFalse(any(r.get("attraction_id")=="basel_munster" for r in before["breakdown"]))
-
+        self.assertEqual(project(plan,fresh)["partial_total_brl"],report["partial_total_brl"])
+        self.assertEqual(project(plan,fresh)["destination_details"]["colmar"]["fare_adoption_state"],"adopted")
+        removed=remove_choice(plan,catalog,"colmar")
+        self.assertNotIn("colmar",project(removed,fresh)["destination_details"])
 
     def test_common_scope_does_not_compare_partial_or_grouped_destinations(self):
         from tests.test_log01d_fare_planning import fare,visit,projection

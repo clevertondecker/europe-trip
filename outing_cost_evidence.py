@@ -48,9 +48,15 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
     # in the existing supplemental catalog and excluded from legacy sums.
     from evidence_validation import is_https_url, parse_iso_date
     seen=set()
+    comparison_destinations=None
+    if catalog is not None and any(r.get("comparison_only") is True for r in data.get("planning_references",[])):
+        from trip01_supplemental_discovery import build_exploration_discovery
+        comparison_destinations={r["id"] for r in build_exploration_discovery(catalog=catalog)["destinations"]}
     for row in data.get("planning_references",[]):
-        if (not row["id"] or row["id"] in seen
-                or (planning_destinations is not None and row["destination_id"] not in planning_destinations)
+        allowed=comparison_destinations if row.get("comparison_only") is True else planning_destinations
+        if (type(row.get("comparison_only",False)) is not bool
+                or not row["id"] or row["id"] in seen
+                or (allowed is not None and row["destination_id"] not in allowed)
                 or row["category"] not in {"local_transport","extra_hotel"}
                 or row["currency"] not in {"EUR","CHF"}
                 or row["unit"] not in {"person_day","group_day","person_oneway","person_ticket","room_night"}
@@ -99,14 +105,15 @@ def evidence_for_outing(destination_id:str,attraction_ids:list[str],
                                for x in items if x.get("source_url")]}
 
 
-def planning_references_for_destination(destination_id, data=None):
+def planning_references_for_destination(destination_id, data=None, *, include_comparison_only=False):
     """Normalize only unit prices for two; never assume number of units/nights."""
     from destination_identity import outing_destination_id
     data=load_outing_evidence() if data is None else validate_evidence(data)
     destination_id=outing_destination_id(destination_id)
     result=[]
     for row in data.get("planning_references",[]):
-        if outing_destination_id(row["destination_id"])!=destination_id:
+        if (outing_destination_id(row["destination_id"])!=destination_id
+                or row.get("comparison_only",False) and not include_comparison_only):
             continue
         multiplier=2 if row["unit"] in {"person_day","person_oneway","person_ticket"} else 1
         result.append({**row,"couple_unit_min":float(Decimal(str(row["amount"]))*multiplier),

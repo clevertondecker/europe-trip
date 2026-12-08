@@ -41,6 +41,12 @@ def render_fare_planning(projection,*,compact=False):
                 st.dataframe([{"Diferença (primeira − segunda)":names[d["base_ids"][0]]+" × "+names[d["base_ids"][1]],
                                "Intervalo (casal)":_range(d["difference_range_eur"])}
                               for d in common["differences"]],hide_index=True,width="stretch")
+            from outing_cost_evidence import planning_references_for_destination
+            for row in common["destination_rows"]:
+                for ref in planning_references_for_destination(row["destination_id"],include_comparison_only=True):
+                    if ref.get("comparison_only"):
+                        st.markdown(f'[{row["destination_id"]} · referência urbana]({ref["source_url"]}): {ref["currency"]} {ref["couple_unit_min"]:g}/casal por unidade')
+                        st.caption(ref["notes"]+" · Somente comparação, destino ainda não selecionável no roteiro.")
             st.caption("Diferenças calculadas apenas nos destinos incluídos em todas as bases; sinal negativo significa menor subtotal da primeira base neste recorte. Não é custo completo, ranking ou economia confirmada. Atrações, urbano e pernoites ficam separados.")
         if result["pairs"]:
             st.markdown("**Comparação nas mesmas viagens**")

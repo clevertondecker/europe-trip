@@ -1009,6 +1009,20 @@
       "validity_period": null,
       "confidence": "unknown",
       "notes": "Não há preço completo verificável para o casal no período de 2027; não considerar gratuito."
+    },
+    {
+      "destination_id": "basel",
+      "attraction_id": "basel_munster",
+      "category": "ticket",
+      "amount": 0,
+      "currency": "CHF",
+      "unit": "couple",
+      "status": "official_published",
+      "source_url": "https://www.basel.com/en/attractions/basler-muenster-bc9d869a33",
+      "verified_at": "2026-12-08",
+      "validity_period": "Entrada geral durante abertura; reconfirmar em 2027.",
+      "confidence": "official",
+      "notes": "Entrada geral gratuita. Torre opcional CHF6 por adulto, mínimo duas pessoas; não integra a visita geral. Fonte da torre: https://www.baslermuenster.ch/infos-kontakt/besuche-und-fuehrungen/turmbesteigung. Referência complementar; não altera o catálogo histórico nem decisões."
     }
   ],
   "planning_references": [
@@ -1118,7 +1132,8 @@
       ],
       "verified_at": "2026-12-08",
       "validity_period": "Tarifa de 2026 publicada, 24h desde início de validade",
-      "notes": "GVB €10/adulto/dia; somente rede GVB, não presume cobertura NS, outros operadores ou transporte interurbano. Dois adultos €20 por janela. Sem garantia de 2027; alternativa a bilhetes avulsos e passes, não acumular."
+      "notes": "GVB €10/adulto/dia; somente rede GVB, não presume cobertura NS, outros operadores ou transporte interurbano. Dois adultos €20 por janela. Sem garantia de 2027; alternativa a bilhetes avulsos e passes, não acumular.",
+      "comparison_only": true
     }
   ]
 }
