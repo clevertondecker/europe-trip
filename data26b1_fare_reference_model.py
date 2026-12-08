@@ -126,12 +126,12 @@ def _validate_return_references(rows, checked):
 def _validate_additional_directions(rows, checked):
     """FIN06C2 bounded directions; preserve the original DATA26B1 denominator."""
     priority={"metz","mulhouse","strasbourg","colmar"}
-    endpoints=priority|{"paris","basel","obernai","belfort"}
+    endpoints=priority|{"paris","basel","obernai","belfort","amsterdam"}
     seen=set()
     for r in rows:
         origin,dest=pair(r)
         travel,research=_day(r["travel_date"]),_day(r["researched_at"])
-        countries=lambda ident: "CH" if ident=="basel" else "FR"
+        countries=lambda ident: {"basel":"CH","amsterdam":"NL"}.get(ident,"FR")
         slug=lambda ident: "bale" if ident=="basel" else ident
         parsed=urlsplit(r["source_url"])
         expected=f"/train/trajet/{slug(origin)}/{slug(dest)}"

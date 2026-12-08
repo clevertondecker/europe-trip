@@ -262,6 +262,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                "Atividades selecionadas":len(d["attraction_ids"]),
                                "Transporte":"Hipótese adotada" if d["fare_adoption_state"]=="adopted" else "Revisar" if d["fare_adoption_state"]=="review" else "Referência / pendente",
                                "Pendências":len(d["pending"])} for d in report["destination_details"].values()],hide_index=True,width="stretch")
+            if report.get("destination_details") and st.checkbox("Detalhar componentes por destino",key="fin06c2_components_"+context+"_"+scope):
+                _render_outing_components(report)
             for dest, detail in report.get("destination_details", {}).items():
                 st.markdown("**" + detail["name"] + "**")
                 value = detail["known_brl"]
@@ -452,3 +454,33 @@ def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
         for field,value in (("low",low),("high",high)):
             st.session_state["fin04a_"+field+"_"+scope+"_shadow"]=float(value)
         st.caption("Faixa preenchida como hipótese editável; não altera decisões adotadas ou valores persistidos.")
+
+
+def _render_outing_components(report):
+    """Present the existing ledger, not a second financial projection."""
+    def amounts(rows):
+        from collections import defaultdict
+        from decimal import Decimal
+        totals=defaultdict(Decimal)
+        for row in rows:
+            totals[row["currency"]]+=Decimal(str(row["known_eur"]))
+        return " + ".join(f"{cur} {value:.2f}" for cur,value in sorted(totals.items())) if totals else "Pendente"
+    records=[]
+    for dest,d in report["destination_details"].items():
+        rows=d["breakdown"]
+        legs={direction:amounts([r for r in rows if r.get("kind")=="rail_direction" and r.get("direction")==direction])
+              for direction in ("outbound","inbound")}
+        if dest==report["base_id"]:
+            legs=dict.fromkeys(legs,"Não aplicável (interurbano)")
+        legacy=[r for r in rows if r.get("kind")=="legacy_roundtrip"]
+        admissions=[r for r in rows if r.get("kind")=="admission"]
+        records.append({"Destino":d["name"],"Ida adotada":legs["outbound"],"Retorno adotado":legs["inbound"],
+            "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
+            "Atrações consideradas":amounts(admissions) if admissions else
+                ("Sem ingresso aplicável" if d["free_visits"] and len(d["free_visits"])==len(d["attraction_ids"]) else "Pendente"),
+            "Urbano / última milha":"Revisar cobertura",
+            "Pernoite externo":"A verificar se necessário",
+            "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
+            "Agrupamento":"Revisar" if d["grouping_unresolved"] else "Não confirmado"})
+    st.dataframe(records,hide_index=True,width="stretch")
+    st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. Ida/volta legada não representa preços independentes. Referências novas só entram nos valores adotados após sua escolha. Adicionais FIN04A são separados e não alteram esse subtotal.")

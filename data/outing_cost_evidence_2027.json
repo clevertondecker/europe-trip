@@ -1104,6 +1104,21 @@
       "verified_at": "2026-12-08",
       "validity_period": "Bilhete unitário 4h, rede regular Cars Fluo Haut-Rhin; tarifa consultada 2026.",
       "notes": "Colmar–Riquewihr–Ribeauvillé via linha regional indicada pelo turismo local. €4 por adulto por bilhete de 4h, não por trecho. Um bilhete do casal €8; duas janelas €16 se necessário. Confirmar horário/linha, integração gratuita com TER elegível e passes Alsa+; não cobrar se já coberto. Não representa custo interurbano integral de todas as bases."
+    },
+    {
+      "id": "amsterdam_gvb_day",
+      "destination_id": "amsterdam",
+      "category": "local_transport",
+      "amount": 10,
+      "currency": "EUR",
+      "unit": "person_day",
+      "source_url": "https://gvb.nl/en/prices",
+      "additional_source_urls": [
+        "https://gvb.nl/en/travel-products/hour-and-day-tickets/gvb-day-ticket"
+      ],
+      "verified_at": "2026-12-08",
+      "validity_period": "Tarifa de 2026 publicada, 24h desde início de validade",
+      "notes": "GVB €10/adulto/dia; somente rede GVB, não presume cobertura NS, outros operadores ou transporte interurbano. Dois adultos €20 por janela. Sem garantia de 2027; alternativa a bilhetes avulsos e passes, não acumular."
     }
   ]
 }

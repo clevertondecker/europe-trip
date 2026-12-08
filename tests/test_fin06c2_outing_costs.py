@@ -12,7 +12,7 @@ class OutingCostResearchTests(unittest.TestCase):
     def test_scoped_observations_and_independent_returns(self):
         fares=load_fare_references()
         rows=fares["additional_directional_references"]
-        self.assertEqual(len(rows),21)
+        self.assertEqual(len(rows),23)
         by_pair={(r["origin_id"],r["destination_id"]):r for r in rows}
         self.assertEqual(by_pair["mulhouse","belfort"]["amount_minor"],600)
         self.assertEqual(by_pair["belfort","mulhouse"]["amount_minor"],600)
@@ -20,6 +20,9 @@ class OutingCostResearchTests(unittest.TestCase):
         self.assertEqual(by_pair["basel","colmar"]["amount_minor"],1800)
         self.assertEqual(by_pair["mulhouse","strasbourg"]["amount_minor"],1100)
         self.assertEqual(by_pair["strasbourg","mulhouse"]["amount_minor"],1600)
+        amsterdam=[r for r in rows if r["destination_id"]=="amsterdam"]
+        self.assertEqual([(r["travel_date"],r["amount_minor"]) for r in amsterdam],[("2026-12-12",6900),("2026-12-13",5700)])
+        self.assertFalse(any(r["origin_id"]=="amsterdam" for r in rows))
         self.assertTrue(all(not r["valid_for_2027"] for r in rows))
         bad=deepcopy(fares)
         bad["additional_directional_references"].append(deepcopy(rows[0]))
@@ -122,3 +125,48 @@ for name in ("low","high"):
         self.assertFalse(app.exception,[e.message for e in app.exception])
         self.assertEqual(app.number_input(key="fin04a_low_test").value,100.8)
         self.assertEqual(app.number_input(key="fin04a_high_test").value,100.8)
+
+
+    def test_amsterdam_one_direction_and_urban_reference(self):
+        from attractions_model import load_attractions
+        from log01d_fare_planning_model import itinerary_fare_references
+        from trip_plan_model import new_plan
+        from itinerary_flow_model import add_undated_choices,FRANCE_STAGE
+        from financial_adoption_model import adopt_fare,decisions
+        from financial_adoption_archive import export_financial_decisions,restore_financial_records,publish_restored
+        from route_budget_model import current_itinerary_projection
+        from data_model import load_data
+        from decimal import Decimal
+        catalog=load_attractions()
+        plan=add_undated_choices(new_plan(base="strasbourg"),catalog,["amsterdam"],FRANCE_STAGE)
+        refs=itinerary_fare_references(plan,["amsterdam"])["amsterdam"]
+        out=next(r for r in refs["outbound"]["references"] if r["observed_date"]=="2026-12-12")
+        self.assertEqual(out["couple_eur"],138)
+        state={"rec03a_identity":"fin06c2"}
+        baseline=current_itinerary_projection(load_data(),False,plan,catalog=catalog)
+        adopt_fare(state,plan,"amsterdam",{"outbound":out,"inbound":None})
+        report=current_itinerary_projection(load_data(),False,plan,catalog=catalog,adoptions=decisions(state,plan))
+        detail=report["destination_details"]["amsterdam"]
+        self.assertEqual(detail["known_brl"],Decimal("869.40"))
+        self.assertTrue(any("retorno" in item.lower() for item in detail["pending"]))
+        self.assertEqual(detail["complementary_references"][0]["couple_unit_min"],20)
+        self.assertEqual(sum(row["amount_brl"] for row in report["rows"]),report["partial_total_brl"])
+        archive=export_financial_decisions(state,plan)
+        fresh={"rec03a_identity":"fin06c2"}
+        publish_restored(fresh,plan,restore_financial_records(archive,plan))
+        restored=current_itinerary_projection(load_data(),False,plan,catalog=catalog,adoptions=decisions(fresh,plan))
+        self.assertEqual(restored["partial_total_brl"],report["partial_total_brl"])
+        self.assertEqual(restored["destination_details"]["amsterdam"]["fare_adoption_state"],"adopted")
+        self.assertEqual(baseline["destination_details"]["amsterdam"]["fare_adoption_state"],None)
+
+    def test_basel_general_admission_is_documented_zero_only_when_selected(self):
+        from attractions_model import load_attractions,load_base_routes,package_cost
+        catalog=load_attractions()
+        row=next(a for a in catalog["attractions"] if a["id"]=="basel_munster")
+        self.assertEqual(row["ticket"]["status"],"operator_published")
+        self.assertEqual(row["ticket"]["amount"],0)
+        before=package_cost(catalog,load_base_routes(),"mulhouse",[],planned_destination_ids=["basel"])
+        after=package_cost(catalog,load_base_routes(),"mulhouse",["basel_munster"])
+        self.assertEqual(before["known_by_currency"],after["known_by_currency"])
+        self.assertEqual([r["known_eur"] for r in after["breakdown"] if r.get("attraction_id")=="basel_munster"],[0])
+        self.assertFalse(any(r.get("attraction_id")=="basel_munster" for r in before["breakdown"]))

@@ -17,6 +17,13 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
         raise ValueError("Evidence schema invalid")
     destinations=None if catalog is None else {d["id"] for d in catalog["destinations"]}
     attraction_ids=None if catalog is None else {a["id"] for a in catalog["attractions"]}
+    # Supplemental discovery destinations may have planning evidence without
+    # being part of the 18 historical destinations. Do not expand core items.
+    planning_destinations=destinations
+    if destinations is not None:
+        from ux62_supplemental_outings import supplemental_allowed
+        planning_destinations=destinations|{row["destination_id"] for row in data.get("planning_references",[])
+            if supplemental_allowed(row["destination_id"]) is not None}
     for item in data["items"]:
         if item["category"] not in CATEGORIES or item["status"] not in STATUS:
             raise ValueError("Unsupported cost item")
@@ -43,7 +50,7 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
     seen=set()
     for row in data.get("planning_references",[]):
         if (not row["id"] or row["id"] in seen
-                or (destinations is not None and row["destination_id"] not in destinations)
+                or (planning_destinations is not None and row["destination_id"] not in planning_destinations)
                 or row["category"] not in {"local_transport","extra_hotel"}
                 or row["currency"] not in {"EUR","CHF"}
                 or row["unit"] not in {"person_day","group_day","person_oneway","person_ticket","room_night"}

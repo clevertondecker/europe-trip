@@ -1277,17 +1277,19 @@
       "visit_minutes": 70,
       "visit_minutes_status": "editorial_assumption",
       "ticket": {
-        "amount": null,
-        "currency": null,
+        "amount": 0,
+        "currency": "CHF",
         "per": "adult",
-        "status": "unknown",
-        "validity": null,
-        "notes": "Preço de ingresso não confirmado"
+        "status": "operator_published",
+        "validity": "Entrada geral publicada e consultada em 08/12/2026; reconfirmar em 2027",
+        "notes": "Entrada geral da catedral gratuita durante abertura. Torres são atividade separada CHF6/adulto (mínimo 2 pessoas); não incluídas na visita regular. Não pressupor gratuidade de outras experiências."
       },
       "source_urls": [
-        "https://www.basel.com/en/places-of-interest"
+        "https://www.basel.com/en/places-of-interest",
+        "https://www.basel.com/en/attractions/basler-muenster-bc9d869a33",
+        "https://www.baslermuenster.ch/infos-kontakt/besuche-und-fuehrungen/turmbesteigung"
       ],
-      "checked_at": "2026-11-14",
+      "checked_at": "2026-12-08",
       "opening_hours": null,
       "seasonality": null,
       "coordinates": null,
@@ -1295,7 +1297,7 @@
       "photo": null,
       "confidence": "operator_destination_guide",
       "reservation_required": null,
-      "notes": "Preço de ingresso não confirmado"
+      "notes": "Entrada geral gratuita segundo turismo oficial; torre opcional paga separadamente."
     },
     {
       "id": "basel_townhall",
