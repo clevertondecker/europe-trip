@@ -24,6 +24,11 @@ def validate(root, manifest):
             errors.append(ident+": invalid viewport")
         if not row.get("diagnostics",{}).get("surfaces"):
             errors.append(ident+": missing rendered palette")
+        if not row.get("contrast",{}).get("measured"):
+            errors.append(ident+": missing text contrast evidence")
+        scenario=next((s for s in SCENARIOS if s.id==ident),None)
+        if scenario is None or row.get("fixture")!=scenario.fixture or row.get("navigation_steps")!=[list(step) for step in scenario.steps]:
+            errors.append(ident+": scenario fixture or navigation mismatch")
         images=row.get("images",[])
         if not images or images!=[f"screens/{ident}/{n:03d}.png" for n in range(1,len(images)+1)]:
             errors.append(ident+": invalid image sequence")
@@ -42,6 +47,7 @@ def render(root):
     errors=validate(root,manifest)
     rows=manifest.get("cases",[])
     summary={"sha":manifest.get("sha"),"scenarios":len(rows),"screenshots":sum(len(r["images"]) for r in rows),
+             "contrast_findings":sum(len(r.get("contrast",{}).get("issues",[])) for r in rows),
              "failures":errors,"seconds":round(sum(r.get("seconds",0) for r in rows),2)}
     (root/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     parts=['<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>QA02A — Auditoria visual</title>',

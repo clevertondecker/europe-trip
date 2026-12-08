@@ -19,3 +19,10 @@ Objetivo: ampliar QA01 para executar app.py real, preservar os 22 cenários exis
 
 ## Limitações iniciais
 Bloqueio de recursos externos (mapas, fontes e fotografias externas indisponíveis): registrar como limitação, não como defeito da interface. Avaliar cache de recursos públicos controlados posteriormente, sem liberar rede da aplicação. Primeiro cenário tem wishlist, não visitas oficiais preenchidas. Não reivindicar auditoria completa ou cobertura de todas as subabas até comprovação. QA02B fará avaliação estética, backlog priorizado e seleção de execução por arquivos.
+
+## Segunda etapa — ampliação
+- Fixtures preenchida/vazia/parcial via new_plan, upsert_choice, set_interest; quatro visitas sintéticas com atrações reais do catálogo e períodos opcionais, sem cotações ou horários inventados. Falha parcial injetada apenas na prévia financeira.
+- Cenários adicionais para Itália (descoberta, roteiro, hospedagem, custos), cobertura de pendências, organizador europeu (visitas, calendário semanal/completo, grupos), cotações privadas e personalização financeira.
+- Auditoria de contraste reutiliza o algoritmo QA01 com escopo global opcional; achados preexistentes são diagnóstico, não gate estético.
+- Evidência incremental por cenário; asserções mais fortes de conteúdo em cada subaba da comparação.
+- Ainda falta confirmar todas as rotas, os estados específicos, a matriz de resoluções, os assets externos e a revisão visual por meio da CI. Nenhuma alegação de captura bem-sucedida antes do artefato.

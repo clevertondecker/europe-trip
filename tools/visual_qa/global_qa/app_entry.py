@@ -10,20 +10,13 @@ from isolation import require_isolation
 require_isolation(repo)
 
 import streamlit as st
-from trip_plan_model import new_plan, validate_plan
-from trip01_supplemental_discovery import build_exploration_discovery
-from ux502_destination_interests_model import empty_interests, set_interest
+from fixtures import build_fixture
+from unittest.mock import patch
 from rec03b_handoffs import CHOICE
 
 state = st.session_state
 if not state.get("_qa02_initialized"):
-    plan = new_plan()
-    plan["plan_id"] = "trip-qa02-public-fixture"
-    validate_plan(plan)
-    discovery = build_exploration_discovery()
-    wishes = empty_interests()
-    for dest in ("paris", "colmar", "basel", "strasbourg", "obernai", "wengen", "interlaken"):
-        wishes = set_interest(wishes, dest, "must_visit" if dest in {"paris","wengen"} else "interested", discovery)
+    plan,wishes=build_fixture(os.environ["QA02_FIXTURE"])
     state["advisor_plan"] = plan
     state["ux502_interests"] = wishes
     state["_qa02_initialized"] = True
@@ -34,4 +27,9 @@ if state.get("rec03a_scope", {}).get("confirmed") and not state.get("_qa02_compa
     state[CHOICE] = ["strasbourg", "mulhouse"]
     state["_qa02_comparison_seeded"] = True
 
-runpy.run_path(str(repo / "app.py"), run_name="__main__")
+if os.environ["QA02_FIXTURE"]=="partial":
+    import rec08_economic_comparison_ui as economy
+    with patch.object(economy,"preview_stay_scenarios",side_effect=ValueError("QA02 synthetic unavailable preview")):
+        runpy.run_path(str(repo / "app.py"), run_name="__main__")
+else:
+    runpy.run_path(str(repo / "app.py"), run_name="__main__")

@@ -1,0 +1,50 @@
+"""Deterministic in-memory fixtures constructed through canonical models.
+
+No financial values, transport evidence, booking or official data are synthesized.
+"""
+FIXTURES=("filled","empty","partial")
+WISHES=("paris","colmar","basel","strasbourg","obernai","wengen","interlaken")
+
+def build_fixture(name):
+    from trip_plan_model import new_plan, validate_plan
+    from trip01_supplemental_discovery import build_exploration_discovery
+    from ux502_destination_interests_model import empty_interests, set_interest
+    from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE, destinations, upsert_choice, UNASSIGNED
+    from attractions_model import load_attractions
+    from destination_identity import outing_destination_id
+    if name not in FIXTURES:
+        raise ValueError("Unknown QA fixture")
+    plan=new_plan()
+    plan["plan_id"]="trip-qa02-"+name
+    wishes=empty_interests()
+    if name=="empty":
+        validate_plan(plan)
+        return plan,wishes
+    discovery=build_exploration_discovery()
+    ids={outing_destination_id(d["id"]):d["id"] for d in discovery["destinations"]}
+    for dest in WISHES:
+        wishes=set_interest(wishes,ids[outing_destination_id(dest)],
+                            "must_visit" if dest in {"paris","wengen"} else "interested",discovery)
+    catalog=load_attractions()
+    choices=destinations(catalog)
+    # Two real catalog destinations per stage; prefer recognisable city IDs
+    # but never invent an attraction, visit date or catalog identity.
+    for stage,preferred,period in (
+        (ITALY_STAGE,("italy_rome","italy_amalfi","rome","amalfi"),"Férias na Itália"),
+        (FRANCE_STAGE,("colmar","paris","basel"),"Fim de semana a definir"),
+    ):
+        eligible=[d for d in choices if d["stage"]==stage and d["attractions"] and outing_destination_id(d["id"]) in ids]
+        eligible.sort(key=lambda d:(preferred.index(d["id"]) if d["id"] in preferred else len(preferred),d["id"]))
+        if len({outing_destination_id(d["id"]) for d in eligible})<2:
+            raise RuntimeError("Fixture needs at least two catalog destinations per stage")
+        seen=set()
+        for d in eligible:
+            identity=outing_destination_id(d["id"])
+            if identity in seen: continue
+            seen.add(identity)
+            plan=upsert_choice(plan,catalog,d["id"],[d["attractions"][0]["id"]],
+                               period if len(seen)==1 else UNASSIGNED)
+            wishes=set_interest(wishes,ids[identity],"interested",discovery)
+            if len(seen)==2: break
+    validate_plan(plan)
+    return plan,wishes

@@ -10,11 +10,17 @@ def settled(page):
 
 def segment(page,key,label):
     control=page.locator(".st-key-"+key)
+    button=control.get_by_role("button",name=label,exact=True)
+    if button.count() and button.first.get_attribute("aria-pressed")=="true":
+        return
     control.get_by_text(label, exact=True).click()
     settled(page)
 
 def open_scenario(page, scenario):
     sidebar=page.locator(".st-key-ux64_sidebar_nav_"+str(AREAS.index(scenario.area)))
+    if not sidebar.get_by_role("button").is_visible():
+        opener=page.locator('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"]').first
+        opener.click()
     sidebar.get_by_role("button").click()
     settled(page)
     segment(page,"ux64_public_task",scenario.task)
@@ -26,11 +32,24 @@ def open_scenario(page, scenario):
         segment(page,"ux135_area",scenario.subtab)
         if scenario.subtab != "Resumo":
             expect(page.locator('[data-base]:has([data-field="name"])')).to_have_count(0)
+    for kind,key,label in scenario.steps:
+        if kind=="segment":
+            segment(page,key,label)
+        elif kind=="button":
+            page.locator(".st-key-"+key).get_by_role("button").click()
+            settled(page)
+        elif kind=="tab":
+            tab=page.get_by_role("tab",name=label,exact=True)
+            tab.click()
+            expect(tab).to_have_attribute("aria-selected","true")
+            settled(page)
+        else:
+            raise ValueError("Unknown navigation step")
     main=page.get_by_test_id("stMain")
-    # For subtab labels, a navigation widget alone is not evidence. Require
-    # actual content below it (stronger domain-specific checks follow).
-    if scenario.subtab in ("Logística","Custos","Rotina"):
-        expect(main.locator(".st-key-ux135_area")).to_be_visible()
-    else:
-        expect(main.get_by_text(scenario.marker, exact=True).first).to_be_visible(timeout=120_000)
+    if scenario.marker:
+        expect(main.get_by_text(scenario.marker,exact=True).first).to_be_visible(timeout=120_000)
+    if scenario.marker_css:
+        expect(main.locator(scenario.marker_css).first).to_be_visible(timeout=120_000)
+    if scenario.fixture=="partial":
+        expect(main.get_by_test_id("stAlert").filter(has_text="Prévia financeira inválida ou indisponível")).to_have_count(1)
     settled(page)

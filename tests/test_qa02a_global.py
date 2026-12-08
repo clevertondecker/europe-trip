@@ -10,8 +10,22 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_public_inventory(self):
         self.assertEqual(len(inventory(PUBLIC_TASKS)),11)
         self.assertEqual({s.subtab for s in SCENARIOS if s.subtab},{"Resumo","Logística","Custos","Rotina"})
+        self.assertEqual({s.fixture for s in SCENARIOS},{"filled","empty","partial"})
         with self.assertRaises(ValueError):
             inventory({"Explorar":("New",)})
+
+    def test_fixtures_use_canonical_models(self):
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from itinerary_flow_model import ITALY_STAGE, FRANCE_STAGE
+        for name in ("filled","partial"):
+            plan,wishes=build_fixture(name)
+            self.assertEqual({v["stage"] for v in plan["flexible_visits"]},{ITALY_STAGE,FRANCE_STAGE})
+            self.assertEqual(len(plan["flexible_visits"]),4)
+            self.assertTrue(plan["packages"])
+            self.assertTrue(wishes["items"])
+        plan,wishes=build_fixture("empty")
+        self.assertFalse(plan["flexible_visits"])
+        self.assertFalse(wishes["items"])
 
     def test_no_credentials_in_app_env(self):
         with patch.dict("os.environ",{"GITHUB_TOKEN":"secret","GOOGLE_APPLICATION_CREDENTIALS":"private"}):

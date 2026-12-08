@@ -17,11 +17,13 @@ from .scenarios import SCENARIOS, PROFILES, inventory
 from .isolation import require_isolation, app_environment
 from .navigation import open_scenario, settled
 from .diagnostics import inspect
+from .fixtures import FIXTURES
+from tools.visual_qa.contrast import evaluate_contrast
 
 HERE=Path(__file__).resolve().parent
 
 @contextlib.contextmanager
-def server(repo, output, theme):
+def server(repo, output, theme, fixture):
     require_isolation(repo)
     with tempfile.TemporaryDirectory(prefix="qa02-home-") as tmp:
         home=Path(tmp)
@@ -35,8 +37,10 @@ def server(repo, output, theme):
             cmd+=["--theme.base=dark","--theme.backgroundColor=#101820",
                   "--theme.secondaryBackgroundColor=#202c36","--theme.textColor=#e6edf3",
                   "--theme.primaryColor=#74b9d6"]
-        with (output/"server.log").open("w",encoding="utf-8") as log:
-            proc=subprocess.Popen(cmd,cwd=repo,env=app_environment(home,repo,output),stdout=log,stderr=subprocess.STDOUT)
+        with (output/("server-"+fixture+".log")).open("w",encoding="utf-8") as log:
+            env=app_environment(home,repo,output)
+            env["QA02_FIXTURE"]=fixture
+            proc=subprocess.Popen(cmd,cwd=repo,env=env,stdout=log,stderr=subprocess.STDOUT)
             url=f"http://127.0.0.1:{port}"
             try:
                 for _ in range(120):
@@ -58,7 +62,7 @@ def server(repo, output, theme):
 def capture(browser,url,output,scenario,profile):
     width,height,theme=PROFILES[profile]
     row={"id":scenario.id,"area":scenario.area,"task":scenario.task,"subtab":scenario.subtab,
-         "profile":profile,"viewport":[width,height],"theme":theme,"fixture":"wishlist-seeded",
+         "profile":profile,"viewport":[width,height],"theme":theme,"fixture":scenario.fixture,
          "images":[],"errors":[],"warnings":[]}
     started=time.monotonic()
     folder=output/"screens"/scenario.id
@@ -83,10 +87,12 @@ def capture(browser,url,output,scenario,profile):
         # before collapsing it on narrow screens.
         open_scenario(page,scenario)
         if width<600:
-            button=page.get_by_test_id("stSidebarCollapseButton").get_by_role("button")
+            button=page.locator('[data-testid="stSidebarCollapseButton"] button,button[data-testid="stSidebarCollapseButton"]')
             if button.count() and button.first.is_visible(): button.first.click()
         page.evaluate("async () => {await document.fonts.ready}")
         row["diagnostics"]=inspect(page)
+        row["contrast"]=evaluate_contrast(page,global_scope=True)
+        row["navigation_steps"]=[list(step) for step in scenario.steps]
         g=row["diagnostics"]["geometry"]
         if g["scrollWidth"]>g["width"]+2: row["warnings"].append("Horizontal main overflow")
         main=page.get_by_test_id("stMain")
@@ -140,18 +146,24 @@ def main():
         "profile":args.profile,"area":args.area,"public_inventory":public,
         "expected":[s.id for s in selected],"cases":[],"errors":[],
         "limitations":["All external browser assets blocked, including map tiles, photos and remote fonts.",
-                       "Initial fixture seeds wishlist and comparison, not approved itinerary visits.",
-                       "Visual findings are not yet a contrast certification or global UX acceptance."]}
+                       "Fixtures contain synthetic session-only visits, never user-approved official plans.",
+                       "Contrast audit covers solid DOM text, not images, gradients, canvas or full accessibility."]}
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch()
             manifest["browser"]=browser.version
             try:
-                with server(repo,out,PROFILES[args.profile][2]) as url:
-                    for scenario in selected:
-                        row=capture(browser,url,out,scenario,args.profile)
-                        manifest["cases"].append(row)
-                        print(scenario.id,"screens",len(row["images"]),"errors",len(row["errors"]),flush=True)
+                for fixture in FIXTURES:
+                    group=[s for s in selected if s.fixture==fixture]
+                    if not group: continue
+                    with server(repo,out,PROFILES[args.profile][2],fixture) as url:
+                        for scenario in group:
+                            row=capture(browser,url,out,scenario,args.profile)
+                            manifest["cases"].append(row)
+                            print(scenario.id,"screens",len(row["images"]),"errors",len(row["errors"]),flush=True)
+                            # Save incremental evidence for an interrupted job.
+                            (out/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+                manifest["cases"].sort(key=lambda row: manifest["expected"].index(row["id"]))
             finally: browser.close()
         after=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
         if after!=before: manifest["errors"].append("Tracked checkout mutated")

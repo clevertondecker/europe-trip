@@ -8,23 +8,40 @@ class Scenario:
     task: str
     marker: str
     subtab: str = ""
+    fixture: str = "filled"
+    steps: tuple = ()
+    marker_css: str = ""
 
 SCENARIOS = (
-    Scenario("discover", "Explorar", "Descobrir", "Descobrir lugares"),
+    Scenario("discover", "Explorar", "Descobrir", "Descobrir destinos"),
+    Scenario("discover-italy", "Explorar", "Descobrir", "Descobrir destinos", steps=(("segment","ux501_stage_selector","Lua de mel na Itália"),)),
     Scenario("wishlist", "Explorar", "Minha lista", "Minha lista"),
+    Scenario("wishlist-empty", "Explorar", "Minha lista", "Minha lista",fixture="empty"),
     Scenario("compare", "Explorar", "Comparar bases", "Comparar cidades-base"),
     Scenario("comparison-summary", "Explorar", "Comparar bases", "O que pesa na decisão", "Resumo"),
-    Scenario("comparison-logistics", "Explorar", "Comparar bases", "Logística", "Logística"),
-    Scenario("comparison-costs", "Explorar", "Comparar bases", "Custos", "Custos"),
-    Scenario("comparison-routine", "Explorar", "Comparar bases", "Rotina", "Rotina"),
+    Scenario("comparison-logistics", "Explorar", "Comparar bases", "Onde cada cidade se destaca?", "Logística"),
+    Scenario("comparison-costs", "Explorar", "Comparar bases", "Comparar o custo da estadia", "Custos"),
+    Scenario("comparison-routine", "Explorar", "Comparar bases", "Trabalho remoto e rotina", "Rotina"),
+    Scenario("comparison-partial", "Explorar", "Comparar bases", "O que pesa na decisão","Resumo",fixture="partial"),
     Scenario("coverage", "Explorar", "Cobertura dos dados", "Estado da pesquisa"),
+    Scenario("coverage-pending","Explorar","Cobertura dos dados","",steps=(("segment","ux133a_mode","Pendências"),),marker_css=".st-key-ux133a_pending_query"),
     Scenario("map", "Explorar", "Mapa", "Mapa e destinos"),
-    Scenario("overview", "Planejar", "Visão geral", "Pendências e continuidade"),
-    Scenario("destinations", "Planejar", "Meus destinos", "Meu roteiro"),
+    Scenario("overview", "Planejar", "Visão geral", "Nossa viagem"),
+    Scenario("destinations", "Planejar", "Meus destinos", "",marker_css=".st-key-flow_journey_metrics"),
+    Scenario("destinations-empty", "Planejar", "Meus destinos", "",fixture="empty",marker_css=".st-key-flow_journey_metrics"),
+    Scenario("italy-route","Planejar","Visão geral","Preferências da viagem",steps=(("button","ux121_italy_proposal",""),)),
+    Scenario("italy-housing","Planejar","Visão geral","Hospedagem e deslocamentos",steps=(("button","ux121_italy_proposal",""),("tab","","Hospedagem e logística"))),
+    Scenario("italy-costs","Planejar","Visão geral","Custos da proposta",steps=(("button","ux121_italy_proposal",""),("tab","","Custos"))),
     Scenario("organize", "Planejar", "Organizar", "Organizar nossa viagem"),
-    Scenario("finance", "Orçamento", "Visão financeira", "Abrir simulações"),
+    Scenario("organize-europe","Planejar","Organizar","Organizar nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),)),
+    Scenario("organize-calendar-week","Planejar","Organizar","Organizar nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Semanal")),marker_css=".st-key-ux120_calendar_layout"),
+    Scenario("organize-calendar-full","Planejar","Organizar","Organizar nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Calendário"),("segment","ux120_calendar_layout","Completo")),marker_css=".st-key-ux120_calendar_layout"),
+    Scenario("organize-groups","Planejar","Organizar","Organizar nossa viagem",steps=(("segment","flow_active_stage","Temporada europeia"),("segment","ux120_mode","Viagens agrupadas"))),
+    Scenario("finance", "Orçamento", "Visão financeira", "Visão financeira",marker_css=".st-key-fin05a_dashboard"),
     Scenario("quotes", "Orçamento", "Cotações", "Cotações"),
+    Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
     Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras"),
+    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("tab","","Personalizar gastos"),)),
 )
 AREAS = ("Explorar", "Planejar", "Orçamento")
 PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),
