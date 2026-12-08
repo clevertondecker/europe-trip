@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "baseline": "7871bc2c1a26068678f7ad54897b2e0ba86016b7",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "basel",
+        "destination_id": "colmar",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_dated_rail_service",
+        "duration_kind": "service_duration",
+        "duration_min": 43,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+        "origin_station": "Basel SBB",
+        "destination_station": "Colmar",
+        "service_date": "2026-12-07",
+        "checked_at": "2026-12-07",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "service_sample": {
+          "date": "2026-12-07",
+          "departure_local": "18:51",
+          "arrival_local": "19:34",
+          "duration_min": 43,
+          "transfers": 0
+        },
+        "source_crosscheck": {
+          "status": "corroborated",
+          "concordance": "same_duration_shared_operator_feed",
+          "agreement_kind": "exact_dated_service",
+          "observations": [
+            {
+              "source_url": "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+              "provider": "SNCF Connect",
+              "mode": "rail",
+              "origin_station": "Basel SBB",
+              "destination_station": "Colmar",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 43,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-07",
+              "departure_local": "18:51",
+              "arrival_local": "19:34",
+              "transfers": 0,
+              "service_id": "96272",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "operator",
+              "checked_at": "2026-12-07"
+            },
+            {
+              "source_url": "https://trayn.fr/train/96272/",
+              "provider": "Trayn",
+              "mode": "rail",
+              "origin_station": "Basel SBB",
+              "destination_station": "Colmar",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 43,
+              "duration_kind": "dated_service",
+              "service_date": "2026-12-07",
+              "departure_local": "18:51",
+              "arrival_local": "19:34",
+              "transfers": 0,
+              "service_id": "96272",
+              "average_min": null,
+              "capture_origin": "current_page",
+              "feed_relation": "same_operator_feed",
+              "checked_at": "2026-12-07"
+            }
+          ],
+          "checked_at": "2026-12-07"
+        },
+        "notes": "DATA51C1: TER 96272, 07/12/2026 Basel SBB 18:51–Colmar 19:34. Trecho direto publicado como última perna da opção Genève–Colmar (cabeçalho L21–23, L253–267). Trayn tabela datada 07/12 distingue chegada Colmar 19:34 de partida 19:36 (L21–30). Tabela direta Basel–Colmar 08/12 confirma mesmo serviço mas não usada como corroboração de data 07/12. Mesmo feed SNCF; não confirmação independente, mínimo, tarifa, frequência, operação ou 2027."
+      },
+      "official_capture": {
+        "url": "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+        "service_date": "2026-12-07",
+        "locator": "L21–23,253–267; last passenger leg of Genève–Colmar",
+        "raw_origin": "Basel Sbb",
+        "raw_destination": "Colmar",
+        "service": "TER 96272",
+        "departure": "18:51",
+        "arrival": "19:34"
+      },
+      "secondary_capture": {
+        "url": "https://trayn.fr/train/96272/",
+        "service_date": "2026-12-07",
+        "locator": "L21–30 dated station table",
+        "departure": "18:51",
+        "arrival": "19:34",
+        "intermediate_departure": "19:36",
+        "feed_relation": "same_operator_feed"
+      }
+    }
+  ],
+  "contextual_observations": [
+    {
+      "origin_id": "amsterdam",
+      "outcome": "contract_blocked",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/amsterdam/colmar",
+        "https://www.sncf-connect.com/fr-be/train/horaires/amsterdam/bruxelles",
+        "https://www.sncf-connect.com/fr-be/train/horaires/bruxelles/strasbourg",
+        "https://www.sncf-connect.com/fr-be/train/horaires/strasbourg/colmar"
+      ],
+      "notes": "Full opened option 06/12 (not 08/12): Amsterdam Centraal 14:10 Eurostar 9358→Paris Nord 17:41; Paris Est TGV 2377 18:55→Colmar 21:20, 430 min; 74 min interstation allowance, no urban transfer proof. On 08/12 alternate direct legs Amsterdam Centraal 09:10 Eurostar 9328/9428→Bruxelles Midi 11:06; TGV INOUI Bruxelles 9874 13:17→Strasbourg 17:37; TER 96281 18:21→Colmar 18:51, 581 min, waits 131/44. Long wait and Eurostar outside reviewed composition contract; no promotion. Retain the date-specific option as context, not a representative minimum."
+    },
+    {
+      "origin_id": "lauterbrunnen",
+      "outcome": "context_only",
+      "strategy": "operator_disruption_and_secondary_itinerary_review",
+      "sources": [
+        "https://search.ch/timetable/Lauterbrunnen..Basel-SBB",
+        "https://www.rome2rio.com/Train/Lauterbrunnen/Colmar",
+        "https://lauterbrunnen.swiss/en/destination/getting-here.html"
+      ],
+      "notes": "Opened Swiss planner dated 05/11/2026 L47–56 confirms Interlaken Ost–West interruption until 12/12 02:00 and replacement buses. Secondary integral timetable opened 26/10 L38–55, not 08/12. Do not join Ost to West or splice different dates. No retained same-day integral return."
+    },
+    {
+      "origin_id": "riquewihr",
+      "outcome": "contract_blocked",
+      "strategy": "official_bus_corridor_and_dated_secondary_review",
+      "sources": [
+        "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "https://www.rome2rio.com/Bus/Riquewihr-Poste/COLMAR-Gare-SNCF",
+        "https://www.noel-colmar.com/en/christmas-shuttles"
+      ],
+      "notes": "Rome2Rio opened dated 08/12 L63–79 shows direct bus 816 Riquewihr Poste 09:14→Colmar Gare SNCF 09:46 (32 min), also 06:09→06:41. Official Fluo opened table L37–49 is opposite direction on 07/12 and cannot corroborate reverse clocks. Direct bus not supported by strict explicit-return contract; seasonal Christmas shuttle not assumed for September. Context only."
+    },
+    {
+      "origin_id": "haut_koenigsbourg",
+      "outcome": "contract_blocked",
+      "strategy": "official_seasonal_bus_and_dated_rail_review",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.sncf-connect.com/train/horaires/selestat/colmar"
+      ],
+      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission. Retificação 08/12/2026: revisão visual da página 1 do PDF original: coluna Déc., M8 está branca (linha inativa), ao contrário de Nov., D8 laranja. Dias 12 e 13 de dezembro estão laranja. O cálculo 76 min de 08/12 é INVÁLIDO, não uma amostra de serviço; nenhuma admissão anterior. Horários da linha 500 não validados para setembro de 2027."
+    },
+    {
+      "origin_id": "vianden",
+      "outcome": "context_only",
+      "strategy": "secondary_integral_endpoint_and_calendar_review",
+      "sources": [
+        "https://www.rome2rio.com/Bus/Vianden/Colmar",
+        "https://www.rome2rio.com/s/Vianden/Colmar",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/"
+      ],
+      "notes": "Opened bus page L41–60 begins Luxembourg Gare Centrale despite Vianden label; 5h58 cannot represent a proven integral return. Older integral page (1.6 years) L58–76 gives 7h25 bus and 4h50 bus/train; no current dated leg chain. RGTR 181 context only. No admission."
+    }
+  ]
+}

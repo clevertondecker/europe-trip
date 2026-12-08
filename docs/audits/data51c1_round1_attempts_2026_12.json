@@ -1,0 +1,1627 @@
+{
+  "attempts": [
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "colmar",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/colmar",
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/colmar"
+      ],
+      "notes": "08/12/2026, 19:27–20:51, 84 min, TER 31631 + 96269, espera 22 min. Candidato de admissão REC06 registrado, eficácia pendente de CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse"
+      ],
+      "notes": "08/12/2026, 19:27–21:14, 107 min, TER 31631 + 96269, espera 22 min. Página integral aberta mostrou 07/12; NÃO usada como prova da data 08/12. Composição usa apenas as duas tabelas diretas de 08/12. Eficácia pendente de CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/selestat"
+      ],
+      "notes": "08/12, 19:26–20:00, TER 31720 direto, 34 min, linhas 21–23/287–297; falta corroboração exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg"
+      ],
+      "notes": "08/12, TER 31631 19:27–19:59, direto, 32 min; falta corroboração exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse"
+      ],
+      "notes": "08/12, TER 96269 20:21–21:14, direto, 53 min; verificar conflito/precedência de matriz e corroboração. Não alterar seleção por amostra isolada."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "colmar",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/colmar"
+      ],
+      "notes": "08/12, TGV INOUI 2377 18:55–21:20, direto, Paris Est, 145 min; linhas 21–23/161–166. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz"
+      ],
+      "notes": "08/12, TGV INOUI 2833 17:40–19:04, direto, Paris Est, 84 min; linhas 21–23/67–70. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/mulhouse",
+        "https://www.sncf-connect.com/fr-lu/train/horaires/paris/mulhouse"
+      ],
+      "notes": "08/12, TGV Lyria 9223 18:22–21:03, direto, Paris Gare de Lyon Hall 1 & 2, 161 min; linhas 21–23/195–199. Variante fr-lu abriu 02/12, não corrobora data 08/12."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "strasbourg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg"
+      ],
+      "notes": "08/12, TGV INOUI 2425 18:23–20:08, direto, Paris Est, 105 min; linhas 21–23/124–127. Corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "08/12/2026, 19:27–20:32, 65 min, TER 31631 + TER 87457, espera 23 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "08/12/2026, 19:27–20:52, 85 min, TER 31631 + TER 87457, espera 23 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis"
+      ],
+      "notes": "08/12/2026, 19:27–21:30, 123 min, TER 31631 + TER 96269, espera 22 min. Composição documental, eficácia pendente CI. Página integral indisponível; somente duas tabelas diretas."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "08/12/2026, 17:53–20:32, 159 min, DB SNCF Voyageurs en coopération 9579 + TER 87457, espera 44 min. Composição documental, eficácia pendente CI. Página integral abriu 03/12, excluída da composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "08/12/2026, 17:53–20:52, 179 min, DB SNCF Voyageurs en coopération 9579 + TER 87457, espera 44 min. Composição documental, eficácia pendente CI. Sem afirmar opção mais rápida ou operação."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/selestat"
+      ],
+      "notes": "08/12/2026, 17:53–20:39, 166 min, DB SNCF Voyageurs en coopération 9579 + TER 96269, espera 43 min. Composição documental, eficácia pendente CI. Sem afirmar opção mais rápida ou operação."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis"
+      ],
+      "notes": "08/12/2026, 17:53–21:30, 217 min, DB SNCF Voyageurs en coopération 9579 + TER 96269, espera 43 min. Composição documental, eficácia pendente CI. Página integral abriu 29/11, excluída da composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "saint_louis",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/saint-louis"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–18:59, 145 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "mulhouse",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:13, 159 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "colmar",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/colmar"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:34, 180 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "selestat",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/selestat"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–19:47, 193 min, espera 22 min. Primeira abertura da tabela mostrava 07/12, descartada; reabertura mostra 08/12 e opção 18:51–19:47. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "strasbourg",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg"
+      ],
+      "notes": "08/12/2026, West 16:34–Basel SBB 18:29 IC61 628 via Bern, TER 96272 18:51–20:09, 215 min, espera 22 min. Obras West–Ost, sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "kehl",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, West 15:04–19:32, 268 min. IC61 976 + TER 96234 + TER 87455; 21 min Basel SBB, 43 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "offenburg",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, West 15:04–19:39, 275 min. IC61 976 + TER 96234 + TGV INOUI 9531; 21 min Basel SBB, 39 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "metz",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "2026-12-08, West 16:34–22:16, 342 min. IC61 628 + TER 96272 + TER 30318; 22 min Basel SBB, 40 min Strasbourg. Páginas integrais indisponíveis; só trechos diretos da mesma data. Para Kehl/Offenburg, conexão alternativa de 13 min após chegada 20:09 rejeitada pelo limiar editorial. Sem operação confirmada; eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "haguenau",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau",
+        "https://www.sncf-connect.com/train/horaires/paris/haguenau"
+      ],
+      "notes": "2026-12-08; 173 min. Paris Est 17:53, Strasbourg 19:38–20:10, Haguenau 20:46. Página integral de 02/12 excluída. Eficácia pendente CI; composição, não mínimo."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "baden_baden",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden",
+        "https://www.sncf-connect.com/train/horaires/paris/baden-baden"
+      ],
+      "notes": "2026-12-08; 203 min. Paris Est 11:07, Strasbourg 13:03–13:55, Baden-Baden 14:30. Opções integrais via Offenburg/Karlsruhe observadas, mas não usadas: contrato não admite DB genérico sem prova específica de modo. Eficácia pendente CI; composição, não mínimo."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "belfort",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/belfort"
+      ],
+      "notes": "Tabela abriu 07/12/2026 (L21–23), direto TRAIN NOMAD 39551 Paris Est 06:42–Belfort-Ville 10:47 (245 min, L26–38). Não é a data 08/12; corroboração exata pendente."
+    },
+    {
+      "round": 1,
+      "origin_id": "paris",
+      "destination_id": "dijon",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/dijon"
+      ],
+      "notes": "08/12/2026 (L21–23), TGV INOUI 6741 Paris Gare de Lyon Hall 1 & 2 06:52–Dijon 08:31, 99 min, direto (L26–30). Sem segunda fonte exata."
+    },
+    {
+      "round": 1,
+      "origin_id": "arras",
+      "destination_id": "interlaken",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/interlaken"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "trier",
+      "destination_id": "interlaken",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/treves/interlaken"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "aachen",
+      "destination_id": "obernai",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/aix-la-chapelle/obernai"
+      ],
+      "notes": "Página integral não acessível; nenhum horário oficial completo da direção alvo retornado. Não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "arras",
+      "destination_id": "interlaken",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.thetrainline.com/it/orari-treni/arras-a-interlaken-west"
+      ],
+      "notes": "Tabela 01/12/2026 L247–261, Arras 10:19–Interlaken West 17:22 (423 min, 3 trocas), sem estações de troca ou identificadores. Cache de outra data; não resolve referência anterior nem permite composição."
+    },
+    {
+      "round": 1,
+      "origin_id": "trier",
+      "destination_id": "interlaken",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.rome2rio.com/s/Trier/Interlaken",
+        "https://www.thetrainline.com/train-times/trier-hbf-to-interlaken-ost"
+      ],
+      "notes": "Rome2Rio L32/68–69/110: 486 min via Mannheim e Basel SBB até West, duração agregada sem relógios datados; Trainline 01/12 aponta Ost, não corrobora West. Não tratar como mínimo, não admitir."
+    },
+    {
+      "round": 1,
+      "origin_id": "aachen",
+      "destination_id": "obernai",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.rome2rio.com/s/Aachen/Obernai"
+      ],
+      "notes": "Rome2Rio L33/41/65–66/107: 373 min via Köln, Karlsruhe, Strasbourg; duração agregada sem relógios datados e troca Strasbourg Bahnhof/Strasbourg não qualificada. Cache antigo; não resolve referência anterior."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "2026-12-08, 19:27–21:09, 102 min. TER 31631 + TGV INOUI 5500; esperas Strasbourg 22 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "baden_baden",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden"
+      ],
+      "notes": "2026-12-08, 09:04–14:30, 326 min. IC61 964 + TER 96254 + DB SNCF Voyageurs en coopération 9583; esperas Basel Sbb 51 min, Strasbourg 46 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "baden_baden",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden"
+      ],
+      "notes": "2026-12-08, 12:37–14:30, 113 min. TER 31717 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 43 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "belfort",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/belfort"
+      ],
+      "notes": "2026-12-08, 16:34–20:10, 216 min. IC61 628 + TER 96272 + TER 30432; esperas Basel Sbb 22 min, Mulhouse 17 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "belfort",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/belfort"
+      ],
+      "notes": "2026-12-08, 17:45–21:00, 195 min. TER 31723 + TER 96235 + TER 30434; esperas Strasbourg 27 min, Mulhouse 36 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "dijon",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/dijon"
+      ],
+      "notes": "2026-12-08, 12:34–17:58, 324 min. IC61 620 + TER 96230 + TGV Lyria 9226; esperas Basel Sbb 82 min, Mulhouse 43 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "dijon",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/dijon"
+      ],
+      "notes": "2026-12-08, 12:15–15:11, 176 min. TER 31617 + TGV INOUI 9879; esperas Strasbourg 22 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "interlaken",
+      "destination_id": "haguenau",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau"
+      ],
+      "notes": "2026-12-08, 16:34–20:53, 259 min. IC61 628 + TER 96272 + TER 32930; esperas Basel Sbb 22 min, Strasbourg 21 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 1,
+      "origin_id": "obernai",
+      "destination_id": "haguenau",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau"
+      ],
+      "notes": "2026-12-08, 19:27–20:53, 86 min. TER 31631 + TER 32930; esperas Strasbourg 31 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "karlsruhe",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 15:04–20:35, 331 min. IC61 976 + TER 96234 + DB SNCF Voyageurs en coopération 9579; esperas Basel Sbb 21 min, Strasbourg 65 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "karlsruhe",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe"
+      ],
+      "notes": "2026-12-08, 17:45–20:35, 170 min. TER 31723 + DB SNCF Voyageurs en coopération 9579; esperas Strasbourg 80 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "karlsruhe",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe"
+      ],
+      "notes": "2026-12-08, 11:07–14:50, 223 min. DB SNCF Voyageurs en coopération 9591 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 52 min. Saída cedo; não comprova retorno após um dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "saverne",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 16:34–21:13, 279 min. IC61 628 + TER 96272 + TER 30318; esperas Basel Sbb 22 min, Strasbourg 40 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "saverne",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne"
+      ],
+      "notes": "2026-12-08, 19:27–21:13, 106 min. TER 31631 + TER 30318; esperas Strasbourg 50 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "saverne",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/saverne"
+      ],
+      "notes": "2026-12-08, 17:53–20:38, 165 min. DB SNCF Voyageurs en coopération 9579 + TER 32036; esperas Strasbourg 16 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "interlaken",
+      "destination_id": "thionville",
+      "strategy": "official_annual_and_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville",
+        "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+        "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+      ],
+      "notes": "2026-12-08, 16:34–23:14, 400 min. IC61 628 + TER 96272 + TER 30318 + TER 88786; esperas Basel Sbb 22 min, Strasbourg 40 min, Metz 30 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "obernai",
+      "destination_id": "thionville",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville"
+      ],
+      "notes": "2026-12-08, 19:27–21:56, 149 min. TER 31631 + TGV INOUI 5500 + TER 88780; esperas Strasbourg 22 min, Metz 24 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "thionville",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/thionville"
+      ],
+      "notes": "2026-12-08, 19:40–21:56, 136 min. TGV INOUI 2839 + TER 88780; esperas Metz 29 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "kehl",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/kehl/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Kehl–Luxembourg opened an eight-month-old page, not current dated evidence. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "kehl",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Kehl/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "offenburg",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/offenbourg/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Offenburg–Luxembourg page unavailable. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "offenburg",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Offenburg/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "saint_louis",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/saint-louis/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Saint-Louis–Luxembourg page unavailable; exact Saint-Louis in Haut-Rhin not another Saint-Louis. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "saint_louis",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/Saint-Louis-Grand-Est-France/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "selestat",
+      "destination_id": "vianden",
+      "strategy": "official_corridor_and_endpoint_review",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/selestat/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF Sélestat–Luxembourg page unavailable. Official RGTR 181 and tourism office confirm final bus corridor, not integral journey. Tandel Schoul closed 02/11–18/12/2026; Diekirch diversion until further notice (RGTR line notice L19–54). No dated whole-chain transfer/endpoint proof; no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "selestat",
+      "destination_id": "vianden",
+      "strategy": "secondary_complete_route_recheck",
+      "outcome": "source_unavailable",
+      "sources": [
+        "https://www.rome2rio.com/s/S%C3%A9lestat/Vianden"
+      ],
+      "notes": "Exact integral page unavailable when opened; alternate search returned other city routes, not this pair. No inferred duration or substitution of another origin."
+    },
+    {
+      "round": 2,
+      "origin_id": "thionville",
+      "destination_id": "freiburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/thionville/metz",
+        "https://www.sncf-connect.com/train/horaires/metz/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/fribourg-en-brisgau",
+        "https://www.sncf-connect.com/train/horaires/thionville/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/thionville/fribourg-en-brisgau"
+      ],
+      "notes": "08/12/2026, 16:04–20:26, 262 min, TER 88743 + TER 30311 + TGV 9531, waits 15/68 min. Direct integral page unavailable; same-date three direct tables and Thionville–Strasbourg full option confirm first two legs. Prior 168-min historical minimum pending, not comparable; preserved in manifest. CI 47894783073 exposed six failures and a change in city category; withdraw promotion, keep original live and full composition in round 2B audit. No coverage gain. Further corroboration required."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "colmar",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/colmar",
+        "https://trayn.fr/train/2377/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2377, 18:55–21:20, 145 min, 0 trocas. SNCF L21–23,161–166; Trayn L35–43,56–61. Original candidate matched. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "strasbourg",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "https://trayn.fr/train/2425/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2425, 18:23–20:08, 105 min, 0 trocas. SNCF L21–23,124–127; Trayn L17–31. Original candidate matched; no service 07/12 is not evidence against 08/12. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "metz",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/metz",
+        "https://trayn.fr/train/2625/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 2625, 18:40–20:10, 90 min, 0 trocas. SNCF L21–23,71–75; Trayn L36–56. Alternative to 2833; 08/12 exact terminal arrival, intermediate Metz on 2833 not assumed from 07/12. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "mulhouse",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/mulhouse",
+        "https://trayn.fr/train/6711/"
+      ],
+      "notes": "2026-12-08, TGV INOUI 6711, 18:52–21:51, 179 min, 0 trocas. SNCF L21–23,223–229; Trayn L39–67. Alternative to 9223; Hall 1 & 2 is same Gare de Lyon. Mulhouse terminal arrival, not intermediate departure. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "dijon",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/dijon",
+        "https://trayn.fr/train/17781/"
+      ],
+      "notes": "2026-12-08, TER 17781, 19:27–22:25, 178 min, 0 trocas. SNCF L21–23,136–146; Trayn L43–75,80–83. Alternative to early 6741; Paris Bercy (not Gare de Lyon) on 08/12 confirmed by dated list and route variation explanation. Dijon Ville is central Dijon. Not a minimum. Same operator feed; no operation or 2027. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "paris",
+      "destination_id": "belfort",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/paris/belfort",
+        "https://trayn.fr/train/39551/",
+        "https://trayn.fr/train/839551/"
+      ],
+      "notes": "SNCF 08/12 L21–23,26–38: TRAIN NOMAD 39551 Paris Est 06:42–Belfort-Ville 10:49. Trayn 39551 unavailable; 839551 has same corridor and 07/12 arrival 10:47, different service identifier, 08/12 list describes Mulhouse terminus and intermediate Belfort departure 10:51. No proven exact service identity or 08/12 Belfort arrival. Do not promote."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "colmar",
+      "strategy": "exact_dated_service_operator_segment_and_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/fr-ch/train/horaires/geneve/colmar",
+        "https://trayn.fr/train/96272/",
+        "https://www.sncf-connect.com/train/horaires/bale/colmar"
+      ],
+      "notes": "07/12, TER 96272, 18:51–19:34, 43 min. SNCF Genève–Colmar L21–23/264–267; Trayn 07/12 stop table L21–30 arrival (not 19:36 departure). Direct SNCF page 08/12 same clocks for context only. Same operator feed, no independent operation guarantee. CI pending."
+    },
+    {
+      "round": 2,
+      "destination_id": "colmar",
+      "origin_id": "amsterdam",
+      "outcome": "contract_blocked",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/amsterdam/colmar",
+        "https://www.sncf-connect.com/fr-be/train/horaires/amsterdam/bruxelles",
+        "https://www.sncf-connect.com/fr-be/train/horaires/bruxelles/strasbourg",
+        "https://www.sncf-connect.com/fr-be/train/horaires/strasbourg/colmar"
+      ],
+      "notes": "Full opened option 06/12 (not 08/12): Amsterdam Centraal 14:10 Eurostar 9358→Paris Nord 17:41; Paris Est TGV 2377 18:55→Colmar 21:20, 430 min; 74 min interstation allowance, no urban transfer proof. On 08/12 alternate direct legs Amsterdam Centraal 09:10 Eurostar 9328/9428→Bruxelles Midi 11:06; TGV INOUI Bruxelles 9874 13:17→Strasbourg 17:37; TER 96281 18:21→Colmar 18:51, 581 min, waits 131/44. Long wait and Eurostar outside reviewed composition contract; no promotion. Retain the date-specific option as context, not a representative minimum."
+    },
+    {
+      "round": 2,
+      "destination_id": "colmar",
+      "origin_id": "lauterbrunnen",
+      "outcome": "context_only",
+      "strategy": "operator_disruption_and_secondary_itinerary_review",
+      "sources": [
+        "https://search.ch/timetable/Lauterbrunnen..Basel-SBB",
+        "https://www.rome2rio.com/Train/Lauterbrunnen/Colmar",
+        "https://lauterbrunnen.swiss/en/destination/getting-here.html"
+      ],
+      "notes": "Opened Swiss planner dated 05/11/2026 L47–56 confirms Interlaken Ost–West interruption until 12/12 02:00 and replacement buses. Secondary integral timetable opened 26/10 L38–55, not 08/12. Do not join Ost to West or splice different dates. No retained same-day integral return."
+    },
+    {
+      "round": 2,
+      "destination_id": "colmar",
+      "origin_id": "riquewihr",
+      "outcome": "contract_blocked",
+      "strategy": "official_bus_corridor_and_dated_secondary_review",
+      "sources": [
+        "https://services.fluo.grandest.fr/fr/schedules/line/30671",
+        "https://www.rome2rio.com/Bus/Riquewihr-Poste/COLMAR-Gare-SNCF",
+        "https://www.noel-colmar.com/en/christmas-shuttles"
+      ],
+      "notes": "Rome2Rio opened dated 08/12 L63–79 shows direct bus 816 Riquewihr Poste 09:14→Colmar Gare SNCF 09:46 (32 min), also 06:09→06:41. Official Fluo opened table L37–49 is opposite direction on 07/12 and cannot corroborate reverse clocks. Direct bus not supported by strict explicit-return contract; seasonal Christmas shuttle not assumed for September. Context only."
+    },
+    {
+      "round": 2,
+      "destination_id": "colmar",
+      "origin_id": "haut_koenigsbourg",
+      "outcome": "contract_blocked",
+      "strategy": "official_seasonal_bus_and_dated_rail_review",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.sncf-connect.com/train/horaires/selestat/colmar"
+      ],
+      "notes": "PDF page 1 visually reviewed: 08/12 orange calendar, winter L500 château 15:35→Sélestat Gare SNCF 16:05 (last return); TER 96227 Sélestat 16:41→Colmar 16:51, 76 min elapsed, 36 min nominal wait, SNCF 08/12 L21–23/110–112. Earlier 16:11 departure allows only 6 min, rejected. Manual bus+rail evidence does not satisfy retained GTFS multimodal return contract. Winter calendar cannot represent September 2027; no admission. Retificação 08/12/2026: revisão visual da página 1 do PDF original: coluna Déc., M8 está branca (linha inativa), ao contrário de Nov., D8 laranja. Dias 12 e 13 de dezembro estão laranja. O cálculo 76 min de 08/12 é INVÁLIDO, não uma amostra de serviço; nenhuma admissão anterior. Horários da linha 500 não validados para setembro de 2027."
+    },
+    {
+      "round": 2,
+      "destination_id": "colmar",
+      "origin_id": "vianden",
+      "outcome": "context_only",
+      "strategy": "secondary_integral_endpoint_and_calendar_review",
+      "sources": [
+        "https://www.rome2rio.com/Bus/Vianden/Colmar",
+        "https://www.rome2rio.com/s/Vianden/Colmar",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/"
+      ],
+      "notes": "Opened bus page L41–60 begins Luxembourg Gare Centrale despite Vianden label; 5h58 cannot represent a proven integral return. Older integral page (1.6 years) L58–76 gives 7h25 bus and 4h50 bus/train; no current dated leg chain. RGTR 181 context only. No admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 17:21–19:32, 131 min. TER 96234 + TER 87455; esperas Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo destination_to_base. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 17:21–19:39, 138 min. TER 96234 + TGV INOUI 9531; esperas Strasbourg 39 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo destination_to_base. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "colmar",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 18:06–19:32, 86 min. TER 96234 + TER 87455; esperas Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "colmar",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 18:06–19:39, 93 min. TER 96234 + TGV INOUI 9531; esperas Strasbourg 39 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "belfort",
+      "destination_id": "kehl",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "2026-12-08, 17:36–20:32, 176 min. TER 30429 + TER 96238 + TER 87457; esperas Mulhouse 36 min, Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "origin_id": "belfort",
+      "destination_id": "offenburg",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg"
+      ],
+      "notes": "2026-12-08, 17:36–20:52, 196 min. TER 30429 + TER 96238 + TER 87457; esperas Mulhouse 36 min, Strasbourg 43 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027. Papel do catálogo base_to_destination. Eficácia pendente CI."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "obernai",
+      "destination_id": "selestat",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/selestat",
+        "https://trayn.fr/train/31720/"
+      ],
+      "notes": "08/12 SNCF direct TER 31720 19:26–20:00, 34 min, L21–23,287–297. Trayn page unavailable and indexed search returned only generic pages. Do not promote a longer detour through Strasbourg merely to bypass exact direct service review."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "obernai",
+      "destination_id": "strasbourg",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "https://trayn.fr/train/31631/",
+        "https://trayn.fr/train/31629/"
+      ],
+      "notes": "08/12 SNCF direct TER 31631 19:27–19:59, 32 min L21–23,320–327; alternate TER 31629 18:52–19:21 L311–319. Both Trayn pages unavailable; no exact independent corroboration of dated clocks."
+    },
+    {
+      "round": 2,
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "candidate",
+      "origin_id": "strasbourg",
+      "destination_id": "mulhouse",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+        "https://www.sncf-connect.com/train/trajet/strasbourg/mulhouse",
+        "https://trayn.fr/train/96269/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96269"
+      ],
+      "notes": "SNCF dated 08/12 direct TER 96269 20:21–21:14 L21–23,227–232. Trayn 07/12 stop table L29–37 explicitly distinguishes Mulhouse arrival 21:14 from departure 21:16. 08/12 is listed for terminal Basel 21:38, but date-specific link opens generic search, no exact 08/12 intermediate arrival table. SNCF route variant still 08/12, no same-date secondary corroboration. No promotion."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+        "https://www.sncf-connect.com/train/horaires/bale/metz"
+      ],
+      "notes": "DATA51C1: composição 08/12/2026 TER 96272 + TER 30318; 40 min de espera em Strasbourg. Alternativa publicada de 138 min com 12 min de conexão não atende ao limiar editorial. Não é mínimo, confirmação de operação, frequência de fim de semana, tarifa ou 2027. SNCF Basel–Metz L196–205 documents rejected 12-minute connection; reused reviewed direct captures for the 40-minute alternative. CI pending."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "strasbourg",
+      "strategy": "exact_dated_service_crosscheck_trayn",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+        "https://trayn.fr/train/96272/"
+      ],
+      "notes": "DATA51C1: TER 96272, direto em 08/12/2026, Basel SBB 18:51–Strasbourg 20:09. SNCF cabeçalho L21–23 e opção L252–258; Trayn L42–55 lista expressamente terça-feira 8 dezembro com os relógios dos extremos, não usar tabela de paradas de 07/12 para o dia 08/12. Mesmo feed SNCF, sem confirmação independente, mínimo, operação, tarifa ou 2027. CI pending."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "mulhouse",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/mulhouse"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:13, 22 min; lines 305–309, same-day headings checked. Trayn stop table 07/12 L21–30 gives Mulhouse arrival 19:13; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/saint-louis",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/saint-louis"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–18:59, 8 min; lines 183–186, same-day headings checked. Trayn stop table 07/12 L21–30 gives Saint-Louis arrival 18:59; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "round": 2,
+      "origin_id": "basel",
+      "destination_id": "selestat",
+      "strategy": "official_operator_and_dated_crosscheck",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/selestat",
+        "https://trayn.fr/train/96272/",
+        "https://trayn.fr/recherche-train?date=2026-12-08&train=96272",
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/selestat"
+      ],
+      "notes": "SNCF direct table 08/12, TER 96272 18:51–19:47, 56 min; lines 202–208, same-day headings checked. Trayn stop table 07/12 L21–30 gives Sélestat arrival 19:47; on 08/12 the explicit list only confirms terminal Strasbourg arrival, dated link opens generic search. Other SNCF locale variants returned different dates (Mulhouse initially 07/12, later 08/12; Sélestat 06/12). No stable dated intermediate-arrival corroboration on the same date. Do not mix days, no admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 30304, espera 69 min Strasbourg. Primeira opção direta alternativa com 13 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027. CI 47932355288: valid composition but DATA13 reference takes precedence; no new bilateral gain. Retained as context, no policy change."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/selestat"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 96211, espera 41 min Strasbourg. Primeira opção direta alternativa com 11 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "destination_id": "kehl",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/offenbourg"
+      ],
+      "notes": "SNCF Freiburg–Strasbourg dated 08/12 L132–142: CFF 74 09:27–10:00 Offenburg, connection 35 min, TER 87424 10:35–10:53 Kehl intermediate clock. Generic CFF not approved rail-mode/service binding; exact endpoint page unavailable, no admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "destination_id": "offenburg",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/offenbourg"
+      ],
+      "notes": "TGV 9530 06:36 Freiburg, Offenburg intermediate clock 07:14 on dated 08/12 table L59–63; direct endpoint table unavailable. Cannot infer exact arrival from intermediate clock alone; no admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "destination_id": "mulhouse",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/mulhouse"
+      ],
+      "notes": "08/12 official integral 06:27–07:27, DB 5331 to Müllheim 06:48, TER 83260 07:03–07:27, 15 min wait, L40–51. DB mode/service and station binding not approved, no dated separate endpoint capture. Avoid detour via Strasbourg to bypass evidence."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "strategy": "official_full_option_and_rail_chain_review",
+      "destination_id": "colmar",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/colmar",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/mulhouse"
+      ],
+      "notes": "Same-date composition 06:36–08:51 TGV 9530 + TER 96211 via Strasbourg, 41 min wait (L59–63 and L58–62). Integral Freiburg–Colmar page 10/11 shows 11 min connection, not 08/12. More direct corridor via Müllheim/Mulhouse exists; this longer morning sample not promoted until representative outbound impact on Freiburg assessed. No coverage gain."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238 + TGV INOUI 5500; esperas Mulhouse 36 min, Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI 47932355288: valid composition but DATA13 reference takes precedence; no new bilateral gain. Retained as context, no policy change."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "saint_louis",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/saint-louis"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96233; esperas Mulhouse 37 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI 47932355288: valid composition but DATA13 reference takes precedence; no new bilateral gain. Retained as context, no policy change."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "selestat",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+        "https://www.sncf-connect.com/train/horaires/mulhouse/selestat"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 30429 + TER 96238; esperas Mulhouse 36 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI 47932355288: valid composition but DATA13 reference takes precedence; no new bilateral gain. Retained as context, no policy change."
+    },
+    {
+      "round": 3,
+      "origin_id": "colmar",
+      "destination_id": "metz",
+      "strategy": "official_operator_dated_tables",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/metz"
+      ],
+      "notes": "DATA51C1: 2026-12-08 TER 96238 + TGV INOUI 5500; esperas Strasbourg 42 min. Amostra documental vespertina, não mínimo, confirmação de operação, viabilidade completa do passeio, frequência de fim de semana, tarifa ou 2027. CI 47932355288: valid composition but DATA13 reference takes precedence; no new bilateral gain. Retained as context, no policy change."
+    },
+    {
+      "round": 3,
+      "origin_id": "basel",
+      "destination_id": "mulhouse",
+      "strategy": "alternative_terminal_service_exact_calendar_crosscheck",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+        "https://trayn.fr/train/96128/"
+      ],
+      "notes": "DATA51C1: TER 96128 direto, 09/12/2026, Basel SBB 17:08–Mulhouse 17:39; SNCF cabeçalho L21–23 e opção L250–259 (reconsulta mudou data para 09/12); Trayn L42–68, L65 explicita 09/12 e relógios dos extremos, Mulhouse é terminus. Não utilizar tabela intermediária de 04/12 nem misturar data 08/12. Mesmo feed SNCF, não confirmação independente, operação, mínimo, tarifa, frequência ou 2027. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "kehl",
+      "strategy": "official_route_and_secondary_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/trajet/amsterdam/kehl",
+        "https://www.rome2rio.com/Train/Amsterdam/Kehl",
+        "https://www.thetrainline.com/train-times/amsterdam-to-kehl"
+      ],
+      "notes": "SNCF route search shows 11:10–17:32, 382 min, Eurostar + DB SNCF + TER, but cached page lacks verified service date; Eurostar outside current composition contract. Rome2Rio reports via Köln/Karlsruhe/Offenburg about 392 min without dated exact services; Trainline table dated 27/10, not current. No admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "metz",
+      "strategy": "official_full_option_date_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/amsterdam/metz",
+        "https://www.sncf-connect.com/train/horaires/amsterdam/metz"
+      ],
+      "notes": "Search snippet indicated 08/12 but opened English timetable L21–26 dated 02/11/2026, 06:10–12:03, 353 min Eurostar/TGV. Date mismatch and Eurostar outside current contract. No admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "freiburg",
+      "destination_id": "kehl",
+      "strategy": "alternative_dated_operator_table_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/freiburg/strasbourg"
+      ],
+      "notes": "09/12 table L184–194: DB 6 Freiburg 11:27–Offenburg 11:56; TER 87430 departs 12:35, Kehl intermediate clock 12:53 (86 min nominal), 39 min wait. DB service not approved and exact arrival at intermediate Kehl not corroborated. Second strategy exhausted; no admission."
+    },
+    {
+      "round": 3,
+      "origin_id": "basel",
+      "destination_id": "saint_louis",
+      "strategy": "alternative_exact_dated_intermediate_arrival_review",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/fr-ch/train/horaires/bale/saint-louis",
+        "https://trayn.fr/train/96128/"
+      ],
+      "notes": "DATA51C1 rodada 3E: TER 96128, 08/12/2026, Basel SBB 17:08–Saint-Louis 17:16, 8 min. SNCF L21–23,153–156; Trayn L29–41; exact arrival and departure at St-Louis. Mesmo feed SNCF; não confirmação independente, mínimo, frequência de fim de semana, retorno pós-passeio, operação futura ou 2027. Auditoria CI f1c3e4d: retorno unknown, ida qualificada, sem referência produtiva precedente. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "basel",
+      "destination_id": "selestat",
+      "strategy": "alternative_exact_dated_intermediate_arrival_review",
+      "outcome": "admitted",
+      "sources": [
+        "https://www.sncf-connect.com/fr-ch/train/trajet/bale/selestat",
+        "https://trayn.fr/train/96214/",
+        "https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy"
+      ],
+      "notes": "DATA51C1 rodada 3E: TER 96214, 08/12/2026, Basel SBB 08:21–Selestat 09:17, 56 min. SNCF Search snapshot dated 08/12: direct row 08:21–09:17 TER 96214; additional official Basel–Marne-la-Vallée dated 08/12 L21–23,43–49; Trayn L26–36; arrival 09:17, departure 09:19. Reabertura da página direta devolveu 03/10; descartar essa versão, preservar captura da busca de 08/12 e confirmação do serviço na página oficial https://www.sncf-connect.com/train/horaires/bale/marne-la-vallee-chessy. Mesmo feed SNCF; não confirmação independente, mínimo, frequência de fim de semana, retorno pós-passeio, operação futura ou 2027. Auditoria CI f1c3e4d: retorno unknown, ida qualificada, sem referência produtiva precedente. CI pending."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "kehl",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.rome2rio.com/s/Riquewihr/Kehl",
+        "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "Fluo 08/12 L22,37,44,55: Poste 17:24–Colmar Gare SNCF 17:56 (32 min), aviso de perturbação. Rome2Rio L29,59–85: 115 min via tram D até Kehl Rathaus, sem data/serviços completos; tabela Colmar–Strasbourg reabriu 09/12, não combinar com ônibus 08/12. Contrato GTFS multimodal não satisfeito."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "metz",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.sncf-connect.com/train/horaires/colmar/metz",
+        "https://www.rome2rio.com/pt/s/Riquewihr/Metz"
+      ],
+      "notes": "Fluo 08/12 Poste 17:24–Colmar Gare SNCF 17:56 (L44/55); SNCF 08/12 L152–175: 18:06 opção com 10 min antes do trem e 10 min Strasbourg, não aprovada; TGV 5500 19:44–21:09 é opção ferroviária posterior, sem prova de transferência e GTFS integrado. Nenhuma duração integral admitida."
+    },
+    {
+      "round": 3,
+      "origin_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "strategy": "official_bus_calendar_and_exact_corridor_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://services.fluo.grandest.fr/en/schedules/line/30671",
+        "https://www.sncf-connect.com/train/horaires/colmar/mulhouse",
+        "https://www.rome2rio.com/Bus/Riquewihr/Mulhouse"
+      ],
+      "notes": "Fluo 08/12 Poste 17:24–Colmar Gare SNCF 17:56; SNCF 08/12 L275–278 TER 96233 18:23–18:44, espera nominal 27 min. Corredor contextual 80 min, aviso de perturbação e sem identidade/transferência GTFS retida; não admitir."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "kehl",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/kehl"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Strasbourg abriu 09/12, Strasbourg–Kehl 08/12; datas diferentes. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "metz",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/metz"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Metz abriu 30/10, não 12/12. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "haut_koenigsbourg",
+      "destination_id": "mulhouse",
+      "strategy": "official_seasonal_calendar_and_rail_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.haut-koenigsbourg.fr/media/gduhsbbx/chateau-haut-koenigsbourg-ligne-500-fh-2026-web.pdf",
+        "https://www.haut-koenigsbourg.fr/en/practical-informations/the-haut-koenigsbourg-shuttle-bus-l500/",
+        "https://www.sncf-connect.com/train/horaires/selestat/mulhouse"
+      ],
+      "notes": "PDF original p.1 visualizado: M8 de dezembro branco, linha 500 inativa em 08/12; 12 e 13/12 laranja, última saída nominal 15:35–16:05 Sélestat. SNCF Sélestat–Mulhouse abriu 08/12, dia sem linha 500. Não combinar dias, sem itinerário integral GTFS retido. Nenhuma amostra 2027."
+    },
+    {
+      "round": 3,
+      "origin_id": "vianden",
+      "destination_id": "metz",
+      "strategy": "multimodal_corridor_and_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Vianden/Metz",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.sncf-connect.com/train/horaires/luxembourg/metz"
+      ],
+      "notes": "Rome2Rio L29–31: opção 195 min começa Diekirch, não Vianden; alternativa 240 min de ônibus e 211 min multimodal até Metz sem data/serviços completos. SNCF apenas trecho Luxemburgo–Metz. RGTR 181 tem obras Tandel até 18/12 e desvios Diekirch. Sem GTFS integrado."
+    },
+    {
+      "round": 3,
+      "origin_id": "vianden",
+      "destination_id": "mulhouse",
+      "strategy": "multimodal_corridor_and_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/luxembourg/mulhouse",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.rome2rio.com/s/Vianden/Moselle"
+      ],
+      "notes": "SNCF TGV 9879 Luxemburgo 11:15–Mulhouse 13:54 (L97–101), trecho parcial. Resultado Rome2Rio encontrado para Moselle, não destino exato; passa por Mulhouse, não prova itinerário integral. RGTR 181 perturbada, sem transferência GTFS retida."
+    },
+    {
+      "round": 3,
+      "origin_id": "amsterdam",
+      "destination_id": "mulhouse",
+      "strategy": "official_full_option_date_review",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/amsterdam/mulhouse",
+        "https://www.thetrainline.com/train-times/amsterdam-to-mulhouse",
+        "https://www.rome2rio.com/Train/Amsterdam/Mulhouse"
+      ],
+      "notes": "SNCF L21–39: página aberta 15/09/2026, 06:10–13:44 454 min, Eurostar 9310, Paris Nord→Est, 13 min Strasbourg; data histórica, Eurostar fora do contrato, transferência urbana sem prova. Secundárias não corroboram a mesma opção datada."
+    },
+    {
+      "round": 3,
+      "origin_id": "lauterbrunnen",
+      "destination_id": "mulhouse",
+      "strategy": "dated_secondary_and_station_identity_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.thetrainline.com/train-times/lauterbrunnen-to-mulhouse",
+        "https://www.rome2rio.com/s/Lauterbrunnen/Mulhouse"
+      ],
+      "notes": "Trainline L231–244: tabela 10/03/2026, exemplo 10:01–13:09 (188 min, 3 trocas), sem identidade dos serviços. Rome2Rio indica Interlaken Ost e Basel SBB; não confundir West/Ost, não extrapolar operação durante obras. Sem admissão."
+    },
+    {
+      "round": 3,
+      "origin_id": "baden_baden",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Baden-Baden/Vianden-Castle",
+        "https://www.thetrainline.com/en/train-times/baden-baden-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Rome2Rio L74–81: 335 min indicativos para o castelo, sem data/serviços; resumo ferroviário até Luxemburgo não completa Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "belfort",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/belfort/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 05/12, 06:11 Belfort-Montbéliard TGV–12:51 Luxemburgo via Paris, troca Gare de Lyon/Est; não Belfort-Ville nem Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "dijon",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/en-en/train/timetables/dijon/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–35: página 07/12, 07:27–12:51 Luxemburgo via Paris, estações diferentes; falta trecho integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "haguenau",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.thetrainline.com/train-times/haguenau-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Trainline identifica operadores até Luxemburgo; não há opção datada integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "saverne",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.thetrainline.com/en/train-times/saverne-to-luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Trainline identifica operadores até Luxemburgo; não há opção datada integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "thionville",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.rome2rio.com/s/Thionville/Vianden",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Rome2Rio L33–41: 107 min via Luxemburgo e Ettelbruck até Vianden Gemeng; não identifica relógios datados/serviços específicos. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "angers",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/angers/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–33: 03/12, Angers Saint-Laud 07:44–12:51 Luxemburgo, troca Montparnasse/Est; sem itinerário integral até Vianden. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "lorrach",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/lorrach/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Página SNCF do trecho ferroviário indisponível; busca pelo par integral não trouxe opção exata. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "arras",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "Página SNCF do trecho ferroviário indisponível; busca pelo par integral não trouxe opção exata. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "annecy",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/annecy/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 02/12, Annecy 05:29–12:51 Luxemburgo via Paris; sem trecho final auditável. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "besancon",
+      "destination_id": "vianden",
+      "strategy": "rail_feeder_and_official_bus_endpoint_screen",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/besancon/luxembourg",
+        "https://www.mobiliteit.lu/fr/ligne/bus-181-rgtr/",
+        "https://www.visit-vianden.lu/en/faq/"
+      ],
+      "notes": "SNCF L21–36: 06/11, Besançon Viotte 06:37–12:51 Luxemburgo via Paris; sem trecho final auditável. RGTR 181 e informação turística confirmam acesso rodoviário por Ettelbruck/Diekirch; obras e desvios ativos. Não somar mínimos. Sem captura GTFS integral."
+    },
+    {
+      "round": 3,
+      "origin_id": "angers",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/angers/fribourg-en-brisgau",
+        "https://www.thetrainline.com/train-times/angers-to-freiburg-breisgau-hbf"
+      ],
+      "notes": "SNCF integral indisponível; Trainline resumo 342 min mínimo e 477 min médio, sem serviço datado. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "arras",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/arras/fribourg-en-brisgau",
+        "https://www.rome2rio.com/s/Arras/Freiburg-im-Breisgau"
+      ],
+      "notes": "SNCF integral indisponível; Rome2Rio resultado aponta Paris Nord e não identifica opção ferroviária datada integral; excluir resultados Fribourg suíço. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "liege",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/liege/fribourg-en-brisgau",
+        "https://www.thetrainline.com/train-times/liege-to-freiburg-breisgau-hbf"
+      ],
+      "notes": "SNCF integral indisponível; Trainline identifica operadores DB, Eurostar, FlixTrain e SNCF sem evidência datada completa. Nenhuma promoção."
+    },
+    {
+      "round": 3,
+      "origin_id": "namur",
+      "destination_id": "freiburg",
+      "strategy": "official_exact_endpoint_and_secondary_review",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/namur/fribourg-en-brisgau",
+        "https://www.rome2rio.com/s/Namur/Freiburg-im-Breisgau"
+      ],
+      "notes": "SNCF integral indisponível; Rome2Rio L32–43: 425 min via Liège e Frankfurt Airport, sem data e serviço exato, ICE/DB fora do contrato. Nenhuma promoção."
+    }
+  ],
+  "closed_rounds": [
+    1,
+    2,
+    3
+  ]
+}

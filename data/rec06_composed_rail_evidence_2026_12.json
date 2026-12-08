@@ -352,6 +352,26 @@
       "station_id": "de:trier-hbf",
       "country": "DE",
       "route_slug": "treves"
+    },
+    {
+      "station": "Paris Est",
+      "station_id": "fr:paris-est",
+      "place_id": "paris",
+      "country": "FR",
+      "route_slug": "paris",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/paris-est",
+      "locator": "Official station heading Paris Est, Place du 11 novembre 1918, 75010 Paris; lines 30, 48. SNCF dated row explicitly Paris Est.",
+      "review_status": "reviewed_station_binding"
+    },
+    {
+      "station": "Metz",
+      "station_id": "fr:metz-central",
+      "place_id": "metz",
+      "country": "FR",
+      "route_slug": "metz",
+      "source_url": "https://www.garesetconnexions.sncf/fr/gares-services/metz",
+      "locator": "Official station heading Metz L30 and 1 Place du Général de Gaulle, 57000 Metz L48; SNCF dated direct table names Metz.",
+      "review_status": "reviewed_station_binding"
     }
   ],
   "captures": [
@@ -5393,6 +5413,2644 @@
       ],
       "calendar_note": "CFL line 30, p.3 second block, RE 5104 column: Trier-Hbf 09:37, Luxembourg 10:23; no individual weekday restriction in column. Page 4 legend and holidays: Monday 7 December is within 14.12.2025–12.12.2026. Published indicative timetable only.",
       "operation_context": "Published CFL annual timetable, not live operation. Dynamic CFL works page does not independently establish service operation on this date; no guarantee of transfer."
+    },
+    {
+      "id": "data51c1-obe-str-31631",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Obernai - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31631",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 320–327.",
+      "stops": [
+        {
+          "clock": "19:27",
+          "station": "Obernai",
+          "role": "published_departure",
+          "service": "TER 31631"
+        },
+        {
+          "station": "Bischoffsheim",
+          "clock": "19:30",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Rosheim",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dorlisheim",
+          "clock": "19:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Molsheim",
+          "clock": "19:42",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Entzheim Aeroport",
+          "clock": "19:50",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:59",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Obernai",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:27",
+        "arrival": "19:59",
+        "service": "TER 31631",
+        "transfers": 0,
+        "duration_min": 32
+      }
+    },
+    {
+      "id": "data51c1-str-col-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Colmar le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 196–200.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:51",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "20:51",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 30
+      }
+    },
+    {
+      "id": "data51c1-str-mul-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23 and direct option lines 227–232.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "20:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "21:14",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "21:14",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 53
+      }
+    },
+    {
+      "id": "data51c1-par-str-9579",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Paris - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9579",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 120–123, Paris Est.",
+      "stops": [
+        {
+          "clock": "17:53",
+          "station": "Paris Est",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9579"
+        },
+        {
+          "clock": "19:38",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Paris Est",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "17:53",
+        "arrival": "19:38",
+        "service": "DB SNCF Voyageurs en coopération 9579",
+        "transfers": 0,
+        "duration_min": 105
+      }
+    },
+    {
+      "id": "data51c1-str-kehl-87457",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/kehl",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Kehl le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87457",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 126–130.",
+      "stops": [
+        {
+          "clock": "20:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 87457"
+        },
+        {
+          "station": "Krimmeri Meinau",
+          "clock": "20:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:32",
+          "station": "Kehl",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Kehl",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:22",
+        "arrival": "20:32",
+        "service": "TER 87457",
+        "transfers": 0,
+        "duration_min": 10
+      }
+    },
+    {
+      "id": "data51c1-str-off-87457",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Offenbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87457",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 209–216.",
+      "stops": [
+        {
+          "clock": "20:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 87457"
+        },
+        {
+          "station": "Krimmeri Meinau",
+          "clock": "20:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kehl",
+          "clock": "20:32",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kork",
+          "clock": "20:37",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Legelshurst",
+          "clock": "20:40",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Appenweier",
+          "clock": "20:45",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:52",
+          "station": "Offenburg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Offenburg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:22",
+        "arrival": "20:52",
+        "service": "TER 87457",
+        "transfers": 0,
+        "duration_min": 30
+      }
+    },
+    {
+      "id": "data51c1-str-sel-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 706–709.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "clock": "20:39",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "20:39",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 18
+      }
+    },
+    {
+      "id": "data51c1-str-sl-96269",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/saint-louis",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Saint-Louis le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96269",
+      "locator": "Opened Tuesday 8 December heading lines 21–23; direct option lines 200–206.",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96269"
+        },
+        {
+          "station": "Selestat",
+          "clock": "20:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "20:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "21:14",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "21:30",
+          "station": "Saint-Louis",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Saint-Louis",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "21:30",
+        "service": "TER 96269",
+        "transfers": 0,
+        "duration_min": 69
+      }
+    },
+    {
+      "id": "data51c1-int-bas-628",
+      "kind": "retained_official_annual_rail_rows",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "service": "IC61 628",
+      "locator": "Printed pages 310 p.9, 500 p.14; legends 310 pp.12–13, 500 pp.17–18 visually reviewed. BLS works notice lines 18–20.",
+      "stops": [
+        {
+          "clock": "16:34",
+          "station": "Interlaken West",
+          "role": "published_departure",
+          "service": "IC61 628"
+        },
+        {
+          "clock": "18:29",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Interlaken West",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "official_annual_timetable",
+      "direct_option": {
+        "departure": "16:34",
+        "arrival": "18:29",
+        "service": "IC61 628",
+        "transfers": 0,
+        "duration_min": 115
+      },
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-08",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 1
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 9,
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "16:34",
+          "arrival": "17:25"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 14,
+          "service": "IC61 628",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "17:33",
+          "arrival": "18:29"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Visually reviewed timetable 310 p.9 and 500 p.14, legends 310 pp.12–13 and 500 pp.17–18. No operating-day restriction on IC61 628 clocks; notes 17 (310) and 20 (500) are bicycle reservation notes, not operating-day restrictions. Tuesday 8 December 2026 falls within the annual validity. One numbered service through Bern. BLS works require boarding at West; no guarantee the published clocks survive disruptions.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data51c1-bas-saint_louis-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/saint-louis",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Saint-Louis le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 183–186.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "clock": "18:59",
+          "station": "Saint-Louis",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Saint-Louis",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "18:59",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 8
+      }
+    },
+    {
+      "id": "data51c1-bas-mulhouse-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 305–309.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:13",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:13",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 22
+      }
+    },
+    {
+      "id": "data51c1-bas-colmar-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/colmar",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Colmar le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 179–184.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:34",
+          "station": "Colmar",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Colmar",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:34",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 43
+      }
+    },
+    {
+      "id": "data51c1-bas-selestat-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 202–208.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:47",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:47",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 56
+      }
+    },
+    {
+      "id": "data51c1-bas-strasbourg-96272",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96272",
+      "locator": "Opened dated Tuesday 8 December heading lines 21–23 and direct option lines 252–258.",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96272"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "18:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "19:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Selestat",
+          "clock": "19:47",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:09",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "20:09",
+        "service": "TER 96272",
+        "transfers": 0,
+        "duration_min": 78
+      }
+    },
+    {
+      "id": "data51c1-int-bas-976",
+      "kind": "retained_official_annual_rail_rows",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "service": "IC61 976",
+      "locator": "Printed pages 310 p.9 and 500 p.13; calendar legends 310 pp.12–13 and 500 pp.17–18 visually reviewed.",
+      "stops": [
+        {
+          "clock": "15:04",
+          "station": "Interlaken West",
+          "role": "published_departure",
+          "service": "IC61 976"
+        },
+        {
+          "clock": "17:00",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Interlaken West",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "official_annual_timetable",
+      "direct_option": {
+        "departure": "15:04",
+        "arrival": "17:00",
+        "service": "IC61 976",
+        "transfers": 0,
+        "duration_min": 116
+      },
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-08",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 1
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 9,
+          "service": "IC61 976",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "15:04",
+          "arrival": "15:56"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 13,
+          "service": "IC61 976",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "16:04",
+          "arrival": "17:00"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Visually reviewed table 310 p.9, 500 p.13 and legends 310 pp.12–13, 500 pp.17–18 for Tuesday 8 December 2026. Notes 17 and 20 are bicycle reservations; 38 and 53 in 310 apply to restaurant amenities, not operating-day restrictions on clocks. Date within annual validity. Same numbered train via Bern; no operation guarantee during BLS works.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data51c1-bas-strasbourg-96234",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96234",
+      "locator": "Opened dated heading L21–23, direct option L229–236.",
+      "stops": [
+        {
+          "clock": "17:21",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96234"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "17:29",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "17:43",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "18:04",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Selestat",
+          "clock": "18:17",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "18:39",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "17:21",
+        "arrival": "18:39",
+        "service": "TER 96234",
+        "transfers": 0,
+        "duration_min": 78
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-kehl-87455",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/kehl",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Kehl le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 87455",
+      "locator": "Opened dated heading L21–23, direct option L121–125.",
+      "stops": [
+        {
+          "clock": "19:22",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 87455"
+        },
+        {
+          "station": "Krimmeri Meinau",
+          "clock": "19:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:32",
+          "station": "Kehl",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Kehl",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:22",
+        "arrival": "19:32",
+        "service": "TER 87455",
+        "transfers": 0,
+        "duration_min": 10
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-offenburg-9531",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/offenbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Offenbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9531",
+      "locator": "Opened dated heading L21–23, direct option L196–199.",
+      "stops": [
+        {
+          "clock": "19:18",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9531"
+        },
+        {
+          "clock": "19:39",
+          "station": "Offenburg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Offenburg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:18",
+        "arrival": "19:39",
+        "service": "TGV INOUI 9531",
+        "transfers": 0,
+        "duration_min": 21
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-metz-30318",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Metz le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30318",
+      "locator": "Opened dated heading L21–23, direct option L164–171.",
+      "stops": [
+        {
+          "clock": "20:49",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30318"
+        },
+        {
+          "station": "Brumath",
+          "clock": "20:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Saverne",
+          "clock": "21:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Reding",
+          "clock": "21:28",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Morhange",
+          "clock": "21:52",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "22:16",
+          "station": "Metz",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Metz",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:49",
+        "arrival": "22:16",
+        "service": "TER 30318",
+        "transfers": 0,
+        "duration_min": 87
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-haguenau-30564",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Haguenau le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30564",
+      "locator": "Opened dated heading L21–23, direct option L450–459.",
+      "stops": [
+        {
+          "clock": "20:10",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30564"
+        },
+        {
+          "station": "Mundolsheim",
+          "clock": "20:15",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Vendenheim",
+          "clock": "20:19",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Hoerdt",
+          "clock": "20:25",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Weyersheim",
+          "clock": "20:28",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Kurtzenhouse",
+          "clock": "20:32",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Bischwiller",
+          "clock": "20:36",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Marienthal",
+          "clock": "20:40",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:46",
+          "station": "Haguenau",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Haguenau",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:10",
+        "arrival": "20:46",
+        "service": "TER 30564",
+        "transfers": 0,
+        "duration_min": 36
+      }
+    },
+    {
+      "id": "data51c1-paris-strasbourg-9591",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Paris - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9591",
+      "locator": "Opened dated heading L21–23, direct option L77–80.",
+      "stops": [
+        {
+          "clock": "11:07",
+          "station": "Paris Est",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9591"
+        },
+        {
+          "clock": "13:03",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Paris Est",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "11:07",
+        "arrival": "13:03",
+        "service": "DB SNCF Voyageurs en coopération 9591",
+        "transfers": 0,
+        "duration_min": 116
+      }
+    },
+    {
+      "id": "data51c1-strasbourg-baden_baden-9583",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/baden-baden",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Baden-Baden le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9583",
+      "locator": "Opened dated heading L21–23, direct option L153–155.",
+      "stops": [
+        {
+          "clock": "13:55",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9583"
+        },
+        {
+          "clock": "14:30",
+          "station": "Baden-Baden",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Baden-Baden",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "13:55",
+        "arrival": "14:30",
+        "service": "DB SNCF Voyageurs en coopération 9583",
+        "transfers": 0,
+        "duration_min": 35
+      }
+    },
+    {
+      "id": "data51c1-int-bas-964",
+      "kind": "retained_official_annual_rail_rows",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "service": "IC61 964",
+      "locator": "Printed pages 310 p.7, 500 p.11; calendar legends 310 pp.12–13 and 500 pp.17–18 visually reviewed.",
+      "stops": [
+        {
+          "clock": "09:04",
+          "station": "Interlaken West",
+          "role": "published_departure",
+          "service": "IC61 964"
+        },
+        {
+          "clock": "11:00",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Interlaken West",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "official_annual_timetable",
+      "direct_option": {
+        "departure": "09:04",
+        "arrival": "11:00",
+        "service": "IC61 964",
+        "transfers": 0,
+        "duration_min": 116
+      },
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-08",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 1
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 7,
+          "service": "IC61 964",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "09:04",
+          "arrival": "09:56"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 11,
+          "service": "IC61 964",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "10:04",
+          "arrival": "11:00"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Visual review 310 p.7, 500 p.11, legends 310 pp.12–13 and 500 pp.17–18. Notes 17/20 concern bicycles; 18/50 concern restaurant amenities. No operating-day restriction on service clocks. Tuesday 8 December within annual validity; annual schedule only, BLS works require boarding West.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data51c1-int-bas-620",
+      "kind": "retained_official_annual_rail_rows",
+      "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "source_relation": "official_annual_timetable",
+      "raw_source_archived": false,
+      "service": "IC61 620",
+      "locator": "Printed pages 310 p.8, 500 p.12; calendar legends 310 pp.12–13 and 500 pp.17–18 visually reviewed.",
+      "stops": [
+        {
+          "clock": "12:34",
+          "station": "Interlaken West",
+          "role": "published_departure",
+          "service": "IC61 620"
+        },
+        {
+          "clock": "14:29",
+          "station": "Basel Sbb",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Interlaken West",
+      "page_destination": "Basel Sbb",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "official_annual_timetable",
+      "direct_option": {
+        "departure": "12:34",
+        "arrival": "14:29",
+        "service": "IC61 620",
+        "transfers": 0,
+        "duration_min": 115
+      },
+      "annual_calendar": {
+        "valid_from": "2025-12-14",
+        "valid_until": "2026-12-12",
+        "reviewed_service_date": "2026-12-08",
+        "calendar_source_url": "https://data.opentransportdata.swiss/en/dataset/timetablenetex_2026",
+        "weekday": 1
+      },
+      "annual_sections": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 8,
+          "service": "IC61 620",
+          "from": "Interlaken West",
+          "to": "Bern",
+          "departure": "12:34",
+          "arrival": "13:25"
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 12,
+          "service": "IC61 620",
+          "from": "Bern",
+          "to": "Basel SBB",
+          "departure": "13:33",
+          "arrival": "14:29"
+        }
+      ],
+      "annual_calendar_pages": [
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 12
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+          "page": 13
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 17
+        },
+        {
+          "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/500.pdf",
+          "page": 18
+        }
+      ],
+      "calendar_note": "Visual review 310 p.8, 500 p.12, legends 310 pp.12–13 and 500 pp.17–18. Notes 17/20 concern bicycle reservations, not operating-day restrictions. No restriction on service clocks. Tuesday 8 December within annual validity; annual schedule only, BLS works require boarding West.",
+      "operation_context": "BLS works 19 October–12 December 2026 close Interlaken West–Ost to rail traffic; West remains the reference endpoint. Published times may be adjusted. No assumption of service from Ost, last mile or actual operation.",
+      "operation_notice_url": "https://www.bls.ch/de/unternehmen/projekte-und-hintergruende/bauprojekte/interlaken-ost"
+    },
+    {
+      "id": "data51c1-bas-str-96254",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96254",
+      "locator": "Opened dated heading L21–23; L116–123",
+      "stops": [
+        {
+          "clock": "11:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96254"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "11:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "12:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "12:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Selestat",
+          "clock": "12:47",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "13:09",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "11:51",
+        "arrival": "13:09",
+        "service": "TER 96254",
+        "transfers": 0,
+        "duration_min": 78
+      }
+    },
+    {
+      "id": "data51c1-bas-mul-96230",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/bale/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Bâle - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96230",
+      "locator": "Opened dated heading L21–23; L220–224",
+      "stops": [
+        {
+          "clock": "15:51",
+          "station": "Basel Sbb",
+          "role": "published_departure",
+          "service": "TER 96230"
+        },
+        {
+          "station": "Saint-Louis",
+          "clock": "15:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "16:13",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Basel Sbb",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "15:51",
+        "arrival": "16:13",
+        "service": "TER 96230",
+        "transfers": 0,
+        "duration_min": 22
+      }
+    },
+    {
+      "id": "data51c1-mul-dij-9226",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/dijon",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Dijon le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV Lyria 9226",
+      "locator": "Opened dated heading L21–23; L78–81",
+      "stops": [
+        {
+          "clock": "16:56",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TGV Lyria 9226"
+        },
+        {
+          "clock": "17:58",
+          "station": "Dijon",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Dijon",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "16:56",
+        "arrival": "17:58",
+        "service": "TGV Lyria 9226",
+        "transfers": 0,
+        "duration_min": 62
+      }
+    },
+    {
+      "id": "data51c1-obe-str-31717",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Obernai - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31717",
+      "locator": "Opened dated heading L21–23; L205–213",
+      "stops": [
+        {
+          "clock": "12:37",
+          "station": "Obernai",
+          "role": "published_departure",
+          "service": "TER 31717"
+        },
+        {
+          "station": "Bischoffsheim",
+          "clock": "12:41",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Rosheim",
+          "clock": "12:45",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dorlisheim",
+          "clock": "12:50",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Molsheim",
+          "clock": "12:52",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Entzheim Aeroport",
+          "clock": "13:02",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "13:12",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Obernai",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "12:37",
+        "arrival": "13:12",
+        "service": "TER 31717",
+        "transfers": 0,
+        "duration_min": 35
+      }
+    },
+    {
+      "id": "data51c1-obe-str-31617",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Obernai - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31617",
+      "locator": "Opened dated heading L21–23; L197–204",
+      "stops": [
+        {
+          "clock": "12:15",
+          "station": "Obernai",
+          "role": "published_departure",
+          "service": "TER 31617"
+        },
+        {
+          "station": "Bischoffsheim",
+          "clock": "12:18",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Rosheim",
+          "clock": "12:21",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dorlisheim",
+          "clock": "12:25",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Molsheim",
+          "clock": "12:27",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Entzheim Aeroport",
+          "clock": "12:35",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "12:43",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Obernai",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "12:15",
+        "arrival": "12:43",
+        "service": "TER 31617",
+        "transfers": 0,
+        "duration_min": 28
+      }
+    },
+    {
+      "id": "data51c1-str-dij-9879",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/dijon",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Dijon le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9879",
+      "locator": "Opened dated heading L21–23; L79–85",
+      "stops": [
+        {
+          "clock": "13:05",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 9879"
+        },
+        {
+          "station": "Mulhouse",
+          "clock": "13:54",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Belfort - Montbeliard Tgv",
+          "clock": "14:18",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Besancon Franche-Comte Tgv",
+          "clock": "14:41",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "15:11",
+          "station": "Dijon",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Dijon",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "13:05",
+        "arrival": "15:11",
+        "service": "TGV INOUI 9879",
+        "transfers": 0,
+        "duration_min": 126
+      }
+    },
+    {
+      "id": "data51c1-obe-str-31723",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Obernai - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 31723",
+      "locator": "Opened dated heading L21–23; L290–302",
+      "stops": [
+        {
+          "clock": "17:45",
+          "station": "Obernai",
+          "role": "published_departure",
+          "service": "TER 31723"
+        },
+        {
+          "station": "Bischoffsheim",
+          "clock": "17:48",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Rosheim",
+          "clock": "17:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dorlisheim",
+          "clock": "17:55",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Molsheim",
+          "clock": "17:57",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dachstein",
+          "clock": "18:01",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Duttlenheim",
+          "clock": "18:04",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Duppigheim",
+          "clock": "18:07",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Entzheim Aeroport",
+          "clock": "18:11",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Lingolsheim",
+          "clock": "18:16",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Strasbourg Roethig",
+          "clock": "18:18",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "18:24",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Obernai",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "17:45",
+        "arrival": "18:24",
+        "service": "TER 31723",
+        "transfers": 0,
+        "duration_min": 39
+      }
+    },
+    {
+      "id": "data51c1-str-mul-96235",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96235",
+      "locator": "Opened dated heading L21–23; L210–215",
+      "stops": [
+        {
+          "clock": "18:51",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96235"
+        },
+        {
+          "station": "Selestat",
+          "clock": "19:09",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:21",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:44",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:51",
+        "arrival": "19:44",
+        "service": "TER 96235",
+        "transfers": 0,
+        "duration_min": 53
+      }
+    },
+    {
+      "id": "data51c1-mul-bel-30432",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30432",
+      "locator": "Opened dated heading L21–23; L183–193",
+      "stops": [
+        {
+          "clock": "19:30",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30432"
+        },
+        {
+          "station": "Flaxlanden",
+          "clock": "19:34",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Zillisheim",
+          "clock": "19:36",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Illfurth",
+          "clock": "19:39",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Walheim",
+          "clock": "19:43",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Altkirch",
+          "clock": "19:46",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dannemarie",
+          "clock": "19:52",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Montreux-Vieux",
+          "clock": "19:58",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Petit-Croix",
+          "clock": "20:01",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:10",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:30",
+        "arrival": "20:10",
+        "service": "TER 30432",
+        "transfers": 0,
+        "duration_min": 40
+      }
+    },
+    {
+      "id": "data51c1-mul-bel-30434",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/belfort",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Belfort le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30434",
+      "locator": "Opened dated heading L21–23; L194–204",
+      "stops": [
+        {
+          "clock": "20:20",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 30434"
+        },
+        {
+          "station": "Flaxlanden",
+          "clock": "20:24",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Zillisheim",
+          "clock": "20:26",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Illfurth",
+          "clock": "20:30",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Walheim",
+          "clock": "20:33",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Altkirch",
+          "clock": "20:37",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dannemarie",
+          "clock": "20:43",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Montreux-Vieux",
+          "clock": "20:49",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Petit-Croix",
+          "clock": "20:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "21:00",
+          "station": "Belfort-Ville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Belfort-Ville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:20",
+        "arrival": "21:00",
+        "service": "TER 30434",
+        "transfers": 0,
+        "duration_min": 40
+      }
+    },
+    {
+      "id": "data51c1-str-hag-32930",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/haguenau",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Haguenau le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 32930",
+      "locator": "Opened dated heading L21–23; L460–464",
+      "stops": [
+        {
+          "clock": "20:30",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 32930"
+        },
+        {
+          "station": "Bischwiller",
+          "clock": "20:45",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "20:53",
+          "station": "Haguenau",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Haguenau",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:30",
+        "arrival": "20:53",
+        "service": "TER 32930",
+        "transfers": 0,
+        "duration_min": 23
+      }
+    },
+    {
+      "id": "data51c1-str-metz-5500",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Metz le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 5500",
+      "locator": "Opened dated heading L21–23; L161–163",
+      "stops": [
+        {
+          "clock": "20:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TGV INOUI 5500"
+        },
+        {
+          "clock": "21:09",
+          "station": "Metz",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Metz",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:21",
+        "arrival": "21:09",
+        "service": "TGV INOUI 5500",
+        "transfers": 0,
+        "duration_min": 48
+      }
+    },
+    {
+      "id": "data51c1-str-kar-9579",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Karlsruhe le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9579",
+      "locator": "Opened dated heading L21–23; L336–339; not a different train from Paris–Strasbourg 9579.",
+      "stops": [
+        {
+          "clock": "19:44",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9579"
+        },
+        {
+          "clock": "20:35",
+          "station": "Karlsruhe Hbf",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Karlsruhe Hbf",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:44",
+        "arrival": "20:35",
+        "service": "DB SNCF Voyageurs en coopération 9579",
+        "transfers": 0,
+        "duration_min": 51
+      }
+    },
+    {
+      "id": "data51c1-str-kar-9583",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/karlsruhe",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Karlsruhe le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "DB SNCF Voyageurs en coopération 9583",
+      "locator": "Opened dated heading L21–23; L226–229.",
+      "stops": [
+        {
+          "clock": "13:55",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "DB SNCF Voyageurs en coopération 9583"
+        },
+        {
+          "clock": "14:50",
+          "station": "Karlsruhe Hbf",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Karlsruhe Hbf",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "13:55",
+        "arrival": "14:50",
+        "service": "DB SNCF Voyageurs en coopération 9583",
+        "transfers": 0,
+        "duration_min": 55
+      }
+    },
+    {
+      "id": "data51c1-str-sav-30318",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/saverne",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Saverne le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30318",
+      "locator": "Opened dated heading L21–23; L385–388.",
+      "stops": [
+        {
+          "clock": "20:49",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30318"
+        },
+        {
+          "clock": "21:13",
+          "station": "Saverne",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Saverne",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "20:49",
+        "arrival": "21:13",
+        "service": "TER 30318",
+        "transfers": 0,
+        "duration_min": 24
+      }
+    },
+    {
+      "id": "data51c1-str-sav-32036",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/saverne",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Saverne le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 32036",
+      "locator": "Opened dated heading L21–23; L356–368.",
+      "stops": [
+        {
+          "clock": "19:54",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 32036"
+        },
+        {
+          "clock": "20:38",
+          "station": "Saverne",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Saverne",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:54",
+        "arrival": "20:38",
+        "service": "TER 32036",
+        "transfers": 0,
+        "duration_min": 44
+      }
+    },
+    {
+      "id": "data51c1-metz-thio-88780",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/metz/thionville",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Metz - Thionville le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 88780",
+      "locator": "Opened dated heading L21–23; L388–393.",
+      "stops": [
+        {
+          "clock": "21:33",
+          "station": "Metz",
+          "role": "published_departure",
+          "service": "TER 88780"
+        },
+        {
+          "clock": "21:56",
+          "station": "Thionville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Metz",
+      "page_destination": "Thionville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "21:33",
+        "arrival": "21:56",
+        "service": "TER 88780",
+        "transfers": 0,
+        "duration_min": 23
+      }
+    },
+    {
+      "id": "data51c1-metz-thio-88786",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/metz/thionville",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Metz - Thionville le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 88786",
+      "locator": "Opened dated heading L21–23; L394–401.",
+      "stops": [
+        {
+          "clock": "22:46",
+          "station": "Metz",
+          "role": "published_departure",
+          "service": "TER 88786"
+        },
+        {
+          "clock": "23:14",
+          "station": "Thionville",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Metz",
+      "page_destination": "Thionville",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "22:46",
+        "arrival": "23:14",
+        "service": "TER 88786",
+        "transfers": 0,
+        "duration_min": 28
+      }
+    },
+    {
+      "id": "data51c1-par-metz-2839",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/paris/metz",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Paris - Metz le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 2839",
+      "locator": "Opened dated heading L21–23; L76–78.",
+      "stops": [
+        {
+          "clock": "19:40",
+          "station": "Paris Est",
+          "role": "published_departure",
+          "service": "TGV INOUI 2839"
+        },
+        {
+          "clock": "21:04",
+          "station": "Metz",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Paris Est",
+      "page_destination": "Metz",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:40",
+        "arrival": "21:04",
+        "service": "TGV INOUI 2839",
+        "transfers": 0,
+        "duration_min": 84
+      }
+    },
+    {
+      "id": "data51c1-col-str-96234",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Colmar - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96234",
+      "locator": "Opened dated heading L21–23; L181–184",
+      "stops": [
+        {
+          "clock": "18:06",
+          "station": "Colmar",
+          "role": "published_departure",
+          "service": "TER 96234"
+        },
+        {
+          "station": "Selestat",
+          "clock": "18:17",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "18:39",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Colmar",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:06",
+        "arrival": "18:39",
+        "service": "TER 96234",
+        "transfers": 0,
+        "duration_min": 33
+      }
+    },
+    {
+      "id": "data51c1-bel-mul-30429",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/belfort/mulhouse",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Belfort - Mulhouse le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30429",
+      "locator": "Opened dated heading L21–23; L151–157",
+      "stops": [
+        {
+          "clock": "17:36",
+          "station": "Belfort-Ville",
+          "role": "published_departure",
+          "service": "TER 30429"
+        },
+        {
+          "station": "Petit-Croix",
+          "clock": "17:43",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Montreux-Vieux",
+          "clock": "17:45",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Dannemarie",
+          "clock": "17:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Altkirch",
+          "clock": "17:57",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Illfurth",
+          "clock": "18:02",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "18:09",
+          "station": "Mulhouse",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Belfort-Ville",
+      "page_destination": "Mulhouse",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "17:36",
+        "arrival": "18:09",
+        "service": "TER 30429",
+        "transfers": 0,
+        "duration_min": 33
+      }
+    },
+    {
+      "id": "data51c1-mul-str-96238",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96238",
+      "locator": "Opened dated heading L21–23; L227–232",
+      "stops": [
+        {
+          "clock": "18:45",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 96238"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:04",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Selestat",
+          "clock": "19:17",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:39",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:45",
+        "arrival": "19:39",
+        "service": "TER 96238",
+        "transfers": 0,
+        "duration_min": 54
+      }
+    },
+    {
+      "id": "data51c1-fre-str-9530",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Fribourg-en-Brisgau - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TGV INOUI 9530",
+      "locator": "Opened dated heading L21–23; L59–63",
+      "stops": [
+        {
+          "clock": "06:36",
+          "station": "Freiburg (Breisgau) Hbf",
+          "role": "published_departure",
+          "service": "TGV INOUI 9530"
+        },
+        {
+          "station": "Ringsheim Europa-Park",
+          "clock": "06:56",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Offenburg",
+          "clock": "07:14",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "07:40",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Freiburg (Breisgau) Hbf",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "06:36",
+        "arrival": "07:40",
+        "service": "TGV INOUI 9530",
+        "transfers": 0,
+        "duration_min": 64
+      }
+    },
+    {
+      "id": "data51c1-str-metz-30304",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/metz",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Metz le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 30304",
+      "locator": "Opened dated heading L21–23; L67–74",
+      "stops": [
+        {
+          "clock": "08:49",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 30304"
+        },
+        {
+          "station": "Brumath",
+          "clock": "08:59",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Saverne",
+          "clock": "09:13",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Reding",
+          "clock": "09:28",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "station": "Morhange",
+          "clock": "09:51",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "10:16",
+          "station": "Metz",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Metz",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "08:49",
+        "arrival": "10:16",
+        "service": "TER 30304",
+        "transfers": 0,
+        "duration_min": 87
+      }
+    },
+    {
+      "id": "data51c1-str-sel-96211",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Strasbourg - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96211",
+      "locator": "Opened dated heading L21–23; L180–183",
+      "stops": [
+        {
+          "clock": "08:21",
+          "station": "Strasbourg",
+          "role": "published_departure",
+          "service": "TER 96211"
+        },
+        {
+          "clock": "08:39",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Strasbourg",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "08:21",
+        "arrival": "08:39",
+        "service": "TER 96211",
+        "transfers": 0,
+        "duration_min": 18
+      }
+    },
+    {
+      "id": "data51c1-mul-sl-96233",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/saint-louis",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Saint-Louis le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96233",
+      "locator": "Opened dated heading L21–23; L257–259; exact Saint-Louis, not La Chaussée.",
+      "stops": [
+        {
+          "clock": "18:46",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 96233"
+        },
+        {
+          "clock": "19:00",
+          "station": "Saint-Louis",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Saint-Louis",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:46",
+        "arrival": "19:00",
+        "service": "TER 96233",
+        "transfers": 0,
+        "duration_min": 14
+      }
+    },
+    {
+      "id": "data51c1-mul-sel-96238",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/mulhouse/selestat",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Mulhouse - Sélestat le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96238",
+      "locator": "Opened dated heading L21–23; L169–172; first opened table 07/12 discarded, reopened search result and verified heading and direct row 08/12.",
+      "stops": [
+        {
+          "clock": "18:45",
+          "station": "Mulhouse",
+          "role": "published_departure",
+          "service": "TER 96238"
+        },
+        {
+          "station": "Colmar",
+          "clock": "19:04",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:17",
+          "station": "Selestat",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Mulhouse",
+      "page_destination": "Selestat",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "18:45",
+        "arrival": "19:17",
+        "service": "TER 96238",
+        "transfers": 0,
+        "duration_min": 32
+      }
+    },
+    {
+      "id": "data51c1-col-str-96238",
+      "kind": "retained_direct_passenger_option_rows",
+      "source_url": "https://www.sncf-connect.com/train/horaires/colmar/strasbourg",
+      "checked_at": "2026-12-07",
+      "service_date": "2026-12-08",
+      "date_heading": "Quels sont les horaires des trains Colmar - Strasbourg le Mardi 8 décembre 2026 ?",
+      "source_relation": "operator_same_family",
+      "raw_html_archived": false,
+      "service": "TER 96238",
+      "locator": "Opened dated heading L21–23; L199–202; distinct departure from Colmar, not 19:04 arrival.",
+      "stops": [
+        {
+          "clock": "19:06",
+          "station": "Colmar",
+          "role": "published_departure",
+          "service": "TER 96238"
+        },
+        {
+          "station": "Selestat",
+          "clock": "19:17",
+          "role": "intermediate_clock_unspecified"
+        },
+        {
+          "clock": "19:39",
+          "station": "Strasbourg",
+          "role": "published_arrival"
+        }
+      ],
+      "page_origin": "Colmar",
+      "page_destination": "Strasbourg",
+      "passenger_option": "published_direct_passenger_option",
+      "access_method": "opened_dated_table",
+      "opened_table_date": "2026-12-08",
+      "direct_option": {
+        "departure": "19:06",
+        "arrival": "19:39",
+        "service": "TER 96238",
+        "transfers": 0,
+        "duration_min": 33
+      }
     }
   ],
   "journeys": [
@@ -8993,6 +11651,2344 @@
         {
           "station": "Strasbourg",
           "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-colmar-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "colmar",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-col-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Colmar",
+          "arrival": "20:51",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-mulhouse-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "mulhouse",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-mul-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Mulhouse",
+          "arrival": "21:14",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-kehl-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kehl-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Kehl",
+          "arrival": "20:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-offenburg-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-off-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Offenburg",
+          "arrival": "20:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 23,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-saint_louis-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sl-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Saint-Louis",
+          "arrival": "21:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-kehl-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kehl-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Kehl",
+          "arrival": "20:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 44,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-offenburg-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-off-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Offenburg",
+          "arrival": "20:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 44,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-selestat-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sel-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Selestat",
+          "arrival": "20:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-saint_louis-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sl-96269",
+          "service": "TER 96269",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Saint-Louis",
+          "arrival": "21:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-saint_louis-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-saint_louis-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Saint-Louis",
+          "arrival": "18:59",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-mulhouse-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "mulhouse",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-mulhouse-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Mulhouse",
+          "arrival": "19:13",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:mulhouse-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-colmar-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "colmar",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-colmar-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Colmar",
+          "arrival": "19:34",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:colmar-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-selestat-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-selestat-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Selestat",
+          "arrival": "19:47",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-strasbourg-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "strasbourg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-kehl-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-976",
+          "service": "IC61 976",
+          "from": "Interlaken West",
+          "departure": "15:04",
+          "to": "Basel Sbb",
+          "arrival": "17:00",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96234",
+          "service": "TER 96234",
+          "from": "Basel Sbb",
+          "departure": "17:21",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-kehl-87455",
+          "service": "TER 87455",
+          "from": "Strasbourg",
+          "departure": "19:22",
+          "to": "Kehl",
+          "arrival": "19:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 21,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-offenburg-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-976",
+          "service": "IC61 976",
+          "from": "Interlaken West",
+          "departure": "15:04",
+          "to": "Basel Sbb",
+          "arrival": "17:00",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96234",
+          "service": "TER 96234",
+          "from": "Basel Sbb",
+          "departure": "17:21",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-offenburg-9531",
+          "service": "TGV INOUI 9531",
+          "from": "Strasbourg",
+          "departure": "19:18",
+          "to": "Offenburg",
+          "arrival": "19:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 21,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-metz-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-metz-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Metz",
+          "arrival": "22:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-haguenau-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "haguenau",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-haguenau-30564",
+          "service": "TER 30564",
+          "from": "Strasbourg",
+          "departure": "20:10",
+          "to": "Haguenau",
+          "arrival": "20:46",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:haguenau-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 32,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-baden_baden-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "baden_baden",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-paris-strasbourg-9591",
+          "service": "DB SNCF Voyageurs en coopération 9591",
+          "from": "Paris Est",
+          "departure": "11:07",
+          "to": "Strasbourg",
+          "arrival": "13:03",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-baden_baden-9583",
+          "service": "DB SNCF Voyageurs en coopération 9583",
+          "from": "Strasbourg",
+          "departure": "13:55",
+          "to": "Baden-Baden",
+          "arrival": "14:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:baden-baden-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-metz-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-5500",
+          "service": "TGV INOUI 5500",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Metz",
+          "arrival": "21:09",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-baden_baden-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "baden_baden",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-964",
+          "service": "IC61 964",
+          "from": "Interlaken West",
+          "departure": "09:04",
+          "to": "Basel Sbb",
+          "arrival": "11:00",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-str-96254",
+          "service": "TER 96254",
+          "from": "Basel Sbb",
+          "departure": "11:51",
+          "to": "Strasbourg",
+          "arrival": "13:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-baden_baden-9583",
+          "service": "DB SNCF Voyageurs en coopération 9583",
+          "from": "Strasbourg",
+          "departure": "13:55",
+          "to": "Baden-Baden",
+          "arrival": "14:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:baden-baden-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 51,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 46,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-baden_baden-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "baden_baden",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31717",
+          "service": "TER 31717",
+          "from": "Obernai",
+          "departure": "12:37",
+          "to": "Strasbourg",
+          "arrival": "13:12",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-baden_baden-9583",
+          "service": "DB SNCF Voyageurs en coopération 9583",
+          "from": "Strasbourg",
+          "departure": "13:55",
+          "to": "Baden-Baden",
+          "arrival": "14:30",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:baden-baden-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-belfort-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "belfort",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-mulhouse-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Mulhouse",
+          "arrival": "19:13",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-bel-30432",
+          "service": "TER 30432",
+          "from": "Mulhouse",
+          "departure": "19:30",
+          "to": "Belfort-Ville",
+          "arrival": "20:10",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 17,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-belfort-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "belfort",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31723",
+          "service": "TER 31723",
+          "from": "Obernai",
+          "departure": "17:45",
+          "to": "Strasbourg",
+          "arrival": "18:24",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-mul-96235",
+          "service": "TER 96235",
+          "from": "Strasbourg",
+          "departure": "18:51",
+          "to": "Mulhouse",
+          "arrival": "19:44",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-bel-30434",
+          "service": "TER 30434",
+          "from": "Mulhouse",
+          "departure": "20:20",
+          "to": "Belfort-Ville",
+          "arrival": "21:00",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:belfort-ville"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 27,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 36,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-dijon-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "dijon",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-620",
+          "service": "IC61 620",
+          "from": "Interlaken West",
+          "departure": "12:34",
+          "to": "Basel Sbb",
+          "arrival": "14:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-mul-96230",
+          "service": "TER 96230",
+          "from": "Basel Sbb",
+          "departure": "15:51",
+          "to": "Mulhouse",
+          "arrival": "16:13",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-dij-9226",
+          "service": "TGV Lyria 9226",
+          "from": "Mulhouse",
+          "departure": "16:56",
+          "to": "Dijon",
+          "arrival": "17:58",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:dijon-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 82,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Mulhouse",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-dijon-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "dijon",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31617",
+          "service": "TER 31617",
+          "from": "Obernai",
+          "departure": "12:15",
+          "to": "Strasbourg",
+          "arrival": "12:43",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-dij-9879",
+          "service": "TGV INOUI 9879",
+          "from": "Strasbourg",
+          "departure": "13:05",
+          "to": "Dijon",
+          "arrival": "15:11",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:dijon-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-haguenau-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "haguenau",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-hag-32930",
+          "service": "TER 32930",
+          "from": "Strasbourg",
+          "departure": "20:30",
+          "to": "Haguenau",
+          "arrival": "20:53",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:haguenau-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 21,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-haguenau-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "haguenau",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-hag-32930",
+          "service": "TER 32930",
+          "from": "Strasbourg",
+          "departure": "20:30",
+          "to": "Haguenau",
+          "arrival": "20:53",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:haguenau-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 31,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-karlsruhe-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "karlsruhe",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-976",
+          "service": "IC61 976",
+          "from": "Interlaken West",
+          "departure": "15:04",
+          "to": "Basel Sbb",
+          "arrival": "17:00",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96234",
+          "service": "TER 96234",
+          "from": "Basel Sbb",
+          "departure": "17:21",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kar-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Strasbourg",
+          "departure": "19:44",
+          "to": "Karlsruhe Hbf",
+          "arrival": "20:35",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:karlsruhe-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 21,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 65,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-karlsruhe-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "karlsruhe",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31723",
+          "service": "TER 31723",
+          "from": "Obernai",
+          "departure": "17:45",
+          "to": "Strasbourg",
+          "arrival": "18:24",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kar-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Strasbourg",
+          "departure": "19:44",
+          "to": "Karlsruhe Hbf",
+          "arrival": "20:35",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:karlsruhe-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 80,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-karlsruhe-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "karlsruhe",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-paris-strasbourg-9591",
+          "service": "DB SNCF Voyageurs en coopération 9591",
+          "from": "Paris Est",
+          "departure": "11:07",
+          "to": "Strasbourg",
+          "arrival": "13:03",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kar-9583",
+          "service": "DB SNCF Voyageurs en coopération 9583",
+          "from": "Strasbourg",
+          "departure": "13:55",
+          "to": "Karlsruhe Hbf",
+          "arrival": "14:50",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:karlsruhe-hbf"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 52,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-saverne-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "saverne",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sav-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Saverne",
+          "arrival": "21:13",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saverne-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-saverne-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "saverne",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sav-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Saverne",
+          "arrival": "21:13",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saverne-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 50,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-saverne-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "saverne",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-str-9579",
+          "service": "DB SNCF Voyageurs en coopération 9579",
+          "from": "Paris Est",
+          "departure": "17:53",
+          "to": "Strasbourg",
+          "arrival": "19:38",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sav-32036",
+          "service": "TER 32036",
+          "from": "Strasbourg",
+          "departure": "19:54",
+          "to": "Saverne",
+          "arrival": "20:38",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:saverne-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 16,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-interlaken-thionville-2026-12-08",
+      "base_id": "interlaken",
+      "destination_id": "thionville",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-int-bas-628",
+          "service": "IC61 628",
+          "from": "Interlaken West",
+          "departure": "16:34",
+          "to": "Basel Sbb",
+          "arrival": "18:29",
+          "from_station_id": "ch:interlaken-west",
+          "to_station_id": "ch:basel-sbb"
+        },
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-metz-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Metz",
+          "arrival": "22:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        },
+        {
+          "capture_id": "data51c1-metz-thio-88786",
+          "service": "TER 88786",
+          "from": "Metz",
+          "departure": "22:46",
+          "to": "Thionville",
+          "arrival": "23:14",
+          "from_station_id": "fr:metz-central",
+          "to_station_id": "fr:thionville-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Basel Sbb",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "ch:basel-sbb"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Metz",
+          "wait_min": 30,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:metz-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-obernai-thionville-2026-12-08",
+      "base_id": "obernai",
+      "destination_id": "thionville",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-obe-str-31631",
+          "service": "TER 31631",
+          "from": "Obernai",
+          "departure": "19:27",
+          "to": "Strasbourg",
+          "arrival": "19:59",
+          "from_station_id": "fr:obernai-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-5500",
+          "service": "TGV INOUI 5500",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Metz",
+          "arrival": "21:09",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        },
+        {
+          "capture_id": "data51c1-metz-thio-88780",
+          "service": "TER 88780",
+          "from": "Metz",
+          "departure": "21:33",
+          "to": "Thionville",
+          "arrival": "21:56",
+          "from_station_id": "fr:metz-central",
+          "to_station_id": "fr:thionville-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 22,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        },
+        {
+          "station": "Metz",
+          "wait_min": 24,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:metz-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-paris-thionville-2026-12-08",
+      "base_id": "paris",
+      "destination_id": "thionville",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-par-metz-2839",
+          "service": "TGV INOUI 2839",
+          "from": "Paris Est",
+          "departure": "19:40",
+          "to": "Metz",
+          "arrival": "21:04",
+          "from_station_id": "fr:paris-est",
+          "to_station_id": "fr:metz-central"
+        },
+        {
+          "capture_id": "data51c1-metz-thio-88780",
+          "service": "TER 88780",
+          "from": "Metz",
+          "departure": "21:33",
+          "to": "Thionville",
+          "arrival": "21:56",
+          "from_station_id": "fr:metz-central",
+          "to_station_id": "fr:thionville-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Metz",
+          "wait_min": 29,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:metz-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-basel-kehl-2026-12-08",
+      "base_id": "basel",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bas-strasbourg-96234",
+          "service": "TER 96234",
+          "from": "Basel Sbb",
+          "departure": "17:21",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-kehl-87455",
+          "service": "TER 87455",
+          "from": "Strasbourg",
+          "departure": "19:22",
+          "to": "Kehl",
+          "arrival": "19:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-basel-offenburg-2026-12-08",
+      "base_id": "basel",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bas-strasbourg-96234",
+          "service": "TER 96234",
+          "from": "Basel Sbb",
+          "departure": "17:21",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-offenburg-9531",
+          "service": "TGV INOUI 9531",
+          "from": "Strasbourg",
+          "departure": "19:18",
+          "to": "Offenburg",
+          "arrival": "19:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-colmar-kehl-2026-12-08",
+      "base_id": "colmar",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-col-str-96234",
+          "service": "TER 96234",
+          "from": "Colmar",
+          "departure": "18:06",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "fr:colmar-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-kehl-87455",
+          "service": "TER 87455",
+          "from": "Strasbourg",
+          "departure": "19:22",
+          "to": "Kehl",
+          "arrival": "19:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-colmar-offenburg-2026-12-08",
+      "base_id": "colmar",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-col-str-96234",
+          "service": "TER 96234",
+          "from": "Colmar",
+          "departure": "18:06",
+          "to": "Strasbourg",
+          "arrival": "18:39",
+          "from_station_id": "fr:colmar-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-offenburg-9531",
+          "service": "TGV INOUI 9531",
+          "from": "Strasbourg",
+          "departure": "19:18",
+          "to": "Offenburg",
+          "arrival": "19:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 39,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-belfort-kehl-2026-12-08",
+      "base_id": "belfort",
+      "destination_id": "kehl",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bel-mul-30429",
+          "service": "TER 30429",
+          "from": "Belfort-Ville",
+          "departure": "17:36",
+          "to": "Mulhouse",
+          "arrival": "18:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-str-96238",
+          "service": "TER 96238",
+          "from": "Mulhouse",
+          "departure": "18:45",
+          "to": "Strasbourg",
+          "arrival": "19:39",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-kehl-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Kehl",
+          "arrival": "20:32",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:kehl-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 36,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-belfort-offenburg-2026-12-08",
+      "base_id": "belfort",
+      "destination_id": "offenburg",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bel-mul-30429",
+          "service": "TER 30429",
+          "from": "Belfort-Ville",
+          "departure": "17:36",
+          "to": "Mulhouse",
+          "arrival": "18:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-str-96238",
+          "service": "TER 96238",
+          "from": "Mulhouse",
+          "departure": "18:45",
+          "to": "Strasbourg",
+          "arrival": "19:39",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-off-87457",
+          "service": "TER 87457",
+          "from": "Strasbourg",
+          "departure": "20:22",
+          "to": "Offenburg",
+          "arrival": "20:52",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "de:offenburg-main"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 36,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 43,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-basel-metz-2026-12-08",
+      "base_id": "basel",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bas-strasbourg-96272",
+          "service": "TER 96272",
+          "from": "Basel Sbb",
+          "departure": "18:51",
+          "to": "Strasbourg",
+          "arrival": "20:09",
+          "from_station_id": "ch:basel-sbb",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-strasbourg-metz-30318",
+          "service": "TER 30318",
+          "from": "Strasbourg",
+          "departure": "20:49",
+          "to": "Metz",
+          "arrival": "22:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 40,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-freiburg-metz-2026-12-08",
+      "base_id": "freiburg",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-fre-str-9530",
+          "service": "TGV INOUI 9530",
+          "from": "Freiburg (Breisgau) Hbf",
+          "departure": "06:36",
+          "to": "Strasbourg",
+          "arrival": "07:40",
+          "from_station_id": "de:freiburg-breisgau-hbf",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-30304",
+          "service": "TER 30304",
+          "from": "Strasbourg",
+          "departure": "08:49",
+          "to": "Metz",
+          "arrival": "10:16",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 69,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-freiburg-selestat-2026-12-08",
+      "base_id": "freiburg",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-fre-str-9530",
+          "service": "TGV INOUI 9530",
+          "from": "Freiburg (Breisgau) Hbf",
+          "departure": "06:36",
+          "to": "Strasbourg",
+          "arrival": "07:40",
+          "from_station_id": "de:freiburg-breisgau-hbf",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-sel-96211",
+          "service": "TER 96211",
+          "from": "Strasbourg",
+          "departure": "08:21",
+          "to": "Selestat",
+          "arrival": "08:39",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 41,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-belfort-metz-2026-12-08",
+      "base_id": "belfort",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bel-mul-30429",
+          "service": "TER 30429",
+          "from": "Belfort-Ville",
+          "departure": "17:36",
+          "to": "Mulhouse",
+          "arrival": "18:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-str-96238",
+          "service": "TER 96238",
+          "from": "Mulhouse",
+          "departure": "18:45",
+          "to": "Strasbourg",
+          "arrival": "19:39",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-5500",
+          "service": "TGV INOUI 5500",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Metz",
+          "arrival": "21:09",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 36,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        },
+        {
+          "station": "Strasbourg",
+          "wait_min": 42,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:strasbourg-central"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-belfort-saint_louis-2026-12-08",
+      "base_id": "belfort",
+      "destination_id": "saint_louis",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bel-mul-30429",
+          "service": "TER 30429",
+          "from": "Belfort-Ville",
+          "departure": "17:36",
+          "to": "Mulhouse",
+          "arrival": "18:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-sl-96233",
+          "service": "TER 96233",
+          "from": "Mulhouse",
+          "departure": "18:46",
+          "to": "Saint-Louis",
+          "arrival": "19:00",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:saint-louis-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 37,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-belfort-selestat-2026-12-08",
+      "base_id": "belfort",
+      "destination_id": "selestat",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-bel-mul-30429",
+          "service": "TER 30429",
+          "from": "Belfort-Ville",
+          "departure": "17:36",
+          "to": "Mulhouse",
+          "arrival": "18:09",
+          "from_station_id": "fr:belfort-ville",
+          "to_station_id": "fr:mulhouse-ville"
+        },
+        {
+          "capture_id": "data51c1-mul-sel-96238",
+          "service": "TER 96238",
+          "from": "Mulhouse",
+          "departure": "18:45",
+          "to": "Selestat",
+          "arrival": "19:17",
+          "from_station_id": "fr:mulhouse-ville",
+          "to_station_id": "fr:selestat-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Mulhouse",
+          "wait_min": 36,
+          "relation": "same_reviewed_station",
+          "rule": "editorial_threshold_not_official_minimum",
+          "operation_verified": false,
+          "station_id": "fr:mulhouse-ville"
+        }
+      ]
+    },
+    {
+      "id": "data51c1-colmar-metz-2026-12-08",
+      "base_id": "colmar",
+      "destination_id": "metz",
+      "service_date": "2026-12-08",
+      "review_status": "manual_direct_passenger_rows_rechecked",
+      "independent_crosscheck": false,
+      "operation_verified": false,
+      "legs": [
+        {
+          "capture_id": "data51c1-col-str-96238",
+          "service": "TER 96238",
+          "from": "Colmar",
+          "departure": "19:06",
+          "to": "Strasbourg",
+          "arrival": "19:39",
+          "from_station_id": "fr:colmar-central",
+          "to_station_id": "fr:strasbourg-central"
+        },
+        {
+          "capture_id": "data51c1-str-metz-5500",
+          "service": "TGV INOUI 5500",
+          "from": "Strasbourg",
+          "departure": "20:21",
+          "to": "Metz",
+          "arrival": "21:09",
+          "from_station_id": "fr:strasbourg-central",
+          "to_station_id": "fr:metz-central"
+        }
+      ],
+      "connections": [
+        {
+          "station": "Strasbourg",
+          "wait_min": 42,
           "relation": "same_reviewed_station",
           "rule": "editorial_threshold_not_official_minimum",
           "operation_verified": false,

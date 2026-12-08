@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "baseline": "66d0fee03734ac845ffe43eb6196603baf467503",
+  "service_date": "2026-12-08",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "kehl",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 65,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Kehl",
+        "composition_id": "data51c1-obernai-kehl-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "20:32",
+          "duration_min": 65,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 23 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-obernai-kehl-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-kehl-87457"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "offenburg",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 85,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Offenburg",
+        "composition_id": "data51c1-obernai-offenburg-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "20:52",
+          "duration_min": 85,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 23 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-obernai-offenburg-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-off-87457"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "saint_louis",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 123,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Saint-Louis",
+        "composition_id": "data51c1-obernai-saint_louis-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "21:30",
+          "duration_min": 123,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 22 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-obernai-saint_louis-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-sl-96269"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "kehl",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 159,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Kehl",
+        "composition_id": "data51c1-paris-kehl-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:53",
+          "arrival_local": "20:32",
+          "duration_min": 159,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 44 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-paris-kehl-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-str-9579",
+        "data51c1-str-kehl-87457"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "offenburg",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 179,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Offenburg",
+        "composition_id": "data51c1-paris-offenburg-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:53",
+          "arrival_local": "20:52",
+          "duration_min": 179,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 44 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-paris-offenburg-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-str-9579",
+        "data51c1-str-off-87457"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "selestat",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 166,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Selestat",
+        "composition_id": "data51c1-paris-selestat-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:53",
+          "arrival_local": "20:39",
+          "duration_min": 166,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 43 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-paris-selestat-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-str-9579",
+        "data51c1-str-sel-96269"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "paris",
+        "destination_id": "saint_louis",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 217,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/paris/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Paris Est",
+        "destination_station": "Saint-Louis",
+        "composition_id": "data51c1-paris-saint_louis-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:53",
+          "arrival_local": "21:30",
+          "duration_min": 217,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: opção indicativa composta de duas linhas diretas SNCF na terça 08/12/2026, transferência nominal de 43 min na mesma estação Strasbourg. Não é mínimo, horário de fim de semana, validação independente, conexão garantida ou horário confirmado de 2027."
+      },
+      "composition_id": "data51c1-paris-saint_louis-2026-12-08",
+      "capture_ids": [
+        "data51c1-par-str-9579",
+        "data51c1-str-sl-96269"
+      ]
+    }
+  ],
+  "independent_crosscheck": false,
+  "operation_verified": false
+}

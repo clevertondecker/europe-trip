@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "baseline": "17a0d8eb0a3950b6758ed83637f71b3ae0bcfb40",
+  "service_date": "2026-12-08",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "kehl",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 268,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Kehl",
+        "composition_id": "data51c1-interlaken-kehl-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "15:04",
+          "arrival_local": "19:32",
+          "duration_min": 268,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 08/12/2026. IC61 976 + TER 96234 + TER 87455; 21 min Basel SBB, 43 min Strasbourg. Obras BLS West–Ost; não representa Ost, mínimo, frequência de fim de semana, operação ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-kehl-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-976",
+        "data51c1-bas-strasbourg-96234",
+        "data51c1-strasbourg-kehl-87455"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "offenburg",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 275,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Offenburg",
+        "composition_id": "data51c1-interlaken-offenburg-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "15:04",
+          "arrival_local": "19:39",
+          "duration_min": 275,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 08/12/2026. IC61 976 + TER 96234 + TGV INOUI 9531; 21 min Basel SBB, 39 min Strasbourg. Obras BLS West–Ost; não representa Ost, mínimo, frequência de fim de semana, operação ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-offenburg-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-976",
+        "data51c1-bas-strasbourg-96234",
+        "data51c1-strasbourg-offenburg-9531"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "metz",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 342,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-interlaken-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:34",
+          "arrival_local": "22:16",
+          "duration_min": 342,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 08/12/2026. IC61 628 + TER 96272 + TER 30318; 22 min Basel SBB, 40 min Strasbourg. Obras BLS West–Ost; não representa Ost, mínimo, frequência de fim de semana, operação ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-628",
+        "data51c1-bas-strasbourg-96272",
+        "data51c1-strasbourg-metz-30318"
+      ]
+    }
+  ]
+}

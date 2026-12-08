@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "baseline": "dfabccf018847e17ac67427821c1dd72dd75bb86",
+  "checked_at": "2026-12-07",
+  "service_date": "2026-12-08",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "freiburg",
+        "destination_id": "selestat",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 123,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Freiburg (Breisgau) Hbf",
+        "destination_station": "Selestat",
+        "composition_id": "data51c1-freiburg-selestat-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "06:36",
+          "arrival_local": "08:39",
+          "duration_min": 123,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 96211, espera 41 min Strasbourg. Primeira opção direta alternativa com 11 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027."
+      },
+      "composition_id": "data51c1-freiburg-selestat-2026-12-08",
+      "capture_ids": [
+        "data51c1-fre-str-9530",
+        "data51c1-str-sel-96211"
+      ]
+    }
+  ],
+  "contextual_observations": [
+    {
+      "origin_id": "freiburg",
+      "destination_id": "kehl",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/offenbourg"
+      ],
+      "notes": "SNCF Freiburg–Strasbourg dated 08/12 L132–142: CFF 74 09:27–10:00 Offenburg, connection 35 min, TER 87424 10:35–10:53 Kehl intermediate clock. Generic CFF not approved rail-mode/service binding; exact endpoint page unavailable, no admission."
+    },
+    {
+      "origin_id": "freiburg",
+      "destination_id": "offenburg",
+      "outcome": "candidate",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/offenbourg"
+      ],
+      "notes": "TGV 9530 06:36 Freiburg, Offenburg intermediate clock 07:14 on dated 08/12 table L59–63; direct endpoint table unavailable. Cannot infer exact arrival from intermediate clock alone; no admission."
+    },
+    {
+      "origin_id": "freiburg",
+      "destination_id": "mulhouse",
+      "outcome": "contract_blocked",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/mulhouse"
+      ],
+      "notes": "08/12 official integral 06:27–07:27, DB 5331 to Müllheim 06:48, TER 83260 07:03–07:27, 15 min wait, L40–51. DB mode/service and station binding not approved, no dated separate endpoint capture. Avoid detour via Strasbourg to bypass evidence."
+    },
+    {
+      "origin_id": "freiburg",
+      "destination_id": "colmar",
+      "outcome": "context_only",
+      "sources": [
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "https://www.sncf-connect.com/train/horaires/strasbourg/colmar",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/colmar",
+        "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/mulhouse"
+      ],
+      "notes": "Same-date composition 06:36–08:51 TGV 9530 + TER 96211 via Strasbourg, 41 min wait (L59–63 and L58–62). Integral Freiburg–Colmar page 10/11 shows 11 min connection, not 08/12. More direct corridor via Müllheim/Mulhouse exists; this longer morning sample not promoted until representative outbound impact on Freiburg assessed. No coverage gain."
+    }
+  ],
+  "contextual_valid_compositions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "freiburg",
+        "destination_id": "metz",
+        "direction_scope": "base_to_destination",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 220,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/fribourg-en-brisgau/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Freiburg (Breisgau) Hbf",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-freiburg-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "06:36",
+          "arrival_local": "10:16",
+          "duration_min": 220,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: 2026-12-08 TGV INOUI 9530 + TER 30304, espera 69 min Strasbourg. Primeira opção direta alternativa com 13 min de espera rejeitada. Saída cedo, amostra documental, não comprova retorno após passeio, mínimo, tarifa, operação ou 2027."
+      },
+      "composition_id": "data51c1-freiburg-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-fre-str-9530",
+        "data51c1-str-metz-30304"
+      ],
+      "selected_precedence": "data13_reference",
+      "prior_reference": {
+        "origin_id": "freiburg",
+        "destination_id": "metz",
+        "minimum_oneway_min": 165,
+        "mode": "rail",
+        "reference_kind": "official_operator_minimum",
+        "source_url": "https://www.sncf-connect.com/train/trajet/fribourg-en-brisgau/metz",
+        "source_checked_at": "2026-11-18",
+        "direction": "outbound_only",
+        "confidence": "medium",
+        "return_2027_verified": false,
+        "valid_for_2027": false
+      },
+      "bilateral_gain": false
+    }
+  ]
+}

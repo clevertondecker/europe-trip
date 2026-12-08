@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "baseline": "baf7ddfc664cfff30869a6743dd5b2bea2fdf05d",
+  "service_date": "2026-12-08",
+  "checked_at": "2026-12-07",
+  "admissions": [
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "metz",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 102,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Metz",
+        "composition_id": "data51c1-obernai-metz-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "21:09",
+          "duration_min": 102,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31631 + TGV INOUI 5500; esperas Strasbourg 22 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-metz-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-metz-5500"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "baden_baden",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 326,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Baden-Baden",
+        "composition_id": "data51c1-interlaken-baden_baden-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "09:04",
+          "arrival_local": "14:30",
+          "duration_min": 326,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 964 + TER 96254 + DB SNCF Voyageurs en coopération 9583; esperas Basel Sbb 51 min, Strasbourg 46 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-baden_baden-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-964",
+        "data51c1-bas-str-96254",
+        "data51c1-strasbourg-baden_baden-9583"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "baden_baden",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 113,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Baden-Baden",
+        "composition_id": "data51c1-obernai-baden_baden-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "12:37",
+          "arrival_local": "14:30",
+          "duration_min": 113,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31717 + DB SNCF Voyageurs en coopération 9583; esperas Strasbourg 43 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-baden_baden-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31717",
+        "data51c1-strasbourg-baden_baden-9583"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "belfort",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 216,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Belfort-Ville",
+        "composition_id": "data51c1-interlaken-belfort-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:34",
+          "arrival_local": "20:10",
+          "duration_min": 216,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 628 + TER 96272 + TER 30432; esperas Basel Sbb 22 min, Mulhouse 17 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-belfort-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-628",
+        "data51c1-bas-mulhouse-96272",
+        "data51c1-mul-bel-30432"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "belfort",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 195,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Belfort-Ville",
+        "composition_id": "data51c1-obernai-belfort-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "17:45",
+          "arrival_local": "21:00",
+          "duration_min": 195,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31723 + TER 96235 + TER 30434; esperas Strasbourg 27 min, Mulhouse 36 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-belfort-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31723",
+        "data51c1-str-mul-96235",
+        "data51c1-mul-bel-30434"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "dijon",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 324,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Dijon",
+        "composition_id": "data51c1-interlaken-dijon-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "12:34",
+          "arrival_local": "17:58",
+          "duration_min": 324,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 620 + TER 96230 + TGV Lyria 9226; esperas Basel Sbb 82 min, Mulhouse 43 min. Obras BLS West–Ost; não equivale a Ost. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-dijon-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-620",
+        "data51c1-bas-mul-96230",
+        "data51c1-mul-dij-9226"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "dijon",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 176,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Dijon",
+        "composition_id": "data51c1-obernai-dijon-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "12:15",
+          "arrival_local": "15:11",
+          "duration_min": 176,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31617 + TGV INOUI 9879; esperas Strasbourg 22 min. Saída de manhã/início da tarde, não comprova retorno após dia de passeio. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-dijon-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31617",
+        "data51c1-str-dij-9879"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "interlaken",
+        "destination_id": "haguenau",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 259,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://widgets.oev-info.ch/publikation/jahresfpl/310.pdf",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Interlaken West",
+        "destination_station": "Haguenau",
+        "composition_id": "data51c1-interlaken-haguenau-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:34",
+          "arrival_local": "20:53",
+          "duration_min": 259,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. IC61 628 + TER 96272 + TER 32930; esperas Basel Sbb 22 min, Strasbourg 21 min. Obras BLS West–Ost; não equivale a Ost. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-interlaken-haguenau-2026-12-08",
+      "capture_ids": [
+        "data51c1-int-bas-628",
+        "data51c1-bas-strasbourg-96272",
+        "data51c1-str-hag-32930"
+      ]
+    },
+    {
+      "original": null,
+      "record": {
+        "base_id": "obernai",
+        "destination_id": "haguenau",
+        "direction_scope": "destination_to_base",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 86,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/obernai/strasbourg",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Obernai",
+        "destination_station": "Haguenau",
+        "composition_id": "data51c1-obernai-haguenau-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "19:27",
+          "arrival_local": "20:53",
+          "duration_min": 86,
+          "transfers": 1
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 2026-12-08. TER 31631 + TER 32930; esperas Strasbourg 31 min. Sem mínimo, frequência de fim de semana, operação, tarifa ou 2027."
+      },
+      "composition_id": "data51c1-obernai-haguenau-2026-12-08",
+      "capture_ids": [
+        "data51c1-obe-str-31631",
+        "data51c1-str-hag-32930"
+      ]
+    }
+  ]
+}

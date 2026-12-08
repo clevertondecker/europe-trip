@@ -8,6 +8,7 @@ import re
 import unicodedata
 from evidence_validation import is_https_url, parse_iso_date
 from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION, validate_composed_rail
+from destination_identity import canonical_destination_id
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
@@ -309,6 +310,46 @@ def _validate_connection_review(row):
         require(False)
 
 
+def directed_route_scope(origin, destination, bases, destinations):
+    """Return the permitted role for exact directed catalog identities.
+
+    Existing outbound pairs take precedence. A reversed catalog role is not
+    evidence of a reversed journey; it requires an explicit reviewed record.
+    """
+    if canonical_destination_id(origin) == canonical_destination_id(destination):
+        return None
+    if origin in bases and destination in destinations:
+        return "base_to_destination"
+    if origin in destinations and destination in bases:
+        return "destination_to_base"
+    return None
+
+
+def _validate_explicit_return(row):
+    """Return extension: stricter than the legacy outbound record contract."""
+    if row["direction_scope"] != "destination_to_base" or row.get("price_range_eur") is not None:
+        raise ValueError("Invalid explicit REC06 return")
+    kind = row["kind"]
+    if kind in (COMPOSED_KIND, "official_dated_multimodal"):
+        # Existing registered chain validators bind exact endpoints and calendars.
+        return
+    review = row.get("source_crosscheck") or {}
+    sample = row.get("service_sample") or {}
+    if (kind != "official_dated_rail_service" or review.get("status") != "corroborated"
+            or review.get("agreement_kind") != "exact_dated_service"
+            or not row.get("service_date") or sample.get("date") != row["service_date"]
+            or sample.get("duration_min") != row["duration_min"]):
+        raise ValueError("Explicit return requires reviewed complete dated evidence")
+    selected = (review.get("observations") or [{}])[0]
+    if (selected.get("endpoint_status") != "named_endpoints"
+            or selected.get("duration_kind") != "dated_service"
+            or selected.get("feed_relation") != "operator"
+            or not selected.get("service_id")
+            or any(sample.get(k) != selected.get(k) for k in
+                   ("departure_local", "arrival_local", "transfers"))):
+        raise ValueError("Explicit return sample does not match reviewed service")
+
+
 def validate_research(data):
     if data.get("schema_version") != 1 or data.get("scope") != "rec06_directional_base_research":
         raise ValueError("Invalid REC06 research schema")
@@ -317,15 +358,21 @@ def validate_research(data):
     from trip01_supplemental_discovery import build_exploration_discovery
     bases = {r["id"] for r in load_research(include_candidates=True)["cities"]}
     destinations = {r["id"] for r in build_exploration_discovery()["destinations"]}
-    def source(row):
-        if not is_https_url(row.get("source_url")) or row["base_id"] not in bases:
+    def source(row, allowed_origins=bases):
+        if not is_https_url(row.get("source_url")) or row["base_id"] not in allowed_origins:
             raise ValueError("Invalid REC06 evidence source/base")
         parse_iso_date(row["checked_at"])
     pairs = {}
+    canonical_pairs = set()
     for row in data["routes"]:
-        source(row)
         key = row["base_id"], row["destination_id"]
-        if (key in pairs or key[0] == key[1] or key[1] not in destinations
+        role = directed_route_scope(*key, bases, destinations)
+        declared = row.get("direction_scope", "base_to_destination")
+        if role is None or declared != role:
+            raise ValueError("Invalid REC06 route direction scope")
+        source(row, destinations if role == "destination_to_base" else bases)
+        canonical_key = tuple(canonical_destination_id(x) for x in key)
+        if (key in pairs or canonical_key in canonical_pairs
                 or row["kind"] not in KINDS.get(row["mode"], set())
                 or type(row["duration_min"]) is not int or not 1 <= row["duration_min"] <= 1440
                 or row["valid_for_2027"] is not False or row["return_verified"] is not False
@@ -361,6 +408,8 @@ def validate_research(data):
         if row["kind"] == "official_dated_rail" and not row["service_date"]:
             raise ValueError("Dated sample requires date")
         price = row["price_range_eur"]
+        if role == "destination_to_base" and price is not None:
+            raise ValueError("Explicit return cannot carry an outbound price estimate")
         if price is not None and (len(price) != 2 or not all(type(x) in (int,float) for x in price)
                                   or not 0 <= price[0] <= price[1]
                                   or row["price_scope"] != "outbound_estimate_unit_unverified"):
@@ -384,6 +433,9 @@ def validate_research(data):
         _validate_source_crosscheck(row)
         _validate_legacy_reconciliation(row)
         _validate_connection_review(row)
+        if role == "destination_to_base":
+            _validate_explicit_return(row)
+        canonical_pairs.add(canonical_key)
         pairs[key] = deepcopy(row)
     seen = set()
     for row in data["housing"]:

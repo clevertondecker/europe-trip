@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "baseline": "72fb2991640f0f108daee136e470b7e92201360b",
+  "service_date": "2026-12-08",
+  "checked_at": "2026-12-07",
+  "admissions": [],
+  "contextual_observations": [
+    {
+      "original": {
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "mode": "rail",
+        "duration_min": 168,
+        "average_min": 176,
+        "source_url": "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+        "origin_station": "Thionville",
+        "destination_station": "Freiburg Hauptbahnhof",
+        "service_date": "2026-04-18",
+        "kind": "secondary_rail_summary",
+        "notes": "DATA36 expansão: As durações coincidem em capturas históricas. Rome2Rio apresenta amostra de 18/04; Trainline publica 168 min, sem reconsulta de tabela contemporânea. Não promove. Apenas ida indicativa; retorno e operação em 2027 não confirmados.",
+        "checked_at": "2026-11-30",
+        "valid_for_2027": false,
+        "return_verified": false,
+        "price_range_eur": null,
+        "price_scope": null,
+        "duration_kind": "published_route_minimum",
+        "source_crosscheck": {
+          "status": "pending",
+          "concordance": "different_minimum_or_sample",
+          "observations": [
+            {
+              "source_url": "https://www.rome2rio.com/Train/Thionville/Freiburg-im-Breisgau",
+              "provider": "Rome2Rio",
+              "mode": "rail",
+              "origin_station": "Thionville",
+              "destination_station": "Freiburg Hauptbahnhof",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 168,
+              "duration_kind": "published_route_minimum",
+              "service_date": "2026-04-18",
+              "departure_local": "11:43",
+              "arrival_local": "14:31",
+              "transfers": 2,
+              "average_min": 176,
+              "capture_origin": "historical_cache",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            },
+            {
+              "source_url": "https://www.thetrainline.com/en/train-times/thionville-to-freiburg-breisgau-hbf",
+              "provider": "Trainline",
+              "mode": "rail",
+              "origin_station": "Thionville",
+              "destination_station": "Freiburg (Breisgau) Hbf",
+              "endpoint_status": "named_endpoints",
+              "duration_min": 168,
+              "duration_kind": "published_route_minimum",
+              "service_date": null,
+              "departure_local": null,
+              "arrival_local": null,
+              "transfers": null,
+              "average_min": null,
+              "capture_origin": "historical_cache",
+              "feed_relation": "unknown",
+              "checked_at": "2026-11-30"
+            }
+          ],
+          "checked_at": "2026-11-30"
+        },
+        "service_sample": {
+          "date": "2026-04-18",
+          "departure_local": "11:43",
+          "arrival_local": "14:31",
+          "duration_min": 168,
+          "transfers": 2
+        }
+      },
+      "record": {
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "mode": "rail",
+        "kind": "official_composed_rail_schedule",
+        "duration_kind": "composed_schedule_elapsed",
+        "duration_min": 262,
+        "average_min": null,
+        "price_range_eur": null,
+        "price_scope": null,
+        "source_url": "https://www.sncf-connect.com/train/horaires/thionville/metz",
+        "checked_at": "2026-12-07",
+        "service_date": "2026-12-08",
+        "origin_station": "Thionville",
+        "destination_station": "Freiburg (Breisgau) Hbf",
+        "composition_id": "data51c1-thionville-freiburg-2026-12-08",
+        "service_sample": {
+          "date": "2026-12-08",
+          "departure_local": "16:04",
+          "arrival_local": "20:26",
+          "duration_min": 262,
+          "transfers": 2
+        },
+        "valid_for_2027": false,
+        "return_verified": false,
+        "notes": "DATA51C1: composição indicativa 08/12/2026 TER 88743 + TER 30311 + TGV INOUI 9531; esperas 15 min Metz, 68 min Strasbourg. Amostra contextual; não substitui referência secundária inconclusiva de 168 min e não é comparável ao mínimo histórico. Saída às 16:04 é amostra documental, não comprova viabilidade de passeio; sem operação, tarifa, fim de semana ou 2027."
+      },
+      "composition_id": "data51c1-thionville-freiburg-2026-12-08",
+      "capture_ids": [
+        "data51c1-thio-metz-88743",
+        "data51c1-metz-str-30311",
+        "data51c1-str-fre-9531"
+      ],
+      "status": "context_only",
+      "reason": "single_dated_composition_not_representative_for_proximity",
+      "captures": [
+        {
+          "id": "data51c1-thio-metz-88743",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/thionville/metz",
+          "checked_at": "2026-12-07",
+          "service_date": "2026-12-08",
+          "date_heading": "Quels sont les horaires des trains Thionville - Metz le Mardi 8 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TER 88743",
+          "locator": "Opened dated heading L21–23; Direct option L246–251. Previous opening showed 07/12; rejected and reopened 08/12.",
+          "stops": [
+            {
+              "clock": "16:04",
+              "station": "Thionville",
+              "role": "published_departure",
+              "service": "TER 88743"
+            },
+            {
+              "station": "Uckange",
+              "clock": "16:10",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Hagondange",
+              "clock": "16:15",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "clock": "16:27",
+              "station": "Metz",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Thionville",
+          "page_destination": "Metz",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-08",
+          "direct_option": {
+            "departure": "16:04",
+            "arrival": "16:27",
+            "service": "TER 88743",
+            "transfers": 0,
+            "duration_min": 23
+          }
+        },
+        {
+          "id": "data51c1-metz-str-30311",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/metz/strasbourg",
+          "checked_at": "2026-12-07",
+          "service_date": "2026-12-08",
+          "date_heading": "Quels sont les horaires des trains Metz - Strasbourg le Mardi 8 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TER 30311",
+          "locator": "Opened dated heading L21–23; Direct option L100–106.",
+          "stops": [
+            {
+              "clock": "16:42",
+              "station": "Metz",
+              "role": "published_departure",
+              "service": "TER 30311"
+            },
+            {
+              "station": "Morhange",
+              "clock": "17:06",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Reding",
+              "clock": "17:29",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Saverne",
+              "clock": "17:43",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Brumath",
+              "clock": "17:58",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "clock": "18:10",
+              "station": "Strasbourg",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Metz",
+          "page_destination": "Strasbourg",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-08",
+          "direct_option": {
+            "departure": "16:42",
+            "arrival": "18:10",
+            "service": "TER 30311",
+            "transfers": 0,
+            "duration_min": 88
+          }
+        },
+        {
+          "id": "data51c1-str-fre-9531",
+          "kind": "retained_direct_passenger_option_rows",
+          "source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/fribourg-en-brisgau",
+          "checked_at": "2026-12-07",
+          "service_date": "2026-12-08",
+          "date_heading": "Quels sont les horaires des trains Strasbourg - Fribourg-en-Brisgau le Mardi 8 décembre 2026 ?",
+          "source_relation": "operator_same_family",
+          "raw_html_archived": false,
+          "service": "TGV INOUI 9531",
+          "locator": "Opened dated heading L21–23; Direct option L396–401.",
+          "stops": [
+            {
+              "clock": "19:18",
+              "station": "Strasbourg",
+              "role": "published_departure",
+              "service": "TGV INOUI 9531"
+            },
+            {
+              "station": "Offenburg",
+              "clock": "19:39",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Lahr (Schwarzw)",
+              "clock": "19:51",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "station": "Ringsheim Europa-Park",
+              "clock": "19:59",
+              "role": "intermediate_clock_unspecified"
+            },
+            {
+              "clock": "20:26",
+              "station": "Freiburg (Breisgau) Hbf",
+              "role": "published_arrival"
+            }
+          ],
+          "page_origin": "Strasbourg",
+          "page_destination": "Freiburg (Breisgau) Hbf",
+          "passenger_option": "published_direct_passenger_option",
+          "access_method": "opened_dated_table",
+          "opened_table_date": "2026-12-08",
+          "direct_option": {
+            "departure": "19:18",
+            "arrival": "20:26",
+            "service": "TGV INOUI 9531",
+            "transfers": 0,
+            "duration_min": 68
+          }
+        }
+      ],
+      "journey": {
+        "id": "data51c1-thionville-freiburg-2026-12-08",
+        "base_id": "thionville",
+        "destination_id": "freiburg",
+        "service_date": "2026-12-08",
+        "review_status": "manual_direct_passenger_rows_rechecked",
+        "independent_crosscheck": false,
+        "operation_verified": false,
+        "legs": [
+          {
+            "capture_id": "data51c1-thio-metz-88743",
+            "service": "TER 88743",
+            "from": "Thionville",
+            "departure": "16:04",
+            "to": "Metz",
+            "arrival": "16:27",
+            "from_station_id": "fr:thionville-central",
+            "to_station_id": "fr:metz-central"
+          },
+          {
+            "capture_id": "data51c1-metz-str-30311",
+            "service": "TER 30311",
+            "from": "Metz",
+            "departure": "16:42",
+            "to": "Strasbourg",
+            "arrival": "18:10",
+            "from_station_id": "fr:metz-central",
+            "to_station_id": "fr:strasbourg-central"
+          },
+          {
+            "capture_id": "data51c1-str-fre-9531",
+            "service": "TGV INOUI 9531",
+            "from": "Strasbourg",
+            "departure": "19:18",
+            "to": "Freiburg (Breisgau) Hbf",
+            "arrival": "20:26",
+            "from_station_id": "fr:strasbourg-central",
+            "to_station_id": "de:freiburg-breisgau-hbf"
+          }
+        ],
+        "connections": [
+          {
+            "station": "Metz",
+            "wait_min": 15,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "fr:metz-central"
+          },
+          {
+            "station": "Strasbourg",
+            "wait_min": 68,
+            "relation": "same_reviewed_station",
+            "rule": "editorial_threshold_not_official_minimum",
+            "operation_verified": false,
+            "station_id": "fr:strasbourg-central"
+          }
+        ]
+      }
+    }
+  ],
+  "review": {
+    "failed_run": 47894783073,
+    "decision": "retain_historical_live_row_and_audited_composition_separately",
+    "observed_category_change": {
+      "base_id": "thionville",
+      "before": "promising",
+      "after": "insufficient"
+    },
+    "reason": "The single dated service composition contains 68 minutes of waiting in Strasbourg. Valid documentary evidence is not necessarily a representative estimate for a proximity ranking. No promotion until the choice of representative reference is supported."
+  }
+}
