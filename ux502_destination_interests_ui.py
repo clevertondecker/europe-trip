@@ -209,38 +209,29 @@ def render_wishlist(discovery, *, stage=None) -> bool:
     fingerprint = sha256(export_interests(current, discovery)).hexdigest()[:16]
     from itinerary_eligibility import itinerary_eligibility, eligibility_index, availability_label
     index = eligibility_index(catalog)
-    # Discovery owns the existing renderer and cached lookup. Import here
-    # because that view also delegates to render_wishlist during navigation.
-    from ux501_destination_discovery_ui import (
-        resolve_destination_photos, _render_destination_media,
-    )
-    photos = resolve_destination_photos([by_id[row["destination_id"]] for row in items])
-    for offset in range(0, len(items), 2):
-        group = items[offset:offset + 2]
-        columns = st.columns(2, gap="medium") if len(group) == 2 else (st.container(),)
-        for column, row in zip(columns, group):
-            destination_id = row["destination_id"]
-            destination = by_id[destination_id]
-            with column:
-                with st.container(border=True):
-                    media, details = st.columns([2, 3], gap="small")
-                    with media:
-                        _render_destination_media(destination, photos.get(destination_id))
-                    with details:
-                        flag = COUNTRY_FLAGS.get(destination["country"], "")
-                        st.markdown("**" + destination["name"] + "**")
-                        st.caption((flag + " " + destination["country"]).strip())
-                        status = itinerary_eligibility(destination_id, catalog, destination.get("stage", FRANCE_STAGE), index=index)
-                        st.caption(availability_label(status, plan))
-                        widget_key = "ux502_priority_" + destination_id + "_" + fingerprint
-                        st.selectbox("Prioridade", PRIORITIES,
-                                     index=PRIORITIES.index(row["priority"]),
-                                     format_func=lambda p: LABELS[p], key=widget_key,
-                                     on_change=_set_priority,
-                                     args=(destination_id, widget_key, discovery))
-                        st.button("Remover", key="ux502_remove_" + destination_id,
-                                  on_click=_remove, args=(destination_id, discovery),
-                                  help="Remover " + destination["name"] + " da minha lista")
+    # Wishlist is a management surface, not a second photo gallery.  The
+    # discovery view retains the licensed photos, credits and attractions.
+    for row in items:
+        destination_id = row["destination_id"]
+        destination = by_id[destination_id]
+        with st.container(key="ux137b_wish_"+destination_id, border=True):
+            details, priority, action = st.columns([3, 2, 1], gap="small", vertical_alignment="center")
+            with details:
+                flag = COUNTRY_FLAGS.get(destination["country"], "")
+                st.markdown("**" + destination["name"] + "**")
+                st.caption((flag + " " + destination["country"]).strip())
+                status = itinerary_eligibility(destination_id, catalog, destination.get("stage", FRANCE_STAGE), index=index)
+                st.caption(availability_label(status, plan))
+            with priority:
+                widget_key = "ux502_priority_" + destination_id + "_" + fingerprint
+                st.selectbox("Prioridade", PRIORITIES,
+                             index=PRIORITIES.index(row["priority"]),
+                             format_func=lambda p: LABELS[p], key=widget_key,
+                             on_change=_set_priority,
+                             args=(destination_id, widget_key, discovery))
+            action.button("Remover", key="ux502_remove_" + destination_id,
+                          on_click=_remove, args=(destination_id, discovery),
+                          help="Remover " + destination["name"] + " da minha lista", width="stretch")
     with st.expander("Salvar minha lista", expanded=(view == "Minha lista")):
         from continuity_ui import _private_store, save_private_now
         from attractions_model import load_attractions

@@ -1,4 +1,4 @@
-"""Wishlist uses the same photo resolution and renderer as discovery."""
+"""Discovery retains sourced media; wishlist is a compact management view."""
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -29,7 +29,7 @@ class WishlistMediaTests(unittest.TestCase):
         self.assertEqual(photos, {"aachen": known, "missing0": remote, "missing25": remote})
         self.assertEqual([len(call.args[0]) for call in lookup.call_args_list], [25, 1])
 
-    def test_wishlist_photos_fallback_priority_and_removal(self):
+    def test_discovery_photos_fallback_and_compact_wishlist_priority_removal(self):
         discovery = build_exploration_discovery()
         wishes = set_interest(empty_interests(), "aachen", "interested", discovery)
         wishes = set_interest(wishes, "strasbourg", "maybe", discovery)
@@ -45,19 +45,31 @@ class WishlistMediaTests(unittest.TestCase):
             original = deepcopy(app.session_state["advisor_plan"])
             app.button(key="ux64_sidebar_nav_0").click().run()
             app.session_state["ux502_interests"] = wishes
-            # AppTest does not expose all media protobufs as typed elements.
-            # Spy on the native renderer only during the wishlist rerun,
-            # forwarding the real call so a rendering error still fails.
+            # Keep the existing media assertions on the actual discovery
+            # surface. Wishlist management should not fetch/render them again.
             expected = local_destination_photo("aachen")
             self.assertIsNotNone(expected)
+            app.segmented_control(key="ux64_public_task").set_value("Descobrir").run()
             with patch.object(media.st, "image", wraps=media.st.image) as image:
-                app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+                app.text_input(key="ux501_search").set_value("Aachen").run()
                 image.assert_any_call(expected["local_path"], caption=None, width="stretch")
             self.assertFalse(app.exception, [x.message for x in app.exception])
             markup = " ".join(x.value for x in app.markdown)
             self.assertIn("Vitold Muratov", markup)
-            self.assertIn("Foto a pesquisar", markup)
             self.assertIn("recortada para 16:9", markup)
+            app.text_input(key="ux501_search").set_value("Strasbourg").run()
+            self.assertFalse(app.exception, [x.message for x in app.exception])
+            self.assertIn("Foto a pesquisar", " ".join(x.value for x in app.markdown))
+            with patch.object(media, "resolve_destination_photos",
+                              wraps=media.resolve_destination_photos) as resolve:
+                app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+                resolve.assert_not_called()
+            self.assertFalse(app.exception, [x.message for x in app.exception])
+            markup = " ".join(x.value for x in app.markdown)
+            self.assertIn("**Aachen**", markup)
+            self.assertIn("**Strasbourg**", markup)
+            self.assertNotIn("Vitold Muratov", markup)
+            self.assertNotIn("Foto a pesquisar", markup)
             keys = [x.key for x in app.selectbox if x.key and x.key.startswith("ux502_priority_")]
             self.assertEqual(len(keys), 2)
             self.assertEqual(len(set(keys)), 2)

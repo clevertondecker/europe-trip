@@ -167,14 +167,15 @@ def render_selection_toolbar(options,cities,*,navigation=None):
                                       on_click=_remove_comparison_base,
                                       args=(base,tuple(options)),width="stretch")
             else:
-                columns=st.columns(min(3,len(selected)))
-                for i,base in enumerate(selected):
-                    with columns[i%len(columns)]:
+                # Native horizontal layout wraps according to available width.
+                # Do not use a second selector or duplicate the CHOICE state.
+                with st.container(key="ux137c_selected_actions",horizontal=True,gap="small"):
+                    for base in selected:
                         st.button("✕ "+cities[base]["name"],
                                   key="ux111_remove_"+base,
                                   help="Remover "+cities[base]["name"]+" da comparação",
                                   on_click=_remove_comparison_base,
-                                  args=(base,tuple(options)),width="stretch")
+                                  args=(base,tuple(options)))
         else:
             st.caption("Selecione uma cidade nos cartões para iniciar.")
         if len(selected)>5:
