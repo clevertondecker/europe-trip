@@ -4138,6 +4138,114 @@
         "basis": "Ficha Mulhouse 68100, Allée Nathan Katz."
       },
       "notes": "Unidade inteira de dois dormitórios, quatro pessoas; cozinha e banheiro. Água incluída; energia, gás e aquecimento excluídos. Internet cabeada e Wi-Fi na lista de equipamentos, inclusão no preço não demonstrada. Caução N/A não equivale a zero. Não misturar com grupo de um dormitório. Taxas, disponibilidade e condições de trabalho remoto não confirmadas."
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-09",
+      "source_locator": "L36–52 descrição e utilidades; L53–101 capacidade e quartos; L102–144 aluguel e duração.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 3,
+      "bedrooms": 2,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "44711",
+      "name": "3 pièces rénové Strasbourg centre — Neustadt",
+      "source_url": "https://www.morningcroissant.fr/appartement/3-pieces-renove-strasbourg-centre-44711",
+      "snapshot_age": "last week (indexed individual page)",
+      "size_m2": 59,
+      "max_stay_months": "unlimited",
+      "rent_monthly": 1600,
+      "charges_monthly": 200,
+      "advertised_monthly": 1800,
+      "refundable_deposit": 1800,
+      "cleaning_fee": null,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Página individual Strasbourg 67000, bairro Neustadt."
+      },
+      "notes": "Dois dormitórios (o segundo também escritório), unidade inteira para três, cozinha e banheiro. Água, energia, aquecimento e internet anunciados incluídos; pré-aviso de um mês. Não presumir dois postos, velocidade, taxas ou disponibilidade.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      }
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-09",
+      "source_locator": "L35–53,78–89,90–155,171–181,382–398.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 4,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "indexed_snapshot",
+      "source_rechecked_at": null,
+      "evidence_issues": [
+        "conflicting_versions"
+      ],
+      "seasonal_surcharges": [],
+      "base_id": "mulhouse",
+      "listing_id": "44996",
+      "name": "Suite Solstice — Maison Barfusser",
+      "source_url": "https://www.morningcroissant.fr/appartement/electricite-internet-inclus-44996",
+      "snapshot_age": "2 months (indexed individual page)",
+      "size_m2": 48,
+      "max_stay_months": 12,
+      "rent_monthly": 1040,
+      "charges_monthly": 210,
+      "advertised_monthly": 1250,
+      "refundable_deposit": 750,
+      "cleaning_fee": 80,
+      "location": {
+        "municipality": "Mulhouse",
+        "country": "França",
+        "basis": "Página individual Mulhouse 68100, rue des Franciscains."
+      },
+      "notes": "Descrição e anúncios correlatos dizem 1–10 meses; campo Modalités informa 1–12 meses. Ambos seriam compatíveis com 59 noites, mas divergência documental permanece; registro preliminar, não referência qualificada. Reserva até seis meses de antecedência; sem cotação ou disponibilidade 2027. Não duplicar aliases em Bien'ici e Leboncoin. Fibra dedicada anunciada; cobrança por consumo excedente a confirmar.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      }
     }
   ]
 }

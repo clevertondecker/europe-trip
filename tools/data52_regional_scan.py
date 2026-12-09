@@ -55,6 +55,41 @@ def reviewed_return_links(z, stops):
     return links
 
 
+def retain_return_source_rows(z, candidates, day):
+    """Review-only source excerpts for the already-found bus-first candidates.
+
+    Do not synthesize pickup/drop-off, calendar membership or station parent
+    from the selected candidate. Retain the corresponding original CSV rows.
+    """
+    selected = [c for c in candidates if c["base_id"] == "riquewihr"
+                and c["destination_id"] in ("strasbourg", "mulhouse")]
+    legs = [leg for c in selected for leg in c["legs"]]
+    if not legs:
+        return None
+    trip_ids = {l["trip_id"] for l in legs}
+    route_ids = {l["route_id"] for l in legs}
+    service_ids = {l["service_id"] for l in legs}
+    stop_ids = {l[k] for l in legs for k in ("origin_stop_id", "destination_stop_id")}
+    endpoints = {(l["trip_id"], l["origin_stop_id"], l["origin_stop_sequence"]) for l in legs}
+    endpoints |= {(l["trip_id"], l["destination_stop_id"], l["destination_stop_sequence"]) for l in legs}
+    transfer_pairs = {(c["from_stop_id"], c["to_stop_id"]) for x in selected for c in x["connections"]}
+    return {
+        "service_date": day.isoformat(),
+        "status": "raw_source_review_only",
+        "trips": [r for r in rows(z, "trips.txt") if r["trip_id"] in trip_ids],
+        "routes": [r for r in rows(z, "routes.txt") if r["route_id"] in route_ids],
+        "stops": [r for r in rows(z, "stops.txt") if r["stop_id"] in stop_ids],
+        "stop_times": [r for r in rows(z, "stop_times.txt") if r["trip_id"] in trip_ids
+                       and (r["trip_id"], r["stop_id"], int(r["stop_sequence"])) in endpoints],
+        "calendars": [r for r in rows(z, "calendar.txt") if r["service_id"] in service_ids],
+        "exceptions": [r for r in rows(z, "calendar_dates.txt") if r["service_id"] in service_ids
+                       and r["date"] == day.strftime("%Y%m%d")],
+        "transfer_rules": [r for r in rows(z, "transfers.txt")
+                           if (r["from_stop_id"], r["to_stop_id"]) in transfer_pairs],
+        "frequency_templates": [r for r in rows(z, "frequencies.txt") if r["trip_id"] in trip_ids],
+    }
+
+
 def scan_archive(z, feed, day):
     pending = RAIL if feed == "sncf" else REGIONAL
     calendar = calendar_metadata(z, day)
@@ -93,7 +128,8 @@ def scan_archive(z, feed, day):
             "reviewed_directed_links": len(links),
             "direct_rail_options": sorted(direct, key=lambda x: (x["origin_id"], x["destination_id"], x["departure_seconds"], x["trip_id"])),
             "transfer_diagnostics": transfer_diagnostics(z, feed, stops),
-            "last_mile_line_diagnostics": line_diagnostics(z, feed, day)}
+            "last_mile_line_diagnostics": line_diagnostics(z, feed, day),
+            "return_source_rows": retain_return_source_rows(z, candidates, day)}
 
 
 def run(feed, output):

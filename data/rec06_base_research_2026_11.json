@@ -10740,7 +10740,13 @@
         ],
         "checked_at": "2026-12-09"
       },
-      "notes": "DATA52: sábado 19/12/2026, TER 832333 Strasbourg 20:21 → Mulhouse 21:25, após mudança anual. Duas publicações do mesmo operador coincidem em serviço, calendário, estações e relógios. Artefatos 16329175480/16329530581, run 48389724053. Amostra documental, não independência, frequência, preço, retorno operacional ou validade 2027."
+      "notes": "DATA52: sábado 19/12/2026, TER 832333 Strasbourg 20:21 → Mulhouse 21:25, após mudança anual. Duas publicações do mesmo operador coincidem em serviço, calendário, estações e relógios. Artefatos 16329175480/16329530581, run 48389724053. Amostra documental, não independência, frequência, preço, retorno operacional ou validade 2027.",
+      "legacy_reconciliation": {
+        "status": "distinct_published_services",
+        "historical_min": 49,
+        "historical_source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
+        "notes": "DATA52: expanded_rail_sample_2026 16/11, TGV mínimo 49 min, TER representativo 53; four_base_routes_2026 15/11 53 min (Carte Fluo). ROUTES7 snapshot 17/11 não reproduzido. Não são o mesmo serviço do TER 832333 em 19/12 20:21–21:25, 64 min, corroborado em dois feeds SNCF. Preservar observações, selecionar amostra distinta apenas sob gate REC06 existente."
+      }
     }
   ],
   "housing": [
