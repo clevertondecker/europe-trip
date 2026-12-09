@@ -508,7 +508,22 @@ padding:17px 20px;margin:0 0 10px;}
 [class*="st-key-ux53_row_"] [data-testid="stColumn"] [data-testid="stExpander"] {
   min-width: 0;
 }
+/* UX137A: preserve native card order, but never compress destination
+   content into three narrow columns. Existing row/footer keys are unchanged. */
+@media (max-width: 780px) {
+  [class*="st-key-ux53_row_"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+  }
+  [class*="st-key-ux53_row_"] [data-testid="stColumn"] {
+    flex: 1 1 min(100%, 240px) !important;
+    min-width: 0 !important;
+  }
+}
 @media (max-width: 640px) {
+  [class*="st-key-ux53_row_"] [data-testid="stColumn"] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
   [class*="st-key-ux53_row_"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {
     min-height: 0;
   }
@@ -1200,6 +1215,38 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin06b2_expenses [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
  .st-key-fin06b2_expenses [data-testid="stHorizontalBlock"]{gap:.3rem;}
  .st-key-fin06b2_expenses button{width:100%;}
- .st-key-fin06b2_kpis [data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
- .st-key-fin06b2_kpis [data-testid="stColumn"]{flex:1 1 min(100%,145px);min-width:0;}
+ /* UX137A: use a full row for financial KPI values on narrow screens.
+    A 145px column leaves less than 100px for money after icon/padding. */
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) [data-testid="stHorizontalBlock"]{
+   flex-wrap:wrap !important;
+ }
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) [data-testid="stColumn"]{
+   flex:1 1 100% !important;
+   width:100% !important;
+   min-width:0 !important;
+ }
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) .journey-stat__content{
+   flex:1 1 auto;
+ }
+ .st-key-ux136e_actions [data-testid="stHorizontalBlock"]{
+   flex-wrap:wrap !important;
+ }
+ .st-key-ux136e_actions [data-testid="stColumn"]{
+   flex:1 1 100% !important;
+   width:100% !important;
+   min-width:0 !important;
+ }
+ /* Native buttons keep keyboard/disabled semantics. Let the actual label
+    wrap instead of relying on an ellipsis, only in demonstrated card groups. */
+ :is([class*="st-key-ux53_row_"],.st-key-ux136e_actions) [data-testid="stButton"] button{
+   white-space:normal !important;
+   height:auto !important;
+   min-height:44px;
+ }
+ :is([class*="st-key-ux53_row_"],.st-key-ux136e_actions) [data-testid="stButton"] button :is(p,span){
+   white-space:normal !important;
+   overflow-wrap:normal;
+   word-break:normal;
+   text-overflow:clip;
+ }
 }
