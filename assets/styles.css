@@ -1289,3 +1289,23 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   [class*="st-key-ux137b_wish_"] [data-testid="stColumn"]:nth-child(2){flex:2 1 150px !important;min-width:0 !important;}
   [class*="st-key-ux137b_wish_"] [data-testid="stColumn"]:nth-child(3){flex:1 1 90px !important;min-width:0 !important;}
 }
+
+/* UX137C: constrain the table itself, not the application. The scroll
+   region is also the containing block for visually-hidden caveat text;
+   absolutely positioned descriptions must not escape the local scroller. */
+.ux137c-logistics-matrix{box-sizing:border-box;min-width:0;width:100%;max-width:100%;}
+.ux137c-logistics-matrix .ux97-scroll{position:relative;min-width:0;width:100%;box-sizing:border-box;}
+.ux137c-logistics-matrix .ux97-scroll:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px;}
+.ux137c-logistics-matrix .ux97-cell{position:relative;min-width:0;}
+.ux137c-routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;min-width:0;}
+.ux137c-routine-card{border:1px solid #DEE9F0;border-radius:12px;padding:14px 16px;background:#fff;min-width:0;}
+.ux137c-routine-card h3{font-size:1rem!important;line-height:1.4;letter-spacing:normal;margin:0 0 8px;}
+.ux137c-routine-card dl,.ux137c-routine-card dd{margin:0;}
+.ux137c-routine-card dl>div{padding:6px 0;border-top:1px solid #E8EDF3;min-width:0;}
+.ux137c-routine-card dt{font-size:.75rem;color:#4B6572;}
+.ux137c-routine-card dd{font-size:.89rem;line-height:1.45;color:var(--ui-heading);overflow-wrap:break-word;}
+.st-key-ux137c_selected_actions button{white-space:normal;height:auto;}
+@media(max-width:640px){
+  .ux137c-routine{grid-template-columns:minmax(0,1fr);}
+  .st-key-ux137c_selected_actions button{min-height:44px;}
+}
