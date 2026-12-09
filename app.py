@@ -405,6 +405,11 @@ ux_area=st.session_state["ux_area"]
 ux_section=st.session_state["ux_section"]
 focused_guide=((ux_area,ux_section)==("Meu roteiro","Melhorar meu roteiro") and
                st.session_state.get("ux125b_focused_guide") in ("Estudos de cidades-base","Explorar atrações"))
+# UX137A: show the public planning task before secondary configuration.
+# Forms keep their existing route, keys and confirmation callbacks.
+_planning_task_first=ux_area in ("Minha viagem","Meu roteiro")
+if _planning_task_first:
+    render_public_task_tabs()
 if ux_area!="Orçamento" and not focused_guide:
     render_context(active_plan(),area=ux_area)
 if (ux_area in ("Explorar","Orçamento") and
@@ -414,7 +419,8 @@ if (ux_area in ("Explorar","Orçamento") and
                       show_return=True)
 
 # UX 6.4: three public areas with route IDs retained for saved workspaces.
-render_public_task_tabs()
+if not _planning_task_first:
+    render_public_task_tabs()
 render_notice()
 if (st.session_state.get(CONTEXT) or {}).get("kind")=="planning" and (
         ux_area=="Meu roteiro" or (ux_area,ux_section)==("Explorar","Passeios")):

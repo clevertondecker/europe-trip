@@ -553,7 +553,7 @@ padding:17px 20px;margin:0 0 10px;}
    host controls remain native Streamlit widgets with keyboard/focus semantics. */
 .journey-header {
   display:flex;align-items:center;justify-content:space-between;gap:20px;
-  padding:clamp(20px,3vw,30px);margin:8px 0 18px;
+  padding:clamp(16px,2vw,22px);margin:4px 0 12px;
   border:1px solid #DFE9ED;border-radius:21px;
   background:linear-gradient(110deg,#F0F7F8 0%,#FAFCFE 78%);
 }
@@ -561,9 +561,9 @@ padding:17px 20px;margin:0 0 10px;}
   font-size:.69rem;letter-spacing:.13em;font-weight:800;color:#2A626A;
 }
 .journey-header h1 {
-  font-family:'Playfair Display',Georgia,serif !important;
-  font-size:clamp(1.9rem,3vw,2.65rem) !important;
-  line-height:1.14;margin:9px 0 8px;color:var(--ui-heading) !important;
+  font-family:'DM Sans',system-ui,sans-serif !important;
+  font-size:clamp(1.65rem,2.4vw,2.25rem) !important;font-weight:700;
+  line-height:1.18;margin:5px 0 6px;color:var(--ui-heading) !important;
 }
 .journey-header__save {margin:0;color:#536E7B;font-size:.87rem;line-height:1.6;}
 .journey-header__dot {display:inline-block;width:7px;height:7px;
@@ -574,7 +574,7 @@ padding:17px 20px;margin:0 0 10px;}
   padding:9px 14px;border:1px solid #CEE0E4;background:#FFF;border-radius:30px;
   white-space:nowrap;}
 .journey-stat {
-  display:flex;gap:16px;align-items:center;min-height:136px;padding:19px 21px;
+  display:flex;gap:12px;align-items:center;min-height:112px;padding:15px 18px;
   border:1px solid #DFE8EC;border-radius:16px;background:#FFF;
   box-shadow:0 5px 18px rgba(18,52,63,.035);margin-bottom:8px;
 }
@@ -701,7 +701,7 @@ padding:17px 20px;margin:0 0 10px;}
   .journey-stat__value {font-size:1.7rem;}
 }
 @media (max-width: 680px) {
-  .journey-header {margin-bottom:12px;padding:18px;}
+  .journey-header {margin-bottom:10px;padding:16px;}
   .journey-header__save {overflow-wrap:anywhere;}
   .journey-stat {min-height:0;margin-bottom:4px;}
   :is(.ui-next-action--strong,
@@ -1249,4 +1249,18 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
    word-break:normal;
    text-overflow:clip;
  }
+}
+
+/* UX137A — secondary configuration remains directly reachable, after
+   the planning task selector. No fixed heights, hidden controls or new menu. */
+.st-key-ux137a_trip_context_actions [data-testid="stHorizontalBlock"]{
+  flex-wrap:wrap;align-items:center;gap:.5rem;
+}
+.st-key-ux137a_trip_context_actions button{
+  white-space:normal;min-height:36px;
+}
+@media(max-width:640px){
+  .st-key-ux137a_trip_context_actions button{
+    min-height:44px;
+  }
 }
