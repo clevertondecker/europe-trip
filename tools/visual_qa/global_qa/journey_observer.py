@@ -20,6 +20,7 @@ def checkpoint(state, sequence):
     interests=state.get("ux502_interests") or {}
     return {
         "sequence":sequence,"plan_id":plan["plan_id"],
+        "public_task":state.get("ux64_public_task"),
         "revision":plan["revision"],"base_city":plan["base_city"],
         "italy_days":plan["italy_days"],"total_days":plan["total_days"],
         "plan_hash":digest(plan),

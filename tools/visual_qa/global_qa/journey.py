@@ -8,6 +8,7 @@ journey only after this initial path is verified in CI.
 from __future__ import annotations
 import argparse
 import json
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -51,28 +52,52 @@ def widget(page,key):
 def choose(page, control, label=None):
     combo=control.get_by_role("combobox")
     expect(combo).to_have_count(1)
-    # Streamlit's BaseWeb input may receive focus without opening its menu
-    # (observed in the pilot). Drive the actual combobox by keyboard, and
-    # require a visible option before selecting it. No DOM/state injection.
     expect(combo).to_be_visible()
     combo.scroll_into_view_if_needed()
-    combo.focus()
-    if combo.get_attribute("aria-expanded")!="true":
-        combo.press("ArrowDown")
-    expect(combo).to_have_attribute("aria-expanded","true",timeout=15_000)
-    options=page.get_by_role("option").filter(visible=True)
-    option=options.first if label is None else page.get_by_role("option",name=label,exact=True).filter(visible=True)
-    expect(options.first).to_be_visible(timeout=15_000)
-    # Long BaseWeb menus can virtualize choices outside the initial window.
-    # Use the native searchable input rather than assuming every option is
-    # mounted (Mulhouse was absent from the initial alphabetic viewport).
-    if label is not None and not option.is_visible():
-        combo.fill(label)
-    expect(option).to_be_visible(timeout=15_000)
-    chosen=option.inner_text().strip()
-    option.click()
     settled(page)
-    return chosen
+    # Current Streamlit uses React Aria (data-rac). Prefer its actual
+    # dropdown trigger, not a click on the editable input. A transient
+    # rerender can close a menu; retry opening only when still closed.
+    # Never retry selection itself or inject DOM/session values.
+    try:
+        for attempt in range(3):
+            if combo.get_attribute("aria-expanded")=="true":
+                break
+            trigger=control.locator("button").filter(visible=True)
+            named=control.get_by_role("button",name=re.compile(r"show suggestions|open|expand|mostrar|abrir",re.I)).filter(visible=True)
+            if named.count()==1:
+                named.click()
+            elif trigger.count()==1:
+                trigger.click()
+            else:
+                combo.focus()
+                combo.press("ArrowDown")
+            try:
+                expect(combo).to_have_attribute("aria-expanded","true",timeout=2500)
+                break
+            except AssertionError:
+                settled(page)
+        expect(combo).to_have_attribute("aria-expanded","true",timeout=10_000)
+        options=page.get_by_role("option").filter(visible=True)
+        option=options.first if label is None else page.get_by_role("option",name=label,exact=True).filter(visible=True)
+        expect(options.first).to_be_visible(timeout=15_000)
+        # Search long virtualized menus with the real editable combobox.
+        if label is not None and not option.is_visible():
+            combo.fill(label)
+        expect(option).to_be_visible(timeout=15_000)
+        chosen=option.inner_text().strip()
+        option.click()
+        settled(page)
+        return chosen
+    except Exception as exc:
+        # Synthetic fixture only. Record the exact widget and menu DOM
+        # for diagnosis instead of guessing another selector on failure.
+        try:
+            details=control.evaluate("(el)=>el.outerHTML.slice(0,12000)")
+            menu=page.get_by_role("listbox").filter(visible=True).all_text_contents()
+        except Exception:
+            details,menu="Unavailable",[]
+        raise AssertionError(f"Native selectbox failed for {label!r}; widget={details}; visible menus={menu}") from exc
 
 def run_path(page, output, report):
     def action(label, fn):
@@ -125,10 +150,13 @@ def run_path(page, output, report):
     expect(main.get_by_text("✓ Na minha lista",exact=True)).to_be_visible()
     capture("01-destination-selected",saved)
     action("Minha lista",lambda:segment(page,"ux64_public_task","Minha lista"))
+    listed=wait_checkpoint(output,lambda s:s["public_task"]=="Minha lista",after=saved["sequence"])
+    same_plan(initial,listed)
+    settled(page)
     priority=main.locator('[class*="st-key-ux502_priority_'+added+'_"]').filter(visible=True)
     action("Priorizar destino como imperdível",lambda:choose(page,priority,"Imperdível"))
     prioritized=wait_checkpoint(output,lambda s:s["interests"].get(added)=="must_visit",
-                                after=saved["sequence"])
+                                after=listed["sequence"])
     same_plan(initial,prioritized)
     capture("02-priority",prioritized)
     click("rec03a_open_from_wishlist","Comparar cidades-base a partir de Minha lista")
