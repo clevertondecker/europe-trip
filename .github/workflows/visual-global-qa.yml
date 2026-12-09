@@ -8,6 +8,11 @@ on:
       - '.github/workflows/visual-global-qa.yml'
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Capturas obrigatórias ou piloto integrado experimental'
+        type: choice
+        options: [capture, journey]
+        default: capture
       profile:
         type: choice
         options: [desktop, mobile, ultrawide, notebook]
@@ -19,10 +24,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: visual-global-${{ github.event_name }}-${{ github.ref }}-${{ inputs.profile || 'pr' }}-${{ inputs.area || 'all' }}
+  group: visual-global-${{ github.event_name }}-${{ github.ref }}-${{ inputs.mode || 'capture' }}-${{ inputs.profile || 'pr' }}-${{ inputs.area || 'all' }}
   cancel-in-progress: true
 jobs:
   capture:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'journey'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -73,5 +79,42 @@ jobs:
         with:
           name: visual-global-report-${{ matrix.area }}-${{ matrix.profile }}
           path: ${{ runner.temp }}/visual-global-report/
+          retention-days: 14
+          if-no-files-found: error
+  journey:
+    # Explicit opt-in: this pilot is incomplete and does not certify a PR.
+    # Its own result remains strict (no continue-on-error).
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'journey'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install QA dependencies
+        run: |
+          python -m pip install -r requirements.txt 'playwright==1.56.0'
+          python -m playwright install --with-deps chromium
+      - name: Run experimental journey in isolated network namespace
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/visual-journey-report"
+          ns="qa02-journey-${GITHUB_RUN_ID}"
+          sudo ip netns add "$ns"
+          trap 'sudo ip netns del "$ns"' EXIT
+          sudo ip -n "$ns" link set lo up
+          python_bin="$(command -v python)"
+          sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.journey --repo "$PWD" --output "$RUNNER_TEMP/visual-journey-report"
+      - name: Preserve experimental journey evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-journey-experimental
+          path: ${{ runner.temp }}/visual-journey-report/
           retention-days: 14
           if-no-files-found: error

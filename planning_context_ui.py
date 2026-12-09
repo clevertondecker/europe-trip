@@ -362,11 +362,14 @@ def render_context(plan:dict,*,area:str)->None:
             st.caption("Roteiro oficial · "+names.get(plan["base_city"],plan["base_city"])
                        +" · "+str(plan["total_days"])+" dias · Reservas não confirmadas")
     if planning:
-        st.button("Configurar minha viagem",key="workflow_open_settings",
-                  on_click=show_settings)
-    if area=="Minha viagem" and section=="Resumo":
-        st.button("Revisar alternativa de roteiro",key="workflow_open_alternative",
-                  on_click=show_alternative)
+        # Keep both native controls immediately reachable without consuming
+        # a separate full-width row for each administrative action.
+        with st.container(key="ux137a_trip_context_actions",horizontal=True,gap="small"):
+            st.button("Configurar minha viagem",key="workflow_open_settings",
+                      on_click=show_settings)
+            if area=="Minha viagem" and section=="Resumo":
+                st.button("Revisar alternativa de roteiro",key="workflow_open_alternative",
+                          on_click=show_alternative)
 
     if state.pop("workflow_change_notice",None):
         st.success("Plano atualizado nesta sessão. Salve para manter a revisão.")
