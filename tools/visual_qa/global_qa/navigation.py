@@ -10,7 +10,11 @@ def settled(page):
     expect(page.get_by_test_id("stAlert").filter(has_text="A pesquisa está temporariamente indisponível")).to_have_count(0)
 
 def segment(page,key,label):
-    control=page.locator(".st-key-"+key)
+    if key=="ux64_public_task":
+        control=page.locator(".st-key-ux64_public_task, .st-key-ux64_secondary_task").filter(visible=True)
+        expect(control).to_have_count(1)
+    else:
+        control=page.locator(".st-key-"+key)
     button=control.get_by_role("button",name=label,exact=True)
     if button.count() and button.first.get_attribute("aria-pressed")=="true":
         return
@@ -106,6 +110,8 @@ def wait_for_italy_editor(page, *, applied=False):
     marker=main.get_by_text(text,exact=True).filter(visible=True)
     try:
         expect(overview).to_have_count(0,timeout=30_000)
+        expect(main.locator(".st-key-ux64_secondary_task").filter(visible=True)).to_have_count(1,timeout=30_000)
+        expect(main.locator(".st-key-ux64_public_task").filter(visible=True)).to_have_count(0,timeout=30_000)
         expect(button).to_be_visible(timeout=30_000)
         expect(main.get_by_text("Nossa lua de mel · roteiro diário",exact=True).first).to_be_visible(timeout=30_000)
         expect(marker).to_have_count(1,timeout=30_000)
@@ -122,7 +128,7 @@ def wait_for_italy_editor(page, *, applied=False):
           const text=key=>main?.querySelector('.st-key-'+key)?.innerText?.slice(0,300);
           return {script:document.querySelector('[data-testid="stApp"]')?.getAttribute('data-test-script-state'),
                   headings:[...main?.querySelectorAll('h1,h2,h3,h4')||[]].map(e=>e.innerText).slice(0,12),
-                  publicTask:text('ux64_public_task'), supportTask:text('ux_improve_view'),
+                  publicTask:text('ux64_public_task'), secondaryTask:text('ux64_secondary_task'), supportTask:text('ux_improve_view'),
                   overviewButton:text('ux121_italy_proposal'), generateButton:text('ita05c_apply_program')};
         }""")
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
@@ -195,6 +201,30 @@ def open_scenario(page, scenario):
         days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
         expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,expected_days+1)]
         expect(days).to_have_text(expected,timeout=30_000)
+        controls=main.locator(".st-key-ux137e_trip_controls").filter(visible=True)
+        expect(controls).to_have_count(1)
+        expect(controls.get_by_test_id("stSlider")).to_have_count(1)
+        expect(controls.locator(".st-key-italy_honeymoon_variant")).to_have_count(1)
+        impact=controls.locator(".st-key-ux137e_duration_impact")
+        expect(impact.get_by_test_id("stMetric")).to_have_count(3)
+        expect(impact.get_by_test_id("stMetricValue").first).to_have_text(f"{expected_days} dias")
+        generation=main.locator(".st-key-ux137e_generation").filter(visible=True)
+        expect(generation.locator(".st-key-ita05c_apply_program")).to_have_count(1)
+        if page.viewport_size["width"]>=1200:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box and generation_box["x"]>control_box["x"]
+                    and abs(generation_box["y"]-control_box["y"])<40):
+                raise AssertionError("UX137E decision panels must share the desktop row")
+        elif page.viewport_size["width"]<=780:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box
+                    and generation_box["y"]>=control_box["y"]+control_box["height"]-2
+                    and abs(generation_box["x"]-control_box["x"])<4
+                    and abs(generation_box["width"]-control_box["width"])<4):
+                raise AssertionError("UX137E decision panels must stack at full equal width on mobile")
+        expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(expected_days)
         wait_for_italy_editor(page,applied=True)
         expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="italy-fifteen":
@@ -212,6 +242,17 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="italy-review":
+        wait_for_italy_editor(page,applied=True)
+        expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()
+        expect(main.locator(".st-key-italy_starter_cancel").get_by_role("button")).to_be_visible()
+    if scenario.id=="italy-housing":
+        expect(main.locator(".st-key-ux137e_housing_summary").filter(visible=True)).to_have_count(1)
+        expect(main.locator('[class*="st-key-ux137e_coast_"]').filter(visible=True)).not_to_have_count(0)
+    if scenario.id=="italy-costs":
+        summary=main.locator(".st-key-ux137e_cost_summary").filter(visible=True)
+        expect(summary).to_have_count(1)
+        expect(summary.get_by_text("Subtotal conhecido — não é o custo total",exact=True)).to_be_visible()
     if scenario.id in {"compare-catalog","comparison-summary","comparison-five","comparison-logistics","comparison-costs","comparison-routine"}:
         caveat=main.locator(".st-key-ux137d_comparison_caveat")
         expect(caveat).to_have_count(1)

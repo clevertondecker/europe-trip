@@ -257,12 +257,15 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             title=labels[kind]
         elif kind=="departure":
             title="Saída da Itália" if title in ("Saída","Saída da Itália") else title
-        left,right=st.columns([8,2],gap="small")
+        day=st.container(key=f"ux137e_day_{kind}_{number}")
+        left,right=day.columns([8,2],gap="small")
         with left:
             symbol={"arrival":"✈","transfer":"↔","free":"☀","visit":"•","departure":"✈"}[kind]
             if kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
-            st.markdown(f"**Dia {number:02d} · {symbol} {title}**")
+            st.markdown(f'**Dia {number:02d} · {symbol} {escape(title)}** '
+                        f'<span class="ux137e-day-type ux137e-type-{kind}">{escape(labels[kind])}</span>',
+                        unsafe_allow_html=True)
             from italy_personalization_model import NOTE_LABEL
             program,_,note=row["activities"].partition(NOTE_LABEL)
             item=row["suggestion"]
@@ -287,7 +290,7 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                           key=f"ita05c_edit_day_{number}",on_click=toggle_day,args=(number,),
                           icon=":material/edit:" if focus!=number else None)
         if focus==number:
-            with st.container(border=True):
+            with day.container(border=True):
                 original=working["days_detail"][number-1]
                 if compatible and kind in ("visit","free"):
                     updated=_edit_day_structure(row,working,plan,catalog,suggestion,editor_key,discarded_ids)
@@ -318,12 +321,12 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
                 st.caption("Seu roteiro salvo e as datas oficiais não mudam aqui.")
 
     for stay in view["groups"]:
-        with st.container(border=True):
+        with st.container(border=True,key="ux137e_stay_"+stay["id"]):
             photo = preferred_destination_photo(
                 {"id": stay["id"], "name": stay["name"]},
                 curated_destination_photo(stay["id"]))
             if photo:
-                media, header = st.columns([1, 7], gap="small")
+                media, header = st.columns([2, 5], gap="medium",vertical_alignment="center")
                 with media:
                     _render_destination_media({"name": stay["name"]}, photo)
             else:
@@ -331,11 +334,9 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             header.markdown("**" + stay["name"] + " · " + str(stay["nights"]) + " noite(s)**")
             header.caption("Hospedagem sugerida · dias " + str(stay["days"][0]["number"]) +
                            "–" + str(stay["days"][-1]["number"]))
-            for index,row in enumerate(stay["days"]):
-                if index:
-                    st.markdown('<div style="height:1px;background:currentColor;opacity:.14"></div>',unsafe_allow_html=True)
+            for row in stay["days"]:
                 render_day(row)
-    with st.container(border=True):
+    with st.container(border=True,key="ux137e_departure"):
         render_day(view["departure"])
     if view["other_visits"]:
         with st.expander("Visitas já incluídas no roteiro ("+str(len(view["other_visits"]))+")",expanded=False):

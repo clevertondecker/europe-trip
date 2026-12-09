@@ -17,12 +17,14 @@ class GlobalQAContractTest(unittest.TestCase):
     def test_priority_profiles(self):
         desktop=select_scenarios("desktop","all")
         self.assertEqual(desktop,list(SCENARIOS))
-        for profile,count in (("mobile",24),("ultrawide",14)):
+        for profile,count in (("mobile",28),("ultrawide",15)):
             subset=select_scenarios(profile,"all",priority_only=True)
             self.assertEqual(len(subset),count)
             self.assertEqual({s.id for s in subset},PRIORITY_SCENARIOS[profile])
             self.assertEqual({s.area for s in subset},set(PUBLIC_TASKS))
             self.assertEqual(select_scenarios(profile,"all"),desktop)
+        self.assertTrue({"italy-generated","italy-fifteen","italy-housing","italy-costs","italy-review"}<=PRIORITY_SCENARIOS["mobile"])
+        self.assertTrue({"italy-generated","italy-fifteen"}<=PRIORITY_SCENARIOS["ultrawide"])
         mobile=select_scenarios("mobile","all",priority_only=True)
         self.assertEqual({(s.area,s.task) for s in mobile},set(inventory(PUBLIC_TASKS)))
         with self.assertRaises(ValueError):

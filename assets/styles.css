@@ -1341,3 +1341,63 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux137d-day{padding:8px 10px;}
 .ux137d-day dl>div{padding:3px 0;}
 .st-key-ux137d_group_editor{min-width:0;}
+
+/* UX137E — decision and itinerary composition; native widgets retain focus and callbacks. */
+.st-key-ux137e_trip_controls,.st-key-ux137e_generation{
+  background:#f5f8fa;border-radius:16px;
+}
+.st-key-ux137e_trip_controls h4,.st-key-ux137e_generation h4{
+  font-size:1.12rem!important;margin:.2rem 0 .4rem;
+}
+.st-key-ux137e_trip_controls [data-testid="stHorizontalBlock"]{gap:1rem;}
+.st-key-ux137e_trip_controls [data-testid="stColumn"]{min-width:0;}
+[class*="st-key-ux137e_stay_"]{border-radius:16px;background:#fff;}
+[class*="st-key-ux137e_day_"]{
+  border-left:3px solid #b9cbd3;background:#f6f8fa;
+  border-radius:0 10px 10px 0;padding:.65rem .8rem;
+}
+[class*="st-key-ux137e_day_transfer_"]{border-left-color:#266f8b;background:#edf5f8;}
+[class*="st-key-ux137e_day_free_"]{border-left-color:#688765;background:#f0f5ee;}
+[class*="st-key-ux137e_day_arrival_"],[class*="st-key-ux137e_day_departure_"]{border-left-color:#ae8259;background:#f8f3ec;}
+.ux137e-day-type{font-size:.73rem;font-weight:650;letter-spacing:.02em;color:#365565;}
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  /* Locate the actual row by its direct column containing the controls.
+     Streamlit may insert wrapper elements between the keyed container and row. */
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls){flex-direction:column!important;flex-wrap:nowrap!important;gap:.65rem;}
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls) > [data-testid="stColumn"]{flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+  [class*="st-key-ux137e_day_"]{padding:.5rem;}
+}
+
+/* UX137E — decision summary, evidence cards and cost breakdown. */
+.st-key-ux137e_duration_impact{border-top:1px solid #d5e2e8;padding-top:.55rem;}
+.st-key-ux137e_duration_impact [data-testid="stMetricValue"]{font-size:clamp(1.05rem,1.65vw,1.55rem);}
+.st-key-ux137e_duration_impact [data-testid="stMetricLabel"]{white-space:normal;}
+.st-key-ux137e_housing_summary,.st-key-ux137e_review,.st-key-ux137e_cost_summary{background:#f5f8fa;border-radius:16px;}
+[class*="st-key-ux137e_cost_line_"]{border-bottom:1px solid #dbe5ea;padding:.25rem .35rem;}
+[class*="st-key-ux137e_coast_"]{border-radius:14px;}
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  .st-key-ux137e_duration_impact [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem;}
+  .st-key-ux137e_duration_impact [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+}
+
+/* UX137E review: local layout only. Keep action and result side by side on large screens. */
+.st-key-ux137e_decision [data-testid="stColumn"]{min-width:0;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap!important;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
+.ux137e-day-type{display:inline-block;margin-left:.45rem;font-weight:600;}
+[class*="st-key-ux137e_day_"] [data-testid="stVerticalBlock"]{gap:.35rem;}
+[class*="st-key-ux137e_stay_"] :is(.attraction-photo,.attraction-no-photo){height:120px;min-height:120px;}
+@media(max-width:780px){
+ .st-key-ux137e_italy_shortcuts [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem!important;}
+ .st-key-ux137e_italy_shortcuts [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+ .st-key-ux137e_italy_shortcuts button{width:100%;min-height:44px;height:auto;white-space:normal;}
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{min-height:44px!important;}
+}
+
+@media(max-width:780px){
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button :is(p,span){white-space:normal!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;}
+}
