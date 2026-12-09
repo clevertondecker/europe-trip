@@ -210,6 +210,14 @@ def open_scenario(page, scenario):
             if not (control_box and generation_box and generation_box["x"]>control_box["x"]
                     and abs(generation_box["y"]-control_box["y"])<40):
                 raise AssertionError("UX137E decision panels must share the desktop row")
+        elif page.viewport_size["width"]<=780:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box
+                    and generation_box["y"]>=control_box["y"]+control_box["height"]-2
+                    and abs(generation_box["x"]-control_box["x"])<4
+                    and abs(generation_box["width"]-control_box["width"])<4):
+                raise AssertionError("UX137E decision panels must stack at full equal width on mobile")
         expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(expected_days)
         wait_for_italy_editor(page,applied=True)
         expect(days).to_have_text(expected,timeout=30_000)

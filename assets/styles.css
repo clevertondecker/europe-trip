@@ -1363,8 +1363,10 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 :is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
 :is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
 @media(max-width:780px){
-  .st-key-ux137e_decision > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.65rem;}
-  .st-key-ux137e_decision > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;}
+  /* Locate the actual row by its direct column containing the controls.
+     Streamlit may insert wrapper elements between the keyed container and row. */
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls){flex-direction:column!important;flex-wrap:nowrap!important;gap:.65rem;}
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls) > [data-testid="stColumn"]{flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;}
   [class*="st-key-ux137e_day_"]{padding:.5rem;}
 }
 
@@ -1394,4 +1396,8 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux137e_italy_shortcuts [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
  .st-key-ux137e_italy_shortcuts button{width:100%;min-height:44px;height:auto;white-space:normal;}
  .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{min-height:44px!important;}
+}
+
+@media(max-width:780px){
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button :is(p,span){white-space:normal!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;}
 }
