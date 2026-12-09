@@ -110,6 +110,23 @@ def validate_round2(data: dict) -> None:
                 raise ValueError("Invalid DATA47C coworking reference")
             parse_iso_date(row["checked_at"])
             seen.add(base)
+    seen_alternatives = set()
+    for row in data.get("coworking_alternatives", []):
+        key = (row["base_id"], row["name"])
+        if (key in seen_alternatives or row["base_id"] not in ids
+                or row["source_type"] != "provider" or not is_https_url(row["source_url"])
+                or type(row["price_eur"]) not in (int, float)
+                or not isfinite(row["price_eur"]) or row["price_eur"] <= 0
+                or row["price_basis"] not in ("per_person_month_excluding_vat", "per_person_month_vat_not_applicable")
+                or not all(isinstance(row[k], str) and row[k].strip() for k in ("name", "schedule", "note"))
+                or type(row["late_work_compatible"]) is not bool
+                or (row["late_work_compatible"] and (row["schedule"] != "24/7" or row["internet_advertised"] is not True))
+                or row["internet_advertised"] not in (True, False, None)
+                or row["verified_2027"] is not False
+                or row["two_person_remote_work_verified"] is not False):
+            raise ValueError("Invalid DATA52 coworking alternative")
+        parse_iso_date(row["checked_at"])
+        seen_alternatives.add(key)
     if "dining_references" in data:
         from base_research_expanded_model import load_research
         known = {c["id"] for c in load_research(include_candidates=True)["cities"]}
@@ -172,6 +189,12 @@ def coworking_references(data: dict) -> dict:
             raise ValueError("Duplicate city coworking reference")
         rows[x["base_id"]] = {k: v for k, v in x.items() if k != "base_id"}
     return rows
+
+
+def coworking_alternatives(data: dict, base_id: str) -> list[dict]:
+    """Provider observations alongside, not replacing, the primary reference."""
+    return [dict(row) for row in data.get("coworking_alternatives", [])
+            if row["base_id"] == base_id]
 
 
 def dining_references(data: dict) -> dict:

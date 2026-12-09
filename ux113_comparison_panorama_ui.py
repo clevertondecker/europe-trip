@@ -12,7 +12,7 @@ from html import escape
 import streamlit as st
 
 from base_research_expanded_model import observed_housing
-from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_range_label
+from city_research_round2 import load_round2, dining_references, dining_reference_label, dinner_menu_range_label, coworking_alternatives
 
 
 _LOG = logging.getLogger(__name__)
@@ -277,7 +277,8 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
         return
     if area=="Rotina":
         try:
-            panorama=project_comparison_panorama(projection,research,load_round2())
+            round2=load_round2()
+            panorama=project_comparison_panorama(projection,research,round2)
         except (KeyError,ValueError,TypeError,OSError,ImportError):
             _LOG.exception("UX135 routine unavailable")
             st.info("Pesquisa de rotina indisponível.")
@@ -289,6 +290,16 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             for label,url in panorama["living_sources"]:
                 if label.endswith(" · coworking"):
                     st.link_button(label,url)
+        alternatives = [(base, row) for base in projection["base_ids"]
+                        for row in coworking_alternatives(round2, base)]
+        if alternatives:
+            with st.expander("Outras opções de coworking pesquisadas", expanded=False):
+                for base, row in alternatives:
+                    tax = "sem IVA" if row["price_basis"] == "per_person_month_excluding_vat" else "IVA não aplicável"
+                    st.write(f'{projection["names"][base]} · {row["name"]} · €{row["price_eur"]:g}/pessoa/mês ({tax})')
+                    st.caption(row["schedule"]+" · "+coworking_night_status(row)+" · "+row["note"])
+                    st.link_button("Fonte do provedor", row["source_url"])
+                st.caption("Referências publicadas, não cotação de dois postos nem disponibilidade em 2027.")
         # Housing/internet details belong here; a failure must not hide the
         # independent coworking panel. No financial editor is mounted.
         try:

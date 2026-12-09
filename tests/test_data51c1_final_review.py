@@ -16,6 +16,17 @@ from tools.audit_data51c1_directed_logistics import (
 )
 
 
+# Keep the completed DATA51C1 cohort fixed while DATA52 separately measures
+# the two later admissions. Do not remove any historical admission.
+def data51c1_sources(research):
+    sources = deepcopy(load_economic_sources(research))
+    for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse")):
+        row = sources["rec06"]["by_pair"].get(key)
+        if row and row.get("notes", "").startswith("DATA52:"):
+            del sources["rec06"]["by_pair"][key]
+    return sources
+
+
 class Data51c1FinalReviewTest(TestCase):
     def test_cli_uses_closed_ledger_and_explicit_override(self):
         official=cli_ledger(parse_args([]))
@@ -68,12 +79,13 @@ class Data51c1FinalReviewTest(TestCase):
             self.assertFalse(row["valid_for_2027"] or row["return_verified"])
 
         def prior_sources(research):
-            sources=deepcopy(load_economic_sources(research))
+            sources=data51c1_sources(research)
             for row in manifests.values():
                 del sources["rec06"]["by_pair"][row["base_id"], row["destination_id"]]
             return sources
 
-        current=run_audit(revision="final", paris_mandatory=True)
+        with patch("tools.audit_data51a_decision_readiness.load_economic_sources", side_effect=data51c1_sources):
+            current=run_audit(revision="final", paris_mandatory=True)
         with patch("tools.audit_data51a_decision_readiness.load_economic_sources",
                    side_effect=prior_sources):
             previous=run_audit(revision="without-admissions", paris_mandatory=True)

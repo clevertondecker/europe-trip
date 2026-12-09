@@ -5,6 +5,7 @@ import json
 import subprocess
 
 from base_research_expanded_model import load_research
+from city_research_round2 import load_round2, coworking_alternatives
 from rec08_economic_comparison_model import project_economics, load_economic_sources
 from log01d_fare_planning_model import project_fare_planning, common_fare_scope
 from practical_trip_comparison_model import common_baskets, read_internal_evidence
@@ -72,6 +73,7 @@ def run(*, revision, paris_mandatory=False):
     screening = {r["base_id"]: r["economics_and_stay"]
                  for r in source["screening"]["bases"]}
     cities = {}
+    round2 = load_round2()
     for row in documentary:
         base = row["base_id"]
         practical_row = next(r for r in practical_rows if r["base_id"] == base)
@@ -97,6 +99,7 @@ def run(*, revision, paris_mandatory=False):
                 "screening_reference_count_separate_window": screening[base]["housing_price_reference_count"],
             },
             "routine": {"coworking_reference": e["coworking_reference"],
+                        "coworking_alternatives": coworking_alternatives(round2, base),
                         "dining_reference": e["dining_reference"], "urban": e["urban"],
                         "groceries_hypothesis": e["groceries_hypothesis"]},
             "documented_ranges_brl": e["documented_ranges_brl"],
@@ -130,6 +133,7 @@ def summary(report):
                 "housing_same_window_observations": len(c["housing"]["same_window_observations"]),
                 "screening_reference_count_separate_window": c["housing"]["screening_reference_count_separate_window"],
                 "missing_components": c["missing_components"],
+                "coworking_late_alternatives": sum(r["late_work_compatible"] for r in c["routine"]["coworking_alternatives"]),
                 } for b,c in report["cities"].items()},
             "common_fares": report["common_fares"],
             "pending_documentary_pairs": report["pending_documentary_pairs"]}
