@@ -57,6 +57,29 @@ class OverviewTests(unittest.TestCase):
             self.assertEqual(impact["transition_after"],date.fromisoformat(adopted["departure_date"])+timedelta(days=adopted["italy_days"]))
             self.assertEqual(plan,before)
 
+    def test_italian_duration_conflict_is_visible_before_adoption(self):
+        from itinerary_flow_model import italy_starter_preview
+        from italy_honeymoon_model import load_honeymoon
+        from italy_honeymoon_ui import _duration_impact
+        plan=new_plan()
+        plan.update(vacation_days=20,setup_days=5)
+        before=deepcopy(plan)
+        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]=="balanced")
+        config=dict(rome_nights=scenario["rome_nights"],naples_nights=scenario["naples_nights"],
+                    coast_nights=14-scenario["rome_nights"]-scenario["naples_nights"],
+                    coast_base=scenario["coast_base"])
+        self.assertEqual(_duration_impact(plan,15)["remaining_vacation"],0)
+        self.assertIn("Férias insuficientes",italy_starter_preview(
+            plan,self.catalog,"balanced",configuration=config)["conflict"])
+        app=AppTest.from_string("from italy_honeymoon_ui import render_italy_honeymoon\nrender_italy_honeymoon()",default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.run()
+        next(w for w in app.slider if w.label=="Duração da lua de mel").set_value(15).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Férias insuficientes para esta duração" in w.value for w in app.warning))
+        self.assertTrue(app.button(key="italy_starter_open").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],before)
+
     def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
         from tests.nav_helpers import open_public
         from tools.visual_qa.global_qa.fixtures import build_fixture

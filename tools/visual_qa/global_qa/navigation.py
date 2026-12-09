@@ -228,6 +228,17 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="italy-review":
+        wait_for_italy_editor(page,applied=True)
+        expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()
+        expect(main.locator(".st-key-italy_starter_cancel").get_by_role("button")).to_be_visible()
+    if scenario.id=="italy-housing":
+        expect(main.locator(".st-key-ux137e_housing_summary").filter(visible=True)).to_have_count(1)
+        expect(main.locator('[class*="st-key-ux137e_coast_"]').filter(visible=True)).not_to_have_count(0)
+    if scenario.id=="italy-costs":
+        summary=main.locator(".st-key-ux137e_cost_summary").filter(visible=True)
+        expect(summary).to_have_count(1)
+        expect(summary.get_by_text("Subtotal conhecido — não é o custo total",exact=True)).to_be_visible()
     if scenario.id in {"compare-catalog","comparison-summary","comparison-five","comparison-logistics","comparison-costs","comparison-routine"}:
         caveat=main.locator(".st-key-ux137d_comparison_caveat")
         expect(caveat).to_have_count(1)

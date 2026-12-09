@@ -315,8 +315,12 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             st.caption(f"Plano atual: Itália {plan['italy_days']} dias · temporada {impact['europe_before']} dias. "
                        f"Transição proposta: {impact['transition_after']:%d/%m/%Y} · "
                        f"instalação até {impact['setup_end']:%d/%m/%Y} (fim exclusivo).")
-            st.caption(f"Férias disponíveis após instalação: {impact['remaining_vacation']} dias. "
-                       "Hipótese de duração; sujeita à revisão de conflitos. Nada foi adotado.")
+            if impact["remaining_vacation"]<=0:
+                st.warning("Férias insuficientes para esta duração e instalação. Revise a duração "
+                           "ou as férias do plano oficial antes de adotar.")
+            else:
+                st.caption(f"Férias disponíveis após instalação: {impact['remaining_vacation']} dias.")
+            st.caption("Hipótese de duração; sujeita à revisão de conflitos. Nada foi adotado.")
     config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
     # Use the unsaved edited snapshot as the source of the next layout.
     # The canonical adoption still checks the actual adopted snapshot.

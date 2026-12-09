@@ -44,6 +44,7 @@ SCENARIOS = (
     Scenario("italy-route","Planejar","Visão geral","Preferências da viagem",steps=(("button","ux121_italy_proposal",""),)),
     Scenario("italy-generated","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program",""))),
     Scenario("italy-fifteen","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("slider","Duração da lua de mel","15"),("button","ita05c_apply_program",""))),
+    Scenario("italy-review","Planejar","Visão geral","Revisar a proposta antes de incluir",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program",""),("button","italy_starter_open",""))),
     Scenario("italy-housing","Planejar","Visão geral","Hospedagem e deslocamentos",steps=(("button","ux121_italy_proposal",""),("tab","","Hospedagem e logística"))),
     Scenario("italy-costs","Planejar","Visão geral","Custos da proposta",steps=(("button","ux121_italy_proposal",""),("tab","","Custos"))),
     Scenario("organize", "Planejar", "Organizar", "Organizar nossa viagem"),
@@ -72,13 +73,14 @@ PRIORITY_SCENARIOS = {
         "compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","comparison-routine",
         "coverage","map","overview","destinations","italy-generated",
+        "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
         "finance","quotes","simulations","simulations-custom",
     }),
     "ultrawide": frozenset({
         "discover","compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","coverage","map",
-        "overview","destinations","italy-generated","organize-calendar-full",
+        "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
         "finance","simulations-custom",
     }),
 }
