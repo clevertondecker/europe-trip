@@ -100,3 +100,30 @@ class GlobalQAContractTest(unittest.TestCase):
         self.assertEqual(before["non_base_hash"],after["non_base_hash"])
         changed["advisor_plan"]["plan_id"]="trip-private"
         with self.assertRaises(RuntimeError): checkpoint(changed,3)
+
+
+    def test_readability_report_requires_real_browser_controls(self):
+        manifest={"sha":"a"*40,"profile":"desktop","area":"Planejar",
+                  "readability_contract":1,"expected":[],"cases":[]}
+        message="Missing or failed QA-B1 browser controls"
+        self.assertIn(message,validate(Path("."),manifest))
+        manifest["readability_self_test"]={
+            "negative":{"issues":[{"kind":kind} for kind in
+                ("split-number","clipped-text","split-word","main-overflow")]},
+            "positive":{"measured":3,"issues":[]}}
+        self.assertNotIn(message,validate(Path("."),manifest))
+        manifest["readability_self_test"]["positive"]["issues"]=[{"kind":"split-word"}]
+        self.assertIn(message,validate(Path("."),manifest))
+        manifest["readability_self_test"]["positive"]["issues"]=[]
+        manifest["readability_self_test"]["negative"]["issues"].pop()
+        self.assertIn(message,validate(Path("."),manifest))
+
+    def test_readability_report_requires_scenario_measurement(self):
+        manifest={"sha":"a"*40,"profile":"mobile","area":"Planejar",
+                  "readability_contract":1,"expected":[],"cases":[{"id":"overview"}]}
+        message="overview: missing QA-B1 readability evidence"
+        self.assertIn(message,validate(Path("."),manifest))
+        manifest["cases"][0]["diagnostics"]={"readability":{"measured":0,"issues":[]}}
+        self.assertIn(message,validate(Path("."),manifest))
+        manifest["cases"][0]["diagnostics"]["readability"]["measured"]=1
+        self.assertNotIn(message,validate(Path("."),manifest))
