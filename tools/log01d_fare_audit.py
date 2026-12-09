@@ -22,17 +22,18 @@ def measure():
     fares=load_fare_references()
     calendar=[r for r in fares["references"] if _direction([r],[])["references"]]
     returns=[r for r in fares.get("return_references",[]) if _direction([r],[])["references"]]
+    additional=[r for r in fares.get("additional_directional_references",[]) if _direction([r],[])["references"]]
     grouped=defaultdict(list)
     for row in load_rail_evidence(include_fare_provenance=True)["observations"]:
         if row.get("mode")=="rail" and row.get("fare_from_eur_person_oneway") is not None:
             grouped[key(row["origin_id"],row["destination_id"])].append(row)
     qualified={p:_direction([],rows) for p,rows in grouped.items()}
-    calendar_pairs={key(r["origin_id"],r["destination_id"]) for r in calendar+returns}
+    calendar_pairs={key(r["origin_id"],r["destination_id"]) for r in calendar+returns+additional}
     legacy_pairs={p for p,r in qualified.items() if r["range_eur"] is not None}
     union=calendar_pairs|legacy_pairs
     quotes=load_rail_fares()
     return {"primary_pairs":len(primary),"calendar_rows":len(calendar),"return_rows":len(returns),
-            "calendar_pairs":len(calendar_pairs),"legacy_raw_rows":sum(map(len,grouped.values())),
+            "additional_directional_rows":len(additional),"calendar_pairs":len(calendar_pairs),"legacy_raw_rows":sum(map(len,grouped.values())),
             "legacy_qualified_references":sum(len(r["references"]) for r in qualified.values()),
             "legacy_rejected_rows":sum(len(r["rejected"]) for r in qualified.values()),
             "legacy_pairs":len(legacy_pairs),
@@ -69,6 +70,28 @@ def measure_core():
     return {"bases":len(bases),"destinations":len(destinations),**dict(counts)}
 
 
+def measure_rec12():
+    """Actual REC08/LOG01D before/after on the unchanged anonymous REC12 basket."""
+    from copy import deepcopy
+    from rec08_economic_comparison_model import _rail, comparison_basket, _itinerary_rail_sources
+    from log01d_fare_planning_model import common_fare_scope
+    from tools.audit_rec12_recommendations import MUST, INTERESTED
+    bases=("metz","mulhouse","strasbourg","colmar")
+    basket=comparison_basket(list(MUST+INTERESTED))
+    sources=_itinerary_rail_sources()
+    def run(src):
+        result=project_fare_planning({"base_ids":bases,"cities":{
+            b:{"intercity":_rail(b,basket,{b},src)} for b in bases}})
+        return {"counts":{b:dict(Counter(v["status"] for v in c["visits"].values()))
+                          for b,c in result["cities"].items()},
+                "common":common_fare_scope(result["cities"])}
+    before=deepcopy(sources)
+    before["fares"].pop("additional_directional_references",None)
+    return {"bases":bases,"destination_ids":basket["destination_ids"],
+            "before":run(before),"after":run(sources),
+            "complete_2027_quotes":None,"official_plan_modified":False}
+
+
 if __name__=="__main__":
     import json
-    print(json.dumps({"inventory":measure(),"core":measure_core()},indent=2,sort_keys=True))
+    print(json.dumps({"inventory":measure(),"core":measure_core(),"rec12":measure_rec12()},indent=2,sort_keys=True))

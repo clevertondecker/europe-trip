@@ -18,13 +18,14 @@ from .scenarios import SCENARIOS, PROFILES, inventory, select_scenarios
 from .isolation import require_isolation, app_environment
 from .navigation import open_scenario, settled, close_mobile_sidebar
 from .diagnostics import inspect
+from .readability import inspect_readability, self_test as readability_self_test
 from .fixtures import FIXTURES
 from tools.visual_qa.contrast import evaluate_contrast
 
 HERE=Path(__file__).resolve().parent
 
 @contextlib.contextmanager
-def server(repo, output, theme, fixture):
+def server(repo, output, theme, fixture, *, journey=False):
     require_isolation(repo)
     with tempfile.TemporaryDirectory(prefix="qa02-home-") as tmp:
         home=Path(tmp)
@@ -41,6 +42,8 @@ def server(repo, output, theme, fixture):
         with (output/("server-"+fixture+".log")).open("w",encoding="utf-8") as log:
             env=app_environment(home,repo,output)
             env["QA02_FIXTURE"]=fixture
+            if journey:
+                env["QA02_JOURNEY"]="1"
             proc=subprocess.Popen(cmd,cwd=repo,env=env,stdout=log,stderr=subprocess.STDOUT)
             url=f"http://127.0.0.1:{port}"
             try:
@@ -94,6 +97,7 @@ def capture(browser,url,output,scenario,profile):
         page.get_by_test_id("stMain").evaluate("(el)=>{el.scrollTop=0}")
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         row["diagnostics"]=inspect(page)
+        row["diagnostics"]["readability"]=inspect_readability(page)
         row["contrast"]=evaluate_contrast(page,global_scope=True)
         row["navigation_steps"]=[list(step) for step in scenario.steps]
         g=row["diagnostics"]["geometry"]
@@ -156,7 +160,7 @@ def main():
     public=inventory(PUBLIC_TASKS)
     selected=select_scenarios(args.profile,args.area,args.scenario,priority_only=args.priority_only)
     manifest={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
-        "profile":args.profile,"area":args.area,"public_inventory":public,
+        "profile":args.profile,"area":args.area,"public_inventory":public,"readability_contract":1,
         "requested_scenarios":args.scenario,"priority_only":args.priority_only,"expected":[s.id for s in selected],"cases":[],"errors":[],
         "limitations":["All external browser assets blocked, including map tiles, photos and remote fonts.",
                        "Fixtures contain synthetic session-only visits, never user-approved official plans.",
@@ -166,6 +170,8 @@ def main():
             browser=pw.chromium.launch()
             manifest["browser"]=browser.version
             try:
+                if args.profile=="desktop" and args.area in ("all","Planejar"):
+                    manifest["readability_self_test"]=readability_self_test(browser)
                 for fixture in FIXTURES:
                     group=[s for s in selected if s.fixture==fixture]
                     if not group: continue
