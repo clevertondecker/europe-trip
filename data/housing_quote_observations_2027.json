@@ -4037,6 +4037,59 @@
         "workspace_advertised": true
       },
       "price_source_caveat": "Seguro residencial obrigatório, valor desconhecido; eletricidade acima de 500 kWh/mês pode ser cobrada; limpeza final obrigatória €80 (confirmar cobrança adicional); enxoval opcional €35/pessoa; reserva até seis meses antes. Snapshot antigo, confirmar vigência. Nenhum valor desconhecido equivale a zero."
+    },
+    {
+      "platform": "morningcroissant",
+      "checked_at": "2026-12-09",
+      "source_locator": "Descrição L37–52, ficha L53–97, Loyer/Modalités L99–140, equipamentos L159–163.",
+      "price_basis": "advertised_calendar_month_with_listed_charges",
+      "currency": "EUR",
+      "private_entire_unit": true,
+      "furnished": true,
+      "private_bathroom": true,
+      "kitchen": true,
+      "capacity": 2,
+      "bedrooms": 1,
+      "min_stay_months": 1,
+      "other_fee": null,
+      "utility_scope": "all",
+      "available_on_dates": null,
+      "mandatory_fees_complete": null,
+      "internet_verified": null,
+      "workspace_verified": null,
+      "utilities": {
+        "water": true,
+        "electricity": true,
+        "heating": true,
+        "internet": true
+      },
+      "source_status": "individual_rechecked",
+      "source_rechecked_at": "2026-12-09",
+      "evidence_issues": [],
+      "seasonal_surcharges": [],
+      "base_id": "strasbourg",
+      "listing_id": "40332",
+      "name": "2P meublé, Strasbourg éco-quartier",
+      "source_url": "https://www.morningcroissant.fr/appartement/2p-meuble-strasbourg-eco-quartier-40332",
+      "snapshot_age": "5 days (indexed page)",
+      "size_m2": 42,
+      "max_stay_months": 12,
+      "rent_monthly": 1050,
+      "charges_monthly": 145,
+      "advertised_monthly": 1195,
+      "refundable_deposit": 1050,
+      "cleaning_fee": null,
+      "location": {
+        "municipality": "Strasbourg",
+        "country": "França",
+        "basis": "Página individual, Strasbourg 67100, éco-quartier Danube."
+      },
+      "notes": "Unidade inteira, quarto separado, casal, cozinha e banheiro. Água, eletricidade, aquecimento e internet anunciados incluídos. Caução por cheque encaixado antes da entrega das chaves, aviso de um mês. Um pequeno escritório anunciado no quarto; dois postos, velocidade, limpeza, taxas e disponibilidade 2027 não confirmados.",
+      "remote_work_signal": {
+        "download_mbps": null,
+        "upload_mbps": null,
+        "workspace_advertised": true
+      }
     }
   ]
 }
