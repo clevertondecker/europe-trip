@@ -17,7 +17,7 @@ SCENARIOS = (
     Scenario("discover", "Explorar", "Descobrir", "Descobrir destinos"),
     Scenario("discover-italy", "Explorar", "Descobrir", "Descobrir destinos", steps=(("segment","ux501_stage_selector","Lua de mel na Itália"),)),
     Scenario("discover-filtered","Explorar","Descobrir","Descobrir destinos",steps=(("fill","ux501_search","Colmar"),),marker_css=".st-key-ux53_row_destinations_0"),
-    Scenario("discover-no-results","Explorar","Descobrir","Nenhum destino corresponde aos filtros. Experimente outra busca.",steps=(("fill","ux501_search","qa02-no-result-xyz"),)),
+    Scenario("discover-no-results","Explorar","Descobrir","Nenhum destino corresponde aos filtros. Experimente outra busca.",steps=(("fill","ux501_search","qa02-no-result-xyz"),),marker_css=".st-key-ux137b_clear_filters button"),
     Scenario("discover-details","Explorar","Descobrir","Descobrir destinos",steps=(("fill","ux501_search","Colmar"),("expand","","Ver atrações e fontes · detalhes"))),
     Scenario("wishlist", "Explorar", "Minha lista", "Minha lista"),
     Scenario("wishlist-empty", "Explorar", "Minha lista", "Minha lista",fixture="empty"),

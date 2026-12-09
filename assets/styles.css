@@ -1268,12 +1268,12 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 /* UX137B — compact discovery and wishlist. Keep the shared A layout,
    native controls and source credits; scope all new rules to these views. */
 @media(min-width:781px){
-  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
+  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not([data-testid="stColumn"] [data-testid="stHorizontalBlock"]):not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
     max-width:420px;
   }
 }
 @media(min-width:1100px){
-  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
+  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not([data-testid="stColumn"] [data-testid="stHorizontalBlock"]):not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
     max-width:calc((100% - 2rem)/3);
   }
 }
