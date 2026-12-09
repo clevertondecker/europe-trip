@@ -205,6 +205,24 @@ _render_commitments({"commitments":[
             self.assertEqual(app.session_state["advisor_plan"],self.plan)
             self.assertEqual(app.session_state["ux502_interests"],wishes)
 
+    def test_review_primary_precedes_stage_actions_and_preserves_plan(self):
+        plan=add_undated_choices(new_plan(),self.catalog,["colmar"],FRANCE_STAGE)
+        plan,_=apply_outing(plan,self.catalog,"colmar",[],"Férias restantes",confirmed=True)
+        wishes=empty_interests()
+        app=self.overview_app(plan,wishes)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            keys=[b.key for b in app.button]
+            self.assertEqual(app.button(key="flow_journey_primary").label,"Consultar meus destinos")
+            self.assertLess(keys.index("flow_journey_primary"),keys.index("ux121_italy_proposal"))
+            self.assertEqual([b.key for b in app.button if b.proto.type=="primary"],["flow_journey_primary"])
+            self.assertNotIn("ux121_save_review",keys)
+            app.button(key="flow_journey_primary").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux_section"],"Meu planejamento")
+            self.assertEqual(app.session_state["advisor_plan"],plan)
+
     def test_empty_and_missing_photos_remain_actionable(self):
         plan=new_plan()
         app=self.overview_app(plan,empty_interests())

@@ -14,10 +14,11 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
     italian = stage == ITALY_STAGE
     st.markdown("#### Organizar a lua de mel" if italian else "#### Organização da temporada")
     if compact:
-        st.caption(f'{stats["visits"]} visitas · {stats["visits"]-stats["organized"]} a organizar · '
-                   f'{stats["organized"]} com período ou data'+
-                   (f' · {stats["grouped"]} agrupadas' if not italian else ""))
-        st.caption("Definir datas é opcional; um grupo sem período ou data não é uma visita agendada.")
+        with st.container(key="ux137d_visit_summary"):
+            st.caption(f'{stats["visits"]} visitas · {stats["visits"]-stats["organized"]} a organizar · '
+                       f'{stats["organized"]} com período ou data'+
+                       (f' · {stats["grouped"]} agrupadas' if not italian else ""))
+            st.caption("Definir datas é opcional; um grupo sem período ou data não é uma visita agendada.")
     elif italian:
         a,c=st.columns(2)
         a.metric("Visitas no roteiro",stats["visits"])

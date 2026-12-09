@@ -21,10 +21,20 @@ class CalendarWeekPresentationTests(unittest.TestCase):
         for row in rows:
             self.assertIn("<h3>"+escape(row["Dia"]+" · "+row["Data"])+"</h3>",markup)
             for key,value in row.items():
-                if key not in ("Dia","Data"):
+                if key not in ("Dia","Data","Etapa"):
                     self.assertIn("<dt>"+escape(key)+"</dt><dd>"+escape(value)+"</dd>",markup)
+        self.assertEqual(markup.count("Etapa: Temporada europeia"),1)
+        self.assertNotIn("<dt>Etapa</dt>",markup)
         self.assertLess(markup.index("Seg ·"),markup.index("Ter ·"))
         self.assertEqual(rows,before)
+
+    def test_mixed_stages_keep_per_day_context(self):
+        rows=[{"Dia":"Seg","Data":"20/09/2027","Etapa":"Itália"},
+              {"Dia":"Ter","Data":"21/09/2027","Etapa":"Temporada europeia"}]
+        markup=calendar_week_html(rows)
+        self.assertIn("<dt>Etapa</dt><dd>Itália</dd>",markup)
+        self.assertIn("<dt>Etapa</dt><dd>Temporada europeia</dd>",markup)
+        self.assertNotIn("ux137d-week-stage",markup)
 
     def test_italy_editorial_is_escaped_and_not_an_assignment(self):
         row={"Dia":"Sáb","Data":"11/09/2027","Programa sugerido":"Roma <centro>",

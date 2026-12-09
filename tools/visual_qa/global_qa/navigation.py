@@ -199,6 +199,11 @@ def open_scenario(page, scenario):
             raise AssertionError("Weekly calendar day count invalid")
         expect(main.locator(".ux137d-day dt").filter(has_text="Situação")).to_have_count(days.count())
         expect(main.locator(".ux137d-day dt").filter(has_text="Contexto")).to_have_count(days.count())
+        expect(main.locator(".ux137d-week-stage")).to_have_count(1)
+        suggest=main.get_by_role("button",name="Sugerir dias",exact=True)
+        expect(suggest).to_be_visible()
+        if suggest.bounding_box()["y"] >= main.locator(".ux137d-week").bounding_box()["y"]:
+            raise AssertionError("Weekly planning action must precede the day cards")
     if scenario.id=="organize-calendar-full":
         expect(main.get_by_text("Sugestões para sua viagem",exact=True)).to_be_visible()
         expect(main.get_by_text("Organizar meus passeios",exact=True)).to_be_visible()

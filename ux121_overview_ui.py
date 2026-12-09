@@ -183,6 +183,11 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
             st.caption(f"Próxima ação · {stage_name} · {count} destino(s)")
             st.button(title, key="flow_journey_primary", type="primary",
                       width="stretch", on_click=request_planning, args=(state, action, stage))
+        elif action == "review":
+            st.caption("Próxima ação · revisar o roteiro; datas não são reservas")
+            st.button("Consultar meus destinos", key="flow_journey_primary",
+                      type="primary", width="stretch", on_click=request_planning,
+                      args=(state, "review"))
     st.markdown(duration_markup(plan["italy_days"], plan["total_days"]), unsafe_allow_html=True)
     a, b = st.columns(2)
     a.caption(f'Itália · {view["stages"][ITALY_STAGE]["days"]} dias')
@@ -210,6 +215,6 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
                   args=(state, "Orçamento", "Visão financeira"))
     _render_commitments(view)
     # Existing sidebar/review own all persistence.
-    st.button("Consultar meus destinos", key="flow_journey_primary" if view["next"] == "review" else "ux121_save_review",
-              type="primary" if view["next"] == "review" else "secondary",
-              on_click=request_planning, args=(state, "review"))
+    if view["next"] != "review":
+        st.button("Consultar meus destinos", key="ux121_save_review",
+                  on_click=request_planning, args=(state, "review"))

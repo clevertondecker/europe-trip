@@ -412,6 +412,22 @@ class PlanningUx83NavigationTests(unittest.TestCase):
         check(ITALY_STAGE,(2,1,1))
         check(FRANCE_STAGE,(3,1,0))
         check(ITALY_STAGE,(2,1,1))
+        # Exercise the real public task handoff without confirming any dates.
+        from tests.nav_helpers import open_public
+        open_public(app,"Planejar","Meus destinos")
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        open_public(app,"Planejar","Organizar")
+        app.segmented_control(key="flow_active_stage").set_value(FRANCE_STAGE).run()
+        app.segmented_control(key="ux120_mode").set_value("Calendário").run()
+        app.segmented_control(key="ux120_calendar_layout").set_value("Semanal").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="ux35_go_budget").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["ux_area"],"Orçamento")
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        open_public(app,"Planejar","Organizar")
+        check(FRANCE_STAGE,(3,1,0))
 
     def test_organizer_header_and_review_are_same_shared_component(self):
         from ux_planning_journey_presentation import header_html

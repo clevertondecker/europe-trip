@@ -1330,3 +1330,11 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
   :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) button{min-height:44px;}
 }
+
+/* UX137D review — legible operational captions and compact week context. */
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"]) [data-testid="stCaptionContainer"] p{color:#405966!important;}
+.ux137d-week-stage{font-size:.84rem;color:#405966;margin:0 0 4px;}
+.ux137d-day{padding:8px 10px;}
+.ux137d-day dl>div{padding:3px 0;}
+.st-key-ux137d_group_editor{min-width:0;}

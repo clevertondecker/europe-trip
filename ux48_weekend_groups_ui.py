@@ -29,7 +29,7 @@ def _save(value, message="Agrupamentos atualizados"):
         "um backup para preservar as alterações. Reservas continuam a confirmar.")
 
 
-def _open_editor(plan_id, group=None, destinations=None, start=None):
+def _open_editor(plan_id, group=None, destinations=None, start=None, *, origin="top"):
     st.session_state["ux49_editor"] = {
         "plan_id": plan_id, "group_id": group["id"] if group else None,
         "name": group["name"] if group else "",
@@ -40,6 +40,7 @@ def _open_editor(plan_id, group=None, destinations=None, start=None):
         "notes": group["notes"] if group else "",
         "status": group["status"] if group else "estudo",
     }
+    st.session_state["ux49_editor_origin"] = origin
     for key in list(st.session_state):
         if key.startswith("ux49_field_"):
             del st.session_state[key]
@@ -60,6 +61,10 @@ def _editor(plan, catalog, groups, byid):
     group_id = draft["group_id"]
     if group_id and not any(g["id"] == group_id for g in groups["groups"]):
         st.warning("Este agrupamento foi removido. Escolha uma viagem para editar.")
+        if st.button("Fechar edição",key="ux49_close_missing"):
+            st.session_state.pop("ux49_editor",None)
+            st.session_state.pop("ux49_editor_origin",None)
+            st.rerun()
         return
     used = {d for g in groups["groups"] if g["id"] != group_id for d in g["destinations"]}
     options = [d for d in byid if d not in used]
@@ -68,7 +73,7 @@ def _editor(plan, catalog, groups, byid):
         draft["destinations"] = remaining
         st.session_state["ux49_field_destinations"] = remaining
         st.warning("Os passeios disponíveis mudaram. Revise a seleção antes de salvar.")
-    with st.container(border=True):
+    with st.container(border=True,key="ux137d_group_editor"):
         st.markdown("#### " + ("Editar viagem" if group_id else "Criar viagem"))
         # Draft values survive widget cleanup when navigating to other activities.
         for field, value in draft.items():
@@ -142,11 +147,13 @@ def _editor(plan, catalog, groups, byid):
                     groups, plan, catalog, **changes)
                 _save(value, "Viagem salva · " + changes["name"])
                 del st.session_state["ux49_editor"]
+                st.session_state.pop("ux49_editor_origin",None)
                 st.rerun()
             except (ValueError, TypeError) as exc:
                 st.error(str(exc))
         if cancel.button("Fechar edição"):
             del st.session_state["ux49_editor"]
+            st.session_state.pop("ux49_editor_origin",None)
             st.rerun()
 
 
@@ -164,9 +171,17 @@ def render_weekend_planner(plan, catalog):
     message = st.session_state.pop("ux48_weekend_message", None)
     if message:
         st.success(message)
-    st.caption(f'{len(groups["groups"])} viagens · {len(free)} passeios não agrupados · '
-               f'{sum(r["status"] == "livre · não reservado" for r in slots)} fins de semana livres · '
-               f'{len(groups["rest_weekends"])} para descanso')
+    with st.container(key="ux137d_group_summary"):
+        st.caption(f'{len(groups["groups"])} viagens · {len(free)} passeios não agrupados · '
+                   f'{sum(r["status"] == "livre · não reservado" for r in slots)} fins de semana livres · '
+                   f'{len(groups["rest_weekends"])} para descanso')
+    # One editor, rendered at the action that opened it. If the origin disappears
+    # (e.g. after a plan change), keep the draft accessible at the top.
+    origins={"top","selection"} | {"group:"+g["id"] for g in groups["groups"]} | {
+        "slot:"+slot["start"] for slot in slots}
+    origin=st.session_state.get("ux49_editor_origin","top")
+    if origin not in origins or (origin=="selection" and not free):
+        origin="top"
     st.markdown("#### Minhas viagens")
     if not free:
         st.caption("Inclua outros passeios no roteiro ou retire-os de um agrupamento existente para criar outra viagem.")
@@ -175,7 +190,8 @@ def render_weekend_planner(plan, catalog):
         st.rerun()
     if not groups["groups"]:
         st.info("Escolha passeios e crie sua primeira viagem de fim de semana.")
-    _editor(plan, catalog, groups, byid)
+    if origin=="top":
+        _editor(plan, catalog, groups, byid)
     for group in groups["groups"]:
         with st.container(border=True,key="ux137d_group_"+group["id"]):
             st.markdown("**" + group["name"] + "**")
@@ -189,8 +205,10 @@ def render_weekend_planner(plan, catalog):
             st.caption(f'{status} · {dates} · {group["nights"]} pernoite(s) hipotético(s)')
             st.caption("Transporte e retorno a verificar" + (" · Hospedagem a verificar" if group["nights"] else ""))
             if st.button("Editar viagem / organizar data", key="ux49_edit_" + group["id"]):
-                _open_editor(plan["plan_id"], group=group)
+                _open_editor(plan["plan_id"], group=group, origin="group:"+group["id"])
                 st.rerun()
+            if origin=="group:"+group["id"]:
+                _editor(plan,catalog,groups,byid)
             with st.expander("Detalhes · " + group["name"]):
                 st.caption("Base de referência: " + group["base_city"].capitalize() + " · " + _period_label(group["period"]))
                 if group["notes"]:
@@ -207,8 +225,10 @@ def render_weekend_planner(plan, catalog):
         selected = st.multiselect("Passeios para uma nova viagem", [r["id"] for r in free],
                                   format_func=lambda value: byid[value]["name"], max_selections=6, placeholder="Escolha uma ou mais opções")
         if st.button("Organizar passeios selecionados", disabled=not selected):
-            _open_editor(plan["plan_id"], destinations=selected)
+            _open_editor(plan["plan_id"], destinations=selected, origin="selection")
             st.rerun()
+        if origin=="selection":
+            _editor(plan,catalog,groups,byid)
     else:
         st.caption("Todos os passeios escolhidos já estão agrupados." if byid else
                    "Adicione passeios em Meu planejamento para começar.")
@@ -228,13 +248,13 @@ def render_weekend_planner(plan, catalog):
             with actions:
                 if group:
                     if st.button("Abrir viagem", key="ux49_slot_edit_" + slot["start"]):
-                        _open_editor(plan["plan_id"], group=group)
+                        _open_editor(plan["plan_id"], group=group, origin="slot:"+slot["start"])
                         st.rerun()
                 rest = slot["start"] in groups["rest_weekends"]
                 if rest or slot["status"] == "livre · não reservado":
                     with st.container(horizontal=True,gap="small"):
                         if not rest and free and st.button("Criar viagem neste período", key="ux49_slot_create_" + slot["start"]):
-                            _open_editor(plan["plan_id"], start=slot["start"])
+                            _open_editor(plan["plan_id"], start=slot["start"], origin="slot:"+slot["start"])
                             st.rerun()
                         if st.button("Desmarcar descanso" if rest else "Marcar descanso", key="ux49_rest_" + slot["start"]):
                             _save(set_rest_weekend(groups, plan, catalog, slot["start"], not rest),
@@ -242,6 +262,8 @@ def render_weekend_planner(plan, catalog):
                             st.rerun()
                     if not rest and not free:
                         st.caption("Sem passeios livres para agrupar.")
+            if origin=="slot:"+slot["start"]:
+                _editor(plan,catalog,groups,byid)
     st.divider()
     st.caption("**Persistência:** os agrupamentos integram o backup e o "
                "salvamento privado do planejamento, quando configurado. "
