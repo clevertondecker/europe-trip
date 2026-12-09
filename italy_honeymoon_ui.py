@@ -95,7 +95,7 @@ def render_italy_honeymoon()->None:
     st.markdown("### Configurar lua de mel · Itália")
     st.caption("Escolha um estilo, personalize os dias e revise antes de adotar. Sugestões, não reservas.")
     from ita04_stage_navigation import open_italian_task
-    nav = st.columns(4, gap="small")
+    nav = st.container(key="ux137e_italy_shortcuts").columns(4, gap="small")
     nav[0].button("Descobrir destinos", key="ita04_italy_discover",
                   on_click=open_italian_task, args=(st.session_state, "Descobrir"))
     nav[1].button("Minha lista", key="ita04_italy_wishlist",
@@ -242,11 +242,12 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         active_style=default
     if "italy_honeymoon_variant" not in st.session_state:
         st.session_state["italy_honeymoon_variant"]=active_style
-    controls=st.container(border=True,key="ux137e_trip_controls")
+    decision=st.container(key="ux137e_decision")
+    left,right=decision.columns([3,2],gap="medium")
+    controls=left.container(border=True,key="ux137e_trip_controls")
     controls.markdown("#### Preferências da viagem")
     controls.caption("1 · Defina o estilo e a duração")
-    style_col,duration_col=controls.columns([3,2],gap="medium")
-    choice=style_col.segmented_control("Comparar estilos",list(labels),
+    choice=controls.segmented_control("Comparar estilos",list(labels),
                                       key="italy_honeymoon_variant")
     choice=choice if choice in labels else active_style
     st.session_state["ita01_active_variant"]=choice
@@ -279,7 +280,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             initial_days=prior["days"]
         elif adopted:
             initial_days=adopted["days"]
-    duration=duration_col.slider("Duração da lua de mel",10,15,initial_days,key=key+"days")
+    duration=controls.slider("Duração da lua de mel",10,15,initial_days,key=key+"days")
     nights=duration-1
     for suffix,value in (("rome",initial["rome_nights"]),("naples",initial["naples_nights"])):
         if key+suffix not in st.session_state:
@@ -329,13 +330,13 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     try:
         seed=flexible_proposal_snapshot(d,chosen,**editorial_config)
     except ValueError as exc:
-        st.warning(str(exc))
+        controls.warning(str(exc))
         reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
         if source:
-            with st.expander("Programa anterior preservado no rascunho"):
+            with controls.expander("Programa anterior preservado no rascunho"):
                 for row in source["days_detail"]:
                     st.caption(row[0]+" · "+row[1]+" — "+row[2])
-        if not st.checkbox("Confirmo reorganizar o programa editorial com dias livres; as edições anteriores podem ser substituídas",
+        if not controls.checkbox("Confirmo reorganizar o programa editorial com dias livres; as edições anteriores podem ser substituídas",
                            key=key+"reset_"+reset_key):
             return
         editorial_config["reset_editorial"]=True
@@ -344,7 +345,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     required=["italy_rome","italy_"+base]+(["italy_naples"] if naples else [])
     optional=[x for x in lookup if x not in required]
     selected_initial=seed["itinerary_place_ids"]
-    generation=st.container(border=True,key="ux137e_generation")
+    generation=right.container(border=True,key="ux137e_generation")
     generation.markdown("#### 2. Personalize sua proposta")
     generation.caption("Escolhas do rascunho. Visitas oficiais são confirmadas depois.")
     generation.caption(" · ".join(places[w["destination_id"]] for w in active) or
@@ -374,13 +375,13 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     try:
         editorial=flexible_proposal_snapshot(d,chosen,**editorial_config)
     except ValueError as exc:
-        st.warning(str(exc))
+        generation.warning(str(exc))
         reset_key=sha256(json.dumps([source,config],sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
         if source:
-            with st.expander("Programa anterior preservado no rascunho"):
+            with generation.expander("Programa anterior preservado no rascunho"):
                 for row in source["days_detail"]:
                     st.caption(row[0]+" · "+row[1]+" — "+row[2])
-        if not st.checkbox("Confirmo reorganizar o programa após mudar os destinos; edições anteriores podem ser substituídas",
+        if not generation.checkbox("Confirmo reorganizar o programa após mudar os destinos; edições anteriores podem ser substituídas",
                            key=key+"reset_dest_"+reset_key):
             return
         editorial_config["reset_editorial"]=True
@@ -439,7 +440,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
             import_wishes()
         st.session_state[request_key]=True
     generation.button("Montar sugestão de roteiro" if not applied else "Gerar nova sugestão",
-                      key="ita05c_apply_program",type="primary",disabled=not accepted,
+                      key="ita05c_apply_program",type="primary",width="stretch",disabled=not accepted,
                       on_click=request_suggestion)
     if st.session_state.pop(request_key,False):
         for widget in list(st.session_state):
@@ -451,7 +452,7 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         st.session_state[applied_key]=applied
         st.session_state[dirty_key]=False
         st.session_state.pop("italy_starter_pending",None)
-        generation.success("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
+        generation.caption("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.")
     if applied and applied.get("layout")==suggestion_layout(editorial):
         generation.caption("Sugestão personalizada · você pode editar dias e experiências antes de confirmar.")
     elif applied:

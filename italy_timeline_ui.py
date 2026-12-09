@@ -263,8 +263,9 @@ def render_italy_timeline(snapshot, plan, catalog, *, editor_key=None,
             symbol={"arrival":"✈","transfer":"↔","free":"☀","visit":"•","departure":"✈"}[kind]
             if kind=="visit" and row["attention"]=="weather":
                 symbol="≈"
-            st.markdown(f'<span class="ux137e-day-type ux137e-type-{kind}">{escape(labels[kind])}</span>',unsafe_allow_html=True)
-            st.markdown(f"**Dia {number:02d} · {symbol} {title}**")
+            st.markdown(f'**Dia {number:02d} · {symbol} {escape(title)}** '
+                        f'<span class="ux137e-day-type ux137e-type-{kind}">{escape(labels[kind])}</span>',
+                        unsafe_allow_html=True)
             from italy_personalization_model import NOTE_LABEL
             program,_,note=row["activities"].partition(NOTE_LABEL)
             item=row["suggestion"]

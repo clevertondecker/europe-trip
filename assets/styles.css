@@ -1363,8 +1363,8 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 :is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
 :is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
 @media(max-width:780px){
-  .st-key-ux137e_trip_controls [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.65rem;}
-  .st-key-ux137e_trip_controls [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;}
+  .st-key-ux137e_decision > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.65rem;}
+  .st-key-ux137e_decision > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;}
   [class*="st-key-ux137e_day_"]{padding:.5rem;}
 }
 
@@ -1379,5 +1379,19 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 :is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
 @media(max-width:780px){
   .st-key-ux137e_duration_impact [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem;}
-  .st-key-ux137e_duration_impact [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0;}
+  .st-key-ux137e_duration_impact [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+}
+
+/* UX137E review: local layout only. Keep action and result side by side on large screens. */
+.st-key-ux137e_decision [data-testid="stColumn"]{min-width:0;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap!important;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
+.ux137e-day-type{display:inline-block;margin-left:.45rem;font-weight:600;}
+[class*="st-key-ux137e_day_"] [data-testid="stVerticalBlock"]{gap:.35rem;}
+[class*="st-key-ux137e_stay_"] :is(.attraction-photo,.attraction-no-photo){height:120px;min-height:120px;}
+@media(max-width:780px){
+ .st-key-ux137e_italy_shortcuts [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem!important;}
+ .st-key-ux137e_italy_shortcuts [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+ .st-key-ux137e_italy_shortcuts button{width:100%;min-height:44px;height:auto;white-space:normal;}
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{min-height:44px!important;}
 }

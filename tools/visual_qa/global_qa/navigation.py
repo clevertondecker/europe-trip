@@ -202,7 +202,14 @@ def open_scenario(page, scenario):
         impact=controls.locator(".st-key-ux137e_duration_impact")
         expect(impact.get_by_test_id("stMetric")).to_have_count(3)
         expect(impact.get_by_test_id("stMetricValue").first).to_have_text(f"{expected_days} dias")
-        expect(main.locator(".st-key-ux137e_generation .st-key-ita05c_apply_program")).to_have_count(1)
+        generation=main.locator(".st-key-ux137e_generation").filter(visible=True)
+        expect(generation.locator(".st-key-ita05c_apply_program")).to_have_count(1)
+        if page.viewport_size["width"]>=1200:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box and generation_box["x"]>control_box["x"]
+                    and abs(generation_box["y"]-control_box["y"])<40):
+                raise AssertionError("UX137E decision panels must share the desktop row")
         expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(expected_days)
         wait_for_italy_editor(page,applied=True)
         expect(days).to_have_text(expected,timeout=30_000)
