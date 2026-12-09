@@ -508,7 +508,22 @@ padding:17px 20px;margin:0 0 10px;}
 [class*="st-key-ux53_row_"] [data-testid="stColumn"] [data-testid="stExpander"] {
   min-width: 0;
 }
+/* UX137A: preserve native card order, but never compress destination
+   content into three narrow columns. Existing row/footer keys are unchanged. */
+@media (max-width: 780px) {
+  [class*="st-key-ux53_row_"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+  }
+  [class*="st-key-ux53_row_"] [data-testid="stColumn"] {
+    flex: 1 1 min(100%, 240px) !important;
+    min-width: 0 !important;
+  }
+}
 @media (max-width: 640px) {
+  [class*="st-key-ux53_row_"] [data-testid="stColumn"] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
   [class*="st-key-ux53_row_"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {
     min-height: 0;
   }
@@ -538,7 +553,7 @@ padding:17px 20px;margin:0 0 10px;}
    host controls remain native Streamlit widgets with keyboard/focus semantics. */
 .journey-header {
   display:flex;align-items:center;justify-content:space-between;gap:20px;
-  padding:clamp(20px,3vw,30px);margin:8px 0 18px;
+  padding:clamp(16px,2vw,22px);margin:4px 0 12px;
   border:1px solid #DFE9ED;border-radius:21px;
   background:linear-gradient(110deg,#F0F7F8 0%,#FAFCFE 78%);
 }
@@ -547,8 +562,8 @@ padding:17px 20px;margin:0 0 10px;}
 }
 .journey-header h1 {
   font-family:'Playfair Display',Georgia,serif !important;
-  font-size:clamp(1.9rem,3vw,2.65rem) !important;
-  line-height:1.14;margin:9px 0 8px;color:var(--ui-heading) !important;
+  font-size:clamp(1.65rem,2.4vw,2.25rem) !important;
+  line-height:1.18;margin:5px 0 6px;color:var(--ui-heading) !important;
 }
 .journey-header__save {margin:0;color:#536E7B;font-size:.87rem;line-height:1.6;}
 .journey-header__dot {display:inline-block;width:7px;height:7px;
@@ -559,7 +574,7 @@ padding:17px 20px;margin:0 0 10px;}
   padding:9px 14px;border:1px solid #CEE0E4;background:#FFF;border-radius:30px;
   white-space:nowrap;}
 .journey-stat {
-  display:flex;gap:16px;align-items:center;min-height:136px;padding:19px 21px;
+  display:flex;gap:12px;align-items:center;min-height:112px;padding:15px 18px;
   border:1px solid #DFE8EC;border-radius:16px;background:#FFF;
   box-shadow:0 5px 18px rgba(18,52,63,.035);margin-bottom:8px;
 }
@@ -686,7 +701,7 @@ padding:17px 20px;margin:0 0 10px;}
   .journey-stat__value {font-size:1.7rem;}
 }
 @media (max-width: 680px) {
-  .journey-header {margin-bottom:12px;padding:18px;}
+  .journey-header {margin-bottom:10px;padding:16px;}
   .journey-header__save {overflow-wrap:anywhere;}
   .journey-stat {min-height:0;margin-bottom:4px;}
   :is(.ui-next-action--strong,
@@ -1200,6 +1215,52 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-fin06b2_expenses [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
  .st-key-fin06b2_expenses [data-testid="stHorizontalBlock"]{gap:.3rem;}
  .st-key-fin06b2_expenses button{width:100%;}
- .st-key-fin06b2_kpis [data-testid="stHorizontalBlock"]{flex-wrap:wrap;}
- .st-key-fin06b2_kpis [data-testid="stColumn"]{flex:1 1 min(100%,145px);min-width:0;}
+ /* UX137A: use a full row for financial KPI values on narrow screens.
+    A 145px column leaves less than 100px for money after icon/padding. */
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) [data-testid="stHorizontalBlock"]{
+   flex-wrap:wrap !important;
+ }
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) [data-testid="stColumn"]{
+   flex:1 1 100% !important;
+   width:100% !important;
+   min-width:0 !important;
+ }
+ :is(.st-key-fin06b2_kpis,.st-key-ux84_finance_metrics) .journey-stat__content{
+   flex:1 1 auto;
+ }
+ .st-key-ux136e_actions [data-testid="stHorizontalBlock"]{
+   flex-wrap:wrap !important;
+ }
+ .st-key-ux136e_actions [data-testid="stColumn"]{
+   flex:1 1 100% !important;
+   width:100% !important;
+   min-width:0 !important;
+ }
+ /* Native buttons keep keyboard/disabled semantics. Let the actual label
+    wrap instead of relying on an ellipsis, only in demonstrated card groups. */
+ :is([class*="st-key-ux53_row_"],.st-key-ux136e_actions) [data-testid="stButton"] button{
+   white-space:normal !important;
+   height:auto !important;
+   min-height:44px;
+ }
+ :is([class*="st-key-ux53_row_"],.st-key-ux136e_actions) [data-testid="stButton"] button :is(p,span){
+   white-space:normal !important;
+   overflow-wrap:normal;
+   word-break:normal;
+   text-overflow:clip;
+ }
+}
+
+/* UX137A — secondary configuration remains directly reachable, after
+   the planning task selector. No fixed heights, hidden controls or new menu. */
+.st-key-ux137a_trip_context_actions [data-testid="stHorizontalBlock"]{
+  flex-wrap:wrap;align-items:center;gap:.5rem;
+}
+.st-key-ux137a_trip_context_actions button{
+  white-space:normal;min-height:36px;
+}
+@media(max-width:640px){
+  .st-key-ux137a_trip_context_actions button{
+    min-height:44px;
+  }
 }

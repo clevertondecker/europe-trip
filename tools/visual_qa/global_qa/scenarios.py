@@ -42,7 +42,7 @@ SCENARIOS = (
     Scenario("research-decisions","Planejar","Visão geral","Pesquisas, decisões & próximos passos",steps=(("expand","","Pendências e continuidade"),("button","ux125_home_decisions",""))),
     Scenario("destinations-empty", "Planejar", "Meus destinos", "",fixture="empty",marker_css=".st-key-flow_journey_metrics"),
     Scenario("italy-route","Planejar","Visão geral","Preferências da viagem",steps=(("button","ux121_italy_proposal",""),)),
-    Scenario("italy-generated","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program","")),marker_css="[data-testid=stAlert]"),
+    Scenario("italy-generated","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program",""))),
     Scenario("italy-fifteen","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("slider","Duração da lua de mel","15"),("button","ita05c_apply_program",""))),
     Scenario("italy-housing","Planejar","Visão geral","Hospedagem e deslocamentos",steps=(("button","ux121_italy_proposal",""),("tab","","Hospedagem e logística"))),
     Scenario("italy-costs","Planejar","Visão geral","Custos da proposta",steps=(("button","ux121_italy_proposal",""),("tab","","Custos"))),

@@ -1,18 +1,30 @@
 # UX137B — Exploração e descoberta
-## Escopo
-B01–B08. `ux501_destination_discovery_ui.py` (st.columns por linha, linha 338 no baseline), renderizadores de wishlist encontrados por import, `ux132_coverage_page.py`, módulos de cobertura e `map_presentation_ui.py`/app.py. Não tocar motor de comparação.
-## Implementação
-- Descobrir: reduzir cabeçalho/filtros antes de resultados, busca principal, etapa preservada; cards adaptativos sem esticar resultado único, foto/legenda apropriadas, CTA e nome integral, paginação contextual e reset de filtros no vazio. Atrações com fonte e status de disponibilidade, sem inventar dados. Preservar 12 por página salvo justificativa.
-- Minha lista: layout operacional compacto por etapa/prioridade, distinguir já incluído/compatível/pendente, editar prioridade/remover/reconsiderar sem perda de estado; ação de montar roteiro clara, backup acessível sem avisos repetidos.
-- Cobertura: indicadores gerais compactos; domínio/recorte e detalhe juntos; filtros avançados recolhidos, pendências acionáveis, tabela responsiva, fontes e metodologia sob demanda. Não misturar denominadores ou criar ranking por cobertura.
-- Mapa: mapa/legenda e seleção de destino próximos, filtros principais simplificados; interação mobile sem hover obrigatório. Mantenha categorias independentes, não criar linhas de rota nem confundir marcador com reserva.
-## Aceite específico
-- M/discover e M/discover-italy: 390 px, uma coluna legível, nenhum nome/CTA quebrado por letras, detalhe acessível. D/discover: primeiro card e ação entram na primeira dobra se possível; medir baseline y1125; D/discover-filtered e último card não viram mídia gigante. Testar zero/um/dois resultados e paginação, alternância de etapa sem perda de filtro.
-- Wishlist vazia/preenchida: contagens, prioridades, elegibilidade, handoff e import/export invariantes; menor altura do que 5314 px mobile na fixture de 7 desejos sem ocultar informação essencial.
-- Cobertura base/transporte/atração/pendência: mesmas fontes, contagens, filtros e semântica; detalhe legível em M/U. Mapa validar fallback local e teste manual autorizado de mapa real, se disponível.
-## Contrato comum
-Atue como Staff Software Engineer e UX/UI especializado em Streamlit e jornada de planejamento. Leia `docs/qa/QA02B_VISUAL_AUDIT.md` e o baseline de evidências. Comece na main atualizada após QA02A/QA02B e UX137A (exceto A). Compare alterações recentes; não sobreponha trabalhos. Antes de editar, verifique renderizadores e state keys reais, selecione casos e obtenha evidência antes; arquivos citados são pontos de partida, não lista exaustiva. Implemente mudanças pequenas e reutilizáveis, preserve APIs, IDs/keys e callbacks quando possível; não duplique modelos/read models. Sem CSS para esconder conteúdo/forçar aprovação, sem valores inventados, sem mudanças nas regras de negócio, sem alterar o plano sem confirmação.
-## Validação comum
-- Testes unitários e AppTest/integração existentes; regressão de navegação, estado, confirmação, fontes e cálculos pertinentes.
-- Capturas antes/depois com mesmos fixtures, viewport e versões de dados; desktop 1440×900, mobile 390×844, ultrawide 3440×1440 nos casos prioritários, notebook 1280×800 em tela densa se relevante. Inspecionar imagens reais, não só CI. Verificar ação/título visíveis, texto/valores sem cortes, ausência de overflow global; scroll local de tabela explícito permitido.
-- Registrar arquivos e decisões, baseline/novo SHA, indicadores antes/depois e evidências por achado. Métricas são diagnóstico, não objetivo cego. Não remover explicações essenciais nem aumentar risco de interpretação. QA01 e testes convencionais verdes. Corrigir P1/P2 introduzidos antes de merge. Sem merge automático sem revisão.
+
+## Fase 2 — objetivo e problema do usuário
+Encontrar destinos e atrações, selecionar e priorizar interesses e entender como entram na comparação, sem perder etapa nem filtros.
+## Escopo, dependências e não objetivos
+PR #416; B01–B08. Gate anterior aprovado: predecessores necessários integrados ou dispensados com evidência e aprovação; eventual reordenação autorizada. Base temporária QA02B enquanto não integrado; sincronizar/retarget main antes de executar. Arquivos de partida: ux501_destination_discovery_ui.py, wishlist existente, ux132_coverage_page.py, map_presentation_ui.py, app.py e handoff existente. Não ampliar escopo, alterar regra de negócio ou abrir PR extra; outras fases têm seus próprios gates.
+## Gate de necessidade e protocolo comum
+Ler [QA02B — roadmap, gates, QA e protocolo](../qa/QA02B_VISUAL_AUDIT.md). Não iniciar implementação sem revalidar IDs, confirmar causa/sobreposição, apresentar escopo residual e obter aprovação. Implementar, reduzir, converter em regressão ou dispensar; respeitar gate anterior e autorização de merge/avanço. Usar registro do módulo em `docs/qa/implementation/UX137B.md` para resultados/evidências, não duplicar auditoria. Critérios abaixo são para problemas residuais ou regressão; não obrigam redesign. Comparar jornada/interações/contexto antes/depois, não apenas scroll/altura.
+
+## Subetapas de implementação (somente após gate de necessidade)
+1. Revalidar B01–B08 após A. Se jornada descoberta→comparação já satisfatória, limitar a problemas comprovados.
+2. Descobrir: título/etapa → busca → filtros essenciais → resultados → seleção → Minha lista. Reusar cards, corrigir proporção/alinhamento/CTA; uma coluna no mobile quando necessário, resultado único sem tamanho desproporcional; filtros extras sob demanda, não eliminar paginação ou estado.
+3. Minha lista como gestão compacta: nome, etapa, prioridade, estado, editar/remover, encaminhamento explícito à comparação. Evitar repetir descrição turística; preservar filtros/seleção/paginação/importação/exportação/retorno.
+4. Cobertura e Mapa somente falhas comprovadas; manter dados, denominadores, fontes, semântica; interação acessível e fallback honesto. Não criar outro catálogo/mapa.
+5. Validar percurso com seleção/priorização, escopo confirmado e retorno; medir ações encontráveis e contexto.
+
+## Critérios específicos e rastreabilidade
+| ID (achado no QA02B) | Comportamento esperado / critério de aceite | Teste/regressão |
+|---|---|---|
+| B01 | 390px: uma coluna de destino, nome e CTA integrais; 0/1/2/12 resultados sem card vazio ou corte; estados de interesse preservados. | M/discover e Italy; D/filtered; add/restore/expander. |
+| B02 | Busca e etapa junto dos resultados, primeiro card/CTA visível em D 900px quando fixture permitir; filtros acessíveis, quantidade/página corretas. | D/M discover/Italy, busca, paginação, alternar etapa. |
+| B03 | Card único/órfão não ocupa largura desproporcional; limpar filtro mantém etapa; atrações e créditos acessíveis. | D filtered/details/no-results e Italy; 0/1/2/12. |
+| B04 | Etapa/prioridade, contagens e estados mantidos; transição para comparação mostra o escopo real e não confirma plano. | D/M wishlist/empty, add/remove/priorizar, comparar/back, import/export. |
+| B05 | Recorte/domínio e resultado juntos; mesmos denominadores, fontes, filtros e semântica de cobertura. | D coverage base/transporte/atração/pendências; comparar read model. |
+| B06 | M: todas colunas relevantes acessíveis via detalhe ou scroll local indicado; sem overflow global; U legível; mesmos números. | M/U coverage, toque/teclado, paridade do recorte. |
+| B07 | Legenda, filtro e seleção acessíveis sem hover; fallback honesto, fonte e categorias mantidas, sem inferir rota. | D/M/U map, seleção/filtros; tiles reais autorizado. |
+| B08 | Vazio tem ação ajustar/limpar perto da mensagem; voltar do detalhe preserva busca/etapa; fontes acessíveis. | D discover-details/no-results, wishlist-empty; estado antes/depois. |
+## Condição de encerramento — Gate Fase 2
+Jornada descoberta → seleção → priorização → comparação intuitiva, funcional e com estado preservado; mobile legível e nenhuma mutação implícita de plano.
+Registrar resultados/evidências por ID, testes, justificativa dos não implementados, riscos e decisão de gate conforme QA02B. Escopo reduzido/dispensado exige aprovação explícita; não avançar nem mergear automaticamente.
