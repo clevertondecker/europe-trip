@@ -15,6 +15,9 @@ from unittest.mock import patch
 from rec03b_handoffs import CHOICE
 
 state = st.session_state
+journey = os.environ.get("QA02_JOURNEY") == "1"
+if journey and os.environ["QA02_FIXTURE"] != "filled":
+    raise RuntimeError("Integrated journey requires the synthetic filled fixture")
 if not state.get("_qa02_initialized"):
     plan,wishes=build_fixture(os.environ["QA02_FIXTURE"])
     state["advisor_plan"] = plan
@@ -28,7 +31,7 @@ if not state.get("_qa02_initialized"):
 
 # Initial comparison selection is a fixture, not a replacement for navigation.
 # The scope must first be confirmed via the real browser button.
-if state.get("rec03a_scope", {}).get("confirmed") and not state.get("_qa02_comparison_seeded"):
+if not journey and state.get("rec03a_scope", {}).get("confirmed") and not state.get("_qa02_comparison_seeded"):
     state[CHOICE] = ["strasbourg", "mulhouse", "colmar", "lille", "metz"][:state["_qa02_base_count"]]
     state["_qa02_comparison_seeded"] = True
 
@@ -37,4 +40,9 @@ if os.environ["QA02_FIXTURE"]=="partial":
     with patch.object(economy,"preview_stay_scenarios",side_effect=ValueError("QA02 synthetic unavailable preview")):
         runpy.run_path(str(repo / "app.py"), run_name="__main__")
 else:
-    runpy.run_path(str(repo / "app.py"), run_name="__main__")
+    try:
+        runpy.run_path(str(repo / "app.py"), run_name="__main__")
+    finally:
+        if journey:
+            from tools.visual_qa.global_qa.journey_observer import write_checkpoint
+            write_checkpoint(state, os.environ["QA02_OUTPUT"])

@@ -134,7 +134,7 @@ def corridor_candidates(base,destination,products):
     base,destination=map(outing_destination_id,(base,destination))
     ids=set()
     if {base,destination}=={"mulhouse","freiburg"}:
-        ids.add("dual_1")
+        ids.update(("dual_1","dual_2_rvf","dual_2_combi_rvf"))
     if (base,destination)==("trier","luxembourg"):
         ids.add("db_luxemburg_spezial")
     return [p["id"] for p in products if p["id"] in ids]
@@ -172,6 +172,29 @@ def project_fare_planning(projection, *, financial_metadata=False):
                       "difference_range_eur":[_rounded(av[0]-bv[1]),_rounded(av[1]-bv[0])] if shared else None})
     return {"cities":cities,"pairs":pairs,"regional_products":products,
             "valid_for_2027":False,"official_plan_modified":False,"applied_to_official_budget":False}
+
+
+def common_fare_scope(cities):
+    """Intersect the existing bilateral projections; no extrapolation or ranking."""
+    first=next(iter(cities.values()),{}).get("visits",{})
+    common=[d for d in first if all(d in c["visits"]
+        and c["visits"][d]["two_direction_eur"] is not None
+        and c["visits"][d]["kind"]==first[d]["kind"] for c in cities.values())]
+    all_ids=sorted({d for c in cities.values() for d in c["visits"]})
+    subtotals={b:_sum_ranges([c["visits"][d]["two_direction_eur"] for d in common])
+               for b,c in cities.items()}
+    return {"destination_ids":common,"subtotals_eur":subtotals,
+            "omitted_destination_ids":[d for d in all_ids if d not in common],
+            "destination_rows":[{"destination_id":d,"included":d in common,
+                "by_base":{b:{"status":v["status"],"range_eur":v["two_direction_eur"],
+                    "observed_legs_eur":v["observed_legs_eur"]}
+                    if (v:=c["visits"].get(d)) is not None else
+                    {"status":"pending","range_eur":None,"observed_legs_eur":None}
+                    for b,c in cities.items()}} for d in all_ids],
+            "differences":[{"base_ids":[a,b],
+                "difference_range_eur":[_rounded(subtotals[a][0]-subtotals[b][1]),
+                    _rounded(subtotals[a][1]-subtotals[b][0])]}
+                for a,b in combinations(cities,2) if common]}
 
 
 def itinerary_fare_references(plan, destination_ids):

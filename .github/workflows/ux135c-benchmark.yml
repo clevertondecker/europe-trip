@@ -21,6 +21,9 @@ on:
       - 'log02b3_connectivity_ui.py'
       - 'dq21_travel_model.py'
       - 'data/log02b*.json'
+      - 'data/data26b1_fare_references_2026_11.json'
+      - 'data/outing_cost_evidence_2027.json'
+      - 'data/attractions_2027.json'
       - 'requirements.txt'
   workflow_dispatch:
 permissions:
@@ -51,7 +54,7 @@ jobs:
           # Compare code with identical economic inputs when research data changes.
           # Also exercise the real candidate separately; never mask arbitrary model differences.
           candidate_repo="$PWD"
-          inputs=(data/city_market_observations_2026.json data/housing_quote_observations_2027.json)
+          inputs=(data/city_market_observations_2026.json data/housing_quote_observations_2027.json data/data26b1_fare_references_2026_11.json data/outing_cost_evidence_2027.json data/attractions_2027.json)
           if ! git diff --quiet "$BASE_SHA" HEAD -- "${inputs[@]}"; then
             candidate_repo="${RUNNER_TEMP}/ux135c-controlled"
             git worktree add --detach "$candidate_repo" HEAD

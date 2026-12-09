@@ -1,19 +1,31 @@
 # UX137D — Planejamento e organização
-## Escopo
-D01–D08. `app.py`, `ux_planning_journey_ui.py`, `itinerary_flow_ui.py`, `smart_calendar_ui.py`, `ux120_organizer_navigation.py`, `ux48_weekend_groups_ui.py`, `travel_dashboard_ui.py` e renderizador das pesquisas a localizar. Editor de visita/grupo aberto: capturar baseline pontual.
-## Implementação
-- Visão geral: etapas, próxima ação, pendências e subtotal parcial em leitura compacta; detalhes e configuração secundários; números por etapa, viagem e rascunho separados.
-- Meus destinos: lista de gestão com foto menor, filtros/agrupamento por etapa e status, ações no item, inclusão de desejos compatíveis explícita; vazio com ação única; preservar acesso ao catálogo e edição.
-- Organizar: controles de etapa e modo perto do título; eliminar duplicidade de hero/KPIs/CTA; fila por estado, período, data. Manter organização opcional e dias protegidos.
-- Calendário semanal e completo: validar o roteamento atual (Completo mostra workspace, não calendário evidente). Investigar antes de mudar; mostrar calendário reconhecível usando modelo existente ou propor renomeação explícita se objetivo for outro; não mascarar discrepância com título QA. Agenda/cartões no mobile, tabela acessível, navegação por semana/período, propostas separadas de compromissos.
-- Grupos: agenda compacta de fins de semana livre/descanso/viagem, ação contextual criar/editar, grupo com percurso, data, pernoite e estado; sem replicar motor de conflitos. Estados vazio/preenchido, desabilitado com motivo.
-- Pesquisas/decisões: separar consulta por propósito, prioridades e fonte oficial, somente leitura. Sem inventar status.
-## Aceite específico
-- D/overview, destinations/empty, tasks/decisions, organize Italy/Europa, week/full e groups vazio/preenchido; M/overview, destinations, organize, week/groups; U/overview, destinations, full. Primeiras ações e lista/calendário mais cedo, sem ocultar status. Testar transição etapa/mode, editor, conflito, descanso, pernoite, confirmação e backup; plano e grupos reconciliados pelo código existente.
-- QA-B3: validar cenário completo por conteúdo específico, medir geometria final e comparação visual. Se calendário completo exigir mudança de domínio, separar decisão antes de implementar.
-## Contrato comum
-Atue como Staff Software Engineer e UX/UI especializado em Streamlit e jornada de planejamento. Leia `docs/qa/QA02B_VISUAL_AUDIT.md` e o baseline de evidências. Comece na main atualizada após QA02A/QA02B e UX137A (exceto A). Compare alterações recentes; não sobreponha trabalhos. Antes de editar, verifique renderizadores e state keys reais, selecione casos e obtenha evidência antes; arquivos citados são pontos de partida, não lista exaustiva. Implemente mudanças pequenas e reutilizáveis, preserve APIs, IDs/keys e callbacks quando possível; não duplique modelos/read models. Sem CSS para esconder conteúdo/forçar aprovação, sem valores inventados, sem mudanças nas regras de negócio, sem alterar o plano sem confirmação.
-## Validação comum
-- Testes unitários e AppTest/integração existentes; regressão de navegação, estado, confirmação, fontes e cálculos pertinentes.
-- Capturas antes/depois com mesmos fixtures, viewport e versões de dados; desktop 1440×900, mobile 390×844, ultrawide 3440×1440 nos casos prioritários, notebook 1280×800 em tela densa se relevante. Inspecionar imagens reais, não só CI. Verificar ação/título visíveis, texto/valores sem cortes, ausência de overflow global; scroll local de tabela explícito permitido.
-- Registrar arquivos e decisões, baseline/novo SHA, indicadores antes/depois e evidências por achado. Métricas são diagnóstico, não objetivo cego. Não remover explicações essenciais nem aumentar risco de interpretação. QA01 e testes convencionais verdes. Corrigir P1/P2 introduzidos antes de merge. Sem merge automático sem revisão.
+
+## Fase 4 — objetivo e problema do usuário
+Converter interesses em visitas, sugestões e compromissos organizados, deixando clara a diferença de estados e a continuidade até orçamento.
+## Escopo, dependências e não objetivos
+PR #418; D01–D08. Gate anterior aprovado: predecessores necessários integrados ou dispensados com evidência e aprovação; eventual reordenação autorizada. Base temporária QA02B enquanto não integrado; sincronizar/retarget main antes de executar. Arquivos de partida: app.py, ux_planning_journey_ui.py, itinerary_flow_ui.py, smart_calendar_ui.py, ux120_organizer_navigation.py, ux48_weekend_groups_ui.py, travel_dashboard_ui.py. Não ampliar escopo, alterar regra de negócio ou abrir PR extra; outras fases têm seus próprios gates.
+## Gate de necessidade e protocolo comum
+Ler [QA02B — roadmap, gates, QA e protocolo](../qa/QA02B_VISUAL_AUDIT.md). Não iniciar implementação sem revalidar IDs, confirmar causa/sobreposição, apresentar escopo residual e obter aprovação. Implementar, reduzir, converter em regressão ou dispensar; respeitar gate anterior e autorização de merge/avanço. Usar registro do módulo em `docs/qa/implementation/UX137D.md` para resultados/evidências, não duplicar auditoria. Critérios abaixo são para problemas residuais ou regressão; não obrigam redesign. Comparar jornada/interações/contexto antes/depois, não apenas scroll/altura.
+
+## Subetapas de implementação (somente após gate de necessidade)
+**Principal prioridade funcional do UX137.** Após A mínimo e gates B/C, antecipar D se o usuário aprovar e não houver bloqueio de dependência.
+1. Revalidar D01–D08; investigar REC12D2 #365 (aberto) e UX48/REC12D3 (merged); não transformar #365 em dependência automática. QA-B3 antes de mudar organização se não antecipado: rastrear modo/rota/produtor e propósito Completo; se intencional, considerar só rótulo mediante decisão, não implementar outro calendário.
+2. Visão geral responde etapa, decisões tomadas, pendências, próxima ação e custo considerado; não relatório administrativo. Usar estados existentes: desejos, destinos incluídos, visitas a organizar/organizadas, sugestões pendentes e compromissos confirmados; não novos estados de domínio.
+3. Lista de trabalho compacta: identificar ainda não organizados, escolher datas, revisar deslocamentos/pernoites, criar/editar agrupamento, compreender conflitos, confirmar/cancelar. Ações contextuais; preservar editor, dias protegidos, trabalho, descanso, instalação.
+4. Fins de semana: disponíveis, viagens, descanso, escapadas com pernoite e pendências, contratos UX48/REC12 existentes; evitar cards gigantes e botões repetidos. Sem outro motor de calendário ou agrupamento.
+5. Continuidade destinos→organização→calendário→orçamento e retorno; validar estados/compromissos explícitos e snapshot de plano, não confirmar por navegação.
+
+## Critérios específicos e rastreabilidade
+| ID (achado no QA02B) | Comportamento esperado / critério de aceite | Teste/regressão |
+|---|---|---|
+| D01 | Etapas, próxima ação, datas, contagens, pendências e subtotal parcial distinguíveis; ação contextual precede ajustes secundários. | D/M/U overview, clique/retorno, vazio/preenchido, paridade resumo. |
+| D02 | Lista por etapa/estado existente; desejo, visita a organizar, sugestão e compromisso não confundidos; inclusão explícita. | D/M destinations/empty, inclusão, edição, snapshot plano. |
+| D03 | Etapa/modo próximos da fila de visitas; sem hero/KPI duplicado sem motivo; navegação não confirma compromisso. | D/M organize Italy/Europa, alternar modo/etapa e estado. |
+| D04 | Semana e dias protegidos legíveis; seleção de período e compromisso acessível em 390px; proposta distinta. | D/M calendar-week; conflitos, instalação, trabalho, confirmação/cancelamento. |
+| D05 | Finalidade de Completo investigada e registrada; marcador específico corresponde ao fluxo real; se intencional, rótulo preciso quando necessário e aprovado, sem novo motor. | QA-B3 teste modo/rota/conteúdo e geometria final D/U; calendário e propostas preservados. |
+| D06 | Fins de semana livres/descanso/viagem claros; grupo ligado a data/pernoite hipotético e ação contextual; motivo quando desabilitado. | D/M groups vazio/preenchido, editor, criar/editar, conflito, descanso, pernoite. |
+| D07 | Pesquisa/decisão separadas por finalidade; prioridade e fonte oficial acessíveis, sem inventar estado. | D research-tasks/decisions, leitura e links. |
+| D08 | Handoffs destinos→organizar→calendário→orçamento e retorno preservam plano, etapa, foco e rascunho. | D/M destinations/organize, navegar ida/volta e orçamento; snapshot de estado. |
+## Condição de encerramento — Gate Fase 4
+QA-B3 validado antes das mudanças; usuário organiza visitas/grupos e entende pendências e estados; compromissos somente por confirmação, sem alterações implícitas.
+Registrar resultados/evidências por ID, testes, justificativa dos não implementados, riscos e decisão de gate conforme QA02B. Escopo reduzido/dispensado exige aprovação explícita; não avançar nem mergear automaticamente.

@@ -132,7 +132,7 @@ def _housing(base,city,basket,sources):
 
 def _rail(base,basket,local_ids,sources):
     refs=defaultdict(list)
-    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[]):
+    for row in sources["fares"].get("references",[])+sources["fares"].get("return_references",[])+sources["fares"].get("additional_directional_references",[]):
         # Do not double-count corroborated historical claims and calendar rows.
         if row["status"]!="observed_calendar":
             continue
