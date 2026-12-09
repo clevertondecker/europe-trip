@@ -262,6 +262,8 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                                "Atividades selecionadas":len(d["attraction_ids"]),
                                "Transporte":"Hipótese adotada" if d["fare_adoption_state"]=="adopted" else "Revisar" if d["fare_adoption_state"]=="review" else "Referência / pendente",
                                "Pendências":len(d["pending"])} for d in report["destination_details"].values()],hide_index=True,width="stretch")
+            if report.get("destination_details") and st.checkbox("Detalhar componentes por destino",key="fin06c2_components_"+context+"_"+scope):
+                _render_outing_components(report)
             for dest, detail in report.get("destination_details", {}).items():
                 st.markdown("**" + detail["name"] + "**")
                 value = detail["known_brl"]
@@ -277,6 +279,20 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                     source = item.get("source_url") or ", ".join(item.get("source_urls", []))
                     st.caption(f'{item["item"]} · {item["currency"]} {item["known_eur"]:g} · '
                                f'{item.get("checked_at") or "data não informada"} · {source or "fonte não informada"}')
+                for ref in detail.get("selected_ticket_research",[]):
+                    st.markdown(f'Ingresso pesquisado · {ref["currency"]} {ref["amount"]:g} para o casal · [fonte]({ref["source_url"]})')
+                    st.caption(ref["validity_period"]+" · "+ref["notes"]+" · Ainda não substitui o catálogo histórico.")
+                if detail.get("complementary_references"):
+                    st.markdown("**Referências complementares — ainda não somadas**")
+                    labels={"person_day":"casal/dia","group_day":"grupo/dia","person_oneway":"casal/trecho","person_ticket":"casal/bilhete","room_night":"quarto/noite"}
+                    for ref in detail["complementary_references"]:
+                        lo,hi=ref["couple_unit_min"],ref["couple_unit_max"]
+                        price=f"{lo:g}" if lo==hi else f"{lo:g}–{hi:g}"
+                        st.markdown(f'[{ref["id"]}]({ref["source_url"]}) · {ref["currency"]} {price} / {labels[ref["unit"]]}')
+                        st.caption(ref["validity_period"]+" · "+ref["verified_at"]+" · "+ref["notes"])
+                        for i,url in enumerate(ref.get("additional_source_urls",[]),1):
+                            st.markdown(f"[Fonte complementar {i}]({url})")
+                    st.caption("Use a faixa adicional existente somente para despesas não cobertas; não há adoção persistida destas unidades.")
                 _render_directional_choice(plan, dest, detail, context, adopted,
                                            editable=result is None and not detail["grouping_unresolved"])
             for row in report["rows"]:
@@ -305,6 +321,7 @@ def render_route_budget(data, source_live, plan, *, context="summary", result=No
                 enabled = st.checkbox("Incluir faixa hipotética",
                                       **widget_state("fin04a_range_" + scope, False, lambda v: type(v) is bool))
                 if enabled:
+                    _prepare_complementary_range(report, scope, eur_fx, chf_fx)
                     c1, c2 = st.columns(2)
                     def valid_amount(value):
                         return value is None or (type(value) in (int, float) and 0 <= value <= 10000000)
@@ -396,3 +413,100 @@ def _render_directional_choice(plan, dest, detail, context, adopted, *, editable
     if existing and (editable or (context != "simulation" and detail.get("grouping_unresolved"))):
         st.button("Remover hipótese de transporte · " + detail["name"], key=key + "_remove",
                   on_click=remove_fare, args=(st.session_state, plan, dest))
+
+
+def _prepare_complementary_range(report, scope, eur_fx, chf_fx):
+    """Copy an explicit unit-based hypothesis into the existing FIN04A range."""
+    from outing_cost_evidence import complementary_range
+    available={}
+    for dest, detail in report.get("destination_details", {}).items():
+        if detail.get("grouping_unresolved"):
+            continue
+        for ref in detail.get("complementary_references", []):
+            # A hotel in the base itself would duplicate the principal stay.
+            if ref["category"]=="extra_hotel":
+                from destination_identity import outing_destination_id
+                if (outing_destination_id(dest)==outing_destination_id(report["base_id"])
+                        or (detail.get("directional_references") or {}).get("kind")=="dated_day"):
+                    continue
+            available.setdefault((dest, ref["category"]), []).append(ref)
+    if not available or not st.checkbox("Preparar adicionais pesquisados", key="fin04a_prepare_"+scope):
+        return
+    st.caption("Escolha uma alternativa por destino e categoria e informe a quantidade de unidades. Não soma automaticamente passes, descontos ou pernoites.")
+    chosen=[]
+    for (dest, category), refs in sorted(available.items()):
+        key="fin04a_extra_"+scope+"_"+dest+"_"+category
+        labels={"Não incluir":None}
+        for ref in refs:
+            labels[f'{ref["id"]} · {ref["currency"]} {ref["couple_unit_min"]:g}–{ref["couple_unit_max"]:g} · {ref["validity_period"]}']=ref
+        label=st.selectbox(dest+" · "+("Transporte local" if category=="local_transport" else "Pernoite externo"),
+                           list(labels), key=key)
+        ref=labels[label]
+        if ref is not None:
+            st.caption(ref["notes"])
+            qty=st.number_input("Quantidade de unidades para o casal", min_value=0, max_value=100,
+                                value=0, step=1, key=key+"_"+ref["id"]+"_qty")
+            if qty:
+                chosen.append((ref,int(qty)))
+    if not chosen:
+        return
+    low,high=complementary_range(chosen,eur_fx,chf_fx)
+    st.caption("Adicional pesquisado parcial: "+money_brl(low)+" – "+money_brl(high)+". Outros custos podem continuar desconhecidos.")
+    from hashlib import sha256
+    signature=sha256(repr((scope,chosen,eur_fx,chf_fx)).encode()).hexdigest()[:16]
+    confirmed=st.checkbox("Verifiquei que não duplica bilhetes, passes, refeições nem moradia já contabilizados.",
+                          key="fin04a_confirm_extra_"+signature)
+    existing=tuple(st.session_state.get("fin04a_"+field+"_"+scope+"_shadow") for field in ("low","high"))
+    replacing=any(v is not None for v in existing) and existing!=(low,high)
+    replace_confirmed=True
+    if replacing:
+        st.warning("Já existe uma faixa hipotética preenchida. A transferência substitui seus dois valores; não soma os adicionais à faixa anterior.")
+        replace_signature=sha256(repr((signature,existing)).encode()).hexdigest()[:16]
+        replace_confirmed=st.checkbox("Confirmo a substituição da faixa anterior.",key="fin04a_replace_extra_"+replace_signature)
+    if st.button("Substituir faixa hipotética" if replacing else "Transferir para faixa hipotética",
+                 key="fin04a_copy_extra_"+signature,disabled=not (confirmed and replace_confirmed)):
+        for field,value in (("low",low),("high",high)):
+            st.session_state["fin04a_"+field+"_"+scope+"_shadow"]=float(value)
+        st.caption("Faixa preenchida como hipótese editável; não altera decisões adotadas ou valores persistidos.")
+
+
+def _render_outing_components(report):
+    """Present the existing ledger, not a second financial projection."""
+    def amounts(rows):
+        from collections import defaultdict
+        from decimal import Decimal
+        totals=defaultdict(Decimal)
+        for row in rows:
+            totals[row["currency"]]+=Decimal(str(row["known_eur"]))
+        return " + ".join(f"{cur} {value:.2f}" for cur,value in sorted(totals.items())) if totals else "Pendente"
+    records=[]
+    for dest,d in report["destination_details"].items():
+        rows=d["breakdown"]
+        legs={direction:amounts([r for r in rows if r.get("kind")=="rail_direction" and r.get("direction")==direction])
+              for direction in ("outbound","inbound")}
+        from destination_identity import outing_destination_id
+        local=outing_destination_id(dest)==outing_destination_id(report["base_id"])
+        if local:
+            legs=dict.fromkeys(legs,"Não aplicável (interurbano)")
+        legacy=[r for r in rows if r.get("kind")=="legacy_roundtrip"]
+        admissions=[r for r in rows if r.get("kind")=="admission"]
+        known_admissions=len(admissions)+len(d["free_visits"])
+        admission_text=amounts(admissions) if admissions else (
+            "Sem ingresso aplicável" if d["free_visits"] else "Pendente")
+        if known_admissions<len(d["attraction_ids"]) and known_admissions:
+            admission_text+=" · outras atividades pendentes"
+        refs=d.get("complementary_references",[])
+        local_refs=sum(r["category"]=="local_transport" for r in refs)
+        hotel_refs=sum(r["category"]=="extra_hotel" for r in refs)
+        kind=(d.get("directional_references") or {}).get("kind")
+        records.append({"Destino":d["name"],"Ida adotada":legs["outbound"],"Retorno adotado":legs["inbound"],
+            "Ida/volta legada (ilustração)":amounts(legacy) if legacy else "—",
+            "Atrações consideradas":admission_text,
+            "Urbano / última milha":f"{local_refs} referência(s); revisar cobertura" if local_refs else "Revisar cobertura",
+            "Pernoite externo":("Não aplicável à visita local" if local else
+                "Não indicado na visita de um dia" if kind=="dated_day" else
+                f"{hotel_refs} referência(s); necessidade a verificar" if hotel_refs else "A verificar se necessário"),
+            "Subtotal do ledger":money_brl(d["known_brl"]) if d["known_brl"] is not None else "Desconhecido",
+            "Agrupamento":"Revisar" if d["grouping_unresolved"] else "Não confirmado"})
+    st.dataframe(records,hide_index=True,width="stretch")
+    st.caption("Valores por moeda antes de conversão; subtotal usa o mesmo ledger. Ida/volta legada não representa preços independentes. Referências novas só entram nos valores adotados após sua escolha. Adicionais FIN04A são separados e não alteram esse subtotal.")
