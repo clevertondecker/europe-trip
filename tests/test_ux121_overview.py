@@ -34,6 +34,41 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual((self.plan,self.wishes,self.groups),before)
         return view
 
+    def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
+        from tests.nav_helpers import open_public
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+
+        plan,wishes=build_fixture("filled")
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["ux502_interests"]=deepcopy(wishes)
+            open_public(app,"Planejar","Visão geral")
+            before=deepcopy(app.session_state["advisor_plan"])
+            interests=deepcopy(app.session_state["ux502_interests"])
+            app.button(key="ux121_italy_proposal").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                              app.session_state["ux_improve_view"]),
+                             ("Meu roteiro","Melhorar meu roteiro","Itália"))
+            self.assertEqual(app.button(key="ita05c_apply_program").label,"Montar sugestão de roteiro")
+            self.assertTrue(any(c.value=="Modelo inicial · personalize com os lugares que deseja conhecer."
+                                for c in app.caption))
+            app.button(key="ita05c_apply_program").click().run()
+            for rerun in (False,True):
+                if rerun:
+                    app.run()
+                self.assertFalse(app.exception,[e.message for e in app.exception])
+                self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                                  app.session_state["ux_improve_view"]),
+                                 ("Meu roteiro","Melhorar meu roteiro","Itália"))
+                self.assertTrue(any(c.value=="Sugestão personalizada · você pode editar dias e experiências antes de confirmar."
+                                    for c in app.caption))
+                self.assertEqual(app.session_state["advisor_plan"],before)
+                self.assertEqual(app.session_state["ux502_interests"],interests)
+                self.assertNotIn("ux121_italy_proposal",{b.key for b in app.button})
+
     def test_duration_strip_uses_actual_days(self):
         from ux121_overview_ui import duration_markup
         markup=duration_markup(15,70)

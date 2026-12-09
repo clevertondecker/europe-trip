@@ -91,6 +91,43 @@ def open_public_area(page, area):
     settled(page)
     close_mobile_sidebar(page)
 
+def wait_for_italy_editor(page, *, applied=False):
+    """Observe the destination screen before treating a click as complete.
+
+    Streamlit can report notRunning for the preceding script before delivering
+    the next delta. The actual editor state, not a generic heading or toast,
+    is the synchronization barrier. Never retry the click or skip an assertion.
+    """
+    main=page.get_by_test_id("stMain")
+    overview=main.locator(".st-key-ux121_italy_proposal").filter(visible=True)
+    button=main.locator(".st-key-ita05c_apply_program").get_by_role("button")
+    text=("Sugestão personalizada · você pode editar dias e experiências antes de confirmar."
+          if applied else "Modelo inicial · personalize com os lugares que deseja conhecer.")
+    marker=main.get_by_text(text,exact=True).filter(visible=True)
+    try:
+        expect(overview).to_have_count(0,timeout=30_000)
+        expect(button).to_be_visible(timeout=30_000)
+        expect(main.get_by_text("Nossa lua de mel · roteiro diário",exact=True).first).to_be_visible(timeout=30_000)
+        expect(marker).to_have_count(1,timeout=30_000)
+        settled(page)
+        # A transient old delta must not satisfy the handoff.
+        expect(overview).to_have_count(0)
+        expect(marker).to_have_count(1)
+        if not applied:
+            expect(button).to_have_text("Montar sugestão de roteiro")
+            expect(button).to_be_enabled()
+    except AssertionError as exc:
+        snapshot=page.evaluate("""() => {
+          const main=document.querySelector('[data-testid="stMain"]');
+          const text=key=>main?.querySelector('.st-key-'+key)?.innerText?.slice(0,300);
+          return {script:document.querySelector('[data-testid="stApp"]')?.getAttribute('data-test-script-state'),
+                  headings:[...main?.querySelectorAll('h1,h2,h3,h4')||[]].map(e=>e.innerText).slice(0,12),
+                  publicTask:text('ux64_public_task'), supportTask:text('ux_improve_view'),
+                  overviewButton:text('ux121_italy_proposal'), generateButton:text('ita05c_apply_program')};
+        }""")
+        raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
+
+
 def open_scenario(page, scenario):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
@@ -107,15 +144,16 @@ def open_scenario(page, scenario):
             segment(page,key,label)
         elif kind=="button":
             button=page.locator(".st-key-"+key).get_by_role("button")
-            if key=="ita05c_apply_program":
-                # A fresh fixture must be in its initial, not applied, state.
-                # The confirmation toast is transient across Streamlit reruns.
-                expect(button).to_have_text("Montar sugestão de roteiro",timeout=30_000)
-                expect(page.get_by_test_id("stMain").get_by_text(
-                    "Modelo inicial · personalize com os lugares que deseja conhecer.",exact=True
-                ).filter(visible=True)).to_have_count(1,timeout=30_000)
-            button.click()
-            settled(page)
+            if key=="ux121_italy_proposal":
+                button.click()
+                wait_for_italy_editor(page)
+            elif key=="ita05c_apply_program":
+                wait_for_italy_editor(page)
+                button.click()
+                wait_for_italy_editor(page,applied=True)
+            else:
+                button.click()
+                settled(page)
         elif kind=="confirm_scope":
             page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
             settled(page)
@@ -156,6 +194,8 @@ def open_scenario(page, scenario):
         expect(main.get_by_text(re.compile(rf"^{expected_days} dias · {expected_days-1} noites · \d+ hospedagens$")).filter(visible=True)).to_have_count(1,timeout=30_000)
         days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
         expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,expected_days+1)]
+        expect(days).to_have_text(expected,timeout=30_000)
+        wait_for_italy_editor(page,applied=True)
         expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="italy-fifteen":
         # Streamlit can reuse 15 existing DOM nodes while rerendering
