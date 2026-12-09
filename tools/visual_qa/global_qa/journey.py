@@ -181,7 +181,9 @@ def run_path(page, output, report):
         require(base not in before_pick["selection"],"City selected before explicit action")
         # React Aria renders a visually hidden input inside a clickable label.
         # Click the real visible label, not the intercepted input hitbox.
-        label=control.locator("label").filter(has=box)
+        # Playwright evaluates has= relative to each candidate label.
+        # Use an unscoped descendant locator, not the widget-rooted box.
+        label=control.locator("label").filter(has=page.get_by_role("checkbox",name="Selecionar para comparar",exact=True))
         expect(label).to_have_count(1)
         expect(label).to_be_visible()
         action("Selecionar "+name+" para comparar",label.click)
