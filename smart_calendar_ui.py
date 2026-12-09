@@ -6,6 +6,7 @@ operator bookings, rail timetables or payment events.
 from __future__ import annotations
 
 from datetime import date
+from html import escape
 import json
 import streamlit as st
 
@@ -59,6 +60,18 @@ def _preferences():
     })
 
 
+def calendar_week_html(rows):
+    """Read-only cards: every displayed field belongs to the original day."""
+    cards=[]
+    for row in rows:
+        heading=escape(str(row["Dia"])+" · "+str(row["Data"]))
+        fields="".join(
+            f"<div><dt>{escape(str(key))}</dt><dd>{escape(str(value))}</dd></div>"
+            for key,value in row.items() if key not in ("Dia","Data"))
+        cards.append(f'<article class="ux137d-day"><h3>{heading}</h3><dl>{fields}</dl></article>')
+    return '<div class="ux137d-week">'+"".join(cards)+"</div>"
+
+
 def _calendar_overview(plan,catalog,preferences,stage=None):
     days=availability_matrix(plan,preferences)
     bydate={r["date"]:r for r in days}
@@ -81,11 +94,8 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                 occupied[day]="Descanso escolhido"
     weekend=sum("Fim de semana" in r["activity"] and r["date"] not in occupied
                 and not r["occupied_by"] for r in days)
-    a,b,c,d=st.columns(4)
-    a.metric("Itália",italy)
-    b.metric("Instalação",setup)
-    c.metric("Dias de trabalho",work)
-    d.metric("Dias de fim de semana livres",weekend)
+    st.caption(f"Viagem inteira · Itália: {italy} dias · Instalação: {setup} dias · "
+               f"Trabalho: {work} dias · Dias de fim de semana livres: {weekend}")
     if "ux35_stage" not in st.session_state:
         st.session_state["ux35_stage"]=st.session_state.get("flow_active_stage",ITALY_STAGE)
     if stage not in (ITALY_STAGE,FRANCE_STAGE):
@@ -103,7 +113,7 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                         key="ux35_week")
     week=[r for r in filtered if (date.fromisoformat(r["date"])-date.fromisoformat(
          plan["departure_date"])).days//7==chosen]
-    st.dataframe([{"Dia":_weekday(r["date"]),
+    rows=[{"Dia":_weekday(r["date"]),
                    "Data":date.fromisoformat(r["date"]).strftime("%d/%m/%Y"),
                    "Etapa":("Itália" if r["stage"]==ITALY_STAGE else "Temporada europeia"),
                    "Contexto":r["activity"],
@@ -112,8 +122,8 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                    "Passeio":names.get(r["occupied_by"],"Sem data aprovada")
                                if r["occupied_by"] else "Livre/sem passeio",
                    "Viagem/descanso":occupied.get(r["date"],"—"),
-                   "Situação":r["date_status"]} for r in week],
-                 hide_index=True,width="stretch")
+                   "Situação":r["date_status"]} for r in week]
+    st.markdown(calendar_week_html(rows),unsafe_allow_html=True)
     st.caption("Datas **aprovadas no roteiro** não são reservas. A grade mostra "
                "um período ilustrativo segundo as premissas atuais. "
                "Horários de 2027, ingressos e transportes precisam de confirmação.")
@@ -343,7 +353,7 @@ def render_smart_calendar(plan:dict,catalog:dict,routes:dict,
     st.session_state["ux35_catalog"]=catalog
     if st.session_state.get("ux35_message"):
         st.success(st.session_state.pop("ux35_message"))
-    with st.container(border=True):
+    with st.container(key="ux137d_calendar_context"):
         st.caption("**Plano oficial** · "+plan["base_city"].capitalize()+
                    " · partida proposta "+plan["departure_date"]+
                    " · R$ "+plan["budget_scenario"].replace("k"," mil")+

@@ -192,6 +192,17 @@ def open_scenario(page, scenario):
                 raise AssertionError(f"C04 local scroll failed: {state}")
     if scenario.id=="comparison-routine":
         expect(main.locator(".ux137c-routine-card")).to_have_count(scenario.base_count)
+    if scenario.id=="organize-calendar-week":
+        expect(main.locator(".ux137d-week")).to_have_count(1)
+        days=main.locator(".ux137d-day")
+        if not 1<=days.count()<=7:
+            raise AssertionError("Weekly calendar day count invalid")
+        expect(main.locator(".ux137d-day dt").filter(has_text="Situação")).to_have_count(days.count())
+        expect(main.locator(".ux137d-day dt").filter(has_text="Contexto")).to_have_count(days.count())
+    if scenario.id=="organize-calendar-full":
+        expect(main.get_by_text("Sugestões para sua viagem",exact=True)).to_be_visible()
+        expect(main.get_by_text("Organizar meus passeios",exact=True)).to_be_visible()
+        expect(main.locator(".ux137d-week")).to_have_count(0)
     if scenario.id=="organize-groups-filled":
         expect(main.get_by_text(re.compile(r"1 pernoite\(s\) hipotético\(s\)")).filter(visible=True)).to_have_count(1)
         expect(main.get_by_text("Escapada de fim de semana · QA",exact=True).first).to_be_visible()

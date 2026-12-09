@@ -168,13 +168,16 @@ def render_weekend_planner(plan, catalog):
                f'{sum(r["status"] == "livre · não reservado" for r in slots)} fins de semana livres · '
                f'{len(groups["rest_weekends"])} para descanso')
     st.markdown("#### Minhas viagens")
+    if not free:
+        st.caption("Inclua outros passeios no roteiro ou retire-os de um agrupamento existente para criar outra viagem.")
     if st.button("+ Criar viagem", disabled=not free):
         _open_editor(plan["plan_id"])
         st.rerun()
     if not groups["groups"]:
         st.info("Escolha passeios e crie sua primeira viagem de fim de semana.")
+    _editor(plan, catalog, groups, byid)
     for group in groups["groups"]:
-        with st.container(border=True):
+        with st.container(border=True,key="ux137d_group_"+group["id"]):
             st.markdown("**" + group["name"] + "**")
             st.write(" → ".join(byid[d]["name"] for d in group["destinations"]))
             status = "Em estudo" if group["status"] == "estudo" else "Planejado · não reservado"
@@ -209,29 +212,36 @@ def render_weekend_planner(plan, catalog):
     else:
         st.caption("Todos os passeios escolhidos já estão agrupados." if byid else
                    "Adicione passeios em Meu planejamento para começar.")
-    _editor(plan, catalog, groups, byid)
     st.markdown("#### Fins de semana da temporada")
     st.caption("Livre indica espaço no planejamento. Confira transporte e hospedagem antes de reservar.")
     for slot in slots:
-        with st.container(border=True):
-            st.markdown("**" + _date_label(slot["start"]) + " – " + _date_label(slot["end"]) + "**")
-            group = next((g for g in groups["groups"] if g["start_date"] == slot["start"]), None)
-            if group:
-                st.write("Viagem com data · " + group["name"])
-                if st.button("Abrir viagem", key="ux49_slot_edit_" + slot["start"]):
-                    _open_editor(plan["plan_id"], group=group)
-                    st.rerun()
-            else:
-                st.write(slot["status"].replace(" no TripPlan", ""))
-            rest = slot["start"] in groups["rest_weekends"]
-            if rest or slot["status"] == "livre · não reservado":
-                if st.button("Desmarcar descanso" if rest else "Marcar descanso", key="ux49_rest_" + slot["start"]):
-                    _save(set_rest_weekend(groups, plan, catalog, slot["start"], not rest),
-                          "Descanso removido" if rest else "Fim de semana reservado para descanso")
-                    st.rerun()
-                if not rest and st.button("Criar viagem neste período", key="ux49_slot_create_" + slot["start"], disabled=not free):
-                    _open_editor(plan["plan_id"], start=slot["start"])
-                    st.rerun()
+        with st.container(border=True,key="ux137d_weekend_"+slot["start"]):
+            info,actions=st.columns([3,2],gap="small",vertical_alignment="center")
+            with info:
+                st.markdown("**" + _date_label(slot["start"]) + " – " + _date_label(slot["end"]) + "**")
+                group = next((g for g in groups["groups"] if g["start_date"] == slot["start"]), None)
+                if group:
+                    st.caption(("Em estudo" if group["status"]=="estudo" else "Planejado · não reservado")
+                               +" · "+group["name"]+f' · {group["nights"]} noite(s)')
+                else:
+                    st.caption(slot["status"].replace(" no TripPlan", ""))
+            with actions:
+                if group:
+                    if st.button("Abrir viagem", key="ux49_slot_edit_" + slot["start"]):
+                        _open_editor(plan["plan_id"], group=group)
+                        st.rerun()
+                rest = slot["start"] in groups["rest_weekends"]
+                if rest or slot["status"] == "livre · não reservado":
+                    with st.container(horizontal=True,gap="small"):
+                        if not rest and free and st.button("Criar viagem neste período", key="ux49_slot_create_" + slot["start"]):
+                            _open_editor(plan["plan_id"], start=slot["start"])
+                            st.rerun()
+                        if st.button("Desmarcar descanso" if rest else "Marcar descanso", key="ux49_rest_" + slot["start"]):
+                            _save(set_rest_weekend(groups, plan, catalog, slot["start"], not rest),
+                                  "Descanso removido" if rest else "Fim de semana reservado para descanso")
+                            st.rerun()
+                    if not rest and not free:
+                        st.caption("Sem passeios livres para agrupar.")
     st.divider()
     st.caption("**Persistência:** os agrupamentos integram o backup e o "
                "salvamento privado do planejamento, quando configurado. "
