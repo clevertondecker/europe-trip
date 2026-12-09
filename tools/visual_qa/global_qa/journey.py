@@ -51,10 +51,18 @@ def widget(page,key):
 def choose(page, control, label=None):
     combo=control.get_by_role("combobox")
     expect(combo).to_have_count(1)
-    combo.click()
-    options=page.get_by_role("option")
-    option=options.first if label is None else page.get_by_role("option",name=label,exact=True)
-    expect(option).to_be_visible()
+    # Streamlit's BaseWeb input may receive focus without opening its menu
+    # (observed in the pilot). Drive the actual combobox by keyboard, and
+    # require a visible option before selecting it. No DOM/state injection.
+    expect(combo).to_be_visible()
+    combo.scroll_into_view_if_needed()
+    combo.focus()
+    if combo.get_attribute("aria-expanded")!="true":
+        combo.press("ArrowDown")
+    expect(combo).to_have_attribute("aria-expanded","true",timeout=15_000)
+    options=page.get_by_role("option").filter(visible=True)
+    option=options.first if label is None else page.get_by_role("option",name=label,exact=True).filter(visible=True)
+    expect(option).to_be_visible(timeout=15_000)
     chosen=option.inner_text().strip()
     option.click()
     settled(page)
