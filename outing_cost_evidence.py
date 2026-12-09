@@ -17,6 +17,13 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
         raise ValueError("Evidence schema invalid")
     destinations=None if catalog is None else {d["id"] for d in catalog["destinations"]}
     attraction_ids=None if catalog is None else {a["id"] for a in catalog["attractions"]}
+    # Supplemental discovery destinations may have planning evidence without
+    # being part of the 18 historical destinations. Do not expand core items.
+    planning_destinations=destinations
+    if destinations is not None:
+        from ux62_supplemental_outings import supplemental_allowed
+        planning_destinations=destinations|{row["destination_id"] for row in data.get("planning_references",[])
+            if supplemental_allowed(row["destination_id"]) is not None}
     for item in data["items"]:
         if item["category"] not in CATEGORIES or item["status"] not in STATUS:
             raise ValueError("Unsupported cost item")
@@ -37,6 +44,39 @@ def validate_evidence(data:dict,catalog:dict|None=None)->dict:
                     and item["source_url"].startswith("https://")
                     and item.get("verified_at") and item.get("validity_period")):
                 raise ValueError("Price without dated verifiable source")
+    # Unit references are alternatives, not incurred costs. They are kept
+    # in the existing supplemental catalog and excluded from legacy sums.
+    from evidence_validation import is_https_url, parse_iso_date
+    seen=set()
+    comparison_destinations=None
+    if catalog is not None and any(r.get("comparison_only") is True for r in data.get("planning_references",[])):
+        from trip01_supplemental_discovery import build_exploration_discovery
+        comparison_destinations={r["id"] for r in build_exploration_discovery(catalog=catalog)["destinations"]}
+    for row in data.get("planning_references",[]):
+        allowed=comparison_destinations if row.get("comparison_only") is True else planning_destinations
+        if (type(row.get("comparison_only",False)) is not bool
+                or not row["id"] or row["id"] in seen
+                or (allowed is not None and row["destination_id"] not in allowed)
+                or row["category"] not in {"local_transport","extra_hotel"}
+                or row["currency"] not in {"EUR","CHF"}
+                or row["unit"] not in {"person_day","group_day","person_oneway","person_ticket","room_night"}
+                or not is_https_url(row["source_url"])
+                or not isinstance(row.get("additional_source_urls",[]),list)
+                or any(not is_https_url(u) for u in row.get("additional_source_urls",[]))
+                or not row["validity_period"] or not row["notes"]):
+            raise ValueError("Referência complementar inválida")
+        parse_iso_date(row["verified_at"])
+        for v in (row["amount"],row.get("amount_max",row["amount"])):
+            if type(v) not in (int,float) or not Decimal(str(v)).is_finite() or v<=0:
+                raise ValueError("Preço complementar inválido")
+        if row.get("amount_max",row["amount"])<row["amount"]:
+            raise ValueError("Faixa complementar inválida")
+        if ((row["category"]=="extra_hotel") != (row["unit"]=="room_night")
+                or row["unit"]=="group_day" and
+                (type(row.get("group_min")) is not int or type(row.get("group_max")) is not int
+                 or not 1<=row["group_min"]<=2<=row["group_max"])):
+            raise ValueError("Escopo de unidade complementar inválido")
+        seen.add(row["id"])
     return data
 
 def load_outing_evidence(path:Path=FILE,catalog:dict|None=None)->dict:
@@ -63,3 +103,41 @@ def evidence_for_outing(destination_id:str,attraction_ids:list[str],
             "source_metadata":[{"category":x["category"],"source":x.get("source_url"),
                                 "validity_period":x.get("validity_period")}
                                for x in items if x.get("source_url")]}
+
+
+def planning_references_for_destination(destination_id, data=None, *, include_comparison_only=False):
+    """Normalize only unit prices for two; never assume number of units/nights."""
+    from destination_identity import outing_destination_id
+    data=load_outing_evidence() if data is None else validate_evidence(data)
+    destination_id=outing_destination_id(destination_id)
+    result=[]
+    for row in data.get("planning_references",[]):
+        if (outing_destination_id(row["destination_id"])!=destination_id
+                or row.get("comparison_only",False) and not include_comparison_only):
+            continue
+        multiplier=2 if row["unit"] in {"person_day","person_oneway","person_ticket"} else 1
+        result.append({**row,"couple_unit_min":float(Decimal(str(row["amount"]))*multiplier),
+                       "couple_unit_max":float(Decimal(str(row.get("amount_max",row["amount"])))*multiplier),
+                       "included_in_budget":False})
+    return result
+
+
+def complementary_range(selections, eur_fx, chf_fx):
+    """Calculate only selected additional units; alternatives never stack."""
+    from decimal import ROUND_HALF_UP
+    rates={"EUR":Decimal(str(eur_fx)), "CHF":Decimal(str(chf_fx))}
+    if any(not x.is_finite() or x<=0 for x in rates.values()):
+        raise ValueError("Câmbio inválido")
+    seen=set()
+    low=high=Decimal("0")
+    for ref, qty in selections:
+        key=(ref["destination_id"],ref["category"])
+        if key in seen or type(qty) is not int or not 1<=qty<=100:
+            raise ValueError("Seleção complementar duplicada ou quantidade inválida")
+        seen.add(key)
+        rate=rates[ref["currency"]]
+        low+=Decimal(str(ref["couple_unit_min"]))*qty*rate
+        high+=Decimal(str(ref["couple_unit_max"]))*qty*rate
+    if not seen:
+        raise ValueError("Nenhuma unidade selecionada")
+    return tuple(float(x.quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)) for x in (low,high))
