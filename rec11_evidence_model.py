@@ -100,10 +100,20 @@ def _same_station(left, right):
 
 
 def _matches_service(observation, sample, row, service_id):
+    capture = observation.get("capture_origin")
+    if capture == "current_gtfs":
+        # Reuse the same strict retained-feed contract as REC06, not a
+        # new interpretation of a GTFS URL as proof of a dated service.
+        from rec06_base_research_model import _validate_direct_gtfs_capture
+        try:
+            _validate_direct_gtfs_capture(observation)
+        except (ValueError, TypeError, KeyError):
+            return False
+    elif capture != "current_page" or "gtfs_capture" in observation:
+        return False
     return (
         observation.get("endpoint_status") == "named_endpoints"
         and observation.get("duration_kind") == "dated_service"
-        and observation.get("capture_origin") == "current_page"
         and observation.get("mode") == row["mode"]
         and observation.get("service_id") == service_id
         and observation.get("service_date") == sample.get("date")

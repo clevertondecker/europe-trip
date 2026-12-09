@@ -70,6 +70,18 @@ class Data52RegionalAdmissionTest(TestCase):
                     with self.assertRaises(ValueError):
                         validate_official_multimodal(row, bad)
 
+    def test_rec11_recognizes_valid_gtfs_without_independence(self):
+        from rec11_evidence_model import _official_direct_sample
+        for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse")):
+            row = load_rec06()["by_pair"][key]
+            sample, error = _official_direct_sample(row)
+            self.assertIsNone(error)
+            self.assertEqual(sample["duration_min"], row["duration_min"])
+            self.assertEqual(row["source_crosscheck"]["concordance"], "same_duration_shared_operator_feed")
+            bad = deepcopy(row)
+            bad["source_crosscheck"]["observations"][0]["gtfs_capture"]["archive_sha256"] = "invalid"
+            self.assertIsNotNone(_official_direct_sample(bad)[1])
+
     def test_selected_by_producer(self):
         report = run(revision="data52-regional")
         self.assertEqual(report["cities"]["strasbourg"]["documentary"]["inbound_qualified"], 8)
