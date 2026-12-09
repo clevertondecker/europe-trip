@@ -87,6 +87,54 @@ class DestinationInterestsAppTests(unittest.TestCase):
         self.assertEqual(len(app.session_state["ux502_interests"]["items"]),2)
 
 
+    def test_clear_discovery_filters_is_stage_local_and_preserves_wishlist(self):
+        from unittest.mock import patch
+        import ux501_destination_discovery_ui as ui
+        state = {
+            "ux501_active_stage": "Itália",
+            "ux501_country": "Itália", "ux501_categories": ["praia"],
+            "ux501_search": "Roma", "ux501_page": 3,
+            "ux502_discovery_filters": {"ux501_search": "Colmar", "ux501_page": 2},
+            "ux502_italy_discovery_filters": {"ux501_search": "Roma", "ux501_page": 3},
+            "ux502_interests": set_interest(empty_interests(), "colmar", "must_visit"),
+            "advisor_plan": {"revision": 7},
+        }
+        before = deepcopy(state)
+        with patch.object(ui.st, "session_state", state):
+            ui._clear_filters()
+        self.assertEqual(state["ux502_italy_discovery_filters"], ui._FILTER_DEFAULTS)
+        self.assertEqual(state["ux502_discovery_filters"], before["ux502_discovery_filters"])
+        for key in ("ux501_active_stage", "ux502_interests", "advisor_plan"):
+            self.assertEqual(state[key], before[key])
+        self.assertEqual(state["ux501_page"], 1)
+        self.assertEqual(state["ux501_search"], "")
+        state["ux501_categories"].append("teste")
+        self.assertEqual(state["ux502_italy_discovery_filters"]["ux501_categories"], [])
+
+    def test_discovery_empty_reset_and_wishlist_management(self):
+        app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=120).run()
+        open_public(app,"Explorar","Descobrir")
+        original=deepcopy(app.session_state["advisor_plan"])
+        app.text_input(key="ux501_search").set_value("qa-ux137b-sem-resultados").run()
+        self.assertTrue(any("Nenhum destino corresponde" in x.value for x in app.info))
+        app.button(key="ux137b_clear_filters").click().run()
+        self.assertEqual(app.text_input(key="ux501_search").value,"")
+        self.assertEqual(app.session_state["ux501_page"],1)
+        app.text_input(key="ux501_search").set_value("Colmar").run()
+        app.button(key="ux502_add_colmar").click().run()
+        app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+        priority=next(x for x in app.selectbox if x.key and x.key.startswith("ux502_priority_colmar_"))
+        priority.set_value("must_visit").run()
+        self.assertEqual(selected_destinations_for_comparison(app.session_state["ux502_interests"]),["colmar"])
+        self.assertTrue(any(x.key=="rec03a_open_from_wishlist" for x in app.button))
+        app.segmented_control(key="ux64_public_task").set_value("Descobrir").run()
+        self.assertEqual(app.text_input(key="ux501_search").value,"Colmar")
+        app.segmented_control(key="ux64_public_task").set_value("Minha lista").run()
+        app.button(key="ux502_remove_colmar").click().run()
+        self.assertEqual(app.session_state["ux502_interests"]["items"],[])
+        self.assertEqual(app.session_state["advisor_plan"],original)
+        self.assertFalse(app.exception,[x.message for x in app.exception])
+
     def test_selectboxes_rebind_after_replacement_same_revision(self):
         app=AppTest.from_file(str(ROOT/"app.py"),default_timeout=120).run()
         open_public(app,"Explorar","Minha lista")
