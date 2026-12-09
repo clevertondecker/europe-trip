@@ -24,7 +24,7 @@ from tools.visual_qa.contrast import evaluate_contrast
 HERE=Path(__file__).resolve().parent
 
 @contextlib.contextmanager
-def server(repo, output, theme, fixture):
+def server(repo, output, theme, fixture, *, journey=False):
     require_isolation(repo)
     with tempfile.TemporaryDirectory(prefix="qa02-home-") as tmp:
         home=Path(tmp)
@@ -41,6 +41,8 @@ def server(repo, output, theme, fixture):
         with (output/("server-"+fixture+".log")).open("w",encoding="utf-8") as log:
             env=app_environment(home,repo,output)
             env["QA02_FIXTURE"]=fixture
+            if journey:
+                env["QA02_JOURNEY"]="1"
             proc=subprocess.Popen(cmd,cwd=repo,env=env,stdout=log,stderr=subprocess.STDOUT)
             url=f"http://127.0.0.1:{port}"
             try:
