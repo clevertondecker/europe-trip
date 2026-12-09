@@ -11,10 +11,11 @@ ROOT = Path(__file__).resolve().parents[1] / "docs/audits"
 
 
 # Keep the completed DATA51C1 cohort fixed while DATA52 separately measures
-# the two later admissions. Do not remove any historical admission.
+# the later admissions. Do not remove any historical admission.
 def data51c1_sources(research):
     sources = deepcopy(load_economic_sources(research))
-    for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse")):
+    for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
+                ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg")):
         row = sources["rec06"]["by_pair"].get(key)
         if row and row.get("notes", "").startswith("DATA52:"):
             del sources["rec06"]["by_pair"][key]

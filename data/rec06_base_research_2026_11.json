@@ -10747,6 +10747,60 @@
         "historical_source_url": "https://www.sncf-connect.com/train/horaires/strasbourg/mulhouse",
         "notes": "DATA52: expanded_rail_sample_2026 16/11, TGV mínimo 49 min, TER representativo 53; four_base_routes_2026 15/11 53 min (Carte Fluo). ROUTES7 snapshot 17/11 não reproduzido. Não são o mesmo serviço do TER 832333 em 19/12 20:21–21:25, 64 min, corroborado em dois feeds SNCF. Preservar observações, selecionar amostra distinta apenas sob gate REC06 existente."
       }
+    },
+    {
+      "base_id": "riquewihr",
+      "destination_id": "mulhouse",
+      "direction_scope": "destination_to_base",
+      "mode": "multimodal",
+      "kind": "official_dated_multimodal",
+      "duration_kind": "service_duration",
+      "duration_min": 68,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "origin_station": "RIQUEWIHR - Poste",
+      "destination_station": "Mulhouse",
+      "service_date": "2026-12-20",
+      "checked_at": "2026-12-09",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "17:43",
+        "arrival_local": "18:51",
+        "duration_min": 68,
+        "transfers": 1
+      },
+      "notes": "DATA52: dimanche 20/12/2026, autocar régional Fluo 816 jusqu'à Colmar 18:10, puis TER 20103; attente 21 min, règle GTFS directionnelle type 0 et seuil éditorial 20 min (pas de garantie de correspondance). Calendrier, arrêts, embarquement et débarquement vérifiés sur artifact 16330002497. Amostra documental, não frequência, preço, operação ou validade 2027."
+    },
+    {
+      "base_id": "riquewihr",
+      "destination_id": "strasbourg",
+      "direction_scope": "destination_to_base",
+      "mode": "multimodal",
+      "kind": "official_dated_multimodal",
+      "duration_kind": "service_duration",
+      "duration_min": 86,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/resources/83634",
+      "origin_station": "RIQUEWIHR - Poste",
+      "destination_station": "Strasbourg",
+      "service_date": "2026-12-20",
+      "checked_at": "2026-12-09",
+      "valid_for_2027": false,
+      "return_verified": false,
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "17:43",
+        "arrival_local": "19:09",
+        "duration_min": 86,
+        "transfers": 1
+      },
+      "notes": "DATA52: dimanche 20/12/2026, autocar régional Fluo 816 jusqu'à Colmar 18:10, puis TER 96236; attente 26 min, règle GTFS directionnelle type 0 et seuil éditorial 20 min (pas de garantie de correspondance). Calendrier, arrêts, embarquement et débarquement vérifiés sur artifact 16330002497. Amostra documental, não frequência, preço, operação ou validade 2027."
     }
   ],
   "housing": [

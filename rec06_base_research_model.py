@@ -282,6 +282,25 @@ def validate_official_multimodal(row, evidence):
             raise ValueError("Invalid REC06 official multimodal evidence")
 
     day = row["service_date"]
+    key = row["base_id"], row["destination_id"]
+    # DATA52: only the explicitly retained line-816 return via Colmar.
+    # Do not broaden the old rail-first contract or infer a reverse service.
+    bus_first = (row.get("direction_scope") == "destination_to_base"
+                 and key in (("riquewihr", "mulhouse"), ("riquewihr", "strasbourg")))
+    if bus_first:
+        captures = [c for c in evidence.get("reviewed_return_captures", [])
+                    if c["service_date"] == day
+                    and any((j["base_id"], j["destination_id"]) == key for j in c["journeys"])]
+        require(len(captures) == 1)
+        evidence = captures[0]
+        require(evidence["source_url"] == "https://transport.data.gouv.fr/resources/83634"
+                and evidence["final_url"] == "https://tsi.grandest2.cityway.fr/ftp/opendata/REGION_GRANDEST.gtfs.zip"
+                and re.fullmatch(r"[0-9a-f]{64}", evidence["raw_gtfs_sha256"])
+                and re.fullmatch(r"[0-9a-f]{64}", evidence["artifact_zip_sha256"])
+                and type(evidence["artifact_id"]) is int and evidence["artifact_id"] > 0
+                and type(evidence["run_id"]) is int and evidence["run_id"] > 0
+                and not evidence["service_calendars"] and not evidence["frequency_templates"]
+                and row["valid_for_2027"] is False and row["return_verified"] is False)
     require(day == evidence["service_date"] and row["source_url"] == evidence["source_url"]
             and row["average_min"] is None and row["price_range_eur"] is None
             and not row.get("source_crosscheck") and row["mode"] == "multimodal")
@@ -306,12 +325,25 @@ def validate_official_multimodal(row, evidence):
         return t.hour * 3600 + t.minute * 60 + t.second
     for leg in legs:
         origin, dest = leg["origin"], leg["destination"]
-        require(leg["service_id"] in active and leg["route_type"] in ("2", "3")
+        require(leg["service_id"] in active and leg["route_type"] in (("2", "204") if bus_first else ("2", "3"))
                 and origin["pickup_type"] in ("0", "") and dest["drop_off_type"] in ("0", "")
                 and origin["stop_sequence"] < dest["stop_sequence"]
                 and seconds(origin["departure_time"]) < seconds(dest["arrival_time"])
                 and stops[origin["stop_id"]]["location_type"] == stops[dest["stop_id"]]["location_type"] == "0")
-    require(all(l["route_type"] == "2" for l in legs[:-1]) and legs[-1]["route_type"] == "3")
+    if bus_first:
+        require(len(legs) == 2
+                and (legs[0]["route_type"], legs[0]["agency_id"], legs[0]["route_id"],
+                     legs[0]["route_short_name"]) == ("204", "CG68", "CG68:1003228", "816")
+                and legs[1]["route_type"] == "2" and legs[1]["agency_id"] == "SNCF"
+                and legs[0]["origin"]["stop_id"] == "CG68:575"
+                and legs[0]["destination"]["stop_id"] == "CG68:130"
+                and legs[1]["origin"]["stop_id"] == "SNCF:OCETrainTER87182014"
+                and legs[1]["destination"]["stop_id"] == {
+                    "mulhouse": "SNCF:OCETrainTER87182063",
+                    "strasbourg": "SNCF:OCETrainTER87212027"}[key[1]]
+                and stops["CG68:130"]["parent_station"] == "ST:139982")
+    else:
+        require(all(l["route_type"] == "2" for l in legs[:-1]) and legs[-1]["route_type"] == "3")
     first, last = legs[0]["origin"], legs[-1]["destination"]
     require(stops[first["stop_id"]]["label"] == key[0] and stops[last["stop_id"]]["label"] == key[1]
             and stops[first["stop_id"]]["stop_name"] == row["origin_station"]
