@@ -1341,3 +1341,29 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 .ux137d-day{padding:8px 10px;}
 .ux137d-day dl>div{padding:3px 0;}
 .st-key-ux137d_group_editor{min-width:0;}
+
+/* UX137E — decision and itinerary composition; native widgets retain focus and callbacks. */
+.st-key-ux137e_trip_controls,.st-key-ux137e_generation{
+  background:#f5f8fa;border-radius:16px;
+}
+.st-key-ux137e_trip_controls h4,.st-key-ux137e_generation h4{
+  font-size:1.12rem!important;margin:.2rem 0 .4rem;
+}
+.st-key-ux137e_trip_controls [data-testid="stHorizontalBlock"]{gap:1rem;}
+.st-key-ux137e_trip_controls [data-testid="stColumn"]{min-width:0;}
+[class*="st-key-ux137e_stay_"]{border-radius:16px;background:#fff;}
+[class*="st-key-ux137e_day_"]{
+  border-left:3px solid #b9cbd3;background:#f6f8fa;
+  border-radius:0 10px 10px 0;padding:.65rem .8rem;
+}
+[class*="st-key-ux137e_day_transfer_"]{border-left-color:#266f8b;background:#edf5f8;}
+[class*="st-key-ux137e_day_free_"]{border-left-color:#688765;background:#f0f5ee;}
+[class*="st-key-ux137e_day_arrival_"],[class*="st-key-ux137e_day_departure_"]{border-left-color:#ae8259;background:#f8f3ec;}
+.ux137e-day-type{font-size:.73rem;font-weight:650;letter-spacing:.02em;color:#365565;}
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  .st-key-ux137e_trip_controls [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.65rem;}
+  .st-key-ux137e_trip_controls [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;}
+  [class*="st-key-ux137e_day_"]{padding:.5rem;}
+}

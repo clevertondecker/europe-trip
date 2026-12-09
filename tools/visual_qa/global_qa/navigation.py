@@ -195,6 +195,12 @@ def open_scenario(page, scenario):
         days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
         expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,expected_days+1)]
         expect(days).to_have_text(expected,timeout=30_000)
+        controls=main.locator(".st-key-ux137e_trip_controls").filter(visible=True)
+        expect(controls).to_have_count(1)
+        expect(controls.get_by_test_id("stSlider")).to_have_count(1)
+        expect(controls.locator(".st-key-italy_honeymoon_variant")).to_have_count(1)
+        expect(main.locator(".st-key-ux137e_generation .st-key-ita05c_apply_program")).to_have_count(1)
+        expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(expected_days)
         wait_for_italy_editor(page,applied=True)
         expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="italy-fifteen":
