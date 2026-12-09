@@ -16,7 +16,7 @@ from ux501_destination_discovery_model import (
 )
 from trip01_supplemental_discovery import build_trip_discovery
 from ux502_destination_interests_ui import render_wishlist,add_destination
-from ux_shared_ui_presentation import page_header, section_heading
+from ux_shared_ui_presentation import page_header
 from data8_tourism_ui import render_data8_destination_preview
 
 
@@ -190,6 +190,16 @@ def _remember_filters():
     state["ux501_page"] = 1
 
 
+def _clear_filters():
+    """Reset only the active discovery stage; never touch wishes or TripPlan."""
+    state = st.session_state
+    snapshot = {**_FILTER_DEFAULTS, "ux501_categories": []}
+    state[_filter_snapshot_key()] = snapshot
+    for key, value in snapshot.items():
+        state[key] = list(value) if isinstance(value, list) else value
+    state.pop("ux126_eligibility_filter", None)
+
+
 def _turn_page(delta):
     state = st.session_state
     snapshot = dict(state[_filter_snapshot_key()])
@@ -202,12 +212,12 @@ def _render_pagination(page, pages, *, bottom=False):
     if pages <= 1:
         return
     suffix = "_bottom" if bottom else ""
-    prev, label, nxt = st.columns([1, 2, 1])
-    prev.button("Anterior", key="ux126b_previous"+suffix, disabled=page == 1,
-                on_click=_turn_page, args=(-1,))
-    label.caption(f"Página {page} de {pages}")
-    nxt.button("Próxima", key="ux126b_next"+suffix, disabled=page == pages,
-               on_click=_turn_page, args=(1,))
+    with st.container(key="ux137b_pagination"+suffix,horizontal=True,gap="small",vertical_alignment="center"):
+        st.button("Anterior", key="ux126b_previous"+suffix, disabled=page == 1,
+                  on_click=_turn_page, args=(-1,))
+        st.caption(f"Página {page} de {pages}")
+        st.button("Próxima", key="ux126b_next"+suffix, disabled=page == pages,
+                  on_click=_turn_page, args=(1,))
 
 
 def _restore_filters(discovery):
@@ -288,22 +298,20 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
         subset = [focused]
     else:
         snapshot = _restore_filters(discovery)
-        st.markdown(section_heading("ENCONTRE SEU DESTINO","Filtre as opções",
-                                    "Pesquise por país, experiência ou atração.",
-                                    variant="compact"),unsafe_allow_html=True)
-        col1, col2, col3 = st.columns([2, 2, 3])
-        with col1:
-            country = st.selectbox(
-                "País", ["Todos os países", *discovery["countries"]],
-                key="ux501_country", on_change=_remember_filters)
-        with col2:
-            categories = st.multiselect(
-                "Experiências", discovery["categories"],
-                key="ux501_categories", placeholder="Escolha uma ou mais experiências", on_change=_remember_filters)
-        with col3:
-            query = st.text_input(
-                "Buscar cidade ou atração", placeholder="Ex.: Roma, Vaticano, praia" if stage == ITALY_STAGE else "Ex.: Colmar, museu, catedral",
-                key="ux501_search", on_change=_remember_filters)
+        with st.container(key="ux137b_discovery_filters"):
+            search, country_filter, experience_filter = st.columns([3, 2, 2], gap="small")
+            with search:
+                query = st.text_input(
+                    "Buscar cidade ou atração", placeholder="Ex.: Roma, Vaticano, praia" if stage == ITALY_STAGE else "Ex.: Colmar, museu, catedral",
+                    key="ux501_search", on_change=_remember_filters)
+            with country_filter:
+                country = st.selectbox(
+                    "País", ["Todos os países", *discovery["countries"]],
+                    key="ux501_country", on_change=_remember_filters)
+            with experience_filter:
+                categories = st.multiselect(
+                    "Experiências", discovery["categories"],
+                    key="ux501_categories", placeholder="Escolha experiências", on_change=_remember_filters)
         matches = filter_destinations(
             discovery,
             country=None if country == "Todos os países" else country,
@@ -324,7 +332,10 @@ def render_independent_destination_discovery(*, discovery=None, focused_destinat
         st.session_state["ux501_page"] = page
         if not matches:
             st.info("Nenhum destino corresponde aos filtros. Experimente outra busca.")
+            st.button("Limpar filtros", key="ux137b_clear_filters", on_click=_clear_filters)
             return
+        if query or categories or country != "Todos os países":
+            st.button("Limpar filtros", key="ux137b_clear_filters", on_click=_clear_filters)
         _render_pagination(page, pages)
         subset = matches[(page-1)*page_size:page*page_size]
     plan = active_plan()
