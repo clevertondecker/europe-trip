@@ -99,6 +99,18 @@ def capture(browser,url,output,scenario,profile):
         row["diagnostics"]=inspect(page)
         row["diagnostics"]["readability"]=inspect_readability(page)
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        # Do not turn the historical global diagnostic into a blanket gate.
+        # These operational captions are the specific UX137D-R acceptance case.
+        critical_prefixes={
+            "overview":("Próxima ação ·",),
+            "organize":("2 visitas ·","Definir datas é opcional;"),
+            "organize-groups-filled":("1 viagens ·","Sem passeios livres para agrupar."),
+            "compare-catalog":("Os dados mostram mínimos de ida pesquisados.",),
+        }.get(scenario.id,())
+        critical=[item for item in row["contrast"]["issues"]
+                  if item["scope"]=="main" and item["text"].startswith(critical_prefixes)]
+        if critical:
+            row["errors"].append("UX137D-R critical contrast: "+str(critical))
         row["navigation_steps"]=[list(step) for step in scenario.steps]
         g=row["diagnostics"]["geometry"]
         if g["scrollWidth"]>g["width"]+2: row["warnings"].append("Horizontal main overflow")

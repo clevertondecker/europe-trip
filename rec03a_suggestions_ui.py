@@ -771,6 +771,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
         a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
         b.button("Minha lista",key="rec03a_back_wishlist",
                  on_click=_go,args=("wishlist",))
+    # The qualification limits must remain visible even when the scope is closed.
+    with st.container(key="ux137d_comparison_caveat"):
         st.caption("Os dados mostram mínimos de ida pesquisados. "
                    "Retorno, última milha, horários e custos de 2027 não confirmados.")
     # Keep consequential evidence warnings visible even with scope closed.

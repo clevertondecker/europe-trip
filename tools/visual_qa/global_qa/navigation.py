@@ -172,6 +172,10 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id in {"compare-catalog","comparison-summary","comparison-five","comparison-logistics","comparison-costs","comparison-routine"}:
+        caveat=main.locator(".st-key-ux137d_comparison_caveat")
+        expect(caveat).to_have_count(1)
+        expect(caveat.get_by_text("Os dados mostram mínimos de ida pesquisados. Retorno, última milha, horários e custos de 2027 não confirmados.",exact=True)).to_be_visible()
     if scenario.id=="comparison-logistics":
         # Confirm actual horizontal access instead of hiding overflow globally.
         region=main.locator(".ux137c-logistics-matrix .ux97-scroll")

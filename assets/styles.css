@@ -1332,8 +1332,11 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 }
 
 /* UX137D review — legible operational captions and compact week context. */
-:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"]) [data-testid="stCaptionContainer"],
-:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"]) [data-testid="stCaptionContainer"] p{color:#405966!important;}
+/* Native caption wrappers can apply opacity independently of foreground
+   color. Remove that attenuation only on light operational surfaces. */
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] a{color:#195C7A!important;opacity:1!important;}
 .ux137d-week-stage{font-size:.84rem;color:#405966;margin:0 0 4px;}
 .ux137d-day{padding:8px 10px;}
 .ux137d-day dl>div{padding:3px 0;}
