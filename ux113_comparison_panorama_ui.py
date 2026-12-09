@@ -7,6 +7,7 @@ unknown and no research-only city is silently promoted into the official plan.
 from __future__ import annotations
 
 import logging
+from html import escape
 
 import streamlit as st
 
@@ -253,6 +254,21 @@ def _render_summary(projection,research,plan,recommendation,practical):
         coworking={c["id"]:c.get("coworking") for c in round2["cities"]} if round2 is not None else None)
 
 
+def routine_cards_html(rows: list[dict]) -> str:
+    """Render the same documentary rows without requiring sideways scrolling."""
+    cards = []
+    for row in rows:
+        fields = "".join(
+            f"<div><dt>{escape(str(key))}</dt><dd>{escape(str(value if value is not None else 'Pendente'))}</dd></div>"
+            for key, value in row.items() if key != "Cidade-base"
+        )
+        cards.append(
+            f'<article class="ux137c-routine-card"><h3>{escape(str(row["Cidade-base"]))}</h3>'
+            f'<dl>{fields}</dl></article>'
+        )
+    return '<div class="ux137c-routine">' + "".join(cards) + "</div>"
+
+
 def render_comparison_panorama(projection: dict, research: dict, *, recommendation=None, area="Resumo", practical=None) -> None:
     """One active comparison area; each domain can fail independently."""
     plan=st.session_state.get("advisor_plan")
@@ -267,8 +283,7 @@ def render_comparison_panorama(projection: dict, research: dict, *, recommendati
             st.info("Pesquisa de rotina indisponível.")
             return
         st.markdown("#### Trabalho remoto e rotina")
-        st.dataframe([{k:("Pendente" if v is None else v) for k,v in row.items()}
-                      for row in panorama["routine"]],hide_index=True,width="stretch")
+        st.markdown(routine_cards_html(panorama["routine"]),unsafe_allow_html=True)
         st.caption("Coworking e horários são referências dos provedores. Internet no imóvel, acesso ao turno noturno e condições para 2027 não confirmados.")
         with st.expander("Fontes dos horários e coworkings",expanded=False):
             for label,url in panorama["living_sources"]:

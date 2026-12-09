@@ -142,7 +142,6 @@ def _workspace_photo(destination_id, name, place):
 
 
 def _render_batch_cards(key, by_id):
-    places={r["id"]:r for r in _discovery()["destinations"]}
     search=st.text_input("Buscar na lista",key=key+"_search") if len(by_id)>8 else ""
     visible=[r for r in by_id.values()
              if search.casefold() in (r["name"]+" "+r["country"]).casefold()]
@@ -151,10 +150,8 @@ def _render_batch_cards(key, by_id):
     st.caption(f"{len(selected)} selecionados · até 50 por confirmação")
     for row in visible[:limit]:
         destination_id=row["id"]
-        with st.container(border=True):
-            image,details,action=st.columns([1,3,2],vertical_alignment="center")
-            with image:
-                _workspace_photo(destination_id,row["name"],places.get(destination_id,{}))
+        with st.container(border=True,key="ux137d_batch_"+destination_id):
+            details,action=st.columns([3,2],gap="small",vertical_alignment="center")
             with details:
                 st.markdown("**"+row["name"]+"**")
                 st.caption(row["country"]+" · "+LABELS.get(row["priority"],"Quero conhecer"))
@@ -327,10 +324,8 @@ def _workspace_cards(plan,catalog,view):
             choice=get_choice(catalog,key)
             names={a["id"]:a["name"] for a in choice["attractions"]}
             with st.container(border=True,key="flow_workspace_card_"+key):
-                left,right=st.columns([1,4],gap="small",vertical_alignment="top")
-                with left:
-                    _workspace_photo(key,row["name"],photo_place)
-                with right:
+                # Management first; the licensed photo stays available in details.
+                with st.container(gap="xxsmall"):
                     st.markdown("**"+row["name"]+"**")
                     st.caption((timing["country"] or ("Itália" if stage==ITALY_STAGE else "País a verificar"))+
                                " · "+("Organizado" if timing["organized"] else "A organizar"))
@@ -351,6 +346,8 @@ def _workspace_cards(plan,catalog,view):
                     a,b=st.columns(2)
                     a.button("Editar passeio",key="flow_workspace_edit_"+key,on_click=_workspace_edit,args=(key,),width="stretch")
                     b.button("Organizar",key="flow_workspace_organize_"+key,on_click=_workspace_organize,args=(key,stage),width="stretch")
+                with st.expander("Foto e fonte · "+row["name"],expanded=False):
+                    _workspace_photo(key,row["name"],photo_place)
                 if st.checkbox("Consultar logística e custos",key="flow_journey_workspace_logistics_"+key):
                     from attractions_model import load_base_routes
                     from ux47_destination_card_model import destination_card_view
@@ -461,53 +458,62 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         metric_stage=state["flow_active_stage"]
     visual=project_visual_state({**view,"next":view["editor_next"]},label,
                                 focused=state[VIEW],stage=metric_stage)
-    st.markdown(header_html(
-        label,hint,saved=visual["saved"],
-        title="Organizar nossa viagem" if organizing else "Meus destinos" if state.get("ux_section")=="Meu planejamento" else "Meu roteiro",
-        tag=("Visitas · "+_stage_label(metric_stage)) if metric_stage else
-            "Visitas por período ou data" if organizing else "Gerencie os lugares da sua viagem",
-    ),unsafe_allow_html=True)
-    with st.container(key="flow_journey_metrics"):
-        metric_columns=st.columns(3,gap="small")
-        metrics=visual["metrics"]
-        if metric_stage is None and state.get("ux_section")=="Meu planejamento":
-            metrics=[
-                {"id":"planned","icon":"▣","name":"Incluídos","value":counts["planned"],
-                 "hint":"No roteiro","highlight":False},
-                {"id":"organized","icon":"▤","name":"Organizados","value":counts["organized"],
-                 "hint":"Com período ou data","highlight":False},
-                {"id":"pending","icon":"◎","name":"A organizar","value":counts["planned"]-counts["organized"],
-                 "hint":"Período ou data opcionais","highlight":bool(view["pending"])},
-            ]
-        for column,metric in zip(metric_columns,metrics):
-            column.markdown(metric_html(metric),unsafe_allow_html=True)
     action=visual["action"]
-    with st.container(key="flow_journey_next"):
-        st.markdown(next_html(visual),unsafe_allow_html=True)
-        if action=="choose":
-            st.button(LABELS_ACTION[action],key="flow_journey_primary",
-                      type="primary",on_click=_discover)
-        elif action=="exploratory":
-            if not state.get("flow_add_open"):
-                st.button("Adicionar pelo catálogo de passeios",key="flow_journey_primary",
-                          type="primary",on_click=_open_catalog)
-                st.button("Comparar cidades-base",key="ux130_planning_compare",
-                          on_click=request_navigation,args=(state,"suggestions"))
+    compact_organizer=(organizer_stage in STAGES and state[VIEW]=="organize"
+                       and any(r["stage"]==organizer_stage for r in view["rows"]))
+    if compact_organizer:
+        from ux_shared_ui_presentation import page_header
+        st.markdown(page_header("Organizar nossa viagem", "NOSSA EUROPA 2027 · PLANEJAMENTO",
+                                f'{view["stages"][organizer_stage]["wished"]} desejados nesta etapa',
+                                status_label=label,status_hint=hint,saved=visual["saved"],
+                                variant="compact"),unsafe_allow_html=True)
+    else:
+        st.markdown(header_html(
+            label,hint,saved=visual["saved"],
+            title="Organizar nossa viagem" if organizing else "Meus destinos" if state.get("ux_section")=="Meu planejamento" else "Meu roteiro",
+            tag=("Visitas · "+_stage_label(metric_stage)) if metric_stage else
+                "Visitas por período ou data" if organizing else "Gerencie os lugares da sua viagem",
+        ),unsafe_allow_html=True)
+        with st.container(key="flow_journey_metrics"):
+            metric_columns=st.columns(3,gap="small")
+            metrics=visual["metrics"]
+            if metric_stage is None and state.get("ux_section")=="Meu planejamento":
+                metrics=[
+                    {"id":"planned","icon":"▣","name":"Incluídos","value":counts["planned"],
+                     "hint":"No roteiro","highlight":False},
+                    {"id":"organized","icon":"▤","name":"Organizados","value":counts["organized"],
+                     "hint":"Com período ou data","highlight":False},
+                    {"id":"pending","icon":"◎","name":"A organizar","value":counts["planned"]-counts["organized"],
+                     "hint":"Período ou data opcionais","highlight":bool(view["pending"])},
+                ]
+            for column,metric in zip(metric_columns,metrics):
+                column.markdown(metric_html(metric),unsafe_allow_html=True)
+        with st.container(key="flow_journey_next"):
+            st.markdown(next_html(visual),unsafe_allow_html=True)
+            if action=="choose":
+                st.button(LABELS_ACTION[action],key="flow_journey_primary",
+                          type="primary",on_click=_discover)
+            elif action=="exploratory":
+                if not state.get("flow_add_open"):
+                    st.button("Adicionar pelo catálogo de passeios",key="flow_journey_primary",
+                              type="primary",on_click=_open_catalog)
+                    st.button("Comparar cidades-base",key="ux130_planning_compare",
+                              on_click=request_navigation,args=(state,"suggestions"))
+                else:
+                    st.caption("Escolha um passeio no catálogo abaixo.")
+            elif action=="review" and state[VIEW]=="review":
+                st.markdown('<a class="journey-next__anchor" href="#journey-review-anchor">'
+                            'Ir para a revisão ↓</a>',unsafe_allow_html=True)
+            elif action=="build" and state[VIEW]=="build":
+                st.markdown('<a class="journey-next__anchor" href="#journey-build-anchor">'
+                            'Ir para a seleção de destinos ↓</a>',unsafe_allow_html=True)
+            elif action=="organize" and state[VIEW]=="organize":
+                st.markdown('<a class="journey-next__anchor" href="#journey-organize-anchor">'
+                            'Ir para a organização ↓</a>',unsafe_allow_html=True)
             else:
-                st.caption("Escolha um passeio no catálogo abaixo.")
-        elif action=="review" and state[VIEW]=="review":
-            st.markdown('<a class="journey-next__anchor" href="#journey-review-anchor">'
-                        'Ir para a revisão ↓</a>',unsafe_allow_html=True)
-        elif action=="build" and state[VIEW]=="build":
-            st.markdown('<a class="journey-next__anchor" href="#journey-build-anchor">'
-                        'Ir para a seleção de destinos ↓</a>',unsafe_allow_html=True)
-        elif action=="organize" and state[VIEW]=="organize":
-            st.markdown('<a class="journey-next__anchor" href="#journey-organize-anchor">'
-                        'Ir para a organização ↓</a>',unsafe_allow_html=True)
-        else:
-            st.button(visual["primary_label"] or LABELS_ACTION[action],
-                      key="flow_journey_primary",type="primary",
-                      on_click=_show,args=(action,))
+                st.button(visual["primary_label"] or LABELS_ACTION[action],
+                          key="flow_journey_primary",type="primary",
+                          on_click=_show,args=(action,))
     if not organizing and state.get("ux_section")=="Meu planejamento":
         if action!="exploratory":
             st.caption("Prefira incluir destinos da sua lista. Para outros lugares, use o catálogo de passeios.")
@@ -532,7 +538,8 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
     elif state[VIEW]=="organize":
         st.markdown('<span id="journey-organize-anchor"></span>',unsafe_allow_html=True)
         st.markdown("#### Organizar visitas")
-        st.caption("Escolha a etapa: Lua de mel na Itália ou Temporada europeia.")
+        if organizer_stage not in STAGES:
+            st.caption("Escolha a etapa: Lua de mel na Itália ou Temporada europeia.")
         if state.get("flow_active_stage") not in STAGES:
             stages={r["stage"] for r in view["rows"]}
             state["flow_active_stage"]=next(iter(stages)) if len(stages)==1 else ITALY_STAGE
@@ -541,7 +548,8 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
             format_func=_stage_label,on_change=_active_stage_changed,selection_mode="single")
         if stage not in STAGES:
             stage=ITALY_STAGE
-        st.markdown("##### "+("Etapa 1 · Lua de mel na Itália" if stage==ITALY_STAGE else "Etapa 2 · Temporada europeia"))
+        if organizer_stage not in STAGES:
+            st.markdown("##### "+("Etapa 1 · Lua de mel na Itália" if stage==ITALY_STAGE else "Etapa 2 · Temporada europeia"))
         if stage==ITALY_STAGE:
             from ita04_stage_navigation import open_italian_task
             st.button("Configurar lua de mel",key="ita05a_organize_proposal",
@@ -589,7 +597,7 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
                             on_organize=lambda key:request_focus(key,stage,rows),
                             pending_first=True,focused_id=focus[1] if focus else None,
                             render_editor=card_editor,render_photo=card_photo,
-                            places=places)
+                            places=places,compact=True)
         else:
             if state.get("flow_add_open"):
                 st.button("Organizar períodos e datas",key="flow_go_calendar",on_click=_show_organize)

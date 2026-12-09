@@ -8,7 +8,7 @@ import sys
 from base_research_expanded_model import load_research
 from city_research_round2 import load_round2
 from ux113_comparison_panorama_ui import (
-    coworking_night_status,project_comparison_panorama,render_comparison_panorama
+    coworking_night_status,project_comparison_panorama,render_comparison_panorama,routine_cards_html
 )
 
 
@@ -60,11 +60,9 @@ class UX113PanoramaTests(unittest.TestCase):
                         render_comparison_panorama(projection, self.research, recommendation={},area="Custos")
                     # Routine is a separate active view, independent of REC08.
                     render_comparison_panorama(projection,self.research,area="Rotina")
-                    self.assertEqual(st.dataframe.call_count, 2)
+                    self.assertEqual(st.dataframe.call_count, 1)
                     self.assertEqual(st.dataframe.call_args_list[0].args[0], expected["living"])
-                    self.assertEqual(st.dataframe.call_args_list[1].args[0],
-                                     [{k:("Pendente" if v is None else v) for k,v in row.items()}
-                                      for row in expected["routine"]])
+                    st.markdown.assert_any_call(routine_cards_html(expected["routine"]),unsafe_allow_html=True)
                     self.assertTrue(st.link_button.called)
                     self.assertTrue(any("Comparação econômica indisponível" in c.args[0]
                                         for c in st.info.call_args_list))
@@ -73,6 +71,27 @@ class UX113PanoramaTests(unittest.TestCase):
                         module.render_from_comparison.assert_called_once()
                 self.assertEqual(state, original_state)
                 self.assertEqual(projection, before)
+
+    def test_routine_cards_preserve_fields_order_missing_and_escape(self):
+        from html import escape
+        rows=project_comparison_panorama(self.projection(["mulhouse","lille"]),self.research,self.cost)["routine"]
+        before=deepcopy(rows)
+        markup=routine_cards_html(rows)
+        self.assertEqual(markup.count('<article class="ux137c-routine-card">'),2)
+        for row in rows:
+            for key,value in row.items():
+                if key!="Cidade-base":
+                    self.assertIn("<dt>"+escape(key)+"</dt>",markup)
+                    self.assertIn("<dd>"+escape(str(value if value is not None else "Pendente"))+"</dd>",markup)
+                else:
+                    self.assertIn("<h3>"+escape(value)+"</h3>",markup)
+        self.assertLess(markup.index("<h3>Mulhouse</h3>"),markup.index("<h3>Lille</h3>"))
+        self.assertEqual(rows,before)
+        special=routine_cards_html([{"Cidade-base":"<script>","Preço":0,"Horário":None}])
+        self.assertIn("&lt;script&gt;",special)
+        self.assertNotIn("<script>",special)
+        self.assertIn("<dd>0</dd>",special)
+        self.assertIn("<dd>Pendente</dd>",special)
 
     def test_mixed_dining_modalities_remain_separate(self):
         evidence = {"dinner_confirmation": "explicit", "location_locator": "Address",

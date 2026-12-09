@@ -29,6 +29,34 @@ class WeekendGroupModelTests(unittest.TestCase):
             self.plan,_=apply_outing(self.plan,self.catalog,key,ids,confirmed=True)
         self.draft=empty_groups(self.plan)
 
+    def test_slot_editor_preserves_draft_and_cancel_does_not_write(self):
+        source="""
+import streamlit as st
+from attractions_model import load_attractions
+from ux48_weekend_groups_ui import render_weekend_planner
+render_weekend_planner(st.session_state["advisor_plan"],load_attractions())
+"""
+        app=AppTest.from_string(source,default_timeout=90)
+        app.session_state["advisor_plan"]=deepcopy(self.plan)
+        app.session_state["ux48_weekend_groups"]=deepcopy(self.draft)
+        app.run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        slot=next(r["start"] for r in available_weekends(self.draft,self.plan,self.catalog)
+                  if r["status"]=="livre · não reservado")
+        app.button(key="ux49_slot_create_"+slot).click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["ux49_editor_origin"],"slot:"+slot)
+        self.assertEqual(app.session_state["ux49_editor"]["start"],slot)
+        app.text_input(key="ux49_field_name").set_value("Meu rascunho").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["ux49_editor"]["name"],"Meu rascunho")
+        self.assertEqual(len([w for w in app.text_input if w.key=="ux49_field_name"]),1)
+        next(b for b in app.button if b.label=="Fechar edição").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertNotIn("ux49_editor",app.session_state)
+        self.assertEqual(app.session_state["advisor_plan"],self.plan)
+        self.assertEqual(app.session_state["ux48_weekend_groups"],self.draft)
+
     def test_group_single_and_two_destinations_order_without_duplicate_cost(self):
         groups=create_group(self.draft,self.plan,self.catalog,name="Bruxelas + Bruges",
                             destinations=["brussels","bruges_be"],

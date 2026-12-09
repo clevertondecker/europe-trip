@@ -564,6 +564,73 @@ def normalize_ux136bc(markdown,captions,tables,infos,app):
     return markdown,captions,normalized,infos,True
 
 
+ROUTINE_TITLE = "#### Trabalho remoto e rotina"
+ROUTINE_COLUMNS = ("Cidade-base", "Coworking pesquisado", "Preço de referência (€)",
+                   "Modalidade", "Horário publicado", "Expediente noturno (ref. 2026)",
+                   "Ressalva sobre acesso")
+
+
+def _routine_rows(rows):
+    """Compare displayed fields in city/column order, never just a row count."""
+    from decimal import Decimal, InvalidOperation
+    normalized = []
+    for row in rows:
+        if tuple(row) != ROUTINE_COLUMNS:
+            raise RuntimeError("Unexpected routine fields or order")
+        values = []
+        for key, value in row.items():
+            text = str(value)
+            if key == "Preço de referência (€)" and text != "Pendente":
+                # Arrow can represent a whole-euro price as 15 or 15.0.
+                # Only normalize finite numeric prices, not missing or other text.
+                try:
+                    amount = Decimal(text)
+                    if amount.is_finite():
+                        text = format(amount.normalize(), "f")
+                except InvalidOperation:
+                    pass
+            values.append(text)
+        normalized.append(values)
+    if not normalized or len({row[0] for row in normalized}) != len(normalized):
+        raise RuntimeError("Missing or duplicate routine cities")
+    return normalized
+
+
+def normalize_ux137c_routine(markdown, tables):
+    """Translate exactly one old table or new card grid into the same content.
+
+    Parse actual rendered markup independently of the production renderer.
+    All fields, city/field order, null labels, surrounding markdown, tables,
+    alerts, sources and model fingerprints remain compared.
+    """
+    from xml.etree import ElementTree as ET
+    cards = [v for v in markdown if v.startswith('<div class="ux137c-routine">')]
+    old = [t for t in tables if tuple(t.columns) == ROUTINE_COLUMNS]
+    if len(cards) + len(old) != 1:
+        raise RuntimeError("Missing or duplicated routine presentation")
+    if old:
+        rows = old[0].to_dict(orient="records")
+        return markdown, [t for t in tables if t is not old[0]], _routine_rows(rows)
+    root = ET.fromstring(cards[0])
+    rows = []
+    for article in root:
+        if article.tag != "article" or article.attrib != {"class":"ux137c-routine-card"} or [x.tag for x in article] != ["h3","dl"]:
+            raise RuntimeError("Unexpected routine card structure")
+        title, fields = article
+        if len(title) or title.text is None:
+            raise RuntimeError("Invalid routine title")
+        row = {"Cidade-base":title.text}
+        for field in fields:
+            if field.tag != "div" or [x.tag for x in field] != ["dt","dd"]:
+                raise RuntimeError("Unexpected routine field structure")
+            label, value = field
+            if len(label) or len(value) or label.text is None or label.text in row:
+                raise RuntimeError("Duplicate or invalid routine field")
+            row[label.text] = value.text if value.text is not None else ""
+        rows.append(row)
+    return [v for v in markdown if v != cards[0]], tables, _routine_rows(rows)
+
+
 def render_fingerprint(app, *, legacy=False):
     # Full timings include the new panel. Legacy parity excludes ONLY its
     # exact default summary components, never warnings/errors/old tables.
@@ -587,6 +654,9 @@ def render_fingerprint(app, *, legacy=False):
     moved=False
     if legacy:
         markdown,captions,tables,infos,moved=normalize_ux136bc(markdown,captions,tables,infos,app)
+    routine=None
+    if legacy and ROUTINE_TITLE in markdown:
+        markdown,tables,routine=normalize_ux137c_routine(markdown,tables)
     payload={
         "markdown":markdown,
         "captions":captions,
@@ -596,6 +666,8 @@ def render_fingerprint(app, *, legacy=False):
         "links":[(x.proto.label,x.proto.url) for x in app.get("link_button") if id(x) not in excluded],
         "tables":[x.to_json(orient="split",date_format="iso") for x in tables],
     }
+    if routine is not None:
+        payload["routine_fields"]=routine
     # The documentary matrix and coverage moved together after the travel
     # panels. In logistics only, compare full multisets of visible content;
     # duplicates, missing content, warnings and errors still fail parity.
@@ -860,6 +932,16 @@ def run_fixture(n, repeats, probe):
         record("open_rotina", lambda: view(app, "Rotina"))
         if not any("Trabalho remoto e rotina" in x.value for x in app.markdown):
             raise RuntimeError("Routine missing")
+        import ux113_comparison_panorama_ui as routine_ui
+        routine_markdown=[x.value for x in app.markdown]
+        routine_tables=[x.value for x in app.dataframe]
+        if hasattr(routine_ui,"routine_cards_html") and sum(v.startswith('<div class="ux137c-routine">') for v in routine_markdown)!=1:
+            raise RuntimeError("UX137C routine cards missing")
+        _,_,routine=normalize_ux137c_routine(routine_markdown,routine_tables)
+        from base_research_expanded_model import load_research
+        names={c["id"]:c["name"] for c in load_research(include_candidates=True)["cities"]}
+        if [row[0] for row in routine]!=[names[base] for base in BASES[:n]]:
+            raise RuntimeError("Routine city scope/order changed")
         record("open_custos", lambda: view(app, "Custos"))
         if not any("Resultado comparável" in x.value for x in app.markdown):
             raise RuntimeError("Financial result missing")

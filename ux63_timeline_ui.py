@@ -5,7 +5,7 @@ from ux63_timeline_model import project_timeline, timeline_metrics
 
 
 def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=False,
-                    focused_id=None,render_editor=None,render_photo=None,places=None):
+                    focused_id=None,render_editor=None,render_photo=None,places=None,compact=False):
     rows = project_timeline(plan, catalog,
                             st.session_state.get("ux48_weekend_groups"),
                             stage=stage)
@@ -13,7 +13,13 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
     stats = timeline_metrics(rows)
     italian = stage == ITALY_STAGE
     st.markdown("#### Organizar a lua de mel" if italian else "#### Organização da temporada")
-    if italian:
+    if compact:
+        with st.container(key="ux137d_visit_summary"):
+            st.caption(f'{stats["visits"]} visitas · {stats["visits"]-stats["organized"]} a organizar · '
+                       f'{stats["organized"]} com período ou data'+
+                       (f' · {stats["grouped"]} agrupadas' if not italian else ""))
+            st.caption("Definir datas é opcional; um grupo sem período ou data não é uma visita agendada.")
+    elif italian:
         a,c=st.columns(2)
         a.metric("Visitas no roteiro",stats["visits"])
         c.metric("Com período ou data",stats["organized"])
@@ -43,7 +49,7 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
         key=row["id"]
         selected=focused_id==key and render_editor is not None
         with st.container(border=True,key=("ux129_focused_" if selected else "ux129_visit_")+key):
-            if render_photo is not None:
+            if render_photo is not None and not compact:
                 photo_col,top,status=st.columns([1,3,2],vertical_alignment="top")
                 with photo_col:
                     render_photo(row)
@@ -76,6 +82,9 @@ def render_timeline(plan, catalog, stage, *, on_organize=None, pending_first=Fal
             else:
                 st.caption(str(row["attractions_count"])+" atração(ões) escolhida(s)")
             if selected:
+                if compact and render_photo is not None:
+                    with st.expander("Foto e fonte · "+row["name"],expanded=False):
+                        render_photo(row)
                 st.divider()
                 render_editor(row)
             elif on_organize is not None:

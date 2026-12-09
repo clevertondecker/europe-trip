@@ -393,14 +393,41 @@ class PlanningUx83NavigationTests(unittest.TestCase):
             app.segmented_control(key="ux120_mode").set_value("Visitas").run()
             self.assertFalse(app.exception,[e.message for e in app.exception])
             cards=[w.value for w in app.markdown if 'class="journey-stat ui-kpi-card' in w.value]
-            self.assertEqual(len(cards),3)
-            for card,(name,value) in zip(cards,zip(("Desejados","Incluídos","Organizados"),expected)):
-                self.assertIn(f'aria-label="{name}: {value}"',card)
+            self.assertEqual(cards, [], "The compact organizer must not duplicate KPI cards")
+            wished, included, organized = expected
+            headers=[w.value for w in app.markdown
+                     if "Organizar nossa viagem" in w.value and "desejados nesta etapa" in w.value]
+            self.assertEqual(len(headers), 1)
+            self.assertIn(f"{wished} desejados nesta etapa", headers[0])
+            summary=(f"{included} visitas · {included-organized} a organizar · "
+                     f"{organized} com período ou data")
+            if stage == FRANCE_STAGE:
+                summary += " · 0 agrupadas"
+            self.assertEqual([w.value for w in app.caption if w.value == summary], [summary])
+            visit_keys={w.key for w in app.button if w.key and w.key.startswith("ux120_visit_")}
+            self.assertEqual(visit_keys, {"ux120_visit_italy_rome"} if stage == ITALY_STAGE
+                             else {"ux120_visit_colmar"})
             self.assertEqual(app.session_state["advisor_plan"],plan)
             self.assertEqual(app.session_state["ux502_interests"],wishes)
         check(ITALY_STAGE,(2,1,1))
         check(FRANCE_STAGE,(3,1,0))
         check(ITALY_STAGE,(2,1,1))
+        # Exercise the real public task handoff without confirming any dates.
+        from tests.nav_helpers import open_public
+        open_public(app,"Planejar","Meus destinos")
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        open_public(app,"Planejar","Organizar")
+        app.segmented_control(key="flow_active_stage").set_value(FRANCE_STAGE).run()
+        app.segmented_control(key="ux120_mode").set_value("Calendário").run()
+        app.segmented_control(key="ux120_calendar_layout").set_value("Semanal").run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        app.button(key="ux35_go_budget").click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state["ux_area"],"Orçamento")
+        self.assertEqual(app.session_state["advisor_plan"],plan)
+        open_public(app,"Planejar","Organizar")
+        check(FRANCE_STAGE,(3,1,0))
 
     def test_organizer_header_and_review_are_same_shared_component(self):
         from ux_planning_journey_presentation import header_html

@@ -98,7 +98,25 @@ def capture(browser,url,output,scenario,profile):
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         row["diagnostics"]=inspect(page)
         row["diagnostics"]["readability"]=inspect_readability(page)
+        if scenario.id in {"italy-generated","italy-fifteen","italy-route","italy-review"}:
+            clipped_styles=[issue for issue in row["diagnostics"]["readability"]["issues"]
+                            if issue.get("kind")=="clipped-text"
+                            and "st-key-italy_honeymoon_variant" in issue.get("component","")]
+            if clipped_styles:
+                row["errors"].append("UX137E style selector text clipped: "+str(clipped_styles))
         row["contrast"]=evaluate_contrast(page,global_scope=True)
+        # Do not turn the historical global diagnostic into a blanket gate.
+        # These operational captions are the specific UX137D-R acceptance case.
+        critical_prefixes={
+            "overview":("Próxima ação ·",),
+            "organize":("2 visitas ·","Definir datas é opcional;"),
+            "organize-groups-filled":("1 viagens ·","Sem passeios livres para agrupar."),
+            "compare-catalog":("Os dados mostram mínimos de ida pesquisados.",),
+        }.get(scenario.id,())
+        critical=[item for item in row["contrast"]["issues"]
+                  if item["scope"]=="main" and item["text"].startswith(critical_prefixes)]
+        if critical:
+            row["errors"].append("UX137D-R critical contrast: "+str(critical))
         row["navigation_steps"]=[list(step) for step in scenario.steps]
         g=row["diagnostics"]["geometry"]
         if g["scrollWidth"]>g["width"]+2: row["warnings"].append("Horizontal main overflow")

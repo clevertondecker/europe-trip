@@ -17,7 +17,7 @@ SCENARIOS = (
     Scenario("discover", "Explorar", "Descobrir", "Descobrir destinos"),
     Scenario("discover-italy", "Explorar", "Descobrir", "Descobrir destinos", steps=(("segment","ux501_stage_selector","Lua de mel na Itália"),)),
     Scenario("discover-filtered","Explorar","Descobrir","Descobrir destinos",steps=(("fill","ux501_search","Colmar"),),marker_css=".st-key-ux53_row_destinations_0"),
-    Scenario("discover-no-results","Explorar","Descobrir","Nenhum destino corresponde aos filtros. Experimente outra busca.",steps=(("fill","ux501_search","qa02-no-result-xyz"),)),
+    Scenario("discover-no-results","Explorar","Descobrir","Nenhum destino corresponde aos filtros. Experimente outra busca.",steps=(("fill","ux501_search","qa02-no-result-xyz"),),marker_css=".st-key-ux137b_clear_filters button"),
     Scenario("discover-details","Explorar","Descobrir","Descobrir destinos",steps=(("fill","ux501_search","Colmar"),("expand","","Ver atrações e fontes · detalhes"))),
     Scenario("wishlist", "Explorar", "Minha lista", "Minha lista"),
     Scenario("wishlist-empty", "Explorar", "Minha lista", "Minha lista",fixture="empty"),
@@ -44,6 +44,7 @@ SCENARIOS = (
     Scenario("italy-route","Planejar","Visão geral","Preferências da viagem",steps=(("button","ux121_italy_proposal",""),)),
     Scenario("italy-generated","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program",""))),
     Scenario("italy-fifteen","Planejar","Visão geral","Nossa lua de mel · roteiro diário",steps=(("button","ux121_italy_proposal",""),("slider","Duração da lua de mel","15"),("button","ita05c_apply_program",""))),
+    Scenario("italy-review","Planejar","Visão geral","Revisar a proposta antes de incluir",steps=(("button","ux121_italy_proposal",""),("button","ita05c_apply_program",""),("button","italy_starter_open",""))),
     Scenario("italy-housing","Planejar","Visão geral","Hospedagem e deslocamentos",steps=(("button","ux121_italy_proposal",""),("tab","","Hospedagem e logística"))),
     Scenario("italy-costs","Planejar","Visão geral","Custos da proposta",steps=(("button","ux121_italy_proposal",""),("tab","","Custos"))),
     Scenario("organize", "Planejar", "Organizar", "Organizar nossa viagem"),
@@ -55,9 +56,9 @@ SCENARIOS = (
     Scenario("finance", "Orçamento", "Visão financeira", "Visão financeira",marker_css=".st-key-fin05a_dashboard"),
     Scenario("quotes", "Orçamento", "Cotações", "Cotações"),
     Scenario("quotes-private","Orçamento","Cotações","Cotações",steps=(("tab","","Minhas cotações"),)),
-    Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras"),
-    Scenario("simulations-alternative","Orçamento","Simulações","Simulações financeiras",steps=(("check","ux127_custom_simulation",""),),marker_css=".st-key-fin05c_comparison"),
-    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("check","ux127_custom_simulation",""),("tab","","Personalizar gastos"))),
+    Scenario("simulations", "Orçamento", "Simulações", "Simulações financeiras",steps=(("simulation","official",""),),marker_css=".st-key-fin04b_primary_estimate"),
+    Scenario("simulations-alternative","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),),marker_css=".st-key-fin05c_comparison"),
+    Scenario("simulations-custom","Orçamento","Simulações","Simulações financeiras",steps=(("simulation","changed",""),("tab","","Personalizar gastos"))),
 )
 AREAS = ("Explorar", "Planejar", "Orçamento")
 PROFILES = {"desktop": (1440, 900, "light"), "mobile": (390, 844, "light"),
@@ -72,14 +73,15 @@ PRIORITY_SCENARIOS = {
         "compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","comparison-routine",
         "coverage","map","overview","destinations","italy-generated",
+        "italy-fifteen","italy-housing","italy-costs","italy-review",
         "organize","organize-calendar-week","organize-groups","organize-groups-filled",
-        "finance","quotes","simulations","simulations-custom",
+        "finance","quotes","simulations","simulations-alternative","simulations-custom",
     }),
     "ultrawide": frozenset({
         "discover","compare-catalog","comparison-summary","comparison-five",
         "comparison-logistics","comparison-costs","coverage","map",
-        "overview","destinations","italy-generated","organize-calendar-full",
-        "finance","simulations-custom",
+        "overview","destinations","italy-generated","italy-fifteen","organize-calendar-full",
+        "finance","simulations-alternative","simulations-custom",
     }),
 }
 

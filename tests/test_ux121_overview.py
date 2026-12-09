@@ -34,6 +34,121 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual((self.plan,self.wishes,self.groups),before)
         return view
 
+    def test_italian_duration_impact_matches_adoption_contract(self):
+        from italy_honeymoon_ui import _duration_impact
+        from itinerary_flow_model import italy_starter_preview, adopt_italy_starter
+        from italy_honeymoon_model import load_honeymoon
+        from datetime import date,timedelta
+        plan=new_plan()
+        before=deepcopy(plan)
+        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]=="balanced")
+        for days in (10,15):
+            config=dict(rome_nights=scenario["rome_nights"],naples_nights=scenario["naples_nights"],
+                        coast_nights=days-1-scenario["rome_nights"]-scenario["naples_nights"],
+                        coast_base=scenario["coast_base"])
+            preview=italy_starter_preview(plan,self.catalog,"balanced",configuration=config)
+            self.assertIsNone(preview["conflict"])
+            adopted=adopt_italy_starter(plan,self.catalog,"balanced",configuration=config,confirmed=True)
+            impact=_duration_impact(plan,days)
+            self.assertEqual(impact["delta"],preview["italy_days_delta"])
+            self.assertEqual(impact["total"],adopted["total_days"])
+            self.assertEqual(impact["europe_after"],adopted["total_days"]-adopted["italy_days"])
+            self.assertEqual(impact["remaining_vacation"],adopted["vacation_days"]-adopted["italy_days"]-adopted["setup_days"])
+            self.assertEqual(impact["transition_after"],date.fromisoformat(adopted["departure_date"])+timedelta(days=adopted["italy_days"]))
+            self.assertEqual(plan,before)
+
+    def test_italian_duration_conflict_is_visible_before_adoption(self):
+        from itinerary_flow_model import italy_starter_preview
+        from italy_honeymoon_model import load_honeymoon
+        from italy_honeymoon_ui import _duration_impact
+        plan=new_plan()
+        plan.update(vacation_days=20,setup_days=5)
+        before=deepcopy(plan)
+        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]=="balanced")
+        config=dict(rome_nights=scenario["rome_nights"],naples_nights=scenario["naples_nights"],
+                    coast_nights=14-scenario["rome_nights"]-scenario["naples_nights"],
+                    coast_base=scenario["coast_base"])
+        self.assertEqual(_duration_impact(plan,15)["remaining_vacation"],0)
+        self.assertIn("Férias insuficientes",italy_starter_preview(
+            plan,self.catalog,"balanced",configuration=config)["conflict"])
+        app=AppTest.from_string("from italy_honeymoon_ui import render_italy_honeymoon\nrender_italy_honeymoon()",default_timeout=120)
+        app.session_state["advisor_plan"]=deepcopy(plan)
+        app.run()
+        next(w for w in app.slider if w.label=="Duração da lua de mel").set_value(15).run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertTrue(any("Férias insuficientes para esta duração" in w.value for w in app.warning))
+        self.assertTrue(app.button(key="italy_starter_open").disabled)
+        self.assertEqual(app.session_state["advisor_plan"],before)
+
+    def test_stale_public_task_event_cannot_leave_italian_context(self):
+        from ux64_navigation_ui import apply_widget_change, PUBLIC_WIDGET, SECONDARY_WIDGET
+        from ux_navigation import set_task
+        from ux64_navigation_model import select_public_task
+        state={}
+        select_public_task(state,"Planejar","Visão geral")
+        state["ux_improve_view"]="Itália"
+        set_task(state,"Meu roteiro","Melhorar meu roteiro")
+        # Simulate a late value delivered by the previous public selector.
+        state[PUBLIC_WIDGET]="Visão geral"
+        apply_widget_change(state,PUBLIC_WIDGET,"Planejar")
+        self.assertEqual((state["ux_area"],state["ux_section"],state["ux_improve_view"]),
+                         ("Meu roteiro","Melhorar meu roteiro","Itália"))
+        state[SECONDARY_WIDGET]=None
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual(state["ux_section"],"Melhorar meu roteiro")
+        # An explicit selection in the currently rendered selector still exits.
+        state[SECONDARY_WIDGET]="Meus destinos"
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual((state["ux_area"],state["ux_section"]),
+                         ("Meu roteiro","Meu planejamento"))
+        # A delayed secondary event must not override the new public route.
+        state[SECONDARY_WIDGET]="Visão geral"
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual(state["ux_section"],"Meu planejamento")
+
+    def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
+        from tests.nav_helpers import open_public
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+
+        plan,wishes=build_fixture("filled")
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["ux502_interests"]=deepcopy(wishes)
+            open_public(app,"Planejar","Visão geral")
+            before=deepcopy(app.session_state["advisor_plan"])
+            interests=deepcopy(app.session_state["ux502_interests"])
+            app.button(key="ux121_italy_proposal").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                              app.session_state["ux_improve_view"]),
+                             ("Meu roteiro","Melhorar meu roteiro","Itália"))
+            self.assertEqual(app.segmented_control(key="ux64_secondary_task").value,None)
+            self.assertNotIn("ux64_public_task",{w.key for w in app.segmented_control})
+            self.assertEqual(app.button(key="ita05c_apply_program").label,"Montar sugestão de roteiro")
+            self.assertTrue(any(c.value=="Modelo inicial · personalize com os lugares que deseja conhecer."
+                                for c in app.caption))
+            app.button(key="ita05c_apply_program").click().run()
+            for rerun in (False,True):
+                if rerun:
+                    app.run()
+                self.assertFalse(app.exception,[e.message for e in app.exception])
+                self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                                  app.session_state["ux_improve_view"]),
+                                 ("Meu roteiro","Melhorar meu roteiro","Itália"))
+                self.assertTrue(any(c.value=="Sugestão personalizada · você pode editar dias e experiências antes de confirmar."
+                                    for c in app.caption))
+                self.assertEqual(app.session_state["advisor_plan"],before)
+                self.assertEqual(app.session_state["ux502_interests"],interests)
+                self.assertNotIn("ux121_italy_proposal",{b.key for b in app.button})
+                self.assertIsNone(app.segmented_control(key="ux64_secondary_task").value)
+            app.segmented_control(key="ux64_secondary_task").set_value("Meus destinos").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.segmented_control(key="ux64_public_task").value,"Meus destinos")
+            self.assertEqual(app.session_state["advisor_plan"],before)
+            self.assertEqual(app.session_state["ux502_interests"],interests)
+
     def test_duration_strip_uses_actual_days(self):
         from ux121_overview_ui import duration_markup
         markup=duration_markup(15,70)
@@ -204,6 +319,24 @@ _render_commitments({"commitments":[
             self.assertEqual(app.session_state["flow_active_stage"],FRANCE_STAGE)
             self.assertEqual(app.session_state["advisor_plan"],self.plan)
             self.assertEqual(app.session_state["ux502_interests"],wishes)
+
+    def test_review_primary_precedes_stage_actions_and_preserves_plan(self):
+        plan=add_undated_choices(new_plan(),self.catalog,["colmar"],FRANCE_STAGE)
+        plan,_=apply_outing(plan,self.catalog,"colmar",[],"Férias restantes",confirmed=True)
+        wishes=empty_interests()
+        app=self.overview_app(plan,wishes)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            keys=[b.key for b in app.button]
+            self.assertEqual(app.button(key="flow_journey_primary").label,"Consultar meus destinos")
+            self.assertLess(keys.index("flow_journey_primary"),keys.index("ux121_italy_proposal"))
+            self.assertEqual([b.key for b in app.button if b.proto.type=="primary"],["flow_journey_primary"])
+            self.assertNotIn("ux121_save_review",keys)
+            app.button(key="flow_journey_primary").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux_section"],"Meu planejamento")
+            self.assertEqual(app.session_state["advisor_plan"],plan)
 
     def test_empty_and_missing_photos_remain_actionable(self):
         plan=new_plan()

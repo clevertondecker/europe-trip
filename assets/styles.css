@@ -1264,3 +1264,140 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
     min-height:44px;
   }
 }
+
+/* UX137B — compact discovery and wishlist. Keep the shared A layout,
+   native controls and source credits; scope all new rules to these views. */
+@media(min-width:781px){
+  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not([data-testid="stColumn"] [data-testid="stHorizontalBlock"]):not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
+    max-width:420px;
+  }
+}
+@media(min-width:1100px){
+  [class*="st-key-ux53_row_destinations_"] [data-testid="stHorizontalBlock"]:not([data-testid="stColumn"] [data-testid="stHorizontalBlock"]):not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{
+    max-width:calc((100% - 2rem)/3);
+  }
+}
+[class*="st-key-ux137b_wish_"] [data-testid="stVerticalBlock"]{gap:.35rem;}
+[class*="st-key-ux137b_wish_"] [data-testid="stColumn"]{min-width:0;}
+[class*="st-key-ux137b_wish_"] button{white-space:normal;height:auto;}
+@media(max-width:780px){
+  .st-key-ux137b_discovery_filters [data-testid="stHorizontalBlock"]{flex-wrap:wrap !important;}
+  .st-key-ux137b_discovery_filters [data-testid="stColumn"]{flex:1 1 min(100%,220px) !important;min-width:0 !important;}
+  .st-key-ux137b_discovery_filters [data-testid="stColumn"]:first-child{flex-basis:100% !important;}
+  [class*="st-key-ux137b_wish_"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap !important;gap:.5rem;}
+  [class*="st-key-ux137b_wish_"] [data-testid="stColumn"]:nth-child(1){flex:1 1 100% !important;min-width:0 !important;}
+  [class*="st-key-ux137b_wish_"] [data-testid="stColumn"]:nth-child(2){flex:2 1 150px !important;min-width:0 !important;}
+  [class*="st-key-ux137b_wish_"] [data-testid="stColumn"]:nth-child(3){flex:1 1 90px !important;min-width:0 !important;}
+}
+
+/* UX137C: constrain the table itself, not the application. The scroll
+   region is also the containing block for visually-hidden caveat text;
+   absolutely positioned descriptions must not escape the local scroller. */
+.ux137c-logistics-matrix{box-sizing:border-box;min-width:0;width:100%;max-width:100%;}
+.ux137c-logistics-matrix .ux97-scroll{position:relative;min-width:0;width:100%;box-sizing:border-box;}
+.ux137c-logistics-matrix .ux97-scroll:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px;}
+.ux137c-logistics-matrix .ux97-cell{position:relative;min-width:0;}
+.ux137c-routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;min-width:0;}
+.ux137c-routine-card{border:1px solid #DEE9F0;border-radius:12px;padding:14px 16px;background:#fff;min-width:0;}
+.ux137c-routine-card h3{font-size:1rem!important;line-height:1.4;letter-spacing:normal;margin:0 0 8px;}
+.ux137c-routine-card dl,.ux137c-routine-card dd{margin:0;}
+.ux137c-routine-card dl>div{padding:6px 0;border-top:1px solid #E8EDF3;min-width:0;}
+.ux137c-routine-card dt{font-size:.75rem;color:#4B6572;}
+.ux137c-routine-card dd{font-size:.89rem;line-height:1.45;color:var(--ui-heading);overflow-wrap:break-word;}
+.st-key-ux137c_selected_actions button{white-space:normal;height:auto;}
+@media(max-width:640px){
+  .ux137c-routine{grid-template-columns:minmax(0,1fr);}
+  .st-key-ux137c_selected_actions button{min-height:44px;}
+}
+
+/* UX137D — compact planning workspace; data, dates and native actions retained. */
+.st-key-ux137d_overview_next{gap:.35rem;}
+.ux137d-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;min-width:0;}
+.ux137d-day{border:1px solid #DEE9F0;border-radius:12px;padding:10px 12px;background:#fff;min-width:0;color:#214358;}
+.ux137d-day h3{font-size:1rem!important;letter-spacing:normal;margin:0 0 6px;line-height:1.4;}
+.ux137d-day dl,.ux137d-day dd{margin:0;}
+.ux137d-day dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;padding:4px 0;border-top:1px solid #E8EDF3;}
+.ux137d-day dt{font-size:.76rem;color:#4B6572;}
+.ux137d-day dd{font-size:.82rem;line-height:1.4;overflow-wrap:anywhere;}
+:is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137d_batch_"],[class*="st-key-ux129_visit_"]) [data-testid="stVerticalBlock"]{gap:.4rem;}
+:is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) button{height:auto;white-space:normal;}
+@media(max-width:640px){
+  .st-key-ux137d_overview_metrics [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.4rem!important;}
+  .st-key-ux137d_overview_metrics [data-testid="stColumn"]{flex:1 1 calc(50% - .4rem)!important;min-width:0!important;width:calc(50% - .4rem)!important;}
+  .st-key-ux137d_overview_metrics [data-testid="stMetricLabel"]{white-space:normal;}
+  .ux137d-week{grid-template-columns:minmax(0,1fr);}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:.4rem;}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) button{min-height:44px;}
+}
+
+/* UX137D review — legible operational captions and compact week context. */
+/* Native caption wrappers can apply opacity independently of foreground
+   color. Remove that attenuation only on light operational surfaces. */
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] a{color:#195C7A!important;opacity:1!important;}
+.ux137d-week-stage{font-size:.84rem;color:#405966;margin:0 0 4px;}
+.ux137d-day{padding:8px 10px;}
+.ux137d-day dl>div{padding:3px 0;}
+.st-key-ux137d_group_editor{min-width:0;}
+
+/* UX137E — decision and itinerary composition; native widgets retain focus and callbacks. */
+.st-key-ux137e_trip_controls,.st-key-ux137e_generation{
+  background:#f5f8fa;border-radius:16px;
+}
+.st-key-ux137e_trip_controls h4,.st-key-ux137e_generation h4{
+  font-size:1.12rem!important;margin:.2rem 0 .4rem;
+}
+.st-key-ux137e_trip_controls [data-testid="stHorizontalBlock"]{gap:1rem;}
+.st-key-ux137e_trip_controls [data-testid="stColumn"]{min-width:0;}
+[class*="st-key-ux137e_stay_"]{border-radius:16px;background:#fff;}
+[class*="st-key-ux137e_day_"]{
+  border-left:3px solid #b9cbd3;background:#f6f8fa;
+  border-radius:0 10px 10px 0;padding:.65rem .8rem;
+}
+[class*="st-key-ux137e_day_transfer_"]{border-left-color:#266f8b;background:#edf5f8;}
+[class*="st-key-ux137e_day_free_"]{border-left-color:#688765;background:#f0f5ee;}
+[class*="st-key-ux137e_day_arrival_"],[class*="st-key-ux137e_day_departure_"]{border-left-color:#ae8259;background:#f8f3ec;}
+.ux137e-day-type{font-size:.73rem;font-weight:650;letter-spacing:.02em;color:#365565;}
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"],
+:is([class*="st-key-ux137e_day_"],.st-key-ux137e_trip_controls,.st-key-ux137e_generation) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  /* Locate the actual row by its direct column containing the controls.
+     Streamlit may insert wrapper elements between the keyed container and row. */
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls){flex-direction:column!important;flex-wrap:nowrap!important;gap:.65rem;}
+  .st-key-ux137e_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137e_trip_controls) > [data-testid="stColumn"]{flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+  [class*="st-key-ux137e_day_"]{padding:.5rem;}
+}
+
+/* UX137E — decision summary, evidence cards and cost breakdown. */
+.st-key-ux137e_duration_impact{border-top:1px solid #d5e2e8;padding-top:.55rem;}
+.st-key-ux137e_duration_impact [data-testid="stMetricValue"]{font-size:clamp(1.05rem,1.65vw,1.55rem);}
+.st-key-ux137e_duration_impact [data-testid="stMetricLabel"]{white-space:normal;}
+.st-key-ux137e_housing_summary,.st-key-ux137e_review,.st-key-ux137e_cost_summary{background:#f5f8fa;border-radius:16px;}
+[class*="st-key-ux137e_cost_line_"]{border-bottom:1px solid #dbe5ea;padding:.25rem .35rem;}
+[class*="st-key-ux137e_coast_"]{border-radius:14px;}
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  .st-key-ux137e_duration_impact [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem;}
+  .st-key-ux137e_duration_impact [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+}
+
+/* UX137E review: local layout only. Keep action and result side by side on large screens. */
+.st-key-ux137e_decision [data-testid="stColumn"]{min-width:0;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap!important;}
+.st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
+.ux137e-day-type{display:inline-block;margin-left:.45rem;font-weight:600;}
+[class*="st-key-ux137e_day_"] [data-testid="stVerticalBlock"]{gap:.35rem;}
+[class*="st-key-ux137e_stay_"] :is(.attraction-photo,.attraction-no-photo){height:120px;min-height:120px;}
+@media(max-width:780px){
+ .st-key-ux137e_italy_shortcuts [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem!important;}
+ .st-key-ux137e_italy_shortcuts [data-testid="stColumn"]{flex:1 1 calc(50% - .5rem)!important;min-width:0;}
+ .st-key-ux137e_italy_shortcuts button{width:100%;min-height:44px;height:auto;white-space:normal;}
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button{min-height:44px!important;}
+}
+
+@media(max-width:780px){
+ .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button :is(p,span){white-space:normal!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;}
+}

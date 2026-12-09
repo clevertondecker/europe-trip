@@ -10,7 +10,11 @@ def settled(page):
     expect(page.get_by_test_id("stAlert").filter(has_text="A pesquisa está temporariamente indisponível")).to_have_count(0)
 
 def segment(page,key,label):
-    control=page.locator(".st-key-"+key)
+    if key=="ux64_public_task":
+        control=page.locator(".st-key-ux64_public_task, .st-key-ux64_secondary_task").filter(visible=True)
+        expect(control).to_have_count(1)
+    else:
+        control=page.locator(".st-key-"+key)
     button=control.get_by_role("button",name=label,exact=True)
     if button.count() and button.first.get_attribute("aria-pressed")=="true":
         return
@@ -91,6 +95,123 @@ def open_public_area(page, area):
     settled(page)
     close_mobile_sidebar(page)
 
+def wait_for_italy_editor(page, *, applied=False):
+    """Observe the destination screen before treating a click as complete.
+
+    Streamlit can report notRunning for the preceding script before delivering
+    the next delta. The actual editor state, not a generic heading or toast,
+    is the synchronization barrier. Never retry the click or skip an assertion.
+    """
+    main=page.get_by_test_id("stMain")
+    overview=main.locator(".st-key-ux121_italy_proposal").filter(visible=True)
+    button=main.locator(".st-key-ita05c_apply_program").get_by_role("button")
+    text=("Sugestão personalizada · você pode editar dias e experiências antes de confirmar."
+          if applied else "Modelo inicial · personalize com os lugares que deseja conhecer.")
+    marker=main.get_by_text(text,exact=True).filter(visible=True)
+    try:
+        expect(overview).to_have_count(0,timeout=30_000)
+        expect(main.locator(".st-key-ux64_secondary_task").filter(visible=True)).to_have_count(1,timeout=30_000)
+        expect(main.locator(".st-key-ux64_public_task").filter(visible=True)).to_have_count(0,timeout=30_000)
+        expect(button).to_be_visible(timeout=30_000)
+        expect(main.get_by_text("Nossa lua de mel · roteiro diário",exact=True).first).to_be_visible(timeout=30_000)
+        expect(marker).to_have_count(1,timeout=30_000)
+        settled(page)
+        # A transient old delta must not satisfy the handoff.
+        expect(overview).to_have_count(0)
+        expect(marker).to_have_count(1)
+        if not applied:
+            expect(button).to_have_text("Montar sugestão de roteiro")
+            expect(button).to_be_enabled()
+    except AssertionError as exc:
+        snapshot=page.evaluate("""() => {
+          const main=document.querySelector('[data-testid="stMain"]');
+          const text=key=>main?.querySelector('.st-key-'+key)?.innerText?.slice(0,300);
+          return {script:document.querySelector('[data-testid="stApp"]')?.getAttribute('data-test-script-state'),
+                  headings:[...main?.querySelectorAll('h1,h2,h3,h4')||[]].map(e=>e.innerText).slice(0,12),
+                  publicTask:text('ux64_public_task'), secondaryTask:text('ux64_secondary_task'), supportTask:text('ux_improve_view'),
+                  overviewButton:text('ux121_italy_proposal'), generateButton:text('ita05c_apply_program')};
+        }""")
+        raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc
+
+
+def verify_simulation_mode(page, fixture, *, changed):
+    """QA-B2: actual native input, projection scope, round trip and reset.
+
+    Uses the same synthetic plan as the capture; never injects widget/session
+    values, never assumes a monetary delta merely from a changed scope.
+    """
+    from .fixtures import build_fixture
+    plan,_=build_fixture(fixture)
+    days=plan["total_days"]-plan["italy_days"]
+    italy=plan["italy_days"]
+    main=page.get_by_test_id("stMain")
+    toggle=main.locator(".st-key-ux127_custom_simulation").get_by_role("checkbox")
+    comparison=main.locator(".st-key-fin05c_comparison")
+    estimate=main.locator(".st-key-fin04b_primary_estimate")
+    duration=main.locator(".st-key-unified_stay").get_by_role("slider")
+    def set_mode(custom):
+        expect(toggle).to_be_visible(timeout=30_000)
+        if toggle.is_checked()!=custom:
+            toggle.set_checked(custom)
+        if custom:
+            expect(toggle).to_be_checked()
+            expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_be_visible(timeout=30_000)
+            expect(duration).to_be_enabled(timeout=30_000)
+        else:
+            expect(toggle).not_to_be_checked()
+            expect(estimate.get_by_text("Roteiro atual · dois adultos · a meta não limita o cálculo.",exact=True)).to_be_visible(timeout=30_000)
+            expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_have_count(0,timeout=30_000)
+            expect(duration).to_be_disabled(timeout=30_000)
+        settled(page)
+
+    def scope(expected_days):
+        return f"{italy+expected_days} dias · Itália {italy} · base {expected_days}"
+
+    def pair(alternative_days):
+        expect(comparison.get_by_text("Roteiro atual",exact=True)).to_be_visible()
+        expect(comparison.get_by_text("Alternativa simulada",exact=True)).to_be_visible()
+        expect(comparison.get_by_test_id("stMetric")).to_have_count(2,timeout=30_000)
+        current=scope(days)
+        expect(comparison.get_by_text(current,exact=True)).to_have_count(
+            2 if alternative_days==days else 1,timeout=30_000)
+        if alternative_days!=days:
+            expect(comparison.get_by_text(scope(alternative_days),exact=True)).to_have_count(1,timeout=30_000)
+        metrics=comparison.get_by_test_id("stMetricValue")
+        expect(metrics).to_have_count(2)
+        return metrics.first.inner_text()
+
+    # Explicitly enter read-only; FIN06B1 can default first entry to editing.
+    set_mode(False)
+    if not changed:
+        return
+    set_mode(True)
+    initial_current=pair(days)
+    target=days+1 if days<80 else days-1
+    def alter():
+        duration.scroll_into_view_if_needed()
+        duration.press("ArrowRight" if target>days else "ArrowLeft")
+        expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+        if pair(target)!=initial_current:
+            raise AssertionError("Current projection changed while editing the alternative")
+        settled(page)
+    alter()
+    # Explicit navigation away and back, same browser/session.
+    segment(page,"ux64_public_task","Visão financeira")
+    expect(main.locator(".st-key-fin05a_dashboard")).to_be_visible(timeout=30_000)
+    segment(page,"ux64_public_task","Simulações")
+    expect(toggle).to_be_checked(timeout=30_000)
+    if pair(target)!=initial_current:
+        raise AssertionError("Returning to the simulation changed current projection")
+    expect(main.get_by_text(re.compile(rf"^Dias de consumo: {target} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+    main.locator(".st-key-fin06b1_reset_alternative").get_by_role("button").click()
+    expect(main.get_by_text(re.compile(rf"^Dias de consumo: {days} · noites de hospedagem:")).filter(visible=True)).to_have_count(1,timeout=30_000)
+    if pair(days)!=initial_current:
+        raise AssertionError("Reset changed the current projection")
+    settled(page)
+    # Leave the capture in a genuinely changed alternative, not the reset one.
+    alter()
+
+
 def open_scenario(page, scenario):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
@@ -107,15 +228,16 @@ def open_scenario(page, scenario):
             segment(page,key,label)
         elif kind=="button":
             button=page.locator(".st-key-"+key).get_by_role("button")
-            if key=="ita05c_apply_program":
-                # A fresh fixture must be in its initial, not applied, state.
-                # The confirmation toast is transient across Streamlit reruns.
-                expect(button).to_have_text("Montar sugestão de roteiro",timeout=30_000)
-                expect(page.get_by_test_id("stMain").get_by_text(
-                    "Modelo inicial · personalize com os lugares que deseja conhecer.",exact=True
-                ).filter(visible=True)).to_have_count(1,timeout=30_000)
-            button.click()
-            settled(page)
+            if key=="ux121_italy_proposal":
+                button.click()
+                wait_for_italy_editor(page)
+            elif key=="ita05c_apply_program":
+                wait_for_italy_editor(page)
+                button.click()
+                wait_for_italy_editor(page,applied=True)
+            else:
+                button.click()
+                settled(page)
         elif kind=="confirm_scope":
             page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
             settled(page)
@@ -135,6 +257,10 @@ def open_scenario(page, scenario):
             settled(page)
         elif kind=="slider":
             set_slider_value(page,key,label)
+        elif kind=="simulation":
+            if key not in ("official","changed"):
+                raise ValueError("Unknown QA-B2 simulation mode")
+            verify_simulation_mode(page,scenario.fixture,changed=key=="changed")
         elif kind=="tab":
             tab=page.get_by_role("tab",name=label,exact=True)
             tab.click()
@@ -157,6 +283,32 @@ def open_scenario(page, scenario):
         days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
         expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,expected_days+1)]
         expect(days).to_have_text(expected,timeout=30_000)
+        controls=main.locator(".st-key-ux137e_trip_controls").filter(visible=True)
+        expect(controls).to_have_count(1)
+        expect(controls.get_by_test_id("stSlider")).to_have_count(1)
+        expect(controls.locator(".st-key-italy_honeymoon_variant")).to_have_count(1)
+        impact=controls.locator(".st-key-ux137e_duration_impact")
+        expect(impact.get_by_test_id("stMetric")).to_have_count(3)
+        expect(impact.get_by_test_id("stMetricValue").first).to_have_text(f"{expected_days} dias")
+        generation=main.locator(".st-key-ux137e_generation").filter(visible=True)
+        expect(generation.locator(".st-key-ita05c_apply_program")).to_have_count(1)
+        if page.viewport_size["width"]>=1200:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box and generation_box["x"]>control_box["x"]
+                    and abs(generation_box["y"]-control_box["y"])<40):
+                raise AssertionError("UX137E decision panels must share the desktop row")
+        elif page.viewport_size["width"]<=780:
+            control_box=controls.bounding_box()
+            generation_box=generation.bounding_box()
+            if not (control_box and generation_box
+                    and generation_box["y"]>=control_box["y"]+control_box["height"]-2
+                    and abs(generation_box["x"]-control_box["x"])<4
+                    and abs(generation_box["width"]-control_box["width"])<4):
+                raise AssertionError("UX137E decision panels must stack at full equal width on mobile")
+        expect(main.locator(".ux137e-day-type").filter(visible=True)).to_have_count(expected_days)
+        wait_for_italy_editor(page,applied=True)
+        expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="italy-fifteen":
         # Streamlit can reuse 15 existing DOM nodes while rerendering
         # their contents. A count assertion followed by a synchronous
@@ -172,6 +324,57 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="italy-review":
+        wait_for_italy_editor(page,applied=True)
+        expect(main.locator(".st-key-italy_starter_confirm").get_by_role("button")).to_be_enabled()
+        expect(main.locator(".st-key-italy_starter_cancel").get_by_role("button")).to_be_visible()
+    if scenario.id=="italy-housing":
+        expect(main.locator(".st-key-ux137e_housing_summary").filter(visible=True)).to_have_count(1)
+        expect(main.locator('[class*="st-key-ux137e_coast_"]').filter(visible=True)).not_to_have_count(0)
+    if scenario.id=="italy-costs":
+        summary=main.locator(".st-key-ux137e_cost_summary").filter(visible=True)
+        expect(summary).to_have_count(1)
+        expect(summary.get_by_text("Subtotal conhecido — não é o custo total",exact=True)).to_be_visible()
+    if scenario.id in {"compare-catalog","comparison-summary","comparison-five","comparison-logistics","comparison-costs","comparison-routine"}:
+        caveat=main.locator(".st-key-ux137d_comparison_caveat")
+        expect(caveat).to_have_count(1)
+        expect(caveat.get_by_text("Os dados mostram mínimos de ida pesquisados. Retorno, última milha, horários e custos de 2027 não confirmados.",exact=True)).to_be_visible()
+    if scenario.id=="comparison-logistics":
+        # Confirm actual horizontal access instead of hiding overflow globally.
+        region=main.locator(".ux137c-logistics-matrix .ux97-scroll")
+        expect(region).to_have_count(1)
+        expect(region).to_have_attribute("tabindex","0")
+        if page.viewport_size["width"]==390:
+            state=region.evaluate("""el => {
+                const width=el.clientWidth, total=el.scrollWidth;
+                el.scrollLeft=total;
+                const right=el.scrollLeft;
+                const header=el.querySelector('thead th:last-child').getBoundingClientRect();
+                const box=el.getBoundingClientRect();
+                const accessible=header.right<=box.right+2 && header.right>box.left;
+                el.scrollLeft=0;
+                return {width,total,right,accessible};
+            }""")
+            if not (state["total"]>state["width"] and state["right"]>0 and state["accessible"]):
+                raise AssertionError(f"C04 local scroll failed: {state}")
+    if scenario.id=="comparison-routine":
+        expect(main.locator(".ux137c-routine-card")).to_have_count(scenario.base_count)
+    if scenario.id=="organize-calendar-week":
+        expect(main.locator(".ux137d-week")).to_have_count(1)
+        days=main.locator(".ux137d-day")
+        if not 1<=days.count()<=7:
+            raise AssertionError("Weekly calendar day count invalid")
+        expect(main.locator(".ux137d-day dt").filter(has_text="Situação")).to_have_count(days.count())
+        expect(main.locator(".ux137d-day dt").filter(has_text="Contexto")).to_have_count(days.count())
+        expect(main.locator(".ux137d-week-stage")).to_have_count(1)
+        suggest=main.get_by_role("button",name="Sugerir dias",exact=True)
+        expect(suggest).to_be_visible()
+        if suggest.bounding_box()["y"] >= main.locator(".ux137d-week").bounding_box()["y"]:
+            raise AssertionError("Weekly planning action must precede the day cards")
+    if scenario.id=="organize-calendar-full":
+        expect(main.get_by_text("Sugestões para sua viagem",exact=True)).to_be_visible()
+        expect(main.get_by_text("Organizar meus passeios",exact=True)).to_be_visible()
+        expect(main.locator(".ux137d-week")).to_have_count(0)
     if scenario.id=="organize-groups-filled":
         expect(main.get_by_text(re.compile(r"1 pernoite\(s\) hipotético\(s\)")).filter(visible=True)).to_have_count(1)
         expect(main.get_by_text("Escapada de fim de semana · QA",exact=True).first).to_be_visible()
