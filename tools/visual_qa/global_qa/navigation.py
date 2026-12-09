@@ -106,7 +106,15 @@ def open_scenario(page, scenario):
         if kind=="segment":
             segment(page,key,label)
         elif kind=="button":
-            page.locator(".st-key-"+key).get_by_role("button").click()
+            button=page.locator(".st-key-"+key).get_by_role("button")
+            if key=="ita05c_apply_program":
+                # A fresh fixture must be in its initial, not applied, state.
+                # The confirmation toast is transient across Streamlit reruns.
+                expect(button).to_have_text("Montar sugestão de roteiro",timeout=30_000)
+                expect(page.get_by_test_id("stMain").get_by_text(
+                    "Modelo inicial · personalize com os lugares que deseja conhecer.",exact=True
+                ).filter(visible=True)).to_have_count(1,timeout=30_000)
+            button.click()
             settled(page)
         elif kind=="confirm_scope":
             page.get_by_role("button",name="Confirmar destinos e analisar",exact=True).click()
@@ -140,7 +148,15 @@ def open_scenario(page, scenario):
     if scenario.marker_css:
         expect(main.locator(scenario.marker_css).first).to_be_visible(timeout=120_000)
     if scenario.id in {"italy-generated","italy-fifteen"}:
-        expect(main.get_by_text("Sugestão pronta. Personalize os dias abaixo; seu roteiro salvo não mudou.",exact=True)).to_be_visible()
+        # The initial-to-applied transition is proved by the persistent,
+        # generation-specific caption and actual timeline, not an arbitrary
+        # stAlert (which may belong to a hidden tab or vanish on rerun).
+        expect(main.get_by_text("Sugestão personalizada · você pode editar dias e experiências antes de confirmar.",exact=True).filter(visible=True)).to_have_count(1,timeout=30_000)
+        expected_days=15 if scenario.id=="italy-fifteen" else 10
+        expect(main.get_by_text(re.compile(rf"^{expected_days} dias · {expected_days-1} noites · \d+ hospedagens$")).filter(visible=True)).to_have_count(1,timeout=30_000)
+        days=main.locator("strong").filter(has_text=re.compile(r"^Dia \d{2} ·")).filter(visible=True)
+        expected=[re.compile(rf"^Dia {number:02d} ·\s+\S") for number in range(1,expected_days+1)]
+        expect(days).to_have_text(expected,timeout=30_000)
     if scenario.id=="italy-fifteen":
         # Streamlit can reuse 15 existing DOM nodes while rerendering
         # their contents. A count assertion followed by a synchronous
