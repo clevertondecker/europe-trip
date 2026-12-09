@@ -87,6 +87,72 @@ def _agreement_kind(selected, other):
     return None
 
 
+def _validate_direct_gtfs_capture(item):
+    """DATA52: strict direct-service capture, not a webpage or operational proof.
+
+    Only the two reviewed SNCF/Fluo feed formats are supported. Keep raw
+    trip/stop identifiers and archive provenance; calendar membership and
+    stop times were extracted by the read-only DATA37 collector.
+    """
+    capture = item.get("gtfs_capture")
+    fields = {"feed", "archive_sha256", "retrieved_at", "run_id", "artifact_id",
+              "trip_id", "calendar_service_id", "origin_stop_id", "destination_stop_id",
+              "origin_stop_sequence", "destination_stop_sequence", "departure_seconds",
+              "arrival_seconds", "route_type", "service_date"}
+    if not isinstance(capture, dict) or set(capture) != fields:
+        raise ValueError("Incomplete direct GTFS capture")
+    feed = capture["feed"]
+    formats = {
+        "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
+                 "SNCF GTFS", "operator",
+                 r"OCESN(\\d+)F\\d+_F:TER:FR:Line::[^:]+::.*",
+                 "StopPoint:OCETrain TER-"),
+        "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634",
+                            "Fluo Grand Est GTFS", "same_operator_feed",
+                            r"SNCF:OCESN(\\d+)F\\d+:\\d+",
+                            "SNCF:OCETrainTER"),
+    }
+    if feed not in formats:
+        raise ValueError("Unreviewed direct GTFS feed")
+    url, provider, relation, pattern, prefix = formats[feed]
+    trip = capture["trip_id"]
+    match = re.fullmatch(pattern, trip) if isinstance(trip, str) else None
+    # Exact station code bindings reviewed for this pilot, not fuzzy names.
+    station_codes = {"Obernai": "87214288", "Strasbourg": "87212027",
+                     "Mulhouse": "87182063"}
+    origin = station_codes.get(item["origin_station"])
+    destination = station_codes.get(item["destination_station"])
+    if (not origin or not destination or origin == destination
+            or capture["origin_stop_id"] != prefix + origin
+            or capture["destination_stop_id"] != prefix + destination
+            or not match or str(int(match.group(1))) != item.get("service_id")
+            or item["source_url"] != url or item["provider"] != provider
+            or item["feed_relation"] != relation or item["mode"] != "rail"
+            or item["duration_kind"] != "dated_service" or item["transfers"] != 0
+            or item["endpoint_status"] != "named_endpoints"
+            or item["average_min"] is not None or capture["route_type"] != "2"
+            or capture["service_date"] != item["service_date"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(capture["archive_sha256"]))
+            or not all(type(capture[k]) is int and capture[k] > 0
+                       for k in ("run_id", "artifact_id"))
+            or not isinstance(capture["calendar_service_id"], str)
+            or not capture["calendar_service_id"].strip()
+            or not isinstance(capture["retrieved_at"], str)
+            or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00",
+                                capture["retrieved_at"])
+            or parse_iso_date(capture["retrieved_at"][:10]) != parse_iso_date(item["checked_at"])):
+        raise ValueError("Invalid direct GTFS provenance")
+    start, end = (capture[k] for k in ("departure_seconds", "arrival_seconds"))
+    a, b = (capture[k] for k in ("origin_stop_sequence", "destination_stop_sequence"))
+    if (type(start) is not int or type(end) is not int
+            or not 0 <= start < end < 86400 or start % 60 or end % 60
+            or type(a) is not int or type(b) is not int or not 0 <= a < b
+            or end - start != item["duration_min"] * 60
+            or any(item[k] != f"{v // 3600:02d}:{v % 3600 // 60:02d}"
+                   for k, v in (("departure_local", start), ("arrival_local", end)))):
+        raise ValueError("Direct GTFS service clocks do not match")
+
+
 def _validate_source_crosscheck(row):
     """Validate explicit source observations; do not infer concordance from URLs."""
     review = row.get("source_crosscheck")
@@ -106,11 +172,15 @@ def _validate_source_crosscheck(row):
                 or item["mode"] not in ("rail", "multimodal")
                 or item["duration_kind"] not in ("published_day_minimum", "published_route_minimum",
                                                  "dated_service", "published_option_duration")
-                or item["capture_origin"] not in ("current_page", "historical_cache")
+                or item["capture_origin"] not in ("current_page", "historical_cache", "current_gtfs")
                 or item["feed_relation"] not in ("unknown", "operator", "same_operator_feed", "independent")
                 or type(item["duration_min"]) is not int or not 1 <= item["duration_min"] <= 1440):
             raise ValueError("Invalid REC06 source observation")
         parse_iso_date(item["checked_at"])
+        if item["capture_origin"] == "current_gtfs":
+            _validate_direct_gtfs_capture(item)
+        elif "gtfs_capture" in item:
+            raise ValueError("GTFS capture requires explicit provenance")
         if item["service_date"] is not None:
             parse_iso_date(item["service_date"])
         if item["average_min"] is not None and (type(item["average_min"]) is not int
@@ -129,7 +199,7 @@ def _validate_source_crosscheck(row):
                                           "origin_station", "destination_station",
                                           "average_min", "service_date")):
         raise ValueError("REC06 crosscheck selected observation mismatch")
-    if selected["capture_origin"] != "current_page":
+    if selected["capture_origin"] not in ("current_page", "current_gtfs"):
         if review["status"] == "corroborated":
             raise ValueError("Cached observation cannot qualify REC06 crosscheck")
     matching = [x for x in observations[1:]
@@ -137,7 +207,7 @@ def _validate_source_crosscheck(row):
                 and x["source_url"] != selected["source_url"]
                 and x["mode"] == selected["mode"]
                 and x["duration_min"] == selected["duration_min"]
-                and x["capture_origin"] == "current_page"
+                and x["capture_origin"] in ("current_page", "current_gtfs")
                 and _equivalent_crosscheck_endpoints(row, selected, x)
                 and _agreement_kind(selected, x) == review.get("agreement_kind")
                 and _agreement_kind(selected, x) is not None]

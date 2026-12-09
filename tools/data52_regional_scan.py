@@ -10,7 +10,7 @@ import zipfile
 from tools.data37_gtfs_candidates import (
     ALIASES, BATCH_FEEDS, batch_aliases, batch_endpoint_allowed, check_archive,
     collect, download_feed, reviewed_endpoint_matches, reviewed_transfer_links,
-    rows, validate_batch_source,
+    rows, validate_batch_source, transfer_diagnostics, line_diagnostics,
 )
 from tools.data37_crossfeed_candidates import (
     calendar_metadata, dated_feed_source, final_url_matches_source, offset_seconds,
@@ -41,12 +41,16 @@ def scan_archive(z, feed, day):
     aliases = ALIASES if feed == "sncf" else batch_aliases()
     # Existing reviewed transfer map is rail-to-bus only; never reverse it.
     links = reviewed_transfer_links(z, feed, stops)
+    direct = []
+    def observe(a, b, leg):
+        if (a, b) in RAIL and leg["route_type"] == "2":
+            direct.append({"origin_id": a, "destination_id": b, **leg})
     candidates, stats = collect(
         z, day, pending, max_transfers=2, rail_only=feed == "sncf",
         station_matches=reviewed_endpoint_matches(feed, stops),
         endpoint_aliases=aliases, endpoint_filter=batch_endpoint_allowed,
         public_only=True, include_metadata=True, transfer_links=links,
-        departure_window=WINDOW,
+        departure_window=WINDOW, direct_observer=observe,
     )
     for row in candidates:
         if ((row["base_id"], row["destination_id"]) not in pending
@@ -59,7 +63,10 @@ def scan_archive(z, feed, day):
             "utc_offset_seconds": offset_seconds(z, day),
             "status": "candidate_only" if candidates else "no_sample",
             "candidates": candidates, "stats": stats,
-            "reviewed_directed_links": len(links)}
+            "reviewed_directed_links": len(links),
+            "direct_rail_options": sorted(direct, key=lambda x: (x["origin_id"], x["destination_id"], x["departure_seconds"], x["trip_id"])),
+            "transfer_diagnostics": transfer_diagnostics(z, feed, stops),
+            "last_mile_line_diagnostics": line_diagnostics(z, feed, day)}
 
 
 def run(feed, output):
