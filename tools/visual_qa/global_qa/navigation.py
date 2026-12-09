@@ -216,6 +216,19 @@ def verify_simulation_mode(page, fixture, *, changed):
     settled(page)
     # Leave the capture in a genuinely changed alternative, not the reset one.
     alter()
+    controls=main.locator(".st-key-ux137f_controls")
+    result=main.locator(".st-key-ux137f_result")
+    expect(controls).to_be_visible()
+    expect(result).to_be_visible()
+    c,r=controls.bounding_box(),result.bounding_box()
+    if not (c and r):
+        raise AssertionError("UX137F missing decision geometry")
+    if page.viewport_size["width"]>=1200:
+        if not (r["x"]>c["x"] and abs(r["y"]-c["y"])<40):
+            raise AssertionError("UX137F controls and comparison must share a desktop row")
+    elif page.viewport_size["width"]<=780:
+        if not (r["y"]>=c["y"]+c["height"]-2 and abs(r["x"]-c["x"])<4 and abs(r["width"]-c["width"])<4):
+            raise AssertionError("UX137F controls and comparison must stack on mobile")
 
 
 def open_scenario(page, scenario):

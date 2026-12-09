@@ -1446,9 +1446,19 @@ elif page == "Orçamento":
                            help="Desmarque para voltar à estimativa do roteiro atual, sem alterar o plano.")
         if custom:
             st.button("Restaurar alternativa ao orçamento atual",key="fin06b1_reset_alternative",on_click=confirm_reset,args=(st.session_state,active_plan()))
-        # Keep the mode switch above the result; render after inputs resolve.
-        comparison_slot = st.container(key="fin05c_comparison")
-        route_estimate_slot = st.container(key="fin04b_primary_estimate")
+        # Reserve the decision row before mounting controls. Keep the
+        # canonical calculation order; placeholders are filled after it resolves.
+        decision=st.container(key="ux137f_decision")
+        if custom:
+            controls_col,result_col=decision.columns([2,3],gap="medium")
+            controls_slot=controls_col.container(key="ux137f_controls",border=True)
+            result_slot=result_col.container(key="ux137f_result",border=True)
+        else:
+            result_slot=decision.container(key="ux137f_result")
+            controls_slot=decision.container(key="ux137f_controls")
+        comparison_slot=result_slot.container(key="fin05c_comparison")
+        route_estimate_slot=result_slot.container(key="fin04b_primary_estimate")
+        comparison_details=st.container(key="ux137f_comparison_details")
         planned_days = active_plan()["total_days"] - active_plan()["italy_days"]
         if not custom:
             # Restore before mounting controls. No stale hypothetical inputs
@@ -1471,7 +1481,7 @@ elif page == "Orçamento":
             })
         elif "unified_scenario" not in st.session_state:
             st.session_state["unified_scenario"]=active_plan()["budget_scenario"]
-        with st.expander("Premissas de consumo históricas (opcional)"):
+        with controls_slot.expander("Premissas de consumo históricas (opcional)"):
             scenario_id = st.segmented_control(
                 "Premissas históricas de partida (não limitam o custo)", ["60k","70k"], default="70k",
                 format_func=lambda x:f"Referência {x[:-1]} mil", key="unified_scenario",selection_mode="single",disabled=not custom)
@@ -1482,18 +1492,17 @@ elif page == "Orçamento":
         scenario = get_scenario(data,scenario_id)
         baseline = calculate_scenario(scenario)
         french = resolve_french_budget(scenario,live_finance)
-        st.markdown(section_heading(
-            "TESTE UMA ALTERNATIVA","Ajuste sua viagem sem alterar o plano oficial",
-            "Comece pela duração ou pela cidade-base. Personalize outros gastos se quiser.",
-            variant="compact",
-        ),unsafe_allow_html=True)
+        controls_slot.markdown("#### "+("Configurar alternativa" if custom else "Premissas do roteiro atual"))
+        controls_slot.caption("A duração e a cidade-base não alteram o roteiro salvo.")
         reference_context=st.session_state.get(FIN05D_ACTIVE)
+        # Keep the native tabs and focus contract, but scope them to the
+        # editor. The comparison stays visible when changing either tab.
         if custom and (reference_context or focus in ("food","italy","flight")):
             if reference_context:
-                st.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
-            advanced, basic = st.tabs(["Personalizar gastos","Principal"])
+                controls_slot.info("Imóvel encaminhado de Cotações: revise as condições no editor de hospedagem em Personalizar gastos.")
+            advanced, basic = controls_slot.tabs(["Personalizar gastos","Principal"])
         else:
-            basic, advanced = st.tabs(["Principal","Personalizar gastos"])
+            basic, advanced = controls_slot.tabs(["Principal","Personalizar gastos"])
         with basic:
             if custom:
                 st.session_state.setdefault("fin05c_italy_days",active_plan()["italy_days"])
@@ -1980,7 +1989,8 @@ elif page == "Orçamento":
             except ValueError:
                 current_report = None
             with comparison_slot:
-                render_financial_comparison(current_report, alternative_report, primary_summary=True)
+                render_financial_comparison(current_report, alternative_report, primary_summary=True,
+                                            details_container=comparison_details)
                 st.caption("Para consultar somente o roteiro atual, desmarque Editar alternativa. "
                            "A duração italiana alternativa não altera o roteiro salvo.")
         remember_simulation(st.session_state,current_plan,selected_base_id,stay,custom,

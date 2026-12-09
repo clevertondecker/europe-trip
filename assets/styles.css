@@ -1401,3 +1401,16 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
 @media(max-width:780px){
  .st-key-ux137e_trip_controls [data-testid="stSegmentedControl"] button :is(p,span){white-space:normal!important;text-overflow:clip!important;overflow:visible!important;overflow-wrap:break-word;}
 }
+
+/* UX137F: keep editable assumptions beside the canonical projection. */
+.st-key-ux137f_decision [data-testid="stColumn"]{min-width:0;}
+.st-key-ux137f_result [data-testid="stMetricValue"]{font-size:clamp(1.15rem,1.45vw,1.6rem);white-space:normal;overflow:visible;text-overflow:clip;font-variant-numeric:tabular-nums;}
+.st-key-ux137f_result [data-testid="stMetricValue"] :is(div,p){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;}
+@media(max-width:1100px){
+ .st-key-ux137f_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137f_controls){flex-direction:column!important;flex-wrap:nowrap!important;}
+ .st-key-ux137f_decision [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-ux137f_controls) > [data-testid="stColumn"]{width:100%!important;max-width:100%!important;flex:0 0 auto!important;}
+}
+@media(max-width:780px){
+ .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
+ .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:0;}
+}

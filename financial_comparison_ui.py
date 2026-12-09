@@ -43,7 +43,7 @@ def _render_alternative_range_and_target(report):
             st.caption("Diferença da faixa hipotética para a meta: " + _delta(low) + " a " + _delta(high) + ".")
 
 
-def render_financial_comparison(current, alternative, *, primary_summary=False):
+def render_financial_comparison(current, alternative, *, primary_summary=False, details_container=None):
     st.markdown("### Roteiro atual × alternativa")
     st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
     try:
@@ -78,6 +78,12 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
                   on_click=open_alternative_quotes, args=(st.session_state,))
         return
     options = base_options(include_candidates=True)
+    incomplete = any(
+        (not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"])
+        or report["price_state"] in ("unknown", "partial")
+        for report in (current, alternative))
+    if view["coverage_differs"] or incomplete:
+        st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
     for column, label, report, projection in zip(
             st.columns(2), ("Roteiro atual", "Alternativa simulada"),
             (current, alternative), (view["current"], view["alternative"])):
@@ -106,54 +112,50 @@ def render_financial_comparison(current, alternative, *, primary_summary=False):
         st.caption("Alterar a reserva muda os recursos protegidos, não o custo das despesas.")
     if view["assumptions_differ"]:
         st.info("Premissas financeiras diferentes: confira as parcelas consideradas.")
-    incomplete = any(
-        (not report["italy_hypothesis_adopted"] and report["italy_days"] != report["italy_reference_days"])
-        or report["price_state"] in ("unknown", "partial")
-        for report in (current, alternative))
-    if view["coverage_differs"] or incomplete:
-        st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
     _render_alternative_range_and_target(alternative)
-    st.markdown("#### Prioridades da alternativa simulada")
-    render_financial_priorities(view["alternative"]["priorities"])
-    st.button("Consultar cotações", key="fin05c_open_quotes",
-              on_click=open_alternative_quotes, args=(st.session_state,))
-    st.markdown("#### O que explica a diferença nas despesas?")
-    changed = sorted((row for row in view["rows"] if row["key"] not in ("reserve", "reconciliation")
-                      and row["delta_brl"] is not None and row["delta_brl"] != 0),
-                     key=lambda row: (-abs(row["delta_brl"]), row["key"]))
-    scale = max((abs(row["delta_brl"]) for row in changed), default=0)
-    if not changed:
-        st.caption("Nenhuma diferença de despesa quantificada por categoria. Isso não comprova equivalência de custos.")
-    elif len(changed) > 3:
-        st.caption("Três maiores diferenças aritméticas de despesas; todas as categorias estão na memória abaixo.")
-    reconciliation = next((row for row in view["rows"] if row["key"] == "reconciliation"), None)
-    if reconciliation and reconciliation["delta_brl"]:
-        st.caption("Ajustes de conciliação (não são despesas): " + _delta(reconciliation["delta_brl"]))
-    if any(row["delta_brl"] is None for row in view["rows"]):
-        st.caption("Há categorias sem diferença comparável; consulte as limitações na memória de cálculo.")
-    for row in changed[:3]:
-        delta = row["delta_brl"]
-        st.markdown("**" + row["label"] + "** · " + _delta(delta))
-        st.caption("Atual " + brl(row["current_brl"], missing="A pesquisar") + " → alternativa " + brl(row["alternative_brl"], missing="A pesquisar")
-                   + " · " + row["status"])
-        if delta is not None and scale and delta:
-            width = float(abs(delta) / scale * 50)
-            start = 50-width if delta < 0 else 50
-            st.markdown(f'<div aria-label="{escape(_delta(delta))}" style="position:relative;height:8px;'
-                        'background:rgba(128,128,128,.12);border-radius:4px">'
-                        '<span style="position:absolute;left:50%;height:100%;border-left:1px solid currentColor"></span>'
-                        f'<span style="position:absolute;left:{start:.3f}%;width:{width:.3f}%;height:100%;'
-                        'background:#64748b;border-radius:4px"></span></div>',unsafe_allow_html=True)
-    with st.expander("Memória de cálculo comparativa · categorias e origens"):
-        st.dataframe([{"Categoria": row["label"], "Atual": brl(row["current_brl"], missing="A pesquisar"),
-                       "Alternativa": brl(row["alternative_brl"], missing="A pesquisar"), "Diferença aritmética": _delta(row["delta_brl"]),
-                       "Origem atual": row["current_origin"], "Origem alternativa": row["alternative_origin"],
-                       "Limitação": row["status"]} for row in view["rows"]], hide_index=True, width="stretch")
-    if view["unallocated_delta_brl"]:
-        st.caption("Diferença aritmética de parcelas sem delta comparável: "
-                   + _delta(view["unallocated_delta_brl"]) + ". Não representa economia.")
-    with st.expander("Pendências e condições de cada roteiro"):
-        for label, report in (("Roteiro atual", current), ("Alternativa", alternative)):
-            st.markdown("**" + label + "**")
-            for item in dict.fromkeys((*report["pending"], *report["conditional"], *report["other_pending"])):
-                st.text("• " + item)
+    from contextlib import nullcontext
+    with details_container if details_container is not None else nullcontext():
+        st.markdown("#### Prioridades da alternativa simulada")
+        render_financial_priorities(view["alternative"]["priorities"])
+        st.button("Consultar cotações", key="fin05c_open_quotes",
+                  on_click=open_alternative_quotes, args=(st.session_state,))
+        st.markdown("#### O que explica a diferença nas despesas?")
+        changed = sorted((row for row in view["rows"] if row["key"] not in ("reserve", "reconciliation")
+                          and row["delta_brl"] is not None and row["delta_brl"] != 0),
+                         key=lambda row: (-abs(row["delta_brl"]), row["key"]))
+        scale = max((abs(row["delta_brl"]) for row in changed), default=0)
+        if not changed:
+            st.caption("Nenhuma diferença de despesa quantificada por categoria. Isso não comprova equivalência de custos.")
+        elif len(changed) > 3:
+            st.caption("Três maiores diferenças aritméticas de despesas; todas as categorias estão na memória abaixo.")
+        reconciliation = next((row for row in view["rows"] if row["key"] == "reconciliation"), None)
+        if reconciliation and reconciliation["delta_brl"]:
+            st.caption("Ajustes de conciliação (não são despesas): " + _delta(reconciliation["delta_brl"]))
+        if any(row["delta_brl"] is None for row in view["rows"]):
+            st.caption("Há categorias sem diferença comparável; consulte as limitações na memória de cálculo.")
+        for row in changed[:3]:
+            delta = row["delta_brl"]
+            st.markdown("**" + row["label"] + "** · " + _delta(delta))
+            st.caption("Atual " + brl(row["current_brl"], missing="A pesquisar") + " → alternativa " + brl(row["alternative_brl"], missing="A pesquisar")
+                       + " · " + row["status"])
+            if delta is not None and scale and delta:
+                width = float(abs(delta) / scale * 50)
+                start = 50-width if delta < 0 else 50
+                st.markdown(f'<div aria-label="{escape(_delta(delta))}" style="position:relative;height:8px;'
+                            'background:rgba(128,128,128,.12);border-radius:4px">'
+                            '<span style="position:absolute;left:50%;height:100%;border-left:1px solid currentColor"></span>'
+                            f'<span style="position:absolute;left:{start:.3f}%;width:{width:.3f}%;height:100%;'
+                            'background:#64748b;border-radius:4px"></span></div>',unsafe_allow_html=True)
+        with st.expander("Memória de cálculo comparativa · categorias e origens"):
+            st.dataframe([{"Categoria": row["label"], "Atual": brl(row["current_brl"], missing="A pesquisar"),
+                           "Alternativa": brl(row["alternative_brl"], missing="A pesquisar"), "Diferença aritmética": _delta(row["delta_brl"]),
+                           "Origem atual": row["current_origin"], "Origem alternativa": row["alternative_origin"],
+                           "Limitação": row["status"]} for row in view["rows"]], hide_index=True, width="stretch")
+        if view["unallocated_delta_brl"]:
+            st.caption("Diferença aritmética de parcelas sem delta comparável: "
+                       + _delta(view["unallocated_delta_brl"]) + ". Não representa economia.")
+        with st.expander("Pendências e condições de cada roteiro"):
+            for label, report in (("Roteiro atual", current), ("Alternativa", alternative)):
+                st.markdown("**" + label + "**")
+                for item in dict.fromkeys((*report["pending"], *report["conditional"], *report["other_pending"])):
+                    st.text("• " + item)
