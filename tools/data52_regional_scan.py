@@ -1,0 +1,105 @@
+"""DATA52 finite offline candidate scan; no admissions, no schedule guarantee."""
+import argparse
+import datetime as dt
+import hashlib
+import io
+import json
+from pathlib import Path
+import zipfile
+
+from tools.data37_gtfs_candidates import (
+    ALIASES, BATCH_FEEDS, batch_aliases, batch_endpoint_allowed, check_archive,
+    collect, download_feed, reviewed_endpoint_matches, reviewed_transfer_links,
+    rows, validate_batch_source,
+)
+from tools.data37_crossfeed_candidates import (
+    calendar_metadata, dated_feed_source, final_url_matches_source, offset_seconds,
+    stable_final_url,
+)
+
+# Six exact pending regional directions from the measured DATA52 public baseline.
+REGIONAL = {
+    ("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
+    ("riquewihr", "strasbourg"), ("riquewihr", "mulhouse"),
+    ("haut_koenigsbourg", "strasbourg"), ("haut_koenigsbourg", "mulhouse"),
+}
+RAIL = {("obernai", "strasbourg"), ("strasbourg", "mulhouse")}
+DAYS = (dt.date(2026, 12, 12), dt.date(2026, 12, 13),
+        dt.date(2026, 12, 19), dt.date(2026, 12, 20))
+WINDOW = (15 * 3600, 22 * 3600)
+FEEDS = ("sncf", "fluo_integrated")
+
+
+def scan_archive(z, feed, day):
+    pending = RAIL if feed == "sncf" else REGIONAL
+    calendar = calendar_metadata(z, day)
+    scope = sorted(pending)
+    if not calendar["date_covered"] or not calendar["active_services"]:
+        return {"date": day.isoformat(), "scope": scope, "calendar": calendar,
+                "status": "calendar_inconclusive", "candidates": []}
+    stops = {s["stop_id"]: s for s in rows(z, "stops.txt")}
+    aliases = ALIASES if feed == "sncf" else batch_aliases()
+    # Existing reviewed transfer map is rail-to-bus only; never reverse it.
+    links = reviewed_transfer_links(z, feed, stops)
+    candidates, stats = collect(
+        z, day, pending, max_transfers=2, rail_only=feed == "sncf",
+        station_matches=reviewed_endpoint_matches(feed, stops),
+        endpoint_aliases=aliases, endpoint_filter=batch_endpoint_allowed,
+        public_only=True, include_metadata=True, transfer_links=links,
+        departure_window=WINDOW,
+    )
+    for row in candidates:
+        if ((row["base_id"], row["destination_id"]) not in pending
+                or not WINDOW[0] <= row["legs"][0]["departure_seconds"] < WINDOW[1]
+                or row["status"] != "candidate_only"
+                or row["return_verified"] is not False
+                or row["valid_for_2027"] is not False):
+            raise ValueError("out of scope or improperly promoted candidate")
+    return {"date": day.isoformat(), "scope": scope, "calendar": calendar,
+            "utc_offset_seconds": offset_seconds(z, day),
+            "status": "candidate_only" if candidates else "no_sample",
+            "candidates": candidates, "stats": stats,
+            "reviewed_directed_links": len(links)}
+
+
+def run(feed, output):
+    if feed not in FEEDS:
+        raise ValueError("unsupported feed")
+    source = BATCH_FEEDS[feed] if feed == "fluo_integrated" else dated_feed_source(feed, DAYS[0])
+    report = {"feed": feed, "source_url": source[1], "download_url": source[0],
+              "departure_window_seconds": WINDOW, "promotion_count": 0, "samples": [],
+              "limitations": ["Same-feed bounded sample only; no guarantee of operation.",
+                              "No inverse transfer links, no cross-feed stitching.",
+                              "No sample does not establish absence of service.",
+                              "No 2027 guarantee or automatic admission."]}
+    try:
+        data, final = download_feed(feed, source=source)
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            check_archive(z, feed)
+            if feed == "fluo_integrated":
+                validate_batch_source(feed, final, z)
+            elif not final_url_matches_source(feed, DAYS[0], final):
+                raise ValueError("unreviewed redirect")
+            report.update(final_url=stable_final_url(final), sha256=hashlib.sha256(data).hexdigest(),
+                          retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
+            for day in DAYS:
+                report["samples"].append(scan_archive(z, feed, day))
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        report["error_type"] = type(exc).__name__
+        report["status"] = "incomplete"
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print("DATA52_REGIONAL_SCAN", json.dumps({
+        "feed": feed, "error": report.get("error_type"),
+        "samples": [{"date": x["date"], "status": x["status"],
+                     "candidate_pairs": [[r["base_id"], r["destination_id"]] for r in x["candidates"]]}
+                    for x in report["samples"]], "promotion_count": 0}))
+    if "error_type" in report:
+        raise SystemExit("Research incomplete; inspect artifact")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--feed", choices=FEEDS, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    run(args.feed, args.output)

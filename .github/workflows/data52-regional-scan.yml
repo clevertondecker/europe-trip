@@ -1,0 +1,32 @@
+name: DATA52 regional return research (advisory)
+on:
+  push:
+    branches: [data52-strasbourg-mulhouse]
+    paths:
+      - 'tools/data52_regional_scan.py'
+      - '.github/workflows/data52-regional-scan.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: [sncf, fluo_integrated]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect four weekend samples, no promotion
+        env:
+          FEED: ${{ matrix.feed }}
+        run: python -m tools.data52_regional_scan --feed "$FEED" --output "data52-$FEED.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data52-regional-${{ matrix.feed }}
+          path: data52-${{ matrix.feed }}.json
+          if-no-files-found: error
