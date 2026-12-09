@@ -29,3 +29,6 @@ Ler [QA02B — roadmap, gates, QA e protocolo](../qa/QA02B_VISUAL_AUDIT.md). Nã
 ## Condição de encerramento — Gate Fase 4
 QA-B3 validado antes das mudanças; usuário organiza visitas/grupos e entende pendências e estados; compromissos somente por confirmação, sem alterações implícitas.
 Registrar resultados/evidências por ID, testes, justificativa dos não implementados, riscos e decisão de gate conforme QA02B. Escopo reduzido/dispensado exige aprovação explícita; não avançar nem mergear automaticamente.
+
+## Contrato executivo após UX137C
+Main 4d314bf ou posterior, #418. Implementar D01 próxima ação mais cedo; D02 lista operacional compacta; D03 fila antes de elementos repetidos, preservar foco e rascunhos; D04 dias da semana legíveis com mesmos campos, dias protegidos e confirmação existente; D06 fins de semana compactos e editor contextual. QA-B3 confirmado: Completo é pesquisa/sugestões do consultor legado, não grade semanal expandida. Explicitar finalidade, sem novo motor nem mudança de valores das rotas; marcador deve provar conteúdo real. D07/D08 regressão. Não incluir REC12D2 como dependência nem mexer nos modelos. Validar capturas D/M/U, fluxos de inclusão/organização/descanso/grupo, seleção e cancelamento, fontes, custos e TripPlan. Review rigoroso antes do merge, autorização separada.

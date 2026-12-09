@@ -754,9 +754,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
     view=st.segmented_control("Área da pesquisa",list(modes),
                               **navigation_widget_state("ux112_active_view", modes)) or st.session_state["ux112_active_view_shadow"]
 
-    scope_container=(st.expander(f'Destinos da comparação · {len(result["destinations"])} selecionados · '
+    # The confirmed scope is summarized in both modes. Editing stays
+    # immediately available without a full gallery-sized scope panel.
+    scope_container=st.expander(f'Destinos da comparação · {len(result["destinations"])} selecionados · '
                     f'{sum(d["priority"]=="must_visit" for d in result["destinations"])} imperdíveis',expanded=False)
-                     if view=="Minha comparação" else st.container())
     with scope_container:
         st.markdown(section_heading(
             "SEUS DESTINOS", f'Temporada europeia · {len(result["destinations"])} destinos',
@@ -770,14 +771,17 @@ def render_suggestions(*,plan,discovery=None,research=None):
         a.button("Editar destinos",key="rec03a_edit",on_click=_edit)
         b.button("Minha lista",key="rec03a_back_wishlist",
                  on_click=_go,args=("wishlist",))
+    # The qualification limits must remain visible even when the scope is closed.
+    with st.container(key="ux137d_comparison_caveat"):
         st.caption("Os dados mostram mínimos de ida pesquisados. "
                    "Retorno, última milha, horários e custos de 2027 não confirmados.")
-        if result["state"]=="insufficient_evidence":
-            st.info("Ainda não há referências suficientes para uma comparação conclusiva.")
-        elif result["state"]=="partial_evidence":
-            st.info("As evidências são parciais. Não há grupo completo equivalente.")
-        if result["has_local_only"]:
-            st.caption("Destinos locais têm acesso urbano ainda não confirmado.")
+    # Keep consequential evidence warnings visible even with scope closed.
+    if result["state"]=="insufficient_evidence":
+        st.info("Ainda não há referências suficientes para uma comparação conclusiva.")
+    elif result["state"]=="partial_evidence":
+        st.info("As evidências são parciais. Não há grupo completo equivalente.")
+    if result["has_local_only"]:
+        st.caption("Destinos locais têm acesso urbano ainda não confirmado.")
 
     options=[c["base_id"] for c in result["candidates"]]
     by_id={c["base_id"]:c for c in result["candidates"]}

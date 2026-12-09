@@ -456,6 +456,7 @@ if ux_area=="Meu roteiro" and ux_section=="Organizar viagem":
             _ux_aux_changed()
         st.segmented_control("Visualização do calendário",["Semanal","Completo"],
                              key="ux120_calendar_layout",on_change=_organizer_calendar_change)
+        st.caption("Semanal: dias do roteiro e revisão de datas. Completo: pesquisa, alertas e sugestões do consultor.")
     state["ux35_stage"]=stage
     current=active_plan()
     stage_rows=[r for r in selected_rows(current,load_attractions()) if r["stage"]==stage]
@@ -1198,6 +1199,8 @@ elif page == "Roteiro":
                 st.caption("Visitas italianas organizadas pelo novo roteiro, sem "
                            "reserva confirmada. Edite datas em Meu roteiro → Visão geral "
                            "→ Organizar dias.")
+        if itinerary_section=="Calendário" and (ux_area,ux_section)==("Meu roteiro","Organizar viagem"):
+            st.info("Calendário completo · pesquisa e sugestões. Para organizar os dias do roteiro, use Semanal.")
         render_advisor(data,sync_sources,workspace_area=itinerary_section)
 
     elif itinerary_section == "Itália e Costa Amalfitana":

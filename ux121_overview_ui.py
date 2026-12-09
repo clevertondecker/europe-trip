@@ -92,6 +92,9 @@ def _stage_card(plan, catalog, view, stage, base):
         for action in actions:
             # The global recommendation only controls emphasis, never availability.
             primary = view["next"] == action and view["next_stage"] == stage
+            if primary and action in ("build", "organize"):
+                # The same action now lives above the stage cards.
+                continue
             st.button(labels[action][int(primary)],
                       key="flow_journey_primary" if primary else keys[action] + stage,
                       type="primary" if primary else "secondary", width="stretch",
@@ -168,15 +171,33 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
                             status_label=storage_label, status_hint=storage_hint,
                             saved=storage_label == "Salvo em espaço privado" and view["private_saved"],
                             variant="compact"), unsafe_allow_html=True)
+    with st.container(key="ux137d_overview_next"):
+        _render_pending(view)
+        action = view["next"]
+        stage = view["next_stage"]
+        if action in ("build", "organize") and stage in (ITALY_STAGE, FRANCE_STAGE):
+            info = view["stages"][stage]
+            title = "Incluir destinos da minha lista" if action == "build" else "Organizar visitas pendentes"
+            count = info["eligible"] if action == "build" else info["pending"]
+            stage_name = "Lua de mel na Itália" if stage == ITALY_STAGE else "Temporada europeia"
+            st.caption(f"Próxima ação · {stage_name} · {count} destino(s)")
+            st.button(title, key="flow_journey_primary", type="primary",
+                      width="stretch", on_click=request_planning, args=(state, action, stage))
+        elif action == "review":
+            st.caption("Próxima ação · revisar o roteiro; datas não são reservas")
+            st.button("Consultar meus destinos", key="flow_journey_primary",
+                      type="primary", width="stretch", on_click=request_planning,
+                      args=(state, "review"))
     st.markdown(duration_markup(plan["italy_days"], plan["total_days"]), unsafe_allow_html=True)
     a, b = st.columns(2)
     a.caption(f'Itália · {view["stages"][ITALY_STAGE]["days"]} dias')
     b.caption(f'Temporada europeia · {view["stages"][FRANCE_STAGE]["days"]} dias')
-    for column, (label, value) in zip(st.columns(4, gap="small"), (
-        ("Desejados", counts["wished"]), ("Incluídos", counts["planned"]),
-        ("Organizados", counts["organized"]), ("A organizar", len(view["pending"])),
-    )):
-        column.metric(label, value)
+    with st.container(key="ux137d_overview_metrics"):
+        for column, (label, value) in zip(st.columns(4, gap="small"), (
+            ("Desejados", counts["wished"]), ("Incluídos", counts["planned"]),
+            ("Organizados", counts["organized"]), ("A organizar", len(view["pending"])),
+        )):
+            column.metric(label, value)
     st.caption("Organizados = com período ou data · nenhuma reserva inferida")
     st.divider()
     st.markdown("#### Etapas da viagem")
@@ -184,8 +205,6 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
         for column, stage in zip(st.columns(2, gap="small"), (ITALY_STAGE, FRANCE_STAGE)):
             with column:
                 _stage_card(plan, catalog, view, stage, base)
-    _render_pending(view)
-
     with st.container(border=True, key="ux121_budget"):
         st.markdown("#### Orçamento da viagem")
         if trip_data is not None:
@@ -196,6 +215,6 @@ def render_overview(plan, catalog, view, storage_label, storage_hint, trip_data,
                   args=(state, "Orçamento", "Visão financeira"))
     _render_commitments(view)
     # Existing sidebar/review own all persistence.
-    st.button("Consultar meus destinos", key="flow_journey_primary" if view["next"] == "review" else "ux121_save_review",
-              type="primary" if view["next"] == "review" else "secondary",
-              on_click=request_planning, args=(state, "review"))
+    if view["next"] != "review":
+        st.button("Consultar meus destinos", key="ux121_save_review",
+                  on_click=request_planning, args=(state, "review"))

@@ -85,7 +85,9 @@ def practical_matrix_html(projection,names,*,only_must=False,show_return=True):
         body.append(f'<tr><th scope="row" class="ux97-destination">{star}{safe(label)}</th>'+''.join(columns)+'</tr>')
     if not body:
         body.append(f'<tr><td colspan="{len(bases)+1}">Nenhum destino imperdível neste escopo.</td></tr>')
-    return ('<div class="ux97-panel"><div class="ux97-section-title">Esforço por destino</div>'
+    return ('<div class="ux97-panel ux137c-logistics-matrix"><div class="ux97-section-title">Esforço por destino</div>'
+            '<p class="ux97-subtle">Deslize a tabela horizontalmente para consultar todas as cidades. '
+            'No teclado, foque a tabela e use as setas.</p>'
             '<div class="ux97-scroll" role="region" tabindex="0" aria-label="Matriz de esforço por sentido">'
             f'<table class="ux97-table data51c3-table" style="min-width:{max(520,160+190*len(bases))}px">'
             '<thead><tr><th scope="col">Destino</th>'+headers+'</tr></thead><tbody>'+''.join(body)+

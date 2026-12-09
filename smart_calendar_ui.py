@@ -6,6 +6,7 @@ operator bookings, rail timetables or payment events.
 from __future__ import annotations
 
 from datetime import date
+from html import escape
 import json
 import streamlit as st
 
@@ -59,7 +60,25 @@ def _preferences():
     })
 
 
-def _calendar_overview(plan,catalog,preferences,stage=None):
+def calendar_week_html(rows):
+    """Read-only cards: every displayed field belongs to the original day."""
+    # A single-stage week shares its stage label; mixed rows keep their own.
+    stages={row.get("Etapa") for row in rows}
+    common_stage=next(iter(stages)) if len(stages)==1 and None not in stages else None
+    cards=[]
+    for row in rows:
+        heading=escape(str(row["Dia"])+" · "+str(row["Data"]))
+        fields="".join(
+            f"<div><dt>{escape(str(key))}</dt><dd>{escape(str(value))}</dd></div>"
+            for key,value in row.items()
+            if key not in ("Dia","Data") and not (key=="Etapa" and common_stage is not None))
+        cards.append(f'<article class="ux137d-day"><h3>{heading}</h3><dl>{fields}</dl></article>')
+    heading=(f'<p class="ux137d-week-stage">Etapa: {escape(str(common_stage))}</p>'
+             if common_stage is not None else "")
+    return heading+'<div class="ux137d-week">'+"".join(cards)+"</div>"
+
+
+def _calendar_overview(plan,catalog,preferences,stage=None,*,actions_slot=None):
     days=availability_matrix(plan,preferences)
     bydate={r["date"]:r for r in days}
     selected=selected_rows(plan,catalog)
@@ -81,11 +100,8 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                 occupied[day]="Descanso escolhido"
     weekend=sum("Fim de semana" in r["activity"] and r["date"] not in occupied
                 and not r["occupied_by"] for r in days)
-    a,b,c,d=st.columns(4)
-    a.metric("Itália",italy)
-    b.metric("Instalação",setup)
-    c.metric("Dias de trabalho",work)
-    d.metric("Dias de fim de semana livres",weekend)
+    st.caption(f"Viagem inteira · Itália: {italy} dias · Instalação: {setup} dias · "
+               f"Trabalho: {work} dias · Dias de fim de semana livres: {weekend}")
     if "ux35_stage" not in st.session_state:
         st.session_state["ux35_stage"]=st.session_state.get("flow_active_stage",ITALY_STAGE)
     if stage not in (ITALY_STAGE,FRANCE_STAGE):
@@ -103,7 +119,7 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                         key="ux35_week")
     week=[r for r in filtered if (date.fromisoformat(r["date"])-date.fromisoformat(
          plan["departure_date"])).days//7==chosen]
-    st.dataframe([{"Dia":_weekday(r["date"]),
+    rows=[{"Dia":_weekday(r["date"]),
                    "Data":date.fromisoformat(r["date"]).strftime("%d/%m/%Y"),
                    "Etapa":("Itália" if r["stage"]==ITALY_STAGE else "Temporada europeia"),
                    "Contexto":r["activity"],
@@ -112,8 +128,12 @@ def _calendar_overview(plan,catalog,preferences,stage=None):
                    "Passeio":names.get(r["occupied_by"],"Sem data aprovada")
                                if r["occupied_by"] else "Livre/sem passeio",
                    "Viagem/descanso":occupied.get(r["date"],"—"),
-                   "Situação":r["date_status"]} for r in week],
-                 hide_index=True,width="stretch")
+                   "Situação":r["date_status"]} for r in week]
+    # Reserve the action area immediately after the week selector. Fill it only
+    # after the availability projection succeeds, keeping writers outside it.
+    if actions_slot is not None:
+        actions_slot.append(st.container(key="ux137d_calendar_actions"))
+    st.markdown(calendar_week_html(rows),unsafe_allow_html=True)
     st.caption("Datas **aprovadas no roteiro** não são reservas. A grade mostra "
                "um período ilustrativo segundo as premissas atuais. "
                "Horários de 2027, ingressos e transportes precisam de confirmação.")
@@ -343,7 +363,7 @@ def render_smart_calendar(plan:dict,catalog:dict,routes:dict,
     st.session_state["ux35_catalog"]=catalog
     if st.session_state.get("ux35_message"):
         st.success(st.session_state.pop("ux35_message"))
-    with st.container(border=True):
+    with st.container(key="ux137d_calendar_context"):
         st.caption("**Plano oficial** · "+plan["base_city"].capitalize()+
                    " · partida proposta "+plan["departure_date"]+
                    " · R$ "+plan["budget_scenario"].replace("k"," mil")+
@@ -358,17 +378,19 @@ def render_smart_calendar(plan:dict,catalog:dict,routes:dict,
         preferences=_preferences()
     except (ValueError,KeyError,TypeError) as exc:
         st.warning(str(exc));return
+    actions_slot=[]
     try:
-        _calendar_overview(plan,catalog,preferences,stage)
+        _calendar_overview(plan,catalog,preferences,stage,actions_slot=actions_slot)
     except (ValueError,KeyError,TypeError) as exc:
         st.error("Revise os agrupamentos antes de organizar: "+str(exc))
         return
     if show_groups and st.session_state.get("ux35_stage")==FRANCE_STAGE:
         from ux48_weekend_groups_ui import render_weekend_planner
         render_weekend_planner(active_plan(),catalog)
-    _suggest(plan,catalog,routes,preferences)
-    _manual(plan,catalog)
-    _review_panel(active_plan(),catalog)
+    with actions_slot[0]:
+        _suggest(plan,catalog,routes,preferences)
+        _manual(plan,catalog)
+        _review_panel(active_plan(),catalog)
     st.caption("**Salvar:** decisões confirmadas atualizam o TripPlan nesta sessão. "
                "Para manter entre sessões, use Salvar planejamento ou um backup "
                "local em Meu planejamento. GitHub público nunca recebe "
