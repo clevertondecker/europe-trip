@@ -105,11 +105,11 @@ def _validate_direct_gtfs_capture(item):
     formats = {
         "sncf": ("https://transport.data.gouv.fr/datasets/horaires-sncf",
                  "SNCF GTFS", "operator",
-                 r"OCESN(\\d+)F\\d+_F:TER:FR:Line::[^:]+::.*",
+                 r"OCESN(\d+)F\d+_F:TER:FR:Line::[^:]+::.*",
                  "StopPoint:OCETrain TER-"),
         "fluo_integrated": ("https://transport.data.gouv.fr/resources/83634",
                             "Fluo Grand Est GTFS", "same_operator_feed",
-                            r"SNCF:OCESN(\\d+)F\\d+:\\d+",
+                            r"SNCF:OCESN(\d+)F\d+:\d+",
                             "SNCF:OCETrainTER"),
     }
     if feed not in formats:
@@ -138,7 +138,7 @@ def _validate_direct_gtfs_capture(item):
             or not isinstance(capture["calendar_service_id"], str)
             or not capture["calendar_service_id"].strip()
             or not isinstance(capture["retrieved_at"], str)
-            or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?\\+00:00",
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?\+00:00",
                                 capture["retrieved_at"])
             or parse_iso_date(capture["retrieved_at"][:10]) != parse_iso_date(item["checked_at"])):
         raise ValueError("Invalid direct GTFS provenance")
