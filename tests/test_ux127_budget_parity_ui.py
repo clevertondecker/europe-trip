@@ -102,7 +102,7 @@ class BudgetParityAppTests(unittest.TestCase):
         self.assertTrue(any(x.label == "Premissas de consumo históricas (opcional)" for x in app.expander))
         markdown = [x.value for x in app.markdown]
         primary = next(i for i, v in enumerate(markdown) if "Quanto custará nossa viagem?" in v)
-        controls = next(i for i, v in enumerate(markdown) if "TESTE UMA ALTERNATIVA" in v)
+        controls = next(i for i, v in enumerate(markdown) if v == "#### Premissas do roteiro atual")
         historical = next(i for i, v in enumerate(markdown) if "#### Referência histórica do planejamento" == v)
         self.assertLess(primary, controls)
         self.assertLess(controls, historical)

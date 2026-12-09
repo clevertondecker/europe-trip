@@ -1414,3 +1414,8 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
  .st-key-ux137f_result .st-key-fin05c_comparison [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important;min-width:0;}
 }
+
+/* UX137F category editor: collapsed sections remain mounted in Streamlit. */
+.st-key-ux137f_controls [data-testid="stExpander"] summary{white-space:normal;overflow-wrap:normal;}
+.st-key-ux137f_controls [data-testid="stSegmentedControl"] :is([role="group"],[role="radiogroup"]){flex-wrap:wrap;}
+.st-key-ux137f_controls [data-testid="stSegmentedControl"] button{white-space:normal!important;height:auto!important;}
