@@ -172,6 +172,26 @@ def open_scenario(page, scenario):
         settled(page)
         # Recheck the exact ordered sequence after the app settles.
         expect(days).to_have_text(expected,timeout=30_000)
+    if scenario.id=="comparison-logistics":
+        # Confirm actual horizontal access instead of hiding overflow globally.
+        region=main.locator(".ux137c-logistics-matrix .ux97-scroll")
+        expect(region).to_have_count(1)
+        expect(region).to_have_attribute("tabindex","0")
+        if page.viewport_size["width"]==390:
+            state=region.evaluate("""el => {
+                const width=el.clientWidth, total=el.scrollWidth;
+                el.scrollLeft=total;
+                const right=el.scrollLeft;
+                const header=el.querySelector('thead th:last-child').getBoundingClientRect();
+                const box=el.getBoundingClientRect();
+                const accessible=header.right<=box.right+2 && header.right>box.left;
+                el.scrollLeft=0;
+                return {width,total,right,accessible};
+            }""")
+            if not (state["total"]>state["width"] and state["right"]>0 and state["accessible"]):
+                raise AssertionError(f"C04 local scroll failed: {state}")
+    if scenario.id=="comparison-routine":
+        expect(main.locator(".ux137c-routine-card")).to_have_count(scenario.base_count)
     if scenario.id=="organize-groups-filled":
         expect(main.get_by_text(re.compile(r"1 pernoite\(s\) hipotético\(s\)")).filter(visible=True)).to_have_count(1)
         expect(main.get_by_text("Escapada de fim de semana · QA",exact=True).first).to_be_visible()
