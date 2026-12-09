@@ -1,18 +1,33 @@
 # UX137F — Orçamento e simulações
-## Escopo
-F01–F08. `budget_sections_ui.py`, `route_budget_ui.py`, `financial_quotes_ui.py`, `app.py` (ramo Orçamento), componentes FIN05/FIN06 e simulação a localizar. Preservar read models, reconciliação, FIN06B1 e todos os cálculos.
-## Implementação
-- Visão financeira: valor monetário atômico em KPIs, subtotal considerado e ressalva explícitos, despesas sem reserva/reserva já incluída/caução separada, pendências por impacto. Rubricas com valor/status/ação contextual alinhados, passeio parcial não equivale a custo real.
-- Cotações: recorte/hipótese de moradia e referências junto do resultado; preço original, conversão, janela, escopo e aplicabilidade legíveis no mobile; preservar ausência e fontes. Estado privado com autenticação e sem publicação de dados, verificar com fixture segura ou ambiente autorizado.
-- Simulações: controles essenciais (duração/base) próximos do resultado, distinguir roteiro atual/alternativa e alteração efetiva; diferenças por categoria apenas comparáveis, reset explícito. Não declarar economia por diferença aritmética de subtotais incompletos.
-- Agrupar Personalizar gastos por consumo, câmbio, moradia, Itália, passeios, adicionais e avançado; campos dependentes visíveis quando aplicáveis, resumo das hipóteses ativas; não apagar rascunho nem retirar opções. Reusar composição/origem/substituição/pendências e memória de cálculo contextual.
-## Aceite específico
-- D/finance, quotes, quotes-private, simulations, alternative, custom; M/finance, quotes, simulations/custom; U/finance/custom. R$ 61.437,52 e R$ 5.000,00 inteiros no 390px, sem corte; test extremos e ausência. Controlar altura e número de interações sem remover rubricas.
-- QA-B2: capturar modo oficial explícito, alternativa realmente diferente via UI e personalização, reset e restauração. Verificar subtotal, diferença, reserva, caução, pendências, ajustes manuais, câmbio, substituições de moradia/Itália/passeios e ausência de dupla contagem antes/depois. Comparar plano atual intacto; preservar FIN06B1.
-- Revisão integrada final de 11 atividades e 82 combinações pertinentes, incluindo mudanças compartilhadas dos PRs anteriores; nenhum novo PR apenas por estética.
-## Contrato comum
-Atue como Staff Software Engineer e UX/UI especializado em Streamlit e jornada de planejamento. Leia `docs/qa/QA02B_VISUAL_AUDIT.md` e o baseline de evidências. Comece na main atualizada após QA02A/QA02B e UX137A (exceto A). Compare alterações recentes; não sobreponha trabalhos. Antes de editar, verifique renderizadores e state keys reais, selecione casos e obtenha evidência antes; arquivos citados são pontos de partida, não lista exaustiva. Implemente mudanças pequenas e reutilizáveis, preserve APIs, IDs/keys e callbacks quando possível; não duplique modelos/read models. Sem CSS para esconder conteúdo/forçar aprovação, sem valores inventados, sem mudanças nas regras de negócio, sem alterar o plano sem confirmação.
-## Validação comum
-- Testes unitários e AppTest/integração existentes; regressão de navegação, estado, confirmação, fontes e cálculos pertinentes.
-- Capturas antes/depois com mesmos fixtures, viewport e versões de dados; desktop 1440×900, mobile 390×844, ultrawide 3440×1440 nos casos prioritários, notebook 1280×800 em tela densa se relevante. Inspecionar imagens reais, não só CI. Verificar ação/título visíveis, texto/valores sem cortes, ausência de overflow global; scroll local de tabela explícito permitido.
-- Registrar arquivos e decisões, baseline/novo SHA, indicadores antes/depois e evidências por achado. Métricas são diagnóstico, não objetivo cego. Não remover explicações essenciais nem aumentar risco de interpretação. QA01 e testes convencionais verdes. Corrigir P1/P2 introduzidos antes de merge. Sem merge automático sem revisão.
+
+## Fase 6 — objetivo e problema do usuário
+Compreender total considerado, limites, pendências e efeito de alternativas, preservando a composição financeira e os dados.
+## Escopo, dependências e não objetivos
+PR #420; F01–F08. Gate anterior aprovado: predecessores necessários integrados ou dispensados com evidência e aprovação; eventual reordenação autorizada. Base temporária QA02B enquanto não integrado; sincronizar/retarget main antes de executar. Arquivos de partida: budget_sections_ui.py, route_budget_ui.py/model, financial_quotes_ui.py, app.py, official_budget_model, FIN06B/B1/B2/C1/C2/C3, LOG01D e ledger FIN04A. Não ampliar escopo, alterar regra de negócio ou abrir PR extra; outras fases têm seus próprios gates.
+## Gate de necessidade e protocolo comum
+Ler [QA02B — roadmap, gates, QA e protocolo](../qa/QA02B_VISUAL_AUDIT.md). Não iniciar implementação sem revalidar IDs, confirmar causa/sobreposição, apresentar escopo residual e obter aprovação. Implementar, reduzir, converter em regressão ou dispensar; respeitar gate anterior e autorização de merge/avanço. Usar registro do módulo em `docs/qa/implementation/UX137F.md` para resultados/evidências, não duplicar auditoria. Critérios abaixo são para problemas residuais ou regressão; não obrigam redesign. Comparar jornada/interações/contexto antes/depois, não apenas scroll/altura.
+
+## Subetapas de implementação (somente após gate de necessidade)
+1. Reconciliar F01–F08 com FIN06B/B1/B2/C1/C2/C3 e FIN04A. B2 já consolidou subtotal/KPIs/distribuição/revisão; C2 já tem referências e transferência explícita. Só corrigir problemas comprovados, não reconstruir dashboard.
+2. QA-B2 antes da refatoração se não antecipado: inicial oficial, alternativa real por base/duração, projeção e hipótese atualizadas, TripPlan íntegro, reset e retorno conforme contrato FIN06B1. Não exigir diferença monetária artificial.
+3. Valores íntegros; subtotal/pendências compreensíveis, reserva uma vez, caução fora das despesas, ação contextual, pesquisa/provisão/hipótese/adoção distintas. Reusar ledger/read models e controles existentes.
+4. Atual e alternativa, premissas alteradas, impacto por categoria, diferença e despesas desconhecidas próximos dos controles; avançados por categoria com resumo das hipóteses ativas recolhidas. Preservar rascunhos/consentimentos/FIN06B1, transferência FIN06C2 e persistência. Subtotais incompletos não comprovam economia.
+5. Paridade financeira com mesmas entradas, ausência de dupla contabilização, testar revisão/reset/cancelamento. F pode ser reduzido ou convertido em regressão; mesmo assim, após gate 6 aprovado e autorização, fase 7 permanece neste PR. Sem motor financeiro, ledger, mecanismo de adoção ou PR de validação novo.
+
+## Critérios específicos e rastreabilidade
+| ID (achado no QA02B) | Comportamento esperado / critério de aceite | Teste/regressão |
+|---|---|---|
+| F01 | Valores monetários integrais em 390px, incluindo extremos e zero; ausente distinto, sem arredondamento silencioso. | D/M finance; QA-B1; valores de fixture e novos dados sem fixar R$ antigo. |
+| F02 | Subtotal, reserva incluída, caução separada e pendências identificáveis juntos; preservar ledger e revisar duplicação com FIN06B2. | D/M finance; paridade rubricas/reserva/caução, FIN06C2. |
+| F03 | Rubrica com valor/status/ação contextual e proporção verdadeira; parcial não implica custo integral; reaproveitar linhas FIN06B2. | D/U finance; paridade distribuição e links de revisão. |
+| F04 | Preço original, conversão, janela, fonte e aplicabilidade acessíveis em 390px; preservar privacidade e histórico. | D/M quotes, private somente fixture segura/autorizada; filtros e origem. |
+| F05 | Oficial/alternativa distinguíveis, alteração base/duração e resultado próximos; reset restaura contexto, não TripPlan. | QA-B2, D/M simulations/alternative/custom; read model e snapshot. |
+| F06 | Controles aplicáveis e hipóteses ativas claros; ajustes avançados acessíveis; alternativa persiste e não há exclusão de opção. | D/M/U custom; ativar/desativar, navegar, revisar categoria e retornar. |
+| F07 | Diferença aritmética não é economia se parcial; escopo comparável e lacunas junto do valor; paridade com fontes e composição. | D/M simulations, fixture equivalente/incompleta/ausente; ledger e FIN06. |
+| F08 | Reusar renderizadores e evitar repetição semântica; FIN06B1 e transferência complementar C2 preservam rascunho e confirmação. | D finance/custom; adoção por direção, faixa adicional, revisar/reset/cancelar, paridade. |
+## Condição de encerramento — Gate Fase 6
+QA-B2 corrigido antes da simulação; orçamento legível, modos funcionalmente distintos e escopo claro, paridade de cálculo e ausência de dupla contagem. Gate Fase 6 separado do final Fase 7.
+Registrar resultados/evidências por ID, testes, justificativa dos não implementados, riscos e decisão de gate conforme QA02B. Escopo reduzido/dispensado exige aprovação explícita; não avançar nem mergear automaticamente.
+
+## Fase 7 — validação integrada (gate separado, neste PR)
+Após aprovação explícita do gate 6, mesmo se o escopo financeiro for reduzido, repetir a jornada inicial do QA02B em sessão coerente e comparar as mesmas tarefas/premissas. Usar protocolo e gate final definidos no QA02B; consolidar 48 IDs com links aos registros e evidência, demonstrar problemas eliminados, etapas simplificadas, atrito, funções preservadas, regressões e pendências. Não criar novo PR, não declarar todos resolvidos pela CI, não encerrar sem autorização.

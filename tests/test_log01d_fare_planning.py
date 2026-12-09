@@ -26,7 +26,7 @@ class FarePlanningTests(unittest.TestCase):
         m=measure()
         print("LOG01D_INVENTORY",m)
         self.assertEqual(m["union_pairs"],m["overlap_primary"]+m["additional_pairs"])
-        self.assertLessEqual(m["calendar_pairs"],m["calendar_rows"]+m["return_rows"])
+        self.assertLessEqual(m["calendar_pairs"],m["calendar_rows"]+m["return_rows"]+m["additional_directional_rows"])
         self.assertLessEqual(m["legacy_qualified_references"]+m["legacy_rejected_rows"],m["legacy_raw_rows"])
         self.assertLessEqual(m["complete_roundtrip"],m["quotes"])
         self.assertLessEqual(m["priced_couple_products"],m["products"])
@@ -94,6 +94,12 @@ render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"]
 """,default_timeout=90).run()
         self.assertFalse(app.exception,str(app.exception))
         self.assertTrue(any("Trechos com preço (subtotal)" in t.value.columns for t in app.dataframe))
+        app.checkbox(key="fin06c2_common_fares").check().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        table=next(t.value for t in app.dataframe if "Escopo comum" in t.value.columns)
+        self.assertEqual(set(table["Destino"]),{"paris","colmar"})
+        self.assertEqual(table.loc[table["Destino"]=="paris","Escopo comum"].iloc[0],"Incluído")
+        self.assertEqual(table.loc[table["Destino"]=="colmar","Escopo comum"].iloc[0],"Omitido")
 
     def test_products_are_alternatives(self):
         from data26b1_fare_reference_model import load_fare_references
@@ -103,7 +109,9 @@ render_fare_planning(project_economics(["lille","strasbourg"],["paris","colmar"]
         self.assertEqual(by_id["dual_1"]["couple_amount"],29.60)
         self.assertEqual(by_id["fluo_group_weekend"]["couple_amount"],40)
         self.assertNotIn("dual_2_family",by_id)
-        self.assertEqual(corridor_candidates("freiburg","mulhouse",products),["dual_1"])
+        self.assertEqual(set(corridor_candidates("freiburg","mulhouse",products)),{"dual_1","dual_2_rvf","dual_2_combi_rvf"})
+        self.assertEqual(by_id["dual_2_rvf"]["couple_amount"],28.10)
+        self.assertEqual(by_id["dual_2_combi_rvf"]["couple_amount"],35.10)
         self.assertFalse(corridor_candidates("luxembourg","trier",products))
 
 

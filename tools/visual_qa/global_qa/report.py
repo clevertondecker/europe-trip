@@ -45,6 +45,12 @@ def validate(root, manifest, *, expected_sha=None, expected_profile=None, expect
         errors.append("Missing, duplicated or unexpected scenarios")
     if not re.fullmatch(r"[a-f0-9]{40}",manifest.get("sha","")):
         errors.append("Invalid SHA")
+    if manifest.get("readability_contract")==1 and profile=="desktop" and area in ("all","Planejar"):
+        proof=manifest.get("readability_self_test",{})
+        negative={x.get("kind") for x in proof.get("negative",{}).get("issues",[])}
+        positive=proof.get("positive",{})
+        if not {"split-number","clipped-text","split-word","main-overflow"}<=negative or positive.get("measured")!=3 or positive.get("issues")!=[]:
+            errors.append("Missing or failed QA-B1 browser controls")
     for row in rows:
         ident=row["id"]
         if row.get("errors"): errors.append(ident+": capture failed")
@@ -54,6 +60,10 @@ def validate(root, manifest, *, expected_sha=None, expected_profile=None, expect
             errors.append(ident+": missing rendered palette")
         if not row.get("diagnostics",{}).get("ux"):
             errors.append(ident+": missing UX geometry evidence")
+        if manifest.get("readability_contract")==1:
+            readability=row.get("diagnostics",{}).get("readability",{})
+            if type(readability.get("measured")) is not int or readability.get("measured",0)<1 or not isinstance(readability.get("issues"),list):
+                errors.append(ident+": missing QA-B1 readability evidence")
         if not row.get("contrast",{}).get("measured"):
             errors.append(ident+": missing text contrast evidence")
         scenario=next((s for s in SCENARIOS if s.id==ident),None)
@@ -89,6 +99,7 @@ def render(root, **expected):
              "area":manifest.get("area"),"priority_only":manifest.get("priority_only",False),
              "scenarios":len(rows),"screenshots":sum(len(r["images"]) for r in rows),
              "contrast_findings":sum(len(r.get("contrast",{}).get("issues",[])) for r in rows),
+             "readability_findings":sum(len(r.get("diagnostics",{}).get("readability",{}).get("issues",[])) for r in rows),
              "failures":errors,"seconds":round(sum(r.get("seconds",0) for r in rows),2)}
     (root/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf-8")
     parts=['<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>QA02A — Auditoria visual</title>',
