@@ -1367,3 +1367,17 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .st-key-ux137e_trip_controls [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;}
   [class*="st-key-ux137e_day_"]{padding:.5rem;}
 }
+
+/* UX137E — decision summary, evidence cards and cost breakdown. */
+.st-key-ux137e_duration_impact{border-top:1px solid #d5e2e8;padding-top:.55rem;}
+.st-key-ux137e_duration_impact [data-testid="stMetricValue"]{font-size:clamp(1.05rem,1.65vw,1.55rem);}
+.st-key-ux137e_duration_impact [data-testid="stMetricLabel"]{white-space:normal;}
+.st-key-ux137e_housing_summary,.st-key-ux137e_review,.st-key-ux137e_cost_summary{background:#f5f8fa;border-radius:16px;}
+[class*="st-key-ux137e_cost_line_"]{border-bottom:1px solid #dbe5ea;padding:.25rem .35rem;}
+[class*="st-key-ux137e_coast_"]{border-radius:14px;}
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137e_review,.st-key-ux137e_housing_summary,.st-key-ux137e_cost_summary,[class*="st-key-ux137e_coast_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+@media(max-width:780px){
+  .st-key-ux137e_duration_impact [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.5rem;}
+  .st-key-ux137e_duration_impact [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0;}
+}

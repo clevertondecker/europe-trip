@@ -34,6 +34,29 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual((self.plan,self.wishes,self.groups),before)
         return view
 
+    def test_italian_duration_impact_matches_adoption_contract(self):
+        from italy_honeymoon_ui import _duration_impact
+        from itinerary_flow_model import italy_starter_preview, adopt_italy_starter
+        from italy_honeymoon_model import load_honeymoon
+        from datetime import date,timedelta
+        plan=new_plan()
+        before=deepcopy(plan)
+        scenario=next(s for s in load_honeymoon()["scenarios"] if s["id"]=="balanced")
+        for days in (10,15):
+            config=dict(rome_nights=scenario["rome_nights"],naples_nights=scenario["naples_nights"],
+                        coast_nights=days-1-scenario["rome_nights"]-scenario["naples_nights"],
+                        coast_base=scenario["coast_base"])
+            preview=italy_starter_preview(plan,self.catalog,"balanced",configuration=config)
+            self.assertIsNone(preview["conflict"])
+            adopted=adopt_italy_starter(plan,self.catalog,"balanced",configuration=config,confirmed=True)
+            impact=_duration_impact(plan,days)
+            self.assertEqual(impact["delta"],preview["italy_days_delta"])
+            self.assertEqual(impact["total"],adopted["total_days"])
+            self.assertEqual(impact["europe_after"],adopted["total_days"]-adopted["italy_days"])
+            self.assertEqual(impact["remaining_vacation"],adopted["vacation_days"]-adopted["italy_days"]-adopted["setup_days"])
+            self.assertEqual(impact["transition_after"],date.fromisoformat(adopted["departure_date"])+timedelta(days=adopted["italy_days"]))
+            self.assertEqual(plan,before)
+
     def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
         from tests.nav_helpers import open_public
         from tools.visual_qa.global_qa.fixtures import build_fixture

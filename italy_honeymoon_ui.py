@@ -125,9 +125,20 @@ def render_italy_honeymoon()->None:
         result=_render_italy_route(d,by_id,plan,places,wishes,included,active)
     base=result["snapshot"]["coast_base_proposed"] if result else None
     with logistica:
+        st.markdown("#### Hospedagem e deslocamentos")
+        if result:
+            snapshot=result["snapshot"]
+            with st.container(border=True,key="ux137e_housing_summary"):
+                st.markdown("**Distribuição de noites nesta proposta**")
+                from italy_timeline_ui import render_stay_strip
+                stays=[("Roma",snapshot["rome_nights"]),
+                       (places["italy_"+base],snapshot["coast_nights"])]
+                if snapshot["naples_nights"]:
+                    stays.append(("Nápoles",snapshot["naples_nights"]))
+                render_stay_strip(stays)
+                st.caption("Hospedagens em 2027 ainda não cotadas. Escolha de base não confirma reserva.")
         with st.expander("Mapa: Roma, Costa Amalfitana e saída por Nápoles"):
             _map_places()
-        st.markdown("#### Hospedagem e deslocamentos")
         st.caption("Compare as bases costeiras e consulte evidências; nenhum valor equivale a reserva.")
         st.caption("Comparação qualitativa, sem ranking ou cotação de hospedagem.")
         rows=[]
@@ -145,7 +156,7 @@ def render_italy_honeymoon()->None:
         for start in range(0,len(d["coast_bases"]),2):
             cols=st.columns(2,gap="small")
             for col,b in zip(cols,d["coast_bases"][start:start+2]):
-                with col.container(border=True):
+                with col.container(border=True,key="ux137e_coast_"+b["id"]):
                     dest="italy_"+b["id"]
                     photo=preferred_destination_photo({"id":dest,"name":b["label"]},curated_destination_photo(dest))
                     if photo:
@@ -153,6 +164,11 @@ def render_italy_honeymoon()->None:
                     st.markdown("**"+b["label"]+"**"+(" · Base escolhida" if base==b["id"] else ""))
                     st.caption(b["beach"])
                     st.caption("Atenção: "+b["luggage"])
+                    capri=capri_base_reference(d,b["id"])
+                    st.write("**Capri · referência para o casal:** "+_eur(capri["couple_eur"]))
+                    st.caption(capri["season_label"]+" · "+capri["connection"])
+                    st.caption("Acessos: "+b["access"])
+                    st.caption("Riscos: "+b["risk"])
                     st.caption("Hospedagem em 2027: a cotar.")
         for b in d["coast_bases"]:
             with st.expander(b["label"]+(" · nesta proposta" if
@@ -189,6 +205,20 @@ def render_italy_honeymoon()->None:
             _render_italy_costs(d,plan,**result)
 
 
+def _duration_impact(plan, days):
+    """Presentation of the existing fixed-total, fixed-vacation adoption contract."""
+    from datetime import date,timedelta
+    delta=days-plan["italy_days"]
+    start=date.fromisoformat(plan["departure_date"])
+    transition=start+timedelta(days=days)
+    return {"delta":delta,"europe_before":plan["total_days"]-plan["italy_days"],
+            "europe_after":plan["total_days"]-days,"total":plan["total_days"],
+            "transition_before":start+timedelta(days=plan["italy_days"]),
+            "transition_after":transition,
+            "setup_end":transition+timedelta(days=plan["setup_days"]),
+            "remaining_vacation":plan["vacation_days"]-days-plan["setup_days"]}
+
+
 def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     from ux502_destination_interests_model import LABELS
     st.caption("Roma e costa são as estadias iniciais; Nápoles é opcional. Nada é incluído sem confirmação.")
@@ -213,7 +243,8 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
     if "italy_honeymoon_variant" not in st.session_state:
         st.session_state["italy_honeymoon_variant"]=active_style
     controls=st.container(border=True,key="ux137e_trip_controls")
-    controls.markdown("#### 1. Defina o estilo e a duração")
+    controls.markdown("#### Preferências da viagem")
+    controls.caption("1 · Defina o estilo e a duração")
     style_col,duration_col=controls.columns([3,2],gap="medium")
     choice=style_col.segmented_control("Comparar estilos",list(labels),
                                       key="italy_honeymoon_variant")
@@ -273,6 +304,18 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         render_stay_strip([("Roma",rome),(places["italy_"+base],coast)]+
                           ([("Nápoles",naples)] if naples else []))
         st.caption(f"{duration} dias · {nights} noites · chegada e saída dependem dos voos.")
+        impact=_duration_impact(plan,duration)
+        with st.container(key="ux137e_duration_impact"):
+            st.markdown("**Impacto da proposta na viagem**")
+            a,b,c=st.columns(3,gap="small")
+            a.metric("Itália · proposta",f"{duration} dias",delta=f"{impact['delta']:+d} dias" if impact["delta"] else None,delta_color="off")
+            b.metric("Temporada europeia",f"{impact['europe_after']} dias",delta=f"{-impact['delta']:+d} dias" if impact["delta"] else None,delta_color="off")
+            c.metric("Duração total",f"{impact['total']} dias")
+            st.caption(f"Plano atual: Itália {plan['italy_days']} dias · temporada {impact['europe_before']} dias. "
+                       f"Transição proposta: {impact['transition_after']:%d/%m/%Y} · "
+                       f"instalação até {impact['setup_end']:%d/%m/%Y} (fim exclusivo).")
+            st.caption(f"Férias disponíveis após instalação: {impact['remaining_vacation']} dias. "
+                       "Hipótese de duração; sujeita à revisão de conflitos. Nada foi adotado.")
     config=dict(rome_nights=rome,coast_nights=coast,naples_nights=naples,coast_base=base)
     # Use the unsaved edited snapshot as the source of the next layout.
     # The canonical adoption still checks the actual adopted snapshot.
@@ -522,13 +565,17 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
         except ValueError as exc:
             preview["conflict"]="Agrupamentos ou descansos já planejados: "+str(exc)
     nights=preview_nights(snapshot)
-    st.markdown("#### 3. Revisar e adotar")
+    review=st.container(border=True,key="ux137e_review")
+    review.markdown("#### 3. Revisar e adotar")
+    review.caption("A proposta só modifica o roteiro oficial após sua confirmação.")
     stays=[("Roma",rome),(lookup["italy_"+base],coast)]
     if naples:
         stays.append(("Nápoles",naples))
-    st.markdown("**Hospedagens sugeridas**")
-    st.caption(" → ".join(f"{name} · {count} noites" for name,count in stays))
-    st.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
+    review.markdown("**Hospedagens sugeridas**")
+    review.caption(" → ".join(f"{name} · {count} noites" for name,count in stays))
+    review.write("**Destinos da proposta:** "+", ".join(lookup[x] for x in snapshot["itinerary_place_ids"]))
+    review.caption(f"{len(preview['to_add'])} novas visitas · {len(preview['unchanged'])} mantidas na proposta · "
+                   f"{len(preview['retained_outside'])} mantidas fora · {len(preview['removed'])} remoções escolhidas.")
     discarded=[places[row["destination_id"]] for row in wishes
                if row["priority"]=="discarded" and row["destination_id"] in snapshot["itinerary_place_ids"]]
     if discarded:
@@ -554,21 +601,17 @@ def _render_italy_route(d,by_id,plan,places,wishes,included,active):
                " · subtotal parcial; veja Custos.")
     delta=preview["italy_days_delta"]
     if delta:
-        from datetime import date,timedelta
-        departure=date.fromisoformat(plan["departure_date"])
-        before=departure+timedelta(days=plan["italy_days"])
-        after=departure+timedelta(days=snapshot["days"])
-        setup_end=after+timedelta(days=plan["setup_days"])
+        impact=_duration_impact(plan,snapshot["days"])
         st.info(f"A etapa italiana muda em {delta:+d} dias; a temporada europeia muda em {-delta:+d} dias. "
-                f"Transição de {before:%d/%m/%Y} para {after:%d/%m/%Y}; instalação até {setup_end:%d/%m/%Y} (fim exclusivo). "
-                f"Férias disponíveis após instalação: {plan['vacation_days']-snapshot['days']-plan['setup_days']} dias. "
+                f"Transição de {impact['transition_before']:%d/%m/%Y} para {impact['transition_after']:%d/%m/%Y}; instalação até {impact['setup_end']:%d/%m/%Y} (fim exclusivo). "
+                f"Férias disponíveis após instalação: {impact['remaining_vacation']} dias. "
                 "A duração total e as férias permanecem iguais.")
     if preview["conflict"]:
         st.error(preview["conflict"])
     review_token=sha256(json.dumps([st.session_state.get("rec03a_identity"),plan["plan_id"],plan["revision"],snapshot,removals,new_visits,new_activities],
                                   sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     if st.button("Revisar roteiro",
-                 key="italy_starter_open",type="primary",disabled=bool(preview["conflict"])):
+                 key="italy_starter_open",type="primary",width="stretch",disabled=bool(preview["conflict"])):
         st.session_state["italy_starter_pending"]=review_token
     if st.session_state.get("italy_starter_pending")==review_token:
         with st.container(border=True):
@@ -640,7 +683,7 @@ def _render_italy_costs(d,plan,*,snapshot,preview,chosen,identity,rome,coast,nap
     st.markdown("#### Custos da proposta")
     visits=[v for v in preview["candidate_visits"] if v["stage"]=="Itália"]
     sample=ticket_sample(d,chosen,snapshot=snapshot,visits=visits)
-    summary=st.container()
+    summary=st.container(border=True,key="ux137e_cost_summary")
     st.caption("Bilhetes de referência do casal: "+_eur(sample["known_sample_subtotal_eur"]))
     st.caption("Inclui referências dos traslados e das visitas a acrescentar ou manter (inclusive pendentes explicitamente incluídas). Destinos apenas na composição não geram bilhetes de passeio. Não é cotação para 2027.")
     with st.expander("Bilhetes pesquisados — apenas parte dos gastos"):
@@ -688,12 +731,14 @@ def _render_italy_costs(d,plan,*,snapshot,preview,chosen,identity,rome,coast,nap
                     ("Transporte adicional",["extra_local_transport"]),
                     ("Experiências adicionais",["additional_admissions"]),
                     ("Bilhetes pesquisados (transporte e ingressos)",["known_tickets"])]
-        for label,fields in categories:
+        for index,(label,fields) in enumerate(categories):
             known=[components.get(k) for k in fields if components.get(k) is not None]
             value=_eur(sum(known)) if known else "A definir"
             if known and len(known)!=len(fields):
                 value+=" · parcial"
-            st.write("**"+label+":** "+value)
+            # Keep unknown and declared zero distinct; each line uses existing components.
+            with st.container(key=f"ux137e_cost_line_{index}"):
+                st.write("**"+label+":** "+value)
         st.metric("Subtotal conhecido — não é o custo total",
                   _eur(preview["manual_plus_known_reference_eur"]))
         if preview["missing_manual_inputs"]:
