@@ -145,14 +145,20 @@ def verify_simulation_mode(page, fixture, *, changed):
     days=plan["total_days"]-plan["italy_days"]
     italy=plan["italy_days"]
     main=page.get_by_test_id("stMain")
-    toggle=main.locator(".st-key-ux127_custom_simulation").get_by_role("checkbox")
+    toggle_widget=main.locator(".st-key-ux127_custom_simulation")
+    toggle=toggle_widget.get_by_role("checkbox")
+    toggle_label=toggle_widget.locator("label").filter(has=page.get_by_role("checkbox"))
     comparison=main.locator(".st-key-fin05c_comparison")
     estimate=main.locator(".st-key-fin04b_primary_estimate")
     duration=main.locator(".st-key-unified_stay").get_by_role("slider")
     def set_mode(custom):
         expect(toggle).to_be_visible(timeout=30_000)
         if toggle.is_checked()!=custom:
-            toggle.set_checked(custom)
+            # React Aria renders the input inside the visible clickable label.
+            # Interact with the same surface a user clicks; never force the input.
+            expect(toggle_label).to_have_count(1)
+            expect(toggle_label).to_be_visible()
+            toggle_label.click()
         if custom:
             expect(toggle).to_be_checked()
             expect(comparison.get_by_text("Roteiro atual × alternativa",exact=True)).to_be_visible(timeout=30_000)
@@ -168,8 +174,8 @@ def verify_simulation_mode(page, fixture, *, changed):
         return f"{italy+expected_days} dias · Itália {italy} · base {expected_days}"
 
     def pair(alternative_days):
-        expect(comparison.get_by_text("Roteiro atual",exact=True)).to_be_visible()
-        expect(comparison.get_by_text("Alternativa simulada",exact=True)).to_be_visible()
+        expect(comparison.get_by_text("Roteiro atual",exact=True).filter(visible=True)).to_be_visible()
+        expect(comparison.get_by_text("Alternativa simulada",exact=True).filter(visible=True)).to_be_visible()
         expect(comparison.get_by_test_id("stMetric")).to_have_count(2,timeout=30_000)
         current=scope(days)
         expect(comparison.get_by_text(current,exact=True)).to_have_count(
