@@ -458,11 +458,13 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
         metric_stage=state["flow_active_stage"]
     visual=project_visual_state({**view,"next":view["editor_next"]},label,
                                 focused=state[VIEW],stage=metric_stage)
+    action=visual["action"]
     compact_organizer=(organizer_stage in STAGES and state[VIEW]=="organize"
                        and any(r["stage"]==organizer_stage for r in view["rows"]))
     if compact_organizer:
         from ux_shared_ui_presentation import page_header
         st.markdown(page_header("Organizar nossa viagem", "NOSSA EUROPA 2027 · PLANEJAMENTO",
+                                f'{view["stages"][organizer_stage]["wished"]} desejados nesta etapa',
                                 status_label=label,status_hint=hint,saved=visual["saved"],
                                 variant="compact"),unsafe_allow_html=True)
     else:
@@ -486,7 +488,6 @@ def render_planning_journey(plan,catalog,trip_data=None,finance_live=False,eurfx
                 ]
             for column,metric in zip(metric_columns,metrics):
                 column.markdown(metric_html(metric),unsafe_allow_html=True)
-        action=visual["action"]
         with st.container(key="flow_journey_next"):
             st.markdown(next_html(visual),unsafe_allow_html=True)
             if action=="choose":
