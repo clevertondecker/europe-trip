@@ -30,6 +30,31 @@ WINDOW = (15 * 3600, 22 * 3600)
 FEEDS = ("sncf", "fluo_integrated")
 
 
+# The line 816 actually uses CG68:130. The line 500 uses CG67:2089A/R,
+# not CG68:2089, so the published Sélestat reverse rules do not bind it.
+def reviewed_return_links(z, stops):
+    allowed = {("CG68:130", "SNCF:OCETrainTER87182014"),
+               ("CG68:130", "SNCF:OCETGVINOUI87182014")}
+    grouped = {pair: [] for pair in allowed}
+    for rule in rows(z, "transfers.txt"):
+        pair = (rule["from_stop_id"], rule["to_stop_id"])
+        if pair in grouped:
+            grouped[pair].append(rule)
+    links = {}
+    for pair, rules in grouped.items():
+        if not rules or any(stops.get(s, {}).get("parent_station") != "ST:139982" for s in pair):
+            continue
+        # Refuse scoped/conflicting/prohibited rules; never infer the reverse.
+        if any(r.get("transfer_type") not in ("0", "2")
+               or any(r.get(k) for k in ("from_route_id", "to_route_id", "from_trip_id", "to_trip_id"))
+               for r in rules):
+            continue
+        if any(r.get("transfer_type") == "2" and not r.get("min_transfer_time") for r in rules):
+            continue
+        links[pair] = max([1200] + [int(r.get("min_transfer_time") or 0) for r in rules])
+    return links
+
+
 def scan_archive(z, feed, day):
     pending = RAIL if feed == "sncf" else REGIONAL
     calendar = calendar_metadata(z, day)
@@ -41,6 +66,8 @@ def scan_archive(z, feed, day):
     aliases = ALIASES if feed == "sncf" else batch_aliases()
     # Existing reviewed transfer map is rail-to-bus only; never reverse it.
     links = reviewed_transfer_links(z, feed, stops)
+    if feed == "fluo_integrated":
+        links.update(reviewed_return_links(z, stops))
     direct = []
     def observe(a, b, leg):
         if (a, b) in RAIL and leg["route_type"] == "2":
