@@ -1309,3 +1309,35 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
   .ux137c-routine{grid-template-columns:minmax(0,1fr);}
   .st-key-ux137c_selected_actions button{min-height:44px;}
 }
+
+/* UX137D — compact planning workspace; data, dates and native actions retained. */
+.st-key-ux137d_overview_next{gap:.35rem;}
+.ux137d-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;min-width:0;}
+.ux137d-day{border:1px solid #DEE9F0;border-radius:12px;padding:10px 12px;background:#fff;min-width:0;color:#214358;}
+.ux137d-day h3{font-size:1rem!important;letter-spacing:normal;margin:0 0 6px;line-height:1.4;}
+.ux137d-day dl,.ux137d-day dd{margin:0;}
+.ux137d-day dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;padding:4px 0;border-top:1px solid #E8EDF3;}
+.ux137d-day dt{font-size:.76rem;color:#4B6572;}
+.ux137d-day dd{font-size:.82rem;line-height:1.4;overflow-wrap:anywhere;}
+:is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137d_batch_"],[class*="st-key-ux129_visit_"]) [data-testid="stVerticalBlock"]{gap:.4rem;}
+:is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) button{height:auto;white-space:normal;}
+@media(max-width:640px){
+  .st-key-ux137d_overview_metrics [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.4rem!important;}
+  .st-key-ux137d_overview_metrics [data-testid="stColumn"]{flex:1 1 calc(50% - .4rem)!important;min-width:0!important;width:calc(50% - .4rem)!important;}
+  .st-key-ux137d_overview_metrics [data-testid="stMetricLabel"]{white-space:normal;}
+  .ux137d-week{grid-template-columns:minmax(0,1fr);}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:.4rem;}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) [data-testid="stColumn"]{flex:1 1 100%;min-width:0;}
+  :is([class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_batch_"]) button{min-height:44px;}
+}
+
+/* UX137D review — legible operational captions and compact week context. */
+/* Native caption wrappers can apply opacity independently of foreground
+   color. Remove that attenuation only on light operational surfaces. */
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"],
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] :is(p,span,strong,em){color:#405966!important;opacity:1!important;}
+:is(.st-key-ux137d_overview_next,.st-key-ux137d_visit_summary,.st-key-ux137d_group_summary,.st-key-ux137d_calendar_actions,.st-key-ux137d_calendar_context,.st-key-ux137d_comparison_caveat,[class*="st-key-ux137d_weekend_"],[class*="st-key-ux137d_group_"],[class*="st-key-ux129_visit_"],[class*="st-key-ux129_focused_"],[class*="st-key-flow_workspace_card_"],[class*="st-key-ux137b_wish_"],[class*="st-key-ux53_row_destinations_"]) [data-testid="stCaptionContainer"] a{color:#195C7A!important;opacity:1!important;}
+.ux137d-week-stage{font-size:.84rem;color:#405966;margin:0 0 4px;}
+.ux137d-day{padding:8px 10px;}
+.ux137d-day dl>div{padding:3px 0;}
+.st-key-ux137d_group_editor{min-width:0;}

@@ -34,6 +34,41 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual((self.plan,self.wishes,self.groups),before)
         return view
 
+    def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
+        from tests.nav_helpers import open_public
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+
+        plan,wishes=build_fixture("filled")
+        app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"),default_timeout=120)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            app.session_state["advisor_plan"]=deepcopy(plan)
+            app.session_state["ux502_interests"]=deepcopy(wishes)
+            open_public(app,"Planejar","Visão geral")
+            before=deepcopy(app.session_state["advisor_plan"])
+            interests=deepcopy(app.session_state["ux502_interests"])
+            app.button(key="ux121_italy_proposal").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                              app.session_state["ux_improve_view"]),
+                             ("Meu roteiro","Melhorar meu roteiro","Itália"))
+            self.assertEqual(app.button(key="ita05c_apply_program").label,"Montar sugestão de roteiro")
+            self.assertTrue(any(c.value=="Modelo inicial · personalize com os lugares que deseja conhecer."
+                                for c in app.caption))
+            app.button(key="ita05c_apply_program").click().run()
+            for rerun in (False,True):
+                if rerun:
+                    app.run()
+                self.assertFalse(app.exception,[e.message for e in app.exception])
+                self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
+                                  app.session_state["ux_improve_view"]),
+                                 ("Meu roteiro","Melhorar meu roteiro","Itália"))
+                self.assertTrue(any(c.value=="Sugestão personalizada · você pode editar dias e experiências antes de confirmar."
+                                    for c in app.caption))
+                self.assertEqual(app.session_state["advisor_plan"],before)
+                self.assertEqual(app.session_state["ux502_interests"],interests)
+                self.assertNotIn("ux121_italy_proposal",{b.key for b in app.button})
+
     def test_duration_strip_uses_actual_days(self):
         from ux121_overview_ui import duration_markup
         markup=duration_markup(15,70)
@@ -204,6 +239,24 @@ _render_commitments({"commitments":[
             self.assertEqual(app.session_state["flow_active_stage"],FRANCE_STAGE)
             self.assertEqual(app.session_state["advisor_plan"],self.plan)
             self.assertEqual(app.session_state["ux502_interests"],wishes)
+
+    def test_review_primary_precedes_stage_actions_and_preserves_plan(self):
+        plan=add_undated_choices(new_plan(),self.catalog,["colmar"],FRANCE_STAGE)
+        plan,_=apply_outing(plan,self.catalog,"colmar",[],"Férias restantes",confirmed=True)
+        wishes=empty_interests()
+        app=self.overview_app(plan,wishes)
+        with patch("continuity_ui._private_store",return_value=None):
+            app.run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            keys=[b.key for b in app.button]
+            self.assertEqual(app.button(key="flow_journey_primary").label,"Consultar meus destinos")
+            self.assertLess(keys.index("flow_journey_primary"),keys.index("ux121_italy_proposal"))
+            self.assertEqual([b.key for b in app.button if b.proto.type=="primary"],["flow_journey_primary"])
+            self.assertNotIn("ux121_save_review",keys)
+            app.button(key="flow_journey_primary").click().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.session_state["ux_section"],"Meu planejamento")
+            self.assertEqual(app.session_state["advisor_plan"],plan)
 
     def test_empty_and_missing_photos_remain_actionable(self):
         plan=new_plan()
