@@ -1,0 +1,42 @@
+"""Read-only synthetic state checkpoints for the single-session journey.
+
+No production API or widget is introduced. Only the isolated QA entrypoint calls
+this writer; comparison seeding is disabled during the journey.
+"""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+def digest(value):
+    return sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,
+                             separators=(",",":")).encode()).hexdigest()
+
+def checkpoint(state, sequence):
+    plan=state["advisor_plan"]
+    if plan.get("plan_id")!="trip-qa02-filled":
+        raise RuntimeError("Journey observer accepts only the synthetic filled plan")
+    from rec03b_handoffs import CHOICE
+    scope=state.get("rec03a_scope") or {}
+    interests=state.get("ux502_interests") or {}
+    return {
+        "sequence":sequence,"plan_id":plan["plan_id"],
+        "revision":plan["revision"],"base_city":plan["base_city"],
+        "italy_days":plan["italy_days"],"total_days":plan["total_days"],
+        "plan_hash":digest(plan),
+        "non_base_hash":digest({k:v for k,v in plan.items() if k not in {"revision","base_city"}}),
+        "interests":{x["destination_id"]:x["priority"] for x in interests.get("items",[])},
+        "scope":list(scope.get("destination_ids",[])),
+        "scope_confirmed":bool(scope.get("confirmed")),
+        "selection":list(state.get(CHOICE,[]) or []),
+        "review_base":state.get("ux114_review_base"),
+        "review_pending":bool(state.get("ux34_review")),
+    }
+
+def write_checkpoint(state, output):
+    seq=int(state.get("_qa02_journey_sequence",0))+1
+    state["_qa02_journey_sequence"]=seq
+    root=Path(output)
+    target=root/"checkpoint.json"
+    temp=root/"checkpoint.tmp"
+    temp.write_text(json.dumps(checkpoint(state,seq),ensure_ascii=False),encoding="utf-8")
+    temp.replace(target)

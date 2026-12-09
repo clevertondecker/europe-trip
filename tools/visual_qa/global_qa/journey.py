@@ -1,0 +1,240 @@
+"""QA02B first integrated journey slice: discover → prioritize → compare → confirm base.
+
+All domain changes are made through real controls in a single browser session.
+The QA-only observer reads synthetic state after reruns; no model calls mutate
+the plan, scope or comparison in the runner. Further slices extend this same
+journey only after this initial path is verified in CI.
+"""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import time
+import traceback
+
+from playwright.sync_api import sync_playwright, expect
+from .capture import server
+from .isolation import require_isolation
+from .navigation import open_public_area, segment, settled
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+def wait_checkpoint(output, predicate=lambda row:True, *, after=0, timeout=45):
+    until=time.monotonic()+timeout
+    last=None
+    while time.monotonic()<until:
+        try:
+            last=json.loads((output/"checkpoint.json").read_text(encoding="utf-8"))
+            if last["sequence"]>after and predicate(last):
+                return last
+        except (FileNotFoundError,json.JSONDecodeError):
+            pass
+        time.sleep(.1)
+    raise AssertionError("Synthetic checkpoint not reached; last="+repr(last))
+
+def same_plan(before, after):
+    require(before["plan_id"]==after["plan_id"] and before["plan_hash"]==after["plan_hash"],
+            "TripPlan changed without confirmation")
+
+def base_only(before, after, expected):
+    require(after["plan_id"]==before["plan_id"] and after["base_city"]==expected
+            and before["base_city"]!=expected and after["revision"]>before["revision"]
+            and after["non_base_hash"]==before["non_base_hash"],
+            "Official base confirmation changed unexpected plan fields")
+
+def widget(page,key):
+    return page.locator(".st-key-"+key).filter(visible=True)
+
+def choose(page, control, label=None):
+    combo=control.get_by_role("combobox")
+    expect(combo).to_have_count(1)
+    combo.click()
+    options=page.get_by_role("option")
+    option=options.first if label is None else page.get_by_role("option",name=label,exact=True)
+    expect(option).to_be_visible()
+    chosen=option.inner_text().strip()
+    option.click()
+    settled(page)
+    return chosen
+
+def run_path(page, output, report):
+    def action(label, fn):
+        entry={"label":label,"status":"started"}
+        report["actions"].append(entry)
+        try:
+            result=fn()
+            settled(page)
+            entry["status"]="completed"
+            return result
+        except Exception:
+            entry["status"]="failed"
+            raise
+
+    def click(key,label):
+        action(label,lambda:widget(page,key).get_by_role("button").click())
+
+    def select(key,label):
+        return action("Selecionar "+label,lambda:choose(page,widget(page,key),label))
+
+    def capture(name, state):
+        settled(page)
+        page.screenshot(path=output/(name+".png"),animations="disabled",caret="hide")
+        report["checkpoints"].append({"name":name,"state":state,"image":name+".png",
+                                       "completed_action_calls":sum(x["status"]=="completed" for x in report["actions"])})
+
+    expect(widget(page,"ux64_sidebar_nav_0").get_by_role("button")).to_have_count(1,timeout=120_000)
+    settled(page)
+    initial=wait_checkpoint(output)
+    require(initial["base_city"]=="mulhouse","Unexpected fixture base")
+    capture("00-initial",initial)
+    action("Abrir Explorar",lambda:open_public_area(page,"Explorar"))
+    action("Descobrir",lambda:segment(page,"ux64_public_task","Descobrir"))
+    main=page.get_by_test_id("stMain")
+    expect(main.get_by_text("Descobrir destinos",exact=True).first).to_be_visible()
+    action("Temporada europeia",lambda:segment(page,"ux501_stage_selector","Temporada europeia"))
+    search=widget(page,"ux501_search").get_by_role("textbox")
+    def search_destination():
+        search.fill("Freiburg")
+        search.press("Enter")
+    action("Buscar Freiburg",search_destination)
+    add=main.get_by_role("button",name="Quero conhecer",exact=True)
+    expect(add).to_have_count(1,timeout=35_000)
+    action("Quero conhecer Freiburg",add.click)
+    saved=wait_checkpoint(output,lambda s:len(set(s["interests"])-set(initial["interests"]))==1,
+                          after=initial["sequence"])
+    added=(set(saved["interests"])-set(initial["interests"])).pop()
+    require(saved["interests"][added]=="interested","Unexpected initial priority")
+    same_plan(initial,saved)
+    expect(main.get_by_text("✓ Na minha lista",exact=True)).to_be_visible()
+    capture("01-destination-selected",saved)
+    action("Minha lista",lambda:segment(page,"ux64_public_task","Minha lista"))
+    priority=main.locator('[class*="st-key-ux502_priority_'+added+'_"]').filter(visible=True)
+    action("Priorizar destino como imperdível",lambda:choose(page,priority,"Imperdível"))
+    prioritized=wait_checkpoint(output,lambda s:s["interests"].get(added)=="must_visit",
+                                after=saved["sequence"])
+    same_plan(initial,prioritized)
+    capture("02-priority",prioritized)
+    click("rec03a_open_from_wishlist","Comparar cidades-base a partir de Minha lista")
+    expect(main.get_by_text("Comparar cidades-base",exact=True).first).to_be_visible()
+    click("rec03a_confirm_subset","Confirmar destinos e analisar")
+    scope=wait_checkpoint(output,lambda s:s["scope_confirmed"],after=prioritized["sequence"])
+    from destination_identity import outing_destination_id
+    require(outing_destination_id(added) in {outing_destination_id(x) for x in scope["scope"]},
+            "New prioritized destination missing from confirmed research scope")
+    require(not scope["selection"],"Comparison was seeded without manual selection")
+    same_plan(initial,scope)
+    capture("03-scope-confirmed",scope)
+    action("Todas as cidades",lambda:segment(page,"rec03a_catalog_mode","Todas as cidades"))
+    for name,base in (("Mulhouse","mulhouse"),("Strasbourg","strasbourg")):
+        select("rec03a_city",name)
+        box=widget(page,"rec03a_pick_"+base).get_by_role("checkbox")
+        action("Selecionar "+name+" para comparar",box.check)
+        checked=wait_checkpoint(output,lambda s:base in s["selection"])
+        same_plan(initial,checked)
+    click("ux112_open_comparison","Ver minha comparação")
+    expect(main.locator('[data-base]:has([data-field="name"])')).to_have_count(2)
+    compared=wait_checkpoint(output,lambda s:set(s["selection"])=={"mulhouse","strasbourg"})
+    same_plan(initial,compared)
+    capture("04-two-bases",compared)
+
+    def open_review():
+        selectbox=widget(page,"ux114_preferred_base")
+        expect(selectbox).to_be_visible()
+        # Strasbourg is the only non-official selected candidate.
+        expect(selectbox.get_by_text("Strasbourg",exact=True)).to_be_visible()
+        click("ux114_open_review","Revisar esta cidade-base no meu plano")
+        review=widget(page,"ux34_open_review").get_by_role("button")
+        scope_control=widget(page,"ux114_scope_choice")
+        expect(review.or_(scope_control).first).to_be_visible(timeout=45_000)
+        if scope_control.is_visible():
+            action("Escolher subconjunto compatível para revisão",
+                   lambda:choose(page,scope_control))
+            click("ux114_confirm_scope","Confirmar destinos da revisão")
+        expect(review).to_be_visible()
+        click("ux34_open_review","Revisar impacto da troca")
+        expect(widget(page,"ux34_confirm_apply").get_by_role("button")).to_be_visible()
+        pending=wait_checkpoint(output,lambda s:s["review_base"]=="strasbourg" and s["review_pending"])
+        same_plan(initial,pending)
+        return pending
+
+    pending=open_review()
+    capture("05-review-pending",pending)
+    click("ux34_cancel_review","Cancelar revisão")
+    cancelled=wait_checkpoint(output,lambda s:not s["review_base"] and not s["review_pending"],
+                              after=pending["sequence"])
+    same_plan(initial,cancelled)
+    require(cancelled["interests"]==prioritized["interests"],"Interests changed when cancelling review")
+    capture("06-review-cancelled",cancelled)
+    pending=open_review()
+    click("ux34_confirm_apply","Confirmar troca na sessão")
+    applied=wait_checkpoint(output,lambda s:s["base_city"]=="strasbourg",
+                            after=pending["sequence"])
+    base_only(initial,applied,"strasbourg")
+    require(applied["interests"]==prioritized["interests"],"Interest priorities changed with base confirmation")
+    capture("07-base-confirmed",applied)
+    # Continuity boundary, not a claim that visits or groups were edited.
+    action("Abrir Planejar",lambda:open_public_area(page,"Planejar"))
+    action("Meus destinos",lambda:segment(page,"ux64_public_task","Meus destinos"))
+    expect(widget(page,"flow_journey_metrics")).to_be_visible()
+    arrived=wait_checkpoint(output,lambda s:s["base_city"]=="strasbourg",
+                            after=applied["sequence"])
+    same_plan(applied,arrived)
+    capture("08-planning-handoff",arrived)
+    report["completed_slice"]=True
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo",type=Path,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    args=parser.parse_args()
+    repo,out=args.repo.resolve(),args.output.resolve()
+    require_isolation(repo)
+    require(out!=repo and repo not in out.parents,"Evidence output must be outside checkout")
+    out.mkdir(parents=True,exist_ok=True)
+    before=subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)
+    require(not before,"QA requires clean tracked checkout")
+    report={"sha":subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
+            "viewport":[1440,900],"fixture":"filled","scope":"pilot: discovery to confirmed base and planning handoff",
+            "actions":[],"checkpoints":[],"errors":[],"completed_slice":False,
+            "not_executed":["Organize visits and groups","Italy proposal","Budget and actual simulation change/reset",
+                            "Local backup and recovery","Authenticated persistence (isolated)"],
+            "limitations":["Action log counts helper invocations, not raw clicks; no automated usability rating.",
+                           "No external resources, credentials or personal plan; comparison selection is not seeded."]}
+    try:
+        with sync_playwright() as pw, server(repo,out,"light","filled",journey=True) as url:
+            browser=pw.chromium.launch()
+            context=browser.new_context(viewport={"width":1440,"height":900},device_scale_factor=1,
+                 color_scheme="light",locale="pt-BR",timezone_id="America/Sao_Paulo",service_workers="block")
+            def route(request):
+                if request.request.url.startswith(url+"/"):
+                    request.continue_()
+                else:
+                    request.abort()
+            context.route("**/*",route)
+            page=context.new_page()
+            page.set_default_timeout(35_000)
+            page.on("pageerror",lambda error:report["errors"].append(str(error)))
+            try:
+                page.goto(url+"/",wait_until="domcontentloaded")
+                run_path(page,out,report)
+            except Exception:
+                report["errors"].append(traceback.format_exc())
+                try: page.screenshot(path=out/"failure.png",timeout=5000)
+                except Exception: pass
+            finally:
+                context.close()
+                browser.close()
+    except Exception:
+        report["errors"].append(traceback.format_exc())
+    if subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True)!=before:
+        report["errors"].append("Tracked checkout mutated")
+    (out/"journey.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps({"completed_slice":report["completed_slice"],"actions":len(report["actions"]),
+                      "checkpoints":len(report["checkpoints"]),"errors":report["errors"]},ensure_ascii=False),flush=True)
+    return int(not report["completed_slice"] or bool(report["errors"]))
+
+if __name__=="__main__":
+    raise SystemExit(main())

@@ -64,9 +64,15 @@ jobs:
           capture_status=$?
           "$python_bin" -m tools.visual_qa.global_qa.report "$RUNNER_TEMP/visual-global-report" --expected-sha "$EXPECTED_SHA" --expected-profile "$PROFILE" --expected-area "$AREA"
           report_status=$?
+          journey_status=0
+          if [[ "$PROFILE" == "desktop" && "$AREA" == "Planejar" ]]; then
+            sudo ip netns exec "$ns" sudo -u "$(id -un)" env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" "$python_bin" -m tools.visual_qa.global_qa.journey --repo "$PWD" --output "$RUNNER_TEMP/visual-global-report/journey"
+            journey_status=$?
+          fi
           set -e
           printf 'Capture: %s\nReport: %s\n' "$capture_status" "$report_status" >> "$GITHUB_STEP_SUMMARY"
-          test "$capture_status" = 0 && test "$report_status" = 0
+          printf 'Integrated pilot: %s\\n' "$journey_status" >> "$GITHUB_STEP_SUMMARY"
+          test "$capture_status" = 0 && test "$report_status" = 0 && test "$journey_status" = 0
       - name: Preserve global evidence
         if: always()
         uses: actions/upload-artifact@v4

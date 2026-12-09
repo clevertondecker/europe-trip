@@ -83,3 +83,20 @@ class GlobalQAContractTest(unittest.TestCase):
 
     def test_empty_manifest_rejected(self):
         self.assertTrue(validate(Path("."),{"sha":"a"*40,"profile":"desktop","area":"all","expected":[],"cases":[]}))
+
+    def test_journey_observer_read_only_and_synthetic(self):
+        from copy import deepcopy
+        from tools.visual_qa.global_qa.fixtures import build_fixture
+        from tools.visual_qa.global_qa.journey_observer import checkpoint
+        plan,wishes=build_fixture("filled")
+        state={"advisor_plan":plan,"ux502_interests":wishes}
+        original=deepcopy(state)
+        before=checkpoint(state,1)
+        self.assertEqual(state,original)
+        changed=deepcopy(state)
+        changed["advisor_plan"].update(base_city="strasbourg",revision=plan["revision"]+1)
+        after=checkpoint(changed,2)
+        self.assertNotEqual(before["plan_hash"],after["plan_hash"])
+        self.assertEqual(before["non_base_hash"],after["non_base_hash"])
+        changed["advisor_plan"]["plan_id"]="trip-private"
+        with self.assertRaises(RuntimeError): checkpoint(changed,3)
