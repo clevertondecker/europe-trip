@@ -80,6 +80,32 @@ class OverviewTests(unittest.TestCase):
         self.assertTrue(app.button(key="italy_starter_open").disabled)
         self.assertEqual(app.session_state["advisor_plan"],before)
 
+    def test_stale_public_task_event_cannot_leave_italian_context(self):
+        from ux64_navigation_ui import apply_widget_change, PUBLIC_WIDGET, SECONDARY_WIDGET
+        from ux_navigation import set_task
+        from ux64_navigation_model import select_public_task
+        state={}
+        select_public_task(state,"Planejar","Visão geral")
+        state["ux_improve_view"]="Itália"
+        set_task(state,"Meu roteiro","Melhorar meu roteiro")
+        # Simulate a late value delivered by the previous public selector.
+        state[PUBLIC_WIDGET]="Visão geral"
+        apply_widget_change(state,PUBLIC_WIDGET,"Planejar")
+        self.assertEqual((state["ux_area"],state["ux_section"],state["ux_improve_view"]),
+                         ("Meu roteiro","Melhorar meu roteiro","Itália"))
+        state[SECONDARY_WIDGET]=None
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual(state["ux_section"],"Melhorar meu roteiro")
+        # An explicit selection in the currently rendered selector still exits.
+        state[SECONDARY_WIDGET]="Meus destinos"
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual((state["ux_area"],state["ux_section"]),
+                         ("Meu roteiro","Meu planejamento"))
+        # A delayed secondary event must not override the new public route.
+        state[SECONDARY_WIDGET]="Visão geral"
+        apply_widget_change(state,SECONDARY_WIDGET,"Planejar")
+        self.assertEqual(state["ux_section"],"Meu planejamento")
+
     def test_italian_overview_handoff_generation_keeps_route_and_official_plan(self):
         from tests.nav_helpers import open_public
         from tools.visual_qa.global_qa.fixtures import build_fixture
@@ -98,6 +124,8 @@ class OverviewTests(unittest.TestCase):
             self.assertEqual((app.session_state["ux_area"],app.session_state["ux_section"],
                               app.session_state["ux_improve_view"]),
                              ("Meu roteiro","Melhorar meu roteiro","Itália"))
+            self.assertEqual(app.segmented_control(key="ux64_secondary_task").value,None)
+            self.assertNotIn("ux64_public_task",{w.key for w in app.segmented_control})
             self.assertEqual(app.button(key="ita05c_apply_program").label,"Montar sugestão de roteiro")
             self.assertTrue(any(c.value=="Modelo inicial · personalize com os lugares que deseja conhecer."
                                 for c in app.caption))
@@ -114,6 +142,12 @@ class OverviewTests(unittest.TestCase):
                 self.assertEqual(app.session_state["advisor_plan"],before)
                 self.assertEqual(app.session_state["ux502_interests"],interests)
                 self.assertNotIn("ux121_italy_proposal",{b.key for b in app.button})
+                self.assertIsNone(app.segmented_control(key="ux64_secondary_task").value)
+            app.segmented_control(key="ux64_secondary_task").set_value("Meus destinos").run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertEqual(app.segmented_control(key="ux64_public_task").value,"Meus destinos")
+            self.assertEqual(app.session_state["advisor_plan"],before)
+            self.assertEqual(app.session_state["ux502_interests"],interests)
 
     def test_duration_strip_uses_actual_days(self):
         from ux121_overview_ui import duration_markup

@@ -10,7 +10,11 @@ def settled(page):
     expect(page.get_by_test_id("stAlert").filter(has_text="A pesquisa está temporariamente indisponível")).to_have_count(0)
 
 def segment(page,key,label):
-    control=page.locator(".st-key-"+key)
+    if key=="ux64_public_task":
+        control=page.locator(".st-key-ux64_public_task, .st-key-ux64_secondary_task").filter(visible=True)
+        expect(control).to_have_count(1)
+    else:
+        control=page.locator(".st-key-"+key)
     button=control.get_by_role("button",name=label,exact=True)
     if button.count() and button.first.get_attribute("aria-pressed")=="true":
         return
@@ -106,6 +110,8 @@ def wait_for_italy_editor(page, *, applied=False):
     marker=main.get_by_text(text,exact=True).filter(visible=True)
     try:
         expect(overview).to_have_count(0,timeout=30_000)
+        expect(main.locator(".st-key-ux64_secondary_task").filter(visible=True)).to_have_count(1,timeout=30_000)
+        expect(main.locator(".st-key-ux64_public_task").filter(visible=True)).to_have_count(0,timeout=30_000)
         expect(button).to_be_visible(timeout=30_000)
         expect(main.get_by_text("Nossa lua de mel · roteiro diário",exact=True).first).to_be_visible(timeout=30_000)
         expect(marker).to_have_count(1,timeout=30_000)
@@ -122,7 +128,7 @@ def wait_for_italy_editor(page, *, applied=False):
           const text=key=>main?.querySelector('.st-key-'+key)?.innerText?.slice(0,300);
           return {script:document.querySelector('[data-testid="stApp"]')?.getAttribute('data-test-script-state'),
                   headings:[...main?.querySelectorAll('h1,h2,h3,h4')||[]].map(e=>e.innerText).slice(0,12),
-                  publicTask:text('ux64_public_task'), supportTask:text('ux_improve_view'),
+                  publicTask:text('ux64_public_task'), secondaryTask:text('ux64_secondary_task'), supportTask:text('ux_improve_view'),
                   overviewButton:text('ux121_italy_proposal'), generateButton:text('ita05c_apply_program')};
         }""")
         raise AssertionError(f"Italy {'personalized' if applied else 'initial'} handoff failed: {snapshot}\n{exc}") from exc

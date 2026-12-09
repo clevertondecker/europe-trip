@@ -3,25 +3,38 @@ from __future__ import annotations
 import streamlit as st
 from ux64_navigation_model import PUBLIC_TASKS,public_area,public_task,select_public_task
 
+PUBLIC_WIDGET="ux64_public_task"
+SECONDARY_WIDGET="ux64_secondary_task"
 
-def _changed():
-    area=public_area(st.session_state.get("ux_area"))
-    selected=st.session_state["ux64_public_task"]
-    if selected is not None:
-        select_public_task(st.session_state,area,selected)
+
+def _widget_context(state):
+    area=public_area(state.get("ux_area"))
+    current=public_task(state.get("ux_area"),state.get("ux_section"),state.get("ux502_view"))
+    return area,current,SECONDARY_WIDGET if current is None else PUBLIC_WIDGET
+
+
+def apply_widget_change(state,key,rendered_area):
+    """Ignore events from a selector that belongs to a previous route context."""
+    area,_,active_key=_widget_context(state)
+    if key!=active_key or rendered_area!=area:
+        return
+    selected=state.get(key)
+    if selected in PUBLIC_TASKS[area]:
+        select_public_task(state,area,selected)
     # Deselecting an active tab is a no-op; render restores the canonical task.
 
 
+def _changed(key,area):
+    apply_widget_change(st.session_state,key,area)
+
+
 def render_public_task_tabs():
-    area=public_area(st.session_state.get("ux_area"))
-    current=public_task(st.session_state.get("ux_area"),
-                        st.session_state.get("ux_section"),
-                        st.session_state.get("ux502_view"))
-    # The public widget callback synchronizes the canonical route and view.
-    # A queued handoff can change that view before the widget renders; never
-    # allow an old widget value to override the requested destination.
-    if st.session_state.get("ux64_public_task")!=current:
-        st.session_state["ux64_public_task"]=current
+    area,current,key=_widget_context(st.session_state)
+    # Secondary tools have no selected public task. Mount a distinct native
+    # widget instead of resetting the selected public widget to None in place:
+    # an old browser value must not become a navigation intent on a later rerun.
+    if st.session_state.get(key)!=current:
+        st.session_state[key]=current
     st.segmented_control("Atividade",list(PUBLIC_TASKS[area]),
-                         key="ux64_public_task",selection_mode="single",
-                         on_change=_changed)
+                         key=key,selection_mode="single",
+                         on_change=_changed,args=(key,area))
