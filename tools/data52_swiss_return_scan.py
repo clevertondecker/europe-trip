@@ -39,6 +39,13 @@ REVIEW_TRIPS = {
             ("ch:1:sloid:10:3:6", 9)),
     },
     "sncf": {
+        # Exact Sunday legs previously retained only as HK rail context.
+        "OCESN96227F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:85000109:6:1738:20261220": (
+            ("StopPoint:OCETrain TER-87214056", 1),
+            ("StopPoint:OCETrain TER-87182063", 3)),
+        "OCESN96262F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:1739:20261220": (
+            ("StopPoint:OCETrain TER-87214056", 4),
+            ("StopPoint:OCETrain TER-87212027", 5)),
         "OCESN96250F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::85000109:87212027:6:2239:20261220": (
             ("StopPoint:OCETrain TER-85000109", 0),
             ("StopPoint:OCETrain TER-87182063", 2),
@@ -61,9 +68,9 @@ def retain_sunday_source(z, feed, day):
     stops = {r["stop_id"]: r for r in rows(z, "stops.txt")}
     endpoint_ids = {sid for _, sid, _ in endpoints}
     parent_ids = {stops[sid].get("parent_station") for sid in endpoint_ids} - {"", None}
-    mapping = hub_mapping(feed, stops, hub_specs=SPECS)
+    mapping = hub_mapping(feed, stops, hub_specs={**SPECS, "selestat": SELESTAT})
     hub_rules = [r for r in rows(z, "transfers.txt")
-                 if mapping.get(r.get("from_stop_id")) in ("interlaken_ost", "basel")
+                 if mapping.get(r.get("from_stop_id")) in ("interlaken_ost", "basel", "selestat")
                  and mapping.get(r.get("from_stop_id")) == mapping.get(r.get("to_stop_id"))]
     return {"status": "raw_source_review_only", "service_date": day.isoformat(),
             "trips": trips, "stop_times": stop_times,
@@ -75,7 +82,7 @@ def retain_sunday_source(z, feed, day):
             "frequency_templates": [r for r in rows(z, "frequencies.txt") if r["trip_id"] in requested],
             "hub_transfer_rules": hub_rules,
             "reviewed_hub_mapping": {sid: hub for sid, hub in mapping.items()
-                                     if hub in ("interlaken_ost", "basel") or sid in endpoint_ids}}
+                                     if hub in ("interlaken_ost", "basel", "selestat") or sid in endpoint_ids}}
 
 
 def scan(feed):
