@@ -21,7 +21,9 @@ from tools.audit_data51c1_directed_logistics import (
 def data51c1_sources(research):
     sources = deepcopy(load_economic_sources(research))
     for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
-                ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg")):
+                ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
+                ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
+                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg")):
         row = sources["rec06"]["by_pair"].get(key)
         if row and row.get("notes", "").startswith("DATA52:"):
             del sources["rec06"]["by_pair"][key]
