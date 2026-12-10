@@ -66,3 +66,18 @@ Dijon/Lauterbrunnen (265/423 min) e Freiburg/Lauterbrunnen (200/244 min) retidos
 ## Lote 3 — reuso da cadeia a partir de Lauterbrunnen
 
 R62 168 possui embarque permitido às 18:01 em Lauterbrunnen, como comprovado pelo registro original DATA53. IC61 984 e TER 96250 mantêm as conexões revisadas de 35 e 21 min. Novos pares: Saint-Louis 18:01–21:29 (208 min), Colmar 18:01–22:04 (243 min), Sélestat 18:01–22:17 (256 min). Dois transbordos; nenhuma duração de Wengen reutilizada indevidamente. Colmar usa o endpoint DATA53 original; os outros dois usam o artifact 16462938072. Sem substituição de retornos existentes de Metz, Mulhouse ou Strasbourg.
+
+## Lote 4 — integração UX139A e novos destinos imperdíveis
+
+Main 7db52ec incorporada via merge 80cc308; apenas os três arquivos UX139A foram trazidos. Auditoria do HEAD 27cc387 (run 48665532422, ZIP 16465325943, SHA256 3220bee38af79941081efd0eaa97d4ed1b986e214c0c3bb44989df4a608d913d): cenário público fixo 354/442 idas e 112/192 retornos (base 349/442, 109/192), 172 pares pendentes. Cenário expandido de 16 destinos (não privado): 380/544 idas, 123/237 retornos, 282 pares pendentes. Comparação antes/depois expandida ainda exige baseline da main com mesmo escopo.
+
+Quatro novos resumos indicativos consultados em 10/12/2026; exemplos e estatísticas de cada captura preservados, inclusive datas passadas; não extrapolar para 2027.
+
+| Ida | Mínimo/média (min) | Exemplo | Fonte |
+|---|---|---|---|
+| karlsruhe → wengen | 275/335 | 2026-10-27 10:01–14:41, 280 min, 3 trocas | https://www.thetrainline.com/en/train-times/karlsruhe-hbf-to-wengen |
+| dijon → wengen | 250/447 | 2026-08-18 11:01–15:11, 250 min, 3 trocas | https://www.thetrainline.com/en/train-times/dijon-ville-to-wengen |
+| offenburg → lauterbrunnen | 236/302 | 2026-10-06 09:30–13:26, 236 min, 2 trocas | https://www.thetrainline.com/en/train-times/offenburg-to-lauterbrunnen |
+| baden_baden → wengen | 265/323 | 2026-12-15 09:16–13:41, 265 min, 3 trocas | https://www.thetrainline.com/train-times/baden-baden-to-wengen |
+
+Karlsruhe/Lauterbrunnen: https://www.thetrainline.com/en/train-times/karlsruhe-to-lauterbrunnen L158–181, 265/333 min, lista também Flixbus; mantida pendente de confirmação de modalidade. Sélestat/Lauterbrunnen e Sélestat/Wengen: Rome2Rio https://www.rome2rio.com/s/S%C3%A9lestat/Lauterbrunnen e https://www.rome2rio.com/fr/s/S%C3%A9lestat/Wengen-Canton-de-Berne-Suisse são pistas; sem composição revisada, não admitir. SNCF https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/S%C3%A9lestat-87214056 confirma estação, Wengen Tourismus https://wengen.swiss/en/destination/getting-here.html confirma último trecho WAB, não horários integrais.
