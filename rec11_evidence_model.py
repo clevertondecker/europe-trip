@@ -223,7 +223,8 @@ def classify_evidence(cell, qualification, destination_id):
         return result
     if row:
         from rec06_composed_rail import COMPOSED_KIND
-        if row.get("kind") == COMPOSED_KIND:
+        from rec06_data52_multimodal import KIND as COMPOSED_MULTIMODAL_KIND
+        if row.get("kind") in (COMPOSED_KIND, COMPOSED_MULTIMODAL_KIND):
             if selected["minutes"] != row.get("duration_min") or selected["source_url"] != row.get("source_url"):
                 result["diagnostic_flags"].append("selected_reference_mismatch")
                 return result
