@@ -443,27 +443,40 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
                     st.markdown("**"+discovery_row["label"]+"**")
                     st.caption(discovery_row["reason"])
                     observed = discovery_row["observed_proximity"]
+                    assessed, total = discovery_row["assessed_count"], discovery_row["scope_count"]
+                    st.markdown(f'**{assessed}/{total} destinos · {discovery_row["coverage"]:.0%} utilizável**')
                     if observed is not None:
-                        st.caption(f"Proximidade nos trajetos avaliados: {observed:.0%} do índice gradual.")
-                    st.caption(f'Cobertura ponderada pelas prioridades: {discovery_row["weighted_coverage"]:.0%}.')
+                        st.caption(f"Proximidade gradual: {observed:.0%} nos {assessed} destinos avaliados (não é confiança).")
+                    if discovery_row["strict_category"] == "recommended" and discovery_row["group"] != "recommended":
+                        st.caption("Qualificação documental REC10 preservada: recomendada para investigação logística.")
                     gaps = discovery_row["research_gaps"]
                     if gaps:
                         st.markdown(f"**Pesquisa complementar · {len(gaps)} destino(s)**")
+                        if discovery_row["mandatory_gap_count"]:
+                            st.caption(f'{discovery_row["mandatory_gap_count"]} imperdível(is) sem referência utilizável.')
                         from rec13a_discovery_model import GAP_LABELS
-                        for gap in gaps:
-                            prefix = "Imperdível · " if gap["mandatory"] else ""
-                            st.caption(prefix + names.get(gap["destination_id"], gap["destination_id"])
-                                       + " · " + GAP_LABELS[gap["reason"]])
-                        if discovery_row["research_may_change_strict_qualification"]:
-                            st.caption("Completar as lacunas pode alterar a qualificação documental; cenário possível, não previsão.")
+                        def gap_text(gap):
+                            return ("Imperdível · " if gap["mandatory"] else "") + names.get(
+                                gap["destination_id"], gap["destination_id"]) + " · " + GAP_LABELS[gap["reason"]]
+                        for gap in gaps[:2]:
+                            st.caption(gap_text(gap))
+                        if len(gaps) > 2:
+                            with st.expander(f"Ver todas as {len(gaps)} lacunas"):
+                                for gap in gaps:
+                                    st.caption(gap_text(gap))
+                        minimum = discovery_row["minimum_ideal_additions_to_recommended"]
+                        if discovery_row["research_focus"] == "complete_strong":
+                            st.caption("Prioridade de investigação: completar uma forte candidata.")
+                        if minimum is not None and minimum > 0:
+                            st.caption(f"Para atingir REC10: pelo menos {minimum} lacuna(s) em cenário ideal; não é previsão.")
                 else:
                     st.markdown("**"+qualification["label"]+"**")
                     st.caption(qualification["reason"])
-                proximity = qualification.get("proximity_scope")
-                if proximity and proximity["value"] is not None:
-                    st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
-                               "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
-                               "Não é percentual de destinos próximos nem de confiança.")
+                    proximity = qualification.get("proximity_scope")
+                    if proximity and proximity["value"] is not None:
+                        st.caption(f'Índice de proximidade gradual: {proximity["value"]:.1%} do escopo. '
+                                   "Até 2h contribui integralmente; entre 2h e 3h, gradualmente. "
+                                   "Não é percentual de destinos próximos nem de confiança.")
                 if qualification["unfavorable_signal"] and qualification["category"] != "low":
                     st.caption("Sinal desfavorável: deslocamentos acima de 3h predominam nas referências utilizáveis.")
             else:
@@ -513,6 +526,7 @@ def _card(candidate, result, names, cities, official, options, discovery_row=Non
             if q:
                 if discovery_row:
                     st.caption("Qualificação documental REC10: "+q["label"]+" · "+q["reason"])
+                    st.caption(f'Cobertura ponderada: {discovery_row["weighted_coverage"]:.0%} · proximidade do escopo total: {discovery_row["scope_proximity"]:.1%}. Teto teórico: {discovery_row["upper_proximity_bound"]:.1%}. Não são tempos previstos.')
                 assessed=q["assessed"]
                 st.caption(f'Referências utilizáveis para avaliar proximidade: {assessed["numerator"]}/{assessed["denominator"]}.')
                 for field,label in (("gap_ids","Sem referência"),("disputed_ids","Referências com ressalvas críticas"),
@@ -652,7 +666,8 @@ def _clear_catalog_filters():
     state = st.session_state
     for key, default in (("rec03a_catalog_mode", _CATALOG_MODES[0]),
                          ("rec03a_country", None), ("rec03a_city", None),
-                         ("rec03a_category", "Todas"), ("rec03a_discovery_group", "all"), ("rec03a_page", 1)):
+                         ("rec03a_category", "Todas"), ("rec03a_discovery_group", "all"),
+                         ("rec03a_discovery_destination", "all"), ("rec03a_page", 1)):
         state[key + "_shadow"] = default
         state.pop(key, None)
 
@@ -820,7 +835,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
         render_selection_toolbar(options,cities,navigation="explore")
         from rec12c_grouped_outings_ui import render_grouped_outing_preview
         render_grouped_outing_preview(result, names, selected)
-        from rec13a_discovery_model import project_discovery, GROUPS, VISIBLE_GROUPS
+        from rec13a_discovery_model import project_discovery, research_summary, GAP_LABELS, GROUPS, VISIBLE_GROUPS
         potential = project_discovery(result)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
@@ -854,7 +869,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if potential["recovered_ids"]:
                 st.caption(f'{len(potential["recovered_ids"])} cidade(s) adicionais para investigar em relação à qualificação documental anterior.')
             if not sections["recommended"]:
-                st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança; as alternativas abaixo continuam disponíveis para pesquisa.")
+                st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança. Consulte as candidatas disponíveis ou Todas as cidades.")
             available_groups = ["all", *[g for g in VISIBLE_GROUPS if sections[g]]]
             _restore_filter("rec03a_discovery_group", "all", available_groups)
             group_filter = st.selectbox("Filtrar sugestões por potencial", available_groups,
@@ -862,7 +877,28 @@ def render_suggestions(*,plan,discovery=None,research=None):
                 key="rec03a_discovery_group", on_change=_catalog_filter_changed,
                 args=("rec03a_discovery_group",))
             groups = VISIBLE_GROUPS if group_filter == "all" else (group_filter,)
-            ordered = [base for group in groups for base in sections[group]]
+            research = research_summary(potential, groups)
+            gaps_by_dest = {r["destination_id"]: r for r in research["rows"]}
+            options_dest = ["all", *gaps_by_dest]
+            _restore_filter("rec03a_discovery_destination", "all", options_dest)
+            with st.container(border=True, key="rec13a_research_summary"):
+                st.markdown("**Onde aprofundar a pesquisa?**")
+                st.caption(f'{research["pair_count"]} lacuna(s) direcionada(s) de ida nas categorias escolhidas. Não inclui retornos nem autoriza nova coleta.')
+                for item in research["rows"][:3]:
+                    dest = item["destination_id"]
+                    reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
+                    st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
+                destination_filter = st.selectbox("Investigar lacunas por destino", options_dest,
+                    format_func=lambda d: "Todos os destinos" if d == "all" else
+                        f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)',
+                    key="rec03a_discovery_destination", on_change=_catalog_filter_changed,
+                    args=("rec03a_discovery_destination",))
+            matching = ({p["base_id"] for p in gaps_by_dest[destination_filter]["pairs"]}
+                        if destination_filter in gaps_by_dest else None)
+            ordered = [base for group in groups for base in sections[group]
+                       if matching is None or base in matching]
+            if not ordered:
+                st.info("Nenhuma candidata neste recorte. Todas as cidades continuam disponíveis no catálogo.")
             visible = catalog_page(ordered) if ordered else []
             for group in groups:
                 ids = [base for base in visible if base in sections[group]]

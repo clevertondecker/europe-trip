@@ -526,6 +526,39 @@ class RecommendationAppTests(unittest.TestCase):
         for k,v in before.items():
             self.assertEqual(a.session_state[k], v)
 
+    def test_rec13a_mandatory_gap_filter_and_selection(self):
+        from rec03b_handoffs import CHOICE
+        from tools.audit_rec12_recommendations import MUST, INTERESTED
+        ids = (*MUST, *INTERESTED)
+        a = self.make_app([(d, "must_visit" if d in (*MUST, "vianden") else "interested")
+                           for d in ids], "compare")
+        self.click(a, "rec03a_confirm_subset")
+        before = {k:deepcopy(a.session_state[k]) for k in (SCOPE,"advisor_plan","ux502_interests")}
+        a.selectbox(key="rec03a_discovery_group").select("strong")
+        self.run_ok(a)
+        a.selectbox(key="rec03a_discovery_destination").select("vianden")
+        self.run_ok(a)
+        self.assertEqual(a.number_input(key="rec03a_page").value, 1)
+        self.assertTrue(any("Imperdível · Vianden" in c.value for c in a.caption))
+        self.assertTrue(any(x.key == "rec03a_pick_saint_louis" for x in a.checkbox))
+        a.checkbox(key="rec03a_pick_saint_louis").check()
+        self.run_ok(a)
+        self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
+        a.selectbox(key="rec03a_discovery_destination").select("all")
+        self.run_ok(a)
+        if a.number_input(key="rec03a_page").max > 1:
+            a.number_input(key="rec03a_page").set_value(2)
+            self.run_ok(a)
+        a.segmented_control(key="ux112_active_view").set_value("Minha comparação")
+        self.run_ok(a)
+        self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
+        a.segmented_control(key="ux112_active_view").set_value("Explorar alternativas")
+        self.run_ok(a)
+        self.assertEqual(a.selectbox(key="rec03a_discovery_group").value, "strong")
+        self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
+        for k,v in before.items():
+            self.assertEqual(a.session_state[k], v)
+
     def test_planned_only_destination_appears_and_new_visit_requires_review(self):
         from attractions_model import load_attractions
         from itinerary_flow_model import add_undated_choices,FRANCE_STAGE

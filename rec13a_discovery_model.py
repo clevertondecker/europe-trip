@@ -1,5 +1,6 @@
 """REC13A discovery only. REC10 stays authoritative for strict qualification."""
 from fractions import Fraction
+from collections import Counter, defaultdict
 from rec10_recommendation_policy import (
     RECOMMENDED_COVERAGE, PROMISING_COVERAGE, FAVORABLE_SHARE, LONG_SHARE,
     PROXIMITY_FULL_UNITS,
@@ -27,6 +28,59 @@ REASONS = {
 
 def _share(view):
     return Fraction(view["numerator"], view["denominator"]) if view["denominator"] else Fraction(0)
+
+def _minimum_ideal_additions(q, pending, must, priorities, weights, n):
+    """Optimistic lower bound, never a duration or probability."""
+    if q["category"] == "recommended":
+        return 0
+    remaining = sorted((weights[priorities[d]] for d in pending - must), reverse=True)
+    mandatory_weight = sum(weights[priorities[d]] for d in must)
+    full = PROXIMITY_FULL_UNITS
+    known = q["assessed"]["numerator"]
+    weight = q["assessed_weighted"]["numerator"]
+    total_weight = q["assessed_weighted"]["denominator"]
+    units = q["proximity_scope"]["numerator"]
+    long = len(q["long_ids"])
+    for k in range(len(must), len(pending) + 1):
+        count = known + k
+        if (count and Fraction(count, n) >= RECOMMENDED_COVERAGE
+                and Fraction(weight + mandatory_weight + sum(remaining[:k-len(must)]),
+                             total_weight) >= RECOMMENDED_COVERAGE
+                and Fraction(units + full*k, full*n) >= FAVORABLE_SHARE
+                and Fraction(units + full*k, full*count) >= FAVORABLE_SHARE
+                and Fraction(long, count) <= LONG_SHARE):
+            return k
+    return None
+
+
+def research_summary(projection, groups=VISIBLE_GROUPS):
+    """One directed BASE → DESTINATION occurrence per unresolved pair."""
+    groups = tuple(groups)
+    if len(set(groups)) != len(groups) or not set(groups) <= set(GROUPS):
+        raise ValueError("Invalid discovery groups")
+    by_destination = defaultdict(list)
+    for group in groups:
+        for base in projection["groups"][group]:
+            row = projection["by_base"][base]
+            for gap in row["research_gaps"]:
+                by_destination[gap["destination_id"]].append({
+                    "base_id": base, "group": group, "reason": gap["reason"],
+                    "mandatory": gap["mandatory"], "research_focus": row["research_focus"]})
+    rows = []
+    for destination, pairs in by_destination.items():
+        counts = Counter(p["reason"] for p in pairs)
+        priority = sum(p["research_focus"] in ("complete_strong", "reach_recommended")
+                       for p in pairs)
+        rows.append({"destination_id": destination, "pair_count": len(pairs),
+                     "priority_pair_count": priority,
+                     "strong_pair_count": sum(p["group"] == "strong" for p in pairs),
+                     "mandatory_pair_count": sum(p["mandatory"] for p in pairs),
+                     "reason_counts": dict(sorted(counts.items())), "pairs": pairs})
+    rows.sort(key=lambda r: (-r["mandatory_pair_count"], -r["strong_pair_count"],
+                             -r["priority_pair_count"], -r["pair_count"], r["destination_id"]))
+    return {"rows": rows, "pair_count": sum(r["pair_count"] for r in rows),
+            "direction": "outbound", "automatic_research_authorized": False}
+
 
 def project_discovery(result):
     """Read-only projection of the exact confirmed recommendation scope."""
@@ -82,6 +136,11 @@ def project_discovery(result):
                 raise ValueError("Invalid REC13A gap partition")
             gaps.append({"destination_id": d, "priority": priorities[d], "reason": outcomes[0],
                          "mandatory": d in must})
+        minimum = _minimum_ideal_additions(q, pending, must, priorities, weights, n)
+        focus = ("complete_strong" if group == "strong" and pending
+                 else "reach_recommended" if pending and minimum is not None and minimum > 0
+                 else "explore" if pending and group in VISIBLE_GROUPS
+                 else "other" if pending else "complete")
         row = {"base_id": base, "group": group, "label": GROUPS[group], "reason": REASONS[group],
                "strict_category": q["category"], "strict_label": q["label"], "strict_reason": q["reason"],
                "assessed_count": len(assessed), "scope_count": n,
@@ -89,7 +148,10 @@ def project_discovery(result):
                "observed_proximity": float(observed) if assessed else None,
                "scope_proximity": float(scope), "upper_proximity_bound": float(upper),
                "research_gaps": gaps, "mandatory_gap_count": len(must),
-               "research_may_change_strict_qualification": bool(pending and can_reach and q["category"] != "recommended"),
+               "research_may_change_strict_qualification": bool(pending and minimum is not None and minimum > 0),
+               "research_focus": focus, "minimum_ideal_additions_to_recommended": minimum,
+               "proximity_scope_shortfall": float(max(Fraction(0), FAVORABLE_SHARE - scope)),
+               "missing_count": len(pending),
                "operationally_confirmed": False}
         rows[base] = row
         groups[group].append(base)
