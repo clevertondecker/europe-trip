@@ -199,9 +199,13 @@ def run_path(page, output, report):
 
     def open_review():
         selectbox=widget(page,"ux114_preferred_base")
-        expect(selectbox).to_be_visible()
-        # Strasbourg is the only non-official selected candidate.
-        expect(selectbox.get_by_text("Strasbourg",exact=True)).to_be_visible()
+        expect(selectbox).to_be_visible(timeout=30_000)
+        # The current React Aria selectbox exposes its selected label as
+        # the editable combobox input value, not a descendant text node.
+        # Strasbourg is the only non-official eligible selected candidate.
+        combo=selectbox.get_by_role("combobox")
+        expect(combo).to_have_count(1,timeout=30_000)
+        expect(combo).to_have_value("Strasbourg",timeout=30_000)
         click("ux114_open_review","Revisar esta cidade-base no meu plano")
         review=widget(page,"ux34_open_review").get_by_role("button")
         scope_control=widget(page,"ux114_scope_choice")
