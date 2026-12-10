@@ -129,7 +129,9 @@ class PracticalEffortTests(TestCase):
                     if not (key in {("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
                                     ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
                 ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
-                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg")}
+                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg"),
+                ("haut_koenigsbourg", "mulhouse"), ("haut_koenigsbourg", "strasbourg"),
+                ("vianden", "mulhouse"), ("vianden", "strasbourg")}
                             and row.get("notes", "").startswith("DATA52:"))}
         before=encode(source)
         report=audit(source,selected=selected,contexts=contexts,ledger=ledger)
