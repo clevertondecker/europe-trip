@@ -399,8 +399,9 @@ def highlights_html(cards,names,destinations):
             for role in ("outbound","inbound"):
                 d=directions.get(role)
                 level=d["level"] if d is not None else "not_displayed"
+                label=ROLE[role]+(" · comparação limitada" if d is not None and level!="quantitative" else "")
                 parts.append(f'<div class="ux138a-direction" data-destination="{safe(dest)}" data-role="{role}" data-level="{safe(level)}">'
-                             f'<small class="ux138a-direction-label">{safe(ROLE[role])}</small>')
+                             f'<small class="ux138a-direction-label">{safe(label)}</small>')
                 if d is None:
                     parts.append('<div class="ux138b-not-displayed">Não exibido nos destaques</div>')
                 else:
