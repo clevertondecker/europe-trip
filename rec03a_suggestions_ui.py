@@ -663,6 +663,7 @@ def _catalog_filter_changed(key):
 
 
 def _clear_catalog_filters():
+    _invalidate_discovery_widgets()
     state = st.session_state
     for key, default in (("rec03a_catalog_mode", _CATALOG_MODES[0]),
                          ("rec03a_country", None), ("rec03a_city", None),
@@ -679,6 +680,56 @@ def _restore_filter(key, default, options):
     if previous != current:
         state["rec03a_page_shadow"] = 1
     return current
+
+
+def _invalidate_discovery_widgets():
+    """End a gallery mount, not its canonical filter choices."""
+    for key in ("rec03a_discovery_group", "rec03a_discovery_destination"):
+        st.session_state.pop(key + "_active_widget", None)
+
+
+def _discovery_filter_changed(key, widget, allowed):
+    """Ignore events for previous mounts; only user changes update the shadow."""
+    state = st.session_state
+    if (state.get(key + "_active_widget") != widget
+            or key + "_shadow" not in state or widget not in state):
+        return
+    value = state[widget]
+    if value in allowed and value != state[key + "_shadow"]:
+        state[key + "_shadow"] = value
+        state["rec03a_page_shadow"] = 1
+
+
+def _discovery_selectbox(label, key, options, format_func):
+    """Mount a fresh widget with the saved default, not stale browser state.
+
+    Keep a stable container for the visual contract. The widget identity is
+    disposable when the gallery is unmounted or its available options change.
+    """
+    state = st.session_state
+    options = tuple(options)
+    shadow = key + "_shadow"
+    value = state.get(shadow, "all")
+    if value not in options:
+        value = "all"
+        state["rec03a_page_shadow"] = 1
+    state[shadow] = value
+    active = key + "_active_widget"
+    widget = state.get(active)
+    if (not widget or widget not in state or state.get(key + "_options") != options):
+        generation = state.get(key + "_generation", 0) + 1
+        state[key + "_generation"] = generation
+        widget = f"{key}_mount_{generation}"
+        state[active] = widget
+        state[key + "_options"] = options
+        state[key + "_mount_default"] = value
+    # Keep the default fixed throughout one mount; changes belong to callbacks.
+    # On a fresh mount its explicit index initializes both frontend and server.
+    with st.container(key=key):
+        st.selectbox(label, options, index=options.index(state[key + "_mount_default"]),
+                     format_func=format_func, key=widget,
+                     on_change=_discovery_filter_changed, args=(key, widget, options))
+    return value
 
 
 def catalog_filter_options(candidates, cities, country=None):
@@ -759,11 +810,13 @@ def render_suggestions(*,plan,discovery=None,research=None):
         names={x["id"]:x["name"] for x in discovery["destinations"]}
         checked=reconcile_session_scope(st.session_state,interests,discovery)
         if checked["state"]=="no_destinations":
+            _invalidate_discovery_widgets()
             st.info("Nenhum destino ativo. Adicione lugares ou revise as prioridades em Minha lista.")
             st.button("Abrir minha lista",key="rec03a_back_wishlist",
                       on_click=_go,args=("wishlist",))
             return
         if checked["state"]!="ready" or st.session_state.get("rec03a_edit_scope"):
+            _invalidate_discovery_widgets()
             _render_scope(interests,discovery,active,names,checked)
             return
         research=research if research is not None else load_research(include_candidates=True)
@@ -839,6 +892,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
         potential = project_discovery(result)
         browsing, filtered = render_catalog_filters(result["candidates"], cities)
         if browsing:
+            _invalidate_discovery_widgets()
             st.markdown("#### Catálogo de cidades-base")
             st.caption(f"{len(filtered)} de {len(result['candidates'])} cidades-base encontradas. Não é uma classificação das melhores bases.")
             if filtered:
@@ -871,16 +925,13 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if not sections["recommended"]:
                 st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança. Consulte as candidatas disponíveis ou Todas as cidades.")
             available_groups = ["all", *[g for g in VISIBLE_GROUPS if sections[g]]]
-            group_filter = _restore_filter("rec03a_discovery_group", "all", available_groups)
-            st.selectbox("Filtrar sugestões por potencial", available_groups,
-                format_func=lambda g: "Todos os grupos" if g == "all" else f"{GROUPS[g]} ({len(sections[g])})",
-                key="rec03a_discovery_group", on_change=_catalog_filter_changed,
-                args=("rec03a_discovery_group",))
+            group_filter = _discovery_selectbox(
+                "Filtrar sugestões por potencial", "rec03a_discovery_group", available_groups,
+                lambda g: "Todos os grupos" if g == "all" else f"{GROUPS[g]} ({len(sections[g])})")
             groups = VISIBLE_GROUPS if group_filter == "all" else (group_filter,)
             research = research_summary(potential, groups)
             gaps_by_dest = {r["destination_id"]: r for r in research["rows"]}
             options_dest = ["all", *gaps_by_dest]
-            destination_filter = _restore_filter("rec03a_discovery_destination", "all", options_dest)
             with st.container(border=True, key="rec13a_research_summary"):
                 st.markdown("**Onde aprofundar a pesquisa?**")
                 st.caption(f'{research["pair_count"]} lacuna(s) direcionada(s) de ida nas categorias escolhidas. Não inclui retornos nem autoriza nova coleta.')
@@ -888,11 +939,10 @@ def render_suggestions(*,plan,discovery=None,research=None):
                     dest = item["destination_id"]
                     reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
                     st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
-                st.selectbox("Investigar lacunas por destino", options_dest,
-                    format_func=lambda d: "Todos os destinos" if d == "all" else
-                        f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)',
-                    key="rec03a_discovery_destination", on_change=_catalog_filter_changed,
-                    args=("rec03a_discovery_destination",))
+                destination_filter = _discovery_selectbox(
+                    "Investigar lacunas por destino", "rec03a_discovery_destination", options_dest,
+                    lambda d: "Todos os destinos" if d == "all" else
+                        f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)')
             matching = ({p["base_id"] for p in gaps_by_dest[destination_filter]["pairs"]}
                         if destination_filter in gaps_by_dest else None)
             ordered = [base for group in groups for base in sections[group]
@@ -914,6 +964,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if remaining:
                 st.caption("Potencial indeterminado ou baixa compatibilidade observada: consulte Todas as cidades. A seleção manual permanece disponível.")
     else:
+        _invalidate_discovery_widgets()
         st.markdown("#### Comparar minhas cidades")
         render_selection_toolbar(options,cities,navigation="compare")
         selected=selected_card_bases(st.session_state,options)

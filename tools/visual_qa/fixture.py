@@ -76,6 +76,7 @@ if case == "discovery":
         "sequence": s["_rec13a_qa_sequence"], "selection": list(s.get(CHOICE, [])),
         "view": s.get("ux112_active_view_shadow"),
         "group": s.get("rec03a_discovery_group_shadow"),
+        "group_widget": s.get("rec03a_discovery_group_active_widget"),
         "destination": s.get("rec03a_discovery_destination_shadow"),
         "page": s.get("rec03a_page_shadow"),
         "checkbox": s.get("rec03a_pick_saint_louis"),

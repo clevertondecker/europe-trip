@@ -104,11 +104,16 @@ def run(repo, out):
                                          and c["destination"] == "all" and c["selection"] == ["saint_louis"],
                                          after=compared["sequence"])
                     settled()
+                    group_combo = page.locator(".st-key-rec03a_discovery_group").get_by_role("combobox")
+                    expect(group_combo).to_have_value(re.compile("^Fortes candidatas"))
+                    if restored["group_widget"] == grouped["group_widget"]:
+                        raise RuntimeError("Discovery group widget was not remounted")
                     choose("rec03a_discovery_destination", "^Vianden")
                     final = checkpoint(lambda c: c["destination"] == "vianden" and c["group"] == "strong"
                                        and c["page"] == 1 and c["selection"] == ["saint_louis"]
                                        and c["checkbox"] is True, after=restored["sequence"])
                     settled()
+                    expect(group_combo).to_have_value(re.compile("^Fortes candidatas"))
                     expect(checkbox).to_be_checked()
                     for field in ("plan_hash","wishes_hash","scope_hash"):
                         if final[field] != initial[field]:
