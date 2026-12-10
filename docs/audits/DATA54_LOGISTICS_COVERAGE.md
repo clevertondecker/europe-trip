@@ -131,3 +131,7 @@ Run 48673607656, SNCF artifact 16468527565 SHA256 d12a8fde8418aec7647c480881ab01
 | wengen → saverne | 447 | 36/35/51/45 |
 
 Total 34 novas referências. Obernai→Sélestat: TER 831780 16:34–17:05, seq 6→14, service_id 002392 exceção positiva, route type 2, sem frequências, endpoints SNCF 87214288/87214056. Candidato direto confirmado no feed, não promovido até atender contrato de corroboração de retorno direto. Thionville, Alemanha e tram/Kehl seguem pendentes; nenhuma classificação automática.
+
+## Lote 11 — Thionville
+
+Dois pares adicionais do lote 3: Thionville→Lauterbrunnen 433min (11:43–18:56), Thionville→Wengen 478min (11:43–19:41). TGV 9879 (trip OCESN9879F1187_F:OUI:FR:Line::4FA25873-A63A-4A2D-B62F-EF950E45D8A9::82001000:87773002:13:1903:20270228), serviço 011454 ativo por exceção 20261220, desembarque Mulhouse 13:54; Lyria 9213 embarque 15:05 (não 15:06 do roteador), Basel 15:26; IC61 977 15:58–17:59; R62 185 18:34–18:56; WAB 387 19:30–19:41 ativo TA+5x. Margens 71/32/35[/34] min. Todos endpoints, flags, calendário, frequências e tipos revisados nos mesmos ZIPs do lote 10. Total 36 novas referências; CI pendente.

@@ -9,6 +9,9 @@ ARTIFACT_SHA256 = {
     "swiss": "42cada5f0d95fefc472f33e2259408912379aa1fb8184cacab96ff3149669de9",
 }
 STOPS = {
+    ("sncf", "StopPoint:OCETGV INOUI-87191007"): ("Thionville", "StopArea:OCE87191007", "thionville"),
+    ("sncf", "StopPoint:OCETGV INOUI-87182063"): ("Mulhouse", "StopArea:OCE87182063", "mulhouse"),
+    ("swiss", "ch:1:sloid:7372:0:667002"): ("Wengen", "Parentch:1:sloid:7372", "wengen"),
     ("sncf", "StopPoint:OCETrain TER-87213058"): ("Haguenau", "StopArea:OCE87213058", "haguenau"),
     ("sncf", "StopPoint:OCETrain TER-87212027"): ("Strasbourg", "StopArea:OCE87212027", "strasbourg"),
     ("sncf", "StopPoint:OCETrain TER-87182063"): ("Mulhouse", "StopArea:OCE87182063", "mulhouse"),
@@ -42,6 +45,12 @@ def _capture(feed, service, trip, route, agency, kind, calendar, origin, destina
 
 
 CAPTURES = {
+    "tgv9879": _capture("sncf", "TGV INOUI 9879", "OCESN9879F1187_F:OUI:FR:Line::4FA25873-A63A-4A2D-B62F-EF950E45D8A9::82001000:87773002:13:1903:20270228", "FR:Line::4FA25873-A63A-4A2D-B62F-EF950E45D8A9:", "1187", "2", ("011454", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCETGV INOUI-87191007", 1, "11:43", "0", "0"), ("StopPoint:OCETGV INOUI-87182063", 4, "13:54", "0", "0")),
+    "lyria9213m": _capture("sncf", "TGV Lyria 9213", "OCESN9213F1187_F:LYR:FR:Line::68841c81-3ddf-4568-b525-6e7110d66727::87686006:85030007:5:1626:20270303", "FR:Line::68841c81-3ddf-4568-b525-6e7110d66727:", "1187", "2", ("010920", None, None, None, (("20261220", "1"),)),
+        ("StopPoint:OCELyria-87182063", 2, "15:05", "0", "0"), ("StopPoint:OCELyria-85000109", 3, "15:26", "1", "0")),
+    "wab387": _capture("swiss", "WAB 387", ".ojp-93-63.1.TA.55.j27", "93-63-j27-1", "157", "116", ("TA+5x", "20261213", "20271211", "1111111", ()),
+        ("ch:1:sloid:7384:0:326658", 1, "19:30", "0", "0"), ("ch:1:sloid:7372:0:667002", 3, "19:41", "0", "0")),
     "h832943": _capture("sncf", "TER 832943", "OCESN832943F1187_F:TER:FR:Line::3849d1e2-7f65-45ab-8a4e-d53d608086c1::87213256:87212027:8:1129:20270530", "FR:Line::3849d1e2-7f65-45ab-8a4e-d53d608086c1:", "1187", "2", ("002392", None, None, None, (("20261220", "1"),)),
         ("StopPoint:OCETrain TER-87213058", 5, "11:04", "0", "0"), ("StopPoint:OCETrain TER-87212027", 7, "11:29", "1", "0")),
     "ter96219": _capture("sncf", "TER 96219", "OCESN96219F1187_F:TER:FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1::87212027:87182139:5:1300:20261220", "FR:Line::297ec911-6fdb-4544-9c77-12ea9183d1b1:", "1187", "2", ("001244", None, None, None, (("20261220", "1"),)),
@@ -78,6 +87,9 @@ CAPTURES = {
         ("ch:1:sloid:7492:0:581416", 1, "16:59", "0", "0"), ("ch:1:sloid:10:5:10", 9, "19:00", "0", "0")),
 }
 CONNECTIONS = {
+    ("tgv9879", "lyria9213m"): ("Mulhouse", "mulhouse", 20, None),
+    ("lyria9213m", "ic977"): ("Basel SBB", "basel", 20, None),
+    ("r185", "wab387"): ("Lauterbrunnen", "lauterbrunnen", 20, None),
     ("h832943", "ter96219"): ("Strasbourg", "strasbourg", 20, None),
     ("ter96219", "lyria9211"): ("Mulhouse", "mulhouse", 20, None),
     ("lyria9211", "ice279"): ("Basel SBB", "basel", 20, None),
@@ -94,6 +106,8 @@ CONNECTIONS = {
     ("ter96248", "ter832056"): ("Strasbourg", "strasbourg", 20, None),
 }
 CHAINS = {
+    ("thionville", "lauterbrunnen"): ("tgv9879", "lyria9213m", "ic977", "r185"),
+    ("thionville", "wengen"): ("tgv9879", "lyria9213m", "ic977", "r185", "wab387"),
     ("haguenau", "lauterbrunnen"): ("h832943", "ter96219", "lyria9211", "ice279", "r177"),
     ("haguenau", "wengen"): ("h832943", "ter96219", "lyria9211", "ice279", "r177", "wab379"),
     ("saverne", "lauterbrunnen"): ("tgv2587", "ter20101", "lyria9211", "ice279", "r177"),
@@ -105,6 +119,8 @@ CHAINS = {
     ("wengen", "saverne"): ("wab358", "r160", "ice100", "ter96248", "ter832056"),
 }
 ROLES = {
+    ("thionville", "lauterbrunnen"): "base_to_destination",
+    ("thionville", "wengen"): "base_to_destination",
     ("haguenau", "lauterbrunnen"): "base_to_destination",
     ("haguenau", "wengen"): "base_to_destination",
     ("saverne", "lauterbrunnen"): "base_to_destination",
@@ -117,6 +133,7 @@ ROLES = {
 }
 # Type 116 allowed only for these exact reviewed rack-rail trips.
 RACK_BY_CHAIN = {
+    ("thionville", "wengen"): ("swiss", ".ojp-93-63.1.TA.55.j27", "93-63-j27-1", "157"),
     ("haguenau", "wengen"): ("swiss", ".ojp-93-63.1.TA.61.j27", "93-63-j27-1", "157"),
     ("saverne", "wengen"): ("swiss", ".ojp-93-63.1.TA.61.j27", "93-63-j27-1", "157"),
     ("wengen", "haguenau"): ("swiss", ".ojp-93-63.1.TA.152.j27", "93-63-j27-1", "157"),

@@ -12393,6 +12393,62 @@
       "valid_for_2027": false,
       "return_verified": false,
       "notes": "DATA54: composição documental SNCF/Swiss, run 48673607656 artifacts 16468527565/16469137371, reconciliada com lote 3 Transitous; horários dos operadores originais, margens 36/35/51/45 min. Não confirma mínimo geral, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "lauterbrunnen",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 433,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Thionville",
+      "destination_station": "Lauterbrunnen",
+      "composition_id": "data54-lot3-gtfs-thionville-lauterbrunnen-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "11:43",
+        "arrival_local": "18:56",
+        "duration_min": 433,
+        "transfers": 3
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA54: composição documental SNCF/Swiss, run 48673607656 artifacts 16468527565/16469137371; TGV 9879, Lyria 9213, IC61 977, R62 185. Margens 71/32/35 min. Não confirma mínimo geral, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
+    },
+    {
+      "base_id": "thionville",
+      "destination_id": "wengen",
+      "direction_scope": "base_to_destination",
+      "mode": "rail",
+      "kind": "official_composed_rail_schedule",
+      "duration_kind": "composed_schedule_elapsed",
+      "duration_min": 478,
+      "average_min": null,
+      "price_range_eur": null,
+      "price_scope": null,
+      "source_url": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "checked_at": "2026-12-10",
+      "service_date": "2026-12-20",
+      "origin_station": "Thionville",
+      "destination_station": "Wengen",
+      "composition_id": "data54-lot3-gtfs-thionville-wengen-2026-12-20",
+      "service_sample": {
+        "date": "2026-12-20",
+        "departure_local": "11:43",
+        "arrival_local": "19:41",
+        "duration_min": 478,
+        "transfers": 4
+      },
+      "valid_for_2027": false,
+      "return_verified": false,
+      "notes": "DATA54: composição documental SNCF/Swiss, run 48673607656 artifacts 16468527565/16469137371; TGV 9879, Lyria 9213, IC61 977, R62 185, WAB 387. Margens 71/32/35/34 min. Não confirma mínimo geral, operação, tarifa, conexão protegida, retorno pós-visita ou 2027."
     }
   ],
   "housing": [

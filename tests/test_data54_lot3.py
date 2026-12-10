@@ -9,6 +9,8 @@ class Data54Lot3Test(TestCase):
     def test_reviewed_samples(self):
         live = load_rec06()["by_pair"]
         for a, b, role, minutes, waits in (
+            ("thionville", "lauterbrunnen", "base_to_destination", 433, [71, 32, 35]),
+            ("thionville", "wengen", "base_to_destination", 478, [71, 32, 35, 34]),
             ("haguenau", "lauterbrunnen", "base_to_destination", 352, [22,21,32,35]),
             ("haguenau", "wengen", "base_to_destination", 397, [22,21,32,35,34]),
             ("saverne", "lauterbrunnen", "base_to_destination", 365, [28,27,32,35]),
