@@ -30,3 +30,20 @@ O trip ID TER 96250 termina em Strasbourg no feed, mas a retenção DATA53 só d
 - Tentativa de atualização do catálogo REC06 pelo conector falhou; consulta posterior confirma zero linhas DATA54. Manter candidatos no ledger e resolver a publicação de forma verificável.
 - Metas: 80% de ida utilizável no escopo geral; 100% dos imperdíveis; 90% de retornos gerais e 100% dos imperdíveis em bases prioritárias. Não tratar meta como resultado.
 - Próximo lote: inventário público completo, retenção oficial dos dois retornos de Wengen, demais lacunas por ordem de prioridade; testes e relatório antes/depois.
+
+## Lote 1 — reabertura e publicação (10/12/2026)
+
+A auditoria pública inicial passou no run 48663591987, job 149570707833, HEAD 32f8f73: 349/442 idas utilizáveis, 109/192 retornos classificáveis em 15 bases e 180 pares únicos na fila (inclui divergências). Não é a cesta privada.
+
+As páginas foram reabertas e passaram a exibir tabela de terça-feira 15/12/2026. Não combinar média de setembro com tabela de dezembro. Substituir as propostas de ida anteriores pelos snapshots coerentes:
+
+| Par | Mínimo / média min | Exemplo datado | Estado |
+|---|---:|---|---|
+| Annecy → Wengen | 319 / 374 | 10:44–16:11, 327 min, 4 trocas | publicado, CI pendente |
+| Belfort-Ville → Lauterbrunnen | 230 / 307 | 10:06–13:56, 230 min, 3 trocas | publicado, CI pendente |
+| Annecy → Lauterbrunnen | 304 / 359 | 10:44–15:56, 312 min, 3 trocas | retido: página lista também ônibus |
+| Wengen → Strasbourg | 266 / 323 | 14:11–18:39, 268 min, 3 trocas | retido: contrato de retorno não satisfeito |
+
+Fontes: mesmas URLs do primeiro lote; Annecy/Wengen L129–155,192–200; Belfort/Lauterbrunnen L133–158,199–205; Annecy/Lauterbrunnen L137–155,203–211; Wengen/Strasbourg L129–158,189–200. As amostras são indicativas, não confirmação de serviço.
+
+Publicação do catálogo contornou falha de conteúdo grande pela API de objetos Git. Commit baeed308: comparado ao pai, exatamente um arquivo alterado, 52 adições e zero remoções. Nenhuma alteração de critério, retorno ou preço; validação produtiva pendente.
