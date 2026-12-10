@@ -1412,14 +1412,12 @@ elif page == "Orçamento":
     else:
 
         import pandas as pd
-        st.markdown(page_header(
-            "Simulações financeiras", "NOSSA EUROPA 2027 · ORÇAMENTO",
-            "Estime os custos do roteiro para dois viajantes e teste alternativas sem alterar o plano.",
-            tag="Cenários exploratórios", variant="compact",
-        ),unsafe_allow_html=True)
+        with st.container(key="ux137f_sim_header",gap="small"):
+            st.markdown("## Simulações financeiras")
+            st.caption("Teste alternativas para dois adultos · o roteiro salvo permanece intacto.")
         live_finance = sync_sources["finance"]["status"] == "live"
         if not live_finance:
-            st.warning("Financeiro em snapshot histórico. Verifique o Drive antes de decidir uma reserva.")
+            st.warning("Referência financeira histórica · valide no Drive antes de reservar.")
         else:
             st.caption("Valores das subcategorias são recalculados a partir da planilha sincronizada.")
         official=official_budget_for_plan(data,live_finance,active_plan())
@@ -1429,7 +1427,7 @@ elif page == "Orçamento":
         # from durable shared context before mounting, including explicit handoffs.
         enter_simulations(st.session_state,active_plan())
         if restore_simulation(st.session_state,active_plan()):
-            st.info("Cidade ou duração alterada: hipóteses locais anteriores foram descartadas. Revise a moradia, taxas e transporte.")
+            st.info("Cidade ou duração alterada: revise moradia, taxas e transporte. Hipóteses locais anteriores foram descartadas.")
         st.session_state["ux127_custom_simulation"] = (
             st.session_state.get("ux_mode_value")=="Simulação")
         def _ux127_custom_changed():

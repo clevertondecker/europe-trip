@@ -1435,3 +1435,13 @@ div[class*="st-key-ux124b-profile-actions"] button{white-space:normal;overflow-w
  .st-key-ux137f_result [data-testid="stMetricValue"]{font-size:1.45rem;}
  .st-key-ux137f_result .st-key-ux137f_delta [data-testid="stColumn"]{flex:1 1 100%!important;}
 }
+
+/* UX137F: compact header and reference list, no hidden source or monetary rounding. */
+.st-key-ux137f_sim_header h2{padding:.15rem 0;font-size:clamp(1.35rem,2vw,1.9rem);}
+.st-key-ux137f_sim_header [data-testid="stVerticalBlock"]{gap:.25rem;}
+.ux137f-quote-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.55rem;}
+.ux137f-quote-card{min-width:0;border:1px solid rgba(110,140,155,.36);border-radius:12px;padding:.65rem .75rem;line-height:1.4;}
+.ux137f-quote-card strong{display:block;overflow-wrap:anywhere;margin-bottom:.3rem;}
+.ux137f-quote-values{display:flex;flex-direction:column;gap:.15rem;font-variant-numeric:tabular-nums;}
+.ux137f-quote-card small{display:block;margin-top:.2rem;line-height:1.35;}
+.st-key-ux137f_quote_detail [data-testid="stText"]{white-space:normal;overflow-wrap:normal;}

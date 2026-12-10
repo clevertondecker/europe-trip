@@ -45,7 +45,8 @@ def _render_alternative_range_and_target(report):
 
 def render_financial_comparison(current, alternative, *, primary_summary=False, details_container=None):
     st.markdown("### Roteiro atual × alternativa")
-    st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
+    if not primary_summary:
+        st.caption("Dois adultos · o roteiro salvo não é alterado pela simulação.")
     try:
         view = compare_route_estimates(current, alternative)
     except ValueError:
@@ -83,7 +84,7 @@ def render_financial_comparison(current, alternative, *, primary_summary=False, 
         or report["price_state"] in ("unknown", "partial")
         for report in (current, alternative))
     if view["coverage_differs"] or incomplete:
-        st.warning("Cobertura ou escopo diferente, ou despesas ainda incompletas: não escolha pelo menor subtotal.")
+        st.warning("Escopo ou cobertura diferente; despesas podem estar incompletas. Não escolha pelo menor subtotal.")
     for column, label, report, projection in zip(
             st.columns(2, gap="small"), ("Roteiro atual", "Alternativa simulada"),
             (current, alternative), (view["current"], view["alternative"])):
