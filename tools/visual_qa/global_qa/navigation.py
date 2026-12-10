@@ -259,6 +259,151 @@ def verify_simulation_mode(page, fixture, *, changed, plan=None, on_step=None, l
     expect(main.locator(".st-key-ux137f_comparison_details").get_by_text("Escopo, câmbio e fontes dos dois roteiros",exact=True)).to_be_visible()
 
 
+def verify_ux138b_highlights(page,highlights):
+    """Measure the rendered layout and identities, not merely CSS classes."""
+    page.evaluate("async () => {await document.fonts.ready}")
+    geometry=highlights.evaluate("""root=>{
+        const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};
+        const cards=[...root.querySelectorAll('.ux138b-destination-card')].map(card=>({
+            dest:card.dataset.destination,...box(card),pairs:[...card.querySelectorAll('.ux138b-pair')].map(pair=>({
+                bases:[pair.dataset.baseFirst,pair.dataset.baseSecond],
+                slots:[...pair.querySelectorAll('.ux138a-direction')].map(slot=>({
+                    dest:slot.dataset.destination,role:slot.dataset.role,level:slot.dataset.level,...box(slot),
+                    missing:slot.querySelector('.ux138b-not-displayed')?.innerText??null,
+                    delta:!!slot.querySelector('.ux138a-delta'),
+                    bars:[...slot.querySelectorAll('.ux138a-duration')].map(row=>{
+                        const track=row.querySelector('.ux138b-track'),fill=track.firstElementChild;
+                        return {base:row.dataset.base,minutes:Number(row.dataset.minutes),semantics:row.dataset.semantics,
+                            ...box(track),fill:box(fill).w,color:getComputedStyle(fill).backgroundColor};
+                    })
+                }))
+            }))
+        }));
+        return {...box(root),scale:Number(root.dataset.scaleMinutes),overflow:root.scrollWidth-root.clientWidth,cards};
+    }""")
+    cards=geometry["cards"]
+    if not cards or geometry["scale"]<=0 or geometry["overflow"]>2:
+        raise AssertionError(f"UX138B missing/overflowing highlights: {geometry}")
+    if len({c["dest"] for c in cards})!=len(cards):
+        raise AssertionError("UX138B destination rendered more than once")
+    tracks=[]
+    for index,card in enumerate(cards):
+        if abs(card["x"]-geometry["x"])>2 or abs(card["w"]-geometry["w"])>2:
+            raise AssertionError(f"UX138B destination is not full-width: {card}")
+        if index and card["y"]<cards[index-1]["b"]-2:
+            raise AssertionError("UX138B destinations overlap or share a row")
+        identities=set()
+        for pair in card["pairs"]:
+            identity=tuple(pair["bases"])
+            if identity in identities or len(set(identity))!=2:
+                raise AssertionError(f"UX138B duplicate/invalid pair: {pair}")
+            identities.add(identity)
+            ida,retorno=pair["slots"]
+            if [ida["role"],retorno["role"]]!=["outbound","inbound"] or abs(ida["w"]-retorno["w"])>2:
+                raise AssertionError(f"UX138B invalid direction slots: {pair}")
+            if geometry["w"]>=640:
+                if abs(ida["y"]-retorno["y"])>2 or retorno["x"]<ida["r"]-2:
+                    raise AssertionError(f"UX138B directions not side by side: {pair}")
+            elif abs(ida["x"]-retorno["x"])>2 or retorno["y"]<ida["b"]-2:
+                raise AssertionError(f"UX138B directions not stacked: {pair}")
+            for slot in pair["slots"]:
+                if slot["dest"]!=card["dest"]:
+                    raise AssertionError("UX138B direction attached to the wrong destination")
+                bars=slot["bars"]
+                if slot["level"]=="not_displayed":
+                    if bars or slot["delta"] or slot["missing"]!="Não exibido nos destaques":
+                        raise AssertionError(f"UX138B invalid missing direction: {slot}")
+                    continue
+                if slot["missing"] or [b["base"] for b in bars]!=list(identity):
+                    raise AssertionError(f"UX138B mixed/reordered bases: {slot}")
+                if abs(bars[0]["x"]-bars[1]["x"])>2 or abs(bars[0]["w"]-bars[1]["w"])>2 or bars[1]["y"]<=bars[0]["y"]:
+                    raise AssertionError(f"UX138B unaligned vertical bars: {bars}")
+                if slot["level"]!="quantitative" and (slot["delta"] or any(b["color"]=="rgb(57, 132, 107)" for b in bars)):
+                    raise AssertionError(f"UX138B quantitative advantage on limited references: {slot}")
+                for bar in bars:
+                    if bar["w"]<=0 or abs(bar["fill"]-bar["w"]*bar["minutes"]/geometry["scale"])>2:
+                        raise AssertionError(f"UX138B misleading duration scale: {bar}")
+                    tracks.append(bar["w"])
+    if not tracks or max(tracks)-min(tracks)>2:
+        raise AssertionError(f"UX138B inconsistent track widths: {tracks}")
+    for region in highlights.locator('[data-region="true"]').all():
+        expect(region.locator(".ux138b-region-header")).to_be_visible()
+        if region.locator(".ux138a-shared-delta").count():
+            expect(region.locator(".ux138b-region-header")).to_contain_text("Diferenças individuais, não somadas.")
+
+
+def verify_ux138b_gallery(page):
+    """Validate native gallery rows, ordered comparable blocks and interactions."""
+    page.evaluate("async () => {await document.fonts.ready}")
+    main=page.get_by_test_id("stMain")
+    galleries=main.locator('[class*="st-key-ux99_base_gallery_"]').filter(visible=True)
+    expect(galleries.first).to_be_visible()
+    mobile=page.viewport_size["width"]<=640
+    for gallery in galleries.all():
+        cards=gallery.locator('[class*="st-key-ux96_city_"]')
+        expect(cards.first).to_be_visible()
+        data=gallery.evaluate("""root=>{
+            const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right};};
+            const rows=[...root.querySelectorAll('[data-testid="stHorizontalBlock"]')];
+            const cards=[...root.querySelectorAll('[class*="st-key-ux96_city_"]')];
+            return cards.map(card=>{
+                const row=card.closest('[data-testid="stHorizontalBlock"]');
+                const distribution=card.querySelector('[aria-label="Distribuição dos destinos por tempo de ida"]');
+                const gap=[...card.querySelectorAll('strong')].find(el=>el.innerText.startsWith('Pesquisa complementar ·'));
+                const header=card.querySelector('.ux96-city-header');
+                const border=card.querySelector('[data-testid="stVerticalBlockBorderWrapper"]:has(.ux96-city-header)')??card;
+                return {id:[...card.classList].find(c=>c.startsWith('st-key-ux96_city_')),
+                    row:rows.indexOf(row),rowBox:row?box(row):null,...box(border),
+                    header:header?box(header):null,distribution:distribution?box(distribution):null,
+                    gap:gap?box(gap):null,overflow:Math.max(card.scrollWidth-card.clientWidth,border.scrollWidth-border.clientWidth)};
+            });
+        }""")
+        if len(data)!=cards.count() or len({c["id"] for c in data})!=len(data):
+            raise AssertionError(f"UX138B duplicate gallery identities: {data}")
+        for idx,card in enumerate(data):
+            row=card["rowBox"]
+            if row is None or card["overflow"]>3 or card["x"]<row["x"]-3 or card["r"]>row["r"]+3:
+                raise AssertionError(f"UX138B gallery overflow: {card}")
+            if card["gap"] and card["distribution"] and card["gap"]["y"]<card["distribution"]["b"]-2:
+                raise AssertionError(f"UX138B research notes precede comparable bars: {card}")
+            if idx%2==0:
+                if idx and (card["row"]==data[idx-2]["row"] or card["y"]<max(c["b"] for c in data[idx-2:idx])-3):
+                    raise AssertionError(f"UX138B independent rows not preserved: {data}")
+                if abs(card["x"]-row["x"])>3 or (idx and abs(card["w"]-data[0]["w"])>3):
+                    raise AssertionError(f"UX138B orphan/first column width or alignment: {card}")
+            else:
+                first=data[idx-1]
+                if card["row"]!=first["row"] or abs(card["w"]-first["w"])>3:
+                    raise AssertionError(f"UX138B gallery pair width/row: {first}, {card}")
+                if mobile:
+                    if abs(card["x"]-first["x"])>3 or card["y"]<first["b"]-3:
+                        raise AssertionError(f"UX138B gallery mobile order: {first}, {card}")
+                else:
+                    if abs(card["y"]-first["y"])>3 or card["x"]<first["r"]-3:
+                        raise AssertionError(f"UX138B gallery row alignment: {first}, {card}")
+                    # Variable header/credit content may wrap; research notes
+                    # must never be responsible for moving equivalent bars.
+                    if first["distribution"] and card["distribution"]:
+                        header_offset=(card["header"]["b"]-first["header"]["b"]) if card["header"] and first["header"] else 0
+                        delta=card["distribution"]["y"]-first["distribution"]["y"]
+                        if abs(delta-header_offset)>40:
+                            raise AssertionError(f"UX138B comparable blocks displaced: {first}, {card}")
+        for card in cards.all():
+            expect(card.get_by_role("checkbox",name="Selecionar para comparar")).to_be_visible()
+            expect(card.get_by_role("button",name="Conhecer cidade",exact=True)).to_be_visible()
+            expect(card.get_by_role("checkbox",name="Detalhes da pesquisa e fontes")).to_be_visible()
+    # Exercise and restore native widget state, leaving the capture comparable.
+    card=galleries.first.locator('[class*="st-key-ux96_city_"]').first
+    details=card.get_by_role("checkbox",name="Detalhes da pesquisa e fontes")
+    was_open=details.is_checked()
+    details.set_checked(not was_open)
+    settled(page)
+    expect(details).to_be_checked(checked=not was_open)
+    details.set_checked(was_open)
+    settled(page)
+    expect(details).to_be_checked(checked=was_open)
+
+
 def open_scenario(page, scenario):
     open_public_area(page, scenario.area)
     segment(page,"ux64_public_task",scenario.task)
@@ -443,7 +588,8 @@ def open_scenario(page, scenario):
         # composited backgrounds for representative visible text.
         contrast=page.evaluate("""() => {
             const selectors=['.ux136d-name','.ux138a-highlight-title','.ux138a-direction-label',
-                '.ux138b-destination-title','.ux138b-base-name','.ux138b-time small','.ux138b-shared-local',
+                '.ux138b-destination-title','.ux138b-base-name','.ux138b-time small','.ux138b-pair-label',
+                '.ux138b-direction-status','.ux138b-not-displayed',
                 '.ux138a-duration strong','.ux137c-routine-card h3','.ux137c-routine-card dd',
                 '.ux138a-delta','.ux138a-shared-delta',
                 '.journey-header h1','.journey-header .journey-header__eyebrow',
@@ -519,50 +665,13 @@ def open_scenario(page, scenario):
         if len(geometry)==3 and abs(geometry[-1]["y"]-geometry[-2]["y"])>4 and abs(geometry[-2]["y"]-geometry[0]["y"])<4:
             if geometry[-1]["w"]<width-3:
                 raise AssertionError(f"UX138A orphan card: {geometry}")
+    if scenario.id in {"compare-catalog","compare-suggestions","compare-dense-suggestions"}:
+        verify_ux138b_gallery(page)
     if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
         highlights=main.locator(".ux136a-highlights")
         if highlights.count():
             expect(highlights).to_have_count(1)
-            cards=highlights.locator(".ux138b-destination-card")
-            expect(cards.first).to_be_visible()
-            # Every individual comparison has local city identities,
-            # two vertically aligned bars and one common horizontal scale.
-            for row in highlights.locator(".ux138a-direction").all():
-                expect(row.locator(".ux138a-duration")).to_have_count(2)
-                expect(row.locator(".ux138b-base-name")).to_have_count(2)
-                expect(row.locator(".ux138b-base-name").first).to_be_visible()
-                expect(row.locator(".ux138b-base-name").last).to_be_visible()
-                bars=row.locator(".ux138b-track").evaluate_all("""els=>els.map(el=>{
-                    const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};
-                })""")
-                if abs(bars[0]["x"]-bars[1]["x"])>2 or abs(bars[0]["w"]-bars[1]["w"])>2 or bars[1]["y"]<=bars[0]["y"]:
-                    raise AssertionError(f"UX138B unaligned vertical bars: {bars}")
-                if row.get_attribute("data-level")!="quantitative":
-                    expect(row.locator(".ux138a-delta,.ux138b-shared-local")).to_have_count(0)
-            geometry=highlights.evaluate("""root=>{
-                const r=root.getBoundingClientRect();
-                const cards=[...root.querySelectorAll('.ux138b-destination-card')].map(el=>{
-                    const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,r:b.right};
-                });
-                const tracks=[...root.querySelectorAll('.ux138b-track')].map(el=>el.getBoundingClientRect().width);
-                return {width:r.width,left:r.left,right:r.right,cards,tracks,overflow:root.scrollWidth-root.clientWidth};
-            }""")
-            if geometry["overflow"]>2 or any(c["x"]<geometry["left"]-2 or c["r"]>geometry["right"]+2 for c in geometry["cards"]):
-                raise AssertionError(f"UX138B overflow: {geometry}")
-            # Tracks must be the same width across the regional and
-            # standalone bands; no visually misleading stretched orphan.
-            if max(geometry["tracks"])-min(geometry["tracks"])>2:
-                raise AssertionError(f"UX138B inconsistent track scale: {geometry}")
-            width=geometry["width"]
-            columns=3 if page.viewport_size["width"]>=1800 and width>=1150 else 2 if width>=720 else 1
-            expected=(width-12*(columns-1))/columns
-            if any(abs(c["w"]-expected)>3 for c in geometry["cards"]):
-                raise AssertionError(f"UX138B unequal card widths: {geometry}")
-            for region in highlights.locator('[data-region="true"]').all():
-                expect(region.locator(".ux138b-region-header")).to_be_visible()
-                expect(region.locator(".ux138b-destination-card").first).to_be_visible()
-                if region.locator(".ux138a-shared-delta").count():
-                    expect(region.get_by_text("Diferenças individuais, não somadas.",exact=True)).to_be_visible()
+            verify_ux138b_highlights(page,highlights)
         elif scenario.id=="comparison-dense-logistics":
             raise AssertionError("UX138B dense comparison missing highlights")
     if scenario.id in {"comparison-logistics","comparison-dense-logistics"}:
