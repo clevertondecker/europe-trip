@@ -8,12 +8,13 @@ import re
 import unicodedata
 from evidence_validation import is_https_url, parse_iso_date
 from rec06_composed_rail import COMPOSED_KIND, COMPOSED_DURATION, validate_composed_rail
+from rec06_data52_multimodal import KIND as COMPOSED_MULTIMODAL_KIND, validate_multimodal_composition
 from destination_identity import canonical_destination_id
 
 DATA = Path(__file__).resolve().parent / "data" / "rec06_base_research_2026_11.json"
 KINDS = {
     "rail": {"official_dated_rail", "secondary_rail_summary", "official_dated_rail_service", COMPOSED_KIND},
-    "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal"},
+    "multimodal": {"official_bus_timetable", "secondary_complete_option", "official_dated_multimodal", COMPOSED_MULTIMODAL_KIND},
     "noncomparable": {"secondary_route_summary"},
 }
 
@@ -191,6 +192,9 @@ def _validate_source_crosscheck(row):
                 raise ValueError("Incomplete dated REC06 source sample")
             start, end = (time.fromisoformat(item[k]) for k in ("departure_local", "arrival_local"))
             elapsed = (end.hour*60+end.minute-start.hour*60-start.minute)%1440
+            if row["kind"] == COMPOSED_MULTIMODAL_KIND:
+                elapsed = ((end.hour*3600+end.minute*60+end.second
+                            -start.hour*3600-start.minute*60-start.second)+59)//60
             if (elapsed != item["duration_min"] or type(item["transfers"]) is not int
                     or item["transfers"] < 0):
                 raise ValueError("Invalid REC06 crosscheck sample")
@@ -432,7 +436,7 @@ def _validate_explicit_return(row):
     if row["direction_scope"] != "destination_to_base" or row.get("price_range_eur") is not None:
         raise ValueError("Invalid explicit REC06 return")
     kind = row["kind"]
-    if kind in (COMPOSED_KIND, "official_dated_multimodal"):
+    if kind in (COMPOSED_KIND, "official_dated_multimodal", COMPOSED_MULTIMODAL_KIND):
         # Existing registered chain validators bind exact endpoints and calendars.
         return
     review = row.get("source_crosscheck") or {}
@@ -482,6 +486,7 @@ def validate_research(data):
                            for k in ("origin_station", "destination_station", "notes"))):
             raise ValueError("Invalid REC06 route")
         expected_kind = {COMPOSED_KIND: COMPOSED_DURATION,
+                         COMPOSED_MULTIMODAL_KIND: COMPOSED_DURATION,
                          "official_dated_rail":"published_day_minimum",
                          "official_dated_rail_service":"service_duration",
                          "secondary_rail_summary":"published_route_minimum",
@@ -531,6 +536,8 @@ def validate_research(data):
             validate_composed_rail(row, _composed_rail_evidence())
         if row["kind"] == "official_dated_multimodal":
             validate_official_multimodal(row, _multimodal_evidence())
+        if row["kind"] == COMPOSED_MULTIMODAL_KIND:
+            validate_multimodal_composition(row)
         _validate_quality_review(row)
         _validate_source_crosscheck(row)
         _validate_legacy_reconciliation(row)
@@ -622,6 +629,8 @@ def composed_rail_detail(row):
 
 
 def rec06_duration_label(row):
+    if row.get("kind") == COMPOSED_MULTIMODAL_KIND:
+        return "composição multimodal datada · não é mínimo · conexão não garantida"
     if row.get("kind") == COMPOSED_KIND:
         return "composição datada de horários oficiais · não é mínimo · conexão não garantida"
     connection = row.get("connection_review") or {}
