@@ -3,8 +3,9 @@ from copy import deepcopy
 from unittest import TestCase
 from xml.etree import ElementTree as ET
 from practical_trip_comparison_ui import highlight_cards, highlights_html
-from practical_trip_comparison_model import outing
+from practical_trip_comparison_model import outing, comparison, comparison_summary
 from itertools import combinations
+from rec06_base_research_model import load_rec06
 
 
 class VisualHighlightsTest:
@@ -18,8 +19,6 @@ class VisualHighlightsTest:
         def ref(a,b,minutes,kind):
             return {"origin_id":a,"destination_id":b,"status":"indicative" if minutes is not None else "unknown","minutes":minutes,"source_url":"https://example.org/route","origin_station":a,"destination_station":b,"mode":"rail","scope":"station_named_in_route_page","duration_kind":kind,"service_date":"2026-12-20"}
         return outing({"destination_id":dest,"mandatory":mandatory,"local":False,"outbound":ref(base,dest,go,"published_route_minimum"),"inbound":ref(dest,base,back,back_kind),"bilateral":back is not None,"semantic_blockers":[]},{},{})
-from practical_trip_comparison_model import direction, comparison, comparison_summary
-from rec06_base_research_model import load_rec06
 
 
 class CompleteHighlightsTest(TestCase):
@@ -77,25 +76,45 @@ class CompleteHighlightsTest(TestCase):
             self.assertIsNone(slot.find('./div[@class="ux138a-delta"]'))
             self.assertNotIn("#39846b",ET.tostring(slot,encoding="unicode"))
 
+    def test_equal_times_and_context_insufficient(self):
+        a=self.route("a",150,209)
+        b=self.route("b",197,209)
+        _,root=self.render(self.projection(a,b))
+        self.assertIn("Tempos iguais nesta referência","".join(self.slot(root,"inbound").itertext()))
+        b["inbound"].update(state="context_insufficient",minutes=None)
+        _,root=self.render(self.projection(a,b))
+        self.assertIn("Contexto insuficiente","".join(self.slot(root,"inbound").itertext()))
+        self.assertNotIn("Sem referência pesquisada","".join(self.slot(root,"inbound").itertext()))
+
     def test_actual_data53_kandersteg_retained_in_display(self):
-        rows=load_rec06()["by_pair"]
-        def cell(base):
-            ds=[]
-            for pair in ((base,"oeschinen"),("oeschinen",base)):
-                r=rows[pair]
-                ref={"origin_id":pair[0],"destination_id":pair[1],"status":"indicative",
-                     "minutes":r["duration_min"],"source_url":r["source_url"],
-                     "origin_station":r["origin_station"],"destination_station":r["destination_station"],
-                     "duration_kind":r["duration_kind"],"service_date":r["service_date"],
-                     "mode":"rail","scope":"station_named_in_route_page"}
-                ds.append(direction(ref,r))
-            return {"destination_id":"oeschinen","mandatory":True,"state":"bilateral_approximate",
-                    "outbound":ds[0],"inbound":ds[1]}
-        p=VisualHighlightsTest.projection(["mulhouse","colmar"],{"mulhouse":[cell("mulhouse")],
-                    "colmar":[cell("colmar")]},{"oeschinen":True})
+        # Use the actual live producer path, not references reconstructed
+        # from REC06. This catches precedence and directional projection bugs.
+        from tools.audit_rec13a_discovery import explicit_scope
+        from trip01_supplemental_discovery import build_exploration_discovery
+        from base_research_expanded_model import load_research
+        from base_recommendation_model import recommend_bases
+        from practical_trip_comparison_model import project_selected_logistics
+        discovery=build_exploration_discovery()
+        research=load_research(include_candidates=True)
+        overlay=load_rec06()
+        interests,scope=explicit_scope([{"destination_id":"oeschinen","priority":"must_visit"}],discovery)
+        recommendation=recommend_bases(interests,scope,discovery=discovery,research=research,
+                                       projection_options={"rec06_overlay":overlay})
+        bases=["mulhouse","colmar"]
+        p=project_selected_logistics(recommendation,scope,bases,recommendation["destinations"],
+                                     rec06_overlay=overlay)
+        before=deepcopy(p)
+        for row,expected in zip(p["rows"],((150,209),(197,230))):
+            c=row["destinations"][0]
+            self.assertEqual((c["outbound"]["minutes"],c["inbound"]["minutes"]),expected)
+            self.assertFalse(c["inbound"]["operational_return_verified"])
         cards=highlight_cards(p)
+        self.assertEqual(len(cards),1)
+        self.assertEqual([d["role"] for d in cards[0]["rows"]],["outbound"])
         html=highlights_html(cards,{"mulhouse":"Mulhouse","colmar":"Colmar"},p["destinations"])
         for value in (150,197,209,230):
             self.assertIn(f'data-minutes="{value}"',html)
         self.assertIn("não o lago",html)
+        self.assertIn("21 min",html)
         self.assertNotIn("Não exibido nos destaques",html)
+        self.assertEqual(p,before)

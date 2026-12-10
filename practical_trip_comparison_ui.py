@@ -341,8 +341,10 @@ def _complete_highlight_directions(cards, projection):
     result=[]
     for card in cards:
         display=[]
-        pairs=dict.fromkeys((d["destination_id"],d["left"],d["right"]) for d in card["rows"])
-        for dest,left,right in pairs:
+        # Deduplicate even if presentation claims happen to reverse a pair.
+        pairs={(d["destination_id"],frozenset((d["left"],d["right"]))):
+               (d["destination_id"],d["left"],d["right"]) for d in card["rows"]}
+        for dest,left,right in pairs.values():
             for role in ("outbound","inbound"):
                 a,b=(cells[base,dest][role] for base in (left,right))
                 sides={base:direction for base,direction in ((left,a),(right,b))}
@@ -482,7 +484,9 @@ def highlights_html(cards,names,destinations):
                     parts.append('<div class="ux138a-duration-pair">'+
                                  _duration_bars(d,names,scale,quantitative=qualified,base_order=pair)+'</div>')
                     if level=="small_difference":
-                        parts.append(f'<div class="ux138b-direction-status">Diferença de {safe(format_minutes(abs(d["delta_minutes"])))} · abaixo de 30 min</div>')
+                        delta=abs(d["delta_minutes"])
+                        note="Tempos iguais nesta referência" if delta==0 else f"Diferença de {format_minutes(delta)} · abaixo de 30 min"
+                        parts.append(f'<div class="ux138b-direction-status">{safe(note)}</div>')
                     elif level=="partial":
                         parts.append('<div class="ux138b-direction-status">Referência disponível para apenas uma base</div>')
                     elif level=="unavailable":
