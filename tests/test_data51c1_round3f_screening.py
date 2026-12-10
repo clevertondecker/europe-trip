@@ -17,7 +17,9 @@ def data51c1_sources(research):
     for key in (("obernai", "strasbourg"), ("strasbourg", "mulhouse"),
                 ("riquewihr", "mulhouse"), ("riquewihr", "strasbourg"),
                 ("lauterbrunnen", "mulhouse"), ("lauterbrunnen", "strasbourg"),
-                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg")):
+                ("amsterdam", "mulhouse"), ("amsterdam", "strasbourg"),
+                ("haut_koenigsbourg", "mulhouse"), ("haut_koenigsbourg", "strasbourg"),
+                ("vianden", "mulhouse"), ("vianden", "strasbourg")):
         row = sources["rec06"]["by_pair"].get(key)
         if row and row.get("notes", "").startswith("DATA52:"):
             del sources["rec06"]["by_pair"][key]
