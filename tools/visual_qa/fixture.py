@@ -60,7 +60,33 @@ if "advisor_plan" not in s:
     s["ux502_interests"] = wishes
 
 if case == "discovery":
+    from hashlib import sha256
+    # Separate each browser session: a sequential desktop/mobile run must
+    # not accept the other browser's checkpoint.
+    token = st.query_params.get("qa_run", "")
+    if token not in ("1440", "390"):
+        st.error("Invalid discovery QA run")
+        st.stop()
     render_recommendation_activity(plan=s["advisor_plan"], discovery=discovery)
+    s["_rec13a_qa_sequence"] = s.get("_rec13a_qa_sequence", 0) + 1
+    def digest(value):
+        return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                 default=str).encode()).hexdigest()
+    checkpoint = {
+        "sequence": s["_rec13a_qa_sequence"], "selection": list(s.get(CHOICE, [])),
+        "view": s.get("ux112_active_view_shadow"),
+        "group": s.get("rec03a_discovery_group_shadow"),
+        "destination": s.get("rec03a_discovery_destination_shadow"),
+        "page": s.get("rec03a_page_shadow"),
+        "checkbox": s.get("rec03a_pick_saint_louis"),
+        "plan_hash": digest(s["advisor_plan"]),
+        "wishes_hash": digest(s["ux502_interests"]),
+        "scope_hash": digest(s.get("rec03a_scope")),
+    }
+    path = Path(os.environ["QA_ORACLE"]) / ("discovery-" + token + ".json")
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(checkpoint, ensure_ascii=False), encoding="utf-8")
+    temp.replace(path)
     st.stop()
 
 if s.get("rec03a_scope", {}).get("confirmed") and not s.get("_qa01_seeded"):

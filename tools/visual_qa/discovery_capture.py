@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import time
 from playwright.sync_api import sync_playwright, expect
 from capture import server
 
@@ -34,6 +35,22 @@ def run(repo, out):
                         expect(page.get_by_test_id("stException")).to_have_count(0)
                         if errors:
                             raise RuntimeError(str(errors))
+                    checkpoints = []
+                    def checkpoint(predicate, *, after=0):
+                        path = out/f"discovery-{width}.json"
+                        deadline = time.monotonic() + 30
+                        last = None
+                        while time.monotonic() < deadline:
+                            try:
+                                last = json.loads(path.read_text(encoding="utf-8"))
+                                if last["sequence"] > after and predicate(last):
+                                    checkpoints.append(last)
+                                    return last
+                            except (OSError, ValueError):
+                                pass
+                            time.sleep(.1)
+                        raise AssertionError("Canonical discovery checkpoint missing: "+repr(last))
+
                     def choose(key, pattern):
                         control = page.locator(".st-key-"+key)
                         # React Aria's editable input is not the dropdown trigger.
@@ -41,16 +58,20 @@ def run(repo, out):
                         chosen = choose_native(page, control, re.compile(pattern))
                         settled()
                         expect(control.get_by_role("combobox")).to_have_value(chosen)
-                    page.goto(url+"/?case=discovery&sidebar=collapsed", wait_until="domcontentloaded")
+                    page.goto(url+f"/?case=discovery&sidebar=collapsed&qa_run={width}", wait_until="domcontentloaded")
                     page.get_by_role("button", name="Confirmar destinos e analisar", exact=True).click()
                     expect(page.locator(".st-key-rec03a_discovery_group")).to_be_visible()
                     settled()
+                    initial = checkpoint(lambda c: c["view"] == "Explorar alternativas" and c["group"] == "all")
                     choose("rec03a_discovery_group", "^Fortes candidatas")
+                    grouped = checkpoint(lambda c: c["group"] == "strong", after=initial["sequence"])
                     summary = page.locator(".st-key-rec13a_research_summary")
                     expect(summary).to_contain_text("Vianden")
                     summary.scroll_into_view_if_needed()
                     page.screenshot(path=out/f"research-{width}.png", animations="disabled")
                     choose("rec03a_discovery_destination", "^Vianden")
+                    filtered = checkpoint(lambda c: c["destination"] == "vianden" and c["group"] == "strong"
+                                          and c["page"] == 1 and not c["selection"], after=grouped["sequence"])
                     card = page.locator(".st-key-ux96_city_saint_louis")
                     expect(card).to_be_visible()
                     expect(card).to_contain_text("Forte")
@@ -66,22 +87,39 @@ def run(repo, out):
                     expect(label).to_have_count(1)
                     expect(label).to_be_visible()
                     label.click()
+                    picked = checkpoint(lambda c: c["selection"] == ["saint_louis"] and c["checkbox"] is True,
+                                        after=filtered["sequence"])
                     settled()
                     expect(checkbox).to_be_checked()
                     choose("rec03a_discovery_destination", "^Todos os destinos$")
+                    cleared = checkpoint(lambda c: c["destination"] == "all" and c["selection"] == ["saint_louis"],
+                                         after=picked["sequence"])
                     page.locator(".st-key-ux112_active_view").get_by_text("Minha comparação", exact=True).click()
+                    compared = checkpoint(lambda c: c["view"] == "Minha comparação" and c["selection"] == ["saint_louis"],
+                                          after=cleared["sequence"])
                     settled()
                     expect(page.locator(".st-key-ux111_remove_saint_louis").get_by_role("button")).to_be_visible()
                     page.locator(".st-key-ux112_active_view").get_by_text("Explorar alternativas", exact=True).click()
+                    restored = checkpoint(lambda c: c["view"] == "Explorar alternativas" and c["group"] == "strong"
+                                         and c["destination"] == "all" and c["selection"] == ["saint_louis"],
+                                         after=compared["sequence"])
                     settled()
                     choose("rec03a_discovery_destination", "^Vianden")
+                    final = checkpoint(lambda c: c["destination"] == "vianden" and c["group"] == "strong"
+                                       and c["page"] == 1 and c["selection"] == ["saint_louis"]
+                                       and c["checkbox"] is True, after=restored["sequence"])
+                    settled()
                     expect(checkbox).to_be_checked()
+                    for field in ("plan_hash","wishes_hash","scope_hash"):
+                        if final[field] != initial[field]:
+                            raise RuntimeError("Unexpected state mutation: "+field)
+                    page.screenshot(path=out/f"restored-{width}.png", animations="disabled")
                     geom = card.evaluate("(el) => ({width: el.clientWidth, scroll: el.scrollWidth})")
                     if geom["scroll"] > geom["width"] + 2:
                         raise RuntimeError("Horizontal overflow in discovery card")
-                    records.append({"viewport":[width,height], "status":"passed", "card":geom})
+                    records.append({"viewport":[width,height], "status":"passed", "card":geom, "checkpoints":checkpoints})
                 except Exception as exc:
-                    records.append({"viewport":[width,height], "status":"failed", "error":str(exc)})
+                    records.append({"viewport":[width,height], "status":"failed", "error":str(exc), "checkpoints":checkpoints})
                     page.screenshot(path=out/f"failure-{width}.png", timeout=5000)
                     raise
                 finally:

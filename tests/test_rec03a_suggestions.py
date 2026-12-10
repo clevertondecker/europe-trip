@@ -556,6 +556,18 @@ class RecommendationAppTests(unittest.TestCase):
         self.run_ok(a)
         self.assertEqual(a.selectbox(key="rec03a_discovery_group").value, "strong")
         self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
+        a.selectbox(key="rec03a_discovery_destination").select("vianden")
+        self.run_ok(a)
+        self.assertEqual(a.selectbox(key="rec03a_discovery_destination").value, "vianden")
+        self.assertEqual(a.number_input(key="rec03a_page").value, 1)
+        self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
+        self.assertTrue(a.checkbox(key="rec03a_pick_saint_louis").value)
+        a.checkbox(key="rec03a_pick_saint_louis").uncheck()
+        self.run_ok(a)
+        self.assertEqual(a.session_state[CHOICE], [])
+        a.checkbox(key="rec03a_pick_saint_louis").check()
+        self.run_ok(a)
+        self.assertEqual(a.session_state[CHOICE], ["saint_louis"])
         for k,v in before.items():
             self.assertEqual(a.session_state[k], v)
 

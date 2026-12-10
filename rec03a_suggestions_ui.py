@@ -871,8 +871,8 @@ def render_suggestions(*,plan,discovery=None,research=None):
             if not sections["recommended"]:
                 st.info("Ainda não temos evidências suficientes para recomendar uma cidade-base com confiança. Consulte as candidatas disponíveis ou Todas as cidades.")
             available_groups = ["all", *[g for g in VISIBLE_GROUPS if sections[g]]]
-            _restore_filter("rec03a_discovery_group", "all", available_groups)
-            group_filter = st.selectbox("Filtrar sugestões por potencial", available_groups,
+            group_filter = _restore_filter("rec03a_discovery_group", "all", available_groups)
+            st.selectbox("Filtrar sugestões por potencial", available_groups,
                 format_func=lambda g: "Todos os grupos" if g == "all" else f"{GROUPS[g]} ({len(sections[g])})",
                 key="rec03a_discovery_group", on_change=_catalog_filter_changed,
                 args=("rec03a_discovery_group",))
@@ -880,7 +880,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
             research = research_summary(potential, groups)
             gaps_by_dest = {r["destination_id"]: r for r in research["rows"]}
             options_dest = ["all", *gaps_by_dest]
-            _restore_filter("rec03a_discovery_destination", "all", options_dest)
+            destination_filter = _restore_filter("rec03a_discovery_destination", "all", options_dest)
             with st.container(border=True, key="rec13a_research_summary"):
                 st.markdown("**Onde aprofundar a pesquisa?**")
                 st.caption(f'{research["pair_count"]} lacuna(s) direcionada(s) de ida nas categorias escolhidas. Não inclui retornos nem autoriza nova coleta.')
@@ -888,7 +888,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
                     dest = item["destination_id"]
                     reasons = ", ".join(f"{GAP_LABELS[k]}: {v}" for k,v in item["reason_counts"].items())
                     st.caption(f'{names.get(dest,dest)} · {item["pair_count"]} cidade(s) · {item["strong_pair_count"]} forte(s) · {item["mandatory_pair_count"]} imperdível(is) · {reasons}')
-                destination_filter = st.selectbox("Investigar lacunas por destino", options_dest,
+                st.selectbox("Investigar lacunas por destino", options_dest,
                     format_func=lambda d: "Todos os destinos" if d == "all" else
                         f'{names.get(d,d)} ({gaps_by_dest[d]["pair_count"]} cidades)',
                     key="rec03a_discovery_destination", on_change=_catalog_filter_changed,
@@ -897,6 +897,7 @@ def render_suggestions(*,plan,discovery=None,research=None):
                         if destination_filter in gaps_by_dest else None)
             ordered = [base for group in groups for base in sections[group]
                        if matching is None or base in matching]
+            st.caption(f"{len(ordered)} cidade(s) neste recorte.")
             if not ordered:
                 st.info("Nenhuma candidata neste recorte. Todas as cidades continuam disponíveis no catálogo.")
             visible = catalog_page(ordered) if ordered else []
